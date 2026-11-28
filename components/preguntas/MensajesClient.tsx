@@ -1,7 +1,7 @@
 'use client'
 import MiIA from '@/components/miia/MiIA'
 import { DatosProductos } from './DatosProducto'
-import { Nuevo, vistoNuevo } from '@/components/ui/Nuevo'
+import { Nuevo, vistoNuevo, useNuevo } from '@/components/ui/Nuevo'
 import { conDatosDeEjemplo, rellenarVariables } from '@/lib/variablesTexto'
 import { AyudaVariables } from './AyudaVariables'
 import MensajesIAPrueba from '@/components/preguntas/MensajesIAPrueba'
@@ -60,6 +60,10 @@ function hace(fecha: string | null) {
 export default function MensajesClient({ pack: packPedido = null, miIA = false, iaPrueba = false, inicial = null }: { pack?: string | null; miIA?: boolean; iaPrueba?: boolean
   /** 12-11 (rapidez): Por atender y los contadores del seguimiento, ya en el HTML. */
   inicial?: { lista: unknown; seg: unknown } | null }) {
+  // 28-11: marcas «Nuevo» de Modo Total (ui/Nuevo.tsx): entrar a Mensajes quita la del menú.
+  useEffect(() => { vistoNuevo('modo_total_menu') }, [])
+  const nuevoTotalConfig = useNuevo('modo_total_config')
+  const nuevoTotalMiIA = useNuevo('modo_total_mi_ia')
   const [vista, setVista] = useState<'sin_leer' | 'todas' | 'pedir' | 'recordatorios' | 'config'>(packPedido ? 'todas' : 'sin_leer')
   // 22-11 (el dueño, igual que Preguntas): Al recibir compra, Mi IA, Respuestas rápidas, Datos de productos e IA en prueba
   // van dentro de «Configuración».
@@ -186,14 +190,14 @@ export default function MensajesClient({ pack: packPedido = null, miIA = false, 
         // Pestaña de lista nueva: "cargando" en vez de la lista de la anterior mientras llega.
         const lista_ = (x: string) => x === 'todas' ? 'todas' : 'sin_leer'
         if (lista_(v) !== lista_(vista)) setLista(null)
-        if (v === 'config') vistoNuevo('config_mensajes')
+        if (v === 'config') { vistoNuevo('config_mensajes'); vistoNuevo('modo_total_config') }
         setVista(v); setAbierta(null); setPagina(1); setSeg('todas')
       }} items={[
         { value: 'sin_leer', label: 'Por atender', count: cont?.conversaciones },
         { value: 'todas', label: 'Atendidas' },
         ...(conRecordatorios ? [{ value: 'recordatorios' as const, label: 'Recordatorios' }] : []),
         { value: 'pedir', label: 'Pedir calificación', count: pedir },
-        { value: 'config' as const, label: <>Configuración<Nuevo clave="config_mensajes" /></> },
+        { value: 'config' as const, label: <>Configuración<Nuevo clave={miIA && nuevoTotalConfig ? 'modo_total_config' : 'config_mensajes'} /></> },
       ]} />
       {vista === 'config' ? (
         <div className="space-y-4">
@@ -202,9 +206,9 @@ export default function MensajesClient({ pack: packPedido = null, miIA = false, 
                 los mismos de Preguntas; las Respuestas rápidas de Mensajes son otras (llevan {nombre}, {precio_bs}…). */}
             {([['mi_ia', 'Mi IA', miIA], ['al_comprar', 'Al recibir compra', true], ['rapidas', 'Respuestas rápidas', rapidas.esAdmin],
                ['datos', 'Datos de productos', rapidas.esAdmin], ['ia_prueba', 'IA en prueba', iaPrueba]] as const).filter(x => x[2]).map(([k, t]) => (
-              <button key={k} type="button" onClick={() => setSubConfig(k)}
+              <button key={k} type="button" onClick={() => { setSubConfig(k); if (k === 'mi_ia') vistoNuevo('modo_total_mi_ia') }}
                 className={`px-3 py-1.5 rounded-full text-sm border ${subConfig === k ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-300'}`}>
-                {t}{k === 'mi_ia' && <Nuevo clave="mi_ia" />}</button>
+                {t}{k === 'mi_ia' && <Nuevo clave={nuevoTotalMiIA ? 'modo_total_mi_ia' : 'mi_ia'} />}</button>
             ))}
           </div>
           {subConfig === 'al_comprar' && <MensajeAlComprar />}

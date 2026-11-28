@@ -8,6 +8,7 @@ import { puede, rutaPermitida, listaPagosEnVentas } from '@/lib/permisos'
 import { espacioActual, type Espacio } from '@/lib/espacios'
 import { pestanasML, enPublicaciones, inicioPublicaciones } from '@/components/productos/PublicacionesMLTabs'
 import { useAvisos, AVISO_DE_RUTA, Numerito, NumerosCalificaciones, hayAlerta } from './Avisos'
+import { Nuevo } from '@/components/ui/Nuevo'
 
 const allLinks: { href: string; label: string; countries: Country[]; espacio?: Espacio; soloDesdeML?: boolean }[] = [
   { href: '/dashboard',  label: 'Inicio',    countries: ['VE', 'CO'] as Country[] },
@@ -57,6 +58,7 @@ function Casita() {
 
 export default function NavLinks({ role, permisos, country, modulos }: Props) {
   const u = { role, permisos }
+  const conMiIA = modulos.includes('mi_ia') && puede(u, 'automatizaciones_config')
   const pathname = usePathname()
   const avisos = useAvisos()
   const links = allLinks.filter(
@@ -74,6 +76,7 @@ export default function NavLinks({ role, permisos, country, modulos }: Props) {
     <>
       {ES_INICIO(l.href) ? <><Casita /><span className="sr-only">{l.label}</span></>
         : l.href === '/compras' && !puede(u, 'compras_editar') ? 'Recepciones' : l.label}
+      {l.href === '/mensajes' && conMiIA && <Nuevo clave="modo_total_menu" />}
       {l.href === '/calificaciones' ? <NumerosCalificaciones avisos={avisos} />
         : AVISO_DE_RUTA[l.href] && <Numerito n={avisos[AVISO_DE_RUTA[l.href].clave]} urgente={AVISO_DE_RUTA[l.href].urgente} />}
     </>
