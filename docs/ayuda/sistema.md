@@ -798,7 +798,8 @@ inventario**, la MISMA lista está en dos lugares: en **Pagos ME** (menú de Aut
 confirmar**. Lo que hagas en uno aparece en el otro. En Pagos ME, **Registrar venta** abre ahí mismo el formulario de
 Ventas (sin cambiar de espacio): la venta queda en Ventas y se descuenta del stock. La primera vez sale un aviso que lo
 explica. (Solo la empresa que registra sus ventas en el sistema —módulo de Despachos desde Ventas— tiene la lista
-únicamente en Ventas, con Pagos ME como «Conexión Pagos ME» en el menú de la cuenta.) Si apagas o prendes el inventario
+únicamente en Ventas: la conexión se abre con **⚙ Conexión** en la línea de Pagos ME de Por confirmar y el historial con
+**Historial de pagos ME**, justo debajo.) Si apagas o prendes el inventario
 no se pierde nada: los pagos y lo ya verificado son los mismos.
 
 **Línea de estado (arriba, en Pagos ME y en Por confirmar):** una sola línea con la PC (● verde = en espera, naranja = el

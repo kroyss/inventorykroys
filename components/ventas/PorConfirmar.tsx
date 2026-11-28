@@ -1118,5 +1118,13 @@ function EstadoPagosME({ vuelta }: { vuelta: string }) {
   }, [ve, vuelta, otra])
   if (!ve || !d) return null
   // ⚙ Conexión se despliega aquí mismo (18-11, el dueño: antes llevaba a otra página y sacaba de Por confirmar).
-  return <VigilanteConConexion d={d} isAdmin={puede(u, 'pagos_me_config')} desdeML={!!d.desdeML} onCambio={() => setOtra(n => n + 1)} />
+  // 28-11: el historial de pagos (antes solo desde «Conexión Pagos ME» en el menú de la cuenta, que se quitó) se abre de aquí.
+  return (
+    <div className="space-y-1">
+      <VigilanteConConexion d={d} isAdmin={puede(u, 'pagos_me_config')} desdeML={!!d.desdeML} onCambio={() => setOtra(n => n + 1)} />
+      <div className="text-right">
+        <Link href="/pagos-me?vista=conexion" className="text-xs font-medium text-neutral-500 underline-offset-2 hover:text-neutral-900 hover:underline">Historial de pagos ME →</Link>
+      </div>
+    </div>
+  )
 }

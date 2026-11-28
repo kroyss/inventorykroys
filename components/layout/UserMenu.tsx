@@ -14,7 +14,6 @@ interface Props {
   usuarios?: boolean   // 13-11: ya no se usa (Usuarios vive en Mi cuenta → Mi equipo)
   plataforma: boolean
   demo?: boolean
-  pagosME?: boolean
   avisos?: boolean
   miPlan?: boolean
   miIA?: boolean
@@ -24,7 +23,7 @@ interface Props {
 
 // Menú de la cuenta (arriba a la derecha): lo que se toca poco (Ajustes, Usuarios,
 // Plataforma) y Cerrar sesión, para que la barra quede solo con el trabajo del día.
-export default function UserMenu({ nombre, rol, empresa, ajustes, plataforma, demo, pagosME = false, avisos = false, miPlan = false, miIA = false, radar = false }: Props) {
+export default function UserMenu({ nombre, rol, empresa, ajustes, plataforma, demo, avisos = false, miPlan = false, miIA = false, radar = false }: Props) {
   const pathname = usePathname()
   const [abierto, setAbierto] = useState(false)
   const caja = useRef<HTMLDivElement>(null)
@@ -46,9 +45,8 @@ export default function UserMenu({ nombre, rol, empresa, ajustes, plataforma, de
     avisos && { href: '/mis-avisos', label: 'Mis avisos' },
     // Ajustes es del inventario (tasa, exceso, categorías): en Automatizaciones cada herramienta tiene los suyos adentro.
     ajustes && espacioDe(pathname) === 'inventario' && { href: '/tasas', label: 'Ajustes' },
-    // Pagos ME: con inventario los pagos se verifican en Ventas → Por confirmar; aquí queda su conexión (PC, cuentas,
-    // programa) y el historial (18-11). Sin inventario va en la barra de Automatizaciones, como su lista.
-    pagosME && { href: '/pagos-me?vista=conexion', label: 'Conexión Pagos ME' },
+    // Pagos ME (28-11, el dueño: «no se entiende y está repetido»): ya no va aquí. Con inventario, la conexión se abre en
+    // Ventas → Por confirmar (⚙ Conexión) y el historial con «Historial de pagos ME» en esa misma línea.
     // Mi plan (02-11, mig. 141): el admin de un cliente ve su plan y reporta el pago.
     // Mi IA (06-11): la misma página que en Preguntas y Mensajes.
     miIA       && { href: '/mi-ia',      label: 'Mi IA', nuevo: 'mi_ia' as const },
