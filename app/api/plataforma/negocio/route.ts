@@ -46,10 +46,13 @@ export async function GET() {
           (SELECT COALESCE(SUM(costo), 0) FROM ia WHERE tipo <> 'interna' AND dia >= r.desde::date AND dia < r.hasta::date)::float AS ia_cuentas,
           (SELECT COALESCE(SUM(costo), 0) FROM ia WHERE tipo = 'interna' AND dia >= r.desde::date AND dia < r.hasta::date)::float AS ia_internas
         FROM r ORDER BY r.k`, [ORGANIZACION_PLATAFORMA]),
-      // Hoy: cuántos pagan y cuánto entra al mes con sus planes (el último pago del plan, el trimestral dividido en 3).
+      // Hoy: cuántos pagan y cuánto entra al mes con sus planes (el último pago del plan, el trimestral dividido en 3), y
+      // lo pagado hoy a Anthropic (todo; la línea de IA de Plataforma → Hoy, 28-11).
       db.query(`
         SELECT COUNT(*)::int AS pagando,
-               COALESCE(SUM(ultimo / CASE WHEN o.ciclo = 'trimestral' THEN 3 ELSE 1 END), 0)::float AS al_mes
+               COALESCE(SUM(ultimo / CASE WHEN o.ciclo = 'trimestral' THEN 3 ELSE 1 END), 0)::float AS al_mes,
+               (SELECT COALESCE(SUM(costo), 0) FROM (SELECT dia, costo FROM ia_gasto_para UNION ALL SELECT dia, costo FROM ia_gasto) g
+                 WHERE g.dia = (NOW() AT TIME ZONE ${TZ})::date)::float AS ia_hoy
         FROM organizaciones o
         CROSS JOIN LATERAL (SELECT COALESCE((SELECT p.monto FROM organizacion_pagos p WHERE p.organizacion_id = o.id AND p.tipo IN ('plan', 'upgrade')
                                               ORDER BY p.fecha DESC LIMIT 1), 0) AS ultimo) u

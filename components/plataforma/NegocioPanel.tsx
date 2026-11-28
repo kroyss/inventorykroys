@@ -1,11 +1,12 @@
 'use client'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Icono, type NombreIcono } from './Iconos'
+import InternoPanel from './InternoPanel'
 
 // Plataforma → Negocio (28-11, el dueño, Fase 3): los números para decidir, este mes contra el anterior. A propósito sin
 // filtros ni selectores: cuatro bloques que se leen de un vistazo. Cómo se cuenta cada uno: app/api/plataforma/negocio.
-// El detalle sigue donde ya estaba: los pagos en su panel, las visitas por anuncio en Ofertas → Prueba 15 días, el gasto
-// de IA por cuenta en Interno.
+// El detalle: los pagos en su panel, las visitas por anuncio en Ofertas → Prueba 15 días, y el gasto de IA por cuenta
+// abajo de todo (28-11: estaba en Interno, pero el dueño lo mira casi a diario).
 
 interface Mes {
   visitantes: number; cuentas: number; con_ml: number; pasaron_a_pagar: number
@@ -17,7 +18,8 @@ interface Datos { mes: Mes; anterior: Mes; hoy: { pagando: number; al_mes: numbe
 const usd = (n: number, dec = 0) => `$${n.toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec })}`
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)} %` : '—')
 
-export default function NegocioPanel({ onPagos, onGastoIA }: { onPagos: () => void; onGastoIA: () => void }) {
+export default function NegocioPanel({ onPagos }: { onPagos: () => void }) {
+  const verGastoIA = () => document.getElementById('gasto-ia')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   const [d, setD] = useState<Datos | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
@@ -67,7 +69,7 @@ export default function NegocioPanel({ onPagos, onGastoIA }: { onPagos: () => vo
           </ol>
         </Bloque>
 
-        <Bloque icono="pieza" titulo="IA" accion={<button onClick={onGastoIA} className="btn-secondary text-xs">Ver detalle</button>}>
+        <Bloque icono="pieza" titulo="IA" accion={<button onClick={verGastoIA} className="btn-secondary text-xs">Ver detalle</button>}>
           <Cifra valor={usd(m.ia_cuentas, 2)} etiqueta="pagado a Anthropic por lo que usaron tus clientes" antes={usd(a.ia_cuentas, 2)} />
           <p className="text-sm text-neutral-600">
             {m.cobrado > 0 ? <>Es el <b className="font-semibold tabular-nums text-neutral-900">{pct(m.ia_cuentas, m.cobrado)}</b> de lo cobrado este mes. </> : null}
@@ -75,6 +77,11 @@ export default function NegocioPanel({ onPagos, onGastoIA }: { onPagos: () => vo
           </p>
         </Bloque>
       </div>
+
+      <section id="gasto-ia" className="scroll-mt-4 space-y-3 pt-4">
+        <h2 className="text-base font-semibold text-neutral-900">Gasto de IA en detalle</h2>
+        <InternoPanel />
+      </section>
     </div>
   )
 }
