@@ -47,11 +47,6 @@ export const queUsa = (e: Empresa) => ([
   ['calificaciones', e.calificadas_sistema], ['stock', e.stock], ['IA', e.ia], ['pagos ME', e.pagos_me ?? 0],
 ] as [string, number][]).filter(([, n]) => n > 0).map(([t, n]) => `${n} ${t}`).join(' · ')
 
-/** Lo 3 que más usó, para la fila (todo en el title). */
-const usoCorto = (e: Empresa) => ([
-  ['preguntas', e.preguntas_sistema], ['mensajes', e.mensajes_sistema], ['guías', e.guias], ['reportes', e.reportadas],
-  ['calificaciones', e.calificadas_sistema], ['stock', e.stock], ['IA', e.ia], ['pagos ME', e.pagos_me ?? 0],
-] as [string, number][]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t, n]) => `${n} ${t}`).join(' · ')
 
 /** Por qué un cliente pide atención hoy (lo más urgente primero); null = va bien. 13-11 (el dueño). */
 export type ClaveMotivo = 'vence' | 'sinml' | 'noentra' | 'sinuso'
@@ -63,10 +58,6 @@ export function motivo(b: BaseCliente, e: Empresa, n: Nivel): Motivo | null {
   if (n === 'sin_uso') return { k: 'sinuso', t: 'Entra pero no usa nada', grave: true }
   return null
 }
-const MOTIVOS: { k: ClaveMotivo; t: (n: number) => string }[] = [
-  { k: 'vence', t: n => `${n} vence${n === 1 ? '' : 'n'}` }, { k: 'sinml', t: n => `${n} sin ML` },
-  { k: 'noentra', t: n => `${n} no entra${n === 1 ? '' : 'n'}` }, { k: 'sinuso', t: n => `${n} no usa${n === 1 ? '' : 'n'} nada` },
-]
 
 export const waLink = (n: string) => `https://wa.me/${n.replace(/\D/g, '').replace(/^0/, '58')}`
 
@@ -151,26 +142,21 @@ export const CEROS = {
   en_linea: false, abierta: false, telegram: false, pagos_me: null,
 }
 
-const SEGMENTOS: { k: FiltroUso; t: string }[] = [{ k: 'todos', t: 'Todos' }, { k: 'pagando', t: 'Pagando' }, { k: 'prueba', t: 'En prueba' }]
+const SEGMENTOS: { k: FiltroUso; t: string }[] = [{ k: 'todos', t: 'Todos' }, { k: 'pagando', t: 'Pagando' }, { k: 'prueba', t: 'En prueba' }, { k: 'en_linea', t: 'En línea' }]
 const NOMBRE_FILTRO: Partial<Record<FiltroUso, string>> = {
   en_linea: 'En línea ahora', activos: 'Lo usaron', m_vence: 'Vencen pronto', m_sinml: 'Sin MercadoLibre', m_noentra: 'No entran', m_sinuso: 'No usan nada',
 }
 
 /** Plataforma → Clientes: la lista de empresas con su uso. Tocar una fila abre su ficha (onAbrir). */
-/** Lo cobrado (Plataforma → Clientes, 13-11): sale de /api/plataforma/cobros. */
-export interface ResumenCobro { mes: number; pagos_mes: number; anterior: number; recurrente: number }
 // Columnas de la fila en escritorio (en móvil la fila es una tarjeta apilada). Literales: Tailwind las lee del código.
-const COLS = 'grid-cols-[minmax(0,1.5fr)_minmax(0,1.1fr)_6.5rem_minmax(0,1.3fr)_minmax(0,1.1fr)_6.5rem]'
-const COLS_MD = 'md:grid-cols-[minmax(0,1.5fr)_minmax(0,1.1fr)_6.5rem_minmax(0,1.3fr)_minmax(0,1.1fr)_6.5rem]'
-const usd = (n: number) => `$${n.toLocaleString('de-DE', { maximumFractionDigits: 0 })}`
+const COLS = 'grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_7rem_minmax(0,1.6fr)_6.5rem]'
+const COLS_MD = 'md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_7rem_minmax(0,1.6fr)_6.5rem]'
 
-export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro, cobro = null, onVerComo,
-  buscar, onBuscar, pagosPendientes = 0, casos = 0, onPagos, onSoporte }: {
+export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro, onVerComo, buscar, onBuscar }: {
   base: BaseCliente[]; onAbrir: (id: number) => void; abierta: number | null
   buscar: string; onBuscar: (q: string) => void
-  pagosPendientes?: number; casos?: number; onPagos: () => void; onSoporte: () => void
   onVerComo?: (empresaId: number, usuarioId: number) => Promise<void>
-  filtro: FiltroUso; onFiltro: (f: FiltroUso) => void; cobro?: ResumenCobro | null }) {
+  filtro: FiltroUso; onFiltro: (f: FiltroUso) => void }) {
   const [dias, setDias] = useState(7)
   const [lista, setLista] = useState<Empresa[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -205,8 +191,6 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
     en_linea: x => x.e.en_linea, activos: esActivo,
     m_vence: x => x.m?.k === 'vence', m_sinml: x => x.m?.k === 'sinml', m_noentra: x => x.m?.k === 'noentra', m_sinuso: x => x.m?.k === 'sinuso',
   }
-  const alternar = (f: FiltroUso) => setFiltroUso(filtroUso === f ? 'todos' : f)
-  const maxAct = Math.max(1, ...clientes.map(x => x.act))
   const ordenar = (x: typeof filas[number], y: typeof filas[number]) =>
     orden === 'nombre' ? x.b.nombre.localeCompare(y.b.nombre)
       : orden === 'ventas' ? y.e.ventas - x.e.ventas
@@ -223,50 +207,12 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
     { k: 'tuyas', t: 'Tuyas e internas', ayuda: 'referencia: no pagan ni vencen', filas: vistas.filter(x => x.e.propia || x.b.interna).sort(ordenar) },
   ]
 
-  // 14-11 (el dueño): dos franjas finas en vez de tarjetas + chips + avisos. Franja 1 = los números del negocio
-  // (cada uno clickeable); franja 2 = la barra de trabajo (segmento, buscador, período, orden).
-  const enLinea = clientes.filter(x => x.e.en_linea)
-  const conectados = clientes.filter(x => x.e.cuentas)
-  const pagando = clientes.filter(x => x.b.pagando)
-  const atender = clientes.filter(x => x.m)
+  // 28-11 (el dueño: optimizar, sin opciones repetidas): una sola barra de trabajo. Los pagos y el soporte viven en Hoy,
+  // el dinero en Negocio, y «en línea» es un segmento más (antes eran tarjetas aparte que repetían lo mismo).
   const filtroEspecial = NOMBRE_FILTRO[filtroUso]
-  const stat = 'group flex shrink-0 cursor-pointer items-baseline gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-left shadow-sm transition-[transform,box-shadow,border-color] motion-safe:hover:-translate-y-px hover:border-neutral-300 hover:shadow-md active:translate-y-0'
-  const statOn = '!border-neutral-900 ring-1 ring-neutral-900'
 
   return (
     <div className="space-y-4">
-      {/* Franja 1 · los números del negocio */}
-      <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none]">
-        <button onClick={() => alternar('en_linea')} className={`${stat} ${filtroUso === 'en_linea' ? statOn : ''}`}
-          title={enLinea.length ? enLinea.map(x => x.b.nombre).join(', ') : 'Ningún cliente usando ahora'}>
-          <span className={`h-2 w-2 shrink-0 self-center rounded-full ${enLinea.length ? 'bg-emerald-500' : 'bg-neutral-300'}`} />
-          <b className="text-xl font-semibold tabular-nums text-neutral-900">{enLinea.length}</b>
-          <span className="whitespace-nowrap text-xs text-neutral-500">en línea</span>
-        </button>
-        <button onClick={() => alternar('activos')} className={`${stat} ${filtroUso === 'activos' ? statOn : ''}`} title={`Usaron el sistema en ${dias} días, de los que tienen MercadoLibre conectado`}>
-          <b className="text-xl font-semibold tabular-nums text-neutral-900">{clientes.filter(esActivo).length}<span className="text-sm font-normal text-neutral-400">/{conectados.length}</span></b>
-          <span className="whitespace-nowrap text-xs text-neutral-500">lo usaron ({dias} d)</span>
-        </button>
-        <button onClick={() => alternar('pagando')} className={`${stat} ${filtroUso === 'pagando' ? statOn : ''}`}>
-          <b className="text-xl font-semibold tabular-nums text-neutral-900">{pagando.length}</b>
-          <span className="whitespace-nowrap text-xs text-neutral-500">pagando{cobro ? ` ≈ ${usd(cobro.recurrente)}/mes` : ''}</span>
-        </button>
-        <button onClick={onPagos} className={`${stat} relative !border-lime-300 !bg-lime-50 hover:!border-lime-400`} title={cobro ? `${cobro.pagos_mes} pago${cobro.pagos_mes === 1 ? '' : 's'} este mes · mes anterior ${usd(cobro.anterior)}. Toca para ver los pagos.` : 'Ver los pagos'}>
-          <b className="text-xl font-semibold tabular-nums text-neutral-900">{cobro ? usd(cobro.mes) : '—'}</b>
-          <span className="whitespace-nowrap text-xs text-neutral-500 group-hover:text-neutral-800">cobrado este mes ›</span>
-          {pagosPendientes > 0 && (
-            <span className="ml-1 self-center whitespace-nowrap rounded-full bg-red-500 px-1.5 py-px text-[10px] font-bold text-white" title="Pagos por revisar">
-              {pagosPendientes} por revisar
-            </span>
-          )}
-        </button>
-        {casos > 0 && <>
-            <button onClick={onSoporte} className={`${stat} !border-amber-300 !bg-amber-50 text-sm font-semibold text-amber-800 hover:!border-amber-400`}>
-            <Icono n="salvavidas" className="h-4 w-4 self-center" /> {casos} caso{casos === 1 ? '' : 's'} de soporte
-          </button>
-        </>}
-      </div>
-
       {/* Franja 2 · la barra de trabajo */}
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
         <div className="flex items-center gap-2">
@@ -312,19 +258,11 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
           <h3 className="flex items-baseline gap-2 px-1">
             <span className={`text-xs font-semibold uppercase tracking-wide ${g.k === 'atender' ? 'text-amber-700' : 'text-neutral-500'}`}>{g.t}</span>
             <span className="text-xs font-semibold tabular-nums text-neutral-400">{g.filas.length}</span>
-            {g.k === 'atender'
-              ? <span className="flex flex-wrap items-baseline gap-x-1 text-[11px]">
-                  {MOTIVOS.map(mo => ({ ...mo, n: atender.filter(x => x.m?.k === mo.k).length })).filter(mo => mo.n > 0).map(mo => {
-                    const f = `m_${mo.k}` as FiltroUso
-                    return <button key={mo.k} onClick={() => alternar(f)}
-                      className={`rounded-full px-1.5 py-px ${filtroUso === f ? 'bg-amber-600 font-semibold text-white' : 'text-amber-800 hover:bg-amber-50'}`}>· {mo.t(mo.n)}</button>
-                  })}
-                </span>
-              : <span className="hidden text-[11px] text-neutral-400 sm:inline">· {g.ayuda}</span>}
+            {<span className="hidden text-xs text-neutral-400 sm:inline">· {g.ayuda}</span>}
           </h3>
           <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
             <div className={`hidden ${COLS} gap-4 border-b border-neutral-100 bg-neutral-50 px-4 py-1.5 text-[11px] font-medium text-neutral-500 md:grid`}>
-              <span>Cliente</span><span>Cuenta</span><span>Último uso</span><span>Actividad ({dias} días)</span><span>{g.k === 'atender' ? 'Qué pasa' : 'Uso'}</span><span />
+              <span>Cliente</span><span>Cuenta</span><span>Último uso</span><span>{g.k === 'atender' ? 'Qué pasa' : 'Cómo lo usa'}</span><span />
             </div>
             <ul className="divide-y divide-neutral-100">
               {g.filas.map(({ b, e, n, act, m }) => {
@@ -333,18 +271,19 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
                   : e.propia || b.interna ? 'bg-neutral-900 text-white'
                   : n === 'integrado' ? 'bg-emerald-100 text-emerald-800' : n === 'parcial' ? 'bg-lime-100 text-lime-800' : 'bg-neutral-100 text-neutral-500'
                 const dormido = !!e.cuentas && diasSin(e.ultimo_uso ?? e.abierta_at) > 7
+                const usado = e.en_linea
+                  ? <span className="font-medium text-emerald-700"><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />usando ahora</span>
+                  : <span className={dormido ? 'font-medium text-red-600' : 'text-neutral-500'}>{e.ultimo_uso ? `usó ${hace(e.ultimo_uso)}` : e.abierta_at ? `entró ${hace(e.abierta_at)}` : 'nunca entró'}</span>
                 return (
                   <li key={b.id} role="button" tabIndex={0} onClick={() => onAbrir(b.id)}
                     onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onAbrir(b.id) } }}
                     className={`group grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 px-4 py-3 outline-none transition-colors hover:bg-neutral-50 focus-visible:bg-lime-50 md:gap-4 ${COLS_MD} ${abierta === b.id ? 'bg-lime-50/70' : ''}`}>
-                    {/* Cliente */}
-                    <div className="flex min-w-0 items-start gap-3">
-                      <span aria-hidden className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${color}`}>{b.nombre.trim().charAt(0).toUpperCase()}</span>
-                      <div className="min-w-0">
-                        <div className="truncate font-medium text-neutral-900">{b.nombre}{e.propia && <span className="ml-1.5 rounded bg-neutral-900 px-1.5 py-px align-middle text-[10px] font-semibold text-white">TÚ</span>}</div>
-                        <div className="truncate text-[11px] text-neutral-400" title={[b.detalle, e.cuentas].filter(Boolean).join(' · ')}>{b.detalle}{e.cuentas ? ` · ${e.cuentas}` : ''}</div>
-                        {b.extra}
-                      </div>
+                    {/* 28-11 (el dueño: «cada cliente da mucha info y es confusa»): la fila dice solo quién es, en qué está su
+                        cuenta, cuándo lo usó y UNA conclusión (qué pasa o cómo lo usa) con el paso que sigue. El detalle
+                        (país, usuario, cuentas de ML, inventario, qué usó y cuánto) vive en la ficha y en el globo de ayuda. */}
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${color}`}>{b.nombre.trim().charAt(0).toUpperCase()}</span>
+                      <div className="min-w-0 truncate font-medium text-neutral-900">{b.nombre}{e.propia && <span className="ml-1.5 rounded bg-neutral-900 px-1.5 py-px align-middle text-[10px] font-semibold text-white">TÚ</span>}</div>
                     </div>
                     {/* Contacto directo (móvil: arriba a la derecha; escritorio: al final) */}
                     <div className="flex items-center justify-end gap-0.5 md:order-last">
@@ -355,7 +294,7 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
                           className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50">
                           {entrando === b.id
                             ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-700" aria-hidden />
-                            : <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>}
+                            : <Icono n="ojo" className="h-4 w-4" />}
                         </button>
                       )}
                       {b.whatsapp && <a href={waLink(b.whatsapp)} target="_blank" rel="noreferrer" onClick={ev => ev.stopPropagation()} title={`WhatsApp ${b.whatsapp}`} aria-label={`WhatsApp de ${b.nombre}`}
@@ -368,31 +307,20 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
                       </a>}
                       <span aria-hidden className="hidden w-4 text-center text-neutral-300 group-hover:text-neutral-500 md:inline">›</span>
                     </div>
-                    {/* Cuenta */}
-                    <div className="col-span-2 min-w-0 pl-11 md:col-span-1 md:pl-0">{b.cuenta}</div>
-                    {/* Último uso */}
-                    <div className="col-span-2 flex items-baseline gap-2 pl-11 text-xs md:col-span-1 md:block md:pl-0">
-                      {e.en_linea
-                        ? <span className="font-medium text-emerald-700"><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />ahora</span>
-                        : <span className={dormido ? 'font-medium text-red-600' : 'text-neutral-700'}>{e.ultimo_uso ? hace(e.ultimo_uso) : e.abierta_at ? `entró ${hace(e.abierta_at)}` : 'nunca'}</span>}
-                      {e.usuarios_7d > 1 && <div className="text-[11px] text-neutral-400">{e.usuarios_7d} personas</div>}
+                    {/* Cuenta (en celular, con el último uso al lado) */}
+                    <div className="col-span-2 flex min-w-0 flex-wrap items-baseline gap-x-2 pl-11 md:col-span-1 md:block md:pl-0">
+                      {b.cuenta}
+                      <span className="text-xs md:hidden">{usado}</span>
                     </div>
-                    {/* Actividad */}
-                    <div className="col-span-2 min-w-0 pl-11 md:col-span-1 md:pl-0" title={`${act} cosas hechas en el sistema en ${dias} días${queUsa(e) ? `: ${queUsa(e)}` : ''}`}>
-                      <div className="flex items-center gap-2">
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-100">
-                          <div className="h-full rounded-full bg-lime-500" style={{ width: `${e.propia ? 100 : Math.round((act / maxAct) * 100)}%` }} />
-                        </div>
-                        <b className="w-12 text-right text-xs tabular-nums text-neutral-800">{act.toLocaleString('de-DE')}</b>
-                      </div>
-                      <div className="mt-0.5 truncate text-[11px] text-neutral-400">{e.ventas} ventas{usoCorto(e) ? ` · ${usoCorto(e)}` : ''}</div>
-                    </div>
-                    {/* Qué pasa / Uso */}
-                    <div className="col-span-2 min-w-0 pl-11 md:col-span-1 md:pl-0">
+                    {/* Último uso (escritorio) */}
+                    <div className="hidden text-xs md:block">{usado}</div>
+                    {/* Una sola conclusión: qué pasa (si pide atención) o cómo lo usa, y el paso que sigue. */}
+                    <div className="col-span-2 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 pl-11 md:col-span-1 md:block md:pl-0"
+                      title={`${act} cosas hechas en el sistema en ${dias} días · ${e.ventas} ventas${queUsa(e) ? `: ${queUsa(e)}` : ''}`}>
                       {m
-                        ? <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${m.grave ? 'bg-red-50 text-red-700 ring-red-200' : 'bg-amber-50 text-amber-800 ring-amber-200'}`}>{m.t}</span>
-                        : !e.propia && <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${NIVEL[n].c}`}>{NIVEL[n].t}</span>}
-                      {paso && <div className="mt-1 text-[11px] leading-snug text-neutral-500">→ {paso}</div>}
+                        ? <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${m.grave ? 'bg-red-50 text-red-700 ring-red-200' : 'bg-amber-50 text-amber-800 ring-amber-200'}`}>{m.t}</span>
+                        : !e.propia && <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${NIVEL[n].c}`}>{NIVEL[n].t}</span>}
+                      {paso && <span className="text-xs leading-snug text-neutral-500 md:mt-1 md:block">→ {paso}</span>}
                     </div>
                   </li>
                 )
@@ -402,10 +330,9 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
         </section>
       ))}
 
-      <p className="text-[11px] text-neutral-400">
-        Actividad: todo lo hecho en el sistema en {dias} días (preguntas y mensajes respondidos, guías impresas y reportadas,
-        calificaciones, stock e IA). Integrado: responde la mitad o más de las preguntas aquí y pasa la mitad o más de las ventas por
-        Despachos. “Último uso” es cuando tocó algo de verdad, no la pestaña abierta (se mide desde el 15/10).
+      <p className="text-xs text-neutral-400">
+        Integrado: responde aquí la mitad o más de sus preguntas y pasa la mitad o más de sus ventas por Despachos. Pasa el mouse
+        sobre la conclusión para ver qué usó y cuánto.
       </p>
     </div>
   )

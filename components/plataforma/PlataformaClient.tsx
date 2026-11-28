@@ -12,13 +12,14 @@ import InternoPanel from './InternoPanel'
 import IaClientesPanel from './IaClientesPanel'
 import NovedadesCard from './NovedadesCard'
 import AprendizajePanel from './AprendizajePanel'
-import AdopcionPanel, { type BaseCliente, type FiltroUso, type ResumenCobro, waLink } from './AdopcionPanel'
+import AdopcionPanel, { type BaseCliente, type FiltroUso } from './AdopcionPanel'
 import PlanCliente from './PlanCliente'
 import InventarioCliente from './InventarioCliente'
 import SoportePanel from './SoportePanel'
-import { PanelPagos } from './CobrosPanel'
+import { PanelPagos, type PestanaPagos } from './CobrosPanel'
 import Segmentos from './Segmentos'
 import HoyPanel from './HoyPanel'
+import NegocioPanel from './NegocioPanel'
 import { Icono, Punto, Pliegue, type NombreIcono } from './Iconos'
 import { soloRadar as soloRadarModulos } from '@/lib/modulos'
 import { DIAS_PRUEBA, ETIQUETA_ESTADO, estadoEfectivo, type EstadoCuenta } from '@/lib/cuenta'
@@ -120,19 +121,20 @@ function fraseCuenta(e: Empresa, hoy: string): { icono: NombreIcono; texto: stri
 }
 
 function FraseCuenta({ e, hoy }: { e: Empresa; hoy: string }) {
+  // 28-11 (el dueño: menos ruido): una sola línea. Estado en negro y el detalle en gris al lado (antes dos líneas y el
+  // chip «Autoregistro»: de dónde vino se ve en la ficha → Contacto).
   const f = fraseCuenta(e, hoy)
   return (
-    <div className="min-w-[10rem]">
-      <div className="whitespace-nowrap text-xs font-medium text-neutral-800"><Icono n={f.icono} className={`mr-1 h-3.5 w-3.5 ${f.alerta ? 'text-amber-600' : 'text-neutral-500'}`} />{f.texto}{e.fundador && <span className="ml-1 text-amber-600" title="Fundador"><Icono n="estrella" className="h-3 w-3" titulo="Fundador" /></span>}
-        {e.origen === 'autoregistro' && <span className="ml-1.5 rounded-full bg-sky-50 px-1.5 py-px text-[10px] font-semibold text-sky-800 ring-1 ring-inset ring-sky-200" title="Se registró solo en /registro (prueba de 15 días)">Autoregistro</span>}</div>
-      {f.extra && <div className={`text-[11px] ${f.alerta ? 'text-amber-700' : 'text-neutral-500'}`}>{f.extra}</div>}
+    <div className="min-w-0 text-xs">
+      <span className="whitespace-nowrap font-medium text-neutral-800"><Icono n={f.icono} className={`mr-1 h-3.5 w-3.5 ${f.alerta ? 'text-amber-600' : 'text-neutral-500'}`} />{f.texto}{e.fundador && <span className="ml-1 text-amber-600" title="Fundador"><Icono n="estrella" className="h-3 w-3" titulo="Fundador" /></span>}</span>
+      {f.extra && <span className={f.alerta ? 'text-amber-700' : 'text-neutral-500'}> · {f.extra}</span>}
     </div>
   )
 }
 
 // 28-11 (Fase 2): pestañas de Plataforma y de la ficha, con su nombre en la dirección.
-type Vista = 'hoy' | 'uso' | 'soporte' | 'programas' | 'novedades' | 'interno'
-const VISTA_URL: Record<Vista, string> = { hoy: 'hoy', uso: 'clientes', soporte: 'soporte', programas: 'ofertas', novedades: 'comunicacion', interno: 'interno' }
+type Vista = 'hoy' | 'uso' | 'negocio' | 'soporte' | 'programas' | 'novedades' | 'interno'
+const VISTA_URL: Record<Vista, string> = { hoy: 'hoy', uso: 'clientes', negocio: 'negocio', soporte: 'soporte', programas: 'ofertas', novedades: 'comunicacion', interno: 'interno' }
 type TabFicha = 'resumen' | 'plan' | 'modulos' | 'personas' | 'historial'
 const TABS_FICHA: { k: TabFicha; t: string }[] = [
   { k: 'resumen', t: 'Resumen' }, { k: 'plan', t: 'Plan y pagos' }, { k: 'modulos', t: 'Módulos e IA' },
@@ -190,6 +192,8 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   // desde «Por atender»; Vencen/Pagando son filtros de la lista; las personas viven en la ficha y el buscador las encuentra.
   const [filtroUso, setFiltroUso] = useState<FiltroUso>('todos')
   const [verPagos, setVerPagos] = useState(false)
+  // 28-11: desde Hoy se abren los pagos por revisar; desde Negocio, los ya pagados.
+  const [pestanaPagos, setPestanaPagos] = useState<PestanaPagos>('pendientes')
   const verSoporte = (caso?: number) => { if (caso) setCasoSoporte(caso); setVista('soporte') }
   const [hoy, setHoy]           = useState('')
   const [borrar, setBorrar]     = useState<Empresa | null>(null)
@@ -249,7 +253,6 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   // Lo que espera por ti (franja de Uso y número en las pestañas): pagos reportados y casos de soporte abiertos.
   const [pendientes, setPendientes] = useState<{ pagos: number; casos: number }>(() => ({
     pagos: ((inicial?.cobros as { pendientes?: unknown[] } | null)?.pendientes ?? []).length, casos: 0 }))
-  const [cobro, setCobro] = useState<ResumenCobro | null>(() => resumenCobro(inicial?.cobros))
   const leerPendientes = useCallback(() => {
     Promise.all([
       fetch('/api/plataforma/cobros').then(r => (r.ok ? r.json() : null)).catch(() => null),
@@ -259,8 +262,6 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
         pagos: c?.pendientes ? c.pendientes.length : p.pagos,
         casos: s?.casos ? s.casos.filter((x: { estado: string }) => x.estado === 'abierto').length : p.casos,
       }))
-      const r = resumenCobro(c)
-      if (r) setCobro(r)
     })
   }, [])
   useEffect(() => { leerPendientes(); const t = setInterval(leerPendientes, 120_000); return () => clearInterval(t) }, [leerPendientes])
@@ -385,7 +386,6 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
       || (e.estado === 'activo' && !!e.plan_hasta && diasHasta(e.plan_hasta, hoy) <= 3),
     detalle: `${e.country}${e.organizacion !== e.nombre ? ` · ${e.organizacion}` : ''}${e.admins ? ` · ${e.admins}` : ''}`,
     cuenta: <FraseCuenta e={e} hoy={hoy} />,
-    extra: e.inventario ? <LineaInventario u={e.inventario} conPagos={e.modulos.includes('pagos_me')} /> : undefined,
   })
   const baseHoy = empresas.filter(e => puedeEntrar(e, hoy) && !soloRadar(e)).map(aBase)
 
@@ -402,8 +402,8 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
       {/* En celular las pestañas no caben: se deslizan de lado dentro de su línea (antes ensanchaban la página). */}
       <div role="tablist" aria-label="Secciones de Plataforma" className="flex gap-1 shadow-[inset_0_-1px_0_#e5e5e5] overflow-x-auto [scrollbar-width:none]">
         {/* 14-11: el número gris = cuántos; el rojo = algo por atender (pagos por revisar, casos de soporte abiertos). */}
-        {([['hoy', 'Hoy', null, pendientes.pagos + pendientes.casos], ['uso', 'Clientes', empresas.length ? clientesActivos : null, 0],
-           ['soporte', 'Soporte', null, pendientes.casos], ['programas', 'Ofertas', null, 0],
+        {([['hoy', 'Hoy', null, pendientes.pagos + pendientes.casos], ['uso', 'Clientes', empresas.length ? clientesActivos : null, 0], ['negocio', 'Negocio', null, 0],
+           ['soporte', 'Soporte', null, 0], ['programas', 'Ofertas', null, 0],
            ['novedades', 'Comunicación', null, 0], ['interno', 'Interno', null, 0]] as const).map(([v, t, n, alerta]) => (
           <button key={v} role="tab" aria-selected={vista === v} onClick={() => setVista(v)}
             className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-sm transition-colors ${vista === v ? 'border-neutral-900 font-semibold text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>
@@ -416,9 +416,11 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
 
       {vista === 'hoy' ? (
           <HoyPanel base={baseHoy} inicialCobros={inicial?.cobros ?? null} refrescar={`${pendientes.pagos}-${pendientes.casos}`}
-            onPagos={() => setVerPagos(true)} onSoporte={verSoporte} onAbrir={abrirEmpresa}
+            onPagos={() => { setPestanaPagos('pendientes'); setVerPagos(true) }} onSoporte={verSoporte} onAbrir={abrirEmpresa}
             onNovedades={() => { setNovedadesSub('novedades'); setVista('novedades') }} />
         )
+        : vista === 'negocio' ? <NegocioPanel onPagos={() => { setPestanaPagos('pagados'); setVerPagos(true) }}
+            onGastoIA={() => { setInterno('ia'); setVista('interno') }} />
         : vista === 'soporte' ? <SoportePanel inicial={casoSoporte} />
         : vista === 'novedades' ? <>
           <Segmentos etiqueta="Comunicación" valor={novedadesSub} onCambio={setNovedadesSub} items={[
@@ -442,10 +444,8 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
           onCreada={msg => { setNueva(false); setAviso(msg); cargar() }} />
       )}
 
-      <AdopcionPanel filtro={filtroUso} onFiltro={setFiltroUso} cobro={cobro} abierta={abierta} onAbrir={id => { setError(null); setAviso(null); setAbierta(id) }}
-        onVerComo={verComo} buscar={buscar} onBuscar={setBuscar} pagosPendientes={pendientes.pagos} casos={pendientes.casos}
-        onPagos={() => setVerPagos(true)} onSoporte={() => verSoporte()}
-        base={activas.map(aBase)} />
+      <AdopcionPanel filtro={filtroUso} onFiltro={setFiltroUso} abierta={abierta} onAbrir={id => { setError(null); setAviso(null); setAbierta(id) }}
+        onVerComo={verComo} buscar={buscar} onBuscar={setBuscar} base={activas.map(aBase)} />
 
       {/* Solo Radar (12-11): plegados como los inactivos. Con la búsqueda se abren solos si hay coincidencias. */}
       {totalRadar.length > 0 && (
@@ -508,7 +508,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
       {/* 14-11 (el dueño): los pagos en un panel lateral (por revisar · pagados · datos), abierto desde «cobrado este mes»
           o desde el botón del aviso de Telegram (?vista=cobros). 28-11: también desde Hoy, por eso va fuera de Clientes. */}
       {verPagos && (
-        <PanelPagos inicial={inicial?.cobros ?? null} pendientes={pendientes.pagos} onCerrar={cerrarPagos}
+        <PanelPagos inicial={inicial?.cobros ?? null} pendientes={pendientes.pagos} pestana={pestanaPagos} onCerrar={cerrarPagos}
           onCambio={() => { leerPendientes(); cargar() }} onAbrir={id => { setVerPagos(false); abrirOrganizacion(id) }} />
       )}
 
@@ -545,16 +545,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                   {sel.country} · {sel.organizacion} · {sel.usuarios} usuario{sel.usuarios === 1 ? '' : 's'}
                 </div>
               </div>
-              {/* 28-11 (Fase 2): atajos a mano, sin bajar por la ficha. */}
               <div className="flex shrink-0 items-center gap-1">
-                {(sel.registro?.whatsapp ?? sel.admin_whatsapp) && (
-                  <a href={waLink((sel.registro?.whatsapp ?? sel.admin_whatsapp)!)} target="_blank" rel="noreferrer" aria-label={`Escribirle por WhatsApp a ${sel.nombre}`}
-                    title={`WhatsApp ${sel.registro?.whatsapp ?? sel.admin_whatsapp}`} className="rounded p-1.5 text-emerald-700 hover:bg-neutral-100"><Icono n="whatsapp" className="h-4 w-4" /></a>
-                )}
-                {sel.id !== empresaActual && sel.is_active && sel.admin_id && (
-                  <button onClick={() => verComo(sel.id, sel.admin_id!)} aria-label={`Ver la cuenta de ${sel.nombre} como su administrador`}
-                    title="Ver su cuenta tal como la ven (solo lectura, no se enteran)" className="rounded p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800"><Icono n="ojo" className="h-4 w-4" /></button>
-                )}
                 <button onClick={() => setAbierta(null)} aria-label="Cerrar la ficha" className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"><Icono n="x" className="h-5 w-5" /></button>
               </div>
             </div>
@@ -574,7 +565,8 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
               {tabFicha === 'resumen' && <>
               <section>
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Cuenta</h3>
-                <div className="mb-2"><FraseCuenta e={sel} hoy={hoy} /></div>
+                <div className="mb-2 space-y-0.5"><FraseCuenta e={sel} hoy={hoy} />
+                  {sel.inventario && <LineaInventario u={sel.inventario} conPagos={sel.modulos.includes('pagos_me')} />}</div>
                 {sel.estado !== 'propietario' && sel.is_active && (
                   <div className="mb-2 flex flex-wrap gap-2">
                     <button onClick={() => marcarInterna(sel, !sel.interna)} className="btn-secondary text-xs"
@@ -614,19 +606,23 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
               <section className="border-t border-neutral-100 pt-4 space-y-2">
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Acciones</h3>
                 <div className="flex flex-wrap gap-2">
-                  <button disabled={sel.id === empresaActual}
-                    onClick={() => actualizar(sel, { is_active: !sel.is_active })}
-                    title={sel.id === empresaActual ? 'Es la empresa en la que estás' : undefined}
-                    className="btn-secondary text-xs disabled:opacity-50 disabled:cursor-not-allowed">
-                    {sel.is_active ? 'Desactivar (saca a sus usuarios)' : 'Activar'}
-                  </button>
+                  {/* 28-11 (el dueño: sin opciones repetidas): a un cliente se lo para con «Pausar» (arriba, en Cuenta);
+                      desactivar queda dentro del paso de eliminar. Aquí solo para tus empresas, las internas (no se pausan) o para volver a activar. */}
+                  {(!sel.is_active || sel.estado === 'propietario' || sel.interna) && (
+                    <button disabled={sel.id === empresaActual}
+                      onClick={() => actualizar(sel, { is_active: !sel.is_active })}
+                      title={sel.id === empresaActual ? 'Es la empresa en la que estás' : undefined}
+                      className="btn-secondary text-xs disabled:opacity-50 disabled:cursor-not-allowed">
+                      {sel.is_active ? 'Desactivar (saca a sus usuarios)' : 'Activar'}
+                    </button>
+                  )}
                   {sel.estado !== 'propietario' && (
                     <button onClick={() => { setError(null); setAviso(null); setBorrar(sel) }}
                       className="btn-secondary text-xs text-red-600">Eliminar con todos sus datos…</button>
                   )}
                 </div>
                 <p className="text-xs text-neutral-400">
-                  Desactivar saca a sus usuarios; los datos se conservan. Eliminar la borra con TODOS sus datos (primero hay que desactivarla).
+                  Eliminar la borra con TODOS sus datos y no se puede deshacer. Para que solo deje de entrar, usa «Pausar».
                 </p>
                 {/* 26-10: el cuadro de eliminar va aquí, donde se tocó el botón (antes salía arriba de la página y no se veía). */}
                 {borrar?.id === sel.id && (
@@ -709,14 +705,6 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
       )}
     </div>
   )
-}
-
-/** Lo cobrado para las cifras de Clientes (de /api/plataforma/cobros): este mes y lo que entra al mes con los planes de hoy. */
-function resumenCobro(c: unknown): ResumenCobro | null {
-  const d = c as { ingresos?: { mes: number; pagos_mes: number; anterior: number }; pagando?: { monto: number | null; ciclo: string | null }[] } | null
-  if (!d?.ingresos) return null
-  const recurrente = (d.pagando ?? []).reduce((a, p) => a + (p.monto ?? 0) / (p.ciclo === 'trimestral' ? 3 : 1), 0)
-  return { ...d.ingresos, recurrente }
 }
 
 function NuevaEmpresa({ modulos, onCancelar, onCreada }: {
