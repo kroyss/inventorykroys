@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { Icono } from './Iconos'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 
 type Serie = 'automatizaciones' | 'mercadoenvios' | 'inventario'
@@ -84,7 +85,7 @@ export default function AprendizajePanel({ sub }: { sub: 'videos' | 'clientes' }
   return (
     <div className="space-y-6">
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">{error}</div>}
-      {aviso && <div className="bg-lime-50 border border-lime-300 text-lime-900 px-4 py-2 rounded text-sm">✓ {aviso}</div>}
+      {aviso && <div className="bg-lime-50 border border-lime-300 text-lime-900 px-4 py-2 rounded text-sm" role="status"><Icono n="check" className="mr-1 h-3.5 w-3.5" />{aviso}</div>}
 
       {sub === 'videos' && <>
       {!agregando ? (
@@ -235,7 +236,7 @@ export default function AprendizajePanel({ sub }: { sub: 'videos' | 'clientes' }
                         <div className="flex items-center gap-2">
                           <div className="h-1.5 flex-1 rounded-full bg-neutral-100 overflow-hidden"><div className={`h-full ${p === 100 ? 'bg-lime-500' : 'bg-sky-400'}`} style={{ width: `${p}%` }} /></div>
                           <span className="text-xs num text-neutral-600">{a.completados}/{activosAuto}</span>
-                          {p === 100 && <span className="text-xs text-lime-700 font-medium">✓ listo</span>}
+                          {p === 100 && <span className="text-xs text-lime-700 font-medium"><Icono n="check" className="mr-0.5 h-3 w-3" />listo</span>}
                         </div>
                         {a.viendo && (
                           <div className="mt-0.5 text-[11px] text-sky-700">

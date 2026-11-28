@@ -152,7 +152,7 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   Radar tiene, al entrar al Radar por primera vez, **10 búsquedas en 7 días** con la vista bloqueada: solo ve productos al
   gastar una búsqueda, solo la primera página, sin lo nuevo del mes, sellos, filtros Pro ni Competencia. Al terminar queda
   en solo lectura con su cabina y el botón para activar el Radar. Una prueba por persona (mismo equipo y conexión en 30 días
-  = sin prueba). El dueño la sigue en **Plataforma → Programas y promos → Prueba Radar** (búsquedas usadas, si sigue,
+  = sin prueba). El dueño la sigue en **Plataforma → Ofertas → Prueba Radar** (búsquedas usadas, si sigue,
   terminó o pagó, contacto) y con el **ojo** ve su Radar tal como lo ven, en solo lectura (no gasta sus búsquedas).
 
 ---

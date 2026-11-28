@@ -32,6 +32,12 @@ select:focus-visible, textarea:focus-visible {
   border-color: var(--marca-fuerte);
   box-shadow: 0 0 0 3px rgb(163 230 53 / 0.35);
 }
+/* 28-11 (Plataforma, Fase 1): foco de teclado visible en botones, enlaces y filas clickeables dentro de .foco-visible
+   (no aparece al hacer clic con el mouse: solo con :focus-visible). */
+.foco-visible :is(button, a, summary, [role=button], [tabindex]):focus-visible {
+  outline: 2px solid var(--marca-fuerte);
+  outline-offset: 2px;
+}
 .num { font-variant-numeric: tabular-nums; }
 
 .btn-primary {

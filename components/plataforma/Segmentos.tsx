@@ -1,6 +1,6 @@
 'use client'
 
-/** Selector segmentado de Plataforma (14-11): el mismo control en Clientes, Novedades y cursos, Programas e Interno.
+/** Selector segmentado de Plataforma (14-11): el mismo control en Clientes, Comunicación, Ofertas e Interno.
  *  `n` = contador gris; `alerta` = contador rojo (algo por atender). En celular se desliza de lado. */
 export type Segmento<K extends string> = { k: K; t: string; n?: number | null; alerta?: number | null }
 

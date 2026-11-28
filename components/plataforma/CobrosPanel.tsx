@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
+import { Icono } from './Iconos'
 
 // Plataforma → Cobros (02-11-2026, migración 141): los pagos que los clientes reportan en Mi plan. Se confirma a mano
 // en el banco o en Binance y se aprueba (activa/renueva el plan como Plan y pagos) o se rechaza con un motivo que el
@@ -107,7 +108,7 @@ export default function CobrosPanel({ inicial = null, onCambio, onAbrir, modo, c
               <a href={`/api/mi-plan/comprobante/${k.id}`} target="_blank" rel="noopener noreferrer" className="shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/api/mi-plan/comprobante/${k.id}`} alt="Captura del pago" className={`${compacto ? 'h-24 w-24' : 'h-32 w-32'} object-cover rounded border border-neutral-200 bg-neutral-50`}
-                  onError={e => { (e.currentTarget as HTMLImageElement).replaceWith(Object.assign(document.createElement('span'), { textContent: '📄 Ver PDF', className: 'text-sm text-sky-700' })) }} />
+                  onError={e => { (e.currentTarget as HTMLImageElement).replaceWith(Object.assign(document.createElement('span'), { textContent: 'Ver PDF', className: 'text-sm text-sky-700' })) }} />
               </a>
             )}
             <div className="flex-1 min-w-0 text-sm space-y-1">
@@ -116,7 +117,7 @@ export default function CobrosPanel({ inicial = null, onCambio, onAbrir, modo, c
               <Desglose k={k} />
               <p className="text-base font-semibold">{usd(k.monto_usd)}{k.monto_bs ? <span className="font-normal text-neutral-600"> = {bs(k.monto_bs)} (BCV {k.tasa_bcv?.toLocaleString('de-DE', { maximumFractionDigits: 2 })})</span> : null}</p>
               <p>{METODO[k.metodo]} · ref. <b>{k.referencia}</b> · pagado el {ddmm(k.fecha_pago)}</p>
-              {k.repetida > 0 && <p className="text-red-700">⚠️ Esa referencia ya se reportó {k.repetida} vez/veces antes.</p>}
+              {k.repetida > 0 && <p className="text-red-700"><Icono n="alerta" className="mr-1 h-3.5 w-3.5" />Esa referencia ya se reportó {k.repetida} vez/veces antes.</p>}
               {rechazo?.id === k.id ? (
                 <div className="flex flex-wrap gap-2 pt-1">
                   <input autoFocus value={rechazo.motivo} onChange={e => setRechazo({ id: k.id, motivo: e.target.value })} maxLength={300}
@@ -243,7 +244,7 @@ export function PanelPagos({ inicial = null, pendientes, pestana: inicialPestana
               ))}
             </div>
           </div>
-          <button onClick={onCerrar} aria-label="Cerrar" className="text-xl leading-none text-neutral-400 hover:text-neutral-700">✕</button>
+          <button onClick={onCerrar} aria-label="Cerrar" className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"><Icono n="x" className="h-5 w-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4">
           <CobrosPanel key={pestana} modo={pestana} inicial={inicial} onCambio={onCambio} onAbrir={onAbrir} />

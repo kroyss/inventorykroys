@@ -4,6 +4,7 @@
 // eliminar). Ya no hay tabla aparte de personas: el buscador de Clientes las encuentra por usuario, nombre o correo.
 // Los «productos» por persona no se muestran: a qué entra cada cliente lo deciden los módulos de su empresa.
 import { useCallback, useEffect, useState } from 'react'
+import { Icono } from './Iconos'
 import { RowMenu } from '@/components/ui'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { hace } from './AdopcionPanel'
@@ -149,11 +150,11 @@ export default function PersonasEmpresa({ empresaId }: { empresaId: number }) {
               <form onSubmit={e => { e.preventDefault(); guardarEdicion(p) }} className="mt-3 space-y-2 border-t border-neutral-100 pt-3">
                 <label className="block text-[11px] text-neutral-500">Nombre
                   <input autoFocus value={editando.full_name} onChange={e => setEditando({ ...editando, full_name: e.target.value })}
-                    className="mt-0.5 w-full rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+                    className="mt-0.5 w-full rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm" />
                 </label>
                 <label className="block text-[11px] text-neutral-500">Correo (para recuperar la clave)
                   <input type="email" value={editando.email} onChange={e => setEditando({ ...editando, email: e.target.value })} placeholder="vacío = sin correo"
-                    className="mt-0.5 w-full rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+                    className="mt-0.5 w-full rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm" />
                 </label>
                 <div className="flex justify-end gap-2">
                   <button type="button" onClick={() => setEditando(null)} className="btn-secondary text-xs">Cancelar</button>
@@ -169,7 +170,7 @@ export default function PersonasEmpresa({ empresaId }: { empresaId: number }) {
                   <code className="rounded bg-white px-2 py-0.5 font-mono text-sm text-neutral-900 ring-1 ring-lime-200">{aviso.clave}</code>
                   <button type="button" onClick={() => navigator.clipboard?.writeText(aviso.clave!).catch(() => {})} className="font-medium underline">Copiar</button>
                 </>}
-                <button type="button" onClick={() => setAviso(null)} className="text-lime-700 hover:text-lime-900" aria-label="Cerrar">✕</button>
+                <button type="button" onClick={() => setAviso(null)} className="text-lime-700 hover:text-lime-900" aria-label="Cerrar"><Icono n="x" /></button>
               </div>
             )}
           </div>

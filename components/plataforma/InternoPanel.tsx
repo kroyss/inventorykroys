@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { Pliegue } from './Iconos'
 import { FUNCIONES_INTERNAS } from '@/lib/funcionesInternas'
 import { MODULOS } from '@/lib/modulos'
 
@@ -443,8 +444,8 @@ function EnQueSeGasta({ gasto }: { gasto: Gasto[] }) {
       {cuentas.length ? tabla(cuentas, totalC) : <p className="text-sm text-neutral-400">Sin llamadas de las cuentas en este período.</p>}
       {internas.length > 0 && (
         <div>
-          <button onClick={() => setVerInternas(v => !v)} className="text-sm text-neutral-600 hover:text-neutral-900">
-            {verInternas ? '▾' : '▸'} Tus pruebas internas, por prueba ({usd(totalI)})
+          <button onClick={() => setVerInternas(v => !v)} aria-expanded={verInternas} className="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900">
+            <Pliegue abierto={verInternas} /> Tus pruebas internas, por prueba ({usd(totalI)})
           </button>
           {verInternas && <div className="mt-2">{tabla(internas, totalI)}</div>}
         </div>

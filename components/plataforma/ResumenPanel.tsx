@@ -3,6 +3,7 @@
 // y los 5 clientes más activos de la semana (17-10; el avance por etapas repetía lo de Clientes).
 // Lee los mismos datos que Aprendizaje y Fundadores (no hay consultas nuevas).
 import { useEffect, useState } from 'react'
+import { Icono } from './Iconos'
 
 interface Uso {
   id: number; nombre: string; estado: string; fundador: boolean; prueba_hasta: string | null
@@ -112,7 +113,7 @@ export default function ResumenPanel({ onIr, inicial = null }: { onIr: (v: Vista
       <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
         <h2 className="px-4 py-3 border-b border-neutral-100 text-sm font-semibold text-neutral-900">Requiere atención</h2>
         {avisos.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-green-700 text-center">Todo al día ✓</p>
+          <p className="px-4 py-6 text-sm text-green-700 text-center"><Icono n="check" className="mr-1 h-3.5 w-3.5" />Todo al día</p>
         ) : (
           <ul className="divide-y divide-neutral-100">
             {avisos.map((a, i) => (

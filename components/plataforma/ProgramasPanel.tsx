@@ -11,18 +11,20 @@ import PruebasRadar from './PruebasRadar'
 const usd = (n: number) => `$${n.toLocaleString('de-DE', { maximumFractionDigits: 2 })}`
 const ddmm = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}`
 
-/** Plataforma → Programas y promos (12-11, fase 2): arriba lo que está vigente (planes, precios, promos, prueba de 15
+/** Plataforma → Ofertas (antes Programas y promos; 12-11, fase 2): arriba lo que está vigente (planes, precios, promos, prueba de 15
  *  días); abajo, plegado, el historial de los programas que ya pasaron (Despegue Grupo 1, Fundadores). Los precios se
  *  leen de lib/planes.ts (la misma fuente que /precios): aquí solo se miran. */
 export default function ProgramasPanel({ hoy, visitas }: { hoy: string; visitas: unknown }) {
   const radar = precioRadarMes(hoy || new Date().toLocaleDateString('en-CA', { timeZone: 'America/Caracas' }))
   // 14-11: segmentos en vez de una página larga con plegables al final (lo vigente primero; lo que pasó, aparte).
-  const [sub, setSub] = useState<'precios' | 'prueba' | 'radar' | 'despegue' | 'fundadores'>('precios')
+  const [sub, setSub] = useState<'precios' | 'prueba' | 'radar' | 'archivo'>('precios')
+  // 28-11 (el dueño, Fase 1): lo que ya pasó (Despegue Grupo 1, Fundadores) va junto en «Archivo», aparte de lo vigente.
+  const [archivo, setArchivo] = useState<'despegue' | 'fundadores'>('fundadores')
   return (
     <div className="space-y-4">
-      <Segmentos etiqueta="Programas y promos" valor={sub} onCambio={setSub} items={[
+      <Segmentos etiqueta="Ofertas" valor={sub} onCambio={setSub} items={[
         { k: 'precios', t: 'Planes y precios' }, { k: 'prueba', t: 'Prueba 15 días' }, { k: 'radar', t: 'Prueba Radar' },
-        { k: 'despegue', t: 'Despegue · Grupo 1' }, { k: 'fundadores', t: 'Fundadores' }]} />
+        { k: 'archivo', t: 'Archivo' }]} />
 
       {sub === 'precios' && <section className="space-y-3">
         <p className="text-sm text-neutral-500">Lo que se ofrece hoy. Es lo mismo que muestra la página pública de precios.</p>
@@ -81,14 +83,13 @@ export default function ProgramasPanel({ hoy, visitas }: { hoy: string; visitas:
 
       {sub === 'radar' && <section className="space-y-2"><PruebasRadar /></section>}
 
-      {sub === 'despegue' && <section className="space-y-2">
-        <p className="text-sm text-neutral-500">Programa que ya pasó: queda para consultar.</p>
-        <DespegueCard />
-      </section>}
-
-      {sub === 'fundadores' && <section className="space-y-2">
-        <p className="text-sm text-neutral-500">Programa concluido: la lista, las rondas y las postulaciones quedan para consultar.</p>
-        <FundadoresPanel />
+      {sub === 'archivo' && <section className="space-y-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="text-sm text-neutral-500">Programas que ya terminaron. Quedan para consultar.</p>
+          <Segmentos etiqueta="Programa" valor={archivo} onCambio={setArchivo} items={[
+            { k: 'fundadores', t: 'Fundadores' }, { k: 'despegue', t: 'Despegue · Grupo 1' }]} />
+        </div>
+        {archivo === 'despegue' ? <DespegueCard /> : <FundadoresPanel />}
       </section>}
     </div>
   )
