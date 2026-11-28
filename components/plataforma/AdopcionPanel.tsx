@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState, type ReactNode } from 'react'
+import { Icono } from './Iconos'
 
 // Plataforma → Clientes (2026-10-15; 17-10 ordenado por actividad): quién usa el sistema y qué usa. De cada
 // empresa, lo que hizo EN el sistema en el período (preguntas, mensajes, guías, reportes, calificaciones,
@@ -35,7 +36,7 @@ export const actividad = (e: Pick<Empresa, 'preguntas_sistema' | 'mensajes_siste
   e.preguntas_sistema + e.mensajes_sistema + e.guias + e.reportadas + e.calificadas_sistema + e.stock + e.ia
 
 const PAGOS_ME_ESTADO = {
-  vinculado:    { t: 'Pagos ME vinculado ✓', c: 'bg-emerald-50 text-emerald-800 ring-emerald-200', ayuda: 'El Asistente de envíos se conectó al menos una vez (o ya trajo pagos)' },
+  vinculado:    { t: 'Pagos ME vinculado', c: 'bg-emerald-50 text-emerald-800 ring-emerald-200', ayuda: 'El Asistente de envíos se conectó al menos una vez (o ya trajo pagos)' },
   intento:      { t: 'Pagos ME: lo intentó', c: 'bg-amber-50 text-amber-800 ring-amber-200', ayuda: 'Generó el código o instaló el programa, pero el Asistente nunca se conectó en Chrome' },
   sin_intentar: { t: 'Pagos ME: sin intentar', c: 'bg-neutral-50 text-neutral-500 ring-neutral-200', ayuda: 'Tiene el módulo activo, pero nunca generó el código ni instaló nada' },
 } as const
@@ -53,9 +54,9 @@ const usoCorto = (e: Empresa) => ([
 ] as [string, number][]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t, n]) => `${n} ${t}`).join(' · ')
 
 /** Por qué un cliente pide atención hoy (lo más urgente primero); null = va bien. 13-11 (el dueño). */
-type ClaveMotivo = 'vence' | 'sinml' | 'noentra' | 'sinuso'
-type Motivo = { k: ClaveMotivo; t: string; grave: boolean }
-function motivo(b: BaseCliente, e: Empresa, n: Nivel): Motivo | null {
+export type ClaveMotivo = 'vence' | 'sinml' | 'noentra' | 'sinuso'
+export type Motivo = { k: ClaveMotivo; t: string; grave: boolean }
+export function motivo(b: BaseCliente, e: Empresa, n: Nivel): Motivo | null {
   if (b.vence != null && b.vence <= 5) return { k: 'vence', t: b.vence < 0 ? 'Venció' : b.vence === 0 ? 'Vence hoy' : `Vence en ${b.vence} día${b.vence === 1 ? '' : 's'}`, grave: b.vence <= 1 }
   if (n === 'sin_conectar') return { k: 'sinml', t: 'No conectó MercadoLibre', grave: false }
   if (n === 'no_entra') return { k: 'noentra', t: `No entra (${hace(e.ultimo_uso ?? e.abierta_at)})`, grave: true }
@@ -67,7 +68,7 @@ const MOTIVOS: { k: ClaveMotivo; t: (n: number) => string }[] = [
   { k: 'noentra', t: n => `${n} no entra${n === 1 ? '' : 'n'}` }, { k: 'sinuso', t: n => `${n} no usa${n === 1 ? '' : 'n'} nada` },
 ]
 
-const waLink = (n: string) => `https://wa.me/${n.replace(/\D/g, '').replace(/^0/, '58')}`
+export const waLink = (n: string) => `https://wa.me/${n.replace(/\D/g, '').replace(/^0/, '58')}`
 
 /** Qué usa, con cuántas veces (solo lo que usó). */
 export function UsoChips({ e }: { e: Empresa }) {
@@ -94,13 +95,13 @@ export function UsoChips({ e }: { e: Empresa }) {
         </span>
       ))}
       {conexion && <span title={conexion.ayuda} className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] ring-1 ring-inset ${conexion.c}`}>{conexion.t}</span>}
-      {e.telegram && <span title="Vinculó los avisos por Telegram" className="whitespace-nowrap rounded-full bg-sky-50 px-2 py-0.5 text-[11px] text-sky-700">Telegram ✓</span>}
+      {e.telegram && <span title="Vinculó los avisos por Telegram" className="whitespace-nowrap rounded-full bg-sky-50 px-2 py-0.5 text-[11px] text-sky-700">Telegram <Icono n="check" className="h-3 w-3" /></span>}
       {pagosSinUso && <span title="Tiene Pagos ME activo pero no verificó pagos en el período" className="whitespace-nowrap rounded-full bg-neutral-50 px-2 py-0.5 text-[11px] text-neutral-400 ring-1 ring-inset ring-neutral-200">Pagos ME 0</span>}
     </div>
   )
 }
 
-function nivel(e: Empresa): Nivel {
+export function nivel(e: Empresa): Nivel {
   if (!e.cuentas) return 'sin_conectar'
   if (e.ventas === 0) return 'sin_ventas'
   // ultimo_uso se mide desde el 15/10: si falta, la última actividad (con pestaña abierta) es el tope.
@@ -229,7 +230,7 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
   const pagando = clientes.filter(x => x.b.pagando)
   const atender = clientes.filter(x => x.m)
   const filtroEspecial = NOMBRE_FILTRO[filtroUso]
-  const stat = 'group flex shrink-0 cursor-pointer items-baseline gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-left shadow-sm transition-all hover:-translate-y-px hover:border-neutral-300 hover:shadow-md active:translate-y-0'
+  const stat = 'group flex shrink-0 cursor-pointer items-baseline gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-left shadow-sm transition-[transform,box-shadow,border-color] motion-safe:hover:-translate-y-px hover:border-neutral-300 hover:shadow-md active:translate-y-0'
   const statOn = '!border-neutral-900 ring-1 ring-neutral-900'
 
   return (
@@ -261,7 +262,7 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
         </button>
         {casos > 0 && <>
             <button onClick={onSoporte} className={`${stat} !border-amber-300 !bg-amber-50 text-sm font-semibold text-amber-800 hover:!border-amber-400`}>
-            🆘 {casos} caso{casos === 1 ? '' : 's'} de soporte
+            <Icono n="salvavidas" className="h-4 w-4 self-center" /> {casos} caso{casos === 1 ? '' : 's'} de soporte
           </button>
         </>}
       </div>
@@ -279,12 +280,12 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
           </div>
           {filtroEspecial && (
             <button onClick={() => setFiltroUso('todos')} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white" title="Quitar el filtro">
-              {filtroEspecial} <span aria-hidden>✕</span>
+              {filtroEspecial} <Icono n="x" className="h-3 w-3" />
             </button>
           )}
         </div>
         <input type="search" value={buscar} onChange={ev => onBuscar(ev.target.value)} placeholder="Buscar empresa, usuario, nombre o correo…"
-          className="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+          className="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm" />
         <div className="flex items-center gap-2">
           <div className="inline-flex shrink-0 rounded-lg bg-neutral-100 p-0.5" aria-label="Período">
             {[7, 14, 30].map(d => (

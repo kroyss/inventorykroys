@@ -3,7 +3,7 @@ import { apiError } from '@/lib/apiError'
 import { soloDueno } from '@/lib/plataforma'
 import { dbGlobal } from '@/lib/db'
 
-// GET /api/plataforma/radar-pruebas (18-11, el dueño, mig 186): Programas y promos → Prueba Radar. Quién probó el Radar
+// GET /api/plataforma/radar-pruebas (18-11, el dueño, mig 186): Ofertas → Prueba Radar. Quién probó el Radar
 // (cuentas nuevas desde el 18-11: 10 búsquedas en 7 días), cuántas usó, si sigue, terminó o pagó, y su contacto del
 // registro. El avance lo reporta el Radar (radar_prueba_reportar). Solo el dueño de la plataforma.
 export async function GET() {

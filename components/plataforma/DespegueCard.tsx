@@ -3,6 +3,7 @@
 // mano cuando alguien paga: el cobro va por Telegram) y cómo va la página (entraron, vieron el video, tocaron
 // "Apartar mi cupo").
 import { useEffect, useState } from 'react'
+import { Icono } from './Iconos'
 import { CASO_FINAL } from '@/lib/despegue'
 
 interface Datos {
@@ -42,7 +43,7 @@ export default function DespegueCard() {
   return (
     <div className="rounded-xl border border-lime-300 bg-white px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-neutral-800">🚀 Programa Despegue{g ? <span className="font-normal text-neutral-500"> · {g.nombre}</span> : null}</p>
+        <p className="text-sm font-semibold text-neutral-800"><Icono n="cohete" className="mr-1 h-4 w-4 text-neutral-500" />Programa Despegue{g ? <span className="font-normal text-neutral-500"> · {g.nombre}</span> : null}</p>
         <a href={enlace} target="_blank" rel="noreferrer" className="text-xs text-neutral-500 underline hover:text-neutral-800">Ver la página ↗</a>
       </div>
       {g ? (

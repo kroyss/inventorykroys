@@ -1,5 +1,6 @@
 'use client'
 import { Fragment, useCallback, useEffect, useState } from 'react'
+import { Pliegue } from './Iconos'
 import { MODULOS } from '@/lib/modulos'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 
@@ -171,12 +172,20 @@ function Grupo({ titulo, detalle, vacio, items, fila, accion, plegado = false }:
   const [abierto, setAbierto] = useState(!plegado)
   return (
     <div className="space-y-2">
-      <div className={`flex flex-wrap items-center gap-2 ${plegado ? 'cursor-pointer select-none' : ''}`} onClick={plegado ? () => setAbierto(a => !a) : undefined}>
-        {plegado && <span className={`text-neutral-400 text-xs transition-transform ${abierto ? 'rotate-90' : ''}`}>▶</span>}
-        <span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${borrador ? 'text-amber-800' : 'text-lime-800'}`}>
-          <span className={`w-2 h-2 rounded-full ${borrador ? 'bg-amber-400' : 'bg-lime-500'}`} />{titulo} ({items.length})
-        </span>
-        <span className="text-xs text-neutral-500">{detalle}</span>
+      <div className="flex flex-wrap items-center gap-2">
+        {/* 28-11: lo que pliega es un botón (antes un div clickeable: no andaba con teclado). */}
+        {(() => {
+          const cab = <>
+            {plegado && <Pliegue abierto={abierto} />}
+            <span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${borrador ? 'text-amber-800' : 'text-lime-800'}`}>
+              <span className={`w-2 h-2 rounded-full ${borrador ? 'bg-amber-400' : 'bg-lime-500'}`} />{titulo} ({items.length})
+            </span>
+            <span className="text-xs text-neutral-500">{detalle}</span>
+          </>
+          return plegado
+            ? <button type="button" onClick={() => setAbierto(a => !a)} aria-expanded={abierto} className="flex flex-wrap items-center gap-2 text-left">{cab}</button>
+            : cab
+        })()}
         {accion && <span className="ml-auto">{accion}</span>}
       </div>
       {!abierto ? null : items.length === 0 ? (

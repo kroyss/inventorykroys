@@ -60,7 +60,7 @@ export default function ContactoEmpresa({ empresaId, registro, origen, creada, o
     </div>
   )
   const vacio = <span className="text-neutral-400">—</span>
-  const campo = 'mt-0.5 w-full rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800'
+  const campo = 'mt-0.5 w-full rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm'
 
   return (
     <div className="rounded-xl border border-neutral-200 p-3">

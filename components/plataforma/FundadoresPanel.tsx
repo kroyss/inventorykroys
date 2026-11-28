@@ -1,5 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
+import { Icono } from './Iconos'
 import VisitasFundadores from './VisitasFundadores'
 import { CUPOS_ESPERA, PREGUNTAS, PUNTO_NICK, type Pregunta } from '@/lib/fundadores'
 
@@ -32,7 +34,7 @@ const ESTADO: Record<Solicitud['estado'], { t: string; c: string }> = {
 }
 
 const FILTRO: Record<Filtro, string> = {
-  calificado: 'Por revisar', aprobado: 'Aprobados', espera: 'Lista de espera', rechazado: 'Rechazados', descartado: 'Descartados', todas: 'Todas', radar: '📡 Interés Radar',
+  calificado: 'Por revisar', aprobado: 'Aprobados', espera: 'Lista de espera', rechazado: 'Rechazados', descartado: 'Descartados', todas: 'Todas', radar: 'Interés Radar',
 }
 
 // Respuestas en filas: etiqueta corta + una pastilla por opción (verde = suma puntos) + los puntos de la fila.
@@ -69,6 +71,7 @@ const fecha = (s: string) => new Date(s).toLocaleString('es-VE', { day: '2-digit
 
 /** Plataforma → Fundadores: solicitudes del Programa Fundadores, por puntaje, y las tandas. */
 export default function FundadoresPanel() {
+  const confirmar = useConfirm()
   const [datos, setDatos] = useState<{ solicitudes: Solicitud[]; tandas: Tanda[]; maximo: number } | null>(null)
   const [filtro, setFiltro] = useState<Filtro>('calificado')
   const [error, setError] = useState<string | null>(null)
@@ -106,7 +109,7 @@ export default function FundadoresPanel() {
     cargar()
   }
   const borrarFoto = async (id: number) => {
-    if (!window.confirm('¿Borrar esta foto de la nota?')) return
+    if (!await confirmar({ title: 'Borrar la foto', message: '¿Borrar esta foto de la nota? No se puede deshacer.', confirmText: 'Borrar', danger: true })) return
     await fetch(`/api/plataforma/fundadores/fotos/${id}`, { method: 'DELETE' })
     cargar()
   }
@@ -238,13 +241,13 @@ export default function FundadoresPanel() {
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">{error}</div>}
       {aviso && (
         <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-lime-50 border border-lime-300 text-lime-900 px-4 py-2 rounded text-sm">
-          <span>✓ {aviso.texto}</span>
+          <span><Icono n="check" className="mr-1 h-3.5 w-3.5" />{aviso.texto}</span>
           {aviso.telegram && (
             <a href={`https://t.me/${aviso.telegram}`} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-2">
               Abrir @{aviso.telegram} en Telegram
             </a>
           )}
-          <button onClick={() => setAviso(null)} aria-label="Cerrar" className="ml-auto text-lime-700 hover:text-lime-900">✕</button>
+          <button onClick={() => setAviso(null)} aria-label="Cerrar" className="ml-auto text-lime-700 hover:text-lime-900"><Icono n="x" /></button>
         </div>
       )}
 
@@ -283,7 +286,7 @@ export default function FundadoresPanel() {
                     )}
                     {quiereRadar(s) && (
                       <span title="Marcó “Saber qué vender o qué traer”: posible cliente del Radar"
-                        className="text-[11px] rounded-full px-2 py-0.5 bg-violet-50 text-violet-800 ring-1 ring-inset ring-violet-200">📡 Interés Radar</span>
+                        className="text-[11px] rounded-full px-2 py-0.5 bg-violet-50 text-violet-800 ring-1 ring-inset ring-violet-200"><Icono n="radar" className="mr-0.5 h-3 w-3" />Interés Radar</span>
                     )}
                     <span className="text-xs text-neutral-400">{fecha(s.created_at)}</span>
                   </div>
@@ -292,13 +295,13 @@ export default function FundadoresPanel() {
                     <span>{PREGUNTAS.find(p => p.campo === 'ventas_mes')?.opciones.find(o => o.valor === s.ventas_mes)?.texto ?? (s.ventas_mes || '—')}</span>
                     {s.nick_ml
                       ? (v ? (v.encontrado
-                          ? <span className="text-emerald-700">✓ ML {v.nickname}{v.ventas_total != null ? ` · ${v.ventas_total.toLocaleString('de-DE')} ventas` : ''}</span>
-                          : <span className="text-amber-700">✗ ML: {v.motivo}</span>)
+                          ? <span className="text-emerald-700"><Icono n="check" className="mr-0.5 h-3 w-3" />ML {v.nickname}{v.ventas_total != null ? ` · ${v.ventas_total.toLocaleString('de-DE')} ventas` : ''}</span>
+                          : <span className="text-amber-700"><Icono n="x" className="mr-0.5 h-3 w-3" />ML: {v.motivo}</span>)
                         : <span>ML {s.nick_ml} (sin verificar)</span>)
                       : <span className="text-neutral-400">sin nick de ML</span>}
-                    {s.notas && <span className="text-neutral-400">📝 nota</span>}
-                    {s.sospechosa && <span className="text-amber-700">⚠ revisar</span>}
-                    <span className="ml-auto text-sky-700">{abiertas.has(s.id) ? 'Ocultar ▲' : 'Ver respuestas ▼'}</span>
+                    {s.notas && <span className="text-neutral-400"><Icono n="nota" className="mr-0.5 h-3 w-3" />nota</span>}
+                    {s.sospechosa && <span className="text-amber-700"><Icono n="alerta" className="mr-0.5 h-3 w-3" />revisar</span>}
+                    <span className="ml-auto inline-flex items-center gap-0.5 text-sky-700">{abiertas.has(s.id) ? 'Ocultar' : 'Ver respuestas'}<Icono n={abiertas.has(s.id) ? 'abajo' : 'derecha'} className="h-3 w-3" /></span>
                   </button>
                   {abiertas.has(s.id) && <>
                   <div className="pt-1"><Respuestas s={s} /></div>
@@ -307,11 +310,11 @@ export default function FundadoresPanel() {
                       <span>Nick ML: <a href={`https://www.mercadolibre.com.ve/perfil/vendedor/${encodeURIComponent(s.nick_ml)}`} target="_blank" rel="noreferrer"
                         title="Ver su perfil en MercadoLibre (reputación y calificaciones)" className="font-bold text-neutral-700 underline underline-offset-2 hover:text-neutral-900">{s.nick_ml} ↗</a> <span className="text-lime-700">+{PUNTO_NICK}</span></span>
                       {v ? (v.encontrado
-                        ? <span className="text-emerald-700">✓ {v.nickname} · {v.ventas_total != null ? `${v.ventas_total.toLocaleString('de-DE')} ventas en total` : v.ventas_texto ?? 'perfil encontrado'}
+                        ? <span className="text-emerald-700"><Icono n="check" className="mr-0.5 h-3 w-3" />{v.nickname} · {v.ventas_total != null ? `${v.ventas_total.toLocaleString('de-DE')} ventas en total` : v.ventas_texto ?? 'perfil encontrado'}
                             {v.anios ? ` · ${v.anios} años vendiendo` : ''}
                             {v.ventas_periodo != null ? ` · ${v.ventas_periodo} en ${v.periodo === '60 days' ? '60 días' : v.periodo}` : ''}
                             {v.nivel ? ` · reputación ${v.nivel.replace(/^\d_/, '')}` : ''}{v.lider ? ` · MercadoLíder ${v.lider}` : ''}</span>
-                        : <span className="text-amber-700">✗ {v.motivo}</span>) : null}
+                        : <span className="text-amber-700"><Icono n="x" className="mr-0.5 h-3 w-3" />{v.motivo}</span>) : null}
                       <button onClick={() => verificar(s)} disabled={ocupado === s.id} className="underline underline-offset-2 hover:text-neutral-800">
                         {v ? 'verificar de nuevo' : 'Verificar en ML'}
                       </button>
@@ -332,7 +335,7 @@ export default function FundadoresPanel() {
                   {s.mensaje && (
                     <p className="text-sm text-neutral-700 bg-neutral-50 border-l-2 border-lime-500 rounded-r px-3 py-1.5 whitespace-pre-line">“{s.mensaje}”</p>
                   )}
-                  {s.sospechosa && <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1">⚠ Ojo: {s.sospechosa}</p>}
+                  {s.sospechosa && <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1"><Icono n="alerta" className="mr-1 h-3 w-3" />Ojo: {s.sospechosa}</p>}
                   <input defaultValue={s.notas ?? ''} placeholder="Nota interna… (pega una captura con Ctrl+V)" maxLength={1000}
                     onBlur={e => { if ((e.target.value || null) !== s.notas) accion(s, { accion: 'nota', notas: e.target.value }) }}
                     onPaste={e => {
@@ -380,7 +383,7 @@ export default function FundadoresPanel() {
         </div>
       )}
       <p className="text-xs text-neutral-400">
-        Toca el puntaje o la línea gris para ver sus respuestas. Aprobar asigna a la ronda en cuyos días se postuló (si ya está llena, a la siguiente con cupo). Al aprobar, escríbele por Telegram y crea su empresa en “Empresas” con la cuenta “⭐ Fundador” (30 días gratis desde ese día).
+        Toca el puntaje o la línea gris para ver sus respuestas. Aprobar asigna a la ronda en cuyos días se postuló (si ya está llena, a la siguiente con cupo). Al aprobar, escríbele por Telegram y crea su empresa en “Empresas” con la cuenta “Fundador” (30 días gratis desde ese día).
       </p>
         </div>
       </details>

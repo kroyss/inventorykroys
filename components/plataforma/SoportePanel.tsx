@@ -1,5 +1,6 @@
 'use client'
 import { Fragment, useCallback, useEffect, useState } from 'react'
+import { Icono, Pliegue } from './Iconos'
 
 // Plataforma → Soporte (30-10-2026): la bandeja ÚNICA de soporte (Sistema, Radar…, cada caso con su origen), para
 // responder desde aquí (o con "Responder" en Telegram), y el conteo de gasto de la ayuda con IA con lo que el
@@ -16,7 +17,7 @@ interface Datos { casos: Caso[]; ayuda: { mes: { consultas: number; costo: numbe
 
 interface Consulta { id: number; created_at: string; pantalla: string | null; pregunta: string; respuesta: string | null; sabia: boolean; util: number | null; costo: number; persona: string | null; empresa: string | null }
 
-const ORIGEN: Record<string, string> = { sistema: '🧩 Sistema', radar: '📡 Radar' }
+const ORIGEN: Record<string, string> = { sistema: 'Sistema', radar: 'Radar' }
 const ESTADO: Record<string, string> = { abierto: 'Por responder', respondido: 'Respondido', resuelto: 'Resuelto' }
 const hora = (s: string) => new Date(s).toLocaleString('es-VE', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Caracas' })
 const usd = (n: number) => `$${n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
@@ -97,12 +98,12 @@ export default function SoportePanel({ inicial }: { inicial?: number | null }) {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-semibold text-neutral-900">#{caso.id} · {caso.empresa ?? '—'} · {caso.persona ?? '—'} <span className="font-normal text-neutral-500">({caso.username})</span></p>
-                  <p className="text-xs text-neutral-500">{ORIGEN[caso.origen] ?? caso.origen} · 📍 {caso.pantalla ?? '—'} · desde {hora(caso.created_at)}</p>
+                  <p className="text-xs text-neutral-500">{ORIGEN[caso.origen] ?? caso.origen} · <Icono n="ubicacion" className="h-3 w-3" /> {caso.pantalla ?? '—'} · desde {hora(caso.created_at)}</p>
                   {caso.navegador && <p className="text-[11px] text-neutral-400 truncate max-w-xl" title={caso.navegador}>{caso.navegador}</p>}
                 </div>
                 {caso.estado === 'resuelto'
                   ? <button onClick={() => estado(caso.id, 'abierto')} className="btn-secondary text-xs">Reabrir</button>
-                  : <button onClick={() => estado(caso.id, 'resuelto')} className="btn-secondary text-xs">✓ Marcar resuelto</button>}
+                  : <button onClick={() => estado(caso.id, 'resuelto')} className="btn-secondary text-xs"><Icono n="check" /> Marcar resuelto</button>}
               </div>
               <div className="space-y-2 max-h-[28rem] overflow-y-auto">
                 {caso.mensajes.map(m => (
@@ -110,7 +111,7 @@ export default function SoportePanel({ inicial }: { inicial?: number | null }) {
                     <div className={`rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap ${m.autor === 'soporte' ? 'bg-neutral-900 text-white rounded-br-sm' : 'bg-neutral-100 text-neutral-800 rounded-bl-sm'}`}>
                       {m.texto}
                       {m.adjuntos.map(a => a.endsWith('.pdf')
-                        ? <a key={a} href={`/api/soporte/adjunto?caso=${caso.id}&archivo=${encodeURIComponent(a)}`} target="_blank" rel="noreferrer" className="block text-xs underline">📎 PDF</a>
+                        ? <a key={a} href={`/api/soporte/adjunto?caso=${caso.id}&archivo=${encodeURIComponent(a)}`} target="_blank" rel="noreferrer" className="block text-xs underline"><Icono n="clip" className="mr-0.5 h-3 w-3" />PDF</a>
                         : <a key={a} href={`/api/soporte/adjunto?caso=${caso.id}&archivo=${encodeURIComponent(a)}`} target="_blank" rel="noreferrer">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={`/api/soporte/adjunto?caso=${caso.id}&archivo=${encodeURIComponent(a)}`} alt="Captura" className="mt-1.5 max-h-56 rounded-lg border border-neutral-200" />
@@ -152,7 +153,7 @@ export default function SoportePanel({ inicial }: { inicial?: number | null }) {
             <table className="w-full text-sm">
               <thead className="text-xs text-neutral-500"><tr className="border-b border-neutral-100">
                 <th className="px-3 py-1.5 text-left">Día</th><th className="px-3 py-1.5 text-left">Origen</th><th className="px-3 py-1.5 text-right">Preguntas</th>
-                <th className="px-3 py-1.5 text-right">Sin respuesta</th><th className="px-3 py-1.5 text-right">👍 / 👎</th><th className="px-3 py-1.5 text-right">Costo</th>
+                <th className="px-3 py-1.5 text-right">Sin respuesta</th><th className="px-3 py-1.5 text-right">Útil / No útil</th><th className="px-3 py-1.5 text-right">Costo</th>
               </tr></thead>
               <tbody>
                 {d.ayuda.dias.map(x => {
@@ -160,8 +161,10 @@ export default function SoportePanel({ inicial }: { inicial?: number | null }) {
                   return (
                     <Fragment key={k}>
                       <tr onClick={() => abrirDia(x.dia, x.origen)} title="Ver las preguntas de ese día"
+                        tabIndex={0} role="button" aria-expanded={abiertoDia}
+                        onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrirDia(x.dia, x.origen) } }}
                         className={`border-b border-neutral-50 tabular-nums cursor-pointer hover:bg-neutral-50 ${abiertoDia ? 'bg-neutral-50' : ''}`}>
-                        <td className="px-3 py-1"><span className="mr-1 text-neutral-400">{abiertoDia ? '▾' : '▸'}</span>{x.dia.split('-').reverse().join('/')}</td><td className="px-3 py-1">{ORIGEN[x.origen] ?? x.origen}</td>
+                        <td className="px-3 py-1"><span className="mr-1"><Pliegue abierto={abiertoDia} /></span>{x.dia.split('-').reverse().join('/')}</td><td className="px-3 py-1">{ORIGEN[x.origen] ?? x.origen}</td>
                         <td className="px-3 py-1 text-right">{x.consultas}</td><td className="px-3 py-1 text-right">{x.sin_respuesta || ''}</td>
                         <td className="px-3 py-1 text-right">{x.utiles} / {x.no_utiles}</td><td className="px-3 py-1 text-right">{usd(x.costo)}</td>
                       </tr>
@@ -175,7 +178,7 @@ export default function SoportePanel({ inicial }: { inicial?: number | null }) {
                                     <p className="text-xs text-neutral-500">
                                       {hora(c.created_at)} · <b className="text-neutral-700">{c.persona ?? 'Sin usuario'}</b>{c.empresa ? ` · ${c.empresa}` : ''}{c.pantalla ? ` · ${c.pantalla}` : ''}
                                       {!c.sabia && <span className="ml-1 text-amber-700">· no supo</span>}
-                                      {c.util === 1 && <span className="ml-1">· 👍</span>}{c.util === -1 && <span className="ml-1">· 👎</span>}
+                                      {c.util === 1 && <span className="ml-1 text-emerald-700">· <Icono n="pulgarArriba" className="h-3 w-3" titulo="Útil" /></span>}{c.util === -1 && <span className="ml-1 text-red-700">· <Icono n="pulgarAbajo" className="h-3 w-3" titulo="No útil" /></span>}
                                     </p>
                                     <p className="mt-1 font-medium text-neutral-900 whitespace-pre-wrap">{c.pregunta}</p>
                                     {c.respuesta && <p className="mt-1 text-sm text-neutral-600 whitespace-pre-wrap border-l-2 border-neutral-200 pl-2">{c.respuesta}</p>}
@@ -197,12 +200,12 @@ export default function SoportePanel({ inicial }: { inicial?: number | null }) {
         )}
         <div className="space-y-1.5">
           <h3 className="text-sm font-semibold text-neutral-800">Lo que el manual no cubre o no sirvió</h3>
-          <p className="text-xs text-neutral-500">Preguntas que la IA no supo o que marcaron 👎: agregarlas a docs/ayuda/sistema.md.</p>
+          <p className="text-xs text-neutral-500">Preguntas que la IA no supo o que marcaron como no útiles: agregarlas a docs/ayuda/sistema.md.</p>
           {d.ayuda.falta.length === 0 && <p className="text-sm text-neutral-500">Nada todavía.</p>}
           {d.ayuda.falta.map(f => (
             <details key={f.id} className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm">
               <summary className="cursor-pointer">
-                <span className="text-xs text-neutral-500">{hora(f.created_at)} · {f.empresa ?? '—'} · {f.pantalla} · {!f.sabia ? 'no supo' : '👎'}</span>
+                <span className="text-xs text-neutral-500">{hora(f.created_at)} · {f.empresa ?? '—'} · {f.pantalla} · {!f.sabia ? 'no supo' : 'no útil'}</span>
                 <span className="block text-neutral-900">{f.pregunta}</span>
               </summary>
               {f.respuesta && <p className="mt-1.5 whitespace-pre-wrap text-xs text-neutral-600">{f.respuesta}</p>}
