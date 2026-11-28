@@ -5,6 +5,7 @@ import { Nuevo, vistoNuevo } from '@/components/ui/Nuevo'
 import { conDatosDeEjemplo, rellenarVariables } from '@/lib/variablesTexto'
 import { AyudaVariables } from './AyudaVariables'
 import MensajesIAPrueba from '@/components/preguntas/MensajesIAPrueba'
+import { CorregirIA } from '@/components/ia/CorregirIA'
 import SituacionChip, { type Situacion } from './SituacionChip'
 import AvisoPesos from './AvisoPesos'
 import type { ConflictoPesos } from '@/lib/mlShipping'
@@ -174,6 +175,7 @@ export default function MensajesClient({ pack: packPedido = null, miIA = false, 
           <li><b className="font-medium text-neutral-800">Por atender</b>: Responder (mensajes sin contestar), Pedir pago (ventas sin señal de pago dentro de tu plazo) y Escribirle (más de 12 h sin mensajes).</li>
           <li><b className="font-medium text-neutral-800">Atendidas</b>: las conversaciones ya respondidas, con buscador.</li>
           <li><b className="font-medium text-neutral-800">Calificar</b> (junto al comprador, en la conversación): califica esa venta ahí mismo: concretada, no concretada o «sin problema» (compra duplicada).</li>
+          <li><b className="font-medium text-neutral-800">✗ Corregir a la IA</b> (junto a «Respondió la IA», en la conversación): escribe cómo la hubieras respondido y la IA aprende para las próximas.</li>
           <li><b className="font-medium text-neutral-800">Recordatorios</b> y <b className="font-medium text-neutral-800">Pedir calificación</b>: los mensajes de cada momento de la venta.</li>
           <li><b className="font-medium text-neutral-800">Configuración</b>: Al recibir compra (hasta 2 mensajes a cada comprador nuevo), Mi IA, Respuestas rápidas y Datos de productos (Mi IA y Datos de productos son los mismos que en Preguntas).</li>
         </>}
@@ -313,11 +315,19 @@ function Resaltar({ texto, q }: { texto: string; q: string }) {
   return <>{texto.slice(0, i)}<mark className="bg-yellow-200 text-neutral-900 rounded-sm">{texto.slice(i, i + q.length)}</mark>{texto.slice(i + q.length)}</>
 }
 
+/** Lo que escribió el comprador justo antes del mensaje `i` (los seguidos, juntos). */
+function compradorAntes(ms: { propio: boolean; texto: string }[], i: number) {
+  const antes: string[] = []
+  for (let k = i - 1; k >= 0 && !ms[k].propio; k--) antes.unshift(ms[k].texto)
+  return antes.join(' ').slice(0, 1000) || '(sin texto)'
+}
+
 /** Venta en bolívares con su precio en dólares (si la moneda ya es USD no se repite). */
 const conUsd = (it: { usd?: number | null; moneda?: string | null }) => it.usd != null && it.moneda !== 'USD'
 
 export function Hilo({ c, rapidas, onCambio, soloLectura = false, sinNotas = false }: { c: Conversacion; rapidas: MensajeRapido[]; onCambio: () => void; soloLectura?: boolean; sinNotas?: boolean }) {
   const [mensajes, setMensajes] = useState<Mensaje[] | null>(null)
+  const [corregirIA, setCorregirIA] = useState(false)   // 28-11: «Corregir a la IA» (permiso de Mi IA)
   const [comprador, setComprador] = useState<{ nick: string | null; nombre: string | null } | null>(null)
   const [tasa, setTasa] = useState<number | null>(null)   // BCV del día, para {precio_bs}/{tasa_bcv}
   const [items, setItems] = useState<{ id: string; titulo: string; variante?: string | null; cantidad: number; precio?: number | null; moneda?: string | null; usd?: number | null; usd_aprox?: boolean; link: string | null; imagen?: string | null
@@ -395,6 +405,7 @@ export function Hilo({ c, rapidas, onCambio, soloLectura = false, sinNotas = fal
     const d = await r.json().catch(() => ({}))
     if (!r.ok) { setError(d.error ?? 'No se pudo leer'); return }
     setMensajes(d.mensajes)
+    setCorregirIA(d.corregir_ia === true)
     if (d.items) setItems(d.items)
     if (d.comprador) setComprador(d.comprador)
     if (Array.isArray(d.preguntas)) setPrevias(d.preguntas)
@@ -587,6 +598,14 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
               {m.propio && m.autor ? ` · ${m.autor}` : ''}
               {m.propio && m.moderacion && m.moderacion !== 'clean' ? ` · ${m.moderacion}` : ''}
               {!m.propio && !m.leido ? ' · sin leer' : ''}
+              {/* 28-11 (el dueño): corregir a la IA desde la conversación, igual que en Preguntas. Lo que escribió el comprador
+                  justo antes va como «mensaje»; con un solo producto en la venta, lo aprendido puede quedar en esa publicación. */}
+              {corregirIA && !soloLectura && m.propio && m.autor?.startsWith('Respondió la IA') && <>
+                {' · '}
+                <CorregirIA tipo="mensajes" className="text-amber-300 hover:text-amber-200"
+                  itemId={items?.length === 1 ? items[0].id : null} producto={items?.length === 1 ? items[0].titulo : c.productos}
+                  texto={compradorAntes(mensajes, i)} ia={m.texto} />
+              </>}
             </div>
           </div>
           )

@@ -109,6 +109,9 @@ export function leerMiIA(json: string | null | undefined): MiIA | null {
 export const datoDeContacto = (s?: string | null) =>
   !!s && (/\d[\d\s.-]{8,}\d/.test(s) || /@|https?:|www\.|\.com\b|wa\.me|whats?app|instagram|telegram/i.test(s))
 
+/** Un número de teléfono o de cuenta, un correo o un link (no la palabra «WhatsApp» sola: «no des el WhatsApp» vale en Preguntas). */
+export const lineaConContacto = (s: string) => /\d[\d\s.-]{8,}\d|[\w.-]+@[\w-]+\.|https?:|www\.|wa\.me/i.test(s)
+
 const lista = (xs: string[]) => xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`
 const limpio = (s?: string | null) => (s ?? '').trim()
 
@@ -220,9 +223,11 @@ export function textoMiIA(c: MiIA, modulo: 'preguntas' | 'mensajes', consulta?: 
   if (limpio(c.atencion?.horario)) sec('HORARIO DE ATENCIÓN', [
     `Atendemos ${limpio(c.atencion!.horario)}. Si preguntan cuándo respondemos o escriben fuera de ese horario, dilo.`,
   ])
-  const gen = (c.extras ?? []).filter(x => x.siempre && limpio(x.titulo) && limpio(x.texto))
+  // 28-11 (el dueño): Preguntas no lee las líneas con teléfono, correo o link (sirven para Mensajes, después de la compra).
+  const paraModulo = (t: string) => modulo === 'mensajes' ? t : t.split('\n').filter(l => !lineaConContacto(l)).join('\n')
+  const gen = (c.extras ?? []).map(x => ({ ...x, texto: paraModulo(x.texto ?? '') })).filter(x => x.siempre && limpio(x.titulo) && limpio(x.texto))
   if (gen.length) S.push(`INDICACIONES GENERALES DEL VENDEDOR (síguelas siempre)\n${gen.map(x => `- ${limpio(x.titulo)}: ${limpio(x.texto)}`).join('\n')}`)
-  const ex = (c.extras ?? []).filter(x => !x.siempre && limpio(x.titulo) && limpio(x.texto) && (consulta === undefined || extraAplica(x, consulta)))
+  const ex = (c.extras ?? []).map(x => ({ ...x, texto: paraModulo(x.texto ?? '') })).filter(x => !x.siempre && limpio(x.titulo) && limpio(x.texto) && (consulta === undefined || extraAplica(x, consulta)))
   if (ex.length) S.push(`INFORMACIÓN EXTRA DEL VENDEDOR (úsala solo si responde lo que preguntan)\n${ex.map(x => `- ${limpio(x.titulo)}: ${limpio(x.texto)}`).join('\n')}`)
   const emb = c.postventa?.embalaje
   const lineaEmbalaje = !emb ? null : !emb.cobra ? 'No cobramos embalaje ni otro adicional: no lo ofrezcas.'

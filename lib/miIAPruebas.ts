@@ -31,8 +31,10 @@ export const TITULO_CORRECCIONES = 'Correcciones de mi equipo'
 const LARGO = 1500
 
 /** Suma una regla general a Mi IA (las más nuevas primero; si no entra, se caen las más viejas). Devuelve el error o null. */
-export async function agregarCorreccionGeneral(db: Db, texto: string): Promise<string | null> {
-  if (datoDeContacto(texto)) return 'Tiene un teléfono, correo o link: MercadoLibre borra esas respuestas.'
+// 28-11 (el dueño): una sola lista para Preguntas y Mensajes. Desde Mensajes se aceptan correcciones con teléfono o link
+// (después de la compra sí se dan); Preguntas las salta al leer Mi IA (lib/miIA.ts, lineaConContacto).
+export async function agregarCorreccionGeneral(db: Db, texto: string, tipo: TipoPrueba = 'preguntas'): Promise<string | null> {
+  if (tipo === 'preguntas' && datoDeContacto(texto)) return 'Tiene un teléfono, correo o link: MercadoLibre borra esas respuestas.'
   const { rows: [c] } = await db.query(`SELECT value FROM app_settings WHERE key = $1`, [MI_IA_KEY])
   const mi = leerMiIA(c?.value)
   if (!mi) return 'Primero completa Mi IA'
@@ -108,7 +110,7 @@ export async function aprenderCorreccion(db: Db, o: {
     out.producto = dato; out.productoId = n?.id
   }
   const regla = (r.resultado.regla ?? '').trim().slice(0, 300)
-  if (regla.length >= 5 && !(await agregarCorreccionGeneral(db, regla))) out.regla = regla
+  if (regla.length >= 5 && !(await agregarCorreccionGeneral(db, regla, o.tipo))) out.regla = regla
   return out
 }
 
