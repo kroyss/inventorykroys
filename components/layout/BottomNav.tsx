@@ -9,6 +9,7 @@ import { puede, rutaPermitida, listaPagosEnVentas } from '@/lib/permisos'
 import { espacioActual } from '@/lib/espacios'
 import { pestanasML, enPublicaciones, inicioPublicaciones } from '@/components/productos/PublicacionesMLTabs'
 import { useAvisos, AVISO_DE_RUTA, Numerito, NumerosCalificaciones, hayAlerta } from './Avisos'
+import { useNuevo } from '@/components/ui/Nuevo'
 
 // Barra inferior del celular. Íconos de línea (mismo trazo en todos, estilo Lucide) en lugar de
 // emojis: se ven igual en Android/iPhone y combinan con el resto de la interfaz.
@@ -88,6 +89,7 @@ const MORE_AUTO: NavItem[] = [
 
 export default function BottomNav({ role, permisos, country, modulos }: { role: UserRole; permisos: string[]; country: Country; modulos: string[] }) {
   const u = { role, permisos }
+  const nuevoMensajes = useNuevo('modo_total_menu') && modulos.includes('mi_ia') && puede(u, 'automatizaciones_config')
   const pathname = usePathname()
   const avisos = useAvisos()
   const [showMore, setShowMore] = useState(false)
@@ -150,6 +152,8 @@ export default function BottomNav({ role, permisos, country, modulos }: { role: 
         <span className={`relative flex items-center justify-center h-8 w-14 rounded-full transition-colors ${on ? 'bg-lime-200/80' : ''}`}>
           <Icono nombre={i.icon} />
           {aviso && <Numerito n={avisos[aviso.clave]} urgente={aviso.urgente} className="absolute -top-1 right-1.5" />}
+          {i.href === '/mensajes' && nuevoMensajes && !(aviso && avisos[aviso.clave] > 0) &&
+            <span className="absolute top-0.5 right-3 h-2 w-2 rounded-full bg-lime-500" title="Nuevo" />}
         </span>
         <span className={`text-[11px] leading-none truncate max-w-full px-0.5 ${on ? 'font-semibold' : 'font-medium'}`}>{etiqueta(i)}</span>
       </Link>
