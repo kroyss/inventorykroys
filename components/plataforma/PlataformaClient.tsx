@@ -8,7 +8,6 @@ import PersonasEmpresa from './CuentasPanel'
 import ContactoEmpresa, { type Registro } from './ContactoEmpresa'
 import ProgramasPanel from './ProgramasPanel'
 import AvisosTelegramCard from './AvisosTelegramCard'
-import InternoPanel from './InternoPanel'
 import IaClientesPanel from './IaClientesPanel'
 import NovedadesCard from './NovedadesCard'
 import AprendizajePanel from './AprendizajePanel'
@@ -186,8 +185,9 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   // Soporte (antes dentro de Interno) · Ofertas (antes Programas y promos; lo que terminó va a «Archivo») ·
   // Comunicación (Novedades, curso y avisos por Telegram) · Interno (gasto de IA e IA automática por cliente).
   const [vista, setVista]       = useState<Vista>('hoy')
-  const [interno, setInterno]   = useState<'ia' | 'auto'>('ia')
-  const [novedadesSub, setNovedadesSub] = useState<'novedades' | 'curso' | 'alumnos' | 'telegram'>('novedades')
+  // 28-11 (uso real 14-28/11): el gasto de IA, que se mira casi a diario, pasó a Negocio; aquí queda lo ocasional.
+  const [interno, setInterno]   = useState<'auto' | 'telegram'>('auto')
+  const [novedadesSub, setNovedadesSub] = useState<'novedades' | 'curso' | 'alumnos'>('novedades')
   // 13-11 (el dueño, un solo panel por cliente): «Clientes» junta Uso y Cuentas y cobros. Los pagos por revisar se abren
   // desde «Por atender»; Vencen/Pagando son filtros de la lista; las personas viven en la ficha y el buscador las encuentra.
   const [filtroUso, setFiltroUso] = useState<FiltroUso>('todos')
@@ -390,7 +390,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   const baseHoy = empresas.filter(e => puedeEntrar(e, hoy) && !soloRadar(e)).map(aBase)
 
   return (
-    <div className="space-y-4">
+    <div className="foco-visible space-y-4">
       <PageHeader
         title="Plataforma"
         subtitle="Tus clientes, cómo usan el sistema y lo interno de El Comerciante Digital. Solo lo ves tú."
@@ -417,22 +417,21 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
       {vista === 'hoy' ? (
           <HoyPanel base={baseHoy} inicialCobros={inicial?.cobros ?? null} refrescar={`${pendientes.pagos}-${pendientes.casos}`}
             onPagos={() => { setPestanaPagos('pendientes'); setVerPagos(true) }} onSoporte={verSoporte} onAbrir={abrirEmpresa}
-            onNovedades={() => { setNovedadesSub('novedades'); setVista('novedades') }} />
+            onNovedades={() => { setNovedadesSub('novedades'); setVista('novedades') }}
+            onGastoIA={() => setVista('negocio')} />
         )
-        : vista === 'negocio' ? <NegocioPanel onPagos={() => { setPestanaPagos('pagados'); setVerPagos(true) }}
-            onGastoIA={() => { setInterno('ia'); setVista('interno') }} />
+        : vista === 'negocio' ? <NegocioPanel onPagos={() => { setPestanaPagos('pagados'); setVerPagos(true) }} />
         : vista === 'soporte' ? <SoportePanel inicial={casoSoporte} />
         : vista === 'novedades' ? <>
           <Segmentos etiqueta="Comunicación" valor={novedadesSub} onCambio={setNovedadesSub} items={[
-            { k: 'novedades', t: 'Novedades' }, { k: 'curso', t: 'Curso' }, { k: 'alumnos', t: 'Quién vio los cursos' }, { k: 'telegram', t: 'Avisos por Telegram' }]} />
-          {novedadesSub === 'novedades' ? <NovedadesCard /> : novedadesSub === 'telegram' ? <AvisosTelegramCard />
-            : <AprendizajePanel sub={novedadesSub === 'curso' ? 'videos' : 'clientes'} />}
+            { k: 'novedades', t: 'Novedades' }, { k: 'curso', t: 'Curso' }, { k: 'alumnos', t: 'Quién vio los cursos' }]} />
+          {novedadesSub === 'novedades' ? <NovedadesCard /> : <AprendizajePanel sub={novedadesSub === 'curso' ? 'videos' : 'clientes'} />}
         </>
         : vista === 'programas' ? <ProgramasPanel hoy={hoy} visitas={inicial?.visitas ?? null} />
         : vista === 'interno' ? <>
           <Segmentos etiqueta="Interno" valor={interno} onCambio={setInterno} items={[
-            { k: 'ia', t: 'Gasto de IA' }, { k: 'auto', t: 'IA automática por cliente' }]} />
-          {interno === 'ia' ? <InternoPanel /> : <IaClientesPanel />}
+            { k: 'auto', t: 'IA automática por cliente' }, { k: 'telegram', t: 'Avisos por Telegram' }]} />
+          {interno === 'auto' ? <IaClientesPanel /> : <AvisosTelegramCard />}
         </> : <>
 
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">{error}</div>}
