@@ -64,7 +64,7 @@ export default function NavLinks({ role, permisos, country, modulos }: Props) {
   const links = allLinks.filter(
     l => rutaPermitida(l.href, u) && l.countries.includes(country) && rutaHabilitada(l.href, modulos)
       && (l.espacio ?? 'inventario') === espacioActual(pathname, modulos)
-      // Pagos ME en la barra: solo donde es la lista de pagos (sin inventario o sin Ventas); si no, es «Conexión Pagos ME» en la cuenta.
+      // Pagos ME en la barra: solo donde es la lista de pagos (sin inventario o sin Ventas); si no, se llega desde Ventas → Por confirmar (⚙ Conexión e Historial de pagos ME).
       && (!l.soloDesdeML || !listaPagosEnVentas({ ...u, modulos }))
       && (l.href !== '/publicaciones' || pestanasML({ ...u, modulos, country }).length > 0)
   )
