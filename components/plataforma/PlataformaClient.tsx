@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePrimera } from '@/lib/primera'
 import { useSession } from 'next-auth/react'
 import { PageHeader } from '@/components/ui'
@@ -12,7 +12,7 @@ import InternoPanel from './InternoPanel'
 import IaClientesPanel from './IaClientesPanel'
 import NovedadesCard from './NovedadesCard'
 import AprendizajePanel from './AprendizajePanel'
-import AdopcionPanel, { type BaseCliente, type FiltroUso, type ResumenCobro } from './AdopcionPanel'
+import AdopcionPanel, { type BaseCliente, type FiltroUso, type ResumenCobro, waLink } from './AdopcionPanel'
 import PlanCliente from './PlanCliente'
 import InventarioCliente from './InventarioCliente'
 import SoportePanel from './SoportePanel'
@@ -130,6 +130,23 @@ function FraseCuenta({ e, hoy }: { e: Empresa; hoy: string }) {
   )
 }
 
+// 28-11 (Fase 2): pestañas de Plataforma y de la ficha, con su nombre en la dirección.
+type Vista = 'hoy' | 'uso' | 'soporte' | 'programas' | 'novedades' | 'interno'
+const VISTA_URL: Record<Vista, string> = { hoy: 'hoy', uso: 'clientes', soporte: 'soporte', programas: 'ofertas', novedades: 'comunicacion', interno: 'interno' }
+type TabFicha = 'resumen' | 'plan' | 'modulos' | 'personas' | 'historial'
+const TABS_FICHA: { k: TabFicha; t: string }[] = [
+  { k: 'resumen', t: 'Resumen' }, { k: 'plan', t: 'Plan y pagos' }, { k: 'modulos', t: 'Módulos e IA' },
+  { k: 'personas', t: 'Personas' }, { k: 'historial', t: 'Historial' }]
+function leerUrl(search: string) {
+  const q = new URLSearchParams(search)
+  const v = q.get('vista')
+  const caso = Number(q.get('soporte')) || null
+  const vista = caso ? 'soporte' : ((Object.keys(VISTA_URL) as Vista[]).find(k => VISTA_URL[k] === v) ?? 'hoy')
+  const cliente = Number(q.get('cliente')) || null
+  const f = q.get('ficha')
+  return { vista, caso, pagos: v === 'cobros', cliente, ficha: (TABS_FICHA.find(t => t.k === f)?.k ?? 'resumen') as TabFicha }
+}
+
 const input = 'mt-1 w-full border border-neutral-300 rounded px-2 py-1.5 text-sm bg-white'
 
 // Encender Inventario cambia cómo trabaja Despachos: deja de armar con las ventas de MercadoLibre
@@ -166,7 +183,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   // 28-11 (el dueño, Fase 1): por lo que haces, no por tipo de cosa. Hoy (la bandeja de pendientes) · Clientes ·
   // Soporte (antes dentro de Interno) · Ofertas (antes Programas y promos; lo que terminó va a «Archivo») ·
   // Comunicación (Novedades, curso y avisos por Telegram) · Interno (gasto de IA e IA automática por cliente).
-  const [vista, setVista]       = useState<'hoy' | 'uso' | 'soporte' | 'programas' | 'novedades' | 'interno'>('hoy')
+  const [vista, setVista]       = useState<Vista>('hoy')
   const [interno, setInterno]   = useState<'ia' | 'auto'>('ia')
   const [novedadesSub, setNovedadesSub] = useState<'novedades' | 'curso' | 'alumnos' | 'telegram'>('novedades')
   // 13-11 (el dueño, un solo panel por cliente): «Clientes» junta Uso y Cuentas y cobros. Los pagos por revisar se abren
@@ -174,15 +191,46 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   const [filtroUso, setFiltroUso] = useState<FiltroUso>('todos')
   const [verPagos, setVerPagos] = useState(false)
   const verSoporte = (caso?: number) => { if (caso) setCasoSoporte(caso); setVista('soporte') }
-  useEffect(() => {
-    const id = Number(new URLSearchParams(window.location.search).get('soporte'))
-    if (id) { setCasoSoporte(id); setVista('soporte') }
-    // ?vista=cobros: el botón del aviso de Telegram de un pago reportado (mig. 141).
-    if (new URLSearchParams(window.location.search).get('vista') === 'cobros') setVerPagos(true)
-  }, [])
   const [hoy, setHoy]           = useState('')
   const [borrar, setBorrar]     = useState<Empresa | null>(null)
   const [abierta, setAbierta]   = useState<number | null>(null)
+  // 28-11 (Fase 2): la ficha en pestañas. Se guarda con su empresa: al abrir otra, arranca en Resumen.
+  const [ficha, setFicha]       = useState<{ id: number; tab: TabFicha } | null>(null)
+  const tabFicha: TabFicha = ficha && ficha.id === abierta ? ficha.tab : 'resumen'
+
+  // 28-11 (Fase 2): la pestaña, el cliente abierto y la pestaña de su ficha viven en la dirección
+  // (/plataforma?vista=clientes&cliente=12&ficha=plan): el enlace se puede guardar o compartir y «Atrás» vuelve.
+  // Lo que viene de la dirección (al entrar o con Atrás) la reemplaza; lo que toca el usuario agrega un paso.
+  const leidaUrl = useRef(false)
+  const reemplazar = useRef(true)
+  useEffect(() => {
+    if (!leidaUrl.current) return
+    const p = new URLSearchParams()
+    if (vista !== 'hoy') p.set('vista', VISTA_URL[vista])
+    if (abierta != null) { p.set('cliente', String(abierta)); if (tabFicha !== 'resumen') p.set('ficha', tabFicha) }
+    const url = `${window.location.pathname}${p.size ? `?${p}` : ''}`
+    if (url !== `${window.location.pathname}${window.location.search}`) {
+      if (reemplazar.current) window.history.replaceState(null, '', url)
+      else window.history.pushState(null, '', url)
+    }
+    reemplazar.current = false
+  }, [vista, abierta, tabFicha])
+  useEffect(() => {
+    const aplicar = () => {
+      const u = leerUrl(window.location.search)
+      reemplazar.current = true
+      setVista(u.vista)
+      setAbierta(u.cliente)
+      setFicha(u.cliente != null ? { id: u.cliente, tab: u.ficha } : null)
+      if (u.caso) setCasoSoporte(u.caso)
+      // ?vista=cobros: el botón del aviso de Telegram de un pago reportado (mig. 141).
+      if (u.pagos) setVerPagos(true)
+    }
+    aplicar()
+    leidaUrl.current = true
+    window.addEventListener('popstate', aplicar)
+    return () => window.removeEventListener('popstate', aplicar)
+  }, [])
   const cerrarPagos = useCallback(() => setVerPagos(false), [])
   // 13-11 (el dueño): «Ver como» directo desde la fila (el ojo), como su administrador. Solo lectura y queda
   // registrado en soporte_accesos (solo lo ve Plataforma; el cliente no se entera).
@@ -497,13 +545,33 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                   {sel.country} · {sel.organizacion} · {sel.usuarios} usuario{sel.usuarios === 1 ? '' : 's'}
                 </div>
               </div>
-              <button onClick={() => setAbierta(null)} aria-label="Cerrar la ficha" className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"><Icono n="x" className="h-5 w-5" /></button>
+              {/* 28-11 (Fase 2): atajos a mano, sin bajar por la ficha. */}
+              <div className="flex shrink-0 items-center gap-1">
+                {(sel.registro?.whatsapp ?? sel.admin_whatsapp) && (
+                  <a href={waLink((sel.registro?.whatsapp ?? sel.admin_whatsapp)!)} target="_blank" rel="noreferrer" aria-label={`Escribirle por WhatsApp a ${sel.nombre}`}
+                    title={`WhatsApp ${sel.registro?.whatsapp ?? sel.admin_whatsapp}`} className="rounded p-1.5 text-emerald-700 hover:bg-neutral-100"><Icono n="whatsapp" className="h-4 w-4" /></a>
+                )}
+                {sel.id !== empresaActual && sel.is_active && sel.admin_id && (
+                  <button onClick={() => verComo(sel.id, sel.admin_id!)} aria-label={`Ver la cuenta de ${sel.nombre} como su administrador`}
+                    title="Ver su cuenta tal como la ven (solo lectura, no se enteran)" className="rounded p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800"><Icono n="ojo" className="h-4 w-4" /></button>
+                )}
+                <button onClick={() => setAbierta(null)} aria-label="Cerrar la ficha" className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"><Icono n="x" className="h-5 w-5" /></button>
+              </div>
+            </div>
+            <div role="tablist" aria-label="Ficha del cliente" className="flex shrink-0 gap-1 overflow-x-auto border-b border-neutral-200 px-3 [scrollbar-width:none]">
+              {TABS_FICHA.map(t => (
+                <button key={t.k} role="tab" aria-selected={tabFicha === t.k} onClick={() => setFicha({ id: sel.id, tab: t.k })}
+                  className={`shrink-0 whitespace-nowrap border-b-2 px-2.5 py-2 text-sm transition-colors ${tabFicha === t.k ? 'border-neutral-900 font-semibold text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>
+                  {t.t}{t.k === 'personas' ? <span className="ml-1 tabular-nums text-neutral-400">{sel.usuarios}</span> : null}
+                </button>
+              ))}
             </div>
 
             <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 space-y-5 text-sm">
               {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
               {aviso && <div className="bg-neutral-50 border border-neutral-200 text-neutral-700 px-3 py-2 rounded text-sm">{aviso}</div>}
 
+              {tabFicha === 'resumen' && <>
               <section>
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Cuenta</h3>
                 <div className="mb-2"><FraseCuenta e={sel} hoy={hoy} /></div>
@@ -535,11 +603,40 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                   onGuardado={msg => { setError(null); setAviso(msg); cargar() }} onError={setError} />
               </section>
 
-              <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Personas ({sel.usuarios})</h3>
-                <PersonasEmpresa key={sel.id} empresaId={sel.id} />
-              </section>
+              {sel.id !== empresaActual && sel.is_active && (
+                <section className="border-t border-neutral-100 pt-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Ver como cliente</h3>
+                  <VerComoCliente key={sel.id} empresaId={sel.id} />
+                </section>
+              )}
 
+              {/* Acciones delicadas: al fondo y separadas */}
+              <section className="border-t border-neutral-100 pt-4 space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Acciones</h3>
+                <div className="flex flex-wrap gap-2">
+                  <button disabled={sel.id === empresaActual}
+                    onClick={() => actualizar(sel, { is_active: !sel.is_active })}
+                    title={sel.id === empresaActual ? 'Es la empresa en la que estás' : undefined}
+                    className="btn-secondary text-xs disabled:opacity-50 disabled:cursor-not-allowed">
+                    {sel.is_active ? 'Desactivar (saca a sus usuarios)' : 'Activar'}
+                  </button>
+                  {sel.estado !== 'propietario' && (
+                    <button onClick={() => { setError(null); setAviso(null); setBorrar(sel) }}
+                      className="btn-secondary text-xs text-red-600">Eliminar con todos sus datos…</button>
+                  )}
+                </div>
+                <p className="text-xs text-neutral-400">
+                  Desactivar saca a sus usuarios; los datos se conservan. Eliminar la borra con TODOS sus datos (primero hay que desactivarla).
+                </p>
+                {/* 26-10: el cuadro de eliminar va aquí, donde se tocó el botón (antes salía arriba de la página y no se veía). */}
+                {borrar?.id === sel.id && (
+                  <EliminarEmpresa e={sel} onCancelar={() => setBorrar(null)}
+                    onDesactivar={() => actualizar(sel, { is_active: false })}
+                    onEliminada={msg => { setBorrar(null); setAbierta(null); setAviso(msg); cargar() }} />
+                )}
+              </section>
+              </>}
+              {tabFicha === 'plan' && <>
               <section>
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Plan y pagos</h3>
                 <PlanCliente key={sel.organizacion_id} hoy={hoy}
@@ -556,6 +653,8 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
               </section>
 
 
+              </>}
+              {tabFicha === 'modulos' && <>
               <section>
                 <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Módulos</h3>
                 <div className="flex flex-wrap gap-1.5">
@@ -590,45 +689,20 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                 <LimiteIA key={`${sel.id}-${sel.ia_limite_mes}`} valor={sel.ia_limite_mes} onGuardar={v => actualizar(sel, { ia_limite_mes: v })} />
               </section>
 
-              {/* Lo que se mira poco: plegado. */}
-              {sel.estado !== 'propietario' && (
-                <details className="group border-t border-neutral-100 pt-3">
-                  <summary className="cursor-pointer select-none text-xs font-semibold uppercase tracking-wide text-neutral-500">Historia</summary>
-                  <div className="mt-2"><Historia key={`${sel.organizacion_id}-${sel.estado}-${sel.prueba_hasta}-${sel.is_active}`} organizacionId={sel.organizacion_id} /></div>
-                </details>
-              )}
-              {sel.id !== empresaActual && sel.is_active && (
-                <section className="border-t border-neutral-100 pt-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Ver como cliente</h3>
-                  <VerComoCliente key={sel.id} empresaId={sel.id} />
-                </section>
-              )}
-
-              {/* Acciones delicadas: al fondo y separadas */}
-              <section className="border-t border-neutral-100 pt-4 space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Acciones</h3>
-                <div className="flex flex-wrap gap-2">
-                  <button disabled={sel.id === empresaActual}
-                    onClick={() => actualizar(sel, { is_active: !sel.is_active })}
-                    title={sel.id === empresaActual ? 'Es la empresa en la que estás' : undefined}
-                    className="btn-secondary text-xs disabled:opacity-50 disabled:cursor-not-allowed">
-                    {sel.is_active ? 'Desactivar (saca a sus usuarios)' : 'Activar'}
-                  </button>
-                  {sel.estado !== 'propietario' && (
-                    <button onClick={() => { setError(null); setAviso(null); setBorrar(sel) }}
-                      className="btn-secondary text-xs text-red-600">Eliminar con todos sus datos…</button>
-                  )}
-                </div>
-                <p className="text-xs text-neutral-400">
-                  Desactivar saca a sus usuarios; los datos se conservan. Eliminar la borra con TODOS sus datos (primero hay que desactivarla).
-                </p>
-                {/* 26-10: el cuadro de eliminar va aquí, donde se tocó el botón (antes salía arriba de la página y no se veía). */}
-                {borrar?.id === sel.id && (
-                  <EliminarEmpresa e={sel} onCancelar={() => setBorrar(null)}
-                    onDesactivar={() => actualizar(sel, { is_active: false })}
-                    onEliminada={msg => { setBorrar(null); setAbierta(null); setAviso(msg); cargar() }} />
-                )}
+              </>}
+              {tabFicha === 'personas' && <>
+              <section>
+                <h3 className="sr-only">Personas ({sel.usuarios})</h3>
+                <PersonasEmpresa key={sel.id} empresaId={sel.id} />
               </section>
+
+              </>}
+              {tabFicha === 'historial' && <>
+              {/* 28-11 (Fase 2): la historia tiene su pestaña (antes plegada al fondo). */}
+              {sel.estado !== 'propietario'
+                ? <Historia key={`${sel.organizacion_id}-${sel.estado}-${sel.prueba_hasta}-${sel.is_active}`} organizacionId={sel.organizacion_id} />
+                : <p className="text-xs text-neutral-400">Es tu empresa: no tiene altas, pausas ni pagos que contar.</p>}
+              </>}
             </div>
           </aside>
         </div>
