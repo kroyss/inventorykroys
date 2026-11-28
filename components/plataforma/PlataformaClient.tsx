@@ -11,7 +11,7 @@ import AvisosTelegramCard from './AvisosTelegramCard'
 import IaClientesPanel from './IaClientesPanel'
 import NovedadesCard from './NovedadesCard'
 import AprendizajePanel from './AprendizajePanel'
-import AdopcionPanel, { type BaseCliente, type FiltroUso } from './AdopcionPanel'
+import AdopcionPanel, { UsoFicha, type BaseCliente, type FiltroUso } from './AdopcionPanel'
 import PlanCliente from './PlanCliente'
 import InventarioCliente from './InventarioCliente'
 import SoportePanel from './SoportePanel'
@@ -591,6 +591,11 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                     <div className="mt-2"><Cuenta e={sel} hoy={hoy} onGuardada={msg => { setAviso(msg); cargar() }} onError={setError} /></div>
                   </details>
                 )}
+              </section>
+
+              <section>
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Cómo lo usa</h3>
+                <UsoFicha key={sel.id} empresaId={sel.id} />
               </section>
 
               <section>

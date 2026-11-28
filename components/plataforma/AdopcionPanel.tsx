@@ -39,6 +39,38 @@ function usos(e: Empresa): [string, number][] {
 }
 const total = (e: Empresa) => usos(e).reduce((s, [, n]) => s + n, 0)
 
+/** Ficha → Resumen (28-11): cómo lo usa, con cuánto, en 7 / 30 días. */
+export function UsoFicha({ empresaId }: { empresaId: number }) {
+  const [dias, setDias] = useState(30)
+  const [e, setE] = useState<Empresa | null | undefined>(undefined)
+  useEffect(() => {
+    let vivo = true
+    fetch(`/api/plataforma/adopcion?dias=${dias}`).then(r => (r.ok ? r.json() : null)).then(d => {
+      if (vivo) setE(((d?.empresas ?? []) as Empresa[]).find(x => x.id === empresaId) ?? null)
+    }).catch(() => { if (vivo) setE(null) })
+    return () => { vivo = false }
+  }, [dias, empresaId])
+  const u = e ? usos({ ...CEROS, ...e } as Empresa) : []
+  return (
+    <div className="space-y-2">
+      <div className="inline-flex rounded-lg bg-neutral-100 p-0.5" aria-label="Período">
+        {[7, 30].map(d => (
+          <button key={d} onClick={() => setDias(d)}
+            className={`rounded-md px-2.5 py-0.5 text-xs tabular-nums transition-colors ${dias === d ? 'bg-white font-medium text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}>
+            {d} días
+          </button>
+        ))}
+      </div>
+      {e === undefined ? <div className="h-6 w-48 animate-pulse rounded bg-neutral-100" />
+        : !u.length ? <p className="text-xs text-neutral-400">Sin uso en {dias} días.</p>
+        : <div className="flex flex-wrap gap-1">{u.map(([t, n]) => (
+            <span key={t} className="whitespace-nowrap rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-700">{t} <b className="tabular-nums">{n}</b></span>
+          ))}</div>}
+      {e && <p className="text-xs text-neutral-500">{e.ventas} ventas en MercadoLibre en el período{e.ultimo_uso ? ` · usó el sistema ${hace(e.ultimo_uso)}` : ''}.</p>}
+    </div>
+  )
+}
+
 const waLink = (n: string) => `https://wa.me/${n.replace(/\D/g, '').replace(/^0/, '58')}`
 
 /** Una empresa de la lista (estado de la cuenta y vencimientos los pone PlataformaClient; solo las que pueden entrar). */
@@ -232,9 +264,9 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
                     <div className="col-span-2 min-w-0 pl-11 text-xs md:col-span-1 md:pl-0"
                       title={u.length ? `${u.map(([t, n]) => `${t} ${n}`).join(' · ')} · ${e.ventas} ventas en ML` : undefined}>
                       {u.length
-                        ? <span className="flex flex-wrap gap-1">{u.slice(0, 4).map(([t, n]) => (
-                            <span key={t} className="whitespace-nowrap rounded-full bg-neutral-100 px-2 py-0.5 text-neutral-700">{t} <b className="tabular-nums">{n}</b></span>
-                          ))}{u.length > 4 && <span className="px-1 text-neutral-400">+{u.length - 4}</span>}</span>
+                        ? <span className="flex flex-wrap gap-1">{u.map(([t]) => (
+                            <span key={t} className="whitespace-nowrap rounded-full bg-neutral-100 px-2 py-0.5 text-neutral-700">{t}</span>
+                          ))}</span>
                         : <span className="text-neutral-400">sin uso en {dias} días</span>}
                     </div>
                   </li>
@@ -247,7 +279,7 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
 
       <p className="text-xs text-neutral-400">
         Vence: lo que vence primero, el plan o la prueba (también la de Inventario). Cómo lo usa: lo que hizo en el sistema en el
-        período, de más a menos; pasa el mouse para ver todo.
+        período, de más a menos; pasa el mouse para ver cuánto (y en su ficha, en Resumen).
       </p>
     </div>
   )
