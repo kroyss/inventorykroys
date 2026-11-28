@@ -45,6 +45,7 @@ export async function GET() {
               o.estado, to_char(o.prueba_hasta, 'YYYY-MM-DD') AS prueba_hasta, o.prueba_dias, o.fundador, o.interna,
               o.origen, o.registro - 'ip_hash' AS registro,
               o.motivo_pausa, o.plan, o.escalon, o.ciclo, to_char(o.plan_hasta, 'YYYY-MM-DD') AS plan_hasta, to_char(o.radar_pro_hasta, 'YYYY-MM-DD') AS radar_pro_hasta, to_char(o.radar_mes_hasta, 'YYYY-MM-DD') AS radar_mes_hasta, to_char(o.pausa_fecha, 'YYYY-MM-DD') AS pausa_fecha,
+              to_char(o.inventario_prueba_hasta, 'YYYY-MM-DD') AS inv_prueba_hasta,
               to_char(o.created_at AT TIME ZONE 'America/Caracas', 'YYYY-MM-DD') AS creada, u.cuentas,
               (SELECT COUNT(*)::int FROM usuario_empresas ue WHERE ue.empresa_id = e.id) AS usuarios,
               (SELECT u.id FROM usuario_empresas ue JOIN users u ON u.id = ue.user_id

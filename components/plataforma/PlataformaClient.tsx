@@ -17,7 +17,7 @@ import InventarioCliente from './InventarioCliente'
 import SoportePanel from './SoportePanel'
 import { PanelPagos, type PestanaPagos } from './CobrosPanel'
 import Segmentos from './Segmentos'
-import HoyPanel from './HoyPanel'
+import FranjaClientes from './FranjaClientes'
 import NegocioPanel from './NegocioPanel'
 import { Icono, Punto, Pliegue, type NombreIcono } from './Iconos'
 import { soloRadar as soloRadarModulos } from '@/lib/modulos'
@@ -52,6 +52,7 @@ interface Empresa {
   escalon: number | null
   ciclo: 'mensual' | 'trimestral' | null
   plan_hasta: string | null
+  inv_prueba_hasta?: string | null   // 28-11: último día de la prueba de Inventario (si la tuvo)
   radar_pro_hasta: string | null
   radar_mes_hasta?: string | null
   creada: string
@@ -82,7 +83,7 @@ const puedeEntrar = (e: Empresa, hoy: string) => e.is_active && (!!e.interna || 
 const diasHasta = (f: string, hoy: string) => Math.round((Date.parse(`${f}T12:00:00Z`) - Date.parse(`${hoy}T12:00:00Z`)) / 86_400_000)
 
 /** El estado de la cuenta en una frase (lo que se lee en la lista). */
-function fraseCuenta(e: Empresa, hoy: string): { icono: NombreIcono; texto: string; extra?: string; alerta?: boolean } {
+function fraseCuenta(e: Empresa, hoy: string, corta = false): { icono: NombreIcono; texto: string; extra?: string; alerta?: boolean } {
   const est = estadoEfectivo(e.estado, e.prueba_hasta, hoy)
   if (!e.is_active) return { icono: 'prohibido', texto: 'Apagada a mano', extra: 'nadie puede entrar' }
   if (est === 'propietario') return { icono: 'casa', texto: 'Tu empresa' }
@@ -90,6 +91,8 @@ function fraseCuenta(e: Empresa, hoy: string): { icono: NombreIcono; texto: stri
   if (est === 'activo') {
     // Con plan registrado (mig 138): hasta cuándo pagó; al día siguiente del vencimiento el cron la pausa.
     const d = e.plan_hasta ? diasHasta(e.plan_hasta, hoy) : null
+    const nombrePlan = e.plan ? `${e.plan.charAt(0).toUpperCase()}${e.plan.slice(1)}${e.escalon ? ` ${e.escalon}` : ''}` : null
+    if (corta) return { icono: 'check', texto: 'Pagando', extra: [nombrePlan, e.cuentas ? null : 'sin ML'].filter(Boolean).join(' · ') }
     const pago = e.plan_hasta ? `pagado hasta ${ddmm(e.plan_hasta)}${d! <= 3 ? ` · ${d! < 0 ? 'vencido' : d === 0 ? 'vence hoy' : `quedan ${d} día${d === 1 ? '' : 's'}`}` : ''}` : null
     return { icono: d != null && d <= 3 ? 'alerta' : 'check', texto: 'Pagando', extra: [pago, e.cuentas ? null : 'sin ML'].filter(Boolean).join(' · '), alerta: d != null && d <= 3 }
   }
@@ -105,7 +108,7 @@ function fraseCuenta(e: Empresa, hoy: string): { icono: NombreIcono; texto: stri
   const partes: string[] = []
   let alerta = false
   if (e.prueba_dias != null) partes.push(`sus ${e.prueba_dias} días empiezan al conectar ML`)
-  else if (e.prueba_hasta) {
+  else if (e.prueba_hasta && !corta) {
     const d = diasHasta(e.prueba_hasta, hoy)
     partes.push(`vence ${ddmm(e.prueba_hasta)}${d <= 5 ? ` · quedan ${d} día${d === 1 ? '' : 's'}` : ''}`)
     alerta = d <= 5
@@ -116,13 +119,13 @@ function fraseCuenta(e: Empresa, hoy: string): { icono: NombreIcono; texto: stri
     partes.push(pendiente ? `sin ML · corte ${ddmm(c!.fecha)} ${c!.hora > 12 ? `${c!.hora - 12} pm` : `${c!.hora} am`}` : 'sin ML')
     alerta = alerta || pendiente
   }
-  return { icono: alerta ? 'alerta' : 'reloj', texto: 'En prueba', extra: partes.join(' · '), alerta }
+  return { icono: alerta ? 'alerta' : 'reloj', texto: corta ? 'Prueba de cuenta' : 'En prueba', extra: partes.join(' · '), alerta }
 }
 
-function FraseCuenta({ e, hoy }: { e: Empresa; hoy: string }) {
+function FraseCuenta({ e, hoy, corta = false }: { e: Empresa; hoy: string; corta?: boolean }) {
   // 28-11 (el dueño: menos ruido): una sola línea. Estado en negro y el detalle en gris al lado (antes dos líneas y el
   // chip «Autoregistro»: de dónde vino se ve en la ficha → Contacto).
-  const f = fraseCuenta(e, hoy)
+  const f = fraseCuenta(e, hoy, corta)  // corta: en la lista de Clientes el vencimiento va en su columna
   return (
     <div className="min-w-0 text-xs">
       <span className="whitespace-nowrap font-medium text-neutral-800"><Icono n={f.icono} className={`mr-1 h-3.5 w-3.5 ${f.alerta ? 'text-amber-600' : 'text-neutral-500'}`} />{f.texto}{e.fundador && <span className="ml-1 text-amber-600" title="Fundador"><Icono n="estrella" className="h-3 w-3" titulo="Fundador" /></span>}</span>
@@ -132,8 +135,8 @@ function FraseCuenta({ e, hoy }: { e: Empresa; hoy: string }) {
 }
 
 // 28-11 (Fase 2): pestañas de Plataforma y de la ficha, con su nombre en la dirección.
-type Vista = 'hoy' | 'uso' | 'negocio' | 'soporte' | 'programas' | 'novedades' | 'interno'
-const VISTA_URL: Record<Vista, string> = { hoy: 'hoy', uso: 'clientes', negocio: 'negocio', soporte: 'soporte', programas: 'ofertas', novedades: 'comunicacion', interno: 'interno' }
+type Vista = 'uso' | 'negocio' | 'soporte' | 'programas' | 'novedades' | 'interno'
+const VISTA_URL: Record<Vista, string> = { uso: 'clientes', negocio: 'negocio', soporte: 'soporte', programas: 'ofertas', novedades: 'comunicacion', interno: 'interno' }
 type TabFicha = 'resumen' | 'plan' | 'modulos' | 'personas' | 'historial'
 const TABS_FICHA: { k: TabFicha; t: string }[] = [
   { k: 'resumen', t: 'Resumen' }, { k: 'plan', t: 'Plan y pagos' }, { k: 'modulos', t: 'Módulos e IA' },
@@ -142,7 +145,7 @@ function leerUrl(search: string) {
   const q = new URLSearchParams(search)
   const v = q.get('vista')
   const caso = Number(q.get('soporte')) || null
-  const vista = caso ? 'soporte' : ((Object.keys(VISTA_URL) as Vista[]).find(k => VISTA_URL[k] === v) ?? 'hoy')
+  const vista = caso ? 'soporte' : ((Object.keys(VISTA_URL) as Vista[]).find(k => VISTA_URL[k] === v) ?? 'uso')
   const cliente = Number(q.get('cliente')) || null
   const f = q.get('ficha')
   return { vista, caso, pagos: v === 'cobros', cliente, ficha: (TABS_FICHA.find(t => t.k === f)?.k ?? 'resumen') as TabFicha }
@@ -184,13 +187,15 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   // 28-11 (el dueño, Fase 1): por lo que haces, no por tipo de cosa. Hoy (la bandeja de pendientes) · Clientes ·
   // Soporte (antes dentro de Interno) · Ofertas (antes Programas y promos; lo que terminó va a «Archivo») ·
   // Comunicación (Novedades, curso y avisos por Telegram) · Interno (gasto de IA e IA automática por cliente).
-  const [vista, setVista]       = useState<Vista>('hoy')
+  // 28-11 (el dueño: «Hoy y Clientes dan casi la misma info»): sin Hoy. Clientes es la entrada y arriba lleva la franja
+  // con lo que pide algo de ti (pagos, soporte, borradores) y la línea de IA.
+  const [vista, setVista]       = useState<Vista>('uso')
   // 28-11 (uso real 14-28/11): el gasto de IA, que se mira casi a diario, pasó a Negocio; aquí queda lo ocasional.
   const [interno, setInterno]   = useState<'auto' | 'telegram'>('auto')
   const [novedadesSub, setNovedadesSub] = useState<'novedades' | 'curso' | 'alumnos'>('novedades')
   // 13-11 (el dueño, un solo panel por cliente): «Clientes» junta Uso y Cuentas y cobros. Los pagos por revisar se abren
   // desde «Por atender»; Vencen/Pagando son filtros de la lista; las personas viven en la ficha y el buscador las encuentra.
-  const [filtroUso, setFiltroUso] = useState<FiltroUso>('todos')
+  const [filtroUso, setFiltroUso] = useState<FiltroUso>('activos')
   const [verPagos, setVerPagos] = useState(false)
   // 28-11: desde Hoy se abren los pagos por revisar; desde Negocio, los ya pagados.
   const [pestanaPagos, setPestanaPagos] = useState<PestanaPagos>('pendientes')
@@ -210,7 +215,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   useEffect(() => {
     if (!leidaUrl.current) return
     const p = new URLSearchParams()
-    if (vista !== 'hoy') p.set('vista', VISTA_URL[vista])
+    if (vista !== 'uso') p.set('vista', VISTA_URL[vista])
     if (abierta != null) { p.set('cliente', String(abierta)); if (tabFicha !== 'resumen') p.set('ficha', tabFicha) }
     const url = `${window.location.pathname}${p.size ? `?${p}` : ''}`
     if (url !== `${window.location.pathname}${window.location.search}`) {
@@ -375,19 +380,20 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   const clientesActivos = empresas.filter(e => puedeEntrar(e, hoy) && !soloRadar(e) && e.estado !== 'propietario' && !e.interna).length
   const mostrarInactivas = verInactivos || (!!q && inactivas.length > 0)
   // Cada empresa como la lee la lista de Clientes y la bandeja de Hoy.
-  const aBase = (e: Empresa): BaseCliente => ({
+  const aBase = (e: Empresa): BaseCliente => {
+    const inv = e.inv_prueba_hasta && !e.interna && e.estado !== 'propietario' ? diasHasta(e.inv_prueba_hasta, hoy) : null
+    return {
     id: e.id, nombre: e.nombre, activa: true, pagando: e.estado === 'activo', prueba: e.estado === 'prueba',
     verComo: e.id !== empresaActual && e.is_active && e.admin_id ? e.admin_id : null,
     interna: !!e.interna, whatsapp: e.registro?.whatsapp ?? e.admin_whatsapp ?? null, telegram: e.registro?.telegram ?? null,
     vence: e.interna || e.estado === 'propietario' ? null
       : e.estado === 'activo' ? (e.plan_hasta ? diasHasta(e.plan_hasta, hoy) : null)
       : e.estado === 'prueba' && e.prueba_dias == null && e.prueba_hasta ? diasHasta(e.prueba_hasta, hoy) : null,
-    porVencer: (e.estado === 'prueba' && e.prueba_dias == null && !!e.prueba_hasta && diasHasta(e.prueba_hasta, hoy) <= 5)
-      || (e.estado === 'activo' && !!e.plan_hasta && diasHasta(e.plan_hasta, hoy) <= 3),
+    venceFecha: e.estado === 'activo' ? e.plan_hasta : e.estado === 'prueba' && e.prueba_dias == null ? e.prueba_hasta : null,
+    invQuedan: inv != null && inv >= 0 ? inv : null, invHasta: e.inv_prueba_hasta ?? null,
     detalle: `${e.country}${e.organizacion !== e.nombre ? ` · ${e.organizacion}` : ''}${e.admins ? ` · ${e.admins}` : ''}`,
-    cuenta: <FraseCuenta e={e} hoy={hoy} />,
-  })
-  const baseHoy = empresas.filter(e => puedeEntrar(e, hoy) && !soloRadar(e)).map(aBase)
+    cuenta: <FraseCuenta e={e} hoy={hoy} corta />,
+  }}
 
   return (
     <div className="foco-visible space-y-4">
@@ -402,8 +408,8 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
       {/* En celular las pestañas no caben: se deslizan de lado dentro de su línea (antes ensanchaban la página). */}
       <div role="tablist" aria-label="Secciones de Plataforma" className="flex gap-1 shadow-[inset_0_-1px_0_#e5e5e5] overflow-x-auto [scrollbar-width:none]">
         {/* 14-11: el número gris = cuántos; el rojo = algo por atender (pagos por revisar, casos de soporte abiertos). */}
-        {([['hoy', 'Hoy', null, pendientes.pagos + pendientes.casos], ['uso', 'Clientes', empresas.length ? clientesActivos : null, 0], ['negocio', 'Negocio', null, 0],
-           ['soporte', 'Soporte', null, 0], ['programas', 'Ofertas', null, 0],
+        {([['uso', 'Clientes', empresas.length ? clientesActivos : null, pendientes.pagos], ['negocio', 'Negocio', null, 0],
+           ['soporte', 'Soporte', null, pendientes.casos], ['programas', 'Ofertas', null, 0],
            ['novedades', 'Comunicación', null, 0], ['interno', 'Interno', null, 0]] as const).map(([v, t, n, alerta]) => (
           <button key={v} role="tab" aria-selected={vista === v} onClick={() => setVista(v)}
             className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-sm transition-colors ${vista === v ? 'border-neutral-900 font-semibold text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>
@@ -414,13 +420,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
         ))}
       </div>
 
-      {vista === 'hoy' ? (
-          <HoyPanel base={baseHoy} inicialCobros={inicial?.cobros ?? null} refrescar={`${pendientes.pagos}-${pendientes.casos}`}
-            onPagos={() => { setPestanaPagos('pendientes'); setVerPagos(true) }} onSoporte={verSoporte} onAbrir={abrirEmpresa}
-            onNovedades={() => { setNovedadesSub('novedades'); setVista('novedades') }}
-            onGastoIA={() => setVista('negocio')} />
-        )
-        : vista === 'negocio' ? <NegocioPanel onPagos={() => { setPestanaPagos('pagados'); setVerPagos(true) }} />
+      {vista === 'negocio' ? <NegocioPanel onPagos={() => { setPestanaPagos('pagados'); setVerPagos(true) }} />
         : vista === 'soporte' ? <SoportePanel inicial={casoSoporte} />
         : vista === 'novedades' ? <>
           <Segmentos etiqueta="Comunicación" valor={novedadesSub} onCambio={setNovedadesSub} items={[
@@ -433,6 +433,11 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
             { k: 'auto', t: 'IA automática por cliente' }, { k: 'telegram', t: 'Avisos por Telegram' }]} />
           {interno === 'auto' ? <IaClientesPanel /> : <AvisosTelegramCard />}
         </> : <>
+
+      <FranjaClientes pagos={pendientes.pagos} casos={pendientes.casos} refrescar={`${pendientes.pagos}-${pendientes.casos}`}
+        onPagos={() => { setPestanaPagos('pendientes'); setVerPagos(true) }} onSoporte={() => verSoporte()}
+        onNovedades={() => { setNovedadesSub('novedades'); setVista('novedades') }}
+        onGastoIA={() => { setVista('negocio'); setTimeout(() => document.getElementById('gasto-ia')?.scrollIntoView({ behavior: 'smooth' }), 500) }} />
 
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">{error}</div>}
       {aviso && <div className="bg-neutral-50 border border-neutral-200 text-neutral-700 px-4 py-2 rounded text-sm">{aviso}</div>}
