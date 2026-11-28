@@ -14,7 +14,7 @@ import { textoPlano } from '@/lib/mensajesML'
 import { costoDe, cupoIA, registrarUso, iaConfigurada } from '@/lib/ia'
 import { problemasDelTexto } from '@/lib/preguntasTexto'
 import { leerMiIA, MI_IA_KEY } from '@/lib/miIA'
-import { responderHilo, marcarPendienteIA } from '@/lib/mensajesML'
+import { leerHilo, responderHilo, marcarPendienteIA } from '@/lib/mensajesML'
 import { leerFrenos, motivosFrenos, fraseEscapeMensajes } from '@/lib/iaFrenos'
 import { borrarNota, copiarNotas, crearNota, editarNota, leerNotas, unirNotas, LARGO_NOTA } from '@/lib/notasML'
 
@@ -67,6 +67,16 @@ function montoInventado(respuesta: string, vendedor: string) {
 // (ni la frase de escape): queda el borrador para la persona y una nota en la venta de ML ("PEDIDO ESPECIAL - verificar: …")
 // que el equipo ve en Ventas y Despachos antes de enviar. Lo detecta la IA (no palabras sueltas, para no frenar de más).
 export const PEDIDO_ESPECIAL = 'Pedido especial'
+// 28-11 (el dueño, caso linterna): con un pedido especial ya anotado en la conversación, si la respuesta habla de color,
+// variante o cantidad NO sale sola (el equipo pudo haber acordado otra cosa). Tampoco en Modo Total (es posventa).
+export const PEDIDO_ANOTADO = 'Hay un pedido especial anotado y la respuesta habla de color o cantidad: lo revisa el equipo'
+const HABLA_VARIANTE = /\b(variantes?|colou?r(es)?|tallas?|modelos?|cantidad|unidad(es)?|blanc[oa]s?|negr[oa]s?|amarill[oa]s?|roj[oa]s?|azul(es)?|verdes?)\b/i
+async function hayPedidoAnotado(db: Pick<Pool, 'query'>, pack: string, antesDe: Date | string) {
+  const { rows: [p] } = await db.query(
+    `SELECT EXISTS (SELECT 1 FROM ml_mensajes_ia WHERE pack_id = $1 AND mensaje_at < $2::timestamptz
+       AND EXISTS (SELECT 1 FROM unnest(motivos) m WHERE m LIKE 'Pedido especial%')) AS p`, [pack, new Date(antesDe).toISOString()])
+  return p?.p === true
+}
 // Reclamos (devolución, garantía, reemplazo, dañado, envío equivocado) ya iban siempre a una persona (RECLAMO); ahora
 // también dejan su nota "RECLAMO - verificar: …" para que el reemplazo o la devolución no se pierdan en el chat.
 // 21-11: los acuses (v2) dejan su nota igual: PAGO / DATOS / ARCHIVO - verificar.
@@ -203,6 +213,17 @@ export async function procesarMensajesIA(db: Pool, country: string, conInventari
   const tono = leerMiIA(mi?.value)?.tono
   for (const r of rows) {
     try {
+      // 28-11: «ok», «gracias», «agradecido» → texto fijo sin IA (o nada si ya nos despedimos). Solo en modo real y dentro
+      // de los frenos (horario y máximo por comprador); si no, sigue el camino normal.
+      if (real) {
+        let frena = false
+        if (frenos) {
+          const { rows: [cv] } = await db.query(`SELECT comprador_id::text FROM ml_conversaciones WHERE pack_id = $1`, [r.pack_id])
+          frena = (await motivosFrenos(db, frenos, country, 'mensajes', cv?.comprador_id ?? null)).length > 0
+        }
+        const k = frena ? null : await cortesiaFija(db, r, tono)
+        if (k) { enviadas += k.enviada; listos++; continue }
+      }
       // 21-11 (el dueño: «hazlo y a producción para mi equipo»): la propietaria usa Mensajes v2 (preguntas previas,
       // ejemplos por paso, verificador, corrector, frenos de forma y acuses con nota). Los clientes siguen como antes.
       if (!cliente) {
@@ -219,6 +240,7 @@ export async function procesarMensajesIA(db: Pool, country: string, conInventari
       const comprador = (corte < 0 ? msgs : msgs.slice(0, corte)).reverse().map(m => String(m.texto)).join('\n').slice(0, 1000)
       const vendedor = msgs.filter(m => m.propio).map(m => String(m.texto)).join('\n')
       let motivos = motivosMensaje(b, comprador, persona, vendedor)
+      if (b.respuesta && !b.pedido_especial && HABLA_VARIANTE.test(b.respuesta) && await hayPedidoAnotado(db, r.pack_id, r.mensaje_at)) motivos.push(PEDIDO_ANOTADO)
       let corregida: string | null = null
       // 12-11: la corrección en Mensajes quedó APAGADA (medida: 3 de 50 salían; no paga lo que cuesta). Se enciende con CORREGIR_MENSAJES.
       if (CORREGIR_MENSAJES && mensajeCorregible(motivos)) {
@@ -391,11 +413,51 @@ const LLEGADA_DIAS = /\b\d+\s*(a|-|y)?\s*\d*\s*d[ií]as/i
 export const PRECIO_OTRO = 'Precio de otro producto: lo ve una persona'
 /** Posventa que en Modo Total tampoco escribe la IA (27-11): reclamo, garantía, devolución o pedido distinto a lo publicado. */
 function esPosventa(b: { reclamo?: string | null; pedido_especial?: string | null }, motivos: string[]) {
-  return !!b.reclamo || !!b.pedido_especial || motivos.includes(PRECIO_OTRO) || motivos.some(m => m.startsWith('Reclamo'))
+  return !!b.reclamo || !!b.pedido_especial || motivos.includes(PRECIO_OTRO) || motivos.includes(PEDIDO_ANOTADO) || motivos.some(m => m.startsWith('Reclamo'))
 }
 const PIDE_PRECIO = /precio|costo|cu[aá]nto (cuesta|sale|es|vale|cobra)/i
 const MONTO_USD = /(\d[\d.,]*)\s*(usd|\$|d[oó]lares)|\$\s*(\d[\d.,]*)/gi
-const CORTESIA = /^(hola|buenas|buenos d[ií]as|buenas (tardes|noches)|ok|okey|oki|okay|listo|perfecto|gracias|muchas gracias|excelente|de acuerdo|vale|dale|bendiciones|am[eé]n|dios (le|te) bendiga|saludos|feliz d[ií]a|amigo|hermano|\s|[.,!¡]|[^\p{L}\p{N}])+$/iu
+// 28-11 (el dueño, caso linterna: «Buenos días ok agradecido» no entraba): + agradecido/a, mil gracias, se agradece, etc.
+const CORTESIA = /^(hola|buenas|buen d[ií]a|buenos d[ií]as|buenas (tardes|noches)|ok|okey|oki|okay|okis|listo|perfecto|gracias|muchas gracias|mil gracias|much[ií]simas gracias|agradecid[oa]s?|muy agradecid[oa]s?|(se|le|te|les) agradec\w*|agradezco|excelente|de acuerdo|vale|dale|entendido|ch[eé]vere|genial|fino|muy amable|igualmente|bendiciones|am[eé]n|dios (le|te|les) bendiga|saludos|feliz (d[ií]a|tarde|noche)|amig[oa]|herman[oa]|xfa|por favor|\s|[.,!¡]|[^\p{L}\p{N}])+$/iu
+// Agradece o confirma (no solo saluda): un «Hola» suelto suele ser el inicio de una consulta y lo responde la IA.
+const AGRADECE = /\b(ok\w*|gracias|agradec\w*|agradezco|perfecto|listo|excelente|de acuerdo|vale|dale|entendido|ch[eé]vere|genial|fino|amable|bendic\w*|bendiga|am[eé]n)\b/i
+// Lo último que escribió el vendedor ya fue una despedida: a un segundo «gracias» no se le contesta.
+const DESPEDIDA = /con gusto|a (la|su|tu|sus) orden|quedamos atent|quedo atent|estamos atent|feliz (d[ií]a|tarde|noche)|gracias a (usted|ti)/i
+
+/** 28-11 (el dueño, caso linterna): si el comprador solo agradece o confirma («ok», «gracias», «agradecido»), sale un texto
+ *  FIJO y corto, sin IA (no gasta crédito y no puede reabrir lo que el equipo ya acordó). Si lo último del vendedor ya fue
+ *  una despedida, no se contesta: se marca leída y sale de «Por atender». null = no es cortesía (sigue la IA). */
+async function cortesiaFija(db: Pool, r: { id: string; pack_id: string; conexion_id: number; mensaje_at: Date | string; seller: string | number },
+  tono: { trato?: 'tu' | 'usted'; persona?: 'nosotros' | 'yo' } | undefined): Promise<{ enviada: number } | null> {
+  const h = await leerHilo(db, r.conexion_id, r.pack_id, Number(r.seller))
+  const ms = h.mensajes
+  const corte = ms.map(m => m.propio).lastIndexOf(true)
+  if (corte < 0) return null   // el vendedor todavía no escribió nada: no hay de qué despedirse
+  const delComprador = ms.slice(corte + 1)
+  if (!delComprador.length || delComprador.some(m => m.adjuntos.length)) return null
+  const texto = textoPlano(delComprador.map(m => m.texto).join(' ')).trim()
+  if (!texto || texto.length > 60 || !CORTESIA.test(texto) || !AGRADECE.test(texto)) return null
+  const ultimoPropio = textoPlano(ms[corte].texto ?? '').trim()
+  const yaDespidio = ultimoPropio.length <= 140 && DESPEDIDA.test(ultimoPropio)
+  if (yaDespidio) {
+    await leerHilo(db, r.conexion_id, r.pack_id, Number(r.seller), true)
+    await db.query(`UPDATE ml_conversaciones SET sin_leer = 0, sin_leer_ml = 0 WHERE pack_id = $1`, [r.pack_id])
+    await db.query(
+      `UPDATE ml_mensajes_ia SET estado = 'listo', comprador = $2, respuesta = NULL, confianza = 'alta', decision = 'nada',
+         motivos = $3, modelo = NULL, costo = 0 WHERE id = $1`, [r.id, texto, ['Cortesía: ya se había despedido, no se contesta']])
+    return { enviada: 0 }
+  }
+  const respuesta = `¡Con gusto! ${tono?.persona === 'yo' ? 'Quedo' : 'Quedamos'} a ${tono?.trato === 'tu' ? 'tu' : 'su'} orden.`
+  await db.query(
+    `UPDATE ml_mensajes_ia SET estado = 'listo', comprador = $2, respuesta = $3, confianza = 'alta', decision = 'sola',
+       motivos = $4, modelo = NULL, costo = 0 WHERE id = $1`, [r.id, texto, respuesta, []])
+  const { rows: [c] } = await db.query(
+    `SELECT ultimo_de_comprador AND ultimo_at <= $2::timestamptz AS espera FROM ml_conversaciones WHERE pack_id = $1`, [r.pack_id, r.mensaje_at])
+  if (!c?.espera) return { enviada: 0 }
+  await responderHilo(db, r.conexion_id, r.pack_id, respuesta)
+  await db.query(`UPDATE ml_mensajes_ia SET enviada_at = NOW() WHERE id = $1`, [r.id])
+  return { enviada: 1 }
+}
 export function problemasForma(respuesta: string, comprador: string, contexto: string): string[] {
   const p: string[] = []
   if (!respuesta) return p
@@ -565,10 +627,7 @@ export async function evaluarMensajeV2(db: Pool, a: { conexionId: number; seller
   textos?: () => Promise<{ comprador: string; vendedor: string }> }): Promise<EvaluacionV2> {
   const op: OpcionesMensaje = { ...OPCIONES_V2, historico: a.historico }
   const llamadas: LlamadaIA[] = []
-  const { rows: [prev] } = await db.query(
-    `SELECT EXISTS (SELECT 1 FROM ml_mensajes_ia WHERE pack_id = $1 AND mensaje_at < $2::timestamptz
-       AND EXISTS (SELECT 1 FROM unnest(motivos) m WHERE m LIKE 'Pedido especial%')) AS p`, [a.pack, a.mensajeAt])
-  const pedidoAnotado = prev?.p === true
+  const pedidoAnotado = await hayPedidoAnotado(db, a.pack, a.mensajeAt)
   const evaluar = async (b: BorradorV2) => {
     llamadas.push({ modelo: b.modelo, uso: b.uso })
     // 21-11: un monto que cuadra con el TOTAL de la venta o con el embalaje de Mi IA tampoco es inventado.
@@ -600,6 +659,7 @@ export async function evaluarMensajeV2(db: Pool, a: { conexionId: number; seller
     const deForma = m.some(x => /^(Forma:|Da un pago por recibido)/.test(x))
     let repetido = false
     if (pedidoAnotado && m.some(x => x.startsWith(PEDIDO_ESPECIAL))) { m = m.filter(x => !x.startsWith(PEDIDO_ESPECIAL)); repetido = true }
+    if (pedidoAnotado && b.respuesta && HABLA_VARIANTE.test(b.respuesta)) m.push(PEDIDO_ANOTADO)
     let verificacion: string | null = null
     if (b.respuesta && !deForma) {
       const v = await verificarMensaje(b.contexto, textoPlano(a.comprador), b.respuesta).catch(() => null)

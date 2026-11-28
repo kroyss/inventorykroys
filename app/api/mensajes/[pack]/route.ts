@@ -11,6 +11,7 @@ import { tieneModulo } from '@/lib/modulos'
 import { leerConfigDb } from '@/lib/recordatoriosPago'
 import { autoresDelHilo } from '@/lib/mensajesAutor'
 import { tasaBCVHoy } from '@/lib/tasaDia'
+import { puede } from '@/lib/permisos'
 
 async function conversacion(db: import('pg').Pool, pack: string) {
   const { rows: [c] } = await db.query(
@@ -56,6 +57,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ pack
          FROM ml_conversaciones c WHERE c.pack_id = $1::bigint`, [pack]).catch(() => ({ rows: [] as { pendiente: boolean; que: string | null; intervino: boolean }[] }))
     return NextResponse.json({ cuenta: c.nickname, ...h, mensajes, items: venta?.items ?? null, comprador: venta?.comprador ?? null, preguntas, recordatorio,
       ia: ia && (ia.pendiente || ia.intervino) ? { pendiente: ia.pendiente ? (ia.que ?? '') : null } : null,
+      // 28-11 (el dueño): «Corregir a la IA» en lo que respondió la IA, igual que en Preguntas (mismo permiso que Mi IA).
+      corregir_ia: tieneModulo(s.session.user, 'mi_ia') && puede(s.session.user, 'automatizaciones_config'),
       tasa_bcv: s.session.user.country === 'VE' ? await tasaBCVHoy(s.db) : null })   // variables de las respuestas rápidas
   } catch (err) {
     return apiError(err)

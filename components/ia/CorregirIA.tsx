@@ -46,8 +46,10 @@ export function BotonDatos({ itemId, titulo, n, className = 'text-xs text-sky-70
 interface Aprendido { producto?: string; productoId?: number; regla?: string }
 
 /** «✗ Corregir a la IA»: abre la ventana. `onGuardado` = aprendió (p. ej. marcar la respuesta como Mal). */
-export function CorregirIA({ tipo, itemId, producto, texto, ia, onGuardado }: {
+export function CorregirIA({ tipo, itemId, producto, texto, ia, onGuardado, className = 'text-amber-700 hover:text-amber-900' }: {
   tipo: 'preguntas' | 'mensajes'; itemId?: string | null; producto?: string | null; texto: string; ia: string; onGuardado?: () => void
+  /** Color del botón (28-11: en la burbuja oscura de Mensajes va más claro). */
+  className?: string
 }) {
   const [abierta, setAbierta] = useState(false)
   const [correccion, setCorreccion] = useState('')
@@ -71,7 +73,7 @@ export function CorregirIA({ tipo, itemId, producto, texto, ia, onGuardado }: {
   }
 
   return <>
-    <button type="button" onClick={() => setAbierta(true)} className="text-xs font-medium text-amber-700 hover:text-amber-900 hover:underline whitespace-nowrap">
+    <button type="button" onClick={() => setAbierta(true)} className={`text-xs font-medium hover:underline whitespace-nowrap ${className}`}>
       ✗ Corregir a la IA
     </button>
     {abierta && !verDatos && (

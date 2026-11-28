@@ -340,6 +340,15 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
   **Mensajes** de Mi IA, en **Modo Seguro** (el Modo Total en Mensajes todavía no está disponible). Para encenderla
   hay que completar Mi IA, incluidos los 3 datos de Mensajes (datos para pagar, embalaje y contacto de retiro). Cada
   mensaje usa 1 crédito. Lo que la IA no manda sola queda en **«Por atender»** con su respuesta escrita para tu equipo.
+- **«Gracias» y «ok» en Mensajes** (28-11): si el comprador solo agradece o confirma («ok», «gracias», «agradecido»,
+  «mil gracias»…), sale una respuesta fija y corta, **sin IA y sin gastar crédito**: «¡Con gusto! Quedamos a su orden.»
+  (con el trato de Mi IA: tú o usted; «Quedo» si hablas en primera persona). Si lo último que escribió tu equipo ya fue
+  una despedida («con gusto», «a la orden»…), **no se contesta**: la conversación se marca leída y sale de «Por atender».
+  Un «Hola» solo, o un «ok gracias, ¿cuándo llega?», lo responde la IA normal.
+- **Lo que tu equipo ya acordó manda** (28-11): si en la conversación tu equipo le dijo al comprador otro color, otra
+  cantidad o un cambio, la IA respeta eso por encima de la variante que compró y no se lo contradice. Y si la venta ya
+  tiene un **pedido especial** anotado y la respuesta habla de color, variante o cantidad, **no sale sola** (tampoco en
+  Modo Total): queda en «Por atender» para que la revise tu equipo.
 - **Modo Seguro o Modo Total** (se elige aparte en Preguntas y en Mensajes, una vez encendida):
   - **Modo Seguro** (de fábrica): responde sola solo cuando está segura. Lo dudoso (reclamos, pagos, «no hay», temas
     de «Siempre una persona») te lo deja escrito para que lo revises y lo mandes tú. Acierta cerca
@@ -362,11 +371,14 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
 - **¿Quién respondió?** En Preguntas (Respondidas) y en las conversaciones de Mensajes, lo que salió solo dice
   **«Respondió la IA»** (o «Respondió la IA (Modo Total)»), en el mismo lugar donde sale el nombre de quien respondió
   de tu equipo.
-- **¿La IA respondió mal?** En Preguntas (Respondidas), al lado de «Respondió la IA» toca **✗ Corregir a la IA** (también
-  está en Configuración → IA en prueba (en Preguntas y en Mensajes)). Se abre una ventana: escribe **cómo la hubieras
+- **¿La IA respondió mal?** En Preguntas (Respondidas) y, desde el 28-11, **en Mensajes** (en la conversación, en cada
+  mensaje que dice «Respondió la IA»), toca **✗ Corregir a la IA**. Lo ven quienes pueden configurar Mi IA. Se abre una ventana: escribe **cómo la hubieras
   respondido tú** (la respuesta correcta completa) y toca **Guardar**. La IA saca de ahí lo que es de ese producto (queda en
   sus datos guardados) y lo que vale para todas (queda en Mi IA → Información extra → «Correcciones de mi equipo»), y te
   muestra lo que aprendió. Si ya lo tenía anotado, no guarda nada repetido. No pongas precios ni teléfonos: no se guardan.
+  Las correcciones son **una sola lista** para Preguntas y Mensajes. Si una línea tiene un teléfono, correo o link, la
+  usa solo Mensajes: Preguntas la salta (en Preguntas MercadoLibre no permite datos de contacto). En Mensajes, si la venta
+  tiene un solo producto, lo que es de ese producto queda en los datos guardados de esa publicación.
   La respuesta ya publicada en MercadoLibre no cambia.
 - **Frase de escape de la IA**: en el historial marca las preguntas que la IA no se animó a responder y contestó con la
   frase de escape (al pasar el mouse se ve por qué se frenó). También tienen **✗ Corregir a la IA** para enseñarle.
