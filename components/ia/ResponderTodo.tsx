@@ -12,6 +12,8 @@ const AVISO_TOTAL_MENSAJES = 'La IA responde sola casi todo. En garantías, recl
 // 27-11 (el dueño): el % de acierto también en Modo Seguro (da confianza). Marcas Bien/Mal de lo que salió solo
 // (preguntas 90 días: 30/2; mensajes 30 días: 477/12). El dueño pidió mostrar 95 % en ambos.
 const ACIERTO_SEGURO = { preguntas: 95, mensajes: 95 } as const
+// 28-11 (el dueño): en las dos advertencias, recomendar revisar la frase de escape (sale cuando la IA no responde).
+const RECOMIENDA_ESCAPE = 'Recomendado: revisa y ajusta tu frase de escape (aquí abajo, en esta misma tarjeta). Es lo que sale cuando la IA no responde ella; escrita a la medida de tu negocio, las respuestas son más efectivas.'
 export const nombreModo = (todo: boolean) => todo ? 'Modo Total' : 'Modo Seguro'
 
 export function ResponderTodo({ tipo, todo, onCambio, soloSeguro = false }: { tipo: 'preguntas' | 'mensajes'; todo: boolean; onCambio: () => void
@@ -24,7 +26,7 @@ export function ResponderTodo({ tipo, todo, onCambio, soloSeguro = false }: { ti
     if (v === todo) return
     if (v && !(await confirm({
       title: `Modo Total en ${tipo === 'preguntas' ? 'Preguntas' : 'Mensajes'}`,
-      message: tipo === 'preguntas' ? `${AVISO_TODO}\n\n${MODO_TOTAL_DETALLE}` : AVISO_TOTAL_MENSAJES,
+      message: `${tipo === 'preguntas' ? `${AVISO_TODO}\n\n${MODO_TOTAL_DETALLE}` : AVISO_TOTAL_MENSAJES}\n\n${RECOMIENDA_ESCAPE}`,
       confirmText: 'Entiendo, usar Modo Total',
     }))) return
     setGuardando(true); setError(null)

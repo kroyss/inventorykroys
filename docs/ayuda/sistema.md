@@ -337,7 +337,8 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
 - Para apagarla: **Apagar respuestas automáticas…** en la tarjeta de Mi IA. Se apaga al instante.
 - **Todo se enciende y se cambia en Mi IA**: encendido, modo y frenos.
 - **Mensajes automáticos** (desde el 27-11, para todos los que tienen la IA automática): se encienden en la tarjeta de
-  **Mensajes** de Mi IA, en **Modo Seguro** (el Modo Total en Mensajes todavía no está disponible). Para encenderla
+  **Mensajes** de Mi IA, en **Modo Seguro** o **Modo Total** (desde el 28-11 el Modo Total también para todos, con la
+  advertencia al elegirlo: es a riesgo de cada uno). Para encenderla
   hay que completar Mi IA, incluidos los 3 datos de Mensajes (datos para pagar, embalaje y contacto de retiro). Cada
   mensaje usa 1 crédito. Lo que la IA no manda sola queda en **«Por atender»** con su respuesta escrita para tu equipo.
 - **«Gracias» y «ok» en Mensajes** (28-11): si el comprador solo agradece o confirma («ok», «gracias», «agradecido»,
@@ -358,7 +359,8 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
     entera; si pasa, sale. Cancelaciones, devoluciones y reclamos los contesta siempre una persona. No gasta créditos
     extra.
   - **Modo Total**: responde todo sola, sin dejarte nada para revisar. Solo respeta tu horario y el máximo por
-    comprador. Acierta cerca del 94 % con Mi IA completo. En Modo Total no valen **«Siempre una persona»** ni la
+    comprador. Acierta cerca del 94 % con Mi IA completo. Al elegirlo sale una advertencia que tienes que aceptar, con la
+    recomendación de revisar tu **frase de escape** (en la misma tarjeta) para que las respuestas sean más efectivas. En Modo Total no valen **«Siempre una persona»** ni la
     opción **«Dejarla para una persona»** de «Si no sabe algo» (si era la única opción, recomienda verificarlo con un
     técnico).
     La **posventa nunca la escribe la IA**, ni en Modo Total: en Preguntas (cancelar, devolver, reclamo) contesta con
