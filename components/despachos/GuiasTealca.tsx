@@ -5,6 +5,8 @@ import { usePrimera } from '@/lib/primera'
 interface Envio {
   id: number
   venta: string
+  carrier: 'TEALCA' | 'AGENCIA'
+  agencia: string | null
   pre_guia: string | null
   guia_final: string | null
   remitente: string | null
@@ -22,7 +24,11 @@ const fechaHora = (s: string) => new Date(s).toLocaleString('es-VE', {
  * Guías finales de Tealca. La etiqueta trae la PRE-guía (de Mercado Envíos); la guía real la
  * genera Tealca después y se escribe aquí, al lado del nombre del destinatario. Un envío
  * con guía entra a la cola del Reportador; sin guía se queda esperando.
+ * «Otra agencia» (29-11, subida 2): los envíos por MRW, Domesa… van en la misma lista; su guía es la que da la agencia
+ * en la oficina (letras, números y guiones, de 4 a 40) y el Reportador por API le avisa al comprador con el nombre de
+ * la agencia. El programa de escritorio no las toma.
  */
+const GUIA_AGENCIA = /^[A-Za-z0-9-]{4,40}$/
 export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { isAdmin: boolean; onGuardado?: () => void; inicial?: unknown }) {
   const [envios, setEnvios]   = useState<Envio[] | null>(null)
   const [digitos, setDigitos] = useState(8)
@@ -59,9 +65,11 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
     for (const e of envios ?? []) {
       const v = (valores[e.id] ?? e.guia_final ?? '').trim()
       if (!v) continue
-      if (!/^\d+$/.test(v)) out[e.id] = 'Solo números'
+      if (e.carrier === 'AGENCIA') { if (!GUIA_AGENCIA.test(v)) out[e.id] = 'Letras, números o guiones (4 a 40)' }
+      else if (!/^\d+$/.test(v)) out[e.id] = 'Solo números'
       else if (v.length !== digitos) out[e.id] = `${v.length} de ${digitos} dígitos`
-      else if (usadas.has(v)) { out[e.id] = 'Repetida'; out[usadas.get(v)!] = 'Repetida' }
+      if (out[e.id]) continue
+      if (usadas.has(v)) { out[e.id] = 'Repetida'; out[usadas.get(v)!] = 'Repetida' }
       else usadas.set(v, e.id)
     }
     return out
@@ -72,6 +80,7 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
   const cambios = envios.filter(e => (valores[e.id] ?? e.guia_final ?? '').trim() !== (e.guia_final ?? ''))
   const conGuia = envios.filter(e => (valorDe(e).trim() !== '')).length
   const hayProblemas = Object.keys(problemas).length > 0
+  const hayAgencias = envios.some(e => e.carrier === 'AGENCIA')
   const q = buscar.trim().toLowerCase()
   const visibles = q
     ? envios.filter(e => `${e.destinatario ?? ''} ${e.venta} ${e.pre_guia ?? ''} ${e.remitente ?? ''}`.toLowerCase().includes(q))
@@ -145,7 +154,7 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
   return (
     <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
       <div className="px-4 py-3 border-b border-neutral-100 flex flex-wrap items-center gap-3">
-        <h2 className="text-sm font-semibold text-neutral-800">Guías Tealca</h2>
+        <h2 className="text-sm font-semibold text-neutral-800">{hayAgencias ? 'Guías Tealca y otras agencias' : 'Guías Tealca'}</h2>
         <span className="text-xs text-green-700">{conGuia} con guía</span>
         <span className="text-xs text-amber-700">{envios.length - conGuia} sin guía</span>
         <input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar destinatario o venta…"
@@ -168,7 +177,9 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
       </div>
       <p className="px-4 pt-2 text-xs text-neutral-500">
         Escribe la guía que asignó Tealca a cada destinatario (la de la foto o el correo), no la pre-guía de la etiqueta.
-        Debe tener {digitos} dígitos y no puede repetirse. Los envíos con guía se reportan al comprador desde el Reportador.
+        Debe tener {digitos} dígitos y no puede repetirse.
+        {hayAgencias && <> En los de <b>otra agencia</b> (MRW, Domesa…) va la guía que te dio la agencia: letras, números o guiones; se avisan solo por API (Reportar por API), con el nombre de la agencia.</>}
+        {' '}Los envíos con guía se reportan al comprador desde el Reportador.
         Si ya le pasaste la guía al comprador por fuera, toca <b>Ya avisé</b> y no se reporta.
       </p>
       {avisadas && (
@@ -191,7 +202,7 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
               <th className="px-3 py-2 text-left">Destinatario</th>
               <th className="px-3 py-2 text-left">Remitente</th>
               <th className="px-3 py-2 text-left">Venta</th>
-              <th className="px-3 py-2 text-left">Pre-guía</th>
+              <th className="px-3 py-2 text-left">{hayAgencias ? 'Pre-guía / agencia' : 'Pre-guía'}</th>
               <th className="px-3 py-2 text-left">Guía final</th>
               <th className="px-3 py-2"></th>
             </tr>
@@ -206,13 +217,17 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
                   <td className="px-3 py-1.5 font-medium">{e.destinatario ?? '—'}</td>
                   <td className="px-3 py-1.5 text-xs">{e.remitente?.slice(0, 22) ?? '—'}</td>
                   <td className="px-3 py-1.5 font-mono text-xs">{e.venta}</td>
-                  <td className="px-3 py-1.5 font-mono text-xs text-neutral-400">{e.pre_guia ?? '—'}</td>
+                  <td className="px-3 py-1.5 font-mono text-xs text-neutral-400">
+                    {e.carrier === 'AGENCIA'
+                      ? <span className="px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-800 font-sans">{e.agencia ?? 'Otra agencia'}</span>
+                      : e.pre_guia ?? '—'}
+                  </td>
                   <td className="px-3 py-1.5">
                     <div className="flex items-center gap-2">
-                      <input data-guia value={valorDe(e)} inputMode="numeric" maxLength={20}
-                             onChange={ev => setValores(v => ({ ...v, [e.id]: ev.target.value.replace(/\s+/g, '') }))}
+                      <input data-guia value={valorDe(e)} inputMode={e.carrier === 'AGENCIA' ? 'text' : 'numeric'} maxLength={e.carrier === 'AGENCIA' ? 40 : 20}
+                             onChange={ev => setValores(v => ({ ...v, [e.id]: ev.target.value.replace(/\s+/g, '').toUpperCase() }))}
                              onKeyDown={siguiente}
-                             className={`border rounded px-2 py-1 text-sm font-mono w-40 ${err ? 'border-red-400 bg-red-50' : 'border-neutral-300'}`} />
+                             className={`border rounded px-2 py-1 text-sm font-mono ${e.carrier === 'AGENCIA' ? 'w-56' : 'w-40'} ${err ? 'border-red-400 bg-red-50' : 'border-neutral-300'}`} />
                       {err
                         ? <span className="text-xs text-red-700">{err}</span>
                         : valorDe(e).trim() !== '' && <span className="text-xs text-green-700">✓</span>}

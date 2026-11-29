@@ -523,7 +523,7 @@ function FilaJornada({ j, onCsv }: { j: Overview['cerradas'][number]; onCsv: () 
     j.con_problema ? <span key="x" className="text-red-700">⚠ {j.con_problema} con problema</span> : null,
     j.sin_chat     ? <span key="s" className="text-neutral-500">{j.sin_chat} sin chat</span> : null,
     j.por_csv      ? <span key="c" className="text-neutral-500">{j.por_csv} por CSV</span> : null,
-    j.tealca_sin_guia ? <span key="t" className="text-amber-700">{j.tealca_sin_guia} Tealca sin guía</span> : null,
+    j.tealca_sin_guia ? <span key="t" className="text-amber-700">{j.tealca_sin_guia} sin guía (Tealca o agencia)</span> : null,
   ].filter(Boolean)
 
   return (

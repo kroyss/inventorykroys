@@ -79,7 +79,7 @@ export async function reportarLote(db: Pool, opciones: { simular: boolean; limit
   const demo = await esDemo(db)
 
   const baseSql = `
-    SELECT e.id, e.venta, COALESCE(e.guia_final, e.guia) AS guia, e.carrier, e.remitente, ${SQL_CUENTA_VENTA} AS cuenta_venta,
+    SELECT e.id, e.venta, COALESCE(e.guia_final, e.guia) AS guia, e.carrier, e.agencia, e.remitente, ${SQL_CUENTA_VENTA} AS cuenta_venta,
            e.file_path, e.sha256, l.archivos_borrados_at, COALESCE(j.closed_at, l.generated_at) AS despachada_at
     FROM despacho_etiquetas e
     JOIN despacho_lotes l ON l.id = e.lote_id
@@ -97,7 +97,7 @@ export async function reportarLote(db: Pool, opciones: { simular: boolean; limit
         `UPDATE despacho_etiquetas t SET reporte_tomado_por = NULL, reporte_tomado_at = NOW()
          FROM (${baseSql} FOR UPDATE OF e SKIP LOCKED) s
          WHERE t.id = s.id
-         RETURNING t.id, s.venta, s.guia, s.carrier, s.remitente, s.cuenta_venta, s.file_path, s.sha256, s.archivos_borrados_at, s.despachada_at`,
+         RETURNING t.id, s.venta, s.guia, s.carrier, s.agencia, s.remitente, s.cuenta_venta, s.file_path, s.sha256, s.archivos_borrados_at, s.despachada_at`,
         [opciones.limite, RESERVA_HORAS, excluir])
 
   const procesados: EnvioProcesado[] = []
@@ -140,7 +140,7 @@ export async function reportarLote(db: Pool, opciones: { simular: boolean; limit
     }
     // Modo demostración (lib/demo.ts): queda como enviado, sin escribirle a nadie en MercadoLibre.
     if (demo) {
-      const mensaje = mensajeEnvio(elegirPlantilla(), config.bloque, paginaDe(cuenta, base.cuenta), base.guia, base.carrier)
+      const mensaje = mensajeEnvio(elegirPlantilla(), config.bloque, paginaDe(cuenta, base.cuenta), base.guia, base.carrier, e.agencia)
       await cerrar('ENVIADO', 'demostración: no se envió a MercadoLibre', mensaje)
       procesados.push({ ...base, resultado: simular ? 'SIMULADO' : 'ENVIADO', detalle: `Desde ${base.cuenta ?? 'la cuenta de la venta'}`, mensaje })
       await pausa(600)
@@ -154,7 +154,7 @@ export async function reportarLote(db: Pool, opciones: { simular: boolean; limit
         continue
       }
       base.cuenta ??= orden.cuenta
-      const mensaje = mensajeEnvio(elegirPlantilla(), config.bloque, paginaDe(cuenta, porVenta ? orden.cuenta : null), base.guia, base.carrier)
+      const mensaje = mensajeEnvio(elegirPlantilla(), config.bloque, paginaDe(cuenta, porVenta ? orden.cuenta : null), base.guia, base.carrier, e.agencia)
 
       const antes = await mensajesDeOrden(db, orden.conexionId, orden.orden)
       const previo = antes.find(m => esReporteNuestro(m, base.guia, e.despachada_at))

@@ -42,6 +42,8 @@ export async function POST(req: NextRequest) {
          JOIN despacho_jornadas j ON j.id = l.jornada_id
          WHERE ${SQL_REPORTABLE} AND ${SQL_PENDIENTE}
            AND ${deLaCuenta}
+           -- «Otra agencia» (29-11): el programa de escritorio no sabe poner el nombre de la agencia; esas las reporta la API.
+           AND e.carrier <> 'AGENCIA'
            AND (e.reporte_tomado_at IS NULL
                 OR e.reporte_tomado_por = $1
                 OR e.reporte_tomado_at < NOW() - make_interval(hours => $4))

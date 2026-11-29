@@ -52,7 +52,7 @@ export async function GET() {
              COUNT(*) FILTER (WHERE e.reporte_estado = 'SIN_CHAT')::int         AS sin_chat,
              COUNT(*) FILTER (WHERE e.reporte_estado IN ('RECHAZADO','ERROR'))::int AS con_problema,
              COUNT(*) FILTER (WHERE e.reporte_estado = 'CSV')::int              AS por_csv,
-             COUNT(*) FILTER (WHERE e.carrier = 'TEALCA' AND e.guia_final IS NULL AND ${SQL_PENDIENTE})::int AS tealca_sin_guia
+             COUNT(*) FILTER (WHERE e.carrier IN ('TEALCA', 'AGENCIA') AND e.guia_final IS NULL AND ${SQL_PENDIENTE})::int AS tealca_sin_guia
            FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id
            WHERE l.jornada_id = j.id AND l.status = 'GENERADO' AND e.impresa AND NOT e.reimpresion
          ) r ON TRUE

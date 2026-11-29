@@ -17,7 +17,9 @@ export async function GET(req: NextRequest) {
        FROM despacho_etiquetas e
        JOIN despacho_lotes l     ON l.id = e.lote_id
        JOIN despacho_jornadas j  ON j.id = l.jornada_id
-       WHERE ${SQL_REPORTABLE} AND ${SQL_PENDIENTE}`)
+       WHERE ${SQL_REPORTABLE} AND ${SQL_PENDIENTE}
+         -- «Otra agencia» (29-11): el programa de escritorio no sabe poner el nombre de la agencia; esas las reporta la API.
+         AND e.carrier <> 'AGENCIA'`)
 
     const porVenta = cuentaPorVenta(config)
     const pendientes: Record<string, number> = Object.fromEntries(config.cuentas.map(c => [c.nombre, 0]))

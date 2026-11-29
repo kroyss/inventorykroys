@@ -36,7 +36,7 @@ export const SQL_PENDIENTE = `((e.reporte_estado IS NULL OR e.reporte_estado IN 
 // rastrear. Los ZOOM entran siempre (su guía ya es la real).
 export const SQL_REPORTABLE = `
   e.impresa AND NOT e.reimpresion
-  AND (e.carrier = 'ZOOM' OR e.guia_final IS NOT NULL)
+  AND (e.carrier = 'ZOOM' OR e.guia_final IS NOT NULL)   -- TEALCA y AGENCIA (otra agencia) recién con su guía final
   AND l.status = 'GENERADO'
   AND j.status = 'CERRADA'`
 
@@ -127,10 +127,13 @@ export const conTransportista = (t: string) => t.split('{transportista}').join('
 /** El mensaje que recibe el comprador de un envío. {transportista} → el del envío. El cambio ZOOM→TEALCA
  *  solo en mensajes viejos (sin {transportista}, con ZOOM escrito); el texto final no se toca: puede
  *  nombrar a los dos transportistas (p.ej. dónde rastrear en Zoom y en Tealca). */
-export function mensajeEnvio(plantilla: string, bloque: string, pagina: string, guia: string, carrier: string) {
-  const nombre = carrier === 'TEALCA' ? 'TEALCA' : 'ZOOM'
+export function mensajeEnvio(plantilla: string, bloque: string, pagina: string, guia: string, carrier: string, agencia?: string | null) {
+  // «Otra agencia» (29-11, subida 2): el transportista es el nombre de la agencia («salió por MRW, guía N°…»).
+  // Plantillas viejas con «ZOOM» escrito: solo la palabra suelta (no un enlace como zoom.red, que no es de la agencia).
+  const nombre = carrier === 'AGENCIA' ? (agencia?.trim() || 'AGENCIA') : carrier === 'TEALCA' ? 'TEALCA' : 'ZOOM'
   const t = plantilla.includes('{transportista}') ? plantilla.split('{transportista}').join(nombre)
-    : nombre === 'TEALCA' ? paraTealca(plantilla) : plantilla
+    : nombre === 'TEALCA' ? paraTealca(plantilla)
+    : carrier === 'AGENCIA' ? plantilla.replace(/\bzoom\b(?![.\w])/gi, nombre) : plantilla
   return rellenar(t, bloque.split('{transportista}').join(nombre), pagina, guia)
 }
 

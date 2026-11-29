@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Cargando, EmptyState, FilterPills, Tabs } from '@/components/ui'
 
 interface Envio {
-  id: number; venta: string; guia: string; carrier: string; destinatario: string | null; cuenta: string | null
+  id: number; venta: string; guia: string; carrier: string; agencia?: string | null; destinatario: string | null; cuenta: string | null
   reimpresion: boolean; reporte_estado: string | null; reporte_detalle: string | null
   reporte_intentos: number; reportado_at: string | null; reporte_mensaje: string | null
   jornada_id: number; closed_at: string
@@ -56,7 +56,7 @@ export default function ReportadorHistorial({ jornadaInicial }: { jornadaInicial
   const [datos, setDatos] = useState<{ meses: Mes[]; mes: string | null; envios: Envio[] } | null>(null)
   const [q, setQ] = useState('')
   const [buscado, setBuscado] = useState('')
-  const [carrier, setCarrier] = useState<'todos' | 'ZOOM' | 'TEALCA'>('todos')
+  const [carrier, setCarrier] = useState<'todos' | 'ZOOM' | 'TEALCA' | 'AGENCIA'>('todos')
   const [abiertos, setAbiertos] = useState<Set<number>>(() => new Set(jornadaInicial ? [jornadaInicial] : []))
 
   // Búsqueda en el servidor (todos los meses), medio segundo después de dejar de escribir.
@@ -122,6 +122,7 @@ export default function ReportadorHistorial({ jornadaInicial }: { jornadaInicial
         { value: 'todos', label: 'Todos' },
         { value: 'ZOOM', label: 'ZOOM', count: nCarrier('ZOOM') },
         { value: 'TEALCA', label: 'TEALCA', count: nCarrier('TEALCA') },
+        ...(nCarrier('AGENCIA') ? [{ value: 'AGENCIA' as const, label: 'Otra agencia', count: nCarrier('AGENCIA') }] : []),
       ]} />
 
       {dias.length === 0 ? (
@@ -224,7 +225,7 @@ function FilaDia({ d: dOrig, abierto, onToggle }: { d: Dia; abierto: boolean; on
                     <tr key={e.id} className="border-t border-neutral-50 align-top">
                       <td className="px-3 py-2 font-mono text-xs">{e.venta}</td>
                       <td className="px-3 py-2 text-xs">{e.destinatario ?? '—'}</td>
-                      <td className="px-3 py-2 text-xs whitespace-nowrap"><span className="text-neutral-400">{e.carrier}</span> <span className="font-mono">{e.guia}</span></td>
+                      <td className="px-3 py-2 text-xs whitespace-nowrap"><span className="text-neutral-400">{e.carrier === 'AGENCIA' ? (e.agencia ?? 'Otra agencia') : e.carrier}</span> <span className="font-mono">{e.guia}</span></td>
                       <td className="px-3 py-2 text-xs text-neutral-600">{e.cuenta ?? '—'}</td>
                       <td className="px-3 py-2"><span className={`inline-block px-2 py-0.5 rounded-full text-xs whitespace-nowrap ${ui.cls}`}>{ui.label}</span></td>
                       <td className="px-3 py-2 text-xs text-neutral-500 min-w-56">

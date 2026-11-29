@@ -949,7 +949,9 @@ comprobante o esa casilla.
   COBRO A DESTINO o PAGADO EN ORIGEN, el número de venta con su código de barras, los datos de envío y, abajo, los
   productos y la nota, como las demás. Va en la hoja A4 o en la térmica. Una vez impresa queda fija.
 - Al cerrar la jornada sale **un manifiesto por agencia** (además de Zoom y Tealca), en la misma ventana **Manifiestos**.
-- La guía que te da la agencia en la oficina todavía no se reporta al comprador desde el sistema (es lo próximo).
+- La guía que te da la agencia en la oficina se escribe en **Guías Tealca y otras agencias** (en Reportador), igual que
+  la de Tealca: letras, números o guiones, de 4 a 40. Con la jornada cerrada y la guía escrita, **Reportar por API** le
+  escribe al comprador con el nombre de la agencia («…tu guía MRW es …»). El programa de escritorio no las toma.
 
 **Guía ya impresa en otro lote:** si subes de nuevo un PDF que ya se imprimió (por ejemplo, lo bajaste otra vez de
 MercadoEnvíos), entra al lote marcada en rojo **«Ya impresa»** y dice en qué lote salió: **no se imprime dos veces**. Al
@@ -986,7 +988,8 @@ orden como completada, el sistema la deja sin tildar con la nota «Despachada po
 descartar lotes para limpiar; si igual descartas uno, sus guías de Pagos ME vuelven a entrar al marcar «Pago correcto».
 
 **Guías Tealca:** TEALCA cambia la guía en la oficina; escribe la guía final de cada envío en «Guías Tealca» para
-que el Reportador se la mande al comprador. Si ya le pasaste la guía al comprador por fuera (p. ej. la foto de la guía
+que el Reportador se la mande al comprador. Los envíos por **otra agencia** (MRW, Domesa…) salen en la misma lista con
+el nombre de su agencia: ahí va la guía que te dio la agencia (letras, números o guiones) y se avisan solo por API. Si ya le pasaste la guía al comprador por fuera (p. ej. la foto de la guía
 real), toca **Ya avisé** en esa fila (o marca varias con las casillas y toca **Ya avisé (N)**): sale de la lista y no
 se reporta. Queda en Reportador → Historial como «Avisada por fuera», con **Deshacer** por si fue un error.
 
@@ -1016,7 +1019,7 @@ t.me y youtube.com sí pasan. **Adjuntar la guía en PDF:** solo para envíos ZO
 
 **¿Cómo incluyo una guía en el reporte?** No se escribe a mano en el Reportador: la guía tiene que pasar por
 Despachos. Sube su PDF a Despachos (o deja que entre sola desde Pagos ME con el pago verificado), imprímela en un lote
-y **cierra la jornada**: ahí entra a la cola del Reportador. Si es TEALCA, además escribe la guía final en «Guías
+y **cierra la jornada**: ahí entra a la cola del Reportador. Si es TEALCA u otra agencia, además escribe la guía final en «Guías
 Tealca». Si la apartaste («En espera»), no se reporta hasta que toques «Sale en el próximo manifiesto».
 
 **Importante:** si imprimes las guías directo desde MercadoLibre (sin Despachos), el sistema no se entera y no las
