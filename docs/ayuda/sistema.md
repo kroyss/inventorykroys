@@ -933,7 +933,9 @@ unidad queda normal («1 - …»). La **ⓘ** junto al título resume cómo func
 
 **Otra agencia (MRW, Domesa…):** cuando el comprador pide que se lo envíes por otra agencia fuera de MercadoEnvíos
 (cobro a destino o pagado en origen), en **Mensajes**, arriba de la conversación, toca **Otra agencia**. Escribe la
-**agencia** (campo aparte; te sugiere las que ya usaste y las de Mi IA; «mrw» y «MRW» son la misma), elige **Cobro a
+**agencia** (campo aparte; te sugiere las que ya usaste y las de Mi IA; «mrw» y «MRW» son la misma; también vale
+ZOOM o TEALCA cuando se agenda por ellas fuera de MercadoLibre porque el comprador no pudo llenar el formulario de
+MercadoEnvíos: van en su propio manifiesto, aparte del de MercadoEnvíos), elige **Cobro a
 destino** o **Pagado en origen**, pega los **datos de envío** tal cual del chat (nombre, cédula, teléfono, oficina…) y
 elige el **comprobante**: una imagen del chat o un archivo que subes (por ejemplo, el que te mandó por WhatsApp).
 - Al guardar, la venta deja de recibir los recordatorios de pago y sale de «Pedir pago». Arriba de la conversación

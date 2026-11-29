@@ -53,9 +53,10 @@ async function sugerencias(db: Pick<Pool, 'query'>) {
     `SELECT carrier FROM me_pagos WHERE origen = 'agencia' AND carrier IS NOT NULL
      GROUP BY carrier ORDER BY COUNT(*) DESC, carrier LIMIT 12`)
   const { rows: [mi] } = await db.query(`SELECT value FROM app_settings WHERE key = $1`, [MI_IA_KEY])
-  const deMiIA = (leerMiIA(mi?.value)?.envio?.agencias ?? []).map(a => normalizarAgencia(a.nombre))
-    .filter(a => a && a !== 'ZOOM' && a !== 'TEALCA')
-  return [...new Set([...rows.map(r => r.carrier as string), ...deMiIA])]
+  // ZOOM y TEALCA también (29-11, el dueño): a veces se agenda por ellas fuera de MercadoLibre porque el comprador no
+  // pudo llenar el formulario de MercadoEnvíos. Van en su propio manifiesto («ZOOM (otra agencia)»), no en el de ME.
+  const deMiIA = (leerMiIA(mi?.value)?.envio?.agencias ?? []).map(a => normalizarAgencia(a.nombre)).filter(Boolean)
+  return [...new Set([...rows.map(r => r.carrier as string), ...deMiIA, 'MRW', 'DOMESA', 'ZOOM', 'TEALCA'])]
 }
 
 export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Promise<EstadoAgencia> {
@@ -94,7 +95,6 @@ export async function guardarAgencia(db: Pool, d: {
   const agencia = normalizarAgencia(d.agencia)
   const datos = d.datos.trim().slice(0, MAX_DATOS)
   if (!agencia) throw new ErrorAgencia('Escribe la agencia')
-  if (agencia === 'ZOOM' || agencia === 'TEALCA') throw new ErrorAgencia('ZOOM y TEALCA van por MercadoEnvíos: aquí es para otras agencias (MRW, Domesa…)')
   if (!datos) throw new ErrorAgencia('Pega los datos de envío del comprador')
 
   const antes = await estadoAgencia(db, d.pack)
