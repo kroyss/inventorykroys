@@ -514,8 +514,19 @@ function Prueba({ tipo, encendida, todo = false, onCambio, abrir, quedan: quedan
     <div className="rounded-xl border border-neutral-200 bg-white p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold text-neutral-900">{tipo === 'preguntas' ? 'Preguntas' : 'Mensajes'}</p>
-        {encendida !== null && <span className={`text-xs px-2 py-0.5 rounded-full ${encendida ? 'bg-green-100 text-green-800' : 'bg-neutral-100 text-neutral-600'}`}>
-          {encendida ? `Encendida · ${todo ? 'Modo Total' : 'Modo Seguro'}` : 'Apagada'}</span>}
+        {/* 28-11 (el dueño: «no veo cómo apagarla»): un interruptor a la vista en lugar del botón «Encender» y del texto
+            chico de «Apagar» al final. Encender pide aceptar las condiciones; apagar pide confirmar. */}
+        {encendida !== null && (
+          <label className={`inline-flex items-center gap-2 text-xs font-medium ${encendida ? 'text-green-800' : 'text-neutral-600'}`}
+            title={!encendida && faltan.length > 0 ? 'Primero completa Mi IA' : undefined}>
+            {cambiando ? (encendida ? 'Apagando…' : 'Encendiendo…') : encendida ? `Encendida · ${todo ? 'Modo Total' : 'Modo Seguro'}` : 'Apagada'}
+            <button type="button" role="switch" aria-checked={encendida} aria-label={`Respuestas automáticas en ${tipo === 'preguntas' ? 'Preguntas' : 'Mensajes'}`}
+              disabled={cambiando || (!encendida && faltan.length > 0)} onClick={() => cambiar(!encendida)}
+              className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${encendida ? 'bg-green-600' : 'bg-neutral-300'}`}>
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${encendida ? 'translate-x-5' : 'translate-x-0.5'} left-0`} />
+            </button>
+          </label>
+        )}
       </div>
 
       {encendida === null && <div className="rounded-lg bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
@@ -527,15 +538,12 @@ function Prueba({ tipo, encendida, todo = false, onCambio, abrir, quedan: quedan
       {encendida === true && nuevos.length > 0 && <p className="text-xs text-sky-900 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2">
         Hay {nuevos.length === 1 ? 'un dato nuevo' : 'datos nuevos'} que tomar en cuenta: <b>{nuevos.map(t => t.tema).join(', ')}</b>.{' '}
         <button type="button" onClick={() => abrir(nuevos[0].ir)} className="underline">Completarlo</button></p>}
-      {encendida === false && faltan.length === 0 && <button type="button" onClick={() => cambiar(true)} disabled={cambiando}
-        className="w-full px-4 py-2 rounded-lg bg-neutral-900 text-white text-sm disabled:opacity-50">{cambiando ? 'Encendiendo…' : T.encender}</button>}
+      {encendida === false && faltan.length === 0 && <p className="text-xs text-neutral-600">Mi IA está completa: enciende el interruptor para que la IA responda sola.</p>}
 
       {encendida && <div className="space-y-2">
         <ResponderTodo tipo={tipo} todo={todo} onCambio={onCambio} soloSeguro={soloSeguro} />
         {/* 27-11: la frase de escape de cada módulo vive en su tarjeta (en Preguntas sin teléfonos ni links). */}
         {tipo === 'preguntas' ? <EscapePreguntas fr={fr} total={todo} /> : <EscapeMensajes fr={fr} total={todo} soloSeguro={soloSeguro} />}
-        <button type="button" onClick={() => cambiar(false)} disabled={cambiando} className="text-xs text-neutral-500 hover:text-red-700 disabled:opacity-50">
-          {cambiando ? 'Apagando…' : `Apagar respuestas automáticas en ${tipo === 'preguntas' ? 'Preguntas' : 'Mensajes'}`}</button>
       </div>}
 
       {encendida !== null && <p className="text-xs text-neutral-500">En los dos modos cada {tipo === 'preguntas' ? 'pregunta' : 'mensaje'} usa 1 crédito, salga {tipo === 'preguntas' ? 'sola' : 'solo'} o quede escrit{tipo === 'preguntas' ? 'a' : 'o'} para revisar.</p>}
