@@ -1,15 +1,17 @@
 'use client'
-// Mi cuenta (13-11-2026, el dueño). Pestañas: Mis datos (todos: nombre, correo, WhatsApp, Telegram y su clave) ·
-// Mi equipo (admin: los usuarios de la empresa, lo que antes era /usuarios) · Mi negocio (admin: nombre del negocio).
+// Mi cuenta (13-11-2026, el dueño; 28-11 una sola página): sin pestañas, en tarjetas. Arriba el nombre del negocio
+// (admin) · Mis datos · Mi contraseña · Mis avisos en Telegram (antes página aparte en el menú) · Mi equipo (admin: un
+// resumen; «Gestionar equipo» abre la tabla de usuarios y permisos, con «← Mi cuenta» para volver).
 // API: /api/mi-cuenta (y /api/users para el equipo).
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 import Link from '@/components/ui/Link'
 import UsuariosClient from '@/components/usuarios/UsuariosClient'
+import MisAvisosClient from '@/components/avisos/MisAvisosClient'
 import type { Country } from '@/lib/types'
 
-export type Pestana = 'datos' | 'equipo' | 'negocio'
+export type Pestana = 'datos' | 'equipo'
 
 interface Datos {
   username: string; full_name: string | null; email: string | null; whatsapp: string | null
@@ -54,45 +56,74 @@ export default function MiCuentaClient({ admin, country, inicial }: { admin: boo
     return () => { vivo = false }
   }, [])
 
+  useEffect(() => {
+    if (d && window.location.hash === '#mis-avisos') setTimeout(() => document.getElementById('mis-avisos')?.scrollIntoView({ behavior: 'smooth' }), 300)
+  }, [d])
+
   const ir = (p: Pestana) => {
     setPestana(p)
     router.replace(p === 'datos' ? '/mi-cuenta' : `/mi-cuenta?ver=${p}`, { scroll: false })
   }
 
-  const PESTANAS: [Pestana, string][] = admin
-    ? [['datos', 'Mis datos'], ['equipo', 'Mi equipo'], ['negocio', 'Mi negocio']]
-    : [['datos', 'Mis datos']]
+  // Mi equipo: la tabla completa en su propia vista (es grande); se vuelve con «← Mi cuenta».
+  if (pestana === 'equipo' && admin) return (
+    <div className="space-y-4">
+      <button type="button" onClick={() => ir('datos')} className="text-sm text-neutral-500 hover:text-neutral-900">← Mi cuenta</button>
+      <div>
+        <h1 className="text-xl font-semibold text-neutral-900">Mi equipo</h1>
+        <p className="text-sm text-neutral-500">Las personas que entran a tu negocio y lo que puede hacer cada una.</p>
+      </div>
+      <UsuariosClient country={country} embebido />
+    </div>
+  )
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-semibold text-neutral-900">Mi cuenta</h1>
-        <p className="text-sm text-neutral-500">
-          {admin ? 'Tus datos, tu equipo y tu negocio.' : 'Tus datos y tu contraseña.'}
-        </p>
+      {/* Arriba, el negocio (admin): es de lo que se trata la cuenta y se edita ahí mismo. */}
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold text-neutral-900">Mi cuenta</h1>
+          <p className="text-sm text-neutral-500">Tus datos, tu contraseña y tus avisos{admin ? ', tu negocio y tu equipo' : ''}.</p>
+        </div>
       </div>
 
-      {PESTANAS.length > 1 && (
-        <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-neutral-200 [scrollbar-width:none]">
-          {PESTANAS.map(([k, t]) => (
-            <button key={k} role="tab" aria-selected={pestana === k} onClick={() => ir(k)}
-              className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors ${pestana === k ? 'border-lime-500 text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>
-              {t}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {pestana === 'equipo' && admin && <UsuariosClient country={country} embebido />}
-
-      {pestana !== 'equipo' && (errorCarga ? <Mensaje ok={false} texto={errorCarga} />
+      {errorCarga ? <Mensaje ok={false} texto={errorCarga} />
         : !d ? <div className="h-64 animate-pulse rounded-xl bg-neutral-100" />
-        : pestana === 'negocio' && admin ? <MiNegocio d={d} onGuardado={nombre => { setD({ ...d, negocio: nombre }); router.refresh() }} />
-        : <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+        : <>
+          {admin && <MiNegocio d={d} onGuardado={nombre => { setD({ ...d, negocio: nombre }); router.refresh() }} />}
+          <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
             <MisDatos d={d} onGuardado={x => setD({ ...d, ...x })} />
             <MiClave />
-          </div>)}
+          </div>
+          {admin && <ResumenEquipo onGestionar={() => ir('equipo')} />}
+          {d.avisos && (
+            <div id="mis-avisos" className="scroll-mt-4">
+              <Tarjeta titulo="Mis avisos en Telegram" ayuda="Lo que MercadoLibre no te avisa, en tu Telegram. Cada persona del equipo elige los suyos.">
+                <MisAvisosClient embebido />
+              </Tarjeta>
+            </div>
+          )}
+        </>}
     </div>
+  )
+}
+
+/** Mi equipo en el inicio de la cuenta: cuántas personas y el botón para gestionarlas. */
+function ResumenEquipo({ onGestionar }: { onGestionar: () => void }) {
+  const [n, setN] = useState<number | null>(null)
+  useEffect(() => {
+    let vivo = true
+    fetch('/api/users').then(r => (r.ok ? r.json() : null)).then(x => { if (vivo && x?.users) setN((x.users as { is_active?: boolean }[]).filter(u => u.is_active !== false).length) }).catch(() => {})
+    return () => { vivo = false }
+  }, [])
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5">
+      <div>
+        <h2 className="text-sm font-semibold text-neutral-900">Mi equipo</h2>
+        <p className="mt-0.5 text-xs text-neutral-500">{n == null ? 'Las personas que entran a tu negocio.' : `${n} ${n === 1 ? 'persona entra' : 'personas entran'} a tu negocio. Agrega a alguien o cambia lo que puede hacer.`}</p>
+      </div>
+      <button type="button" onClick={onGestionar} className="btn-secondary text-sm">Gestionar equipo →</button>
+    </section>
   )
 }
 
@@ -133,7 +164,7 @@ function MisDatos({ d, onGuardado }: { d: Datos; onGuardado: (x: Partial<Datos>)
             {d.telegram
               ? <span className="text-sm font-normal text-neutral-800">Vinculado{d.tg_usuario ? <> · <b>@{d.tg_usuario}</b></> : ''} <span className="text-emerald-600">✓</span></span>
               : <span className="text-sm font-normal text-neutral-500">Sin vincular</span>}
-            {d.avisos && <Link href="/mis-avisos" className="text-xs font-semibold text-sky-700 hover:underline">{d.telegram ? 'Ver mis avisos →' : 'Vincular →'}</Link>}
+            {d.avisos && <a href="#mis-avisos" className="text-xs font-semibold text-sky-700 hover:underline">{d.telegram ? 'Ver mis avisos ↓' : 'Vincular ↓'}</a>}
           </div>
           <span className="mt-1 block text-[11px] font-normal text-neutral-400">También te llega ahí el código para recuperar la clave.</span>
         </div>
@@ -210,20 +241,18 @@ function MiNegocio({ d, onGuardado }: { d: Datos; onGuardado: (nombre: string) =
   }
 
   return (
-    <div className="max-w-xl">
-      <Tarjeta titulo="Nombre del negocio" ayuda="Es el que se ve arriba en el menú y en tu cuenta. No cambia tus cuentas de MercadoLibre.">
-        <form onSubmit={enviar} className="space-y-3">
-          <label className="block text-xs font-medium text-neutral-600">Nombre
+    <Tarjeta titulo="Mi negocio" ayuda="El nombre que se ve arriba en el menú y en tu cuenta. No cambia tus cuentas de MercadoLibre.">
+      <form onSubmit={enviar} className="space-y-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+          <label className="block flex-1 text-xs font-medium text-neutral-600">Nombre del negocio
             <input value={nombre} onChange={e => setNombre(e.target.value)} maxLength={80} className={campo} />
           </label>
-          {msg && <Mensaje {...msg} />}
-          <div className="flex justify-end">
-            <button type="submit" disabled={ocupado || nombre.trim().length < 2 || nombre.trim() === (d.negocio ?? '')} className="btn-primary text-sm disabled:opacity-50">
-              {ocupado ? 'Guardando…' : 'Guardar nombre'}
-            </button>
-          </div>
-        </form>
-      </Tarjeta>
-    </div>
+          <button type="submit" disabled={ocupado || nombre.trim().length < 2 || nombre.trim() === (d.negocio ?? '')} className="btn-primary text-sm disabled:opacity-50">
+            {ocupado ? 'Guardando…' : 'Guardar nombre'}
+          </button>
+        </div>
+        {msg && <Mensaje {...msg} />}
+      </form>
+    </Tarjeta>
   )
 }

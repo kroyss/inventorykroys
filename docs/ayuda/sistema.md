@@ -211,7 +211,9 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
   siguiente del vencimiento la cuenta se pausa: los datos se conservan y vuelve a funcionar apenas se renueva.
 - **Si pagas durante la prueba gratis**, el plan empieza a contar cuando termina la prueba: no pierdes los días que
   te quedaban.
-- **Pagar o renovar: Mi plan** (menú de tu cuenta, arriba a la derecha → **Mi plan**; solo el administrador):
+- **Pagar o renovar: Mi plan** (menú de tu cuenta, arriba a la derecha → **Mi plan**, la primera opción; solo el
+  administrador). Cuando a tu plan o a tu prueba le quedan **5 días o menos**, tu inicial muestra un punto (ámbar; rojo
+  si vence hoy o mañana) y Mi plan dice «vence en N días»:
   1. Ves tu estado y **lo que te toca pagar**: el sistema cuenta tus ventas de MercadoLibre del **mes pasado**
      (del 1 al último día; todas tus cuentas conectadas, también las que procesas por fuera del sistema) y te dice tu
      escalón y el precio. El escalón es exacto y se calcula cada mes con el mes anterior: si vendiste más, sube; si
@@ -1067,7 +1069,9 @@ días, para intentar que las cambien.
 
 *Cómo lo pregunta la gente:* Telegram, notificaciones, alertas, avisos, bot, resumen del día, que me avise.
 
-Avisos en tu Telegram de lo que MercadoLibre no te avisa. **Cada persona del equipo elige los suyos.**
+Avisos en tu Telegram de lo que MercadoLibre no te avisa. **Cada persona del equipo elige los suyos.** Están en
+**Mi cuenta → Mis avisos en Telegram** (menú de arriba a la derecha, tu inicial; desde el 28-11 ya no es una opción aparte
+del menú).
 
 **Conectar:** toca **Conecta tu Telegram**, se abre Telegram, toca **Iniciar** en el bot y listo. El bot solo te
 escribe a ti.
@@ -1099,15 +1103,18 @@ Si no ves algunos avisos es porque tu usuario no tiene acceso a esa sección (Pr
 
 *Cómo lo pregunta la gente:* mi cuenta, mi perfil, mis datos, cambiar mi contraseña, nombre del negocio, empleados, agregar usuario, mi equipo, permisos, no ve una sección, cambiar contraseña de un empleado, administrador.
 
-Todo está en **Mi cuenta** (menú de arriba a la derecha, tu inicial). Antes se llamaba «Usuarios».
+Todo está en **Mi cuenta** (menú de arriba a la derecha, tu inicial), en **una sola página** con tarjetas: Mi negocio
+(arriba, solo administrador), Mis datos, Mi contraseña, Mi equipo (solo administrador) y Mis avisos en Telegram. Antes se
+llamaba «Usuarios» y tenía pestañas.
 
 - **Mis datos** (todos): tu nombre, tu **correo** (con él recuperas tu clave), tu **WhatsApp** y tu **Telegram**
-  (botón Vincular, que lleva a Mis avisos). Con esos datos soporte puede ayudarte. El usuario para entrar no se cambia.
+  (Vincular baja a la tarjeta Mis avisos en Telegram, en la misma página). Con esos datos soporte puede ayudarte. El usuario para entrar no se cambia.
 - **Mi contraseña** (todos): escribe la actual y la nueva dos veces. Al cambiarla se cierran tus sesiones en todos los
   equipos y vuelves a entrar con la nueva. ¿No recuerdas la actual? «¿Olvidaste tu contraseña?» en la pantalla de entrar.
 - **Mi negocio** (solo administrador): el nombre de tu negocio, el que se ve arriba en el menú. No cambia tus
   cuentas de MercadoLibre.
-- **Mi equipo** (solo administrador): quién puede entrar a tu empresa y qué ve cada uno:
+- **Mi equipo** (solo administrador): la tarjeta dice cuántas personas entran; **Gestionar equipo** abre la lista
+  (con **← Mi cuenta** para volver). Ahí decides quién puede entrar a tu empresa y qué ve cada uno:
 
 - **Nuevo usuario** (en Mi equipo): nombre, usuario (para entrar), correo (opcional) y contraseña inicial. Pásale su contraseña a
   la persona. **Con correo puede recuperar su clave sola**; sin correo, se la tienes que cambiar tú. El correo se
