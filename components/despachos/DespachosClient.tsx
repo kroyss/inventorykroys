@@ -7,6 +7,7 @@ import Link from '@/components/ui/Link'
 import { EmptyState } from '@/components/ui'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
+import { BotonManifiestos, manifiestosDe, type TransportistaManifiesto } from '@/components/despachos/Manifiestos'
 
 // ── Tipos de la API ─────────────────────────────────────────────────────────
 type Estado =
@@ -128,9 +129,9 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
   const [busy, setBusy]         = useState<string | null>(null)
   const [error, setError]       = useState<string | null>(null)
   const [aviso, setAviso]       = useState<string | null>(null)
-  // Manifiestos de la jornada recién cerrada: si el navegador bloquea la 2ª descarga automática,
-  // quedan a un clic en el aviso.
-  const [recienCerrada, setRecienCerrada] = useState<{ id: number; transportistas: string[] } | null>(null)
+  // Manifiestos de la jornada recién cerrada (29-11: ya no se bajan solos): quedan a un clic en el aviso
+  // y en el historial.
+  const [recienCerrada, setRecienCerrada] = useState<{ id: number; transportistas: TransportistaManifiesto[] } | null>(null)
   const [fallas, setFallas]     = useState<Falla[]>([])
   // En espera (apartados, mig. 107): botón junto a Historial, línea de aviso y panel al costado.
   const espera = useEnEspera(inicial?.espera ?? null)
@@ -326,7 +327,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
   const cerrarJornada = async (forzar = false): Promise<void> => {
     if (!forzar && !await confirm({
       title: 'Cerrar jornada',
-      message: `Se genera el manifiesto (uno por transportista: Zoom / Tealca) con los ${data?.jornada?.total_envios ?? 0} envíos de la jornada y se cierra.`,
+      message: `Se genera el manifiesto (uno por transportista: Zoom / Tealca) con los ${data?.jornada?.total_envios ?? 0} envíos de la jornada y se cierra. No se baja nada solo: los manifiestos quedan guardados y los bajas con «Manifiestos» cuando los necesites.`,
       confirmText: 'Generar manifiesto',
     })) return
     setBusy('cerrar'); setError(null); setAviso(null); setRecienCerrada(null)
@@ -342,11 +343,9 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
       return
     }
     if (!res.ok) { setError(body.error ?? 'Error'); cargar(); return }
-    // Un manifiesto por transportista (van a lugares distintos): se bajan uno tras otro.
-    const transportistas = body.manifiestos ?? ['ZOOM']
-    transportistas.forEach((t, k) => setTimeout(
-      () => descargar(`/api/despachos/jornadas/${body.jornada_id}/manifiesto?transportista=${t}`), k * 600))
-    if (transportistas.length > 1 && body.jornada_id) setRecienCerrada({ id: body.jornada_id, transportistas })
+    // Un manifiesto por transportista (van a lugares distintos). 29-11: no se bajan solos; quedan en el aviso.
+    const transportistas = (body.manifiestos ?? []).filter((t): t is TransportistaManifiesto => t === 'ZOOM' || t === 'TEALCA')
+    if (transportistas.length > 0 && body.jornada_id) setRecienCerrada({ id: body.jornada_id, transportistas })
     setAviso((body.reportando ?? 0) > 0
       ? 'Jornada cerrada. El Reportador empieza solo a escribirle a los compradores: sigue el avance abajo, en Reportador.'
       : 'Jornada cerrada. Sus envíos ya están en la cola del Reportador: toca "▶ Reportar" abajo, en Reportador.')
@@ -383,7 +382,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
           <li>Revisa cada etiqueta (venta, productos y nota; la nota se guarda también en MercadoLibre) y toca <b className="font-medium text-neutral-800">Generar PDF</b>: 4 por hoja A4, o 1 por página en <b className="font-medium text-neutral-800">Térmica 10×15</b> si tienes impresora de etiquetas (se elige junto al botón y se recuerda en este equipo).</li>
           <li>Imprime a <b className="font-medium text-neutral-800">«Tamaño real» (100 %)</b>, no «Ajustar a la página».</li>
           <li>Una guía ya impresa no sale dos veces: entra en rojo «Ya impresa». Si una no debe salir todavía, apártala (<b className="font-medium text-neutral-800">En espera</b>).</li>
-          <li>Al final del día: <b className="font-medium text-neutral-800">Cerrar jornada → Manifiesto</b>, uno por transportista. Si usas el Reportador, ahí entran a su cola.</li>
+          <li>Al final del día: <b className="font-medium text-neutral-800">Cerrar jornada → Manifiesto</b>, uno por transportista. No se baja solo: quedan guardados y los bajas con <b className="font-medium text-neutral-800">Manifiestos</b> (en el aviso y en el historial de cada jornada). Si usas el Reportador, ahí entran a su cola.</li>
         </>}
         subtitle={data.jornada
           ? `Jornada abierta desde ${fechaHora(data.jornada.opened_at)} · ${data.jornada.total_envios} envío(s)`
@@ -414,12 +413,8 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
       {aviso && <div className="bg-neutral-50 border border-neutral-200 text-neutral-700 px-4 py-2 rounded text-sm">{aviso}</div>}
       {recienCerrada && (
         <div className="bg-sky-50 border border-sky-200 text-sky-900 px-4 py-2.5 rounded text-sm flex flex-wrap items-center gap-2">
-          <span className="mr-auto">Se generaron {recienCerrada.transportistas.length} manifiestos. Si tu navegador bajó solo uno, toca el que falta
-            (o permite las «descargas automáticas» de esta página cuando el navegador lo pregunte):</span>
-          {recienCerrada.transportistas.map(t => (
-            <button key={t} onClick={() => descargar(`/api/despachos/jornadas/${recienCerrada.id}/manifiesto?transportista=${t}`)}
-              className="btn-secondary text-xs">↓ Manifiesto {t === 'TEALCA' ? 'Tealca' : 'Zoom'}</button>
-          ))}
+          <span className="mr-auto">Manifiestos guardados. Bájalos cuando los necesites; también quedan en el historial de la jornada.</span>
+          <BotonManifiestos jornadaId={recienCerrada.id} transportistas={recienCerrada.transportistas} />
         </div>
       )}
 
@@ -542,14 +537,7 @@ function FilaJornada({ j, onCsv }: { j: Overview['cerradas'][number]; onCsv: () 
       <td className="px-4 py-2">
         <div className="flex flex-wrap justify-end gap-2">
         <Link href={`/reportador?vista=historial&jornada=${j.id}`} className="btn-secondary text-xs">Ver reporte</Link>
-        {j.tiene_manifiesto && (
-          <button onClick={() => descargar(`/api/despachos/jornadas/${j.id}/manifiesto`)} className="btn-secondary text-xs">
-            ↓ Manifiesto{j.tiene_manifiesto_tealca ? ' Zoom' : ''}
-          </button>
-        )}
-        {j.tiene_manifiesto_tealca && (
-          <button onClick={() => descargar(`/api/despachos/jornadas/${j.id}/manifiesto?transportista=TEALCA`)} className="btn-secondary text-xs">↓ Manifiesto Tealca</button>
-        )}
+        <BotonManifiestos jornadaId={j.id} transportistas={manifiestosDe(j)} />
         </div>
       </td>
     </tr>

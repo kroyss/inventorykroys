@@ -923,7 +923,9 @@ unidad queda normal («1 - …»). La **ⓘ** junto al título resume cómo func
    ventana de impresión el papel 100 × 150 mm (4 × 6") y márgenes «Ninguno». Si sale cortada o chiquita, casi
    siempre es el tamaño de papel configurado en la impresora.
 4. Al final del día: **Cerrar jornada → Manifiesto**. Se genera un manifiesto por transportista (ZOOM / TEALCA) con
-   todos los envíos de la jornada. La jornada se abre sola con el primer lote.
+   todos los envíos de la jornada. **No se baja nada solo:** los manifiestos quedan guardados y se bajan con el botón
+   **Manifiestos** (en el aviso de la jornada recién cerrada y en el historial de cada jornada), que abre una ventana
+   con los de ese día para bajar el que necesites. La jornada se abre sola con el primer lote.
 
 **Guía ya impresa en otro lote:** si subes de nuevo un PDF que ya se imprimió (por ejemplo, lo bajaste otra vez de
 MercadoEnvíos), entra al lote marcada en rojo **«Ya impresa»** y dice en qué lote salió: **no se imprime dos veces**. Al
@@ -1771,7 +1773,7 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   sin señal: abrirlo y revisar que el Asistente diga Conectado).
 - **Despachos:** arrastra los PDFs de MercadoEnvíos (o entran solos desde Pagos ME) y forman un lote; revisa cada
   etiqueta y **Generar PDF** (4 por hoja A4, o 1 por página en «Térmica 10×15», se recuerda en el equipo; imprimir a «Tamaño real»). Una guía impresa no sale dos veces («Ya impresa»);
-  **En espera** la aparta. Al final del día, **Cerrar jornada** → Manifiesto por transportista (y cola del Reportador).
+  **En espera** la aparta. Al final del día, **Cerrar jornada** → Manifiesto por transportista (y cola del Reportador); no baja nada solo: cada jornada cerrada tiene su botón **Manifiestos** para bajarlos.
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la
   conversación para no repetir. **Vista previa** no manda nada. ML corta mensajes largos y rechaza links de Facebook.

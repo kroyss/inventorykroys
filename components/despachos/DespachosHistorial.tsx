@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePrimera } from '@/lib/primera'
 import Link from '@/components/ui/Link'
 import { PageHeader, EmptyState, Pagination } from '@/components/ui'
+import { BotonManifiestos, manifiestosDe } from '@/components/despachos/Manifiestos'
 
 interface Jornada {
   id: number
@@ -166,14 +167,7 @@ export default function DespachosHistorial({ inicial = null }: { inicial?: unkno
                       <span className="text-neutral-600">{j.envios} envío(s) · {j.lotes} lote(s)</span>
                       <span className="text-xs text-neutral-400">{j.closed_by ?? j.opened_by ?? ''}</span>
                       <span className="ml-auto" onClick={e => e.stopPropagation()}>
-                        {j.tiene_manifiesto && (
-                          <button onClick={() => bajar(`/api/despachos/jornadas/${j.id}/manifiesto`)} className="btn-secondary text-xs">
-                            ↓ Manifiesto{j.tiene_manifiesto_tealca ? ' Zoom' : ''}
-                          </button>
-                        )}
-                        {j.tiene_manifiesto_tealca && (
-                          <button onClick={() => bajar(`/api/despachos/jornadas/${j.id}/manifiesto?transportista=TEALCA`)} className="btn-secondary text-xs ml-2">↓ Manifiesto Tealca</button>
-                        )}
+                        {j.status === 'CERRADA' && <BotonManifiestos jornadaId={j.id} transportistas={manifiestosDe(j)} />}
                       </span>
                     </div>
                     {abierta === j.id && (
