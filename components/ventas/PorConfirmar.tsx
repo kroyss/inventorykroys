@@ -610,6 +610,7 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
         {f.pago?.agencia && (
           <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-violet-800">
             <span>Otra agencia: <b className="font-semibold">{f.pago.agencia.nombre}</b> · {f.pago.agencia.cobro === 'origen' ? 'pagado en origen' : 'cobro a destino'}</span>
+            {f.pago.agencia.confirmadoPor && <span className="text-emerald-700">✓ Pago confirmado a mano por {f.pago.agencia.confirmadoPor} · sin comprobante</span>}
             {f.despacho !== 'impresa' && f.despacho !== 'reportada' && <CorregirAgencia pack={f.numero} />}
           </div>
         )}

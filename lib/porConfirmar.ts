@@ -48,7 +48,7 @@ export interface PorConfirmar {
           // Lo que dijo el banco (mig. 110, "Comprobar con el banco"): null si todavía no se cruzó.
           bancoRes: BancoPago | null
           // «Otra agencia» (29-11, mig 200): el pedido se creó desde Mensajes (MRW, Domesa…), no vino del portal.
-          agencia?: { nombre: string; cobro: 'destino' | 'origen' } | null } | null
+          agencia?: { nombre: string; cobro: 'destino' | 'origen'; confirmadoPor: string | null } | null } | null
   mensaje: { texto: string; at: string } | null    // lo último que escribió el comprador (después de comprar)
   // 01-11 (sugerencia de un cliente): el comprador escribió ALGO después de comprar, aunque ya se le haya contestado.
   // Sus últimos mensajes (máx. 3, el más nuevo primero) se ven al pasar el mouse por "Conversación".
@@ -87,6 +87,9 @@ export async function ventasPorConfirmar(db: Pool, desde: string | null = null) 
             p.creado_at AS pago_at, p.id AS pago_id, p.guia_path IS NOT NULL AS tiene_guia, p.guia AS guia_num,
             p.total_orden::float AS total_orden, p.banco_emisor, p.referencia, p.metodo_pago, p.carrier,
             p.comprobante_path IS NOT NULL AS tiene_comprobante, p.verificado_at, p.origen, p.agencia_cobro,
+            -- 29-11: «Pago ya confirmado» en Otra agencia (verificado sin comprobante): quién lo confirmó.
+            CASE WHEN p.origen = 'agencia' AND p.verificacion = 'valido' AND p.comprobante_path IS NULL
+                 THEN (SELECT COALESCE(NULLIF(u.full_name, ''), u.username) FROM users u WHERE u.id = p.verificado_por) END AS confirmado_por,
             p.banco_nivel, p.banco_motivo, p.banco_mov, p.banco_at,
             (SELECT CASE WHEN bool_or(e.reportado_at IS NOT NULL) THEN 'reportada' WHEN bool_or(e.impresa) THEN 'impresa' ELSE 'en_lote' END FROM despacho_etiquetas e
              WHERE e.venta IN (o.id::text, o.pack_id::text)) AS despacho,
@@ -191,7 +194,7 @@ export async function ventasPorConfirmar(db: Pool, desde: string | null = null) 
                                metodo: r.metodo_pago ?? null, carrier: r.carrier ?? null, comprobante: !!r.tiene_comprobante,
                                verificadoAt: r.verificado_at ?? null,
                                bancoRes: r.banco_nivel ? { nivel: r.banco_nivel, motivo: r.banco_motivo ?? '', mov: r.banco_mov ?? null, at: r.banco_at } : null,
-                               agencia: r.origen === 'agencia' ? { nombre: r.carrier ?? '', cobro: r.agencia_cobro === 'origen' ? 'origen' : 'destino' } : null } : null,
+                               agencia: r.origen === 'agencia' ? { nombre: r.carrier ?? '', cobro: r.agencia_cobro === 'origen' ? 'origen' : 'destino', confirmadoPor: r.confirmado_por ?? null } : null } : null,
       mensaje: r.msg_texto ? { texto: r.msg_texto, at: r.msg_at } : null,
       escribio: escribioDe.get(r.numero) ?? [], nota: !!r.tiene_nota,
       vencida: r.vencida, sinStock, despacho: r.despacho ?? null,

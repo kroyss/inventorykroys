@@ -28,6 +28,8 @@ export function normalizarAgencia(s: string) {
 export interface PedidoAgencia {
   id: number; agencia: string; cobro: Cobro; datos: string
   verificacion: 'pendiente' | 'valido' | 'invalido'; impresa: boolean; comprobante: boolean
+  /** 29-11: se marcó «Pago ya confirmado» (verificado sin comprobante): quién lo confirmó. */
+  confirmadoPor: string | null
 }
 
 export interface EstadoAgencia {
@@ -64,14 +66,17 @@ export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Prom
   const o = await ventaML(db, pack)
   if (!o) return { disponible: false, motivo: 'No es una venta de MercadoLibre de tus cuentas', pedido: null, sugerencias: sug }
   const { rows: [p] } = await db.query(
-    `SELECT id, origen, carrier, agencia_cobro, agencia_datos, verificacion, comprobante_path IS NOT NULL AS comprobante
-     FROM me_pagos WHERE venta = $1 OR venta = $2 ORDER BY (verificacion = 'invalido') LIMIT 1`, [pack, o.id])
+    `SELECT p.id, p.origen, p.carrier, p.agencia_cobro, p.agencia_datos, p.verificacion, p.comprobante_path IS NOT NULL AS comprobante,
+            CASE WHEN p.verificacion = 'valido' AND p.comprobante_path IS NULL THEN COALESCE(NULLIF(u.full_name, ''), u.username) END AS confirmado_por
+     FROM me_pagos p LEFT JOIN users u ON u.id = p.verificado_por
+     WHERE p.venta = $1 OR p.venta = $2 ORDER BY (p.verificacion = 'invalido') LIMIT 1`, [pack, o.id])
   const { rows: [e] } = await db.query(
     `SELECT bool_or(carrier <> 'AGENCIA') AS otra_guia, bool_or(impresa AND carrier = 'AGENCIA') AS impresa
      FROM despacho_etiquetas WHERE venta = $1 OR venta = $2`, [pack, o.id])
   const pedido: PedidoAgencia | null = p?.origen === 'agencia' ? {
     id: Number(p.id), agencia: p.carrier, cobro: p.agencia_cobro === 'origen' ? 'origen' : 'destino', datos: p.agencia_datos ?? '',
     verificacion: p.verificacion, impresa: !!e?.impresa, comprobante: !!p.comprobante,
+    confirmadoPor: p.confirmado_por ?? null,
   } : null
   let motivo: string | null = null
   if (o.estado === 'cancelled') motivo = 'La venta está cancelada en MercadoLibre'
@@ -90,6 +95,9 @@ export class ErrorAgencia extends Error {}
 export async function guardarAgencia(db: Pool, d: {
   pack: string; agencia: string; cobro: Cobro; datos: string
   comprobante: { data: Buffer; ext: string } | null
+  /** 29-11 (el dueño): casilla «Pago ya confirmado»: el pago ya se vio (en el banco) y no hay imagen. Entra a Pagos ME
+   *  ya verificado, con quién y cuándo (verificado_por / verificado_at, sin comprobante). */
+  pagoConfirmado: boolean
   userId: number; pagosME: boolean; desdeML: boolean
 }) {
   const agencia = normalizarAgencia(d.agencia)
@@ -99,7 +107,9 @@ export async function guardarAgencia(db: Pool, d: {
 
   const antes = await estadoAgencia(db, d.pack)
   if (!antes.disponible) throw new ErrorAgencia(antes.motivo ?? 'No se puede en esta venta')
-  if (!antes.pedido && !d.comprobante && d.pagosME) throw new ErrorAgencia('Elige el comprobante de pago (una imagen del chat o un archivo)')
+  if (!antes.pedido && !d.comprobante && d.pagosME && !d.pagoConfirmado) {
+    throw new ErrorAgencia('Falta el comprobante de pago (del chat, un archivo o pegado con Ctrl+V), o marca «Pago ya confirmado»')
+  }
   const o = (await ventaML(db, d.pack))!
 
   // La etiqueta y el comprobante se escriben antes de la transacción (si algo falla después, quedan sueltos en disco,
@@ -122,7 +132,7 @@ export async function guardarAgencia(db: Pool, d: {
       `SELECT 1 FROM despacho_etiquetas WHERE (venta = $1 OR venta = $2) AND impresa FOR UPDATE`, [d.pack, o.id])
     if (imp) throw new ErrorAgencia('La etiqueta ya se imprimió: el envío quedó fijo')
 
-    const verifInicial = d.pagosME ? 'pendiente' : 'valido'
+    const verifInicial = d.pagosME && !d.pagoConfirmado ? 'pendiente' : 'valido'
     await client.query(
       `INSERT INTO me_pagos (venta, cuenta, fecha_orden, envio_metodo, envio_opcion, carrier, guia_path, comprobante_path,
                              origen, agencia_datos, agencia_cobro, agencia_por, verificacion, verificado_por, verificado_at)
@@ -132,13 +142,17 @@ export async function guardarAgencia(db: Pool, d: {
          envio_metodo = EXCLUDED.envio_metodo, carrier = EXCLUDED.carrier, guia_path = EXCLUDED.guia_path,
          comprobante_path = COALESCE(EXCLUDED.comprobante_path, me_pagos.comprobante_path),
          agencia_datos = EXCLUDED.agencia_datos, agencia_cobro = EXCLUDED.agencia_cobro, agencia_por = EXCLUDED.agencia_por,
-         -- Marcado inválido y llega otro comprobante: vuelve a «por verificar».
-         verificacion = CASE WHEN EXCLUDED.comprobante_path IS NOT NULL AND me_pagos.verificacion = 'invalido'
-                             THEN 'pendiente' ELSE me_pagos.verificacion END,
+         -- «Pago ya confirmado» al corregir: queda verificado (con quién y cuándo, si no lo estaba).
+         -- Si no, marcado inválido y llega otro comprobante: vuelve a «por verificar».
+         verificacion = CASE WHEN $13 THEN 'valido'
+                             WHEN EXCLUDED.comprobante_path IS NOT NULL AND me_pagos.verificacion = 'invalido' THEN 'pendiente'
+                             ELSE me_pagos.verificacion END,
+         verificado_por = CASE WHEN $13 AND me_pagos.verificacion <> 'valido' THEN $11::int ELSE me_pagos.verificado_por END,
+         verificado_at  = CASE WHEN $13 AND me_pagos.verificacion <> 'valido' THEN NOW() ELSE me_pagos.verificado_at END,
          actualizado_at = NOW()
        WHERE me_pagos.origen = 'agencia'`,
       [d.pack, o.cuenta, o.fecha, COBRO_TEXTO[d.cobro], OPCION_AGENCIA, agencia, guiaPath, compPath,
-       datos, d.cobro, d.userId, verifInicial])
+       datos, d.cobro, d.userId, verifInicial, d.pagoConfirmado])
 
     // Si ya estaba en un lote sin imprimir, su etiqueta se cambia por la nueva (la nota y el lote se conservan).
     await client.query(

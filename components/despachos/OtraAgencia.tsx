@@ -4,15 +4,16 @@
 //   - sin pedido y con la venta disponible → enlace «Otra agencia» (texto, como Ver ME);
 //   - con pedido → su estado «MRW · cobro a destino» (clic = corregir, hasta que se imprima).
 // La ventana pide la agencia (campo aparte, con sugerencias), los datos de envío tal cual, cobro a destino / pagado en
-// origen y el comprobante: una imagen del chat o un archivo (lo que mandó por WhatsApp). En Por confirmar se usa la
-// misma ventana para corregir.
-import { useCallback, useEffect, useRef, useState } from 'react'
+// origen y el comprobante: una imagen del chat, un archivo o una imagen pegada con Ctrl+V (lo que mandó por WhatsApp),
+// o la casilla «Pago ya confirmado» si ya se vio el pago y no hay imagen (entra a Pagos ME ya verificado, a nombre de
+// quien lo marcó). En Por confirmar se usa la misma ventana para corregir.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { Ventana } from '@/components/ui/Ventana'
 import { tieneModulo } from '@/lib/modulos'
 
 type Cobro = 'destino' | 'origen'
-interface Pedido { id: number; agencia: string; cobro: Cobro; datos: string; verificacion: 'pendiente' | 'valido' | 'invalido'; impresa: boolean; comprobante: boolean }
+interface Pedido { id: number; agencia: string; cobro: Cobro; datos: string; verificacion: 'pendiente' | 'valido' | 'invalido'; impresa: boolean; comprobante: boolean; confirmadoPor: string | null }
 interface Estado { disponible: boolean; motivo: string | null; pedido: Pedido | null; sugerencias: string[] }
 export interface AdjuntoChat { archivo: string; nombre: string; tipo: string | null }
 
@@ -48,6 +49,7 @@ export function AgenciaEnCabecera({ pack, adjuntos, onCambio }: { pack: string; 
           className="inline-flex h-6 shrink-0 items-center gap-1 text-[11px] font-medium text-violet-700 enabled:hover:underline underline-offset-2 disabled:cursor-default">
           {p.agencia} · {COBRO[p.cobro]}
           {p.verificacion === 'pendiente' && <span className="text-amber-700">· pago por verificar</span>}
+          {p.verificacion === 'valido' && p.confirmadoPor && <span className="text-emerald-700">· ✓ pago confirmado a mano</span>}
           {p.verificacion === 'invalido' && <span className="text-red-700">· pago inválido</span>}
         </button>
       ) : (
@@ -101,20 +103,50 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
   const [cobro, setCobro] = useState<Cobro>(p?.cobro ?? 'destino')
   const [adjunto, setAdjunto] = useState<string | null>(null)
   const [archivo, setArchivo] = useState<File | null>(null)
+  const [confirmado, setConfirmado] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const delChat = adjuntos.filter(esComprobante)
+  const yaVerificado = p?.verificacion === 'valido'
+  const faltaComprobante = conPagosME && !p && !archivo && !adjunto && !confirmado
+
+  const tomarArchivo = useCallback((f: File | null) => {
+    setError(null)
+    if (f && f.size > 5 * 1024 * 1024) return setError('El comprobante pesa más de 5 MB')
+    if (f && !/^image\/(jpeg|png|webp)$|pdf$/.test(f.type)) return setError('El comprobante debe ser una imagen (JPG, PNG, WEBP) o un PDF')
+    setArchivo(f)
+    if (f) setAdjunto(null)
+  }, [])
+
+  // Ctrl+V con una imagen copiada (captura del pago): se toma como comprobante. Pegar texto en los campos sigue igual.
+  useEffect(() => {
+    const alPegar = (e: ClipboardEvent) => {
+      const f = [...(e.clipboardData?.files ?? [])].find(x => x.type.startsWith('image/') || x.type.includes('pdf'))
+      if (!f) return
+      e.preventDefault()
+      const ext = f.type.includes('pdf') ? 'pdf' : f.type === 'image/jpeg' ? 'jpg' : f.type.split('/')[1]
+      tomarArchivo(new File([f], f.name && f.name !== 'image.png' ? f.name : `pegado.${ext}`, { type: f.type }))
+    }
+    document.addEventListener('paste', alPegar)
+    return () => document.removeEventListener('paste', alPegar)
+  }, [tomarArchivo])
+
+  // Miniatura del archivo subido o pegado.
+  const vista = useMemo(() => archivo?.type.startsWith('image/') ? URL.createObjectURL(archivo) : null, [archivo])
+  useEffect(() => () => { if (vista) URL.revokeObjectURL(vista) }, [vista])
 
   const guardar = async () => {
     setError(null)
     if (!agencia.trim()) return setError('Escribe la agencia')
     if (!datos.trim()) return setError('Pega los datos de envío del comprador')
+    if (faltaComprobante) return setError('Falta el comprobante de pago: elige uno del chat, súbelo o pégalo con Ctrl+V. O marca «Pago ya confirmado».')
     setGuardando(true)
     const f = new FormData()
     f.set('pack', pack); f.set('agencia', agencia); f.set('cobro', cobro); f.set('datos', datos)
     if (archivo) f.set('archivo', archivo)
     else if (adjunto) f.set('adjunto', adjunto)
+    if (confirmado && !yaVerificado) f.set('pago_confirmado', '1')
     const r = await fetch('/api/otra-agencia', { method: 'POST', body: f }).catch(() => null)
     const b = await r?.json().catch(() => null)
     setGuardando(false)
@@ -160,41 +192,65 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
       <div className="text-sm">
         <span className="font-medium text-neutral-800">Comprobante de pago</span>
         {p?.comprobante && !adjunto && !archivo && <span className="ml-1 text-neutral-500">(ya tiene uno; elige otro solo si quieres cambiarlo)</span>}
-        {delChat.length > 0 && (
-          <div className="mt-1.5 flex flex-wrap gap-2">
-            {delChat.map(a => {
-              const url = `/api/mensajes/${pack}/adjunto?f=${encodeURIComponent(a.archivo)}`
-              const elegido = adjunto === a.archivo && !archivo
-              return (
-                <button key={a.archivo} type="button" onClick={() => { setAdjunto(elegido ? null : a.archivo); setArchivo(null) }}
-                  title={a.nombre} aria-pressed={elegido}
-                  className={`relative h-16 w-16 overflow-hidden rounded-md border-2 bg-neutral-50 ${elegido ? 'border-violet-600' : 'border-neutral-200 hover:border-neutral-400'}`}>
-                  {esImagen(a)
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={url} alt="" className="h-full w-full object-cover" />
-                    : <span className="flex h-full items-center justify-center text-xs text-neutral-500">PDF</span>}
-                  {elegido && <span className="absolute right-0.5 top-0.5 rounded-full bg-violet-600 px-1 text-[10px] font-bold text-white">✓</span>}
-                </button>
-              )
-            })}
-          </div>
-        )}
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => inputRef.current?.click()} className="btn-secondary text-xs">
-            {archivo ? 'Cambiar archivo' : delChat.length ? 'O subir un archivo' : 'Subir el comprobante'}
+        {/* Todo en una fila: las del chat, el archivo subido o pegado y el cuadro para subir. */}
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          {delChat.map(a => {
+            const url = `/api/mensajes/${pack}/adjunto?f=${encodeURIComponent(a.archivo)}`
+            const elegido = adjunto === a.archivo && !archivo
+            return (
+              <button key={a.archivo} type="button" onClick={() => { setAdjunto(elegido ? null : a.archivo); setArchivo(null); setError(null) }}
+                title={a.nombre} aria-pressed={elegido}
+                className={`relative h-16 w-16 overflow-hidden rounded-md border-2 bg-neutral-50 ${elegido ? 'border-violet-600' : 'border-neutral-200 hover:border-neutral-400'}`}>
+                {esImagen(a)
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={url} alt="" className="h-full w-full object-cover" />
+                  : <span className="flex h-full items-center justify-center text-xs text-neutral-500">PDF</span>}
+                {elegido && <span className="absolute right-0.5 top-0.5 rounded-full bg-violet-600 px-1 text-[10px] font-bold text-white">✓</span>}
+              </button>
+            )
+          })}
+          {archivo && (
+            <div className="relative h-16 w-16 overflow-hidden rounded-md border-2 border-violet-600 bg-neutral-50" title={archivo.name}>
+              {vista
+                // eslint-disable-next-line @next/next/no-img-element
+                ? <img src={vista} alt="" className="h-full w-full object-cover" />
+                : <span className="flex h-full items-center justify-center text-xs text-neutral-500">PDF</span>}
+              <button type="button" onClick={() => setArchivo(null)} aria-label="Quitar el comprobante"
+                className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-900/80 text-[11px] font-bold text-white hover:bg-neutral-900">✕</button>
+            </div>
+          )}
+          <button type="button" onClick={() => inputRef.current?.click()}
+            className="flex h-16 w-16 flex-col items-center justify-center rounded-md border-2 border-dashed border-neutral-300 text-[11px] leading-tight text-neutral-600 hover:border-neutral-500 hover:text-neutral-900">
+            <span className="text-lg leading-none">+</span>
+            {archivo ? 'Cambiar' : 'Subir'}
           </button>
-          {archivo && <span className="truncate text-xs text-neutral-600">{archivo.name}</span>}
           <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden"
-            onChange={e => { const f = e.target.files?.[0] ?? null; setArchivo(f); if (f) setAdjunto(null) }} />
+            onChange={e => { tomarArchivo(e.target.files?.[0] ?? null); e.target.value = '' }} />
         </div>
-        <p className="mt-1 text-xs text-neutral-500">Del chat de MercadoLibre o el que te mandó por WhatsApp (imagen o PDF, hasta 5 MB).</p>
+        <p className="mt-1 text-xs text-neutral-500">
+          {delChat.length ? 'Toca una del chat o súbela' : 'Súbela'}<span className="hidden sm:inline"> (o pégala con Ctrl+V)</span>: imagen o PDF, hasta 5 MB.
+        </p>
+        {conPagosME && (yaVerificado ? (
+          <p className="mt-2 text-xs text-emerald-700">
+            ✓ Pago ya verificado{p?.confirmadoPor ? ` (confirmado a mano por ${p.confirmadoPor})` : ''}.
+          </p>
+        ) : (
+          <label className="mt-2 flex cursor-pointer items-start gap-2 rounded-lg border border-neutral-200 px-3 py-2 hover:border-neutral-400">
+            <input type="checkbox" checked={confirmado} onChange={e => { setConfirmado(e.target.checked); setError(null) }}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-violet-700" />
+            <span>
+              <span className="font-medium text-neutral-800">Pago ya confirmado</span>
+              <span className="block text-xs text-neutral-500">Ya lo viste en el banco: pasa a Pagos ME ya verificado, a tu nombre{archivo || adjunto ? '' : ', sin comprobante'}.</span>
+            </span>
+          </label>
+        ))}
       </div>
 
       {error && <p className="text-sm text-red-700">{error}</p>}
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={onCerrar} className="btn-secondary text-sm">Cancelar</button>
         <button type="button" onClick={guardar} disabled={guardando} className="btn-primary text-sm">
-          {guardando ? 'Guardando…' : p ? 'Guardar cambios' : conPagosME ? 'Guardar y pasar a Pagos ME' : 'Guardar y pasar a Despachos'}
+          {guardando ? 'Guardando…' : p ? 'Guardar cambios' : conPagosME && !confirmado ? 'Guardar y pasar a Pagos ME' : 'Guardar y pasar a Despachos'}
         </button>
       </div>
     </Ventana>

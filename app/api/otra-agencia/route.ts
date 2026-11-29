@@ -14,7 +14,8 @@ import { ErrorAgencia, estadoAgencia, guardarAgencia, MAX_DATOS } from '@/lib/ot
  * «Otra agencia» (29-11, mig 200): ventas que salen por MRW, Domesa u otra agencia.
  *   GET  ?pack=N  → { disponible, motivo, pedido, sugerencias }
  *   POST (multipart) pack, agencia, cobro (destino|origen), datos, y el comprobante: `adjunto` (nombre del archivo
- *        del chat de ML) o `archivo` (subido: lo que mandó por WhatsApp). Crea o corrige el pedido (hasta imprimir).
+ *        del chat de ML) o `archivo` (subido o pegado con Ctrl+V: lo que mandó por WhatsApp); `pago_confirmado=1` = la casilla
+ *        «Pago ya confirmado» (entra a Pagos ME ya verificado, sin comprobante). Crea o corrige el pedido (hasta imprimir).
  * Despachos (VE) + ver Mensajes o Ventas (desde Por confirmar se corrige).
  */
 async function sesion() {
@@ -48,6 +49,7 @@ const Schema = z.object({
   cobro: z.enum(['destino', 'origen']),
   datos: z.string().trim().min(1, 'Pega los datos de envío del comprador').max(MAX_DATOS, `Los datos de envío pasan de ${MAX_DATOS} caracteres`),
   adjunto: z.string().regex(/^[\w.\-]{1,200}$/).optional(),
+  pago_confirmado: z.enum(['1']).optional(),
 })
 
 const EXT_OK = new Set(['jpg', 'jpeg', 'png', 'webp', 'pdf'])
@@ -67,7 +69,7 @@ export async function POST(req: NextRequest) {
   try {
     const form = await req.formData()
     const campo = (k: string) => { const v = form.get(k); return typeof v === 'string' && v !== '' ? v : undefined }
-    const b = Schema.parse({ pack: campo('pack'), agencia: campo('agencia'), cobro: campo('cobro'), datos: campo('datos'), adjunto: campo('adjunto') })
+    const b = Schema.parse({ pack: campo('pack'), agencia: campo('agencia'), cobro: campo('cobro'), datos: campo('datos'), adjunto: campo('adjunto'), pago_confirmado: campo('pago_confirmado') })
 
     // Comprobante: archivo subido o adjunto del chat de esa venta.
     let comprobante: { data: Buffer; ext: string } | null = null
@@ -92,7 +94,7 @@ export async function POST(req: NextRequest) {
     }
 
     const estado = await guardarAgencia(s.db, {
-      pack: b.pack, agencia: b.agencia, cobro: b.cobro, datos: b.datos, comprobante,
+      pack: b.pack, agencia: b.agencia, cobro: b.cobro, datos: b.datos, comprobante, pagoConfirmado: b.pago_confirmado === '1',
       userId: parseInt(s.session.user.id, 10),
       pagosME: tieneModulo(s.session.user, 'pagos_me'),
       desdeML: ventasDesdeML(s.session.user),

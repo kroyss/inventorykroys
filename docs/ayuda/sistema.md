@@ -937,7 +937,10 @@ unidad queda normal («1 - …»). La **ⓘ** junto al título resume cómo func
 ZOOM o TEALCA cuando se agenda por ellas fuera de MercadoLibre porque el comprador no pudo llenar el formulario de
 MercadoEnvíos: van en su propio manifiesto, aparte del de MercadoEnvíos), elige **Cobro a
 destino** o **Pagado en origen**, pega los **datos de envío** tal cual del chat (nombre, cédula, teléfono, oficina…) y
-elige el **comprobante**: una imagen del chat o un archivo que subes (por ejemplo, el que te mandó por WhatsApp).
+elige el **comprobante**: una imagen del chat, un archivo que subes (por ejemplo, el que te mandó por WhatsApp) o una
+captura que pegas con **Ctrl+V**. Si ya viste el pago en el banco y no tienes imagen, marca **Pago ya confirmado**: pasa
+a Pagos ME ya verificado y queda «Confirmado a mano por {quien lo marcó} · sin comprobante». Con Pagos ME hace falta el
+comprobante o esa casilla.
 - Al guardar, la venta deja de recibir los recordatorios de pago y sale de «Pedir pago». Arriba de la conversación
   queda su estado: «MRW · cobro a destino» (tócalo para corregir).
 - Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · cobro a destino»): verificas
