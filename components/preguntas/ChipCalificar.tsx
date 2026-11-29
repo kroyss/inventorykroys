@@ -4,6 +4,7 @@
 //   ☆ Calificar · reloj Calificar (en espera: la fecha va en el aviso al pasar el cursor) · ✓ Calificada: concretada.
 // 23-11 (el dueño): chip más chico, iconos dibujados (no emoji) y la espera solo en el aviso, no en el texto.
 // Quien no ve Calificaciones (permiso ver_calificaciones) no ve el chip (la API responde 403).
+// 29-11 (el dueño): sin fondo ni borde, texto de color (la cabecera reserva los chips para las advertencias).
 import { useCallback, useEffect, useState } from 'react'
 import { Nuevo, vistoNuevo } from '@/components/ui/Nuevo'
 import CalificarVenta, { type PlantillasCal, type VentaCal } from '@/components/preguntas/CalificarVenta'
@@ -33,13 +34,13 @@ export default function ChipCalificar({ pack, comprador }: { pack: string; compr
   if (!datos?.ordenes.length) return null
 
   const pendientes = datos.ordenes.filter(o => !o.cal_vendedor)
-  const base = 'inline-flex items-center gap-1 rounded-full px-1.5 py-px text-[10px] font-medium leading-4 ring-1 ring-inset whitespace-nowrap'
+  const base = 'inline-flex items-center gap-1 text-[11px] font-medium leading-4 whitespace-nowrap'
   if (!pendientes.length) {
     const cerrada = datos.ordenes.every(o => o.cal_vendedor === 'cerrada_ml')
-    if (cerrada) return <span className={`${base} bg-neutral-50 text-neutral-500 ring-neutral-200`} title="MercadoLibre ya no deja calificarla (pasó su plazo)">Calificación cerrada</span>
+    if (cerrada) return <span className={`${base} text-neutral-400`} title="MercadoLibre ya no deja calificarla (pasó su plazo)">Calificación cerrada</span>
     const conc = datos.ordenes.find(o => o.cal_concretada != null)?.cal_concretada
     return (
-      <span className={`${base} bg-emerald-50 text-emerald-800 ring-emerald-200`} title="Ya la calificaste en MercadoLibre">
+      <span className={`${base} text-emerald-700`} title="Ya la calificaste en MercadoLibre">
         ✓ Calificada{conc != null ? `: ${conc ? 'concretada' : 'no concretada'}` : ''}
       </span>
     )
@@ -48,7 +49,7 @@ export default function ChipCalificar({ pack, comprador }: { pack: string; compr
   return <>
     <button type="button" onClick={() => { setAbierta(true); vistoNuevo('calificar_mensajes') }}
       title={espera ? `En espera hasta el ${diaMes(espera.lista_el!)} (tus días de espera). Si ya lo recibió o retiró, puedes calificarla ahora.` : 'Calificar esta venta en MercadoLibre'}
-      className={`${base} transition-colors ${espera ? 'bg-amber-50 text-amber-900 ring-amber-200 hover:bg-amber-100' : 'bg-violet-50 text-violet-800 ring-violet-200 hover:bg-violet-100'}`}>
+      className={`${base} underline-offset-2 hover:underline ${espera ? 'text-amber-800 hover:text-amber-900' : 'text-violet-700 hover:text-violet-900'}`}>
       {espera ? <Reloj /> : <Estrella />}Calificar
       <Nuevo clave="calificar_mensajes" className="!ml-0.5" />
     </button>

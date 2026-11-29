@@ -507,6 +507,9 @@ Los mensajes de tus ventas en MercadoLibre (posventa), de todas tus cuentas, par
 **Cómo se usa:**
 - Elige una conversación. Ves los mensajes, los productos, el total de la venta y, si usas Despachos, si su guía ya
   salió.
+- **Arriba de la conversación, el color es solo para lo que avisa:** publicación pausada o agotada, «⚠ SOLO TEALCA»,
+  «⚠ Sin envío gratis» y la IA con algo pendiente. Lo demás va como texto: la cuenta, el color del producto, «● Activa ·
+  N disp.» (con el lápiz para cambiar el stock), «Gratis ZOOM y TEALCA», **Ver ME ↗** y **Calificar**.
 - **Calificar desde la conversación:** arriba, junto al comprador y el número de venta, un botón dice cómo está su
   calificación: **☆ Calificar** (con un reloj si está en tus días de espera: la fecha sale al pasar el cursor) o **✓ Calificada: concretada / no concretada**.
   Al tocarlo eliges **Concretada**, **No concretada** o **No concretada · sin problema** (compra duplicada o anulada de

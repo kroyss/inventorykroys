@@ -18,10 +18,12 @@ const ESTILO: Record<string, { t: string; c: string; title: string }> = {
   pausada_ml: { t: '⏸ Pausada', c: 'text-amber-800 ring-amber-300 bg-amber-50', title: 'Pausada en MercadoLibre' },
 }
 
-export default function SituacionChip({ s, disp, item, variante = null, origen = 'preguntas' }: {
+export default function SituacionChip({ s, disp, item, variante = null, origen = 'preguntas', discreto = false }: {
   s: Situacion; disp?: number | null
   /** Publicación (MLV…) para poder cambiar su stock; sin esto el chip es solo informativo. */
   item?: string | null; variante?: string | null; origen?: 'preguntas' | 'mensajes' | 'ficha'
+  /** 29-11 (cabecera de Mensajes): activa = texto gris sin chip; agotada/pausada siguen como chip (avisan). */
+  discreto?: boolean
 }) {
   const { data } = useSession()
   const [abierta, setAbierta] = useState(false)
@@ -36,8 +38,10 @@ export default function SituacionChip({ s, disp, item, variante = null, origen =
   return (
     <>
       <span title={`${e.title}${conNumero ? ` · ${num} disponible${num === 1 ? '' : 's'} en MercadoLibre (todas las variantes)` : ''}`}
-        className={`inline-flex items-center text-[11px] rounded-full px-2 py-0.5 ring-1 ring-inset whitespace-nowrap ${e.c}`}>
-        {e.t}
+        className={discreto && sit === 'activa'
+          ? 'inline-flex items-center text-[11px] text-neutral-600 whitespace-nowrap'
+          : `inline-flex items-center text-[11px] rounded-full px-2 py-0.5 ring-1 ring-inset whitespace-nowrap ${e.c}`}>
+        {discreto && sit === 'activa' ? <><span className="text-emerald-600" aria-hidden="true">●</span>&nbsp;Activa</> : e.t}
         {conNumero && <span className={num! < POCAS ? 'font-semibold text-amber-700' : 'opacity-70'}> · {num} disp.</span>}
         {editable && (
           <button type="button" onClick={ev => { ev.preventDefault(); ev.stopPropagation(); setAbierta(true) }}

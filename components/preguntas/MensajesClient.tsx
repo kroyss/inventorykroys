@@ -459,8 +459,10 @@ export function Hilo({ c, rapidas, onCambio, soloLectura = false, sinNotas = fal
     <section className="bg-white rounded-xl border border-neutral-200 shadow-sm flex flex-col">
       {ampliada && <VisorFoto {...ampliada} onCerrar={() => setAmpliada(null)} />}
       <header className="px-4 py-3 border-b border-neutral-100 space-y-1">
+        {/* 29-11 (el dueño): color solo para lo que avisa (pausada, sin stock, envío solo TEALCA / sin envío gratis,
+            IA pendiente). Cuenta, color del producto, stock normal, envío gratis, Ver ME y Calificar van como texto. */}
         <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
-          <span className="font-semibold text-neutral-700 bg-neutral-100 rounded-full px-2 py-0.5">{c.cuenta}</span>
+          <span className="font-semibold text-neutral-700">{c.cuenta}</span>
           <Comprador nick={comprador?.nick ?? c.comprador_nick} nombre={comprador?.nombre ?? c.comprador_nombre} grande />
           <span className="font-mono">{c.pack_id}</span>
           <VerME orden={c.pack_id} />
@@ -522,9 +524,9 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
                     ? <AbrirFicha item={it.id} marcar={it.variacion ? { id: it.variacion, texto: 'Esta compró', tono: 'verde' } : null} className="hover:underline underline-offset-2">{it.titulo}</AbrirFicha>
                     : it.titulo}
                   {it.variante && (
-                    <span className="ml-1.5 inline-block align-middle text-xs font-medium text-sky-800 bg-sky-50 ring-1 ring-inset ring-sky-200 rounded-full px-2 py-0.5">{it.variante}</span>
+                    <span className="ml-1.5 align-middle text-xs font-medium text-neutral-700"><span className="text-neutral-300">·</span> {it.variante}</span>
                   )}
-                  {it.situacion && <span className="ml-1.5 inline-block align-middle"><SituacionChip s={it.situacion} disp={it.disponible} item={/^[A-Z]{3}\d+$/.test(it.id) ? it.id : null} variante={it.variacion != null ? String(it.variacion) : null} origen="mensajes" /></span>}
+                  {it.situacion && <span className="ml-1.5 inline-block align-middle"><SituacionChip s={it.situacion} disp={it.disponible} item={/^[A-Z]{3}\d+$/.test(it.id) ? it.id : null} variante={it.variacion != null ? String(it.variacion) : null} origen="mensajes" discreto /></span>}
                 </p>
                 {/* Cantidad × precio = total (ML muestra "6 x precio" sin el total). En bolívares, también
                     el dólar al que se vendió (con el descuento): "2 × US$ 12,50 · Bs 2.300,00 = US$ 25,00 · Bs 4.600,00". */}
@@ -536,10 +538,11 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
                   </>}
                   {/* Envío gratis de esta compra (precio pagado y peso del portal): para responder por ZOOM o TEALCA. */}
                   {it.envio && (
-                    <span title={it.envio.texto} className={`ml-2 text-[11px] rounded-full px-2 py-0.5 ring-1 ring-inset whitespace-nowrap ${
-                      it.envio.estado === 'ambas' ? 'text-emerald-800 bg-emerald-50 ring-emerald-200'
-                        : it.envio.estado === 'tealca' ? 'text-amber-900 bg-amber-100 ring-amber-300 font-semibold'
-                        : it.envio.estado === 'sin_peso' ? 'text-neutral-400 ring-neutral-200' : 'text-red-700 bg-red-50 ring-red-200 font-semibold'}`}>
+                    <span title={it.envio.texto} className={`ml-2 text-[11px] whitespace-nowrap ${
+                      it.envio.estado === 'ambas' ? 'text-neutral-600'
+                        : it.envio.estado === 'tealca' ? 'rounded-full px-2 py-0.5 ring-1 ring-inset text-amber-900 bg-amber-100 ring-amber-300 font-semibold'
+                        : it.envio.estado === 'sin_peso' ? 'text-neutral-400' : 'rounded-full px-2 py-0.5 ring-1 ring-inset text-red-700 bg-red-50 ring-red-200 font-semibold'}`}>
+                      {it.envio.estado === 'ambas' && <span className="text-neutral-300">· </span>}
                       {it.envio.estado === 'ambas' ? 'Gratis ZOOM y TEALCA' : it.envio.estado === 'tealca' ? '⚠ SOLO TEALCA'
                         : it.envio.estado === 'sin_peso' ? 'Envío: sin peso' : '⚠ Sin envío gratis'}
                     </span>

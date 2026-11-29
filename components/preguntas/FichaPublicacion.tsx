@@ -252,14 +252,15 @@ function Cargando() {
   )
 }
 
-/** "Ver ME ↗": la venta en el portal de MercadoEnvíos (VE), con un clic. Solo un enlace. */
+/** "Ver ME ↗": la venta en el portal de MercadoEnvíos (VE), con un clic. Solo un enlace.
+ *  29-11: enlace de texto (antes chip amarillo): en la cabecera de Mensajes el color queda para las advertencias. */
 export function VerME({ orden, className = '' }: { orden: string | number; className?: string }) {
   const { data } = useSession()
   if (data?.user?.country === 'CO' || !/^\d{10,}$/.test(String(orden))) return null
   return (
     <a href={`https://www.mercadoenvios.com.ve/vendedor/orden/${orden}`} target="_blank" rel="noreferrer"
       title="Ver esta venta en MercadoEnvíos" onClick={e => e.stopPropagation()}
-      className={`inline-flex h-6 shrink-0 items-center gap-0.5 rounded-full border border-yellow-300 bg-yellow-50 px-2 text-[11px] font-semibold text-yellow-900 hover:border-yellow-400 hover:bg-yellow-100 ${className}`}>
+      className={`inline-flex h-6 shrink-0 items-center gap-0.5 text-[11px] font-medium text-neutral-600 underline-offset-2 hover:text-neutral-900 hover:underline ${className}`}>
       Ver ME <span aria-hidden="true">↗</span>
     </a>
   )
