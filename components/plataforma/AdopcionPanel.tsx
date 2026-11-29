@@ -227,8 +227,8 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
                     onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onAbrir(b.id) } }}
                     className={`group grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 px-4 py-3 outline-none transition-colors hover:bg-neutral-50 focus-visible:bg-lime-50 md:items-center md:gap-4 ${COLS_MD} ${abierta === b.id ? 'bg-lime-50/70' : ''}`}>
                     <div className="flex min-w-0 items-center gap-3">
-                      <span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${esTuya({ b, e }) ? 'bg-neutral-900 text-white' : b.pagando ? 'bg-emerald-100 text-emerald-800' : e.cuentas ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}`}>{b.nombre.trim().charAt(0).toUpperCase()}</span>
-                      <div className="min-w-0 truncate font-medium text-neutral-900">{b.nombre}{e.propia && <span className="ml-1.5 rounded bg-neutral-900 px-1.5 py-px align-middle text-[10px] font-semibold text-white">TÚ</span>}</div>
+                      <span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${esTuya({ b, e }) ? 'bg-neutral-900 text-white' : b.pagando ? 'bg-emerald-100 text-emerald-800' : e.cuentas ? 'bg-sky-100 text-sky-800' : 'bg-neutral-100 text-neutral-400'}`}>{b.nombre.trim().charAt(0).toUpperCase()}</span>
+                      <div className={`min-w-0 truncate font-medium ${esTuya({ b, e }) || b.pagando || e.cuentas ? 'text-neutral-900' : 'text-neutral-500'}`}>{b.nombre}{e.propia && <span className="ml-1.5 rounded bg-neutral-900 px-1.5 py-px align-middle text-[10px] font-semibold text-white">TÚ</span>}</div>
                     </div>
                     {/* Contacto directo (móvil: arriba a la derecha; escritorio: al final) */}
                     <div className="flex items-center justify-end gap-0.5 md:order-last">
@@ -278,7 +278,7 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
       ))}
 
       <p className="text-xs text-neutral-400">
-        Color: verde paga, azul en prueba con MercadoLibre conectado, amarillo en prueba sin conectar.
+        Color: verde paga, azul en prueba con MercadoLibre conectado, gris en prueba sin conectar (menos relevante).
         Vence: lo que vence primero, el plan o la prueba (también la de Inventario). Cómo lo usa: lo que hizo en el sistema en el
         período, de más a menos; pasa el mouse para ver cuánto (y en su ficha, en Resumen).
       </p>
