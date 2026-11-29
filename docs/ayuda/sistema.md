@@ -318,8 +318,8 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
    - Arriba aparece **«Para mejorar»** con qué arreglar (un tema de Mi IA o la publicación) y un botón para ir directo.
    - A la izquierda (arriba en el celular) quedan las **pruebas anteriores**, con sus marcas y correcciones, para ver
      cómo va mejorando. También se abren con **Pruebas anteriores** en la tarjeta.
-4. Toca **Encender respuestas automáticas en Preguntas** (está siempre a la vista cuando está apagada; no hace falta
-   probar antes) y acepta el aviso. Haz lo mismo en Mensajes.
+4. Enciende el **interruptor** de arriba a la derecha en la tarjeta de Preguntas (dice «Apagada»; no hace falta probar
+   antes) y acepta el aviso. Haz lo mismo en Mensajes.
 - **En «Después de la compra» (Mi IA) hay dos datos nuevos:** **¿Cobras embalaje?** (Sí/No, cuánto y qué incluye) y
   **¿Quieres que la IA mande tus datos para pagar?** (Sí/No y los datos, escritos una sola vez, como los copiaría el
   comprador). Con esto la IA contesta sola cuánto es el embalaje y, solo si el comprador los pide, dónde pagar (sea la compra —le recuerda subir el comprobante en MercadoEnvíos— o el embalaje); si eliges
@@ -334,7 +334,7 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
 - **Para encender la IA en Mensajes hacen falta 3 datos más** (Preguntas no los pide): **Datos para pagar** (o «No, los
   mando yo»), **Embalaje** (Sí o No) y, si hay retiro en persona, **el contacto para el retiro**. Si ya la tenías
   encendida no se apaga: Mi IA muestra «Para la IA en Mensajes falta…» con **Completarlo →** hasta que los llenes.
-- Para apagarla: **Apagar respuestas automáticas…** en la tarjeta de Mi IA. Se apaga al instante.
+- Para apagarla: el mismo **interruptor** de la tarjeta (Preguntas o Mensajes) en Mi IA. Pide confirmar y se apaga al instante.
 - **Todo se enciende y se cambia en Mi IA**: encendido, modo y frenos.
 - **Mensajes automáticos** (desde el 27-11, para todos los que tienen la IA automática): se encienden en la tarjeta de
   **Mensajes** de Mi IA, en **Modo Seguro** o **Modo Total** (desde el 28-11 el Modo Total también para todos, con la
