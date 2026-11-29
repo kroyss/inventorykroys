@@ -943,6 +943,8 @@ a Pagos ME ya verificado y queda «Confirmado a mano por {quien lo marcó} · si
 comprobante o esa casilla.
 - Al guardar, la venta deja de recibir los recordatorios de pago y sale de «Pedir pago». Arriba de la conversación
   queda su estado: «MRW · cobro a destino» (tócalo para corregir).
+- También se crea desde **Ventas → Por confirmar** o **Pagos ME**: en una venta sin pedido de MercadoEnvíos ni guía toca
+  **Otra agencia** (misma ventana; el comprobante se sube o se pega con Ctrl+V), sin pasar por Mensajes.
 - Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · cobro a destino»): verificas
   el pago igual que los demás y puedes tocar **Corregir** hasta que se imprima. Sin Pagos ME pasa directo a Despachos.
 - En **Despachos** entra al lote con su etiqueta propia (sale marcada con el nombre de la agencia): la agencia grande,

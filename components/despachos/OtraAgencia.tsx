@@ -65,6 +65,37 @@ export function AgenciaEnCabecera({ pack, adjuntos, onCambio }: { pack: string; 
   )
 }
 
+/** 29-11 (el dueño): Por confirmar (Ventas y Pagos ME) — crear el pedido de otra agencia sin pasar por Mensajes, para
+ *  quien trabaja desde ahí (el comprobante llega por WhatsApp: se sube o se pega con Ctrl+V). Trae el estado al tocar. */
+export function BotonNuevaAgencia({ pack, onCambio }: { pack: string; onCambio?: () => void }) {
+  const puede = useOtraAgencia()
+  const [estado, setEstado] = useState<Estado | null>(null)
+  const [cargando, setCargando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  if (!puede) return null
+  const abrir = async () => {
+    setCargando(true); setError(null)
+    const r = await fetch(`/api/otra-agencia?pack=${pack}`).catch(() => null)
+    const b = r?.ok ? await r.json().catch(() => null) as Estado | null : null
+    setCargando(false)
+    if (!b) return setError('No se pudo abrir')
+    if (!b.disponible) return setError(b.motivo ?? 'No se puede en esta venta')
+    setEstado(b)
+  }
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2 text-[11px]">
+      <button type="button" onClick={abrir} disabled={cargando}
+        title="El comprador quiere que se lo envíes por MRW, Domesa u otra agencia (fuera de MercadoEnvíos)"
+        className="font-medium text-neutral-600 underline-offset-2 hover:text-violet-800 hover:underline">
+        {cargando ? 'Abriendo…' : 'Otra agencia'}
+      </button>
+      {error && <span className="text-red-700">{error}</span>}
+      {estado && <VentanaAgencia pack={pack} estado={estado} onCerrar={() => setEstado(null)}
+        onGuardado={() => { setEstado(null); onCambio?.() }} />}
+    </span>
+  )
+}
+
 /** Por confirmar: «Corregir» un pedido de otra agencia (trae el estado al tocar). */
 export function BotonCorregirAgencia({ pack, onCambio }: { pack: string; onCambio?: () => void }) {
   const [estado, setEstado] = useState<Estado | null>(null)
