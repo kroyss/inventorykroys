@@ -13,6 +13,7 @@ import { borrarMemoria, leerMemoria, recruzarMemoria, type EstadoGuardado } from
 import LineaBanco from './LineaBanco'
 import { BotonGuia } from './VerGuia'
 import { BotonComprobante } from './VerComprobante'
+import { BotonCorregirAgencia } from '@/components/despachos/OtraAgencia'
 import { Monto } from '@/components/pagosme/PagoME'
 import { LoQueSeHablo } from './PagoYContexto'
 import { NotasVenta } from '@/components/preguntas/MensajesClient'
@@ -504,6 +505,12 @@ function estadoPago(f: Fila, ultima: string | null): { tono: Tono; texto: string
 
 const METODO: Record<string, string> = { mobile_payment: 'Pago móvil', transfer: 'Transferencia', zelle: 'Zelle' }
 
+/** 29-11: «Corregir» un pedido de otra agencia (misma ventana que en Mensajes; sin adjuntos del chat: subir archivo). */
+function CorregirAgencia({ pack }: { pack: string }) {
+  const recargar = useContext(Recargar)
+  return <BotonCorregirAgencia pack={pack} onCambio={() => { void recargar() }} />
+}
+
 function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
   f: Fila; d: Datos; onConfirmar: (numero: string) => void; onVerificar?: Verificar
   /** Con inventario en un cliente (25-10): también se verifica el pago en la fila, además de registrar la venta. */
@@ -599,6 +606,13 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
         </div>
         {/* Lo que dijo el banco (20-10, "Comprobar con el banco"): para verificar sabiendo qué llegó de verdad. */}
         {f.pago?.bancoRes && f.pago.verificacion !== 'invalido' && <LineaBanco b={f.pago.bancoRes} />}
+        {/* 29-11 (mig 200): pedido «Otra agencia» creado desde Mensajes: su agencia y corregir (hasta imprimir). */}
+        {f.pago?.agencia && (
+          <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-violet-800">
+            <span>Otra agencia: <b className="font-semibold">{f.pago.agencia.nombre}</b> · {f.pago.agencia.cobro === 'origen' ? 'pagado en origen' : 'cobro a destino'}</span>
+            {f.despacho !== 'impresa' && f.despacho !== 'reportada' && <CorregirAgencia pack={f.numero} />}
+          </div>
+        )}
         {verPago && f.pago && (
           <div className="text-[11px] text-neutral-500">
             {[METODO[f.pago.metodo ?? ''] ?? f.pago.metodo, f.pago.banco, f.pago.referencia && `ref. ${f.pago.referencia}`,

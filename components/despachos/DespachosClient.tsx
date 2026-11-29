@@ -17,7 +17,8 @@ type Estado =
 interface Etiqueta {
   id: number
   original_name: string
-  carrier: 'ZOOM' | 'TEALCA'
+  carrier: 'ZOOM' | 'TEALCA' | 'AGENCIA'
+  agencia?: string | null   // «Otra agencia» (29-11): MRW, DOMESA…
   venta: string | null
   guia: string | null
   remitente: string | null
@@ -56,7 +57,7 @@ interface Overview {
   pendientes: { id: number; created_at: string; created_by: string | null; etiquetas: number }[]
   cerradas: {
     id: number; opened_at: string; closed_at: string; total_envios: number; lotes: number
-    tiene_manifiesto: boolean; tiene_manifiesto_tealca: boolean
+    tiene_manifiesto: boolean; tiene_manifiesto_tealca: boolean; manifiestos_agencias?: string[]
     closed_by: string | null; bot_csv_at: string | null; reimpresiones: number
     a_reportar: number; enviados: number; sin_chat: number; con_problema: number; por_csv: number; tealca_sin_guia: number
   }[]
@@ -101,7 +102,7 @@ function descargar(href: string) {
   document.body.removeChild(a)
 }
 
-interface ApiBody { error?: string; fallas?: Falla[]; rechazados?: string[]; ya_estaban?: number; ya_impresas?: string[]; subidas?: number; pendientes?: number; lote_id?: number; jornada_id?: number; reportando?: number; manifiestos?: string[] }
+interface ApiBody { error?: string; fallas?: Falla[]; rechazados?: string[]; ya_estaban?: number; ya_impresas?: string[]; subidas?: number; pendientes?: number; lote_id?: number; jornada_id?: number; reportando?: number; manifiestos?: string[]; agencias?: string[] }
 
 // Respuestas que no son JSON las corta el proxy (nginx) antes de llegar a la app.
 async function errorDe(res: Response): Promise<ApiBody> {
@@ -327,7 +328,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
   const cerrarJornada = async (forzar = false): Promise<void> => {
     if (!forzar && !await confirm({
       title: 'Cerrar jornada',
-      message: `Se genera el manifiesto (uno por transportista: Zoom / Tealca) con los ${data?.jornada?.total_envios ?? 0} envíos de la jornada y se cierra. No se baja nada solo: los manifiestos quedan guardados y los bajas con «Manifiestos» cuando los necesites.`,
+      message: `Se genera el manifiesto (uno por transportista: Zoom / Tealca / cada agencia) con los ${data?.jornada?.total_envios ?? 0} envíos de la jornada y se cierra. No se baja nada solo: los manifiestos quedan guardados y los bajas con «Manifiestos» cuando los necesites.`,
       confirmText: 'Generar manifiesto',
     })) return
     setBusy('cerrar'); setError(null); setAviso(null); setRecienCerrada(null)
@@ -344,7 +345,10 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
     }
     if (!res.ok) { setError(body.error ?? 'Error'); cargar(); return }
     // Un manifiesto por transportista (van a lugares distintos). 29-11: no se bajan solos; quedan en el aviso.
-    const transportistas = (body.manifiestos ?? []).filter((t): t is TransportistaManifiesto => t === 'ZOOM' || t === 'TEALCA')
+    const transportistas: TransportistaManifiesto[] = [
+      ...(body.manifiestos ?? []).filter((t): t is 'ZOOM' | 'TEALCA' => t === 'ZOOM' || t === 'TEALCA'),
+      ...(body.agencias ?? []).map(a => `AG:${a}` as const),   // 29-11: uno por agencia («Otra agencia»)
+    ]
     if (transportistas.length > 0 && body.jornada_id) setRecienCerrada({ id: body.jornada_id, transportistas })
     setAviso((body.reportando ?? 0) > 0
       ? 'Jornada cerrada. El Reportador empieza solo a escribirle a los compradores: sigue el avance abajo, en Reportador.'
@@ -381,6 +385,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
           <li>Arrastra los PDFs de MercadoEnvíos (o entran solos desde Pagos ME): forman un <b className="font-medium text-neutral-800">lote</b>.</li>
           <li>Revisa cada etiqueta (venta, productos y nota; la nota se guarda también en MercadoLibre) y toca <b className="font-medium text-neutral-800">Generar PDF</b>: 4 por hoja A4, o 1 por página en <b className="font-medium text-neutral-800">Térmica 10×15</b> si tienes impresora de etiquetas (se elige junto al botón y se recuerda en este equipo).</li>
           <li>Imprime a <b className="font-medium text-neutral-800">«Tamaño real» (100 %)</b>, no «Ajustar a la página».</li>
+          <li>¿El comprador quiere <b className="font-medium text-neutral-800">MRW u otra agencia</b>? Se crea en Mensajes con <b className="font-medium text-neutral-800">Otra agencia</b> y entra aquí con su etiqueta y su manifiesto.</li>
           <li>Una guía ya impresa no sale dos veces: entra en rojo «Ya impresa». Si una no debe salir todavía, apártala (<b className="font-medium text-neutral-800">En espera</b>).</li>
           <li>Al final del día: <b className="font-medium text-neutral-800">Cerrar jornada → Manifiesto</b>, uno por transportista. No se baja solo: quedan guardados y los bajas con <b className="font-medium text-neutral-800">Manifiestos</b> (en el aviso y en el historial de cada jornada). Si usas el Reportador, ahí entran a su cola.</li>
         </>}
@@ -746,8 +751,9 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
                       : e.customer_name && <div className="font-sans text-neutral-500">{e.customer_name}</div>}
                   </td>
                   <td className="px-3 py-2 font-mono text-xs">
-                    {e.guia ?? '—'}
+                    {e.carrier === 'AGENCIA' ? <span className="font-sans text-neutral-500" title="Otra agencia: la guía la da la agencia al despachar">sin guía ME</span> : (e.guia ?? '—')}
                     {e.carrier === 'TEALCA' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 font-sans">Tealca</span>}
+                    {e.carrier === 'AGENCIA' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-800 font-sans" title="Otra agencia">{e.agencia ?? 'Otra agencia'}</span>}
                   </td>
                   <td className="px-3 py-2 text-xs">{e.remitente?.slice(0, 22) ?? '—'}</td>
                   <td className={`px-3 py-2 text-xs ${desdeML && impresion.sin_titulo ? 'text-neutral-400' : ''}`}

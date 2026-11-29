@@ -41,6 +41,7 @@ export async function GET(req: NextRequest) {
         SELECT j.id, j.status, j.opened_at, j.closed_at, j.bot_csv_at,
                (j.manifest_path IS NOT NULL) AS tiene_manifiesto,
                (j.manifest_tealca_path IS NOT NULL) AS tiene_manifiesto_tealca,
+               COALESCE((SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(j.manifest_agencias) k), '{}') AS manifiestos_agencias,
                uo.username AS opened_by, uc.username AS closed_by,
                COUNT(l.id)::int AS lotes,
                COALESCE(SUM(l.label_count), 0)::int AS envios

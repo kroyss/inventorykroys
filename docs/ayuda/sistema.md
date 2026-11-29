@@ -509,7 +509,8 @@ Los mensajes de tus ventas en MercadoLibre (posventa), de todas tus cuentas, par
   salió.
 - **Arriba de la conversación, el color es solo para lo que avisa:** publicación pausada o agotada, «⚠ SOLO TEALCA»,
   «⚠ Sin envío gratis» y la IA con algo pendiente. Lo demás va como texto: la cuenta, el color del producto, «● Activa ·
-  N disp.» (con el lápiz para cambiar el stock), «Gratis ZOOM y TEALCA», **Ver ME ↗** y **Calificar**.
+  N disp.» (con el lápiz para cambiar el stock), «Gratis ZOOM y TEALCA», **Ver ME ↗**, **Calificar** y **Otra agencia**
+  (despachar por MRW, Domesa u otra agencia: ver Despachos → Otra agencia).
 - **Calificar desde la conversación:** arriba, junto al comprador y el número de venta, un botón dice cómo está su
   calificación: **☆ Calificar** (con un reloj si está en tus días de espera: la fecha sale al pasar el cursor) o **✓ Calificada: concretada / no concretada**.
   Al tocarlo eliges **Concretada**, **No concretada** o **No concretada · sin problema** (compra duplicada o anulada de
@@ -929,6 +930,21 @@ unidad queda normal («1 - …»). La **ⓘ** junto al título resume cómo func
    todos los envíos de la jornada. **No se baja nada solo:** los manifiestos quedan guardados y se bajan con el botón
    **Manifiestos** (en el aviso de la jornada recién cerrada y en el historial de cada jornada), que abre una ventana
    con los de ese día para bajar el que necesites. La jornada se abre sola con el primer lote.
+
+**Otra agencia (MRW, Domesa…):** cuando el comprador pide que se lo envíes por otra agencia fuera de MercadoEnvíos
+(cobro a destino o pagado en origen), en **Mensajes**, arriba de la conversación, toca **Otra agencia**. Escribe la
+**agencia** (campo aparte; te sugiere las que ya usaste y las de Mi IA; «mrw» y «MRW» son la misma), elige **Cobro a
+destino** o **Pagado en origen**, pega los **datos de envío** tal cual del chat (nombre, cédula, teléfono, oficina…) y
+elige el **comprobante**: una imagen del chat o un archivo que subes (por ejemplo, el que te mandó por WhatsApp).
+- Al guardar, la venta deja de recibir los recordatorios de pago y sale de «Pedir pago». Arriba de la conversación
+  queda su estado: «MRW · cobro a destino» (tócalo para corregir).
+- Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · cobro a destino»): verificas
+  el pago igual que los demás y puedes tocar **Corregir** hasta que se imprima. Sin Pagos ME pasa directo a Despachos.
+- En **Despachos** entra al lote con su etiqueta propia (sale marcada con el nombre de la agencia): la agencia grande,
+  COBRO A DESTINO o PAGADO EN ORIGEN, el número de venta con su código de barras, los datos de envío y, abajo, los
+  productos y la nota, como las demás. Va en la hoja A4 o en la térmica. Una vez impresa queda fija.
+- Al cerrar la jornada sale **un manifiesto por agencia** (además de Zoom y Tealca), en la misma ventana **Manifiestos**.
+- La guía que te da la agencia en la oficina todavía no se reporta al comprador desde el sistema (es lo próximo).
 
 **Guía ya impresa en otro lote:** si subes de nuevo un PDF que ya se imprimió (por ejemplo, lo bajaste otra vez de
 MercadoEnvíos), entra al lote marcada en rojo **«Ya impresa»** y dice en qué lote salió: **no se imprime dos veces**. Al
@@ -1776,7 +1792,8 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   sin señal: abrirlo y revisar que el Asistente diga Conectado).
 - **Despachos:** arrastra los PDFs de MercadoEnvíos (o entran solos desde Pagos ME) y forman un lote; revisa cada
   etiqueta y **Generar PDF** (4 por hoja A4, o 1 por página en «Térmica 10×15», se recuerda en el equipo; imprimir a «Tamaño real»). Una guía impresa no sale dos veces («Ya impresa»);
-  **En espera** la aparta. Al final del día, **Cerrar jornada** → Manifiesto por transportista (y cola del Reportador); no baja nada solo: cada jornada cerrada tiene su botón **Manifiestos** para bajarlos.
+  **En espera** la aparta. Al final del día, **Cerrar jornada** → Manifiesto por transportista (y cola del Reportador); no baja nada solo: cada jornada cerrada tiene su botón **Manifiestos** para bajarlos. **Otra agencia** (MRW, Domesa…) se
+  crea desde Mensajes y entra con su etiqueta y su manifiesto propio.
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la
   conversación para no repetir. **Vista previa** no manda nada. ML corta mensajes largos y rechaza links de Facebook.

@@ -5,6 +5,7 @@ inventory_next dentro de la red de Docker; no publica puertos).
   POST /leer        PDFs de Mercado Envíos (ZOOM o TEALCA) -> carrier, venta, guía, remitente, destinatario
   POST /armar       PDFs + productos/nota por venta -> PDF 4xA4 (o 1 por página 10x15, formato="termica") + verificación
   POST /manifiesto  envíos de la jornada -> PDF del manifiesto
+  POST /etiqueta-agencia  datos de «Otra agencia» -> PDF de la etiqueta (100 x 150 mm)
   GET  /salud
 """
 import base64
@@ -13,6 +14,7 @@ import fitz
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+import agencia
 from despacho_core import armar_pdf, armar_sales_map, clean_text, leer_etiqueta
 from manifiesto import armar_manifiesto
 from verificar import verificar
@@ -101,6 +103,24 @@ def manifiesto(body: ManifiestoIn):
         raise HTTPException(400, "Sin envíos")
     pdf = armar_manifiesto([e.model_dump() for e in body.envios], body.remitente, body.fecha_hoy,
                            body.transportista or None)
+    return {"pdf": _b64(pdf)}
+
+
+class AgenciaIn(BaseModel):
+    venta: str
+    agencia: str
+    cobro: str  # "destino" | "origen"
+    datos: str
+    remitente: str = ""
+
+
+@app.post("/etiqueta-agencia")
+def etiqueta_agencia(body: AgenciaIn):
+    if not body.venta.strip().isdigit() or not body.agencia.strip() or not body.datos.strip():
+        raise HTTPException(400, "Faltan la venta, la agencia o los datos de envío")
+    if body.cobro not in ("destino", "origen"):
+        raise HTTPException(400, "Cobro inválido")
+    pdf = agencia.generar(body.venta, body.agencia, body.cobro, body.datos, body.remitente)
     return {"pdf": _b64(pdf)}
 
 

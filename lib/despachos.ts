@@ -107,7 +107,9 @@ async function llamar<T>(ruta: string, body: unknown, timeoutMs: number): Promis
 }
 
 export interface EtiquetaLeida {
-  carrier?: 'ZOOM' | 'TEALCA'
+  carrier?: Carrier
+  /** «Otra agencia» (29-11): nombre de la agencia (MRW, DOMESA…). */
+  agencia?: string | null
   paginas?: number
   venta?: string | null
   guia?: string | null
@@ -147,13 +149,22 @@ export async function armarLote(pdfs: Buffer[], filas: FilaVenta[], ventas: stri
 export interface EnvioManifiesto { fecha: string; remitente: string; venta: string; guia: string; destinatario: string }
 
 export type Transportista = 'ZOOM' | 'TEALCA'
+/** Transportista de una etiqueta: ZOOM / TEALCA (guías de MercadoEnvíos) o AGENCIA («Otra agencia», 29-11). */
+export type Carrier = Transportista | 'AGENCIA'
 
+/** `transportista`: ZOOM, TEALCA u «OTRA AGENCIA · MRW» (uno por agencia). */
 export async function armarManifiesto(
-  remitente: string, fechaHoy: string, envios: EnvioManifiesto[], transportista: Transportista,
+  remitente: string, fechaHoy: string, envios: EnvioManifiesto[], transportista: string,
 ) {
   const r = await llamar<{ pdf: string }>(
     '/manifiesto', { remitente, fecha_hoy: fechaHoy, envios, transportista }, 120_000,
   )
+  return Buffer.from(r.pdf, 'base64')
+}
+
+/** «Otra agencia» (29-11): la etiqueta que arma el sistema (100 x 150 mm, con código de barras de la venta). */
+export async function etiquetaAgencia(d: { venta: string; agencia: string; cobro: 'destino' | 'origen'; datos: string; remitente: string }) {
+  const r = await llamar<{ pdf: string }>('/etiqueta-agencia', d, 30_000)
   return Buffer.from(r.pdf, 'base64')
 }
 
@@ -218,7 +229,8 @@ export interface EtiquetaValidada {
   file_path: string
   sha256: string
   page_count: number | null
-  carrier: 'ZOOM' | 'TEALCA'
+  carrier: Carrier
+  agencia?: string | null
   venta: string | null
   guia: string | null
   remitente: string | null
@@ -260,7 +272,7 @@ const VENTA_NUM = `CASE WHEN e.venta ~ '^[0-9]{1,18}$' THEN e.venta::bigint END`
 // Producto = título tal cual en ML (+ variante); nota = la escrita en el lote pendiente
 // (nota_despacho, migración 079) o, si no, las notas de la venta en ML.
 const SQL_DESDE_ML = `
-  SELECT e.id, e.original_name, e.file_path, e.sha256, e.page_count, e.carrier, e.venta, e.guia,
+  SELECT e.id, e.original_name, e.file_path, e.sha256, e.page_count, e.carrier, e.agencia, e.venta, e.guia,
          e.remitente, e.remitente_limpio, e.destinatario, e.read_error,
          e.incluida, e.impresa, e.apartado,
          NULL::int AS sale_id, o.estado AS sale_status, o.comprador AS customer_name,
@@ -368,7 +380,7 @@ async function conPagosME(db: Pool, loteId: number, etiquetas: EtiquetaValidada[
 
 async function validarConInventario(db: Pool, loteId: number): Promise<EtiquetaValidada[]> {
   const { rows } = await db.query(
-    `SELECT e.id, e.original_name, e.file_path, e.sha256, e.page_count, e.carrier, e.venta, e.guia,
+    `SELECT e.id, e.original_name, e.file_path, e.sha256, e.page_count, e.carrier, e.agencia, e.venta, e.guia,
             e.remitente, e.remitente_limpio, e.destinatario, e.read_error,
             e.incluida, e.impresa, e.apartado,
             s.id AS sale_id, s.status AS sale_status, s.customer_name, s.notes AS sale_notes,

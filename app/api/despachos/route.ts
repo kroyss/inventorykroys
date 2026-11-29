@@ -38,6 +38,8 @@ export async function GET() {
         `SELECT j.id, j.opened_at, j.closed_at, j.total_envios, j.bot_csv_at, u.username AS closed_by,
                 (j.manifest_path IS NOT NULL) AS tiene_manifiesto,
                 (j.manifest_tealca_path IS NOT NULL) AS tiene_manifiesto_tealca,
+                -- 29-11 (mig 200): agencias con manifiesto propio («Otra agencia»).
+                COALESCE((SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(j.manifest_agencias) k), '{}') AS manifiestos_agencias,
                 (SELECT COUNT(*)::int FROM despacho_lotes l WHERE l.jornada_id = j.id AND l.status = 'GENERADO') AS lotes,
                 (SELECT COUNT(*)::int FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id
                   WHERE l.jornada_id = j.id AND e.impresa AND e.reimpresion) AS reimpresiones,

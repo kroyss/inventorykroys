@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
   const userId = parseInt(session.user.id, 10)
   const client = await db.connect()
   const manifiestos: Partial<Record<Transportista, string>> = {}
+  const agencias: Record<string, string> = {}   // 29-11: un manifiesto por agencia («Otra agencia»)
   try {
     const { forzar } = Schema.parse(await req.json().catch(() => ({})))
     await client.query('BEGIN')
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
     const { rows: envios } = await client.query(
       `SELECT to_char(l.generated_at, 'YYYY-MM-DD') AS fecha,
               COALESCE(NULLIF(e.remitente_limpio, ''), $2) AS remitente,
-              e.venta, e.guia, e.carrier,
+              e.venta, e.guia, e.carrier, e.agencia,
               COALESCE(e.destinatario, '') AS destinatario
        FROM despacho_etiquetas e
        JOIN despacho_lotes l ON l.id = e.lote_id
@@ -77,13 +78,21 @@ export async function POST(req: NextRequest) {
       const nombre = t === 'ZOOM' ? `manifiesto_jornada_${jornada.id}.pdf` : `manifiesto_tealca_jornada_${jornada.id}.pdf`
       manifiestos[t] = await guardarArchivo('manifiestos', nombre, pdf)
     }
+    // 29-11 (mig 200): «Otra agencia», un manifiesto por agencia (MRW, DOMESA…), cada una va a su oficina.
+    const nombresAg = [...new Set(envios.filter(e => e.carrier === 'AGENCIA').map(e => String(e.agencia || 'OTRA')))].sort()
+    for (const [k, ag] of nombresAg.entries()) {
+      const delA = envios.filter(e => e.carrier === 'AGENCIA' && String(e.agencia || 'OTRA') === ag)
+      const pdf = await armarManifiesto(remitente, hoy, delA, `OTRA AGENCIA · ${ag}`)
+      agencias[ag] = await guardarArchivo('manifiestos', `manifiesto_agencia${k + 1}_jornada_${jornada.id}.pdf`, pdf)
+    }
 
     await client.query(
       `UPDATE despacho_jornadas
        SET status = 'CERRADA', closed_at = NOW(), closed_by = $2, manifest_path = $3, manifest_tealca_path = $4,
-           total_envios = $5
+           total_envios = $5, manifest_agencias = $6::jsonb
        WHERE id = $1`,
-      [jornada.id, userId, manifiestos.ZOOM ?? null, manifiestos.TEALCA ?? null, envios.length])
+      [jornada.id, userId, manifiestos.ZOOM ?? null, manifiestos.TEALCA ?? null, envios.length,
+       nombresAg.length ? JSON.stringify(agencias) : null])
     await client.query('COMMIT')
 
     // Equipos con "reportar al cerrar la jornada": se les deja la orden. Fuera de la
@@ -95,10 +104,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true, jornada_id: jornada.id, envios: envios.length, reportando,
       manifiestos: Object.keys(manifiestos),
+      agencias: Object.keys(agencias),
     })
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {})
     for (const f of Object.values(manifiestos)) await unlink(f).catch(() => {})
+    for (const f of Object.values(agencias)) await unlink(f).catch(() => {})
     if (err instanceof z.ZodError) return NextResponse.json({ error: err.message }, { status: 400 })
     return respuestaServicio(err) ?? apiError(err)
   } finally {

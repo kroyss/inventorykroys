@@ -13,6 +13,7 @@ interface Jornada {
   bot_csv_at: string | null
   tiene_manifiesto: boolean
   tiene_manifiesto_tealca: boolean
+  manifiestos_agencias?: string[]
   opened_by: string | null
   closed_by: string | null
   lotes: number

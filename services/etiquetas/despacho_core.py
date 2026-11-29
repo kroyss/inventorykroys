@@ -17,6 +17,7 @@ import unicodedata
 
 import fitz  # PyMuPDF
 
+import agencia
 import cantidad
 import datos_factura
 import tealca
@@ -194,6 +195,10 @@ def leer_etiqueta(pdf_bytes, nombre=None):
     las etiquetas Tealca no traen el número de venta, solo el nombre."""
     with fitz.open(stream=pdf_bytes, filetype="pdf") as src:
         sp = src[0]
+        # 29-11: «Otra agencia» (la arma el sistema; se reconoce por los metadatos). Sin datos de factura.
+        ag = agencia.datos_de(src)
+        if ag:
+            return agencia.leer(src, ag)
         if tealca.es_tealca(sp):
             d = tealca.leer(sp, src.page_count, nombre)
             fac = datos_factura.tealca(sp)
@@ -258,6 +263,13 @@ def armar_pdf(etiquetas, sales_map, ventas=None, formato="a4"):
             fuentes.append(src)
             i += 1
             sp = src[0]
+
+            # 29-11: «Otra agencia»: hoja propia; productos y nota en su franja de abajo. ZOOM/TEALCA no cambian.
+            ag = agencia.datos_de(src)
+            if ag:
+                lineas_producto, linea_nota = sales_map[ventas[i - 1] if i - 1 < len(ventas) and ventas[i - 1] else ag["venta"]]
+                agencia.celda(out_page, grid[cell_idx], etiquetas[i - 1], lineas_producto, linea_nota, fuentes, cap)
+                continue
 
             if tealca.es_tealca(sp):
                 hay_tealca = True

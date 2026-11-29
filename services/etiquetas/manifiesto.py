@@ -53,7 +53,11 @@ def armar_manifiesto(filas, remitente, fecha_hoy, transportista=None):
     elements.append(Paragraph(header_text, style_center))
     elements.append(Spacer(1, 8))
 
-    data = [["#", "REMITENTE", "FECHA", "VENTA", "PRE-GUIA" if transportista == "TEALCA" else "GUIA", "DESTINATARIO", "✔"]]
+    # 29-11: «Otra agencia» (transportista "OTRA AGENCIA · MRW"): la guía real la da la agencia en la oficina; aquí va
+    # la referencia interna. ZOOM y TEALCA igual que siempre.
+    col_guia = ("PRE-GUIA" if transportista == "TEALCA"
+                else "REF." if (transportista or "").startswith("OTRA AGENCIA") else "GUIA")
+    data = [["#", "REMITENTE", "FECHA", "VENTA", col_guia, "DESTINATARIO", "✔"]]
 
     for contador, f in enumerate(filas, 1):
         data.append([

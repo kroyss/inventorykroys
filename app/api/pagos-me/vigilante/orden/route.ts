@@ -56,7 +56,9 @@ export async function POST(req: NextRequest) {
          guia_path = COALESCE(EXCLUDED.guia_path, me_pagos.guia_path),
          comprobante_path = COALESCE(EXCLUDED.comprobante_path, me_pagos.comprobante_path),
          bancos_me = COALESCE(EXCLUDED.bancos_me, me_pagos.bancos_me),
-         actualizado_at = NOW()`,
+         actualizado_at = NOW()
+       -- 29-11 (mig 200): un pedido «Otra agencia» creado desde Mensajes no lo pisa el portal.
+       WHERE me_pagos.origen <> 'agencia'`,
       [o.venta, b.cuenta ?? a.perfil, o.estado_me, o.fecha_orden, o.total_orden, o.total_orden_usd, o.metodo_pago,
        o.banco_emisor, receptor, o.referencia, o.fecha_pago, o.monto_pagado, o.envio_metodo,
        o.envio_opcion, o.carrier, o.guia, guiaPath, compPath, o.bancos?.length ? JSON.stringify(o.bancos) : null])
@@ -66,7 +68,10 @@ export async function POST(req: NextRequest) {
     // Completada en MercadoEnvíos y todavía sin imprimir aquí (28-10): se despachó por otro lado (Mercasist, guía
     // impresa a mano en el portal…). Se destilda con una nota para que no se imprima ni se reporte dos veces; al
     // generar no pasa al lote siguiente. Las ya impresas aquí no se tocan.
-    if (o.estado_me === 'completed') {
+    // 29-11: si la venta es un pedido «Otra agencia» (no pasa por MercadoEnvíos), el portal no la marca despachada.
+    const { rows: [deAgencia] } = o.estado_me === 'completed'
+      ? await a.db.query(`SELECT 1 FROM me_pagos WHERE venta = $1 AND origen = 'agencia'`, [o.venta]) : { rows: [] }
+    if (o.estado_me === 'completed' && !deAgencia) {
       await a.db.query(
         `UPDATE despacho_etiquetas e SET incluida = FALSE, nota_at = NOW(),
                 nota_despacho = CONCAT_WS(' · ', NULLIF(e.nota_despacho, ''), 'Despachada por otro lado (completada en MercadoEnvíos)')
