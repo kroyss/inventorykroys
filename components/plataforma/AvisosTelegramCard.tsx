@@ -38,7 +38,7 @@ export default function AvisosTelegramCard() {
             : d.abierto ? 'Abiertos a todas las empresas.' : 'Solo tu organización (en prueba). Los clientes todavía no los ven.'}
           {d.configurado && <> · Conectados: <b className="text-neutral-800">{d.conectados.propios}</b> de tu equipo
             {d.abierto && <>, <b className="text-neutral-800">{d.conectados.clientes}</b> de clientes</>}.</>}
-          {' '}<Link href="/mis-avisos" className="text-sky-700 hover:underline underline-offset-2">Mis avisos</Link>
+          {' '}<Link href="/mi-cuenta#mis-avisos" className="text-sky-700 hover:underline underline-offset-2">Mis avisos</Link>
         </p>
       </div>
       {d.configurado && (

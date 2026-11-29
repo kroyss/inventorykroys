@@ -38,7 +38,10 @@ const minTxt = (m: number) => m === 0 ? 'al instante (cada una que entre)' : m <
 const horaTxt = (h: number) => `${String(h).padStart(2, '0')}:00`
 const HORAS = Array.from({ length: 24 }, (_, h) => h)
 
-export default function MisAvisosClient({ inicial = null }: { inicial?: unknown }) {
+export default function MisAvisosClient({ inicial = null, embebido = false }: { inicial?: unknown
+  /** 28-11: dentro de Mi cuenta (tarjeta «Mis avisos en Telegram»), sin la cabecera de página. */
+  embebido?: boolean }) {
+  const Cabecera = embebido ? Nada : CabeceraPagina
   const confirmar = useConfirm()
   const [e, setE] = useState<Estado | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -345,7 +348,9 @@ export default function MisAvisosClient({ inicial = null }: { inicial?: unknown 
   )
 }
 
-function Cabecera() {
+function Nada() { return null }
+
+function CabeceraPagina() {
   return <PageHeader title="Mis avisos" subtitle="Avisos en tu Telegram de lo que MercadoLibre no te avisa. Cada persona del equipo elige los suyos." />
 }
 

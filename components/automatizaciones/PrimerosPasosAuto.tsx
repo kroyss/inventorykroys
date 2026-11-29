@@ -31,7 +31,7 @@ function pasos(e: Estado): Paso[] {
       para: 'La IA responde sola, también de noche. Eliges Modo Seguro o Total.', guia: `${MANUAL}#preguntas`,
     }] : []),
     ...(e.telegram != null ? [{
-      k: 'telegram', titulo: 'Recibe avisos por Telegram', necesario: false, hecho: e.telegram, href: '/mis-avisos', ir: 'Conectar',
+      k: 'telegram', titulo: 'Recibe avisos por Telegram', necesario: false, hecho: e.telegram, href: '/mi-cuenta#mis-avisos', ir: 'Conectar',
       para: 'Te llegan al celular las preguntas, ventas y reclamos nuevos.', guia: `${MANUAL}#avisos`,
     }] : []),
   ]

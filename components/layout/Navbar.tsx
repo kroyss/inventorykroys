@@ -14,7 +14,6 @@ import { MODULOS_AUTOMATIZACIONES } from '@/lib/espacios'
 import { dbGlobal } from '@/lib/db'
 import { empresasDeUsuario, esDuenoPlataforma, ORGANIZACION_PLATAFORMA } from '@/lib/empresa'
 import { esDemoEmpresa } from '@/lib/demo'
-import { avisosHabilitados } from '@/lib/avisosTelegram'
 
 export default async function Navbar() {
   const session = await getServerSession(authOptions)
@@ -31,8 +30,18 @@ export default async function Navbar() {
   const conRadar = !!cuenta?.productos?.includes('radar')
   // Empresa de demostración: el menú de la cuenta lleva a /demo (restaurar cada sección).
   const demo = session?.user.empresaId ? await esDemoEmpresa(session.user.empresaId, session.user.country) : false
-  // Mis avisos (Telegram): para la organización de la plataforma sin consultar; las demás, si Plataforma los abrió.
-  const avisos = session?.user ? await avisosHabilitados(session.user.organizacionId).catch(() => false) : false
+  // 28-11 (el dueño: cobrar): Mi plan va primero en el menú de la cuenta y avisa cuando al plan o a la prueba le quedan
+  // 5 días o menos. Mis avisos ya no va en el menú: está dentro de Mi cuenta.
+  const miPlan = role === 'admin' && !!session?.user.organizacionId && session.user.organizacionId !== ORGANIZACION_PLATAFORMA
+  const { rows: [plan] } = miPlan
+    ? await dbGlobal().query(
+        `SELECT CASE WHEN o.interna THEN NULL
+                     WHEN o.estado = 'activo' THEN o.plan_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date
+                     WHEN o.estado = 'prueba' AND o.prueba_dias IS NULL THEN o.prueba_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date
+                END AS quedan
+         FROM organizaciones o WHERE o.id = $1`, [session!.user.organizacionId]).catch(() => ({ rows: [] as { quedan: number | null }[] }))
+    : { rows: [] as { quedan: number | null }[] }
+  const planQuedan = plan?.quedan == null ? null : Number(plan.quedan)
 
   return (
     <nav className="bg-white border-b border-neutral-200 sticky top-0 z-10 shadow-sm">
@@ -55,8 +64,8 @@ export default async function Navbar() {
           {session?.user && (
             <UserMenu nombre={session.user.name ?? 'Cuenta'} rol={role} empresa={session.user.empresaNombre ?? null}
               ajustes={role === 'admin' && modulos.includes('inventario')} usuarios={role === 'admin'}
-              plataforma={esDuenoPlataforma(session.user)} demo={demo} avisos={avisos}
-              miPlan={role === 'admin' && !!session.user.organizacionId && session.user.organizacionId !== ORGANIZACION_PLATAFORMA}
+              plataforma={esDuenoPlataforma(session.user)} demo={demo}
+              miPlan={miPlan} planQuedan={planQuedan}
               miIA={modulos.includes('mi_ia') && modulos.includes('preguntas') && puede(session.user, 'automatizaciones_config')} radar={conRadar} />
           )}
         </div>
