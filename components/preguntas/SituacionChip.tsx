@@ -42,7 +42,7 @@ export default function SituacionChip({ s, disp, item, variante = null, origen =
           ? 'inline-flex items-center text-[11px] text-neutral-600 whitespace-nowrap'
           : `inline-flex items-center text-[11px] rounded-full px-2 py-0.5 ring-1 ring-inset whitespace-nowrap ${e.c}`}>
         {discreto && sit === 'activa' ? <><span className="text-emerald-600" aria-hidden="true">●</span>&nbsp;Activa</> : e.t}
-        {conNumero && <span className={num! < POCAS ? 'font-semibold text-amber-700' : 'opacity-70'}> · {num} disp.</span>}
+        {conNumero && <span className={num! < POCAS ? 'font-semibold text-amber-700' : 'opacity-70'}>&nbsp;·&nbsp;{num} disp.</span>}
         {editable && (
           <button type="button" onClick={ev => { ev.preventDefault(); ev.stopPropagation(); setAbierta(true) }}
             title="Cambiar stock en MercadoLibre" aria-label="Cambiar stock en MercadoLibre"

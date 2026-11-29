@@ -476,6 +476,7 @@ export function Hilo({ c, rapidas, onCambio, soloLectura = false, sinNotas = fal
               : <span className="text-neutral-400" title="No hay guía impresa en Despachos para esta venta (pudo despacharse sin registrarla aquí)">· sin despachar en sistema</span>)}
           {/* 24-11 (el dueño): IA junto al sobre. Morado = la IA respondió sola y dejó algo sin revisar (clic = revisado);
               gris = la IA intervino en esta conversación. */}
+          <span className="ml-auto inline-flex shrink-0 items-center gap-2">
           {ia && (ia.pendiente !== null && !soloLectura ? (
             <button type="button" onClick={async () => {
                 setIa({ pendiente: null })
@@ -486,27 +487,28 @@ export function Hilo({ c, rapidas, onCambio, soloLectura = false, sinNotas = fal
 ${ia.pendiente}
 
 Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo que dejó la IA"
-              className="ml-auto inline-flex h-6 items-center justify-center rounded-full bg-violet-600 px-1.5 text-[10px] font-bold text-white hover:bg-violet-700 transition-colors">IA</button>
+              className="inline-flex h-6 items-center justify-center rounded-full bg-violet-600 px-1.5 text-[10px] font-bold text-white hover:bg-violet-700 transition-colors">IA</button>
           ) : (
             <span title="La IA intervino en esta conversación" aria-label="La IA intervino"
-              className="ml-auto inline-flex h-6 items-center justify-center rounded-full bg-neutral-100 px-1.5 text-[10px] font-bold text-neutral-400">IA</span>
+              className="inline-flex h-6 items-center justify-center rounded-full bg-neutral-100 px-1.5 text-[10px] font-bold text-neutral-400">IA</span>
           ))}
           {/* Como ML: sobre cerrado y en color = sin leer (clic la marca leída); abierto y gris = leída. */}
           {c.sin_leer > 0 ? (
             <button onClick={() => leer(true)} title="Marcar como leída" aria-label="Marcar como leída"
-              className={`${ia ? '' : 'ml-auto '}inline-flex h-8 w-8 items-center justify-center rounded-full text-sky-600 hover:bg-sky-50 hover:text-sky-700 transition-colors`}>
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sky-600 hover:bg-sky-50 hover:text-sky-700 transition-colors`}>
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
                 <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Zm2.3-.2 6.1 4.6a1 1 0 0 0 1.2 0l6.1-4.6A.5.5 0 0 0 18.5 6h-13a.5.5 0 0 0-.2.3Z" />
               </svg>
             </button>
           ) : (
-            <span title="Leída" aria-label="Leída" className={`${ia ? '' : 'ml-auto '}inline-flex h-8 w-8 items-center justify-center text-neutral-300`}>
+            <span title="Leída" aria-label="Leída" className={`inline-flex h-8 w-8 items-center justify-center text-neutral-300`}>
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3.5 10 12 4l8.5 6v8.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V10Z" />
                 <path d="m3.5 10 8.5 6 8.5-6" />
               </svg>
             </span>
           )}
+          </span>
         </div>
         {items?.length ? (
           <div className="flex items-start gap-2.5">
@@ -999,9 +1001,11 @@ function IconoNota() {
 function Comprador({ nick, nombre, grande = false }: { nick: string | null; nombre: string | null; grande?: boolean }) {
   if (!nick && !nombre) return null
   return (
-    <span className={`truncate min-w-0 ${grande ? 'text-neutral-800' : 'text-neutral-600'}`} title={[nombre, nick].filter(Boolean).join(' · ')}>
+    <span className={`truncate min-w-0 ${grande ? 'text-neutral-800' : 'text-neutral-600'} ${grande && nombre && nick ? 'cursor-help' : ''}`} title={[nombre, nick].filter(Boolean).join(' · ')}>
       {nombre && <span className="font-medium">{nombre}</span>}
-      {nick && <span className="text-neutral-400">{nombre ? ' · ' : ''}{nick}</span>}
+      {/* 29-11 (el dueño): dentro de la conversación el usuario de ML solo al pasar el cursor (corría la línea);
+          en la bandeja sigue a la vista. */}
+      {nick && !(grande && nombre) && <span className="text-neutral-400">{nombre ? ' · ' : ''}{nick}</span>}
     </span>
   )
 }
