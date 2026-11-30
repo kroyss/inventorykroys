@@ -4,10 +4,26 @@ import { CREDITOS_PRUEBA, ESCALONES, PLANES, PRECIO_DESDE, RADAR_PRO, precioRada
 import { currentDate } from '@/lib/tz'
 import { dbGlobal } from '@/lib/db'
 
+const TITULO = 'El Comerciante Digital · MercadoLibre Venezuela'
+const DESCRIPCION = 'Herramientas y acompañamiento para vender en MercadoLibre Venezuela: automatizaciones, pagos de '
+  + 'MercadoEnvíos, inventario, Radar de Oportunidades y el Programa Despegue.'
+// 29-11: imagen para compartir (og:image, 1200×630) que pide el depurador de Meta; se ve al pegar el enlace en
+// WhatsApp, Facebook o Instagram. URL absoluta: esta página se sirve en la raíz de elcomerciantedigital.com.
+const IMAGEN_COMPARTIR = 'https://elcomerciantedigital.com/marca/ecd-compartir.png'
+
 export const metadata = {
-  title: { absolute: 'El Comerciante Digital · MercadoLibre Venezuela' },
-  description: 'Herramientas y acompañamiento para vender en MercadoLibre Venezuela: automatizaciones, pagos de MercadoEnvíos, '
-    + 'inventario, Radar de Oportunidades y el Programa Despegue.',
+  title: { absolute: TITULO },
+  description: DESCRIPCION,
+  openGraph: {
+    type: 'website',
+    url: 'https://elcomerciantedigital.com/',
+    siteName: 'El Comerciante Digital',
+    locale: 'es_VE',
+    title: TITULO,
+    description: DESCRIPCION,
+    images: [{ url: IMAGEN_COMPARTIR, width: 1200, height: 630, type: 'image/png', alt: 'El Comerciante Digital' }],
+  },
+  twitter: { card: 'summary_large_image', title: TITULO, description: DESCRIPCION, images: [IMAGEN_COMPARTIR] },
 }
 
 // Página de inicio pública de elcomerciantedigital.com (21-10-2026; sin login, ver proxy.ts; nginx sirve la raíz con
