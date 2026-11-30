@@ -951,7 +951,7 @@ comprobante o esa casilla.
 - Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · cobro a destino»): verificas
   el pago igual que los demás y puedes tocar **Corregir** hasta que se imprima. Sin Pagos ME pasa directo a Despachos.
 - En **Despachos** entra al lote con su etiqueta propia (sale marcada con el nombre de la agencia): la agencia grande,
-  COBRO A DESTINO o PAGADO EN ORIGEN, el número de venta con su código de barras, los datos de envío y, abajo, los
+  COBRO A DESTINO o PAGADO EN ORIGEN, el número de venta (sin código de barras: la verificación de códigos no la exige), los datos de envío y, abajo, los
   productos y la nota, como las demás. Va en la hoja A4 o en la térmica. Una vez impresa queda fija.
 - Al cerrar la jornada sale **un manifiesto por agencia** (además de Zoom y Tealca), en la misma ventana **Manifiestos**.
 - La guía que te da la agencia en la oficina se escribe en **Guías Tealca y otras agencias** (en Reportador), igual que

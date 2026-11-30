@@ -4,8 +4,8 @@ agencia (cobro a destino o pagado en origen). No hay guía de MercadoEnvíos: el
 hoja del tamaño de la etiqueta térmica (100 x 150 mm) con
 
   - la AGENCIA grande y COBRO A DESTINO / PAGADO EN ORIGEN en una franja negra;
-  - el número de venta con su código de barras (Code 128): así la verificación de códigos del
-    armado funciona igual que con ZOOM y TEALCA;
+  - el número de venta en texto (29-11 tarde, el dueño: sin código de barras, no lo usaba nadie; la
+    verificación de códigos del armado no exige códigos en esta etiqueta);
   - el remitente y los datos de envío tal cual se pegaron (14 pt; se achica si es largo);
   - abajo, una franja libre donde el armado escribe productos y nota, como en ZOOM.
 
@@ -16,7 +16,6 @@ import io
 import json
 
 import fitz  # PyMuPDF
-from reportlab.graphics.barcode import code128
 from reportlab.lib.pagesizes import mm
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas
@@ -113,14 +112,10 @@ def generar(venta, agencia, cobro, datos, remitente=""):
     c.setFillGray(0)
     y -= alto_franja + 14
 
-    # Venta + código de barras
-    c.setFont("Helvetica-Bold", 11)
+    # Venta (sin código de barras desde el 29-11)
+    c.setFont("Helvetica-Bold", 12)
     c.drawString(MARGEN, y, f"Venta N° {venta}")
-    y -= 4
-    barra = code128.Code128(venta, barHeight=30, barWidth=1.1, humanReadable=False, quiet=False)
-    y -= barra.height
-    barra.drawOn(c, MARGEN, y)
-    y -= 12
+    y -= 18
 
     if remitente:
         c.setFont("Helvetica", 9)
@@ -186,26 +181,30 @@ def leer(src, d):
 
 
 def celda(out_page, cell, pdf_bytes, lineas_producto, nota, fuentes, cap):
-    """Pega la etiqueta (vectorial) en la celda y escribe productos y nota en la franja libre de abajo."""
+    """Pega la etiqueta (vectorial) en la celda y escribe productos y nota en la franja libre de abajo.
+    29-11 tarde: igual que ZOOM, se recorta por su borde y se centra en la celda (antes iba pegada arriba a la
+    izquierda y se veía corrida respecto de las otras de la hoja)."""
+    # Import tardío: despacho_core importa este módulo.
+    from despacho_core import ajustar_lineas, envolver_lineas, place_rect
     src = fitz.open(stream=pdf_bytes, filetype="pdf")
     fuentes.append(src)
     r = src[0].rect
-    s = min(cell.width / r.width, cell.height / r.height, cap)
-    dest = fitz.Rect(cell.x0, cell.y0, cell.x0 + r.width * s, cell.y0 + r.height * s)
-    out_page.show_pdf_page(dest, src, 0)
+    borde = MARGEN / 2
+    clip = fitz.Rect(r.x0 + borde, r.y0 + borde, r.x1 - borde, r.y1 - borde)
+    dest = place_rect(clip.width, clip.height, cell, cap)
+    s = dest.width / clip.width
+    out_page.show_pdf_page(dest, src, 0, clip=clip)
 
     lineas = list(lineas_producto)
     if len(lineas) > MAX_LINEAS_PROD:
         ocultos = len(lineas) - (MAX_LINEAS_PROD - 1)
         lineas = lineas[:MAX_LINEAS_PROD - 1]
         lineas.append(f"... y {ocultos} producto(s) mas (ver sistema)")
-    x = dest.x0 + MARGEN * s
-    ancho = dest.width - 2 * MARGEN * s
-    # La franja libre empieza FRANJA_TEXTO pt arriba del borde inferior de la hoja.
-    y = dest.y1 - FRANJA_TEXTO * s + 14
-    # Mismo ajuste que ZOOM (hasta 2 líneas por producto y achica si no entra). Import tardío: despacho_core importa
-    # este módulo.
-    from despacho_core import ajustar_lineas, envolver_lineas
+    x = dest.x0 + (MARGEN - borde) * s
+    ancho = dest.width - 2 * (MARGEN - borde) * s
+    # La franja libre empieza FRANJA_TEXTO pt arriba del borde inferior de la hoja (el recorte quita `borde`).
+    y = dest.y1 - (FRANJA_TEXTO - borde) * s + 14
+    # Mismo ajuste que ZOOM (hasta 2 líneas por producto y achica si no entra).
     lineas, fs = ajustar_lineas(envolver_lineas(lineas, ancho), ancho)
     for linea in lineas:
         cantidad.dibujar_linea(out_page, (x, y), linea, fs)

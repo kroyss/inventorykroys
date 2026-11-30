@@ -81,7 +81,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const { pdf, paginas, verificacion } = await armarLote(pdfs, filas, aImprimir.map(e => e.venta ?? ''), formato)
 
     const fallas = verificacion
-      .filter(v => v.esperados === 0 || v.faltan.length > 0)
+      // 29-11: la etiqueta «Otra agencia» la arma el sistema y no lleva código de barras: sin códigos está bien.
+      .filter(v => (v.esperados === 0 && aImprimir[v.indice]?.carrier !== 'AGENCIA') || v.faltan.length > 0)
       .map(v => {
         const e = aImprimir[v.indice]
         return {
