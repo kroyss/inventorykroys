@@ -875,7 +875,10 @@ compras juntas (revisa que el monto alcance para todas) o el mismo comprobante u
 Banco de Venezuela, pegando sus movimientos (ver abajo). El archivo se lee en tu navegador y no se sube a ningún lado;
 queda recordado en ese navegador hasta el día siguiente. No usa IA. El sistema
 cruza referencia, monto y fecha con los pagos: los que coinciden quedan como «Pago correcto». Muestra también los
-créditos del banco que no son de ninguna venta.
+créditos del banco que no son de ninguna venta. Solo lista los pagos de ventas que siguen abiertas en la lista de Ventas:
+no salen las marcadas «Ya la despaché por fuera», «No se concretó» o «Sin inventario», las canceladas en ML, las
+anteriores a prender el inventario (si no se registraron) ni los pedidos de «Otra agencia» (no traen monto ni banco).
+Las cerradas igual se usan por dentro para que su depósito no se le asigne a otra venta con el mismo monto.
 **Banco de Venezuela (BDV):** no deja descargar el estado de cuenta. En BDV en línea entra a «Consulta de
 movimientos», pon 100 registros por página, selecciona con el mouse desde la primera fecha hasta el último saldo y
 copia (Ctrl+C); en el comprobador haz clic en el recuadro «Banco de Venezuela» y pega (Ctrl+V). Se lee solo y dice
@@ -1738,7 +1741,8 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   era antes, cuando la base es chica (si el período anterior no tuvo ventas, no hay gris ni «antes»). **Diferencial** = cuánto más cara está la tasa paralela que la oficial.
 - **Ventas:** **Por confirmar** = ventas de MercadoLibre que faltan registrar (verificas el pago y «Registrar venta»
   descuenta del inventario). **Traer pagos y ventas** trae al instante las nuevas (con Pagos ME también pagos y guías,
-  1 a 3 min); además llegan solas cada hora. **Comprobar con el banco** (con Pagos ME) cruza con el estado de cuenta;
+  1 a 3 min); además llegan solas cada hora. **Comprobar con el banco** (con Pagos ME) cruza con el estado de cuenta
+  (solo las ventas que siguen abiertas en la lista: no las despachadas por fuera, no concretadas ni de «Otra agencia»);
   **Ir a Despachos** salta a imprimir las guías. Estados: Borrador · Por despachar · Despachada · Local. **Nueva venta**:
   para una venta local o una de ML que no llegó sola.
 - **Compras:** **+ Compra** = lo que le compraste a un proveedor, con su costo; el stock entra al recibirla. Por

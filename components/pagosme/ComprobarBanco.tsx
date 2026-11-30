@@ -12,7 +12,8 @@ import type { EstadoCuenta, MovBanco, PagoME as PagoCruce, ResultadoCruce, Resul
 import { guardarMemoria, hoyVE, leerMemoria, resultadosParaGuardar } from '@/lib/bancoMemoria'
 
 interface Pago extends PagoCruce { cuenta: string | null; banco_emisor: string | null; verificacion: string; comprobante: boolean
-  venta_estado: string | null }   // ya cargada en Ventas (no sale en Por confirmar)
+  venta_estado: string | null    // ya cargada en Ventas (no sale en Por confirmar)
+  cerrada: boolean }              // 29-11: ya resuelta en la lista de Ventas (por fuera, no concretada…): solo cruza, no se muestra
 // datos = null: vino de la memoria del navegador (lib/bancoMemoria.ts; solo queda lo leído, no el archivo).
 interface Archivo { nombre: string; datos: ArrayBuffer | null; banco: string; estado: EstadoCuenta | null; error: string | null; at?: string }
 
@@ -120,7 +121,7 @@ export default function ComprobarBanco({ onAprobados }: { onAprobados: () => voi
     setArchivos(as => as.map((x, k) => k === i ? a : x))
   }
 
-  const pendientes = (r: ResultadoPago) => r.ventas.filter(v => (v as Pago).verificacion === 'pendiente') as Pago[]
+  const pendientes = (r: ResultadoPago) => r.ventas.filter(v => (v as Pago).verificacion === 'pendiente' && !(v as Pago).cerrada) as Pago[]
   const porNivel = useMemo(() => {
     const m: Record<string, ResultadoPago[]> = {}
     for (const r of resultado?.pagos ?? []) if (pendientes(r).length) (m[r.nivel] ??= []).push(r)
@@ -148,7 +149,7 @@ export default function ComprobarBanco({ onAprobados }: { onAprobados: () => voi
 
   if (!pagos) return <p className="text-sm text-neutral-400">{error ?? 'Cargando pagos…'}</p>
   const hayEstados = archivos.some(a => a.estado)
-  const nPend = pagos.filter(p => p.verificacion === 'pendiente').length
+  const nPend = pagos.filter(p => p.verificacion === 'pendiente' && !p.cerrada).length
 
   return (
     <div className="space-y-4">
