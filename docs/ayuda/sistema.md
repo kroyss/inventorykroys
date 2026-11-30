@@ -1108,8 +1108,9 @@ días, para intentar que las cambien.
 *Cómo lo pregunta la gente:* Telegram, notificaciones, alertas, avisos, bot, resumen del día, que me avise.
 
 Avisos en tu Telegram de lo que MercadoLibre no te avisa. **Cada persona del equipo elige los suyos.** Están en
-**Mi cuenta → Mis avisos en Telegram** (menú de arriba a la derecha, tu inicial; desde el 28-11 ya no es una opción aparte
-del menú).
+**Mi cuenta → Avisos en Telegram** (menú de arriba a la derecha, tu inicial; desde el 28-11 ya no es una opción aparte
+del menú). La sección viene plegada y dice en una línea tu Telegram, cuántos avisos tienes activos y tu horario de
+silencio; tócala para verlos y cambiarlos. Si todavía no vinculaste Telegram, se abre sola.
 
 **Conectar:** toca **Conecta tu Telegram**, se abre Telegram, toca **Iniciar** en el bot y listo. El bot solo te
 escribe a ti.
@@ -1141,22 +1142,27 @@ Si no ves algunos avisos es porque tu usuario no tiene acceso a esa sección (Pr
 
 *Cómo lo pregunta la gente:* mi cuenta, mi perfil, mis datos, cambiar mi contraseña, nombre del negocio, empleados, agregar usuario, mi equipo, permisos, no ve una sección, cambiar contraseña de un empleado, administrador.
 
-Todo está en **Mi cuenta** (menú de arriba a la derecha, tu inicial), en **una sola página** con tarjetas: Mi negocio
-(arriba, solo administrador), Mis datos, Mi contraseña, Mi equipo (solo administrador) y Mis avisos en Telegram. Antes se
-llamaba «Usuarios» y tenía pestañas.
+Todo está en **Mi cuenta** (menú de arriba a la derecha, tu inicial), en **una sola página** con secciones que se
+pliegan: **Mis datos**, **Contraseña**, **Mi equipo** (solo administrador) y **Avisos en Telegram**. Cada una dice su
+estado en una línea (por ejemplo «4 personas · Wilmer entró hoy» o «9 de 13 avisos activos»); tócala para abrirla y
+vuelve a tocarla para plegarla. Se abre sola la que tiene algo pendiente: Mis datos si te falta el correo, Avisos si no
+vinculaste Telegram. Arriba, el administrador ve el nombre del negocio con **Cambiar nombre**. Antes se llamaba
+«Usuarios» y tenía pestañas.
 
 - **Mis datos** (todos): tu nombre, tu **correo** (con él recuperas tu clave), tu **WhatsApp** y tu **Telegram**
-  (Vincular baja a la tarjeta Mis avisos en Telegram, en la misma página). Con esos datos soporte puede ayudarte. El usuario para entrar no se cambia.
-- **Mi contraseña** (todos): escribe la actual y la nueva dos veces. Al cambiarla se cierran tus sesiones en todos los
+  (Vincular abre la sección Avisos en Telegram, en la misma página). Con esos datos soporte puede ayudarte. El usuario para entrar no se cambia.
+- **Contraseña** (todos): escribe la actual y la nueva dos veces. Al cambiarla se cierran tus sesiones en todos los
   equipos y vuelves a entrar con la nueva. ¿No recuerdas la actual? «¿Olvidaste tu contraseña?» en la pantalla de entrar.
-- **Mi negocio** (solo administrador): el nombre de tu negocio, el que se ve arriba en el menú. No cambia tus
-  cuentas de MercadoLibre.
-- **Mi equipo** (solo administrador): la tarjeta dice cuántas personas entran; **Gestionar equipo** abre la lista
-  (con **← Mi cuenta** para volver). Ahí decides quién puede entrar a tu empresa y qué ve cada uno:
+- **Nombre del negocio** (solo administrador, arriba de todo → **Cambiar nombre**): el que se ve arriba en el menú.
+  No cambia tus cuentas de MercadoLibre.
+- **Mi equipo** (solo administrador): en la misma página, sin cambiar de pantalla. Una fila por persona (nombre, rol,
+  usuario y cuándo entró por última vez); **tócala** y se despliega ahí mismo con su nombre y correo (se editan en la
+  fila y **Guardar**), su rol, lo que ve y puede hacer (**Permisos**), **Cambiar contraseña**, **Ver como** y
+  **Desactivar**. Se abre una persona a la vez. Ahí decides quién puede entrar a tu empresa y qué ve cada uno:
 
-- **Nuevo usuario** (en Mi equipo): nombre, usuario (para entrar), correo (opcional) y contraseña inicial. Pásale su contraseña a
-  la persona. **Con correo puede recuperar su clave sola**; sin correo, se la tienes que cambiar tú. El correo se
-  agrega o cambia tocando debajo del nombre en la lista («+ agregar correo»).
+- **+ Agregar persona** (en Mi equipo): nombre, usuario (para entrar), correo (opcional) y contraseña inicial. Pásale su contraseña a
+  la persona. **Con correo puede recuperar su clave sola**; sin correo, se la tienes que cambiar tú. Quien no
+  tiene correo lleva la marca «sin correo» en su fila; ábrela, escríbelo y **Guardar**.
 - **Roles:** *Administrador* = todo, incluidos Usuarios y Ajustes. *Usuario* = lo que le marques en **Permisos**.
 - **Permisos:** secciones que ve (Preguntas, Mensajes, Despachos…) y acciones (ver costos, editar compras, configurar
   automatizaciones…). «Volver a lo predeterminado» lo deja como al inicio.
@@ -1188,7 +1194,7 @@ Importaciones la orden, el proveedor, el estado, lo recibido y el total. En Prod
 marcar y aplicar el **recargo en lote** también desde el celular. Los paneles de detalle se desplazan completos, la
 ventana **Recibir mercancía** deja siempre a la vista **Cancelar** y **Confirmar** aunque la orden tenga muchos productos,
 y al cargar una compra o importación cada producto va en dos líneas (nombre arriba; cantidad, costo y total abajo). Las
-barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan encima del menú inferior. En Inicio, Automatizaciones (Preguntas, Mensajes, Stock, Calificaciones), Mi cuenta, Mi IA, Mi plan y Pagos ME ninguna tarjeta se corre de costado con un nombre largo, y el historial de tasas de Ajustes muestra cada cifra en una sola línea. También en el celular: Finanzas (montos uno debajo del otro), Bonos de Ajustes, Despachos, Conteos de Reportes, Configuración de Calificaciones y los enlaces largos en Preguntas y Mensajes ya no se salen de la pantalla. Mi cuenta → Mi equipo muestra una tarjeta por persona (rol, permisos y botones a la vista).
+barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan encima del menú inferior. En Inicio, Automatizaciones (Preguntas, Mensajes, Stock, Calificaciones), Mi cuenta, Mi IA, Mi plan y Pagos ME ninguna tarjeta se corre de costado con un nombre largo, y el historial de tasas de Ajustes muestra cada cifra en una sola línea. También en el celular: Finanzas (montos uno debajo del otro), Bonos de Ajustes, Despachos, Conteos de Reportes, Configuración de Calificaciones y los enlaces largos en Preguntas y Mensajes ya no se salen de la pantalla. Mi cuenta → Mi equipo muestra una fila por persona que se despliega con todo lo suyo.
 
 - **Inicio:** cómo va tu negocio (rehecho el 19-11-2026; gráfico acumulado el 20-11-2026). Sin título. Arriba, **lo de hoy** (desde el 20-11-2026, **igual para el
   admin y el empleado**: sale lo que tu usuario puede hacer según los módulos de la empresa y sus permisos, no según el

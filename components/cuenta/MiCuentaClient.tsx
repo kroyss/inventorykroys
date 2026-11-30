@@ -1,24 +1,31 @@
 'use client'
-// Mi cuenta (13-11-2026, el dueño; 28-11 una sola página): sin pestañas, en tarjetas. Arriba el nombre del negocio
-// (admin) · Mis datos · Mi contraseña · Mis avisos en Telegram (antes página aparte en el menú) · Mi equipo (admin: un
-// resumen; «Gestionar equipo» abre la tabla de usuarios y permisos, con «← Mi cuenta» para volver).
-// API: /api/mi-cuenta (y /api/users para el equipo).
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+// Mi cuenta (13-11-2026, el dueño; 28-11 una sola página; 30-11 secciones plegables). Una lista de secciones con su
+// estado en una línea (Mis datos · Contraseña · Mi equipo · Avisos en Telegram), como los Ajustes del celular: se lee
+// todo sin abrir nada y se despliega solo lo que se va a cambiar. Se abre sola la que tiene algo pendiente (sin correo →
+// Mis datos; Telegram sin vincular → Avisos). Mi equipo ya no es una vista aparte: sus personas se despliegan ahí mismo.
+// Avisos se monta al abrirse (llama al bot de Telegram); después queda montado aunque se pliegue (no se pierde lo escrito).
+// El nombre del negocio (admin) se edita arriba con «Cambiar nombre». Enlaces viejos: ?ver=equipo y #mis-avisos abren
+// su sección. API: /api/mi-cuenta (y /api/users para el equipo, /api/avisos-telegram para los avisos).
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 import Link from '@/components/ui/Link'
-import UsuariosClient from '@/components/usuarios/UsuariosClient'
-import MisAvisosClient from '@/components/avisos/MisAvisosClient'
+import UsuariosClient, { type ResumenEquipo } from '@/components/usuarios/UsuariosClient'
+import MisAvisosClient, { type EstadoAvisos } from '@/components/avisos/MisAvisosClient'
+import type { ResumenAvisos } from '@/lib/avisosResumen'
 import type { Country } from '@/lib/types'
 
 export type Pestana = 'datos' | 'equipo'
+type Id = 'datos' | 'clave' | 'equipo' | 'avisos'
 
 interface Datos {
   username: string; full_name: string | null; email: string | null; whatsapp: string | null
   telegram: boolean; tg_usuario: string | null; avisos: boolean; admin: boolean; negocio: string | null
+  avisos_resumen: ResumenAvisos | null
 }
 
 const campo = 'mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-lime-400 focus:border-lime-400'
+const hora = (h: number) => `${String(h).padStart(2, '0')}:00`
 
 async function guardar(cuerpo: object): Promise<string | null> {
   const r = await fetch('/api/mi-cuenta', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) }).catch(() => null)
@@ -26,108 +33,203 @@ async function guardar(cuerpo: object): Promise<string | null> {
   return r?.ok ? null : (d?.error ?? 'No se pudo guardar. Prueba de nuevo.')
 }
 
-function Tarjeta({ titulo, ayuda, children }: { titulo: string; ayuda?: string; children: ReactNode }) {
-  return (
-    <section className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5">
-      <h2 className="text-sm font-semibold text-neutral-900">{titulo}</h2>
-      {ayuda && <p className="mt-0.5 text-xs text-neutral-500">{ayuda}</p>}
-      <div className="mt-4">{children}</div>
-    </section>
-  )
-}
-
 function Mensaje({ ok, texto }: { ok: boolean; texto: string }) {
   return <p role="status" className={`rounded-lg px-3 py-2 text-sm ${ok ? 'border border-lime-200 bg-lime-50 text-lime-900' : 'border border-red-200 bg-red-50 text-red-700'}`}>{texto}</p>
 }
 
-export default function MiCuentaClient({ admin, country, inicial }: { admin: boolean; country: Country; inicial: Pestana }) {
+export default function MiCuentaClient({ admin, inicial }: { admin: boolean; country: Country; inicial: Pestana }) {
   const router = useRouter()
-  const [pestana, setPestana] = useState<Pestana>(inicial)
   const [d, setD] = useState<Datos | null>(null)
   const [errorCarga, setErrorCarga] = useState<string | null>(null)
+  const [abiertas, setAbiertas] = useState<Set<Id>>(new Set())
+  const [equipo, setEquipo] = useState<ResumenEquipo | null>(null)
+  const [avisos, setAvisos] = useState<EstadoAvisos | null>(null)
 
   useEffect(() => {
     let vivo = true
     fetch('/api/mi-cuenta').then(async r => {
       const x = await r.json().catch(() => null)
       if (!vivo) return
-      if (r.ok && x) setD(x); else setErrorCarga('No se pudieron cargar tus datos. Recarga la página.')
+      if (!r.ok || !x) { setErrorCarga('No se pudieron cargar tus datos. Recarga la página.'); return }
+      setD(x)
+      // Se abre lo que tiene algo pendiente, o lo que pidió el enlace (?ver=equipo, #mis-avisos).
+      const inicio = new Set<Id>()
+      if (!x.email) inicio.add('datos')
+      if (x.avisos && !x.telegram) inicio.add('avisos')
+      const ir: Id | null = inicial === 'equipo' && admin ? 'equipo' : x.avisos && window.location.hash === '#mis-avisos' ? 'avisos' : null
+      if (ir) {
+        inicio.add(ir)
+        setTimeout(() => document.getElementById(`seccion-${ir}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120)
+      }
+      setAbiertas(inicio)
     }).catch(() => vivo && setErrorCarga('No se pudieron cargar tus datos. Recarga la página.'))
     return () => { vivo = false }
+  }, [inicial, admin])
+
+  const abrir = useCallback((id: Id) => {
+    setAbiertas(a => new Set(a).add(id))
+    setTimeout(() => document.getElementById(`seccion-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80)
   }, [])
 
+
+  const alternar = (id: Id) => setAbiertas(a => {
+    const s = new Set(a)
+    if (s.has(id)) s.delete(id); else s.add(id)
+    return s
+  })
+  // ?ver=equipo en la URL solo mientras Mi equipo está abierto (para volver con el botón Atrás o compartir el enlace).
   useEffect(() => {
-    if (d && window.location.hash === '#mis-avisos') setTimeout(() => document.getElementById('mis-avisos')?.scrollIntoView({ behavior: 'smooth' }), 300)
-  }, [d])
+    if (!d || !admin) return
+    const con = abiertas.has('equipo'), tiene = window.location.search.includes('ver=equipo')
+    if (con !== tiene) window.history.replaceState(null, '', con ? '/mi-cuenta?ver=equipo' : '/mi-cuenta')
+  }, [abiertas, d, admin])
 
-  const ir = (p: Pestana) => {
-    setPestana(p)
-    router.replace(p === 'datos' ? '/mi-cuenta' : `/mi-cuenta?ver=${p}`, { scroll: false })
-  }
+  const onEquipo = useCallback((r: ResumenEquipo) => setEquipo(r), [])
+  const onAvisos = useCallback((x: EstadoAvisos) => setAvisos(x), [])
 
-  // Mi equipo: la tabla completa en su propia vista (es grande); se vuelve con «← Mi cuenta».
-  if (pestana === 'equipo' && admin) return (
-    <div className="space-y-4">
-      <button type="button" onClick={() => ir('datos')} className="text-sm text-neutral-500 hover:text-neutral-900">← Mi cuenta</button>
-      <div>
-        <h1 className="text-xl font-semibold text-neutral-900">Mi equipo</h1>
-        <p className="text-sm text-neutral-500">Las personas que entran a tu negocio y lo que puede hacer cada una.</p>
-      </div>
-      <UsuariosClient country={country} embebido />
+  if (errorCarga) return <div className="mx-auto max-w-3xl"><Mensaje ok={false} texto={errorCarga} /></div>
+  if (!d) return (
+    <div className="mx-auto max-w-3xl space-y-3" aria-busy="true">
+      <div className="h-12 w-56 animate-pulse rounded-lg bg-neutral-100" />
+      {[0, 1, 2, 3].map(i => <div key={i} className="h-[72px] animate-pulse rounded-xl bg-neutral-100" />)}
     </div>
   )
 
-  return (
-    <div className="space-y-4">
-      {/* Arriba, el negocio (admin): es de lo que se trata la cuenta y se edita ahí mismo. */}
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-neutral-900">Mi cuenta</h1>
-          <p className="text-sm text-neutral-500">Tus datos, tu contraseña y tus avisos{admin ? ', tu negocio y tu equipo' : ''}.</p>
-        </div>
-      </div>
+  // Resúmenes de cada sección (una línea; en el celular se corta con «…»).
+  const resDatos = [d.full_name || d.username, d.email ?? 'sin correo', d.whatsapp ? `WhatsApp ${d.whatsapp}` : 'sin WhatsApp'].join(' · ')
+  const tg = avisos ? avisos.telegram : (d.telegram ? (d.tg_usuario ?? '') : null)
+  const ra = avisos?.resumen ?? d.avisos_resumen
+  const resAvisos = tg === null
+    ? 'Sin vincular: conéctalo para que te lleguen'
+    : [tg ? `@${tg}` : 'Vinculado', ra ? `${ra.activos} de ${ra.total} avisos activos` : null,
+       ra?.silencio ? `silencio ${hora(ra.silencio[0])}–${hora(ra.silencio[1])}` : null].filter(Boolean).join(' · ')
+  const resEquipo = equipo
+    ? [`${equipo.personas} ${equipo.personas === 1 ? 'persona' : 'personas'}`, equipo.reciente].filter(Boolean).join(' · ')
+    : 'Quién entra a tu negocio y qué ve cada uno'
 
-      {errorCarga ? <Mensaje ok={false} texto={errorCarga} />
-        : !d ? <div className="h-64 animate-pulse rounded-xl bg-neutral-100" />
-        : <>
-          {admin && <MiNegocio d={d} onGuardado={nombre => { setD({ ...d, negocio: nombre }); router.refresh() }} />}
-          <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
-            <MisDatos d={d} onGuardado={x => setD({ ...d, ...x })} />
-            <MiClave />
-          </div>
-          {admin && <ResumenEquipo onGestionar={() => ir('equipo')} />}
-          {d.avisos && (
-            <div id="mis-avisos" className="scroll-mt-4">
-              <Tarjeta titulo="Mis avisos en Telegram" ayuda="Lo que MercadoLibre no te avisa, en tu Telegram. Cada persona del equipo elige los suyos.">
-                <MisAvisosClient embebido />
-              </Tarjeta>
-            </div>
-          )}
-        </>}
+  return (
+    <div className="mx-auto max-w-3xl space-y-5">
+      <Cabecera d={d} admin={admin} onNegocio={nombre => { setD({ ...d, negocio: nombre }); router.refresh() }} />
+
+      <div className="space-y-3">
+        <Seccion id="datos" titulo="Mis datos" icono={<IconoPersona />} resumen={resDatos}
+          alerta={!d.email ? 'Falta tu correo' : null} abierta={abiertas.has('datos')} onAlternar={() => alternar('datos')}>
+          <MisDatos d={d} onGuardado={x => setD({ ...d, ...x })} onAvisos={d.avisos ? () => abrir('avisos') : null} />
+        </Seccion>
+
+        <Seccion id="clave" titulo="Contraseña" icono={<IconoCandado />} resumen="Cámbiala cuando quieras: se cierran tus sesiones en todos los equipos"
+          abierta={abiertas.has('clave')} onAlternar={() => alternar('clave')}>
+          <MiClave />
+        </Seccion>
+
+        {admin && (
+          // Siempre montada (es liviana): así su cabecera muestra cuántas personas hay sin abrirla.
+          <Seccion id="equipo" titulo="Mi equipo" icono={<IconoEquipo />} resumen={resEquipo} siempreMontada
+            abierta={abiertas.has('equipo')} onAlternar={() => alternar('equipo')}>
+            <UsuariosClient onResumen={onEquipo} />
+          </Seccion>
+        )}
+
+        {d.avisos && (
+          <Seccion id="avisos" ancla="mis-avisos" titulo="Avisos en Telegram" icono={<IconoTelegram />} resumen={resAvisos}
+            alerta={tg === null ? 'Sin vincular' : null} abierta={abiertas.has('avisos')} onAlternar={() => alternar('avisos')}>
+            <p className="mb-3 text-xs text-neutral-500">Lo que MercadoLibre no te avisa, en tu Telegram. Cada persona del equipo elige los suyos.</p>
+            <MisAvisosClient embebido onEstado={onAvisos} />
+          </Seccion>
+        )}
+      </div>
     </div>
   )
 }
 
-/** Mi equipo en el inicio de la cuenta: cuántas personas y el botón para gestionarlas. */
-function ResumenEquipo({ onGestionar }: { onGestionar: () => void }) {
-  const [n, setN] = useState<number | null>(null)
-  useEffect(() => {
-    let vivo = true
-    fetch('/api/users').then(r => (r.ok ? r.json() : null)).then(x => { if (vivo && x?.users) setN((x.users as { is_active?: boolean }[]).filter(u => u.is_active !== false).length) }).catch(() => {})
-    return () => { vivo = false }
-  }, [])
+/** Una sección plegable: cabecera con icono, título, estado en una línea y flecha; el contenido se monta al abrirla
+ *  por primera vez (o siempre, con `siempreMontada`) y después solo se oculta. */
+function Seccion({ id, ancla, titulo, icono, resumen, alerta, abierta, onAlternar, siempreMontada = false, children }: {
+  id: Id; ancla?: string; titulo: string; icono: ReactNode; resumen: string; alerta?: string | null
+  abierta: boolean; onAlternar: () => void; siempreMontada?: boolean; children: ReactNode
+}) {
+  const [montada, setMontada] = useState(abierta || siempreMontada)
+  if (abierta && !montada) setMontada(true)   // estado derivado: se monta la primera vez que se abre y ahí queda
   return (
-    <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm sm:p-5">
-      <div>
-        <h2 className="text-sm font-semibold text-neutral-900">Mi equipo</h2>
-        <p className="mt-0.5 text-xs text-neutral-500">{n == null ? 'Las personas que entran a tu negocio.' : `${n} ${n === 1 ? 'persona entra' : 'personas entran'} a tu negocio. Agrega a alguien o cambia lo que puede hacer.`}</p>
+    <section id={`seccion-${id}`} className="scroll-mt-4 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+      {ancla && <span id={ancla} className="block scroll-mt-4" />}
+      <h2>
+        <button type="button" onClick={onAlternar} aria-expanded={abierta} aria-controls={`contenido-${id}`}
+          className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lime-400 sm:px-5">
+          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700">{icono}</span>
+          <span className="min-w-0 flex-1">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="text-sm font-semibold text-neutral-900">{titulo}</span>
+              {alerta && <span className="rounded-full bg-amber-50 px-2 py-px text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-200">{alerta}</span>}
+            </span>
+            <span className="mt-0.5 block truncate text-xs text-neutral-500">{resumen}</span>
+          </span>
+          <svg className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform ${abierta ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+      </h2>
+      <div id={`contenido-${id}`} hidden={!abierta} className="border-t border-neutral-100 px-4 py-4 sm:px-5">
+        {montada && children}
       </div>
-      <button type="button" onClick={onGestionar} className="btn-secondary text-sm">Gestionar equipo →</button>
     </section>
   )
 }
 
-function MisDatos({ d, onGuardado }: { d: Datos; onGuardado: (x: Partial<Datos>) => void }) {
+/** Título de la página y, para el administrador, el nombre del negocio con «Cambiar nombre» ahí mismo. */
+function Cabecera({ d, admin, onNegocio }: { d: Datos; admin: boolean; onNegocio: (nombre: string) => void }) {
+  const [editando, setEditando] = useState(false)
+  const [nombre, setNombre] = useState(d.negocio ?? '')
+  const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null)
+  const [ocupado, setOcupado] = useState(false)
+
+  const enviar = async (ev: FormEvent) => {
+    ev.preventDefault()
+    setOcupado(true); setMsg(null)
+    const err = await guardar({ accion: 'negocio', nombre })
+    setOcupado(false)
+    if (err) { setMsg({ ok: false, texto: err }); return }
+    onNegocio(nombre.trim()); setEditando(false)
+    setMsg({ ok: true, texto: 'Listo, tu negocio ahora se llama así en el sistema.' })
+  }
+
+  return (
+    <div className="space-y-2">
+      <div>
+        <h1 className="text-xl font-semibold text-neutral-900">Mi cuenta</h1>
+        {!(admin && d.negocio) && <p className="text-sm text-neutral-500">Entras como <b className="font-mono font-medium text-neutral-700">{d.username}</b>.</p>}
+      </div>
+      {admin && d.negocio && (editando ? (
+        <form onSubmit={enviar} className="flex flex-col gap-2 rounded-xl border border-neutral-200 bg-white p-3 shadow-sm sm:flex-row sm:items-end">
+          <label className="block flex-1 text-xs font-medium text-neutral-600">Nombre del negocio
+            <input value={nombre} onChange={e => setNombre(e.target.value)} maxLength={80} autoFocus className={campo} />
+            <span className="mt-1 block text-[11px] font-normal text-neutral-400">Se ve arriba en el menú. No cambia tus cuentas de MercadoLibre.</span>
+          </label>
+          <div className="flex gap-2 sm:pb-5">
+            <button type="button" onClick={() => { setEditando(false); setNombre(d.negocio ?? ''); setMsg(null) }} className="btn-secondary flex-1 text-sm sm:flex-none">Cancelar</button>
+            <button type="submit" disabled={ocupado || nombre.trim().length < 2 || nombre.trim() === (d.negocio ?? '')} className="btn-primary flex-1 text-sm disabled:opacity-50 sm:flex-none">
+              {ocupado ? 'Guardando…' : 'Guardar'}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-neutral-500">
+          <span>Negocio: <b className="font-semibold text-neutral-900">{d.negocio}</b></span>
+          <span aria-hidden="true" className="text-neutral-300">·</span>
+          <span>entras como <b className="font-mono font-medium text-neutral-700">{d.username}</b></span>
+          <button type="button" onClick={() => { setEditando(true); setMsg(null) }}
+            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-sky-700 hover:bg-sky-50">
+            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+            Cambiar nombre
+          </button>
+        </p>
+      ))}
+      {msg && <Mensaje {...msg} />}
+    </div>
+  )
+}
+
+function MisDatos({ d, onGuardado, onAvisos }: { d: Datos; onGuardado: (x: Partial<Datos>) => void; onAvisos: (() => void) | null }) {
   const [f, setF] = useState({ full_name: d.full_name ?? '', email: d.email ?? '', whatsapp: d.whatsapp ?? '' })
   const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null)
   const [ocupado, setOcupado] = useState(false)
@@ -144,36 +246,34 @@ function MisDatos({ d, onGuardado }: { d: Datos; onGuardado: (x: Partial<Datos>)
   }
 
   return (
-    <Tarjeta titulo="Mis datos" ayuda="Con ellos recuperas tu clave y soporte puede ayudarte por WhatsApp o Telegram.">
-      <form onSubmit={enviar} className="space-y-3">
-        <div className="text-xs text-neutral-500">Usuario para entrar: <b className="font-mono text-neutral-800">{d.username}</b> <span className="text-neutral-400">(no se cambia; también entras con tu correo)</span></div>
+    <form onSubmit={enviar} className="space-y-3">
+      <p className="text-xs text-neutral-500">Con ellos recuperas tu clave y soporte puede ayudarte por WhatsApp o Telegram. Tu usuario para entrar
+        es <b className="font-mono text-neutral-800">{d.username}</b> (no se cambia; también entras con tu correo).</p>
+      <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-xs font-medium text-neutral-600">Nombre
           <input value={f.full_name} onChange={e => setF({ ...f, full_name: e.target.value })} autoComplete="name" className={campo} />
         </label>
-        <label className="block text-xs font-medium text-neutral-600">Correo
+        <label className="block text-xs font-medium text-neutral-600">WhatsApp
+          <input inputMode="tel" value={f.whatsapp} onChange={e => setF({ ...f, whatsapp: e.target.value })} autoComplete="tel" placeholder="0412 1234567" className={campo} />
+        </label>
+        <label className="block text-xs font-medium text-neutral-600 sm:col-span-2">Correo
           <input type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} autoComplete="email" placeholder="tucorreo@gmail.com" className={campo} />
           <span className={`mt-1 block text-[11px] font-normal ${d.email || f.email ? 'text-neutral-400' : 'text-amber-700'}`}>
             {d.email || f.email ? 'Con él recuperas tu clave si la olvidas.' : 'Sin correo no puedes recuperar tu clave solo.'}
           </span>
         </label>
-        <label className="block text-xs font-medium text-neutral-600">WhatsApp
-          <input inputMode="tel" value={f.whatsapp} onChange={e => setF({ ...f, whatsapp: e.target.value })} autoComplete="tel" placeholder="0412 1234567" className={campo} />
-        </label>
-        <div className="text-xs font-medium text-neutral-600">Telegram
-          <div className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2">
-            {d.telegram
-              ? <span className="text-sm font-normal text-neutral-800">Vinculado{d.tg_usuario ? <> · <b>@{d.tg_usuario}</b></> : ''} <span className="text-emerald-600">✓</span></span>
-              : <span className="text-sm font-normal text-neutral-500">Sin vincular</span>}
-            {d.avisos && <a href="#mis-avisos" className="text-xs font-semibold text-sky-700 hover:underline">{d.telegram ? 'Ver mis avisos ↓' : 'Vincular ↓'}</a>}
-          </div>
-          <span className="mt-1 block text-[11px] font-normal text-neutral-400">También te llega ahí el código para recuperar la clave.</span>
-        </div>
-        {msg && <Mensaje {...msg} />}
-        <div className="flex justify-end">
-          <button type="submit" disabled={ocupado || !cambio} className="btn-primary text-sm disabled:opacity-50">{ocupado ? 'Guardando…' : 'Guardar mis datos'}</button>
-        </div>
-      </form>
-    </Tarjeta>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm">
+        <span className="text-neutral-600">Telegram: {d.telegram
+          ? <span className="text-neutral-800">vinculado{d.tg_usuario ? <> · <b>@{d.tg_usuario}</b></> : ''} <span className="text-emerald-600">✓</span></span>
+          : <span className="text-neutral-500">sin vincular</span>}</span>
+        {onAvisos && <button type="button" onClick={onAvisos} className="text-xs font-semibold text-sky-700 hover:underline">{d.telegram ? 'Ver mis avisos' : 'Vincular'}</button>}
+      </div>
+      {msg && <Mensaje {...msg} />}
+      <div className="flex justify-end">
+        <button type="submit" disabled={ocupado || !cambio} className="btn-primary w-full text-sm disabled:opacity-50 sm:w-auto">{ocupado ? 'Guardando…' : 'Guardar mis datos'}</button>
+      </div>
+    </form>
   )
 }
 
@@ -197,62 +297,38 @@ function MiClave() {
   }
 
   const tipo = ver ? 'text' : 'password'
+  if (listo) return <Mensaje ok texto="Listo, tu contraseña cambió. Te llevamos a entrar con la nueva…" />
   return (
-    <Tarjeta titulo="Mi contraseña" ayuda="Al cambiarla se cierran tus sesiones en todos los equipos.">
-      {listo ? <Mensaje ok texto="Listo, tu contraseña cambió. Te llevamos a entrar con la nueva…" /> : (
-        <form onSubmit={enviar} className="space-y-3">
-          <label className="block text-xs font-medium text-neutral-600">Contraseña actual
-            <input type={tipo} value={f.actual} onChange={e => setF({ ...f, actual: e.target.value })} autoComplete="current-password" className={campo} />
-          </label>
-          <label className="block text-xs font-medium text-neutral-600">Contraseña nueva
-            <input type={tipo} value={f.nueva} onChange={e => setF({ ...f, nueva: e.target.value })} autoComplete="new-password" className={campo} />
-            <span className="mt-1 block text-[11px] font-normal text-neutral-400">Mínimo 8 caracteres.</span>
-          </label>
-          <label className="block text-xs font-medium text-neutral-600">Repite la nueva
-            <input type={tipo} value={f.repetir} onChange={e => setF({ ...f, repetir: e.target.value })} autoComplete="new-password" className={campo} />
-          </label>
-          <label className="flex items-center gap-2 text-xs text-neutral-600">
-            <input type="checkbox" checked={ver} onChange={e => setVer(e.target.checked)} /> Ver las contraseñas
-          </label>
-          {error && <Mensaje ok={false} texto={error} />}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Link href="/login/recuperar" className="text-xs text-neutral-500 hover:text-neutral-800 hover:underline">¿No recuerdas la actual?</Link>
-            <button type="submit" disabled={ocupado || !f.actual || !f.nueva || !f.repetir} className="btn-primary text-sm disabled:opacity-50">{ocupado ? 'Cambiando…' : 'Cambiar contraseña'}</button>
-          </div>
-        </form>
-      )}
-    </Tarjeta>
+    <form onSubmit={enviar} className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className="block text-xs font-medium text-neutral-600">Contraseña actual
+          <input type={tipo} value={f.actual} onChange={e => setF({ ...f, actual: e.target.value })} autoComplete="current-password" className={campo} />
+        </label>
+        <label className="block text-xs font-medium text-neutral-600">Contraseña nueva
+          <input type={tipo} value={f.nueva} onChange={e => setF({ ...f, nueva: e.target.value })} autoComplete="new-password" className={campo} />
+          <span className="mt-1 block text-[11px] font-normal text-neutral-400">Mínimo 8 caracteres.</span>
+        </label>
+        <label className="block text-xs font-medium text-neutral-600">Repite la nueva
+          <input type={tipo} value={f.repetir} onChange={e => setF({ ...f, repetir: e.target.value })} autoComplete="new-password" className={campo} />
+        </label>
+      </div>
+      <label className="flex items-center gap-2 text-xs text-neutral-600">
+        <input type="checkbox" checked={ver} onChange={e => setVer(e.target.checked)} /> Ver las contraseñas
+      </label>
+      {error && <Mensaje ok={false} texto={error} />}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link href="/login/recuperar" className="text-xs text-neutral-500 hover:text-neutral-800 hover:underline">¿No recuerdas la actual?</Link>
+        <button type="submit" disabled={ocupado || !f.actual || !f.nueva || !f.repetir} className="btn-primary text-sm disabled:opacity-50">{ocupado ? 'Cambiando…' : 'Cambiar contraseña'}</button>
+      </div>
+    </form>
   )
 }
 
-function MiNegocio({ d, onGuardado }: { d: Datos; onGuardado: (nombre: string) => void }) {
-  const [nombre, setNombre] = useState(d.negocio ?? '')
-  const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null)
-  const [ocupado, setOcupado] = useState(false)
-
-  const enviar = async (ev: FormEvent) => {
-    ev.preventDefault()
-    setOcupado(true); setMsg(null)
-    const err = await guardar({ accion: 'negocio', nombre })
-    setOcupado(false)
-    if (err) { setMsg({ ok: false, texto: err }); return }
-    onGuardado(nombre.trim())
-    setMsg({ ok: true, texto: 'Listo, tu negocio ahora se llama así en el sistema.' })
-  }
-
-  return (
-    <Tarjeta titulo="Mi negocio" ayuda="El nombre que se ve arriba en el menú y en tu cuenta. No cambia tus cuentas de MercadoLibre.">
-      <form onSubmit={enviar} className="space-y-2">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-          <label className="block flex-1 text-xs font-medium text-neutral-600">Nombre del negocio
-            <input value={nombre} onChange={e => setNombre(e.target.value)} maxLength={80} className={campo} />
-          </label>
-          <button type="submit" disabled={ocupado || nombre.trim().length < 2 || nombre.trim() === (d.negocio ?? '')} className="btn-primary text-sm disabled:opacity-50">
-            {ocupado ? 'Guardando…' : 'Guardar nombre'}
-          </button>
-        </div>
-        {msg && <Mensaje {...msg} />}
-      </form>
-    </Tarjeta>
-  )
+// ── Iconos de las secciones (trazo, 18 px) ───────────────────────────────────
+const trazo = { className: 'h-[18px] w-[18px]', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+function IconoPersona() { return <svg {...trazo}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg> }
+function IconoCandado() { return <svg {...trazo}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg> }
+function IconoEquipo() { return <svg {...trazo}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7" /><path d="M18 14a6.5 6.5 0 0 1 3.5 6" /></svg> }
+function IconoTelegram() {
+  return <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] text-[#229ED9]" fill="currentColor"><path d="M21.5 4.3 18.4 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.4-1 .4l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.6 12.9 2 11.5c-1-.3-1-1 .2-1.5L20.2 3c.8-.3 1.6.2 1.3 1.3Z" /></svg>
 }

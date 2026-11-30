@@ -6,13 +6,15 @@ import { authOptions } from '@/lib/auth'
 import { apiError } from '@/lib/apiError'
 import { dbGlobal } from '@/lib/db'
 import { ENTORNO } from '@/lib/telegram'
-import { avisosHabilitados } from '@/lib/avisosTelegram'
+import { avisosDisponibles, avisosHabilitados, leerPrefs } from '@/lib/avisosTelegram'
+import { resumenAvisos } from '@/lib/avisosResumen'
 import { unauthorized, forbidden } from '@/lib/session'
 import { PASSWORD_MAX, PASSWORD_MIN } from '@/lib/usuarios'
 
 // Mi cuenta (13-11-2026, el dueño; mig. 176). Cada persona: sus datos (nombre, correo, WhatsApp) y su clave.
 // El administrador, además, el nombre de su negocio. Su equipo sigue en /api/users.
 //   GET                                   → datos de la persona + Telegram vinculado + negocio
+//                                           + avisos_resumen (30-11: «9 de 13 activos · silencio» para la sección plegada)
 //   PUT { accion: 'datos', full_name, email, whatsapp }
 //   PUT { accion: 'clave', actual, nueva }  → cierra TODAS sus sesiones (vuelve a entrar con la nueva)
 //   PUT { accion: 'negocio', nombre }       → solo admin; queda en la Historia de la cuenta (Plataforma)
@@ -44,10 +46,20 @@ export async function GET() {
        FROM users u LEFT JOIN telegram_usuarios t ON t.user_id = u.id AND t.chat_id IS NOT NULL AND t.entorno = $2
        WHERE u.id = $1`, [session.user.id, ENTORNO])
     if (!u) return unauthorized()
-    const { rows: [e] } = await dbGlobal().query(`SELECT nombre FROM empresas WHERE id = $1`, [session.user.empresaId])
+    const [{ rows: [e] }, avisos] = await Promise.all([
+      dbGlobal().query(`SELECT nombre FROM empresas WHERE id = $1`, [session.user.empresaId]),
+      avisosHabilitados(session.user.organizacionId),
+    ])
+    let avisos_resumen = null
+    if (avisos) {
+      const { rows: [ue] } = await dbGlobal().query(`SELECT avisos FROM usuario_empresas WHERE user_id = $1 AND empresa_id = $2`,
+        [session.user.id, session.user.empresaId])
+      avisos_resumen = resumenAvisos(leerPrefs(ue?.avisos),
+        avisosDisponibles({ role: session.user.role, permisos: session.user.permisos ?? null, modulos: session.user.modulos ?? [] }))
+    }
     return NextResponse.json({
       ...u, telegram: !!u.telegram,
-      avisos: await avisosHabilitados(session.user.organizacionId),
+      avisos, avisos_resumen,
       admin: session.user.role === 'admin', negocio: e?.nombre ?? null,
     })
   } catch (err) {

@@ -103,8 +103,13 @@ const S: Record<string, Sugerencia[]> = {
     { pregunta: '¿Cómo conecto Telegram?', respuesta: 'Toca **Conecta tu Telegram**, se abre el bot y tocas **Iniciar**. Después elige qué avisos quieres recibir.' },
   ],
   '/usuarios': [
-    { pregunta: '¿Cómo agrego a alguien de mi equipo?', respuesta: 'Toca **+ Nuevo usuario**, pon nombre, usuario y contraseña inicial, y pásale su contraseña. Con **Permisos** eliges qué ve y qué puede hacer.' },
-    { pregunta: 'Un empleado olvidó su contraseña', respuesta: 'En su fila toca **Cambiar contraseña** y pásale la nueva. Sus sesiones abiertas se cierran.' },
+    { pregunta: '¿Cómo agrego a alguien de mi equipo?', respuesta: 'Abre **Mi equipo**, toca **+ Agregar persona**, pon nombre, usuario y contraseña inicial, y pásale su contraseña. Con **Permisos** (en su fila) eliges qué ve y qué puede hacer.' },
+    { pregunta: 'Un empleado olvidó su contraseña', respuesta: 'En **Mi equipo** toca su fila → **Cambiar contraseña** y pásale la nueva. Sus sesiones abiertas se cierran.' },
+  ],
+  '/mi-cuenta': [
+    { pregunta: '¿Cómo agrego a alguien de mi equipo?', respuesta: 'Abre **Mi equipo**, toca **+ Agregar persona**, pon nombre, usuario y contraseña inicial, y pásale su contraseña. Con **Permisos** (en su fila) eliges qué ve y qué puede hacer.' },
+    { pregunta: 'Un empleado olvidó su contraseña', respuesta: 'En **Mi equipo** toca su fila → **Cambiar contraseña** y pásale la nueva. Sus sesiones abiertas se cierran.' },
+    { pregunta: '¿Cómo conecto Telegram?', respuesta: 'Abre **Avisos en Telegram**, toca **Conecta tu Telegram**, se abre el bot y tocas **Iniciar**. Después elige qué avisos quieres recibir.' },
   ],
   '/vincular-ml': [
     { pregunta: '¿Qué es «Vínculo viejo» en Vincular con ML?', respuesta: 'La publicación sigue vinculada entera a un producto aunque cada variante ya tiene el suyo (vínculo de antes). No se usa para nada, pero confundía Preguntas, pesos y Stock en ML. Toca **Quitar vínculo viejo**: las variantes y las ventas ya registradas no cambian.' },

@@ -1,7 +1,9 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+// Mi equipo (dentro de Mi cuenta). 30-11-2026 (el dueño): ya no es una página aparte ni una tabla ancha: una fila por
+// persona que se despliega ahí mismo (datos, rol, permisos, contraseña, Ver como, activar). Una abierta a la vez.
+// Antes nombre y correo se cambiaban con una ventanita del navegador (prompt): ahora son campos en la fila.
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { signOut, useSession } from 'next-auth/react'
-import { PageHeader } from '@/components/ui'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import type { Country } from '@/lib/types'
 
@@ -13,10 +15,24 @@ interface Usuario {
 
 interface PermisoDisponible { clave: string; tipo: 'seccion' | 'accion'; nombre: string; detalle?: string; usuario: boolean }
 
+/** Lo que la sección plegada de Mi cuenta muestra en su cabecera. */
+export interface ResumenEquipo { personas: number; reciente: string | null }
+
 const PASSWORD_MIN = 8
-const fecha = (s: string | null) => s
-  ? new Date(s).toLocaleString('es-VE', { timeZone: 'America/Caracas', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })
-  : 'nunca'
+const TZ = 'America/Caracas'
+const diaDe = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: TZ })
+
+/** «entró hoy 10:35», «entró ayer 18:02», «entró hace 3 días», «entró el 02/11/26», «nunca entró». */
+function ingreso(s: string | null) {
+  if (!s) return 'nunca entró'
+  const d = new Date(s), hoy = new Date()
+  const hora = d.toLocaleTimeString('es-VE', { timeZone: TZ, hour: 'numeric', minute: '2-digit' })
+  if (diaDe(d) === diaDe(hoy)) return `entró hoy ${hora}`
+  if (diaDe(d) === diaDe(new Date(hoy.getTime() - 864e5))) return `entró ayer ${hora}`
+  const dias = Math.round((Date.parse(diaDe(hoy)) - Date.parse(diaDe(d))) / 864e5)
+  if (dias < 7) return `entró hace ${dias} días`
+  return `entró el ${d.toLocaleDateString('es-VE', { timeZone: TZ, day: '2-digit', month: '2-digit', year: '2-digit' })}`
+}
 
 // Contraseña legible para dictar/escribir (sin 0/O/1/l/I).
 function generarPassword() {
@@ -27,56 +43,83 @@ function generarPassword() {
 }
 
 const ROL_TXT = { admin: 'Admin (todo)', user: 'Usuario (lo que marques en Permisos)' }
+const nombreDe = (u: Usuario) => u.full_name?.trim() || u.username
 
-export default function UsuariosClient({ country, embebido = false }: { country: Country; embebido?: boolean }) {
+export default function UsuariosClient({ onResumen }: {
+  country?: Country
+  /** Compatibilidad: siempre va dentro de Mi cuenta. */
+  embebido?: boolean
+  onResumen?: (r: ResumenEquipo) => void
+}) {
   const confirm = useConfirm()
-  const [users, setUsers] = useState<Usuario[]>([])
+  const [users, setUsers] = useState<Usuario[] | null>(null)
   const [me, setMe]       = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [nuevo, setNuevo] = useState(false)
-  const [claveDe, setClaveDe] = useState<Usuario | null>(null)
-  const [permisosDe, setPermisosDe] = useState<Usuario | null>(null)
+  const [abierto, setAbierto] = useState<number | null>(null)
+  const [panel, setPanel] = useState<'permisos' | 'clave' | null>(null)
   const [disponibles, setDisponibles] = useState<PermisoDisponible[]>([])
   const [predeterminado, setPredeterminado] = useState<string[]>([])
   const { update } = useSession()
   const [entrandoComo, setEntrandoComo] = useState<number | null>(null)
 
   const cargar = useCallback(() => fetch('/api/users').then(async r => {
-    const d = await r.json()
-    if (!r.ok) { setError(d.error ?? 'Error'); return }
+    const d = await r.json().catch(() => ({}))
+    if (!r.ok) { setError(d.error ?? 'No se pudo cargar tu equipo'); setUsers(u => u ?? []); return }
     setUsers(d.users); setMe(d.me); setDisponibles(d.disponibles ?? []); setPredeterminado(d.predeterminado ?? [])
-  }), [])
+  }).catch(() => { setError('No se pudo cargar tu equipo. Prueba de nuevo.'); setUsers(u => u ?? []) }), [])
   useEffect(() => { cargar() }, [cargar])
+
+  // Resumen para la cabecera de la sección: cuántas personas activas y quién entró último (sin contarte a ti).
+  useEffect(() => {
+    if (!onResumen || !users) return
+    const activos = users.filter(u => u.is_active)
+    const otro = activos.filter(u => u.id !== me && u.last_login)
+      .sort((a, b) => Date.parse(b.last_login!) - Date.parse(a.last_login!))[0]
+    onResumen({ personas: activos.length, reciente: otro ? `${nombreDe(otro).split(' ')[0]} ${ingreso(otro.last_login)}` : null })
+  }, [users, me, onResumen])
+
+  // Al abrir una persona, que quede a la vista (en el celular la fila puede quedar abajo).
+  useEffect(() => {
+    if (abierto === null) return
+    const t = setTimeout(() => document.getElementById(`persona-${abierto}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60)
+    return () => clearTimeout(t)
+  }, [abierto])
+
+  const alternar = (id: number) => {
+    setAbierto(a => a === id ? null : id); setPanel(null); setNuevo(false); setError(null)
+  }
 
   const actualizar = async (u: Usuario, cambios: Partial<Pick<Usuario, 'role' | 'is_active' | 'full_name' | 'email'>>, msg: string) => {
     setError(null); setAviso(null)
     const r = await fetch(`/api/users/${u.id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cambios),
-    })
-    const d = await r.json().catch(() => ({}))
-    if (!r.ok) { setError(d.error ?? 'Error'); return }
-    setAviso(msg); cargar()
+    }).catch(() => null)
+    const d = await r?.json().catch(() => ({}))
+    if (!r?.ok) { setError(d?.error ?? 'No se pudo guardar. Prueba de nuevo.'); return false }
+    setAviso(msg); await cargar()
+    return true
   }
 
   const toggleActivo = async (u: Usuario) => {
     if (u.is_active && !await confirm({
       title: 'Desactivar usuario',
-      message: `${u.full_name ?? u.username} no podrá entrar más y se cierran sus sesiones abiertas. Su historial (ventas, lotes) se conserva.`,
+      message: `${nombreDe(u)} no podrá entrar más y se cierran sus sesiones abiertas. Su historial (ventas, lotes) se conserva.`,
       confirmText: 'Desactivar', danger: true,
     })) return
     actualizar(u, { is_active: !u.is_active },
-      u.is_active ? `${u.username} desactivado: sus sesiones abiertas se cerraron.` : `${u.username} activado.`)
+      u.is_active ? `${nombreDe(u)} quedó desactivado: sus sesiones abiertas se cerraron.` : `${nombreDe(u)} puede volver a entrar.`)
   }
 
   const cambiarRol = async (u: Usuario, role: Usuario['role']) => {
     if (role === u.role) return
     if (!await confirm({
       title: 'Cambiar rol',
-      message: `${u.username} pasa a ${ROL_TXT[role]}. Tendrá que volver a entrar.`,
+      message: `${nombreDe(u)} pasa a ${ROL_TXT[role]}. Tendrá que volver a entrar.`,
       confirmText: 'Cambiar',
     })) return
-    actualizar(u, { role }, `Rol de ${u.username} actualizado.`)
+    actualizar(u, { role }, `Rol de ${nombreDe(u)} actualizado.`)
   }
 
   // "Ver como": el sistema con el rol y los permisos de esa persona, en solo lectura (lib/auth.ts, proxy.ts).
@@ -86,194 +129,169 @@ export default function UsuariosClient({ country, embebido = false }: { country:
     window.location.assign('/')
   }
 
-  const renombrar = async (u: Usuario) => {
-    const nombre = window.prompt('Nombre completo', u.full_name ?? '')?.trim()
-    if (!nombre || nombre === u.full_name) return
-    actualizar(u, { full_name: nombre }, 'Nombre actualizado.')
-  }
-
-  // Correo: con él la persona recupera su clave sola («¿Olvidaste tu contraseña?»).
-  const cambiarCorreo = async (u: Usuario) => {
-    const r = window.prompt('Correo (con él recupera su clave sola). Vacío = quitarlo.', u.email ?? '')
-    if (r === null) return
-    const correo = r.trim().toLowerCase()
-    if (correo === (u.email ?? '')) return
-    actualizar(u, { email: correo }, correo ? 'Correo guardado.' : 'Correo quitado.')
-  }
-
   return (
-    <div className="space-y-4">
-      {embebido ? (
-        // Mi cuenta → Mi equipo (13-11): sin título propio, la página ya lo tiene.
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-neutral-500">Quién puede entrar a tu negocio y qué ve cada uno.</p>
-          <button onClick={() => { setNuevo(true); setError(null) }} className="btn-primary text-sm">+ Nuevo usuario</button>
-        </div>
-      ) : (
-        <PageHeader
-          title="Usuarios"
-          subtitle={`Quién puede entrar a esta empresa (${country}). Cada empresa tiene sus propios usuarios.`}
-          actions={<button onClick={() => { setNuevo(true); setError(null) }} className="btn-primary text-sm">+ Nuevo usuario</button>}
-        />
-      )}
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-neutral-500">Toca una persona para cambiar sus datos, su rol, lo que ve o su contraseña.</p>
+        <button type="button" onClick={() => { setNuevo(n => !n); setAbierto(null); setPanel(null); setError(null) }}
+          className="btn-primary text-sm w-full sm:w-auto">{nuevo ? 'Cerrar' : '+ Agregar persona'}</button>
+      </div>
 
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">{error}</div>}
-      {aviso && <div className="bg-neutral-50 border border-neutral-200 text-neutral-700 px-4 py-2 rounded text-sm">{aviso}</div>}
+      {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {aviso && (
+        <div role="status" className="flex items-start justify-between gap-3 rounded-lg border border-lime-200 bg-lime-50 px-3 py-2 text-sm text-lime-900">
+          <span className="min-w-0 [overflow-wrap:anywhere]">{aviso}</span>
+          <button type="button" onClick={() => setAviso(null)} aria-label="Cerrar aviso" className="shrink-0 text-lime-800/70 hover:text-lime-950">✕</button>
+        </div>
+      )}
 
       {nuevo && <NuevoUsuario onCancelar={() => setNuevo(false)} onCreado={(msg) => { setNuevo(false); setAviso(msg); cargar() }} />}
-      {permisosDe && (
-        <PermisosUsuario key={permisosDe.id} u={permisosDe} disponibles={disponibles} predeterminado={predeterminado}
-          onCancelar={() => setPermisosDe(null)}
-          onGuardado={msg => { setPermisosDe(null); setAviso(msg); cargar() }} />
-      )}
-      {claveDe && (
-        <CambiarClave u={claveDe} esYo={claveDe.id === me}
-          onCancelar={() => setClaveDe(null)}
-          onListo={(msg, yo) => {
-            setClaveDe(null)
-            if (yo) { signOut({ callbackUrl: '/login' }); return }
-            setAviso(msg)
-          }} />
-      )}
 
-      {/* Celular (20-11): una tarjeta por persona en vez de la tabla ancha (rol y botones quedaban fuera de vista). */}
-      <div className="md:hidden space-y-3">
-        {users.map(u => {
-          const yo = u.id === me
-          return (
-            <div key={u.id} className={`rounded-xl border border-neutral-200 bg-white p-4 shadow-sm space-y-3 ${!u.is_active ? 'opacity-50' : ''}`}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <button onClick={() => renombrar(u)} className="block max-w-full text-left font-medium text-neutral-900 hover:underline [overflow-wrap:anywhere]" title="Cambiar nombre">{u.full_name ?? '—'}</button>
-                  <p className="font-mono text-xs text-neutral-500">{u.username}{yo && <span className="ml-1 font-sans text-neutral-400">(tú)</span>}</p>
-                  <button onClick={() => cambiarCorreo(u)} title="Con el correo recupera su clave sola"
-                    className={`block max-w-full text-left text-xs hover:underline [overflow-wrap:anywhere] ${u.email ? 'text-neutral-400' : 'text-amber-600'}`}>
-                    {u.email ?? '+ agregar correo'}
-                  </button>
-                </div>
-                {u.is_active
-                  ? <span className="shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800">Activo</span>
-                  : <span className="shrink-0 rounded-full bg-neutral-200 px-2 py-0.5 text-xs text-neutral-600">Inactivo</span>}
-              </div>
-              <div className="grid grid-cols-2 gap-3 text-xs">
-                <label className="block">
-                  <span className="mb-1 block text-neutral-500">Rol</span>
-                  <select value={u.role} disabled={yo || !u.is_active} onChange={e => cambiarRol(u, e.target.value as Usuario['role'])}
-                    className="w-full border border-neutral-300 rounded px-2 py-1.5 text-xs bg-white disabled:bg-neutral-50"
-                    title={yo ? 'No puedes cambiar tu propio rol' : undefined}>
-                    <option value="admin">Admin</option>
-                    <option value="user">Usuario</option>
-                  </select>
-                </label>
-                <div>
-                  <span className="mb-1 block text-neutral-500">Último ingreso</span>
-                  <span className="text-neutral-700">{fecha(u.last_login)}</span>
-                </div>
-              </div>
-              <div className="text-xs">
-                <span className="mb-1 block text-neutral-500">Permisos</span>
-                <ResumenPermisos u={u} disponibles={disponibles} predeterminado={predeterminado}
-                  onAbrir={() => { setPermisosDe(u); setClaveDe(null); setError(null) }} />
-              </div>
-              <div className="flex flex-wrap gap-2 border-t border-neutral-100 pt-3">
-                {u.role === 'user' && u.is_active && !yo && (
-                  <button onClick={() => verComo(u)} disabled={entrandoComo !== null}
-                    className="btn-secondary text-xs inline-flex items-center gap-1.5"
-                    title="Ver el sistema exactamente como lo ve esta persona (solo lectura)">
-                    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />
-                    </svg>
-                    {entrandoComo === u.id ? 'Entrando…' : 'Ver como'}
-                  </button>
-                )}
-                <button onClick={() => { setClaveDe(u); setError(null) }} className="btn-secondary text-xs">Cambiar contraseña</button>
-                {!yo && (
-                  <button onClick={() => toggleActivo(u)} className="btn-secondary text-xs">
-                    {u.is_active ? 'Desactivar' : 'Activar'}
-                  </button>
-                )}
-              </div>
-            </div>
-          )
-        })}
-      </div>
+      {users === null ? (
+        <ul className="divide-y divide-neutral-100 overflow-hidden rounded-xl border border-neutral-200 bg-white" aria-busy="true">
+          {[0, 1, 2].map(i => (
+            <li key={i} className="flex items-center gap-3 px-4 py-3">
+              <span className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-neutral-100" />
+              <span className="flex-1 space-y-1.5"><span className="block h-3 w-32 animate-pulse rounded bg-neutral-100" /><span className="block h-2.5 w-48 animate-pulse rounded bg-neutral-100" /></span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="divide-y divide-neutral-100 overflow-hidden rounded-xl border border-neutral-200 bg-white">
+          {users.map(u => {
+            const yo = u.id === me
+            const open = abierto === u.id
+            return (
+              <li key={u.id} id={`persona-${u.id}`} className="scroll-mt-4">
+                <button type="button" onClick={() => alternar(u.id)} aria-expanded={open} aria-controls={`persona-panel-${u.id}`}
+                  className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lime-400 ${open ? 'bg-neutral-50' : 'hover:bg-neutral-50'}`}>
+                  <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                    u.is_active ? (u.role === 'admin' ? 'bg-neutral-900 text-white' : 'bg-lime-100 text-lime-900') : 'bg-neutral-100 text-neutral-400'}`}>
+                    {nombreDe(u).charAt(0).toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span className={`min-w-0 truncate text-sm font-medium ${u.is_active ? 'text-neutral-900' : 'text-neutral-500'}`}>{nombreDe(u)}</span>
+                      {yo && <span className="text-xs text-neutral-400">(tú)</span>}
+                      <span className={`rounded-full px-2 py-px text-[11px] font-medium ${u.role === 'admin' ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-600'}`}>
+                        {u.role === 'admin' ? 'Admin' : 'Usuario'}
+                      </span>
+                      {!u.is_active && <span className="rounded-full bg-neutral-200 px-2 py-px text-[11px] text-neutral-600">Inactivo</span>}
+                      {u.is_active && !u.email && <span className="text-[11px] font-medium text-amber-700">sin correo</span>}
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs text-neutral-500"><span className="font-mono">{u.username}</span> · {ingreso(u.last_login)}</span>
+                  </span>
+                  <Chevron abierto={open} />
+                </button>
 
-      <div className="hidden md:block bg-white rounded-xl border border-neutral-200 shadow-sm overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-neutral-50 text-xs text-neutral-500">
-            <tr>
-              <th className="px-4 py-2 text-left">Usuario</th>
-              <th className="px-4 py-2 text-left">Nombre</th>
-              <th className="px-4 py-2 text-left">Rol</th>
-              <th className="px-4 py-2 text-left">Permisos</th>
-              <th className="px-4 py-2 text-left">Último ingreso</th>
-              <th className="px-4 py-2 text-left">Estado</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {users.map(u => {
-              const yo = u.id === me
-              return (
-                <tr key={u.id} className={`border-t border-neutral-100 ${!u.is_active ? 'opacity-50' : ''}`}>
-                  <td className="px-4 py-2 font-mono">{u.username}{yo && <span className="ml-1 text-xs text-neutral-400 font-sans">(tú)</span>}</td>
-                  <td className="px-4 py-2">
-                    <button onClick={() => renombrar(u)} className="hover:underline text-left" title="Cambiar nombre">{u.full_name ?? '—'}</button>
-                    <button onClick={() => cambiarCorreo(u)} title="Con el correo recupera su clave sola"
-                      className={`block text-left text-xs hover:underline ${u.email ? 'text-neutral-400' : 'text-amber-600'}`}>
-                      {u.email ?? '+ agregar correo'}
-                    </button>
-                  </td>
-                  <td className="px-4 py-2">
-                    <select value={u.role} disabled={yo || !u.is_active} onChange={e => cambiarRol(u, e.target.value as Usuario['role'])}
-                      className="border border-neutral-300 rounded px-2 py-1 text-xs bg-white disabled:bg-neutral-50"
-                      title={yo ? 'No puedes cambiar tu propio rol' : undefined}>
-                      <option value="admin">Admin</option>
-                      <option value="user">Usuario</option>
-                    </select>
-                  </td>
-                  <td className="px-4 py-2">
-                    <ResumenPermisos u={u} disponibles={disponibles} predeterminado={predeterminado}
-                      onAbrir={() => { setPermisosDe(u); setClaveDe(null); setError(null) }} />
-                  </td>
-                  <td className="px-4 py-2 text-neutral-500 text-xs">{fecha(u.last_login)}</td>
-                  <td className="px-4 py-2 text-xs">
-                    {u.is_active
-                      ? <span className="px-2 py-0.5 rounded-full bg-green-100 text-green-800">Activo</span>
-                      : <span className="px-2 py-0.5 rounded-full bg-neutral-200 text-neutral-600">Inactivo</span>}
-                  </td>
-                  <td className="px-4 py-2 text-right space-x-2 whitespace-nowrap">
-                    {u.role === 'user' && u.is_active && !yo && (
-                      <button onClick={() => verComo(u)} disabled={entrandoComo !== null}
-                        className="btn-secondary text-xs inline-flex items-center gap-1.5 align-middle"
-                        title="Ver el sistema exactamente como lo ve esta persona (solo lectura)">
-                        <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />
-                        </svg>
-                        {entrandoComo === u.id ? 'Entrando…' : 'Ver como'}
-                      </button>
+                {open && (
+                  <div id={`persona-panel-${u.id}`} className="space-y-4 border-t border-neutral-100 bg-neutral-50 px-4 py-4 sm:pl-16">
+                    <DatosPersona key={`${u.id}-${u.full_name}-${u.email}`} u={u}
+                      onGuardar={(c) => actualizar(u, c, `Datos de ${c.full_name ?? nombreDe(u)} guardados.`)} />
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="block text-xs font-medium text-neutral-600">Rol
+                        <select value={u.role} disabled={yo || !u.is_active} onChange={e => cambiarRol(u, e.target.value as Usuario['role'])}
+                          className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 disabled:bg-neutral-100 disabled:text-neutral-500"
+                          title={yo ? 'No puedes cambiar tu propio rol' : undefined}>
+                          <option value="admin">{ROL_TXT.admin}</option>
+                          <option value="user">{ROL_TXT.user}</option>
+                        </select>
+                        {yo && <span className="mt-1 block text-[11px] font-normal text-neutral-400">No puedes cambiar tu propio rol.</span>}
+                      </label>
+                      <div className="text-xs font-medium text-neutral-600">Lo que ve y puede hacer
+                        <div className="mt-1 flex min-h-[38px] items-center">
+                          <ResumenPermisos u={u} disponibles={disponibles} predeterminado={predeterminado}
+                            onAbrir={() => setPanel(p => p === 'permisos' ? null : 'permisos')} />
+                        </div>
+                      </div>
+                    </div>
+
+                    {panel === 'permisos' && u.role === 'user' && (
+                      <PermisosUsuario key={u.id} u={u} disponibles={disponibles} predeterminado={predeterminado}
+                        onCancelar={() => setPanel(null)}
+                        onGuardado={msg => { setPanel(null); setAviso(msg); cargar() }} />
                     )}
-                    <button onClick={() => { setClaveDe(u); setError(null) }} className="btn-secondary text-xs">Cambiar contraseña</button>
-                    {!yo && (
-                      <button onClick={() => toggleActivo(u)} className="btn-secondary text-xs">
-                        {u.is_active ? 'Desactivar' : 'Activar'}
-                      </button>
+                    {panel === 'clave' && (
+                      <CambiarClave u={u} esYo={yo}
+                        onCancelar={() => setPanel(null)}
+                        onListo={(msg, esYo) => {
+                          setPanel(null)
+                          if (esYo) { signOut({ callbackUrl: '/login' }); return }
+                          setAviso(msg)
+                        }} />
                     )}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-xs text-neutral-500">
-        <b>Admin</b>: todo el sistema, incluidos Usuarios y Ajustes. <b>Usuario</b>: lo que le marques en <b>Permisos</b>; si no lo
-        tocas, lo predeterminado (inicio simple, ventas, inventario, recepciones y automatizaciones, sin costos ni configuración).
-        Los permisos se aplican al instante. <b>Ver como</b> te muestra el sistema exactamente como lo ve esa persona, sin poder guardar nada. Desactivar o cambiar la contraseña cierra las sesiones abiertas de esa persona.
+
+                    <div className="flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-3">
+                      {u.role === 'user' && u.is_active && !yo && (
+                        <button type="button" onClick={() => verComo(u)} disabled={entrandoComo !== null}
+                          className="btn-secondary text-xs inline-flex items-center gap-1.5"
+                          title="Ver el sistema exactamente como lo ve esta persona (solo lectura)">
+                          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />
+                          </svg>
+                          {entrandoComo === u.id ? 'Entrando…' : 'Ver como'}
+                        </button>
+                      )}
+                      <button type="button" onClick={() => setPanel(p => p === 'clave' ? null : 'clave')} className="btn-secondary text-xs">Cambiar contraseña</button>
+                      {!yo && (
+                        <button type="button" onClick={() => toggleActivo(u)}
+                          className={`btn-ghost ml-auto text-xs ${u.is_active ? 'text-neutral-500 hover:bg-red-50 hover:text-red-700' : 'text-emerald-700 hover:bg-emerald-50'}`}>
+                          {u.is_active ? 'Desactivar' : 'Activar'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <p className="text-[11px] leading-relaxed text-neutral-400">
+        <b className="font-medium text-neutral-500">Admin</b>: todo, incluidos tu equipo y Ajustes. <b className="font-medium text-neutral-500">Usuario</b>: lo que le marques; si no lo tocas,
+        lo predeterminado (ventas, inventario, recepciones y automatizaciones, sin costos ni configuración). Los cambios aplican al instante.
+        <b className="font-medium text-neutral-500"> Ver como</b> te muestra el sistema como lo ve esa persona, sin poder guardar nada.
       </p>
     </div>
+  )
+}
+
+function Chevron({ abierto }: { abierto: boolean }) {
+  return (
+    <svg className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform ${abierto ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+  )
+}
+
+/** Nombre y correo de la persona, editables en la fila (antes: ventanita del navegador). */
+function DatosPersona({ u, onGuardar }: { u: Usuario; onGuardar: (c: { full_name?: string; email?: string }) => Promise<boolean> }) {
+  const [nombre, setNombre] = useState(u.full_name ?? '')
+  const [correo, setCorreo] = useState(u.email ?? '')
+  const [ocupado, setOcupado] = useState(false)
+  const cambioNombre = nombre.trim() !== (u.full_name ?? '') && nombre.trim().length >= 2
+  const cambioCorreo = correo.trim().toLowerCase() !== (u.email ?? '')
+  const campo = 'mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-lime-400 focus:outline-none focus:ring-2 focus:ring-lime-400'
+  const guardar = async (ev: FormEvent) => {
+    ev.preventDefault()
+    if (!cambioNombre && !cambioCorreo) return
+    setOcupado(true)
+    await onGuardar({ ...(cambioNombre ? { full_name: nombre.trim() } : {}), ...(cambioCorreo ? { email: correo.trim().toLowerCase() } : {}) })
+    setOcupado(false)
+  }
+  return (
+    <form onSubmit={guardar} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+      <label className="block text-xs font-medium text-neutral-600">Nombre
+        <input value={nombre} onChange={e => setNombre(e.target.value)} maxLength={100} className={campo} />
+      </label>
+      <label className="block text-xs font-medium text-neutral-600">Correo
+        <input type="email" value={correo} onChange={e => setCorreo(e.target.value)} placeholder="Con él recupera su clave sola" autoComplete="off" className={campo} />
+      </label>
+      <button type="submit" disabled={ocupado || (!cambioNombre && !cambioCorreo)} className="btn-primary text-sm disabled:opacity-50">
+        {ocupado ? 'Guardando…' : 'Guardar'}
+      </button>
+    </form>
   )
 }
 

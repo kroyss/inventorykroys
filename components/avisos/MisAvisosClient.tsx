@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePrimera } from '@/lib/primera'
 import { PageHeader } from '@/components/ui'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
+import { resumenAvisos, type ResumenAvisos } from '@/lib/avisosResumen'
 
 // "Mis avisos" (2026-10-14): cada persona conecta SU Telegram y elige qué avisos recibir en la
 // empresa actual. Avisa lo que la app de MercadoLibre no avisa (lib/avisosTelegram.ts).
@@ -38,9 +39,15 @@ const minTxt = (m: number) => m === 0 ? 'al instante (cada una que entre)' : m <
 const horaTxt = (h: number) => `${String(h).padStart(2, '0')}:00`
 const HORAS = Array.from({ length: 24 }, (_, h) => h)
 
-export default function MisAvisosClient({ inicial = null, embebido = false }: { inicial?: unknown
-  /** 28-11: dentro de Mi cuenta (tarjeta «Mis avisos en Telegram»), sin la cabecera de página. */
-  embebido?: boolean }) {
+/** Lo que la sección plegada de Mi cuenta muestra en su cabecera (30-11). `telegram`: @usuario, '' = vinculado sin
+ *  usuario, null = sin vincular. */
+export interface EstadoAvisos { telegram: string | null; resumen: ResumenAvisos }
+
+export default function MisAvisosClient({ inicial = null, embebido = false, onEstado }: { inicial?: unknown
+  /** 28-11: dentro de Mi cuenta (sección «Avisos en Telegram»), sin la cabecera de página. */
+  embebido?: boolean
+  /** 30-11: avisa cada cambio (interruptores, conectar/desconectar) para el resumen de la sección. */
+  onEstado?: (x: EstadoAvisos) => void }) {
   const Cabecera = embebido ? Nada : CabeceraPagina
   const confirmar = useConfirm()
   const [e, setE] = useState<Estado | null>(null)
@@ -62,6 +69,9 @@ export default function MisAvisosClient({ inicial = null, embebido = false }: { 
     return d as Estado
   }, [primera])
   useEffect(() => { cargar() }, [cargar])
+  useEffect(() => {
+    if (e && onEstado) onEstado({ telegram: e.conectado ? (e.conectado.usuario ?? '') : null, resumen: resumenAvisos(e.prefs, e.disponibles) })
+  }, [e, onEstado])
 
   // Esperando que toque "Iniciar" en Telegram: revisa cada 2,5 s (hasta 15 min, lo que dura el código).
   useEffect(() => {
