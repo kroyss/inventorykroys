@@ -449,7 +449,7 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
                         <button onClick={async () => {
                           if (!await confirm({ title: 'Eliminar cuenta', message: `¿Eliminar la cuenta "${a.name}"? Si tiene movimientos, se desactiva.`, confirmText: 'Eliminar', danger: true })) return
                           const r = await fetch(`/api/finance/accounts/${a.id}`, { method: 'DELETE' })
-                          if (r.ok) loadStatic()
+                          if (r.ok) { loadStatic(); loadCapital() }  // el capital suma/resta los saldos
                         }} className="text-xs px-2 py-1 rounded hover:bg-red-50 text-neutral-400 hover:text-red-600">Eliminar</button>
                       </td>
                     </tr>
@@ -475,7 +475,7 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
             const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
             setBusy(false)
             if (!r.ok) { setError((await r.json()).error ?? 'Error'); return }
-            setShowAcc(false); loadStatic()
+            setShowAcc(false); loadStatic(); loadCapital()  // saldos/deudas cambian el capital al instante
           }}
         />
       )}
