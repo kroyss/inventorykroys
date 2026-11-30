@@ -944,6 +944,10 @@ elige el **comprobante**: una imagen del chat, un archivo que subes (por ejemplo
 captura que pegas con **Ctrl+V**. Si ya viste el pago en el banco y no tienes imagen, marca **Pago ya confirmado**: pasa
 a Pagos ME ya verificado y queda «Confirmado a mano por {quien lo marcó} · sin comprobante». Con Pagos ME hace falta el
 comprobante o esa casilla.
+- Si el comprador manda los datos por partes, puedes cerrar la ventana para mirar el chat: lo que escribiste queda como
+  **borrador** de esa venta en ese navegador (7 días) y vuelve al abrir «Otra agencia» («Borrador recuperado · Empezar de
+  nuevo»), también desde Por confirmar o Pagos ME. Se borra al guardar. Un archivo subido o pegado se mantiene mientras
+  no recargues la página.
 - Al guardar, la venta deja de recibir los recordatorios de pago y sale de «Pedir pago». Arriba de la conversación
   queda su estado: «MRW · cobro a destino» (tócalo para corregir).
 - También se crea desde **Ventas → Por confirmar** o **Pagos ME**: en una venta sin pedido de MercadoEnvíos ni guía toca

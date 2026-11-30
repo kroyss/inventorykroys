@@ -122,6 +122,31 @@ export function BotonCorregirAgencia({ pack, onCambio }: { pack: string; onCambi
   )
 }
 
+// Borrador (29-11, pedido de SHOPIT_VE): el comprador manda sus datos por partes y hay que cerrar la ventana para ver el
+// chat. Lo escrito queda en este navegador por venta (localStorage, 7 días) y se borra al guardar. El archivo subido o
+// pegado queda en memoria mientras no se recargue la página (no se puede guardar en el navegador).
+const BORRADOR = 'otra-agencia-borrador:'
+const BORRADOR_DIAS = 7
+interface Borrador { agencia: string; datos: string; cobro: Cobro; adjunto: string | null; confirmado: boolean; at: number }
+const archivosBorrador = new Map<string, File>()
+function leerBorrador(pack: string): Borrador | null {
+  try {
+    const limite = Date.now() - BORRADOR_DIAS * 86_400_000
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i)
+      if (!k?.startsWith(BORRADOR)) continue
+      const at = Number((JSON.parse(localStorage.getItem(k) ?? '{}') as Partial<Borrador>).at) || 0
+      if (at < limite) localStorage.removeItem(k)
+    }
+    const b = JSON.parse(localStorage.getItem(BORRADOR + pack) ?? 'null') as Borrador | null
+    return b && typeof b.datos === 'string' ? b : null
+  } catch { return null }
+}
+function borrarBorrador(pack: string) {
+  archivosBorrador.delete(pack)
+  try { localStorage.removeItem(BORRADOR + pack) } catch { /* sin almacenamiento: nada que borrar */ }
+}
+
 /** Ventana de crear / corregir. Se usa también desde Por confirmar (sin adjuntos del chat: solo subir archivo). */
 export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuardado }: {
   pack: string; estado: Estado; adjuntos?: AdjuntoChat[]; onCerrar: () => void; onGuardado: (e: Estado) => void
@@ -129,18 +154,37 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
   const p = estado.pedido
   const { data: ses } = useSession()
   const conPagosME = tieneModulo(ses?.user, 'pagos_me')
-  const [agencia, setAgencia] = useState(p?.agencia ?? '')
-  const [datos, setDatos] = useState(p?.datos ?? '')
-  const [cobro, setCobro] = useState<Cobro>(p?.cobro ?? 'destino')
-  const [adjunto, setAdjunto] = useState<string | null>(null)
-  const [archivo, setArchivo] = useState<File | null>(null)
-  const [confirmado, setConfirmado] = useState(false)
+  const [borrador] = useState(() => leerBorrador(pack))
+  const [recuperado, setRecuperado] = useState(!!borrador)
+  const [agencia, setAgencia] = useState(borrador?.agencia ?? p?.agencia ?? '')
+  const [datos, setDatos] = useState(borrador?.datos ?? p?.datos ?? '')
+  const [cobro, setCobro] = useState<Cobro>(borrador?.cobro ?? p?.cobro ?? 'destino')
+  const [adjunto, setAdjunto] = useState<string | null>(borrador?.adjunto ?? null)
+  const [archivo, setArchivo] = useState<File | null>(() => archivosBorrador.get(pack) ?? null)
+  const [confirmado, setConfirmado] = useState(borrador?.confirmado ?? false)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const delChat = adjuntos.filter(esComprobante)
   const yaVerificado = p?.verificacion === 'valido'
   const faltaComprobante = conPagosME && !p && !archivo && !adjunto && !confirmado
+
+  // Guarda el borrador con cada cambio (solo si difiere de lo que ya estaba guardado en el pedido).
+  useEffect(() => {
+    const igual = agencia === (p?.agencia ?? '') && datos === (p?.datos ?? '') && cobro === (p?.cobro ?? 'destino')
+      && !adjunto && !confirmado && !archivo
+    if (archivo) archivosBorrador.set(pack, archivo); else archivosBorrador.delete(pack)
+    try {
+      if (igual) localStorage.removeItem(BORRADOR + pack)
+      else localStorage.setItem(BORRADOR + pack, JSON.stringify({ agencia, datos, cobro, adjunto, confirmado, at: Date.now() } satisfies Borrador))
+    } catch { /* sin almacenamiento (privado): la ventana sigue funcionando sin borrador */ }
+  }, [pack, p, agencia, datos, cobro, adjunto, confirmado, archivo])
+
+  const empezarDeNuevo = () => {
+    borrarBorrador(pack)
+    setAgencia(p?.agencia ?? ''); setDatos(p?.datos ?? ''); setCobro(p?.cobro ?? 'destino')
+    setAdjunto(null); setArchivo(null); setConfirmado(false); setRecuperado(false); setError(null)
+  }
 
   const tomarArchivo = useCallback((f: File | null) => {
     setError(null)
@@ -182,6 +226,7 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
     const b = await r?.json().catch(() => null)
     setGuardando(false)
     if (!r?.ok) return setError(b?.error ?? 'No se pudo guardar. Prueba de nuevo.')
+    borrarBorrador(pack)
     onGuardado(b as Estado)
   }
 
@@ -192,6 +237,15 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
         {conPagosME ? ' Pasa a Pagos ME para verificar el pago y después a Despachos con su etiqueta.' : ' Pasa a Despachos con su etiqueta.'}
         {' '}Se dejan de mandar los recordatorios de pago.
       </p>
+      {recuperado && (
+        <p className="rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-900">
+          Borrador recuperado: sigue donde lo dejaste.{' '}
+          <button type="button" onClick={empezarDeNuevo} className="font-medium underline hover:text-violet-700">Empezar de nuevo</button>
+        </p>
+      )}
+      {!recuperado && !p && (
+        <p className="text-xs text-neutral-500">Puedes cerrar para mirar el chat: lo que escribas queda guardado hasta que toques Guardar.</p>
+      )}
 
       <label className="block text-sm">
         <span className="font-medium text-neutral-800">Agencia</span>
@@ -240,6 +294,14 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
               </button>
             )
           })}
+          {adjunto && !archivo && !delChat.some(a => a.archivo === adjunto) && (
+            // Elegida en Mensajes y recuperada del borrador en otra pantalla (Por confirmar / Pagos ME, sin el chat).
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-md border-2 border-violet-600 bg-violet-50 text-center text-[10px] leading-tight text-violet-900">
+              Del chat ✓
+              <button type="button" onClick={() => setAdjunto(null)} aria-label="Quitar el comprobante"
+                className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-900/80 text-[11px] font-bold text-white hover:bg-neutral-900">✕</button>
+            </div>
+          )}
           {archivo && (
             <div className="relative h-16 w-16 overflow-hidden rounded-md border-2 border-violet-600 bg-neutral-50" title={archivo.name}>
               {vista
