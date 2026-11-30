@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { usePrimera } from '@/lib/primera'
 import { useSession } from 'next-auth/react'
 import { PageHeader } from '@/components/ui'
@@ -17,6 +17,7 @@ import InventarioCliente from './InventarioCliente'
 import SoportePanel from './SoportePanel'
 import { PanelPagos, type PestanaPagos } from './CobrosPanel'
 import Segmentos from './Segmentos'
+import SeccionPlegable from '@/components/ui/SeccionPlegable'
 import FranjaClientes from './FranjaClientes'
 import NegocioPanel from './NegocioPanel'
 import { Icono, Punto, Pliegue, type NombreIcono } from './Iconos'
@@ -137,10 +138,10 @@ function FraseCuenta({ e, hoy, corta = false }: { e: Empresa; hoy: string; corta
 // 28-11 (Fase 2): pestañas de Plataforma y de la ficha, con su nombre en la dirección.
 type Vista = 'uso' | 'negocio' | 'soporte' | 'programas' | 'novedades' | 'interno'
 const VISTA_URL: Record<Vista, string> = { uso: 'clientes', negocio: 'negocio', soporte: 'soporte', programas: 'ofertas', novedades: 'comunicacion', interno: 'interno' }
-type TabFicha = 'resumen' | 'plan' | 'modulos' | 'personas' | 'historial'
-const TABS_FICHA: { k: TabFicha; t: string }[] = [
-  { k: 'resumen', t: 'Resumen' }, { k: 'plan', t: 'Plan y pagos' }, { k: 'modulos', t: 'Módulos e IA' },
-  { k: 'personas', t: 'Personas' }, { k: 'historial', t: 'Historial' }]
+// 30-11 (el dueño): la ficha pasó de pestañas a secciones plegables con su estado en una línea (como Mi cuenta).
+// ?ficha= sigue abriendo esa sección ('resumen' = Cuenta), así que los enlaces guardados siguen sirviendo.
+type TabFicha = 'resumen' | 'uso' | 'contacto' | 'plan' | 'modulos' | 'personas' | 'historial' | 'acciones'
+const TABS_FICHA: TabFicha[] = ['resumen', 'uso', 'contacto', 'plan', 'modulos', 'personas', 'historial', 'acciones']
 function leerUrl(search: string) {
   const q = new URLSearchParams(search)
   const v = q.get('vista')
@@ -148,7 +149,46 @@ function leerUrl(search: string) {
   const vista = caso ? 'soporte' : ((Object.keys(VISTA_URL) as Vista[]).find(k => VISTA_URL[k] === v) ?? 'uso')
   const cliente = Number(q.get('cliente')) || null
   const f = q.get('ficha')
-  return { vista, caso, pagos: v === 'cobros', cliente, ficha: (TABS_FICHA.find(t => t.k === f)?.k ?? 'resumen') as TabFicha }
+  return { vista, caso, pagos: v === 'cobros', cliente, ficha: (TABS_FICHA.find(t => t === f) ?? 'resumen') as TabFicha }
+}
+
+/** Secciones de la ficha que se abren solas: Cómo lo usa siempre (es a lo que se entra casi siempre), Cuenta si pide
+ *  atención o está en prueba, Plan y pagos si vence en 7 días o menos, y la que pidió el enlace (?ficha=). */
+function porDefectoFicha(e: Empresa, hoy: string, pedida: TabFicha | null): Set<TabFicha> {
+  const s = new Set<TabFicha>(['uso'])
+  if (hoy) {
+    const f = fraseCuenta(e, hoy)
+    if (f.alerta || estadoEfectivo(e.estado, e.prueba_hasta, hoy) === 'prueba' || !e.is_active) s.add('resumen')
+    const d = e.estado === 'activo' && e.plan_hasta ? diasHasta(e.plan_hasta, hoy) : null
+    if (d != null && d <= 7) s.add('plan')
+  }
+  if (pedida && pedida !== 'resumen') s.add(pedida)
+  return s
+}
+
+/** El estado de cada sección de la ficha en una línea (y su chip de alerta). */
+function resumenFicha(e: Empresa, hoy: string) {
+  const f = hoy ? fraseCuenta(e, hoy) : null
+  const d = hoy && e.estado === 'activo' && e.plan_hasta ? diasHasta(e.plan_hasta, hoy) : null
+  const plan = e.plan ? `${e.plan.charAt(0).toUpperCase()}${e.plan.slice(1)}${e.escalon ? ` esc. ${e.escalon}` : ''}` : null
+  const mods = e.modulos.filter(m => m !== 'radar_dia')
+  const wa = e.registro?.whatsapp ?? e.admin_whatsapp ?? null
+  return {
+    cuenta: f ? [f.texto, f.extra].filter(Boolean).join(' · ') : '…',
+    cuentaAlerta: f?.alerta ? 'Atención' : null,
+    uso: e.cuentas ? `MercadoLibre: ${e.cuentas}` : 'Sin MercadoLibre conectado',
+    contacto: [wa ? `WhatsApp ${wa}` : 'sin WhatsApp', e.registro?.telegram ? 'Telegram' : null,
+      e.origen === 'autoregistro' ? 'se registró solo' : e.origen === 'radar' ? 'vino del Radar' : null].filter(Boolean).join(' · '),
+    plan: e.estado === 'propietario' ? 'Tu empresa: no paga'
+      : e.interna ? 'Interna: no paga ni vence'
+      : [plan ?? 'Sin plan pagado', e.ciclo, e.fundador ? 'Fundador' : null, e.plan_hasta ? `hasta ${ddmm(e.plan_hasta)}` : null,
+         e.inv_prueba_hasta ? `prueba Inventario hasta ${ddmm(e.inv_prueba_hasta)}` : null].filter(Boolean).join(' · '),
+    planAlerta: d == null || d > 7 ? null : d < 0 ? 'Vencido' : d === 0 ? 'Vence hoy' : `Vence en ${d} día${d === 1 ? '' : 's'}`,
+    modulos: `${mods.length} módulo${mods.length === 1 ? '' : 's'}${mods.length ? ` (${mods.slice(0, 3).join(', ')}${mods.length > 3 ? '…' : ''})` : ''} · IA ${e.ia_limite_mes == null ? 'sin límite' : 'con su saldo'}`,
+    personas: `${e.usuarios} ${e.usuarios === 1 ? 'persona' : 'personas'}${e.admins ? ` · ${e.admins}` : ''}`,
+    historial: e.estado === 'propietario' ? 'Tu empresa: sin altas ni pagos que contar' : 'Altas, pausas, pagos y cambios',
+    acciones: e.estado === 'propietario' ? 'Activar o desactivar' : 'Ver como cliente · pausar · eliminar',
+  }
 }
 
 const input = 'mt-1 w-full border border-neutral-300 rounded px-2 py-1.5 text-sm bg-white'
@@ -191,7 +231,12 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   // con lo que pide algo de ti (pagos, soporte, borradores) y la línea de IA.
   const [vista, setVista]       = useState<Vista>('uso')
   // 28-11 (uso real 14-28/11): el gasto de IA, que se mira casi a diario, pasó a Negocio; aquí queda lo ocasional.
-  const [interno, setInterno]   = useState<'auto' | 'telegram'>('auto')
+  // 30-11: secciones plegables (antes subpestañas); entra con la IA abierta, como antes.
+  const [interno, setInterno]   = useState<Set<'auto' | 'telegram'>>(() => new Set(['auto']))
+  const alternarInterno = (k: 'auto' | 'telegram') => setInterno(a => { const s = new Set(a); if (s.has(k)) s.delete(k); else s.add(k); return s })
+  const [resumenInterno, setResumenInterno] = useState<{ ia?: string; telegram?: string }>({})
+  const onResumenIA = useCallback((t: string) => setResumenInterno(r => ({ ...r, ia: t })), [])
+  const onResumenTelegram = useCallback((t: string) => setResumenInterno(r => ({ ...r, telegram: t })), [])
   const [novedadesSub, setNovedadesSub] = useState<'novedades' | 'curso' | 'alumnos'>('novedades')
   // 13-11 (el dueño, un solo panel por cliente): «Clientes» junta Uso y Cuentas y cobros. Los pagos por revisar se abren
   // desde «Por atender»; Vencen/Pagando son filtros de la lista; las personas viven en la ficha y el buscador las encuentra.
@@ -206,6 +251,8 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   // 28-11 (Fase 2): la ficha en pestañas. Se guarda con su empresa: al abrir otra, arranca en Resumen.
   const [ficha, setFicha]       = useState<{ id: number; tab: TabFicha } | null>(null)
   const tabFicha: TabFicha = ficha && ficha.id === abierta ? ficha.tab : 'resumen'
+  // 30-11: qué secciones de la ficha están abiertas (por cliente; al abrir otro, arranca con las de por defecto).
+  const [abiertasF, setAbiertasF] = useState<{ id: number; s: Set<TabFicha> } | null>(null)
 
   // 28-11 (Fase 2): la pestaña, el cliente abierto y la pestaña de su ficha viven en la dirección
   // (/plataforma?vista=clientes&cliente=12&ficha=plan): el enlace se puede guardar o compartir y «Atrás» vuelve.
@@ -352,6 +399,15 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   }
 
   const sel = empresas.find(e => e.id === abierta) ?? null
+  const abiertasSel: Set<TabFicha> = !sel ? new Set() : abiertasF?.id === sel.id ? abiertasF.s
+    : porDefectoFicha(sel, hoy, ficha?.id === sel.id ? ficha.tab : null)
+  const alternarF = (k: TabFicha) => {
+    if (!sel) return
+    const s = new Set(abiertasSel)
+    if (s.has(k)) s.delete(k)
+    else { s.add(k); setFicha({ id: sel.id, tab: k }) }
+    setAbiertasF({ id: sel.id, s })
+  }
   // Cobros trae la organización: se abre su primera empresa (la ficha muestra plan, usuarios y pagos de la cuenta).
   const abrirEmpresa = (id: number) => { setError(null); setAviso(null); setAbierta(id) }
   const abrirOrganizacion = (orgId: number) => {
@@ -428,11 +484,22 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
           {novedadesSub === 'novedades' ? <NovedadesCard /> : <AprendizajePanel sub={novedadesSub === 'curso' ? 'videos' : 'clientes'} />}
         </>
         : vista === 'programas' ? <ProgramasPanel hoy={hoy} visitas={inicial?.visitas ?? null} />
-        : vista === 'interno' ? <>
-          <Segmentos etiqueta="Interno" valor={interno} onCambio={setInterno} items={[
-            { k: 'auto', t: 'IA automática por cliente' }, { k: 'telegram', t: 'Avisos por Telegram' }]} />
-          {interno === 'auto' ? <IaClientesPanel /> : <AvisosTelegramCard />}
-        </> : <>
+        : vista === 'interno' ? (
+          // 30-11 (el dueño): secciones plegables con su estado en una línea (antes dos subpestañas). Avisos por
+          // Telegram va siempre montada (es liviana) para que su resumen se vea sin abrirla; la IA, al abrirla.
+          <div className="space-y-3">
+            <SeccionPlegable id="interno-ia" titulo="IA automática por cliente" icono={<Icono n="cohete" className="h-4 w-4" />}
+              resumen={resumenInterno.ia ?? 'Quién la tiene encendida y cuánto respondió sola (30 días)'}
+              abierta={interno.has('auto')} onAlternar={() => alternarInterno('auto')}>
+              <IaClientesPanel embebido onResumen={onResumenIA} />
+            </SeccionPlegable>
+            <SeccionPlegable id="interno-telegram" titulo="Avisos por Telegram" icono={<Icono n="megafono" className="h-4 w-4" />} siempreMontada
+              resumen={resumenInterno.telegram ?? 'Abrirlos a todas las empresas o solo a tu organización'}
+              abierta={interno.has('telegram')} onAlternar={() => alternarInterno('telegram')}>
+              <AvisosTelegramCard embebido onResumen={onResumenTelegram} />
+            </SeccionPlegable>
+          </div>
+        ) : <>
 
       <FranjaClientes pagos={pendientes.pagos} casos={pendientes.casos} refrescar={`${pendientes.pagos}-${pendientes.casos}`}
         onPagos={() => { setPestanaPagos('pendientes'); setVerPagos(true) }} onSoporte={() => verSoporte()}
@@ -553,22 +620,20 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                 <button onClick={() => setAbierta(null)} aria-label="Cerrar la ficha" className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"><Icono n="x" className="h-5 w-5" /></button>
               </div>
             </div>
-            <div role="tablist" aria-label="Ficha del cliente" className="flex shrink-0 gap-1 overflow-x-auto border-b border-neutral-200 px-3 [scrollbar-width:none]">
-              {TABS_FICHA.map(t => (
-                <button key={t.k} role="tab" aria-selected={tabFicha === t.k} onClick={() => setFicha({ id: sel.id, tab: t.k })}
-                  className={`shrink-0 whitespace-nowrap border-b-2 px-2.5 py-2 text-sm transition-colors ${tabFicha === t.k ? 'border-neutral-900 font-semibold text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>
-                  {t.t}{t.k === 'personas' ? <span className="ml-1 tabular-nums text-neutral-400">{sel.usuarios}</span> : null}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 space-y-5 text-sm">
+            {/* 30-11 (el dueño): secciones plegables con su estado en una línea (antes 5 pestañas que escondían el estado). */}
+            <div className="flex-1 overflow-y-auto overscroll-contain bg-neutral-50 px-3 py-3 space-y-2 text-sm">
               {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
               {aviso && <div className="bg-neutral-50 border border-neutral-200 text-neutral-700 px-3 py-2 rounded text-sm">{aviso}</div>}
-
-              {tabFicha === 'resumen' && <>
-              <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Cuenta</h3>
+              {(() => {
+                const r = resumenFicha(sel, hoy)
+                const sec = (k: TabFicha, titulo: string, icono: NombreIcono, resumen: string, alerta: string | null, contenido: ReactNode) => (
+                  <SeccionPlegable key={k} id={`ficha-${k}`} compacta titulo={titulo} icono={<Icono n={icono} className="h-3.5 w-3.5" />}
+                    resumen={resumen} alerta={alerta} abierta={abiertasSel.has(k)} onAlternar={() => alternarF(k)}>
+                    {contenido}
+                  </SeccionPlegable>
+                )
+                return <>
+              {sec('resumen', 'Cuenta', 'casa', r.cuenta, r.cuentaAlerta, <div className="space-y-2">
                 <div className="mb-2 space-y-0.5"><FraseCuenta e={sel} hoy={hoy} />
                   {sel.inventario && <LineaInventario u={sel.inventario} conPagos={sel.modulos.includes('pagos_me')} />}</div>
                 {sel.estado !== 'propietario' && sel.is_active && (
@@ -591,29 +656,76 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                     <div className="mt-2"><Cuenta e={sel} hoy={hoy} onGuardada={msg => { setAviso(msg); cargar() }} onError={setError} /></div>
                   </details>
                 )}
-              </section>
-
-              <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Cómo lo usa</h3>
+              </div>)}
+              {sec('uso', 'Cómo lo usa', 'repetir', r.uso, null, <>
                 <UsoFicha key={sel.id} empresaId={sel.id} />
-              </section>
-
-              <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Contacto</h3>
+              </>)}
+              {sec('contacto', 'Contacto', 'whatsapp', r.contacto, null, <>
                 <ContactoEmpresa key={sel.id} empresaId={sel.id} registro={sel.registro} origen={sel.origen} creada={sel.creada}
                   onGuardado={msg => { setError(null); setAviso(msg); cargar() }} onError={setError} />
-              </section>
-
-              {sel.id !== empresaActual && sel.is_active && (
-                <section className="border-t border-neutral-100 pt-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Ver como cliente</h3>
+              </>)}
+              {sec('plan', 'Plan y pagos', 'dinero', r.plan, r.planAlerta, <div className="space-y-4">
+                <PlanCliente key={sel.organizacion_id} hoy={hoy}
+                  d={{ organizacion_id: sel.organizacion_id, fundador: sel.fundador, estado: sel.estado, plan: sel.plan, escalon: sel.escalon,
+                    ciclo: sel.ciclo, plan_hasta: sel.plan_hasta, radar_pro_hasta: sel.radar_pro_hasta, radar_mes_hasta: sel.radar_mes_hasta ?? null,
+                    empresas: empresas.filter(x => x.organizacion_id === sel.organizacion_id).map(x => ({ id: x.id, nombre: x.nombre })) }}
+                  onCambio={msg => { setError(null); setAviso(msg); cargar() }} onError={msg => { setAviso(null); setError(msg) }} />
+                <div>
+                  <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500">Prueba de Inventario</h3>
+                <InventarioCliente key={sel.organizacion_id} organizacionId={sel.organizacion_id}
+                  onCambio={msg => { setError(null); setAviso(msg); cargar() }} onError={msg => { setAviso(null); setError(msg) }} />
+                </div>
+              </div>)}
+              {sec('modulos', 'Módulos e IA', 'pieza', r.modulos, null, <div className="space-y-4">
+                <div>
+                <div className="flex flex-wrap gap-1.5">
+                  {Object.entries(modulos).filter(([m]) => m !== 'radar_dia').map(([m, desc]) => (
+                    <button key={m} onClick={() => alternarModulo(sel, m)} title={desc} aria-pressed={sel.modulos.includes(m)}
+                      className={`px-2 py-0.5 rounded-full text-xs border ${
+                        sel.modulos.includes(m) ? 'bg-green-100 border-green-200 text-green-800' : 'bg-white border-neutral-200 text-neutral-400'
+                      }`}>
+                      {sel.modulos.includes(m) && <Icono n="check" className="mr-0.5 h-3 w-3" />}{m}{m === 'radar' && sel.modulos.includes('radar_dia') ? ' (solo día de prueba)' : ''}
+                    </button>
+                  ))}
+                </div>
+                {eligiendoRadar === sel.id && (
+                  <div className="mt-2 rounded-lg border border-neutral-200 bg-neutral-50 p-2.5 text-xs space-y-2">
+                    <p className="font-medium text-neutral-700">¿Cómo entra al Radar?</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button onClick={() => prenderRadar(sel, true)} className="btn-primary text-xs">Solo el día de prueba</button>
+                      <button onClick={() => prenderRadar(sel, false)} className="btn-secondary text-xs">Acceso completo (pagado)</button>
+                      <button onClick={() => setEligiendoRadar(null)} className="text-neutral-500 hover:text-neutral-800 px-2">Cancelar</button>
+                    </div>
+                    <p className="text-neutral-500">Día de prueba: sus usuarios entran solo los días del grupo de prueba vigente del Radar (Admin → Grupos). Para pasarlo a completo, apaga y vuelve a prender radar.</p>
+                  </div>
+                )}
+                <p className="text-xs text-neutral-400 mt-1.5">Tocar un módulo lo prende o lo apaga (pasa el mouse encima para ver qué es).</p>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-t border-neutral-100 pt-3">
+                <div>
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Créditos de IA</h3>
+                  <p className="text-xs text-neutral-400">Vacío = sin límite. Con un número, el cliente usa su saldo (no vence; se suma en Plan y pagos → Recargar, $0 = regalo). En tu empresa, el número es el tope del mes.</p>
+                </div>
+                <LimiteIA key={`${sel.id}-${sel.ia_limite_mes}`} valor={sel.ia_limite_mes} onGuardar={v => actualizar(sel, { ia_limite_mes: v })} />
+                </div>
+              </div>)}
+              {sec('personas', 'Personas', 'persona', r.personas, null, <>
+                <PersonasEmpresa key={sel.id} empresaId={sel.id} />
+              </>)}
+              {sec('historial', 'Historial', 'calendario', r.historial, null, <>
+              {/* 28-11 (Fase 2): la historia tiene su pestaña (antes plegada al fondo). */}
+              {sel.estado !== 'propietario'
+                ? <Historia key={`${sel.organizacion_id}-${sel.estado}-${sel.prueba_hasta}-${sel.is_active}`} organizacionId={sel.organizacion_id} />
+                : <p className="text-xs text-neutral-400">Es tu empresa: no tiene altas, pausas ni pagos que contar.</p>}
+              </>)}
+              {sec('acciones', 'Acciones', 'alerta', r.acciones, null, <div className="space-y-4">
+                {sel.id !== empresaActual && sel.is_active && (
+                  <div>
+                    <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500">Ver como cliente</h3>
                   <VerComoCliente key={sel.id} empresaId={sel.id} />
-                </section>
-              )}
-
-              {/* Acciones delicadas: al fondo y separadas */}
-              <section className="border-t border-neutral-100 pt-4 space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Acciones</h3>
+                  </div>
+                )}
+                <div className="space-y-2 border-t border-neutral-100 pt-3">
                 <div className="flex flex-wrap gap-2">
                   {/* 28-11 (el dueño: sin opciones repetidas): a un cliente se lo para con «Pausar» (arriba, en Cuenta);
                       desactivar queda dentro del paso de eliminar. Aquí solo para tus empresas, las internas (no se pausan) o para volver a activar. */}
@@ -639,75 +751,10 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                     onDesactivar={() => actualizar(sel, { is_active: false })}
                     onEliminada={msg => { setBorrar(null); setAbierta(null); setAviso(msg); cargar() }} />
                 )}
-              </section>
-              </>}
-              {tabFicha === 'plan' && <>
-              <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Plan y pagos</h3>
-                <PlanCliente key={sel.organizacion_id} hoy={hoy}
-                  d={{ organizacion_id: sel.organizacion_id, fundador: sel.fundador, estado: sel.estado, plan: sel.plan, escalon: sel.escalon,
-                    ciclo: sel.ciclo, plan_hasta: sel.plan_hasta, radar_pro_hasta: sel.radar_pro_hasta, radar_mes_hasta: sel.radar_mes_hasta ?? null,
-                    empresas: empresas.filter(x => x.organizacion_id === sel.organizacion_id).map(x => ({ id: x.id, nombre: x.nombre })) }}
-                  onCambio={msg => { setError(null); setAviso(msg); cargar() }} onError={msg => { setAviso(null); setError(msg) }} />
-              </section>
-
-              <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Prueba de Inventario</h3>
-                <InventarioCliente key={sel.organizacion_id} organizacionId={sel.organizacion_id}
-                  onCambio={msg => { setError(null); setAviso(msg); cargar() }} onError={msg => { setAviso(null); setError(msg) }} />
-              </section>
-
-
-              </>}
-              {tabFicha === 'modulos' && <>
-              <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500 mb-1.5">Módulos</h3>
-                <div className="flex flex-wrap gap-1.5">
-                  {Object.entries(modulos).filter(([m]) => m !== 'radar_dia').map(([m, desc]) => (
-                    <button key={m} onClick={() => alternarModulo(sel, m)} title={desc} aria-pressed={sel.modulos.includes(m)}
-                      className={`px-2 py-0.5 rounded-full text-xs border ${
-                        sel.modulos.includes(m) ? 'bg-green-100 border-green-200 text-green-800' : 'bg-white border-neutral-200 text-neutral-400'
-                      }`}>
-                      {sel.modulos.includes(m) && <Icono n="check" className="mr-0.5 h-3 w-3" />}{m}{m === 'radar' && sel.modulos.includes('radar_dia') ? ' (solo día de prueba)' : ''}
-                    </button>
-                  ))}
                 </div>
-                {eligiendoRadar === sel.id && (
-                  <div className="mt-2 rounded-lg border border-neutral-200 bg-neutral-50 p-2.5 text-xs space-y-2">
-                    <p className="font-medium text-neutral-700">¿Cómo entra al Radar?</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      <button onClick={() => prenderRadar(sel, true)} className="btn-primary text-xs">Solo el día de prueba</button>
-                      <button onClick={() => prenderRadar(sel, false)} className="btn-secondary text-xs">Acceso completo (pagado)</button>
-                      <button onClick={() => setEligiendoRadar(null)} className="text-neutral-500 hover:text-neutral-800 px-2">Cancelar</button>
-                    </div>
-                    <p className="text-neutral-500">Día de prueba: sus usuarios entran solo los días del grupo de prueba vigente del Radar (Admin → Grupos). Para pasarlo a completo, apaga y vuelve a prender radar.</p>
-                  </div>
-                )}
-                <p className="text-xs text-neutral-400 mt-1.5">Tocar un módulo lo prende o lo apaga (pasa el mouse encima para ver qué es).</p>
-              </section>
-
-              <section className="flex items-center justify-between gap-3">
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Créditos de IA</h3>
-                  <p className="text-xs text-neutral-400">Vacío = sin límite. Con un número, el cliente usa su saldo (no vence; se suma en Plan y pagos → Recargar, $0 = regalo). En tu empresa, el número es el tope del mes.</p>
-                </div>
-                <LimiteIA key={`${sel.id}-${sel.ia_limite_mes}`} valor={sel.ia_limite_mes} onGuardar={v => actualizar(sel, { ia_limite_mes: v })} />
-              </section>
-
-              </>}
-              {tabFicha === 'personas' && <>
-              <section>
-                <h3 className="sr-only">Personas ({sel.usuarios})</h3>
-                <PersonasEmpresa key={sel.id} empresaId={sel.id} />
-              </section>
-
-              </>}
-              {tabFicha === 'historial' && <>
-              {/* 28-11 (Fase 2): la historia tiene su pestaña (antes plegada al fondo). */}
-              {sel.estado !== 'propietario'
-                ? <Historia key={`${sel.organizacion_id}-${sel.estado}-${sel.prueba_hasta}-${sel.is_active}`} organizacionId={sel.organizacion_id} />
-                : <p className="text-xs text-neutral-400">Es tu empresa: no tiene altas, pausas ni pagos que contar.</p>}
-              </>}
+              </div>)}
+                </>
+              })()}
             </div>
           </aside>
         </div>

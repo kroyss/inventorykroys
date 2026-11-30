@@ -20,7 +20,11 @@ function Estado({ on, prueba, desde }: { on: boolean; prueba?: boolean; desde: s
     : <span className="text-xs px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-500">Apagada</span>
 }
 
-export default function IaClientesPanel() {
+export default function IaClientesPanel({ embebido = false, onResumen }: {
+  /** 30-11: dentro de Interno (sección plegable), sin título propio. */
+  embebido?: boolean
+  onResumen?: (texto: string) => void
+} = {}) {
   const [filas, setFilas] = useState<Fila[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [soloEncendidas, setSoloEncendidas] = useState(false)
@@ -30,6 +34,11 @@ export default function IaClientesPanel() {
       if (r.ok) setFilas(d.filas); else setError(d.error ?? 'No se pudo cargar')
     }).catch(() => setError('No se pudo cargar'))
   }, [])
+  useEffect(() => {
+    if (!filas || !onResumen) return
+    const n = filas.filter(f => f.preguntas?.modo === 'real' || f.mensajes?.encendido).length
+    onResumen(`${n} de ${filas.length} cliente${filas.length === 1 ? '' : 's'} con la IA encendida`)
+  }, [filas, onResumen])
   if (error) return <p className="text-sm text-red-600">{error}</p>
   if (!filas) return <p className="text-sm text-neutral-500">Cargando…</p>
   const on = (f: Fila) => f.preguntas?.modo === 'real' || f.mensajes?.encendido
@@ -43,7 +52,7 @@ export default function IaClientesPanel() {
     <section className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-neutral-900">IA automática por cliente</h2>
+          {!embebido && <h2 className="text-base font-semibold text-neutral-900">IA automática por cliente</h2>}
           <p className="text-sm text-neutral-500">Últimos 30 días. «Solas» = las que la IA mandó sin que nadie las viera. Primero las encendidas, de la que más la usa a la que menos. {encendidas} de {filas.length} la tienen encendida.</p>
         </div>
         <label className="flex items-center gap-2 text-sm text-neutral-600">
