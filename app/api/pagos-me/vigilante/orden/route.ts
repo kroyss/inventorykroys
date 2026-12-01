@@ -84,7 +84,8 @@ export async function POST(req: NextRequest) {
         await a.db.query(
           `UPDATE ml_ordenes o SET fuera_at = NOW(), fuera_por = NULL
            WHERE (o.id::text = $1 OR o.pack_id::text = $1) AND o.fuera_at IS NULL AND o.no_concretada_at IS NULL
-             AND NOT EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.venta IN (o.id::text, o.pack_id::text) AND e.impresa)`,
+             AND NOT EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.venta IN (o.id::text, o.pack_id::text) AND e.impresa
+                             AND NOT (e.carrier = 'AGENCIA' AND e.apartado IS NOT DISTINCT FROM 'cancelado'))`,
           [o.venta])
       }
     }

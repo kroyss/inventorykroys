@@ -55,8 +55,9 @@ export const SELECT_PAGOS = `
          p.verificacion, u.username AS verificado_por, p.verificado_at, p.nota,
          s.id AS sale_id, s.status AS sale_status, s.total_amount::float AS sale_total,
          EXISTS (SELECT 1 FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id
-                  WHERE e.venta = p.venta AND l.status <> 'DESCARTADO') AS en_despachos,
-         EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.venta = p.venta AND e.impresa) AS guia_impresa,
+                  WHERE e.venta = p.venta AND l.status <> 'DESCARTADO' AND NOT (e.carrier = 'AGENCIA' AND e.apartado IS NOT DISTINCT FROM 'cancelado')) AS en_despachos,
+         EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.venta = p.venta AND e.impresa
+                   AND NOT (e.carrier = 'AGENCIA' AND e.apartado IS NOT DISTINCT FROM 'cancelado')) AS guia_impresa,   -- 01-12: la de agencia cancelada no cuenta
          (SELECT e.apartado FROM despacho_etiquetas e WHERE e.venta = p.venta AND e.apartado IS NOT NULL LIMIT 1) AS apartado,
          -- 06-11 (Gerardo): la misma referencia (solo dígitos, 6 o más) en OTRAS ventas de los últimos 90 días: aviso,
          -- no bloquea (a veces un comprador paga dos compras juntas).

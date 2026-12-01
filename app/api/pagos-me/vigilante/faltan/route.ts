@@ -48,7 +48,9 @@ export async function POST(req: NextRequest) {
          LEFT JOIN ml_ordenes o ON o.id::text = x.venta
        )
        SELECT v.venta FROM v
-       WHERE EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.venta IN (v.venta, v.pack) AND e.impresa)`, [nuevas]) : { rows: [] }
+       -- 01-12: la etiqueta de otra agencia cancelada («Cambió a MercadoEnvíos») no cuenta: ese envío no salió.
+       WHERE EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.venta IN (v.venta, v.pack) AND e.impresa
+                       AND NOT (e.carrier = 'AGENCIA' AND e.apartado IS NOT DISTINCT FROM 'cancelado'))`, [nuevas]) : { rows: [] }
     const resuelta = new Set(resueltas.map(r => r.venta as string))
     const faltan = ordenes.filter(o => {
       const r = ya.get(o.venta)
