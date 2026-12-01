@@ -21,7 +21,7 @@ import type { ItemAviso } from './AvisosLista'
 // 25-11 (el dueño): los avisos de la PRUEBA llevan «¿Dudas? Escríbenos aquí · Telegram · Instagram» (ContactoDudas);
 // 25-11 también el de vencimiento del PLAN pagado (texto corto «¿Dudas?» para no saturar).
 // 30-11 (el dueño): el ámbar se acorta (fecha + Pagar + ¿Dudas?); «si no pagas se pausa…» queda para el rojo (mañana/hoy).
-// Y en los últimos 7 a 2 días de la PRUEBA, el admin sin Inventario ve «📦 Prueba Inventario gratis hasta el …»
+// Y en los últimos 7 a 2 días de la PRUEBA, el admin sin Inventario ve «📦 Activa Prueba Inventario Gratis →»
 // (ProbarInventario, lib/pruebaInventario.ts): va dentro de este aviso porque arriba se ve una sola franja.
 const AVISAR_DESDE = 5
 
@@ -42,7 +42,7 @@ function AvisoVence({ que, hasta, quedan, esAdmin, inventario }: {
       {esAdmin ? <Link href="/mi-plan" className="underline font-semibold whitespace-nowrap">Pagar mi plan →</Link> : '(El pago lo hace el administrador de la cuenta.)'}
       {inventario && <> <span className="whitespace-nowrap">·</span> <ProbarInventario hasta={ddmm(hasta)} incluye={inventario}
         claseBoton="font-semibold text-sky-800 underline underline-offset-2 hover:text-sky-950" /></>}
-      {' '}<span className="whitespace-nowrap">·</span> <ContactoDudas texto={que === 'prueba' ? '¿Dudas antes de pagar?' : '¿Dudas?'} />
+      {' '}<span className="whitespace-nowrap">·</span> <ContactoDudas />
     </div>
   )
 }

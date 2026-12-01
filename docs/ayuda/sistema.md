@@ -140,7 +140,7 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   prueba** y no lo renuevas, se pausa toda la cuenta como siempre (datos guardados); si lo renuevas, la prueba sigue
   hasta su fecha, o renuévalo directamente en Completo para quedarte con Inventario.
 - **Inventario en tu prueba gratis** (30-11-2026): en los **últimos 7 días** de tu prueba gratis (no el último día),
-  el administrador ve en el aviso de arriba **«📦 Prueba Inventario gratis hasta el DD/MM →»** (si todavía no tiene
+  el administrador ve en el aviso de arriba **«📦 Activa Prueba Inventario Gratis →»** (si todavía no tiene
   Inventario). La ventana dice qué incluye, que es gratis **hasta el mismo día que vence tu prueba** y cuánto cuesta
   **Completo** al mes en tu escalón. **Activar prueba gratis** lo prende al instante y te lleva a **Importar desde ML**
   (marcas tus publicaciones, pones su costo y ves cuánto te queda de cada venta). Es una sola vez. **Al pagar:** con
@@ -1709,9 +1709,9 @@ celular), siempre a la vista para todos. Abre en **Soporte** (y al lado, **Pregu
   pegan con **Ctrl+V**). Nos llega con la pantalla donde estabas. La respuesta aparece ahí mismo (un punto rojo en
   el botón avisa que te respondimos) y, si conectaste tu Telegram en **Mis avisos**, también te llega por Telegram.
 - **Durante la prueba gratis**, el aviso de arriba (los días que quedan, «ya empezó» y el de vencimiento) trae
-  **«¿Dudas? Escríbenos aquí»**, que abre este mismo Soporte con el mensaje listo para escribir, y los logos de
-  **Telegram** e **Instagram** (@comerciantedigital.ve) por si prefieres escribirnos por ahí. El aviso de que **tu
-  plan está por vencer** trae lo mismo («¿Dudas? Escríbenos aquí · Telegram · Instagram»).
+  **«¿Dudas?»** con tres íconos: el **globo verde** («Escríbenos aquí») abre este mismo Soporte con el mensaje listo
+  para escribir, y los logos de **Telegram** e **Instagram** (@comerciantedigital.ve) por si prefieres escribirnos por
+  ahí (al pasar el mouse sale el nombre de cada uno). El aviso de que **tu plan está por vencer** trae lo mismo.
   Puedes seguir escribiendo en el mismo caso (la caja para responder queda fija abajo, también en el celular);
   cuando se arregle, toca **✓ Ya se resolvió** (arriba del caso, al lado de «← Mis casos»).
 - **Casos abiertos siempre a la vista:** mientras tengas un caso sin resolver, abajo a la derecha sale una cajita con su

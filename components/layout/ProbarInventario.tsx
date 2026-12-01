@@ -29,7 +29,7 @@ export default function ProbarInventario({ hasta, incluye, claseBoton }: {
 
   return (
     <>
-      <button type="button" onClick={abrir} className={claseBoton}>📦 Prueba Inventario gratis hasta el {hasta} →</button>
+      <button type="button" onClick={abrir} className={claseBoton}>📦 Activa Prueba Inventario Gratis →</button>
       {abierta && <span className="block text-left">
         <Ventana titulo="Prueba Inventario gratis" onCerrar={() => { if (!activando) setAbierta(false) }}>
           <div className="space-y-3 text-left text-sm text-neutral-700">
