@@ -26,9 +26,19 @@ const AVISO_AUTOMATICO_ML = /n[uú]mero de gu[ií]a para tu env[ií]o es/i
 // 17-11 (el dueño: «¿por qué no le reportó su guía?»): la IA (o una persona) menciona la guía ANTES del despacho («ya
 // tiene la guía 1723…, sale el próximo día hábil») y eso se tomaba como el reporte: 27 compradores en 7 días se quedaron
 // sin el aviso de envío. Solo cuenta un mensaje escrito DESPUÉS de cerrar la jornada (cuando el paquete ya salió).
-function esReporteNuestro(m: MensajeML, guia: string, desde: string | Date | null) {
-  return m.propio && m.texto.includes(guia) && !AVISO_AUTOMATICO_ML.test(m.texto)
+// 01-12 (el dueño: «no le llegó la guía»): la IA de Mensajes respondió «sale hoy con la guía 1728… por ZOOM» DESPUÉS del
+// cierre y antes del reporte, y se tomó como el reporte: el comprador se quedó sin el aviso con el PDF. Lo que mandó la
+// IA nunca cuenta como reporte (solo una persona, el programa de escritorio o este Reportador).
+const normal = (t: string) => t.replace(/\s+/g, ' ').trim()
+function esReporteNuestro(m: MensajeML, guia: string, desde: string | Date | null, deIA: Set<string>) {
+  return m.propio && m.texto.includes(guia) && !AVISO_AUTOMATICO_ML.test(m.texto) && !deIA.has(normal(m.texto))
     && (!desde || new Date(m.fecha).getTime() >= new Date(desde).getTime())
+}
+/** Textos que la IA de Mensajes envió en esa conversación (ml_mensajes_ia). */
+async function textosDeIA(db: Pool, pack: number): Promise<Set<string>> {
+  const { rows } = await db.query<{ respuesta: string }>(
+    `SELECT respuesta FROM ml_mensajes_ia WHERE pack_id = $1 AND enviada_at IS NOT NULL AND respuesta IS NOT NULL`, [pack])
+  return new Set(rows.map(r => normal(r.respuesta)))
 }
 
 export type ResultadoApi = 'ENVIADO' | 'YA_ENVIADO' | 'SIN_CHAT' | 'RECHAZADO' | 'ERROR' | 'SIN_CONEXION' | 'SIMULADO'
@@ -156,8 +166,11 @@ export async function reportarLote(db: Pool, opciones: { simular: boolean; limit
       base.cuenta ??= orden.cuenta
       const mensaje = mensajeEnvio(elegirPlantilla(), config.bloque, paginaDe(cuenta, porVenta ? orden.cuenta : null), base.guia, base.carrier, e.agencia)
 
-      const antes = await mensajesDeOrden(db, orden.conexionId, orden.orden)
-      const previo = antes.find(m => esReporteNuestro(m, base.guia, e.despachada_at))
+      const [antes, deIA] = await Promise.all([
+        mensajesDeOrden(db, orden.conexionId, orden.orden),
+        textosDeIA(db, orden.orden.pack_id ?? orden.orden.id),
+      ])
+      const previo = antes.find(m => esReporteNuestro(m, base.guia, e.despachada_at, deIA))
       if (previo) {
         await cerrar('ENVIADO', 'ya tenía la guía en la conversación', previo.texto)
         procesados.push({ ...base, resultado: 'YA_ENVIADO', detalle: 'El comprador ya tenía esta guía en la conversación', mensaje: null })
@@ -189,7 +202,7 @@ export async function reportarLote(db: Pool, opciones: { simular: boolean; limit
       })
       // Relectura: la moderación de ML dice si el comprador lo recibe.
       const despues = await mensajesDeOrden(db, orden.conexionId, o).catch(() => [])
-      const nuestro = despues.filter(m => esReporteNuestro(m, base.guia, e.despachada_at)).pop()
+      const nuestro = despues.filter(m => esReporteNuestro(m, base.guia, e.despachada_at, deIA)).pop()
       const mod = nuestro?.moderacion ?? null
       if (mod && !['clean', 'non_moderated'].includes(mod)) {
         await cerrar('RECHAZADO', `moderación ${mod}`, mensaje)
