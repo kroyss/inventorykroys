@@ -192,8 +192,9 @@ export function PanelRetiros() {
                   {f.tipo === 'local'
                     ? <a href={`/ventas?venta=${encodeURIComponent(f.pack)}`} className="underline-offset-2 hover:text-neutral-800 hover:underline">Venta {f.pack}</a>
                     : <>Venta {f.pack} · {f.cuenta}</>}
-                  {' · '}<span className={f.vencida ? 'font-semibold text-red-700' : ''}>{f.vencida ? `venció el ${f.vence}: ¿viene o no?` : `apartado hasta el ${f.vence}`}</span>
-                  {f.impreso ? ' · etiqueta impresa' : ' · sin imprimir'}{f.registrada ? ' · registrada en Ventas' : ''}
+                  {/* Ya pagada (mig 205): sin fecha de vencimiento; su etiqueta se ve en la línea «Pagó antes». */}
+                  {!f.pagado && <>{' · '}<span className={f.vencida ? 'font-semibold text-red-700' : ''}>{f.vencida ? `venció el ${f.vence}: ¿viene o no?` : `apartado hasta el ${f.vence}`}</span>
+                  {f.impreso ? ' · etiqueta impresa' : ' · sin imprimir'}</>}{f.registrada ? ' · registrada en Ventas' : ''}
                 </span>
                 {f.pagado && (
                   <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">

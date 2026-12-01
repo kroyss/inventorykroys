@@ -189,10 +189,13 @@ function borrarBorrador(pack: string) {
 }
 
 /** Ventana de crear / corregir. Se usa también desde Por confirmar (sin adjuntos del chat: solo subir archivo). */
-export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuardado, entregaInicial = false }: {
+export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuardado, entregaInicial = false, retiro }: {
   pack: string; estado: Estado; adjuntos?: AdjuntoChat[]; onCerrar: () => void; onGuardado: (e: Estado) => void
-  /** Abrir directo en «Entrega personal · ya pagó» (desde Envío por fuera → Retiro personal → Ya pagó). */
+  /** Abrir directo en «Retiro personal · Ya pagó» (cabecera: estaba marcada «paga al retirar» y al final pagó antes). */
   entregaInicial?: boolean
+  /** Desde «Envío por fuera» (01-12, una sola pantalla): «Retiro personal» es una opción más junto a las agencias y
+   *  los botones de cobro pasan a «Paga al retirar» / «Ya pagó». `marcar` = paga al retirar (mig 203). */
+  retiro?: { puede: boolean; motivo: string | null; marcar: () => Promise<unknown> }
 }) {
   const p = estado.pedido
   const { data: ses } = useSession()
@@ -205,8 +208,15 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
     entregaInicial || estado.soloEntrega ? 'entrega' : borrador?.cobro ?? p?.cobro ?? 'destino')
   // Entrega personal ya pagada (mig 205): sin agencia ni tipo de envío; la etiqueta dice ENTREGA PERSONAL.
   const entrega = cobro === 'entrega'
+  // «Retiro personal · Paga al retirar»: no pide datos ni comprobante; solo marca el retiro (no se guarda en borrador).
+  const [alRetirar, setAlRetirar] = useState(false)
+  const esRetiro = entrega || alRetirar
   // Volver a «otra agencia» se puede salvo que la venta esté marcada como retiro personal (paga al retirar).
   const puedeAgencia = !estado.soloEntrega
+  const puedeRetiro = !!retiro?.puede
+  const desdeEnvio = !!retiro
+  const elegirAgencia = (a: string) => { setAgencia(a); setAlRetirar(false); if (entrega) setCobro('destino'); setError(null) }
+  const agenciaRef = useRef<HTMLInputElement>(null)
   const [adjunto, setAdjunto] = useState<string | null>(borrador?.adjunto ?? null)
   const [archivo, setArchivo] = useState<File | null>(() => archivosBorrador.get(pack) ?? null)
   const [confirmado, setConfirmado] = useState(borrador?.confirmado ?? false)
@@ -261,7 +271,15 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
 
   const guardar = async () => {
     setError(null)
-    if (!entrega && !agencia.trim()) return setError('Escribe la agencia')
+    if (alRetirar) {
+      if (!retiro) return
+      setGuardando(true)
+      try { await retiro.marcar() } catch (e) { setGuardando(false); return setError(e instanceof Error ? e.message : 'No se pudo') }
+      setGuardando(false)
+      borrarBorrador(pack)
+      return onGuardado(estado)
+    }
+    if (!entrega && !agencia.trim()) return setError('Elige o escribe la agencia (o «Retiro personal»)')
     if (!datos.trim()) return setError(entrega ? 'Escribe los datos del comprador (al menos su nombre)' : 'Pega los datos de envío del comprador')
     if (faltaComprobante) return setError('Falta el comprobante de pago: elige uno del chat, súbelo o pégalo con Ctrl+V. O marca «Pago ya confirmado».')
     setGuardando(true)
@@ -279,24 +297,10 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
   }
 
   return (
-    <Ventana titulo={entrega ? (p ? 'Corregir entrega personal' : 'Entrega personal · ya pagó') : p ? 'Corregir envío por otra agencia' : 'Despachar por otra agencia'} onCerrar={onCerrar}>
-      {entrega ? (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-950">
-          <p className="font-medium">El comprador ya pagó y pasa a buscarlo.</p>
-          <p className="mt-0.5 text-xs text-amber-900">
-            {conPagosME ? 'Pasa a Pagos ME para verificar el pago; s' : 'S'}u etiqueta «ENTREGA PERSONAL» entra al lote de Despachos para imprimirla con las demás
-            (no va a manifiestos ni a Guías de otras agencias). Queda en Despachos → Retiros hasta que toques «Entregado».
-          </p>
-          {puedeAgencia && (
-            <button type="button" onClick={() => setCobro('destino')} className="mt-1.5 text-xs font-medium text-amber-900 underline underline-offset-2 hover:text-amber-700">
-              ← No, va por una agencia
-            </button>
-          )}
-        </div>
-      ) : (
+    <Ventana titulo={p ? (entrega ? 'Corregir retiro personal (ya pagó)' : 'Corregir envío por otra agencia') : desdeEnvio ? 'Envío por fuera' : entrega ? 'Retiro personal · ya pagó' : 'Despachar por otra agencia'} onCerrar={onCerrar}>
+      {!p && (
         <p className="text-sm text-neutral-600">
-          Para cuando el comprador pide MRW, Domesa u otra agencia fuera de MercadoEnvíos.
-          {conPagosME ? ' Pasa a Pagos ME para verificar el pago y después a Despachos con su etiqueta.' : ' Pasa a Despachos con su etiqueta.'}
+          {desdeEnvio ? 'No sale por MercadoEnvíos: elige la agencia o «Retiro personal».' : esRetiro ? 'El comprador ya pagó y pasa a buscarlo.' : 'Para cuando el comprador pide MRW, Domesa u otra agencia fuera de MercadoEnvíos.'}
           {' '}Se dejan de mandar los recordatorios de pago.
         </p>
       )}
@@ -310,43 +314,84 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
         <p className="text-xs text-neutral-500">Puedes cerrar para mirar el chat: lo que escribas queda guardado hasta que toques Guardar.</p>
       )}
 
-      {!entrega && (
-        <>
-          <div className="text-sm">
-            <label htmlFor={`agencia-${pack}`} className="font-medium text-neutral-800">Agencia</label>
-            <input id={`agencia-${pack}`} list={`agencias-${pack}`} value={agencia} onChange={e => setAgencia(e.target.value)} maxLength={40}
-              placeholder="MRW, Domesa…" className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-base sm:text-sm focus:border-neutral-500 focus:outline-none uppercase" autoFocus={!p} />
-            <datalist id={`agencias-${pack}`}>{estado.sugerencias.filter(a => a !== ENTREGA_PERSONAL).map(a => <option key={a} value={a} />)}</datalist>
-            {/* Atajos (01-12, SHOPIT_VE): las agencias más usadas y «Entrega personal» (pagó antes y pasa a buscarlo). */}
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {estado.sugerencias.filter(a => a !== ENTREGA_PERSONAL).slice(0, 5).map(a => (
-                <button key={a} type="button" onClick={() => setAgencia(a)} aria-pressed={agencia.trim().toUpperCase() === a}
-                  className={`rounded-full border px-2.5 py-1 text-xs font-medium ${agencia.trim().toUpperCase() === a ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}`}>
+      {/* 01-12 (el dueño): una sola pantalla. «Retiro personal» es una opción más junto a las agencias y los mismos
+          botones de cobro pasan a «Paga al retirar» / «Ya pagó». */}
+      {(puedeAgencia || desdeEnvio || entrega) && (
+        <div className="text-sm">
+          <span className="font-medium text-neutral-800">¿Por dónde sale?</span>
+          <div className="mt-1 flex flex-wrap gap-1.5">
+            {puedeAgencia && estado.sugerencias.filter(a => a !== ENTREGA_PERSONAL).slice(0, 5).map(a => {
+              const activa = !esRetiro && agencia.trim().toUpperCase() === a
+              return (
+                <button key={a} type="button" onClick={() => elegirAgencia(a)} aria-pressed={activa}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium ${activa ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}`}>
                   {a}
                 </button>
-              ))}
-              <button type="button" onClick={() => setCobro('entrega')}
-                title="El comprador ya pagó y pasa a buscarlo: sin agencia, la etiqueta sale como ENTREGA PERSONAL"
-                className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:border-amber-500 hover:bg-amber-100">
-                Entrega personal
+              )
+            })}
+            {puedeAgencia && esRetiro && (
+              <button type="button" onClick={() => { elegirAgencia(''); setTimeout(() => agenciaRef.current?.focus(), 0) }}
+                className="rounded-full border border-dashed border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-600 hover:border-neutral-500">
+                Otra agencia…
               </button>
-            </div>
+            )}
+            {(desdeEnvio || entrega) && (
+              <button type="button" aria-pressed={esRetiro} disabled={!esRetiro && !puedeRetiro}
+                onClick={() => { if (!esRetiro) { setAlRetirar(true); setError(null) } }}
+                title={!esRetiro && !puedeRetiro ? retiro?.motivo ?? 'No se puede en esta venta' : 'Pasa a buscarlo'}
+                className={`rounded-full border px-2.5 py-1 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${esRetiro ? 'border-amber-600 bg-amber-500 text-white' : 'border-amber-300 bg-amber-50 text-amber-900 enabled:hover:border-amber-500 enabled:hover:bg-amber-100'}`}>
+                Retiro personal
+              </button>
+            )}
           </div>
-
-          <div className="text-sm">
-            <span className="font-medium text-neutral-800">Envío</span>
-            <div className="mt-1 grid grid-cols-3 gap-2">
-              {(['destino', 'origen', 'casillero'] as const).map(c => (
-                <button key={c} type="button" onClick={() => setCobro(c)}
-                  className={`rounded-lg border px-2 py-2 text-xs font-medium sm:px-3 sm:text-sm ${cobro === c ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}`}>
-                  {COBRO[c]}
-                </button>
-              ))}
-            </div>
-          </div>
-        </>
+          {!esRetiro && puedeAgencia && (
+            <>
+              <input id={`agencia-${pack}`} ref={agenciaRef} list={`agencias-${pack}`} value={agencia} onChange={e => setAgencia(e.target.value)} maxLength={40}
+                aria-label="Agencia" placeholder="Agencia: MRW, Domesa…" className="mt-1.5 w-full rounded-lg border border-neutral-300 px-3 py-2 text-base sm:text-sm focus:border-neutral-500 focus:outline-none uppercase" autoFocus={!p && !desdeEnvio} />
+              <datalist id={`agencias-${pack}`}>{estado.sugerencias.filter(a => a !== ENTREGA_PERSONAL).map(a => <option key={a} value={a} />)}</datalist>
+            </>
+          )}
+          {!esRetiro && !puedeRetiro && desdeEnvio && retiro?.motivo && (
+            <p className="mt-1 text-xs text-neutral-500">Retiro personal: {retiro.motivo}</p>
+          )}
+        </div>
       )}
 
+      <div className="text-sm">
+        <span className="font-medium text-neutral-800">{esRetiro ? '¿Cuándo paga?' : 'Envío'}</span>
+        {esRetiro ? (
+          <div className="mt-1 grid grid-cols-2 gap-2">
+            <button type="button" disabled={!puedeRetiro && !alRetirar} onClick={() => { setAlRetirar(true); if (entrega) setCobro('destino'); setError(null) }}
+              title={!puedeRetiro && !alRetirar ? 'Aquí no se puede cambiar a «paga al retirar»' : undefined}
+              className={`rounded-lg border px-2 py-2 text-xs font-medium sm:px-3 sm:text-sm disabled:cursor-not-allowed disabled:opacity-50 ${alRetirar ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 enabled:hover:border-neutral-500'}`}>
+              Paga al retirar
+            </button>
+            <button type="button" onClick={() => { setAlRetirar(false); setCobro('entrega'); setError(null) }}
+              className={`rounded-lg border px-2 py-2 text-xs font-medium sm:px-3 sm:text-sm ${entrega ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}`}>
+              Ya pagó
+            </button>
+          </div>
+        ) : (
+          <div className="mt-1 grid grid-cols-3 gap-2">
+            {(['destino', 'origen', 'casillero'] as const).map(c => (
+              <button key={c} type="button" onClick={() => setCobro(c)}
+                className={`rounded-lg border px-2 py-2 text-xs font-medium sm:px-3 sm:text-sm ${cobro === c ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}`}>
+                {COBRO[c]}
+              </button>
+            ))}
+          </div>
+        )}
+        {alRetirar && (
+          <p className="mt-1.5 text-xs text-neutral-600">La unidad queda apartada. Su etiqueta sale en Despachos → Retiros; cuando venga y pague: «Entregado», si no viene: «No retiró».</p>
+        )}
+        {entrega && (
+          <p className="mt-1.5 text-xs text-neutral-600">
+            {conPagosME ? 'El pago se verifica en Pagos ME y s' : 'S'}u etiqueta «ENTREGA PERSONAL» (sin fecha) entra al lote de Despachos para imprimirla con las demás. Cuando venga: «Entregado» en Despachos → Retiros.
+          </p>
+        )}
+      </div>
+
+      {!alRetirar && <>
       <label className="block text-sm">
         <span className="font-medium text-neutral-800">{entrega ? 'Datos del comprador' : 'Datos de envío'}</span>
         <span className="ml-1 text-neutral-500">{entrega
@@ -422,11 +467,13 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
         ))}
       </div>
 
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      </>}
+
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={onCerrar} className="btn-secondary text-sm">Cancelar</button>
         <button type="button" onClick={guardar} disabled={guardando} className="btn-primary text-sm">
-          {guardando ? 'Guardando…' : p ? 'Guardar cambios' : conPagosME && !confirmado ? 'Guardar y pasar a Pagos ME' : 'Guardar y pasar a Despachos'}
+          {guardando ? 'Guardando…' : alRetirar ? 'Marcar retiro personal' : p ? 'Guardar cambios' : conPagosME && !confirmado ? 'Guardar y pasar a Pagos ME' : 'Guardar y pasar a Despachos'}
         </button>
       </div>
     </Ventana>

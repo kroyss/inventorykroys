@@ -519,9 +519,10 @@ Los mensajes de tus ventas en MercadoLibre (posventa), de todas tus cuentas, par
 - **Arriba de la conversación, el color es solo para lo que avisa:** publicación pausada o agotada, «⚠ SOLO TEALCA»,
   «⚠ Sin envío gratis» y la IA con algo pendiente. Lo demás va como texto: la cuenta, el color del producto, «● Activa ·
   N disp.» (con el lápiz para cambiar el stock), «Gratis ZOOM y TEALCA», **Ver ME ↗**, **Calificar** y **Envío por
-  fuera** (01-12: una sola entrada para lo que no sale por MercadoEnvíos; al tocarla eliges **Otra agencia** —MRW,
-  Domesa…, ver Despachos → Otra agencia— o **Retiro personal** —pasa a buscarlo; ahí eliges **Paga al retirar** o **Ya
-  pagó**, ver Despachos → Retiro personal—). Ya elegido, queda su estado: «MRW · Cobro Destino», «Retiro personal · por
+  fuera** (01-12: una sola entrada y una sola pantalla para lo que no sale por MercadoEnvíos: en **¿Por dónde sale?**
+  eliges la agencia —MRW, Domesa…, ver Despachos → Otra agencia— o **Retiro personal** —pasa a buscarlo—, y abajo cómo
+  paga: Cobro Destino / Pagado en Origen / Casillero, o con retiro **Paga al retirar** / **Ya pagó**, ver Despachos →
+  Retiro personal). Ya elegido, queda su estado: «MRW · Cobro Destino», «Retiro personal · por
   retirar» o «Entrega personal · pagó antes», con Entregado / No retiró / Quitar (y **Ya pagó** si al final pagó antes).
 - **Calificar desde la conversación:** arriba, junto al comprador y el número de venta, un botón dice cómo está su
   calificación: **☆ Calificar** (con un reloj si está en tus días de espera: la fecha sale al pasar el cursor) o **✓ Calificada: concretada / no concretada**.
@@ -949,8 +950,8 @@ unidad queda normal («1 - …»). La **ⓘ** junto al título resume cómo func
    con los de ese día para bajar el que necesites. La jornada se abre sola con el primer lote.
 
 **Retiro personal (01-12):** cuando el comprador de una venta de MercadoLibre pasa a buscarlo, en **Mensajes**, arriba de
-la conversación (o en Por confirmar / Pagos ME), toca **Envío por fuera → Retiro personal** y elige **¿Cuándo paga?**:
-**Paga al retirar** (lo que sigue) o **Ya pagó** (ver «Entrega personal ya pagada» más abajo). Paga al retirar (sale si la
+la conversación (o en Por confirmar / Pagos ME), toca **Envío por fuera**, elige **Retiro personal** al lado de las agencias y abajo **¿Cuándo paga?**: **Paga al
+retirar** (lo que sigue) o **Ya pagó** (ver «Entrega personal ya pagada» más abajo). Paga al retirar (sale si la
 venta no tiene pedido de MercadoEnvíos u otra
 agencia ni guía en Despachos). Desde ese momento:
 - La mercancía queda **apartada**: la unidad cuenta como comprometida (no se vuelve a ofrecer en MercadoLibre) mientras
@@ -986,14 +987,14 @@ agencia ni guía en Despachos). Desde ese momento:
   por Calificaciones, Pagos ME ni el Reportador (no es de MercadoLibre).
 
 **Entrega personal ya pagada (01-12):** el comprador **paga antes** y después pasa a buscarlo. Es como un Cobro Destino,
-solo que no se envía. Se elige en **Envío por fuera → Retiro personal → Ya pagó**, o en la ventana de **Otra agencia**
-con el botón **Entrega personal** (al lado de las agencias). Si la marcaste «paga al retirar» y al final pagó antes,
-toca **Ya pagó** arriba de la conversación.
+solo que no se envía. Se elige en **Envío por fuera → Retiro personal → Ya pagó** (la misma pantalla de las agencias).
+Si la marcaste «paga al retirar» y al final pagó antes, toca **Ya pagó** arriba de la conversación.
 - Misma ventana que una agencia, sin agencia ni Cobro Destino / Pagado en Origen: **Datos del comprador** (nombre,
   cédula, teléfono y una nota si hace falta) y el **comprobante** (del chat, subido o pegado), o «Pago ya confirmado».
 - El pago va a **Pagos ME / Por confirmar** para verificarlo, como cualquier pedido de agencia («Entrega personal · pagó
   antes»). Verificado, su etiqueta **ENTREGA PERSONAL** («PAGADO · RETIRA EN PERSONA», venta y datos del comprador) entra
-  al **lote de Despachos** y se imprime **con todas las demás** al armar los paquetes. Sin Pagos ME entra directo.
+  al **lote de Despachos** y se imprime **con todas las demás** al armar los paquetes (sin fecha de vencimiento; abajo
+  lleva el producto y la nota del paquete, como las de agencia). Sin Pagos ME entra directo.
 - **No** va a manifiestos, ni a **Guías Tealca y otras agencias**, ni al Reportador: nadie la transporta.
 - Además queda en **Despachos → Retiros personales** con «Pagó antes» (estado del pago y de la etiqueta; su etiqueta no se
   imprime ahí). Cuando la retira: **Entregado** (concretada; con inventario se registra en Por confirmar como siempre).
