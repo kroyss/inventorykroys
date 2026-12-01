@@ -64,6 +64,8 @@ export interface PorConfirmar {
   despacho: 'en_lote' | 'impresa' | 'reportada' | null   // reportada = la guía ya se le escribió al comprador (26-10)
   /** 22-11: comprada antes de prender el inventario, pero todavía en curso (pago por verificar o guía en el lote). */
   antesInventario?: boolean
+  /** 01-12 (mig 203): retiro personal: por retirar (no vence) o ya entregado (falta registrarla). */
+  retiroPersonal?: 'espera' | 'entregado'
 }
 
 
@@ -93,7 +95,8 @@ export async function ventasPorConfirmar(db: Pool, desde: string | null = null) 
             p.banco_nivel, p.banco_motivo, p.banco_mov, p.banco_at,
             (SELECT CASE WHEN bool_or(e.reportado_at IS NOT NULL) THEN 'reportada' WHEN bool_or(e.impresa) THEN 'impresa' ELSE 'en_lote' END FROM despacho_etiquetas e
              WHERE e.venta IN (o.id::text, o.pack_id::text)) AS despacho,
-            (p.verificacion IS NULL OR p.verificacion = 'invalido') AND o.fecha < NOW() - make_interval(days => $1) AS vencida,
+            (p.verificacion IS NULL OR p.verificacion = 'invalido') AND o.retiro_estado IS NULL AND o.fecha < NOW() - make_interval(days => $1) AS vencida,
+            o.retiro_estado,
             ($4::timestamptz IS NOT NULL AND o.fecha < $4) AS antes_inventario,
             o.cal_vendedor IS NOT NULL AS calificada, COALESCE(o.cal_concretada, FALSE) AS cal_concretada
      FROM ml_ordenes o
@@ -106,7 +109,7 @@ export async function ventasPorConfirmar(db: Pool, desde: string | null = null) 
      LEFT JOIN ml_conversaciones c ON c.pack_id = COALESCE(o.pack_id, o.id)
      WHERE o.fecha > NOW() - make_interval(days => GREATEST($2::int, $3::int))
        AND (o.fecha > NOW() - make_interval(days => $2)
-            OR (p.verificacion <> 'invalido' AND o.fecha > NOW() - make_interval(days => $3)))
+            OR ((p.verificacion <> 'invalido' OR o.retiro_estado IN ('espera', 'entregado')) AND o.fecha > NOW() - make_interval(days => $3)))
        AND COALESCE(o.estado, '') <> 'cancelled' AND o.no_concretada_at IS NULL AND o.fuera_at IS NULL
        AND o.sin_inv_at IS NULL       -- mig 183: quitada de pendientes con «Sin inventario»
        AND o.venta_local_id IS NULL   -- mig 165: enlazada a la venta LOCAL que se registró a mano
@@ -199,6 +202,7 @@ export async function ventasPorConfirmar(db: Pool, desde: string | null = null) 
       escribio: escribioDe.get(r.numero) ?? [], nota: !!r.tiene_nota,
       vencida: r.vencida, sinStock, despacho: r.despacho ?? null,
       ...(r.antes_inventario ? { antesInventario: true } : {}),
+      ...(r.retiro_estado === 'espera' || r.retiro_estado === 'entregado' ? { retiroPersonal: r.retiro_estado } : {}),
       ...(r.vencida && r.calificada && r.cal_concretada ? { concretadaSinVenta: true } : {}),
       calificada: !!r.calificada,
       calNoConcretada: !!r.calificada && !r.cal_concretada,

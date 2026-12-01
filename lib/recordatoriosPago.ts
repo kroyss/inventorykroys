@@ -153,9 +153,9 @@ export const SQL_CANDIDATOS = `
   FROM o
   LEFT JOIN ml_recordatorios r ON r.pack_id = o.pack
   WHERE r.detenido IS NULL
-    -- Toda orden de la venta: ni cancelada ni calificada.
+    -- Toda orden de la venta: ni cancelada ni calificada (ni retiro personal, mig 203: paga al retirar).
     AND NOT EXISTS (SELECT 1 FROM ml_ordenes o2 WHERE COALESCE(o2.pack_id, o2.id) = o.pack
-                      AND (o2.estado = 'cancelled' OR o2.cal_vendedor IS NOT NULL))
+                      AND (o2.estado = 'cancelled' OR o2.cal_vendedor IS NOT NULL OR o2.retiro_estado IS NOT NULL))
     AND NOT EXISTS (SELECT 1 FROM me_pagos p WHERE p.venta IN (o.id::text, o.pack::text) AND p.verificacion <> 'invalido')
     AND NOT EXISTS (SELECT 1 FROM sales v WHERE v.ml_order_number IN (o.id::text, o.pack::text))
     AND NOT EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.venta IN (o.id::text, o.pack::text))

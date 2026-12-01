@@ -518,8 +518,10 @@ Los mensajes de tus ventas en MercadoLibre (posventa), de todas tus cuentas, par
   salió.
 - **Arriba de la conversación, el color es solo para lo que avisa:** publicación pausada o agotada, «⚠ SOLO TEALCA»,
   «⚠ Sin envío gratis» y la IA con algo pendiente. Lo demás va como texto: la cuenta, el color del producto, «● Activa ·
-  N disp.» (con el lápiz para cambiar el stock), «Gratis ZOOM y TEALCA», **Ver ME ↗**, **Calificar** y **Otra agencia**
-  (despachar por MRW, Domesa u otra agencia: ver Despachos → Otra agencia).
+  N disp.» (con el lápiz para cambiar el stock), «Gratis ZOOM y TEALCA», **Ver ME ↗**, **Calificar**, **Otra agencia**
+  (despachar por MRW, Domesa u otra agencia: ver Despachos → Otra agencia) y **Retiro personal** (pasa a buscarlo y paga
+  al retirar: ver Despachos → Retiro personal; mientras espera dice «Retiro personal · por retirar» con Entregado / No
+  retiró / Quitar).
 - **Calificar desde la conversación:** arriba, junto al comprador y el número de venta, un botón dice cómo está su
   calificación: **☆ Calificar** (con un reloj si está en tus días de espera: la fecha sale al pasar el cursor) o **✓ Calificada: concretada / no concretada**.
   Al tocarlo eliges **Concretada**, **No concretada** o **No concretada · sin problema** (compra duplicada o anulada de
@@ -944,6 +946,27 @@ unidad queda normal («1 - …»). La **ⓘ** junto al título resume cómo func
    todos los envíos de la jornada. **No se baja nada solo:** los manifiestos quedan guardados y se bajan con el botón
    **Manifiestos** (en el aviso de la jornada recién cerrada y en el historial de cada jornada), que abre una ventana
    con los de ese día para bajar el que necesites. La jornada se abre sola con el primer lote.
+
+**Retiro personal (01-12):** cuando el comprador de una venta de MercadoLibre pasa a buscarlo y **paga al retirar**, en
+**Mensajes**, arriba de la conversación, toca **Retiro personal** (sale si la venta no tiene pedido de MercadoEnvíos u otra
+agencia ni guía en Despachos). Desde ese momento:
+- La mercancía queda **apartada**: la unidad cuenta como comprometida (no se vuelve a ofrecer en MercadoLibre) mientras
+  espera, sin el tope de 8 días.
+- No le llegan **recordatorios de pago** y en **Calificaciones** no se da por no concretada sola: si pasa el plazo sin
+  cerrarla, queda en «revisar». Ojo: MercadoLibre la concreta sola a los 7 días de la compra; por eso la etiqueta dice
+  «Apartado hasta» el día 6.
+- En **Despachos → Retiros personales** aparece con su **etiqueta** (térmica 100 × 150 mm: RETIRO PERSONAL, comprador,
+  venta, cuenta, compra, apartado hasta, productos y espacio para anotar entrega y pago). **Etiqueta** imprime una;
+  **Imprimir N sin imprimir** (o las que marques) imprime varias, una por página.
+- Cuando viene: **Entregado** (en Despachos o arriba de la conversación). En Calificaciones queda **concretada**. Con
+  inventario, regístrala en **Ventas → Por confirmar** como siempre («✓ Retiro entregado · regístrala»): ahí se descuenta
+  del stock; hasta entonces la unidad sigue apartada. Sin inventario sale de pendientes como «Ya la despaché por fuera».
+- Si no viene: **No retiró** → queda «No se concretó» (motivo «No retiró»): se libera la unidad apartada y en
+  Calificaciones no se le califica mal. Si ya estaba registrada en Ventas, primero hay que reabrirla o anularla ahí.
+- **Quitar** (arriba de la conversación) la deja como una venta normal, por ejemplo si al final pidió envío. Si ya
+  tiene guía o pedido de envío, en Retiros sale «Ojo: ya tiene guía o pedido de envío».
+- No pasa por Pagos ME ni por el Reportador. Las ventas por fuera de MercadoLibre (clientes que repiten y pagan en
+  efectivo) siguen en Ventas locales.
 
 **Otra agencia (MRW, Domesa…):** cuando el comprador pide que se lo envíes por otra agencia fuera de MercadoEnvíos
 (Cobro Destino, Pagado en Origen o Casillero), en **Mensajes**, arriba de la conversación, toca **Otra agencia**. Escribe la

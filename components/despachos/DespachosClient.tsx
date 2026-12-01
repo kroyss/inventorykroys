@@ -1,5 +1,6 @@
 'use client'
 import { AvisoEnEspera, BotonEnEspera, PanelEnEspera, useEnEspera, type Apartado } from '@/components/despachos/EnEspera'
+import { PanelRetiros } from '@/components/despachos/Retiros'
 import PrimeraJornada from '@/components/despachos/PrimeraJornada'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePrimera } from '@/lib/primera'
@@ -399,6 +400,8 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
       />
 
       <AvisoEnEspera lista={espera.lista} onAbrir={() => setPanelEspera({ pre: null })} />
+      {/* 01-12 (mig 203): retiros personales (el comprador pasa a buscar): etiqueta y Entregado / No retiró. */}
+      <PanelRetiros />
       <PrimeraJornada inicial={inicial?.primera ?? null} onCambio={msg => { setAviso(msg); setError(null); espera.recargar(); cargar() }} />
       {panelEspera && (
         <PanelEnEspera lista={espera.lista} preseleccion={panelEspera.pre} onCerrar={() => setPanelEspera(null)} conInventario={!desdeML}

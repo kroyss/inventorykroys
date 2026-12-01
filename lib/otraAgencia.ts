@@ -76,6 +76,9 @@ export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Prom
             CASE WHEN p.verificacion = 'valido' AND p.comprobante_path IS NULL THEN COALESCE(NULLIF(u.full_name, ''), u.username) END AS confirmado_por
      FROM me_pagos p LEFT JOIN users u ON u.id = p.verificado_por
      WHERE p.venta = $1 OR p.venta = $2 ORDER BY (p.verificacion = 'invalido') LIMIT 1`, [pack, o.id])
+  // 01-12 (mig 203): marcada como retiro personal (pasa a buscarla): no va por agencia.
+  const { rows: [rt] } = await db.query(
+    `SELECT bool_or(retiro_estado IS NOT NULL) AS retiro FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint`, [pack])
   const { rows: [e] } = await db.query(
     `SELECT bool_or(carrier <> 'AGENCIA') AS otra_guia, bool_or(impresa AND carrier = 'AGENCIA') AS impresa
      FROM despacho_etiquetas WHERE venta = $1 OR venta = $2`, [pack, o.id])
@@ -86,6 +89,7 @@ export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Prom
   } : null
   let motivo: string | null = null
   if (o.estado === 'cancelled') motivo = 'La venta está cancelada en MercadoLibre'
+  else if (rt?.retiro && !pedido) motivo = 'Está marcada como retiro personal (quítalo en Mensajes si va por agencia)'
   else if (p && p.origen !== 'agencia' && p.verificacion !== 'invalido') motivo = 'Esta venta ya tiene su pedido de MercadoEnvíos en Pagos ME'
   else if (e?.otra_guia) motivo = 'Esta venta ya tiene guía de MercadoEnvíos en Despachos'
   else if (pedido?.impresa) motivo = 'La etiqueta ya se imprimió: el envío quedó fijo'

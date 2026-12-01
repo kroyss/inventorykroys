@@ -226,6 +226,7 @@ const SQL_GUIA = `
 // La guía cuenta como despachada: impresa y, si la empresa tiene Reportador, también reportada.
 const GUIA_OK = `(g.impresa AND (NOT m.con_reportador OR g.reportada_at IS NOT NULL))`
 const BASE = `CASE WHEN o.fuera_at IS NOT NULL THEN o.fuera_at
+              WHEN o.retiro_estado = 'entregado' THEN o.retiro_cerrado_at
               WHEN m.con_reportador AND g.reportada_at IS NOT NULL THEN g.reportada_at ELSE o.fecha END AS base,
          COALESCE(g.impresa, FALSE) AS guia_impresa, g.reportada_at, m.usa_despachos`
 /** El envío se canceló en Despachos («Ya no se envía» / «No se enviará»). */
@@ -247,11 +248,15 @@ export const SQL_BANDEJA = `
            -- 12-11: «Ya no se envía» en Despachos con la respuesta de la persona: manda aunque la venta siga cargada.
            WHEN ${CANCELADA_DESP} AND o.no_concretada_at IS NOT NULL THEN 'no_concretada'
            WHEN ${CANCELADA_DESP} AND o.fuera_at IS NOT NULL AND COALESCE(o.estado, '') <> 'cancelled' THEN 'concretada'
+           -- 01-12 (mig 203): retiro personal. Entregado = concretada; por retirar = esperar (pasado el plazo, revisar: nunca sola).
+           WHEN o.retiro_estado = 'entregado' AND o.no_concretada_at IS NULL AND COALESCE(o.estado, '') <> 'cancelled' THEN 'concretada'
            -- Descargada (o local) y, si lleva guía en Despachos, despachada. 28-10: procesada o facturada NO alcanza
            -- (una venta facturada antes de pagar, sin guía, se calificó sola y el envío nunca se pudo agendar).
            WHEN s.status IN ('DESCARGADA', 'DESCARGADA_LOCAL') AND (g.impresa IS NOT TRUE OR ${GUIA_OK}) THEN 'concretada'
            WHEN (f.id IS NOT NULL OR s.status IN ('PROCESADA', 'DESCARGADA', 'DESCARGADA_LOCAL'))
                 AND o.fecha < NOW() - make_interval(days => ${TOPE_DIAS}) THEN 'revisar'   -- impresa sin reportar, o sin descargar
+           WHEN o.retiro_estado = 'espera' AND o.no_concretada_at IS NULL AND COALESCE(o.estado, '') <> 'cancelled'
+             THEN CASE WHEN o.fecha < NOW() - make_interval(days => $1) THEN 'revisar' ELSE 'esperar' END
            -- Sin cargar y marcada "No se concretó" (mig 115) o cancelada en ML: va antes que el pago (23-10: con pago
            -- verificado y reembolsada quedaba "esperar" para siempre).
            WHEN s.id IS NULL AND (o.no_concretada_at IS NOT NULL OR o.estado = 'cancelled') THEN 'no_concretada'
@@ -282,6 +287,10 @@ export const SQL_BANDEJA_ML = `
          FALSE AS facturada, ${BASE}, ${EXTRA},
          CASE
            WHEN ${GUIA_OK} THEN 'concretada'
+           -- 01-12 (mig 203): retiro personal. Entregado = concretada; por retirar = esperar (pasado el plazo, revisar: nunca sola).
+           WHEN o.retiro_estado = 'entregado' AND o.no_concretada_at IS NULL AND COALESCE(o.estado, '') <> 'cancelled' THEN 'concretada'
+           WHEN o.retiro_estado = 'espera' AND o.no_concretada_at IS NULL AND COALESCE(o.estado, '') <> 'cancelled'
+             THEN CASE WHEN o.fecha < NOW() - make_interval(days => $1) THEN 'revisar' ELSE 'esperar' END
            -- "Ya la despaché por fuera" (mig 120): se cumplió sin pasar por el sistema. La red de seguridad no la toca.
            WHEN o.fuera_at IS NOT NULL AND o.no_concretada_at IS NULL AND COALESCE(o.estado, '') <> 'cancelled' THEN 'concretada'
            WHEN g.impresa AND o.fecha < NOW() - make_interval(days => ${TOPE_DIAS}) THEN 'revisar'   -- impresa sin reportar, o sin descargar

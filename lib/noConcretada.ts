@@ -1,6 +1,6 @@
 // "No se concretó" desde Por confirmar (mig 115): motivos. Aparte de lib/porConfirmar.ts (que es del servidor) para
 // poder usarlo también en la pantalla.
-export const MOTIVOS_NO_CONCRETADA = { sin_stock: 'Sin stock', arrepentido: 'El comprador se arrepintió', otro: 'Otro' } as const
+export const MOTIVOS_NO_CONCRETADA = { sin_stock: 'Sin stock', arrepentido: 'El comprador se arrepintió', otro: 'Otro', no_retiro: 'No retiró (retiro personal)' } as const
 export type MotivoNoConcretada = keyof typeof MOTIVOS_NO_CONCRETADA
 
 /** MercadoLibre da la venta por CONCRETADA sola a los 7 días de la compra si el vendedor no dijo lo contrario, y cobra

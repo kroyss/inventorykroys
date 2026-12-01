@@ -1,0 +1,181 @@
+'use client'
+// Retiro personal (01-12-2026, el dueño · mig 203; lib/retiros.ts, API /api/retiros). El comprador pasa a buscar y paga
+// al retirar: se marca en Mensajes, la etiqueta se imprime en Despachos → Retiros y se cierra con «Entregado» o
+// «No retiró» (desde los dos lados).
+import { useCallback, useEffect, useState } from 'react'
+import { useSession } from 'next-auth/react'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
+import { tieneModulo } from '@/lib/modulos'
+
+type EstadoRetiro = 'espera' | 'entregado' | 'no_retiro'
+interface Info { disponible: boolean; motivo: string | null; estado: EstadoRetiro | null; at: string | null; por: string | null; impreso: boolean; registrada: boolean }
+interface Fila {
+  pack: string; fecha: string; cuenta: string; comprador: string | null; nick: string | null; total: number | null; moneda: string | null
+  productos: { titulo: string; variante: string | null; cantidad: number }[]
+  at: string; por: string | null; impreso: string | null; vence: string; conEnvio: boolean; registrada: boolean
+}
+
+function usePuedeRetiro() {
+  const { data } = useSession()
+  return { puede: !!data?.user && data.user.country === 'VE' && tieneModulo(data.user, 'despachos'), conInventario: tieneModulo(data?.user, 'inventario') }
+}
+
+async function accion(pack: string, a: 'marcar' | 'quitar' | 'entregado' | 'no_retiro') {
+  const r = await fetch('/api/retiros', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pack, accion: a }) }).catch(() => null)
+  const d = r ? await r.json().catch(() => ({})) : {}
+  if (!r?.ok) throw new Error(d.error ?? 'No se pudo. Intenta de nuevo.')
+  return d as Info
+}
+
+/** Las preguntas antes de cerrar (mismas en Mensajes y en Despachos). */
+export function useCerrarRetiro() {
+  const confirm = useConfirm()
+  const { conInventario } = usePuedeRetiro()
+  return async (pack: string, a: 'entregado' | 'no_retiro') => {
+    const ok = a === 'entregado'
+      ? await confirm({
+        title: '¿Entregado?', confirmText: 'Sí, lo retiró',
+        message: conInventario
+          ? 'El comprador retiró y pagó. En Calificaciones queda concretada. Registra la venta en Ventas → Por confirmar como siempre: ahí se descuenta del inventario (hasta entonces la unidad sigue apartada).'
+          : 'El comprador retiró y pagó. En Calificaciones queda concretada y sale de pendientes.',
+      })
+      : await confirm({
+        title: '¿No retiró?', confirmText: 'No retiró', danger: true,
+        message: 'Se marca «No se concretó» (en Calificaciones no se le califica mal al comprador) y la unidad apartada vuelve a estar disponible.',
+      })
+    if (!ok) return null
+    return accion(pack, a)
+  }
+}
+
+/** Cabecera de la conversación en Mensajes: «Retiro personal» para marcarla, o su estado y cómo cerrarla. */
+export function RetiroEnCabecera({ pack, onCambio }: { pack: string; onCambio?: () => void }) {
+  const { puede, conInventario } = usePuedeRetiro()
+  const confirm = useConfirm()
+  const cerrar = useCerrarRetiro()
+  const [info, setInfo] = useState<Info | null>(null)
+  const [ocupado, setOcupado] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const cargar = useCallback(async () => {
+    const r = await fetch(`/api/retiros?pack=${pack}`).catch(() => null)
+    setInfo(r?.ok ? await r.json().catch(() => null) : null)
+  }, [pack])
+  useEffect(() => { if (puede) void cargar() }, [puede, cargar])
+  if (!puede || !info) return null
+  if (!info.estado && !info.disponible) return null
+
+  const hacer = async (f: () => Promise<Info | null>) => {
+    setOcupado(true); setError(null)
+    try { const r = await f(); if (r) { setInfo(r); onCambio?.() } }
+    catch (e) { setError(e instanceof Error ? e.message : 'No se pudo') }
+    finally { setOcupado(false) }
+  }
+  const marcar = () => hacer(async () => {
+    if (!await confirm({
+      title: 'Retiro personal', confirmText: 'Marcar retiro personal',
+      message: 'El comprador pasa a buscarlo y paga al retirar. La unidad queda apartada, no le llegan recordatorios de pago y la etiqueta sale en Despachos → Retiros. Cuando venga, tocas «Entregado»; si no viene, «No retiró».',
+    })) return null
+    return accion(pack, 'marcar')
+  })
+
+  const btn = 'inline-flex h-6 shrink-0 items-center gap-1 text-[11px] font-medium underline-offset-2 disabled:opacity-50'
+  return (
+    <>
+      {!info.estado && (
+        <button type="button" onClick={marcar} disabled={ocupado} title="El comprador pasa a buscarlo y paga al retirar"
+          className={`${btn} text-neutral-600 hover:text-neutral-900 hover:underline`}>Retiro personal</button>
+      )}
+      {info.estado === 'espera' && (
+        <span className="inline-flex shrink-0 items-center gap-2 text-[11px]">
+          <span className="font-medium text-amber-800">Retiro personal · por retirar{info.impreso ? ' · etiqueta impresa' : ''}</span>
+          <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'entregado'))} className={`${btn} text-emerald-700 hover:underline`}>Entregado</button>
+          <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'no_retiro'))} className={`${btn} text-red-700 hover:underline`}>No retiró</button>
+          <button type="button" disabled={ocupado} onClick={() => hacer(async () => {
+            if (!await confirm({ title: '¿Quitar retiro personal?', message: 'La venta vuelve a ser normal (sale de Despachos → Retiros y la unidad deja de estar apartada aparte).', confirmText: 'Quitar' })) return null
+            return accion(pack, 'quitar')
+          })} className={`${btn} text-neutral-500 hover:underline`}>Quitar</button>
+        </span>
+      )}
+      {info.estado === 'entregado' && (
+        <span className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-emerald-700">
+          ✓ Retiro entregado{conInventario && !info.registrada ? ' · regístrala en Ventas → Por confirmar' : ''}
+        </span>
+      )}
+      {info.estado === 'no_retiro' && <span className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-500">Retiro personal · no retiró</span>}
+      {error && <span role="alert" className="text-[11px] text-red-700">{error}</span>}
+    </>
+  )
+}
+
+/** Despachos → Retiros: los que vienen a buscar, con su etiqueta. Sin ninguno no se muestra nada. */
+export function PanelRetiros() {
+  const { puede } = usePuedeRetiro()
+  const cerrar = useCerrarRetiro()
+  const [lista, setLista] = useState<Fila[] | null>(null)
+  const [sel, setSel] = useState<Set<string>>(new Set())
+  const [ocupado, setOcupado] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const cargar = useCallback(async () => {
+    const r = await fetch('/api/retiros').catch(() => null)
+    const d = r?.ok ? await r.json().catch(() => null) : null
+    setLista(d?.retiros ?? [])
+  }, [])
+  useEffect(() => { if (puede) void cargar() }, [puede, cargar])
+  if (!puede || !lista?.length) return null
+
+  const imprimir = (packs: string[]) => {
+    const q = packs.length ? `?packs=${packs.join(',')}` : ''
+    window.location.href = `/api/retiros/etiquetas${q}`
+    // Al volver la marca de «impresa» ya está guardada.
+    setTimeout(() => { void cargar(); setSel(new Set()) }, 2500)
+  }
+  const cerrarUno = async (pack: string, a: 'entregado' | 'no_retiro') => {
+    setOcupado(pack); setError(null)
+    try { if (await cerrar(pack, a)) await cargar() }
+    catch (e) { setError(e instanceof Error ? e.message : 'No se pudo') }
+    finally { setOcupado(null) }
+  }
+  const sinImprimir = lista.filter(f => !f.impreso).length
+  const alterna = (p: string) => setSel(s => { const n = new Set(s); if (n.has(p)) n.delete(p); else n.add(p); return n })
+
+  return (
+    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 px-4 py-3">
+        <div className="mr-auto">
+          <h2 className="font-semibold text-neutral-900">Retiros personales <span className="text-sm font-normal text-neutral-500">({lista.length} por retirar)</span></h2>
+          <p className="text-xs text-neutral-500">Pasan a buscarlo y pagan al retirar. Imprime la etiqueta para apartar la mercancía; cuando vengan, «Entregado».</p>
+        </div>
+        {sel.size > 0
+          ? <button type="button" onClick={() => imprimir([...sel])} className="btn-primary text-sm">Imprimir {sel.size} {sel.size === 1 ? 'etiqueta' : 'etiquetas'}</button>
+          : sinImprimir > 0 && <button type="button" onClick={() => imprimir([])} className="btn-primary text-sm">Imprimir {sinImprimir} sin imprimir</button>}
+      </div>
+      {error && <p role="alert" className="mx-4 mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+      <ul className="divide-y divide-neutral-100">
+        {lista.map(f => (
+          <li key={f.pack} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start">
+            <label className="flex flex-1 cursor-pointer items-start gap-3">
+              <input type="checkbox" checked={sel.has(f.pack)} onChange={() => alterna(f.pack)} className="mt-1 h-4 w-4" aria-label={`Elegir ${f.comprador ?? f.nick ?? f.pack}`} />
+              <span className="min-w-0 text-sm">
+                <span className="font-medium text-neutral-900">{f.comprador ?? f.nick ?? 'Comprador'}</span>
+                {f.nick && f.comprador && <span className="text-neutral-500"> · {f.nick}</span>}
+                <span className="block text-neutral-700">{f.productos.map(p => `${p.cantidad} × ${p.titulo}${p.variante ? ` (${p.variante})` : ''}`).join(' · ')}</span>
+                <span className="block text-xs text-neutral-500">
+                  Venta {f.pack} · {f.cuenta} · apartado hasta el {f.vence}
+                  {f.impreso ? ' · etiqueta impresa' : ' · sin imprimir'}{f.registrada ? ' · registrada en Ventas' : ''}
+                </span>
+                {f.conEnvio && <span className="mt-1 block text-xs font-medium text-amber-800">Ojo: ya tiene guía o pedido de envío. Si cambió a envío, quítale «Retiro personal» desde Mensajes.</span>}
+              </span>
+            </label>
+            <div className="flex shrink-0 gap-2 sm:pt-0.5">
+              <button type="button" disabled={ocupado === f.pack} onClick={() => imprimir([f.pack])} className="btn-secondary text-xs">Etiqueta</button>
+              <button type="button" disabled={ocupado === f.pack} onClick={() => cerrarUno(f.pack, 'entregado')}
+                className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">Entregado</button>
+              <button type="button" disabled={ocupado === f.pack} onClick={() => cerrarUno(f.pack, 'no_retiro')}
+                className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">No retiró</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

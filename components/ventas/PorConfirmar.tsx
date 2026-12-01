@@ -340,7 +340,7 @@ function NoSeConcreto({ f }: { f: Fila }) {
       <p className="font-medium text-neutral-800">¿Por qué no se concretó?</p>
       {f.sinStock && <p className="text-[11px] text-red-700">El sistema ve que no hay stock suficiente.</p>}
       <div className="space-y-1">
-        {(Object.entries(MOTIVOS_NO_CONCRETADA) as [MotivoNoConcretada, string][]).map(([k, t]) => (
+        {(Object.entries(MOTIVOS_NO_CONCRETADA) as [MotivoNoConcretada, string][]).filter(([k]) => k !== 'no_retiro').map(([k, t]) => (
           <label key={k} className="flex items-center gap-2"><input type="radio" checked={motivo === k} onChange={() => setMotivo(k)} /> {t}</label>
         ))}
       </div>
@@ -583,8 +583,11 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
             </Etiqueta>
           )}
           {f.pago?.retiro && <Etiqueta tono="ambar" title="El comprador pasa a buscarlo: no lleva guía ni pasa por Despachos">🏪 Retiro en tienda</Etiqueta>}
+          {/* 01-12 (mig 203): marcada «Retiro personal» en Mensajes: no vence mientras espera; al entregarla se registra aquí. */}
+          {f.retiroPersonal === 'espera' && <Etiqueta tono="ambar" title="Marcada en Mensajes: pasa a buscarlo y paga al retirar. La unidad queda apartada; no vence mientras espera. Cuando venga: Despachos → Retiros → Entregado">Retiro personal · por retirar</Etiqueta>}
+          {f.retiroPersonal === 'entregado' && <Etiqueta tono="verde" title="Ya retiró y pagó: regístrala (ahí se descuenta del inventario)">✓ Retiro entregado · regístrala</Etiqueta>}
           {/* Solo vence la que no tiene pago (26-10: salía "Vence hoy" en una venta pagada y ya despachada). */}
-          {!f.vencida && quedan <= 2 && (!f.pago || f.pago.verificacion === 'invalido') && <Etiqueta tono="rojo">{quedan <= 0 ? 'Vence hoy' : `Quedan ${quedan} día${quedan === 1 ? '' : 's'}`}</Etiqueta>}
+          {!f.vencida && !f.retiroPersonal && quedan <= 2 && (!f.pago || f.pago.verificacion === 'invalido') && <Etiqueta tono="rojo">{quedan <= 0 ? 'Vence hoy' : `Quedan ${quedan} día${quedan === 1 ? '' : 's'}`}</Etiqueta>}
           <span className="text-[11px] text-neutral-400">
             compró {hace(f.fecha)}{f.pago?.at ? ` · pago traído ${hace(f.pago.at)}` : ''} · {f.cuenta}
           </span>
