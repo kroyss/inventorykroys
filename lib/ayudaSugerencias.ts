@@ -82,7 +82,7 @@ const S: Record<string, Sugerencia[]> = {
     { pregunta: '¿Cómo imprimo las etiquetas?', video: 'Despachos',
       respuesta: 'Arrastra los PDFs de MercadoEnvíos (o pégalos con Ctrl+V), revisa el lote y genera el PDF. Imprime a **Tamaño real (100%)**, no «Ajustar a la página».' },
     { pregunta: '¿Cómo saco el manifiesto?', respuesta: 'Al final del día toca **Cerrar jornada → Manifiesto**: sale uno por transportista (ZOOM / TEALCA) con todos los envíos de la jornada. No se baja solo: tócalo en **Manifiestos** (en el aviso de la jornada cerrada o en el historial) y baja el que necesites.' },
-    { pregunta: '¿Y si el comprador quiere MRW u otra agencia?', respuesta: 'En **Mensajes**, arriba de la conversación, toca **Otra agencia**: agencia, cobro a destino o pagado en origen, los datos de envío y el comprobante. Pasa a Pagos ME (si lo usas) y a Despachos con su etiqueta, y sale en su propio manifiesto. La guía que te da la agencia la escribes en Reportador → Guías Tealca y otras agencias, y Reportar por API se la avisa al comprador.' },
+    { pregunta: '¿Y si el comprador quiere MRW u otra agencia?', respuesta: 'En **Mensajes**, arriba de la conversación, toca **Otra agencia**: agencia, el envío (Cobro Destino, Pagado en Origen o Casillero), los datos de envío y el comprobante. Pasa a Pagos ME (si lo usas) y a Despachos con su etiqueta, y sale en su propio manifiesto. La guía que te da la agencia la escribes en Reportador → Guías Tealca y otras agencias, y Reportar por API se la avisa al comprador.' },
     { pregunta: 'Un paquete no debe salir hoy', respuesta: 'Apártalo: **En espera** (no sale ni se reporta hasta que toques «Sale en el próximo manifiesto») o **Cancelar envío** (nunca sale; no se deshace).' },
   ],
   '/reportador': [

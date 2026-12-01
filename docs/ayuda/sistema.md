@@ -944,11 +944,11 @@ unidad queda normal («1 - …»). La **ⓘ** junto al título resume cómo func
    con los de ese día para bajar el que necesites. La jornada se abre sola con el primer lote.
 
 **Otra agencia (MRW, Domesa…):** cuando el comprador pide que se lo envíes por otra agencia fuera de MercadoEnvíos
-(cobro a destino o pagado en origen), en **Mensajes**, arriba de la conversación, toca **Otra agencia**. Escribe la
+(Cobro Destino, Pagado en Origen o Casillero), en **Mensajes**, arriba de la conversación, toca **Otra agencia**. Escribe la
 **agencia** (campo aparte; te sugiere las que ya usaste y las de Mi IA; «mrw» y «MRW» son la misma; también vale
 ZOOM o TEALCA cuando se agenda por ellas fuera de MercadoLibre porque el comprador no pudo llenar el formulario de
-MercadoEnvíos: van en su propio manifiesto, aparte del de MercadoEnvíos), elige **Cobro a
-destino** o **Pagado en origen**, pega los **datos de envío** tal cual del chat (nombre, cédula, teléfono, oficina…) y
+MercadoEnvíos: van en su propio manifiesto, aparte del de MercadoEnvíos), elige el **Envío**:
+**Cobro Destino**, **Pagado en Origen** o **Casillero** (01-12), pega los **datos de envío** tal cual del chat (nombre, cédula, teléfono, oficina…) y
 elige el **comprobante**: una imagen del chat, un archivo que subes (por ejemplo, el que te mandó por WhatsApp) o una
 captura que pegas con **Ctrl+V**. Si ya viste el pago en el banco y no tienes imagen, marca **Pago ya confirmado**: pasa
 a Pagos ME ya verificado y queda «Confirmado a mano por {quien lo marcó} · sin comprobante». Con Pagos ME hace falta el
@@ -958,13 +958,13 @@ comprobante o esa casilla.
   nuevo»), también desde Por confirmar o Pagos ME. Se borra al guardar. Un archivo subido o pegado se mantiene mientras
   no recargues la página.
 - Al guardar, la venta deja de recibir los recordatorios de pago y sale de «Pedir pago». Arriba de la conversación
-  queda su estado: «MRW · cobro a destino» (tócalo para corregir).
+  queda su estado: «MRW · Cobro Destino» (tócalo para corregir).
 - También se crea desde **Ventas → Por confirmar** o **Pagos ME**: en una venta sin pedido de MercadoEnvíos ni guía toca
   **Otra agencia** (misma ventana; el comprobante se sube o se pega con Ctrl+V), sin pasar por Mensajes.
-- Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · cobro a destino»): verificas
+- Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · Cobro Destino»): verificas
   el pago igual que los demás y puedes tocar **Corregir** hasta que se imprima. Sin Pagos ME pasa directo a Despachos.
 - En **Despachos** entra al lote con su etiqueta propia (sale marcada con el nombre de la agencia): la agencia grande,
-  COBRO A DESTINO o PAGADO EN ORIGEN, el número de venta (sin código de barras: la verificación de códigos no la exige), los datos de envío y, abajo, los
+  COBRO DESTINO, PAGADO EN ORIGEN o CASILLERO, el número de venta (sin código de barras: la verificación de códigos no la exige), los datos de envío y, abajo, los
   productos y la nota, como las demás. Va en la hoja A4 o en la térmica. Una vez impresa queda fija.
 - Al cerrar la jornada sale **un manifiesto por agencia** (además de Zoom y Tealca), en la misma ventana **Manifiestos**.
 - La guía que te da la agencia en la oficina se escribe en **Guías Tealca y otras agencias** (en Reportador), igual que

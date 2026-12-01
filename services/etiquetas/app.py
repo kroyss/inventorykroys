@@ -109,7 +109,7 @@ def manifiesto(body: ManifiestoIn):
 class AgenciaIn(BaseModel):
     venta: str
     agencia: str
-    cobro: str  # "destino" | "origen"
+    cobro: str  # "destino" | "origen" | "casillero"
     datos: str
     remitente: str = ""
 
@@ -118,7 +118,7 @@ class AgenciaIn(BaseModel):
 def etiqueta_agencia(body: AgenciaIn):
     if not body.venta.strip().isdigit() or not body.agencia.strip() or not body.datos.strip():
         raise HTTPException(400, "Faltan la venta, la agencia o los datos de envío")
-    if body.cobro not in ("destino", "origen"):
+    if body.cobro not in ("destino", "origen", "casillero"):
         raise HTTPException(400, "Cobro inválido")
     pdf = agencia.generar(body.venta, body.agencia, body.cobro, body.datos, body.remitente)
     return {"pdf": _b64(pdf)}

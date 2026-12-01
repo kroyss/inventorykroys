@@ -15,8 +15,14 @@ import { etiquetaAgencia, remitenteConfigurado, sha256 } from '@/lib/despachos'
 import { conectarVenta, guardarArchivoME } from '@/lib/pagosME'
 import { leerMiIA, MI_IA_KEY } from '@/lib/miIA'
 
-export type Cobro = 'destino' | 'origen'
-export const COBRO_TEXTO: Record<Cobro, string> = { destino: 'Cobro a destino', origen: 'Pagado en origen' }
+export type Cobro = 'destino' | 'origen' | 'casillero'
+/** Lo que se guarda en me_pagos.envio_metodo (destino/origen = los textos del portal de MercadoEnvíos; no cambiarlos:
+ *  Costos ML filtra por 'Cobro a destino'). */
+export const COBRO_TEXTO: Record<Cobro, string> = { destino: 'Cobro a destino', origen: 'Pagado en origen', casillero: 'Casillero' }
+/** Cómo se muestra (01-12, el dueño: «Cobro Destino», «Pagado en Origen», «Casillero»). */
+export const COBRO_ETIQUETA: Record<Cobro, string> = { destino: 'Cobro Destino', origen: 'Pagado en Origen', casillero: 'Casillero' }
+export const COBROS = ['destino', 'origen', 'casillero'] as const
+export const leerCobro = (x: unknown): Cobro => x === 'origen' || x === 'casillero' ? x : 'destino'
 export const OPCION_AGENCIA = 'Otra agencia'
 export const MAX_DATOS = 600
 
@@ -74,7 +80,7 @@ export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Prom
     `SELECT bool_or(carrier <> 'AGENCIA') AS otra_guia, bool_or(impresa AND carrier = 'AGENCIA') AS impresa
      FROM despacho_etiquetas WHERE venta = $1 OR venta = $2`, [pack, o.id])
   const pedido: PedidoAgencia | null = p?.origen === 'agencia' ? {
-    id: Number(p.id), agencia: p.carrier, cobro: p.agencia_cobro === 'origen' ? 'origen' : 'destino', datos: p.agencia_datos ?? '',
+    id: Number(p.id), agencia: p.carrier, cobro: leerCobro(p.agencia_cobro), datos: p.agencia_datos ?? '',
     verificacion: p.verificacion, impresa: !!e?.impresa, comprobante: !!p.comprobante,
     confirmadoPor: p.confirmado_por ?? null,
   } : null

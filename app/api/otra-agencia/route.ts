@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
 const Schema = z.object({
   pack: z.string().regex(PACK, 'Venta inválida'),
   agencia: z.string().trim().min(1, 'Escribe la agencia').max(40, 'La agencia es muy larga'),
-  cobro: z.enum(['destino', 'origen']),
+  cobro: z.enum(['destino', 'origen', 'casillero']),
   datos: z.string().trim().min(1, 'Pega los datos de envío del comprador').max(MAX_DATOS, `Los datos de envío pasan de ${MAX_DATOS} caracteres`),
   adjunto: z.string().regex(/^[\w.\-]{1,200}$/).optional(),
   pago_confirmado: z.enum(['1']).optional(),

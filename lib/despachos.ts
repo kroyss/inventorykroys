@@ -163,7 +163,7 @@ export async function armarManifiesto(
 }
 
 /** «Otra agencia» (29-11): la etiqueta que arma el sistema (100 x 150 mm, con código de barras de la venta). */
-export async function etiquetaAgencia(d: { venta: string; agencia: string; cobro: 'destino' | 'origen'; datos: string; remitente: string }) {
+export async function etiquetaAgencia(d: { venta: string; agencia: string; cobro: 'destino' | 'origen' | 'casillero'; datos: string; remitente: string }) {
   const r = await llamar<{ pdf: string }>('/etiqueta-agencia', d, 30_000)
   return Buffer.from(r.pdf, 'base64')
 }

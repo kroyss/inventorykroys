@@ -72,12 +72,12 @@ def _envolver(texto, fuente, fs, ancho):
 
 
 def generar(venta, agencia, cobro, datos, remitente=""):
-    """PDF de una página (100 x 150 mm). `cobro`: 'destino' u 'origen'."""
+    """PDF de una página (100 x 150 mm). `cobro`: 'destino', 'origen' o 'casillero' (01-12)."""
     venta = str(venta).strip()
     agencia = _latin1(agencia.strip().upper())
     datos = _latin1(datos.strip())
     remitente = _latin1((remitente or "").strip())
-    franja = "COBRO A DESTINO" if cobro == "destino" else "PAGADO EN ORIGEN"
+    franja = {"destino": "COBRO DESTINO", "origen": "PAGADO EN ORIGEN", "casillero": "CASILLERO"}.get(cobro, "COBRO DESTINO")
 
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=(ANCHO, ALTO))

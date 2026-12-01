@@ -12,12 +12,13 @@ import { useSession } from 'next-auth/react'
 import { Ventana } from '@/components/ui/Ventana'
 import { tieneModulo } from '@/lib/modulos'
 
-type Cobro = 'destino' | 'origen'
+type Cobro = 'destino' | 'origen' | 'casillero'
 interface Pedido { id: number; agencia: string; cobro: Cobro; datos: string; verificacion: 'pendiente' | 'valido' | 'invalido'; impresa: boolean; comprobante: boolean; confirmadoPor: string | null }
 interface Estado { disponible: boolean; motivo: string | null; pedido: Pedido | null; sugerencias: string[] }
 export interface AdjuntoChat { archivo: string; nombre: string; tipo: string | null }
 
-const COBRO: Record<Cobro, string> = { destino: 'cobro a destino', origen: 'pagado en origen' }
+// 01-12 (el dueño): «Cobro Destino», «Pagado en Origen» y «Casillero».
+const COBRO: Record<Cobro, string> = { destino: 'Cobro Destino', origen: 'Pagado en Origen', casillero: 'Casillero' }
 const esImagen = (a: AdjuntoChat) => /\.(jpe?g|png|webp|gif)$/i.test(a.archivo) || (a.tipo ?? '').startsWith('image/')
 const esComprobante = (a: AdjuntoChat) => esImagen(a) || /\.pdf$/i.test(a.archivo) || (a.tipo ?? '').includes('pdf')
 
@@ -256,11 +257,11 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
 
       <div className="text-sm">
         <span className="font-medium text-neutral-800">Envío</span>
-        <div className="mt-1 grid grid-cols-2 gap-2">
-          {(['destino', 'origen'] as const).map(c => (
+        <div className="mt-1 grid grid-cols-3 gap-2">
+          {(['destino', 'origen', 'casillero'] as const).map(c => (
             <button key={c} type="button" onClick={() => setCobro(c)}
               className={`rounded-lg border px-3 py-2 text-sm font-medium ${cobro === c ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}`}>
-              {c === 'destino' ? 'Cobro a destino' : 'Pagado en origen'}
+              {COBRO[c]}
             </button>
           ))}
         </div>
