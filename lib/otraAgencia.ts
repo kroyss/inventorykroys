@@ -275,7 +275,9 @@ function primeraLinea(datos: string) {
  * MercadoEnvíos»): no sale en manifiestos nuevos, ni en Guías de otras agencias, ni cuenta para Calificaciones.
  * La venta registrada en Ventas no se toca (es la misma venta y la misma unidad). No se puede si ya se reportó.
  */
-export async function cambiarAMercadoEnvios(db: Pool, pack: string, userId: number) {
+/** «Quitar» (01-12, el dueño: «Descartar» en Despachos no deshacía el pedido): el mismo camino con modo 'quitar' quita el
+ *  envío por fuera y la venta vuelve a ser normal; no se anota para traer el pago de MercadoEnvíos. */
+export async function cambiarAMercadoEnvios(db: Pool, pack: string, userId: number, modo: 'me' | 'quitar' = 'me') {
   const o = await ventaML(db, pack)
   if (!o) throw new ErrorAgencia('No es una venta de MercadoLibre de tus cuentas')
   const client: PoolClient = await db.connect()
@@ -289,9 +291,10 @@ export async function cambiarAMercadoEnvios(db: Pool, pack: string, userId: numb
          AND (reportado_at IS NOT NULL OR guia_final IS NOT NULL) LIMIT 1`, [pack, o.id])
     if (rep) throw new ErrorAgencia('La guía de la agencia ya se cargó o se reportó: ese envío ya salió')
     await client.query(
-      `UPDATE despacho_etiquetas SET apartado = 'cancelado', apartado_nota = 'El comprador cambió a MercadoEnvíos',
+      `UPDATE despacho_etiquetas SET apartado = 'cancelado', apartado_nota = $4,
               apartado_por = $3, apartado_at = NOW(), incluida = CASE WHEN impresa THEN incluida ELSE FALSE END
-       WHERE (venta = $1 OR venta = $2) AND carrier = 'AGENCIA' AND apartado IS DISTINCT FROM 'cancelado'`, [pack, o.id, userId])
+       WHERE (venta = $1 OR venta = $2) AND carrier = 'AGENCIA' AND apartado IS DISTINCT FROM 'cancelado'`,
+      [pack, o.id, userId, modo === 'quitar' ? 'Se quitó el envío por fuera' : 'El comprador cambió a MercadoEnvíos'])
     await client.query(`DELETE FROM me_pagos WHERE id = $1`, [p.id])
     // Si era una entrega personal ya pagada (mig 205), deja de estar por retirar: ahora va por MercadoEnvíos.
     await client.query(
@@ -300,7 +303,7 @@ export async function cambiarAMercadoEnvios(db: Pool, pack: string, userId: numb
     // 01-12 (venta 2000019825917286): el aviso del portal de esta venta ya se leyó cuando era de agencia (y se saltó), así
     // que la traída por avisos no la vuelve a ver. Se anota en seguimiento como hace el cuadre: la próxima «Traer pagos»
     // la pide por su número. Cuenta del portal = la del Vigilante conectado a esa cuenta de ML.
-    await client.query(
+    if (modo === 'me') await client.query(
       `INSERT INTO me_seguimiento (cuenta, orden, venta, fecha_orden, motivo)
        SELECT COALESCE(l.cuenta, l.perfil), $1, $1, $2::timestamptz, 'cuadre'
        FROM me_latidos l WHERE l.conexion_id = $3 AND l.perfil <> 'DESPERTADOR'

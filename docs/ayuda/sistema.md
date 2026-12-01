@@ -1012,7 +1012,8 @@ Si la marcaste «paga al retirar» y al final pagó antes, toca **Ya pagó** arr
 formulario se va abriendo según lo que elijas: primero **¿Por dónde sale?** — toca una agencia de los atajos (las que tu
 empresa ya usó y las de Mi IA; si son menos de 4 se completa con MRW, DOMESA, ZOOM y TEALCA: siempre hay opciones) o escribe otra (por ejemplo
 MRW: todo lo que se escribe es una agencia de envío y tiene su propio manifiesto; «mrw» y «MRW» son la misma).
-La **×** de un atajo lo quita para toda la empresa; vuelve solo si escribes esa agencia otra vez. Si escribes «retiro»,
+Con un atajo marcado el campo de escribir se esconde (para no confundir); tócalo otra vez para desmarcarlo y vuelve el
+campo. La **×** de un atajo lo quita para toda la empresa; vuelve solo si escribes esa agencia otra vez. Si escribes «retiro»,
 «retiro personal» o «entrega», pasa solo a **Retiro personal** (no se crea una agencia). ZOOM o TEALCA también valen
 cuando se agenda por ellas fuera de MercadoLibre (van en su propio manifiesto, aparte del de MercadoEnvíos). Elegida la
 agencia aparece el **Envío**:
@@ -1037,6 +1038,12 @@ comprobante o esa casilla.
   queda anotada para que esa traída la busque por su número (aunque su aviso del portal ya se haya leído antes), entra el
   pedido de MercadoEnvíos y, al verificarlo, su guía pasa a Despachos como cualquier otra. La venta registrada en Ventas no
   cambia (es la misma venta y la misma unidad). No se puede si la guía de la agencia ya se cargó o se reportó.
+- **Quitar** (01-12): al lado de «MRW · Cobro Destino» (en Mensajes o en Por confirmar / Pagos ME) quita el envío por
+  fuera y la venta vuelve a ser **normal**, sin envío elegido: el pedido sale de Pagos ME / Por confirmar y su etiqueta
+  queda **cancelada** en Despachos (no se imprime ni sale en manifiestos; si ya la imprimiste, no despaches ese paquete).
+  La venta en Ventas no cambia y después puedes volver a elegir agencia o retiro en **Envío por fuera**. No se puede si
+  la guía de la agencia ya se cargó o se reportó. Es lo que hay que usar para «deshacer» un envío por fuera: **Descartar**
+  en Despachos solo tira el lote de etiquetas, el pedido sigue en la venta.
 - Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · Cobro Destino»): verificas
   el pago igual que los demás y puedes tocar **Corregir** hasta que se imprima. Sin Pagos ME pasa directo a Despachos.
 - En **Despachos** entra al lote con su etiqueta propia (sale marcada con el nombre de la agencia): la agencia grande,

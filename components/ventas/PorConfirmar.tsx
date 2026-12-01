@@ -13,7 +13,7 @@ import { borrarMemoria, leerMemoria, recruzarMemoria, type EstadoGuardado } from
 import LineaBanco from './LineaBanco'
 import { BotonGuia } from './VerGuia'
 import { BotonComprobante } from './VerComprobante'
-import { BotonCambioME, BotonCorregirAgencia } from '@/components/despachos/OtraAgencia'
+import { BotonCambioME, BotonCorregirAgencia, BotonQuitarAgencia } from '@/components/despachos/OtraAgencia'
 import { BotonEnvioPorFuera } from '@/components/despachos/EnvioPorFuera'
 import { Monto } from '@/components/pagosme/PagoME'
 import { LoQueSeHablo } from './PagoYContexto'
@@ -511,6 +511,11 @@ function CorregirAgencia({ pack }: { pack: string }) {
   const recargar = useContext(Recargar)
   return <BotonCorregirAgencia pack={pack} onCambio={() => { void recargar() }} />
 }
+/** 01-12: «Quitar» el envío por fuera (la venta vuelve a ser normal; su etiqueta queda cancelada). */
+function QuitarAgencia({ pack }: { pack: string }) {
+  const recargar = useContext(Recargar)
+  return <BotonQuitarAgencia pack={pack} onCambio={() => { void recargar() }} />
+}
 /** 01-12: «Cambió a MercadoEnvíos» (quita el pedido de otra agencia; entra el de MercadoEnvíos al traer los pagos). */
 function CambioME({ pack }: { pack: string }) {
   const recargar = useContext(Recargar)
@@ -634,6 +639,7 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
             )}
             {f.despacho !== 'impresa' && f.despacho !== 'reportada' && <CorregirAgencia pack={f.numero} />}
             {f.despacho !== 'reportada' && <CambioME pack={f.numero} />}
+            {f.despacho !== 'reportada' && <QuitarAgencia pack={f.numero} />}
           </div>
         )}
         {/* Sin pedido de MercadoEnvíos ni guía en Despachos: se puede despachar por otra agencia desde aquí. */}

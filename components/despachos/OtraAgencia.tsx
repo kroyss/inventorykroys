@@ -62,6 +62,8 @@ export function AgenciaEnCabecera({ pack, adjuntos, onCambio }: { pack: string; 
         </button>
       ) : null}
       {p && <BotonCambioME pack={pack} onCambio={() => { void cargar(); onCambio?.() }} />}
+      {/* La entrega personal se quita con el «Quitar» del retiro (va al lado). */}
+      {p && p.cobro !== 'entrega' && <BotonQuitarAgencia pack={pack} onCambio={() => { void cargar(); onCambio?.() }} />}
       {!p && (
         <button type="button" onClick={() => setAbierta(true)}
           title="El comprador quiere que se lo envíes por MRW, Domesa u otra agencia (fuera de MercadoEnvíos)"
@@ -101,6 +103,38 @@ export function BotonCambioME({ pack, onCambio, corto = false }: { pack: string;
           ? 'text-xs text-neutral-500 hover:text-neutral-900 underline underline-offset-2 whitespace-nowrap disabled:opacity-50'
           : 'inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-500 hover:text-neutral-900 hover:underline underline-offset-2 disabled:opacity-50'}>
         {ocupado ? 'Cambiando…' : corto ? 'Cambió a ME' : 'Cambió a MercadoEnvíos'}
+      </button>
+      {error && <span role="alert" className="text-[11px] text-red-700">{error}</span>}
+    </>
+  )
+}
+
+/** «Quitar» (01-12, el dueño: «Descartar» en Despachos tiraba el lote pero el pedido seguía en la venta): quita el envío
+ *  por fuera y la venta vuelve a ser normal. Su etiqueta queda cancelada en Despachos. No se puede si ya salió. */
+export function BotonQuitarAgencia({ pack, onCambio, corto = false }: { pack: string; onCambio?: () => void; corto?: boolean }) {
+  const confirm = useConfirm()
+  const [ocupado, setOcupado] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const quitar = async () => {
+    if (!await confirm({
+      title: '¿Quitar el envío por fuera?', confirmText: 'Quitar', danger: true,
+      message: 'La venta vuelve a ser normal, sin envío elegido: el pedido sale de Pagos ME / Por confirmar y su etiqueta queda cancelada en Despachos (no se imprime ni sale en manifiestos). Si ya la imprimiste, no despaches ese paquete. La venta registrada en Ventas no cambia. Después puedes elegir otra agencia o retiro personal en «Envío por fuera».',
+    })) return
+    setOcupado(true); setError(null)
+    const r = await fetch(`/api/otra-agencia?pack=${pack}&quitar=1`, { method: 'DELETE' }).catch(() => null)
+    const d = r ? await r.json().catch(() => ({})) : {}
+    setOcupado(false)
+    if (!r?.ok) { setError(d.error ?? 'No se pudo'); return }
+    onCambio?.()
+  }
+  return (
+    <>
+      <button type="button" onClick={quitar} disabled={ocupado}
+        title="Quitar el envío por fuera: la venta vuelve a ser normal"
+        className={corto
+          ? 'text-xs text-neutral-500 hover:text-red-700 underline underline-offset-2 whitespace-nowrap disabled:opacity-50'
+          : 'inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-500 hover:text-red-700 hover:underline underline-offset-2 disabled:opacity-50'}>
+        {ocupado ? 'Quitando…' : 'Quitar'}
       </button>
       {error && <span role="alert" className="text-[11px] text-red-700">{error}</span>}
     </>
@@ -232,12 +266,16 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
   // Si se ocultan todas en esta ventana, quedan las que vinieron (nunca solo «Retiro personal»).
   const visibles = estado.sugerencias.filter(a => a !== ENTREGA_PERSONAL && !ocultas.has(a))
   const atajos = (visibles.length ? visibles : estado.sugerencias.filter(a => a !== ENTREGA_PERSONAL)).slice(0, 6)
-  const elegirAgencia = (a: string) => { setAgencia(a); setVia('agencia'); setCuando(null); setError(null) }
-  const elegirRetiro = () => { setVia('retiro'); setCuando(estado.soloEntrega ? 'pagado' : null); setError(null) }
+  // Con un chip marcado se esconde el campo de escribir (01-12, el dueño: se prestaba a confusión); al desmarcarlo vuelve.
+  // `escrita` evita que desaparezca mientras se tipea un nombre igual a un chip.
+  const [escrita, setEscrita] = useState(false)
+  const elegirAgencia = (a: string) => { setAgencia(a); setEscrita(false); setVia('agencia'); setCuando(null); setError(null) }
+  const elegirRetiro = () => { setAgencia(''); setEscrita(false); setVia('retiro'); setCuando(estado.soloEntrega ? 'pagado' : null); setError(null) }
+  const conChip = esRetiro || (via === 'agencia' && !escrita && atajos.includes(agencia.trim().toUpperCase()))
   const escribirAgencia = (v: string) => {
     // «RETIRO PERSONAL», «ENTREGA»… escrito como agencia: es un retiro personal (no se crea una agencia falsa).
-    if (esTextoRetiro(v) && (desdeEnvio || puedeRetiro)) { setAgencia(''); elegirRetiro(); return }
-    setAgencia(v); setError(null)
+    if (esTextoRetiro(v) && (desdeEnvio || puedeRetiro)) { elegirRetiro(); return }
+    setAgencia(v); setEscrita(true); setError(null)
     if (v.trim()) { setVia('agencia'); setCuando(null) }
   }
   const ocultar = (a: string) => {
@@ -377,7 +415,7 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
               </button>
             )}
           </div>
-          {puedeAgencia && (
+          {puedeAgencia && !conChip && (
             <>
               <input id={`agencia-${pack}`} ref={agenciaRef} list={`agencias-${pack}`} value={agencia} onChange={e => escribirAgencia(e.target.value)} maxLength={40}
                 aria-label="Otra agencia" placeholder="Otra agencia: escríbela (ej. MRW)"
