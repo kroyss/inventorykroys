@@ -10,11 +10,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { Ventana } from '@/components/ui/Ventana'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { tieneModulo } from '@/lib/modulos'
 
 type Cobro = 'destino' | 'origen' | 'casillero'
 interface Pedido { id: number; agencia: string; cobro: Cobro; datos: string; verificacion: 'pendiente' | 'valido' | 'invalido'; impresa: boolean; comprobante: boolean; confirmadoPor: string | null }
-interface Estado { disponible: boolean; motivo: string | null; pedido: Pedido | null; sugerencias: string[] }
+export interface Estado { disponible: boolean; motivo: string | null; pedido: Pedido | null; sugerencias: string[] }
 export interface AdjuntoChat { archivo: string; nombre: string; tipo: string | null }
 
 // 01-12 (el dueño): «Cobro Destino», «Pagado en Origen» y «Casillero».
@@ -53,7 +54,9 @@ export function AgenciaEnCabecera({ pack, adjuntos, onCambio }: { pack: string; 
           {p.verificacion === 'valido' && p.confirmadoPor && <span className="text-emerald-700">· ✓ pago confirmado a mano</span>}
           {p.verificacion === 'invalido' && <span className="text-red-700">· pago inválido</span>}
         </button>
-      ) : (
+      ) : null}
+      {p && <BotonCambioME pack={pack} onCambio={() => { void cargar(); onCambio?.() }} />}
+      {!p && (
         <button type="button" onClick={() => setAbierta(true)}
           title="El comprador quiere que se lo envíes por MRW, Domesa u otra agencia (fuera de MercadoEnvíos)"
           className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-600 hover:text-neutral-900 hover:underline underline-offset-2">
@@ -62,6 +65,36 @@ export function AgenciaEnCabecera({ pack, adjuntos, onCambio }: { pack: string; 
       )}
       {abierta && <VentanaAgencia pack={pack} estado={estado} adjuntos={adjuntos}
         onCerrar={() => setAbierta(false)} onGuardado={e => { setEstado(e); setAbierta(false); onCambio?.() }} />}
+    </>
+  )
+}
+
+/** «Cambió a MercadoEnvíos» (01-12): el comprador terminó llenando el formulario de MercadoEnvíos. Quita el pedido de
+ *  otra agencia (su etiqueta queda cancelada como historial) para que «Traer pagos y guías» traiga el de MercadoEnvíos. */
+export function BotonCambioME({ pack, onCambio }: { pack: string; onCambio?: () => void }) {
+  const confirm = useConfirm()
+  const [ocupado, setOcupado] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const cambiar = async () => {
+    if (!await confirm({
+      title: '¿El comprador cambió a MercadoEnvíos?', confirmText: 'Sí, cambió a MercadoEnvíos',
+      message: 'Se quita el pedido de otra agencia. Su etiqueta queda cancelada en Despachos (solo historial: no sale en manifiestos nuevos ni en Guías de otras agencias); si ya la imprimiste, no despaches ese paquete por la agencia. Toca «Traer pagos y guías»: entra el pedido de MercadoEnvíos con su guía y, al verificarlo, la guía pasa a Despachos como cualquier otra. La venta registrada en Ventas no cambia.',
+    })) return
+    setOcupado(true); setError(null)
+    const r = await fetch(`/api/otra-agencia?pack=${pack}`, { method: 'DELETE' }).catch(() => null)
+    const d = r ? await r.json().catch(() => ({})) : {}
+    setOcupado(false)
+    if (!r?.ok) { setError(d.error ?? 'No se pudo'); return }
+    onCambio?.()
+  }
+  return (
+    <>
+      <button type="button" onClick={cambiar} disabled={ocupado}
+        title="El comprador terminó llenando el formulario de MercadoEnvíos: quitar el pedido de otra agencia"
+        className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-500 hover:text-neutral-900 hover:underline underline-offset-2 disabled:opacity-50">
+        {ocupado ? 'Cambiando…' : 'Cambió a MercadoEnvíos'}
+      </button>
+      {error && <span role="alert" className="text-[11px] text-red-700">{error}</span>}
     </>
   )
 }

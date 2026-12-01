@@ -27,8 +27,7 @@ import RecordatoriosPago from '@/components/preguntas/RecordatoriosPago'
 import MensajeAlComprar from '@/components/preguntas/MensajeAlComprar'
 import PedirCalificacion from '@/components/preguntas/PedirCalificacion'
 import ChipCalificar from '@/components/preguntas/ChipCalificar'
-import { AgenciaEnCabecera } from '@/components/despachos/OtraAgencia'
-import { RetiroEnCabecera } from '@/components/despachos/Retiros'
+import { EnvioPorFueraEnCabecera } from '@/components/despachos/EnvioPorFuera'
 import { ChipsSeguimiento, ListaSeguimiento, type DatosSeg, type FiltroSeg } from '@/components/preguntas/Seguimiento'
 
 /** Chip solo (sin texto afuera); el texto completo se lee pasando el cursor. */
@@ -470,11 +469,10 @@ export function Hilo({ c, rapidas, onCambio, soloLectura = false, sinNotas = fal
           <VerME orden={c.pack_id} />
           {/* 23-11: calificar la venta desde aquí (estado + botón; solo quien ve Calificaciones). */}
           {!soloLectura && <ChipCalificar pack={c.pack_id} comprador={comprador?.nombre ?? c.comprador_nombre ?? comprador?.nick ?? c.comprador_nick} />}
-          {/* 29-11 (mig 200): «Otra agencia» (MRW, Domesa…): enlace para crearlo o su estado; solo VE con Despachos. */}
-          {!soloLectura && <AgenciaEnCabecera pack={String(c.pack_id)}
+          {/* 01-12: «Envío por fuera» = una sola entrada → Otra agencia (mig 200: MRW, Domesa…) o Retiro personal (mig 203).
+              Ya elegido, su estado. Solo VE con Despachos. */}
+          {!soloLectura && <EnvioPorFueraEnCabecera pack={String(c.pack_id)}
             adjuntos={(mensajes ?? []).filter(m => !m.propio).flatMap(m => m.adjuntos)} onCambio={onCambio} />}
-          {/* 01-12 (mig 203): «Retiro personal»: pasa a buscarlo y paga al retirar (Despachos → Retiros). */}
-          {!soloLectura && <RetiroEnCabecera pack={String(c.pack_id)} onCambio={onCambio} />}
           {/* Informativo (sin protagonismo): si su guía ya salió en Despachos. Pudo despacharse sin registrarlo aquí. */}
           {c.cancelada
             ? <span className="text-neutral-400">· cancelada en ML</span>

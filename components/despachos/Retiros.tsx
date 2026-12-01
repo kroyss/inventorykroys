@@ -8,7 +8,7 @@ import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { tieneModulo } from '@/lib/modulos'
 
 type EstadoRetiro = 'espera' | 'entregado' | 'no_retiro'
-interface Info { disponible: boolean; motivo: string | null; estado: EstadoRetiro | null; at: string | null; por: string | null; impreso: boolean; registrada: boolean }
+export interface Info { disponible: boolean; motivo: string | null; estado: EstadoRetiro | null; at: string | null; por: string | null; impreso: boolean; registrada: boolean }
 interface Fila {
   pack: string; fecha: string; cuenta: string; comprador: string | null; nick: string | null; total: number | null; moneda: string | null
   productos: { titulo: string; variante: string | null; cantidad: number }[]
@@ -20,7 +20,7 @@ function usePuedeRetiro() {
   return { puede: !!data?.user && data.user.country === 'VE' && tieneModulo(data.user, 'despachos'), conInventario: tieneModulo(data?.user, 'inventario') }
 }
 
-async function accion(pack: string, a: 'marcar' | 'quitar' | 'entregado' | 'no_retiro') {
+export async function accion(pack: string, a: 'marcar' | 'quitar' | 'entregado' | 'no_retiro') {
   const r = await fetch('/api/retiros', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pack, accion: a }) }).catch(() => null)
   const d = r ? await r.json().catch(() => ({})) : {}
   if (!r?.ok) throw new Error(d.error ?? 'No se pudo. Intenta de nuevo.')

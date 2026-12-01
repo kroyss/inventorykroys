@@ -173,7 +173,9 @@ async function guiaALote(db: Pool, venta: string, guiaPath: string, userId: numb
   const { rows: [ya] } = await db.query(
     `SELECT e.id, (l.status = 'DESCARTADO') AS descartada FROM despacho_etiquetas e
      JOIN despacho_lotes l ON l.id = e.lote_id
-     WHERE e.venta = $1 ORDER BY (l.status = 'DESCARTADO'), e.id DESC LIMIT 1`, [venta])
+     -- 01-12: la etiqueta de otra agencia cancelada («Cambió a MercadoEnvíos») no frena la guía de MercadoEnvíos.
+     WHERE e.venta = $1 AND NOT (e.carrier = 'AGENCIA' AND e.apartado = 'cancelado')
+     ORDER BY (l.status = 'DESCARTADO'), e.id DESC LIMIT 1`, [venta])
   if (ya && !ya.descartada) return 'ya_estaba' as const
   if (ya) {
     const client = await db.connect()

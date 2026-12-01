@@ -8,7 +8,7 @@ import { puede } from '@/lib/permisos'
 import { MAX_ARCHIVO } from '@/lib/pagosME'
 import { adjuntoDeHilo } from '@/lib/mensajesML'
 import { ErrorML } from '@/lib/ml'
-import { ErrorAgencia, estadoAgencia, guardarAgencia, MAX_DATOS } from '@/lib/otraAgencia'
+import { cambiarAMercadoEnvios, ErrorAgencia, estadoAgencia, guardarAgencia, MAX_DATOS } from '@/lib/otraAgencia'
 
 /**
  * «Otra agencia» (29-11, mig 200): ventas que salen por MRW, Domesa u otra agencia.
@@ -16,6 +16,7 @@ import { ErrorAgencia, estadoAgencia, guardarAgencia, MAX_DATOS } from '@/lib/ot
  *   POST (multipart) pack, agencia, cobro (destino|origen), datos, y el comprobante: `adjunto` (nombre del archivo
  *        del chat de ML) o `archivo` (subido o pegado con Ctrl+V: lo que mandó por WhatsApp); `pago_confirmado=1` = la casilla
  *        «Pago ya confirmado» (entra a Pagos ME ya verificado, sin comprobante). Crea o corrige el pedido (hasta imprimir).
+ *   DELETE ?pack=N → «Cambió a MercadoEnvíos» (01-12): quita el pedido; la etiqueta de la agencia queda cancelada.
  * Despachos (VE) + ver Mensajes o Ventas (desde Por confirmar se corrige).
  */
 async function sesion() {
@@ -104,6 +105,19 @@ export async function POST(req: NextRequest) {
     if (err instanceof z.ZodError) return NextResponse.json({ error: err.issues[0]?.message ?? 'Datos inválidos' }, { status: 400 })
     if (err instanceof ErrorAgencia) return NextResponse.json({ error: err.message }, { status: 400 })
     if (err instanceof ErrorML) return NextResponse.json({ error: err.message }, { status: 502 })
+    return apiError(err)
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  const s = await sesion()
+  if ('error' in s) return s.error
+  const pack = req.nextUrl.searchParams.get('pack') ?? ''
+  if (!PACK.test(pack)) return NextResponse.json({ error: 'Venta inválida' }, { status: 400 })
+  try {
+    return NextResponse.json({ ok: true, ...(await cambiarAMercadoEnvios(s.db, pack, parseInt(s.session.user.id, 10))) })
+  } catch (err) {
+    if (err instanceof ErrorAgencia) return NextResponse.json({ error: err.message }, { status: 400 })
     return apiError(err)
   }
 }

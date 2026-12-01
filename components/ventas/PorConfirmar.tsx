@@ -13,7 +13,8 @@ import { borrarMemoria, leerMemoria, recruzarMemoria, type EstadoGuardado } from
 import LineaBanco from './LineaBanco'
 import { BotonGuia } from './VerGuia'
 import { BotonComprobante } from './VerComprobante'
-import { BotonCorregirAgencia, BotonNuevaAgencia } from '@/components/despachos/OtraAgencia'
+import { BotonCambioME, BotonCorregirAgencia } from '@/components/despachos/OtraAgencia'
+import { BotonEnvioPorFuera } from '@/components/despachos/EnvioPorFuera'
 import { Monto } from '@/components/pagosme/PagoME'
 import { LoQueSeHablo } from './PagoYContexto'
 import { NotasVenta } from '@/components/preguntas/MensajesClient'
@@ -510,10 +511,16 @@ function CorregirAgencia({ pack }: { pack: string }) {
   const recargar = useContext(Recargar)
   return <BotonCorregirAgencia pack={pack} onCambio={() => { void recargar() }} />
 }
-/** 29-11: crear el pedido de otra agencia desde aquí (Ventas → Por confirmar y Pagos ME), sin ir a Mensajes. */
+/** 01-12: «Cambió a MercadoEnvíos» (quita el pedido de otra agencia; entra el de MercadoEnvíos al traer los pagos). */
+function CambioME({ pack }: { pack: string }) {
+  const recargar = useContext(Recargar)
+  return <BotonCambioME pack={pack} onCambio={() => { void recargar() }} />
+}
+/** 29-11: crear el pedido de otra agencia desde aquí (Ventas → Por confirmar y Pagos ME), sin ir a Mensajes.
+ *  01-12: «Envío por fuera» (otra agencia o retiro personal), igual que en Mensajes. */
 function NuevaAgencia({ pack }: { pack: string }) {
   const recargar = useContext(Recargar)
-  return <BotonNuevaAgencia pack={pack} onCambio={() => { void recargar() }} />
+  return <BotonEnvioPorFuera pack={pack} onCambio={() => { void recargar() }} />
 }
 
 function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
@@ -620,10 +627,11 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
             <span>Otra agencia: <b className="font-semibold">{f.pago.agencia.nombre}</b> · {f.pago.agencia.cobro === 'origen' ? 'Pagado en Origen' : f.pago.agencia.cobro === 'casillero' ? 'Casillero' : 'Cobro Destino'}</span>
             {f.pago.agencia.confirmadoPor && <span className="text-emerald-700">✓ Pago confirmado a mano por {f.pago.agencia.confirmadoPor} · sin comprobante</span>}
             {f.despacho !== 'impresa' && f.despacho !== 'reportada' && <CorregirAgencia pack={f.numero} />}
+            {f.despacho !== 'reportada' && <CambioME pack={f.numero} />}
           </div>
         )}
         {/* Sin pedido de MercadoEnvíos ni guía en Despachos: se puede despachar por otra agencia desde aquí. */}
-        {(!f.pago || f.pago.verificacion === 'invalido') && !f.despacho && <div><NuevaAgencia pack={f.numero} /></div>}
+        {(!f.pago || f.pago.verificacion === 'invalido') && !f.despacho && !f.retiroPersonal && <div><NuevaAgencia pack={f.numero} /></div>}
         {verPago && f.pago && (
           <div className="text-[11px] text-neutral-500">
             {[METODO[f.pago.metodo ?? ''] ?? f.pago.metodo, f.pago.banco, f.pago.referencia && `ref. ${f.pago.referencia}`,

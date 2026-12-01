@@ -518,10 +518,11 @@ Los mensajes de tus ventas en MercadoLibre (posventa), de todas tus cuentas, par
   salió.
 - **Arriba de la conversación, el color es solo para lo que avisa:** publicación pausada o agotada, «⚠ SOLO TEALCA»,
   «⚠ Sin envío gratis» y la IA con algo pendiente. Lo demás va como texto: la cuenta, el color del producto, «● Activa ·
-  N disp.» (con el lápiz para cambiar el stock), «Gratis ZOOM y TEALCA», **Ver ME ↗**, **Calificar**, **Otra agencia**
-  (despachar por MRW, Domesa u otra agencia: ver Despachos → Otra agencia) y **Retiro personal** (pasa a buscarlo y paga
-  al retirar: ver Despachos → Retiro personal; mientras espera dice «Retiro personal · por retirar» con Entregado / No
-  retiró / Quitar).
+  N disp.» (con el lápiz para cambiar el stock), «Gratis ZOOM y TEALCA», **Ver ME ↗**, **Calificar** y **Envío por
+  fuera** (01-12: una sola entrada para lo que no sale por MercadoEnvíos; al tocarla eliges **Otra agencia** —MRW,
+  Domesa…, ver Despachos → Otra agencia— o **Retiro personal** —pasa a buscarlo y paga al retirar, ver Despachos →
+  Retiro personal—). Ya elegido, queda su estado: «MRW · Cobro Destino» o «Retiro personal · por retirar» con Entregado /
+  No retiró / Quitar.
 - **Calificar desde la conversación:** arriba, junto al comprador y el número de venta, un botón dice cómo está su
   calificación: **☆ Calificar** (con un reloj si está en tus días de espera: la fecha sale al pasar el cursor) o **✓ Calificada: concretada / no concretada**.
   Al tocarlo eliges **Concretada**, **No concretada** o **No concretada · sin problema** (compra duplicada o anulada de
@@ -948,7 +949,7 @@ unidad queda normal («1 - …»). La **ⓘ** junto al título resume cómo func
    con los de ese día para bajar el que necesites. La jornada se abre sola con el primer lote.
 
 **Retiro personal (01-12):** cuando el comprador de una venta de MercadoLibre pasa a buscarlo y **paga al retirar**, en
-**Mensajes**, arriba de la conversación, toca **Retiro personal** (sale si la venta no tiene pedido de MercadoEnvíos u otra
+**Mensajes**, arriba de la conversación, toca **Envío por fuera → Retiro personal** (sale si la venta no tiene pedido de MercadoEnvíos u otra
 agencia ni guía en Despachos). Desde ese momento:
 - La mercancía queda **apartada**: la unidad cuenta como comprometida (no se vuelve a ofrecer en MercadoLibre) mientras
   espera, sin el tope de 8 días.
@@ -969,7 +970,7 @@ agencia ni guía en Despachos). Desde ese momento:
   efectivo) siguen en Ventas locales.
 
 **Otra agencia (MRW, Domesa…):** cuando el comprador pide que se lo envíes por otra agencia fuera de MercadoEnvíos
-(Cobro Destino, Pagado en Origen o Casillero), en **Mensajes**, arriba de la conversación, toca **Otra agencia**. Escribe la
+(Cobro Destino, Pagado en Origen o Casillero), en **Mensajes**, arriba de la conversación, toca **Envío por fuera → Otra agencia**. Escribe la
 **agencia** (campo aparte; te sugiere las que ya usaste y las de Mi IA; «mrw» y «MRW» son la misma; también vale
 ZOOM o TEALCA cuando se agenda por ellas fuera de MercadoLibre porque el comprador no pudo llenar el formulario de
 MercadoEnvíos: van en su propio manifiesto, aparte del de MercadoEnvíos), elige el **Envío**:
@@ -985,7 +986,14 @@ comprobante o esa casilla.
 - Al guardar, la venta deja de recibir los recordatorios de pago y sale de «Pedir pago». Arriba de la conversación
   queda su estado: «MRW · Cobro Destino» (tócalo para corregir).
 - También se crea desde **Ventas → Por confirmar** o **Pagos ME**: en una venta sin pedido de MercadoEnvíos ni guía toca
-  **Otra agencia** (misma ventana; el comprobante se sube o se pega con Ctrl+V), sin pasar por Mensajes.
+  **Envío por fuera** → Otra agencia o Retiro personal (misma ventana; el comprobante se sube o se pega con Ctrl+V), sin
+  pasar por Mensajes.
+- **Cambió a MercadoEnvíos** (01-12): si el comprador pidió otra agencia y después llenó el formulario de MercadoEnvíos,
+  toca **Cambió a MercadoEnvíos** (al lado de «MRW · Cobro Destino», en Mensajes o en Por confirmar). Se quita el pedido de
+  otra agencia y su etiqueta queda **cancelada** en Despachos (historial: no sale en manifiestos nuevos ni en Guías de
+  otras agencias; si ya la imprimiste, ese paquete no se despacha por la agencia). Toca **Traer pagos y guías**: entra el
+  pedido de MercadoEnvíos y, al verificarlo, su guía pasa a Despachos como cualquier otra. La venta registrada en Ventas no
+  cambia (es la misma venta y la misma unidad). No se puede si la guía de la agencia ya se cargó o se reportó.
 - Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · Cobro Destino»): verificas
   el pago igual que los demás y puedes tocar **Corregir** hasta que se imprima. Sin Pagos ME pasa directo a Despachos.
 - En **Despachos** entra al lote con su etiqueta propia (sale marcada con el nombre de la agencia): la agencia grande,

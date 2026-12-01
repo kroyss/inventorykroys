@@ -188,3 +188,39 @@ function primeraLinea(datos: string) {
   const l = datos.split(/\r?\n/).map(x => x.trim()).find(Boolean) ?? ''
   return l.normalize('NFD').replace(/[̀-ͯ]/g, '').slice(0, 60)
 }
+
+/**
+ * «Cambió a MercadoEnvíos» (01-12, el dueño: el comprador pidió Zoom por fuera y al día siguiente llenó el formulario
+ * de MercadoEnvíos; Pagos ME no tomaba la guía porque el pedido de otra agencia no se pisa). Quita el pedido de otra
+ * agencia para que la próxima «Traer pagos y guías» traiga el de MercadoEnvíos con su guía (entra a Despachos como
+ * cualquier otra). La etiqueta de la agencia queda como historial, cancelada en Despachos («El comprador cambió a
+ * MercadoEnvíos»): no sale en manifiestos nuevos, ni en Guías de otras agencias, ni cuenta para Calificaciones.
+ * La venta registrada en Ventas no se toca (es la misma venta y la misma unidad). No se puede si ya se reportó.
+ */
+export async function cambiarAMercadoEnvios(db: Pool, pack: string, userId: number) {
+  const o = await ventaML(db, pack)
+  if (!o) throw new ErrorAgencia('No es una venta de MercadoLibre de tus cuentas')
+  const client: PoolClient = await db.connect()
+  try {
+    await client.query('BEGIN')
+    const { rows: [p] } = await client.query(
+      `SELECT id FROM me_pagos WHERE (venta = $1 OR venta = $2) AND origen = 'agencia' FOR UPDATE`, [pack, o.id])
+    if (!p) throw new ErrorAgencia('Esta venta no tiene pedido de otra agencia')
+    const { rows: [rep] } = await client.query(
+      `SELECT 1 FROM despacho_etiquetas WHERE (venta = $1 OR venta = $2) AND carrier = 'AGENCIA'
+         AND (reportado_at IS NOT NULL OR guia_final IS NOT NULL) LIMIT 1`, [pack, o.id])
+    if (rep) throw new ErrorAgencia('La guía de la agencia ya se cargó o se reportó: ese envío ya salió')
+    await client.query(
+      `UPDATE despacho_etiquetas SET apartado = 'cancelado', apartado_nota = 'El comprador cambió a MercadoEnvíos',
+              apartado_por = $3, apartado_at = NOW(), incluida = CASE WHEN impresa THEN incluida ELSE FALSE END
+       WHERE (venta = $1 OR venta = $2) AND carrier = 'AGENCIA' AND apartado IS DISTINCT FROM 'cancelado'`, [pack, o.id, userId])
+    await client.query(`DELETE FROM me_pagos WHERE id = $1`, [p.id])
+    await client.query('COMMIT')
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {})
+    throw err
+  } finally {
+    client.release()
+  }
+  return estadoAgencia(db, pack)
+}
