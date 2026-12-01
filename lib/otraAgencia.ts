@@ -12,7 +12,7 @@
  */
 import type { Pool, PoolClient } from 'pg'
 import { etiquetaAgencia, remitenteConfigurado, sha256 } from '@/lib/despachos'
-import { conectarVenta, guardarArchivoME } from '@/lib/pagosME'
+import { conectarVenta, guardarArchivoME, lotePendiente } from '@/lib/pagosME'
 import { leerMiIA, MI_IA_KEY } from '@/lib/miIA'
 import { ENTREGA_PERSONAL, esTextoRetiro } from '@/lib/entregaPersonal'
 export { ENTREGA_PERSONAL, SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
@@ -226,9 +226,12 @@ export async function guardarAgencia(db: Pool, d: {
     // 01-12: UNA sola (la activa; si solo hay canceladas —«Quitar», «No retiró», «Cambió a MercadoEnvíos»— la más
     // reciente vuelve a estar activa). Antes se tocaban todas: la cancelada cambiaba de nombre y, como seguía
     // cancelada, al conectar entraba otra etiqueta y el lote la marcaba «Duplicada».
-    await client.query(
+    const { rows: [reac] } = await client.query(
       `UPDATE despacho_etiquetas SET file_path = $3, sha256 = $4, agencia = $5,
               destinatario = $6, original_name = $7,
+              -- Al cancelarla se sacó del PDF: al reactivarla vuelve a estar marcada (01-12: quedaba desmarcada y el
+              -- lote decía «0 lista(s)» aunque el pago estuviera verificado).
+              incluida      = CASE WHEN apartado = 'cancelado' THEN TRUE ELSE incluida END,
               -- Solo se levanta la cancelación (un «apartado» en espera o enviada se respeta).
               apartado_nota = CASE WHEN apartado = 'cancelado' THEN NULL ELSE apartado_nota END,
               apartado_por  = CASE WHEN apartado = 'cancelado' THEN NULL ELSE apartado_por END,
@@ -236,8 +239,15 @@ export async function guardarAgencia(db: Pool, d: {
               apartado      = CASE WHEN apartado = 'cancelado' THEN NULL ELSE apartado END
        WHERE id = (SELECT id FROM despacho_etiquetas
                    WHERE (venta = $1 OR venta = $2) AND carrier = 'AGENCIA' AND NOT impresa
-                   ORDER BY (apartado IS NOT DISTINCT FROM 'cancelado'), id DESC LIMIT 1)`,
+                   ORDER BY (apartado IS NOT DISTINCT FROM 'cancelado'), id DESC LIMIT 1)
+       RETURNING id, (SELECT status FROM despacho_lotes l WHERE l.id = despacho_etiquetas.lote_id) AS lote_status`,
       [d.pack, o.id, guiaPath, sha256(pdf), agencia, primeraLinea(datosEtiqueta), `agencia-${d.pack}.pdf`])
+    // Su lote ya se generó sin ella (estaba cancelada): pasa al lote pendiente para imprimirse con los próximos.
+    // (Si el lote se descartó, la mueve conectarVenta → guiaALote, como a cualquier guía.)
+    if (reac?.lote_status === 'GENERADO') {
+      const loteId = await lotePendiente(client, d.userId)
+      await client.query(`UPDATE despacho_etiquetas SET lote_id = $1, incluida = TRUE WHERE id = $2`, [loteId, reac.id])
+    }
     await client.query('COMMIT')
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {})

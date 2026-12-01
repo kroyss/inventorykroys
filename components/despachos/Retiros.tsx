@@ -145,7 +145,9 @@ function useCerrarLocal() {
 }
 
 /** Despachos → Retiros: los que vienen a buscar, con su etiqueta. Sin ninguno no se muestra nada. */
-export function PanelRetiros() {
+/** `onCambio` (01-12): Quitar / Entregado / No retiró cambian la etiqueta de una entrega ya pagada en el lote de abajo:
+ *  Despachos lo vuelve a cargar (antes seguía «Lista ✓» hasta recargar la página). */
+export function PanelRetiros({ onCambio }: { onCambio?: () => void } = {}) {
   const { puede } = usePuedeRetiro()
   const cerrar = useCerrarRetiro()
   const cerrarLocal = useCerrarLocal()
@@ -181,13 +183,13 @@ export function PanelRetiros() {
     })
     if (!ok) return
     setOcupado(f.pack); setError(null)
-    try { await accion(f.pack, 'quitar'); await cargar() }
+    try { await accion(f.pack, 'quitar'); await cargar(); onCambio?.() }
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo') }
     finally { setOcupado(null) }
   }
   const cerrarUno = async (f: Fila, a: 'entregado' | 'no_retiro') => {
     setOcupado(f.pack); setError(null)
-    try { if (await (f.tipo === 'local' ? cerrarLocal(f, a) : cerrar(f.pack, a))) await cargar() }
+    try { if (await (f.tipo === 'local' ? cerrarLocal(f, a) : cerrar(f.pack, a))) { await cargar(); onCambio?.() } }
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo') }
     finally { setOcupado(null) }
   }

@@ -65,7 +65,9 @@ export async function GET(req: NextRequest) {
         `${SELECT_PAGOS}
          WHERE ($1::text IS NULL OR p.verificacion = $1) AND p.fecha_orden > NOW() - INTERVAL '30 days'
            -- Completada en MercadoEnvíos (28-10): ya se despachó, no queda pago por revisar antes de imprimir.
-           AND NOT ($1::text IS NOT DISTINCT FROM 'pendiente' AND p.estado_me = 'completed')
+           -- IS NOT DISTINCT FROM (01-12): los pedidos de otra agencia / entrega no tienen estado_me (NULL) y con «=» el
+           -- NOT daba NULL: no salían en «Sin verificar» (el contador sí los contaba).
+           AND NOT ($1::text IS NOT DISTINCT FROM 'pendiente' AND p.estado_me IS NOT DISTINCT FROM 'completed')
          ORDER BY p.fecha_orden DESC NULLS LAST, p.id DESC LIMIT 300`, [filtro]),
       soloEstado ? vacio : s.db.query(`SELECT CASE WHEN verificacion = 'pendiente' AND estado_me = 'completed' THEN 'completada' ELSE verificacion END AS verificacion,
                          COUNT(*)::int AS n FROM me_pagos

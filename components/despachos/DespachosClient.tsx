@@ -401,7 +401,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
 
       <AvisoEnEspera lista={espera.lista} onAbrir={() => setPanelEspera({ pre: null })} />
       {/* 01-12 (mig 203): retiros personales (el comprador pasa a buscar): etiqueta y Entregado / No retiró. */}
-      <PanelRetiros />
+      <PanelRetiros onCambio={() => { void cargar() }} />
       <PrimeraJornada inicial={inicial?.primera ?? null} onCambio={msg => { setAviso(msg); setError(null); espera.recargar(); cargar() }} />
       {panelEspera && (
         <PanelEnEspera lista={espera.lista} preseleccion={panelEspera.pre} onCerrar={() => setPanelEspera(null)} conInventario={!desdeML}

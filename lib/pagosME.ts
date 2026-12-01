@@ -224,7 +224,7 @@ async function guiaALote(db: Pool, venta: string, guiaPath: string, userId: numb
 }
 
 /** El lote PENDIENTE más reciente (bloqueado), o uno nuevo. */
-async function lotePendiente(client: PoolClient, userId: number | null): Promise<number> {
+export async function lotePendiente(client: PoolClient, userId: number | null): Promise<number> {
   const { rows: [l] } = await client.query(
     `SELECT id FROM despacho_lotes WHERE status = 'PENDIENTE' ORDER BY id DESC LIMIT 1 FOR UPDATE`)
   return l?.id ?? (await client.query(

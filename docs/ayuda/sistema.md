@@ -1044,6 +1044,8 @@ comprobante o esa casilla.
   La venta en Ventas no cambia y después puedes volver a elegir agencia o retiro en **Envío por fuera**. No se puede si
   la guía de la agencia ya se cargó o se reportó. Es lo que hay que usar para «deshacer» un envío por fuera: **Descartar**
   en Despachos solo tira el lote de etiquetas, el pedido sigue en la venta.
+- Si después vuelves a elegir agencia o retiro «Ya pagó» en esa venta, se reutiliza la misma etiqueta (no se duplica) y
+  vuelve **marcada** al lote pendiente de Despachos para imprimirse; si su lote ya se había generado, pasa al pendiente.
 - Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · Cobro Destino»): verificas
   el pago igual que los demás y puedes tocar **Corregir** hasta que se imprima. Sin Pagos ME pasa directo a Despachos.
 - En **Despachos** entra al lote con su etiqueta propia (sale marcada con el nombre de la agencia): la agencia grande,
