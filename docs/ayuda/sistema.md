@@ -960,7 +960,7 @@ agencia ni guía en Despachos). Desde ese momento:
   venta, cuenta, compra, apartado hasta, productos y espacio para anotar entrega y pago). **Etiqueta** imprime una;
   **Imprimir N sin imprimir** (o las que marques) imprime varias, una por página.
 - Cuando viene: **Entregado** (en Despachos o arriba de la conversación). En Calificaciones queda **concretada**. Con
-  inventario, regístrala en **Ventas → Por confirmar** como siempre («✓ Retiro entregado · regístrala»): ahí se descuenta
+  inventario, regístrala en **Ventas → Por confirmar** como siempre: aparece arriba, con las que faltan registrar (no en «Sin pago todavía», porque pagó en mano), con «✓ Retiro entregado · regístrala»; ahí se descuenta
   del stock; hasta entonces la unidad sigue apartada. Sin inventario sale de pendientes como «Ya la despaché por fuera».
 - Si no viene: **No retiró** → queda «No se concretó» (motivo «No retiró»): se libera la unidad apartada y en
   Calificaciones no se le califica mal. Si ya estaba registrada en Ventas, primero hay que reabrirla o anularla ahí.

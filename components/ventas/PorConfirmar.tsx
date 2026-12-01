@@ -900,18 +900,20 @@ export default function PorConfirmar({ datos, onRecargar, onConfirmar, onVerific
   // 12-11 (el dueño): con inventario, «Con pago» va primero con los pagos por verificar (el más nuevo arriba) y después
   // los verificados que faltan registrar, el más viejo arriba para que no se olviden.
   const t = (f: Fila) => new Date(f.fecha).getTime()
-  const conPagoTodos = vigentes.filter(f => f.pago && f.pago.verificacion !== 'invalido')
+  // 01-12 (el dueño): el retiro personal entregado ya pagó en mano: va con los que faltan registrar, no en «Sin pago».
+  const retiroEntregado = (f: Fila) => f.retiroPersonal === 'entregado'
+  const conPagoTodos = vigentes.filter(f => (f.pago && f.pago.verificacion !== 'invalido') || retiroEntregado(f))
   const conPago = [
-    ...conPagoTodos.filter(f => f.pago!.verificacion !== 'valido').sort((x, y) => t(y) - t(x)),
-    ...conPagoTodos.filter(f => f.pago!.verificacion === 'valido').sort((x, y) => t(x) - t(y)),
+    ...conPagoTodos.filter(f => !retiroEntregado(f) && f.pago!.verificacion !== 'valido').sort((x, y) => t(y) - t(x)),
+    ...conPagoTodos.filter(f => retiroEntregado(f) || f.pago!.verificacion === 'valido').sort((x, y) => t(x) - t(y)),
   ]
   const sinPago = vigentes.filter(f => !conPago.includes(f))
   // Sin inventario: por verificar · listos para despachar (verificados en los últimos 3 días) · sin pago.
-  const porVerificar = conPago.filter(f => f.pago!.verificacion === 'pendiente')
+  const porVerificar = conPago.filter(f => f.pago?.verificacion === 'pendiente')
   // Ya cargadas con pago por verificar (22-10): también entran en la búsqueda.
   const cargadas = (datos.cargadas ?? []).filter(c => !q || [c.numero, c.cliente, ...c.productos.map(p => p.nombre)].some(t => (t ?? '').toLowerCase().includes(q)))
   // Con la guía ya impresa (o reportada) ya está despachada: sale de "Listos para despachar" (26-10).
-  const listos = conPago.filter(f => f.pago!.verificacion === 'valido' && f.despacho !== 'impresa' && f.despacho !== 'reportada'
+  const listos = conPago.filter(f => f.pago?.verificacion === 'valido' && f.despacho !== 'impresa' && f.despacho !== 'reportada'
     && (!f.pago!.verificadoAt || Date.now() - new Date(f.pago!.verificadoAt).getTime() < 3 * 86_400_000))
 
   return (
@@ -1096,7 +1098,7 @@ export default function PorConfirmar({ datos, onRecargar, onConfirmar, onVerific
 /** Las que hay que trabajar: con pago (0 = al día). Sin Pagos ME, todas las vigentes. */
 export function pendientesPorConfirmar(datos: Datos | null) {
   // + las ya cargadas cuyo pago trajo Pagos ME (22-10): también hay que trabajarlas.
-  return (datos?.filas.filter(f => !f.vencida && (!datos.pagosME || (!!f.pago && f.pago.verificacion !== 'invalido'))).length ?? 0)
+  return (datos?.filas.filter(f => !f.vencida && (!datos.pagosME || (!!f.pago && f.pago.verificacion !== 'invalido') || f.retiroPersonal === 'entregado')).length ?? 0)
     + (datos?.cargadas?.length ?? 0)
 }
 
