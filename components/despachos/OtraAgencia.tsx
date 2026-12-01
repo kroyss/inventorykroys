@@ -91,7 +91,9 @@ export function BotonCambioME({ pack, onCambio, corto = false }: { pack: string;
     <>
       <button type="button" onClick={cambiar} disabled={ocupado}
         title="El comprador terminó llenando el formulario de MercadoEnvíos: quitar el pedido de otra agencia"
-        className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-500 hover:text-neutral-900 hover:underline underline-offset-2 disabled:opacity-50">
+        className={corto
+          ? 'text-xs text-neutral-500 hover:text-neutral-900 underline underline-offset-2 whitespace-nowrap disabled:opacity-50'
+          : 'inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-500 hover:text-neutral-900 hover:underline underline-offset-2 disabled:opacity-50'}>
         {ocupado ? 'Cambiando…' : corto ? 'Cambió a ME' : 'Cambió a MercadoEnvíos'}
       </button>
       {error && <span role="alert" className="text-[11px] text-red-700">{error}</span>}
