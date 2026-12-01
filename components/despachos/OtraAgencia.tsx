@@ -358,7 +358,7 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
               const activa = via === 'agencia' && agencia.trim().toUpperCase() === a
               return (
                 <span key={a} className={`inline-flex items-center rounded-full border ${activa ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}`}>
-                  <button type="button" onClick={() => elegirAgencia(a)} aria-pressed={activa} className="py-1.5 pl-3 pr-1 text-xs font-medium sm:py-1">{a}</button>
+                  <button type="button" onClick={() => activa ? (setAgencia(''), setVia(null), setError(null)) : elegirAgencia(a)} aria-pressed={activa} className="py-1.5 pl-3 pr-1 text-xs font-medium sm:py-1">{a}</button>
                   <button type="button" onClick={() => ocultar(a)} aria-label={`Quitar ${a} de los atajos`}
                     title="Quitar de los atajos (vuelve sola si la escribes otra vez)"
                     className={`mr-0.5 flex h-6 w-6 items-center justify-center rounded-full text-sm leading-none ${activa ? 'text-white/60 hover:text-white' : 'text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700'}`}>×</button>
