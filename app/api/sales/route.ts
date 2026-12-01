@@ -21,6 +21,8 @@ const CreateSchema = z.object({
   notes:           z.string().optional(),
   is_flex:         z.boolean().optional(),
   items:           z.array(ItemSchema).min(1),
+  // Retiros fase 2 (mig 204): venta LOCAL apartada (pasa a buscarlo): queda en borrador y la mercancía comprometida.
+  apartar_dias:    z.number().int().min(1).max(30).optional(),
 })
 
 const VALID_STATUSES = new Set([
@@ -228,6 +230,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Ya existe una venta con ese número de orden ML' }, { status: 400 })
     }
 
+    const apartar = body.apartar_dias != null
+    if (apartar && !body.ml_order_number.startsWith('LOCAL-')) {
+      return NextResponse.json({ error: 'Solo se aparta una venta LOCAL' }, { status: 400 })
+    }
+
     const rawTotal = body.items.reduce((s, i) => s + i.quantity * i.unit_price, 0)
     const total = body.discount_percent > 0
       ? rawTotal * (1 - body.discount_percent / 100)
@@ -251,6 +258,9 @@ export async function POST(req: NextRequest) {
            item.quantity * item.unit_price, item.notes ?? null]
         )
       }
+      if (apartar) await db.query(
+        `UPDATE sales SET apartado_hasta = CURRENT_DATE + $2::int, apartado_at = NOW(), apartado_por = $3 WHERE id = $1`,
+        [sale.id, body.apartar_dias, userId])
       await db.query('COMMIT')
       // Nota de la venta ↔ notas de MercadoLibre (la que se dejó en Mensajes se trae sola).
       const notaML = tieneModulo(session.user, 'preguntas')

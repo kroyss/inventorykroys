@@ -19,6 +19,7 @@ import { envioPorTransportista, envioPorCantidad, type EstadoEnvio, type EnvioPo
 import { leerTablasEnvio } from '@/lib/mlShippingDb'
 import { sinEnteraVieja } from '@/lib/vinculoEntero'
 import { DIAS_CON_PAGO, DIAS_MAX } from '@/lib/porConfirmar'
+import { apartadosLocalesPorProducto } from '@/lib/retiros'
 
 export interface PubStockML {
   codigo_id: number
@@ -157,10 +158,12 @@ async function comprometidasPorCodigo(db: Pool): Promise<Map<string, number>> {
 /** Productos con ventas de ML todavía sin registrar (17-11, «No volver a pedir»: esos no se desactivan aún). */
 export async function productosComprometidos(db: Pool): Promise<Set<number>> {
   const codigos = [...(await comprometidasPorCodigo(db)).keys()]
-  if (!codigos.length) return new Set()
+  // Fase 2 de Retiros (mig 204): los apartados en una venta LOCAL también.
+  const locales = [...(await apartadosLocalesPorProducto(db)).keys()]
+  if (!codigos.length) return new Set(locales)
   const { rows } = await db.query<{ product_id: number }>(
     `SELECT DISTINCT product_id FROM product_ml_codes WHERE is_active AND ml_code = ANY($1::text[])`, [codigos])
-  return new Set(rows.map(r => r.product_id))
+  return new Set([...rows.map(r => r.product_id), ...locales])
 }
 
 /** Productos DESACTIVADOS que siguen con publicaciones activas en ML (17-11): ya no se les controla el stock. Puede ser
@@ -188,7 +191,7 @@ export async function desactivadosPublicados(db: Pool): Promise<DesactivadoPubli
 }
 
 export async function filasStockML(db: Pool, pais: string): Promise<FilaStockML[]> {
-  const [{ rows }, compromiso, tablas, ventas, reserva, enPromo] = await Promise.all([
+  const [{ rows }, compromiso, tablas, ventas, reserva, enPromo, apartadosLocales] = await Promise.all([
     db.query(
       `SELECT p.id AS product_id, p.code, p.name, COALESCE(i.quantity, 0)::int AS stock, p.weight_kg::float AS peso,
               m.id AS codigo_id, m.ml_code, m.ml_account AS cuenta, COALESCE(m.unidades, 1)::int AS unidades,
@@ -215,6 +218,7 @@ export async function filasStockML(db: Pool, pais: string): Promise<FilaStockML[
     ventas60PorCodigo(db),
     leerReserva(db),
     pais === 'VE' ? preciosEnPromo(db).catch(() => new Map<string, number>()) : Promise.resolve(new Map<string, number>()),
+    apartadosLocalesPorProducto(db),
   ])
 
   const porProducto = new Map<number, FilaStockML & { codigos: string[] }>()
@@ -265,6 +269,8 @@ export async function filasStockML(db: Pool, pais: string): Promise<FilaStockML[
       const codigo = `${p.item_id.replace(/^[A-Z]{3}/, '')}${p.variante_id ? `:${p.variante_id}` : ''}`
       f.comprometidas += (compromiso.get(codigo) ?? 0) * p.unidades
     }
+    // Fase 2 de Retiros (mig 204): apartado en una venta LOCAL (el cliente pasa a buscarlo).
+    f.comprometidas += apartadosLocales.get(f.product_id) ?? 0
     f.disponible = Math.max(0, f.stock - f.comprometidas)
     // «Se acabó»: para ML cuenta como 0 (el inventario no se toca: lo ajusta quien puede).
     const disp = f.sin_fisico ? 0 : f.disponible

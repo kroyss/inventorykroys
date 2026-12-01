@@ -673,6 +673,12 @@ export default function VentasClient({ products: initialProducts, userRole, coun
                 <div>
                   <div className="font-mono text-sm text-neutral-500">{selected.ml_order_number}</div>
                   <div className="font-semibold mt-1">{selected.customer_name || 'Sin nombre'}</div>
+                  {selected.apartado_hasta && (
+                    <a href="/despachos" className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
+                      title="Pasa a buscarlo: la mercancía está apartada. Se cierra en Despachos → Retiros (Entregado / No retiró)">
+                      Apartada hasta el {selected.apartado_hasta} · Despachos → Retiros
+                    </a>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={selected.status} label={STATUS_LABELS[selected.status]} />

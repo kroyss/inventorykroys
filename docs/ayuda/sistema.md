@@ -966,8 +966,22 @@ agencia ni guía en Despachos). Desde ese momento:
   Calificaciones no se le califica mal. Si ya estaba registrada en Ventas, primero hay que reabrirla o anularla ahí.
 - **Quitar** (arriba de la conversación) la deja como una venta normal, por ejemplo si al final pidió envío. Si ya
   tiene guía o pedido de envío, en Retiros sale «Ojo: ya tiene guía o pedido de envío».
-- No pasa por Pagos ME ni por el Reportador. Las ventas por fuera de MercadoLibre (clientes que repiten y pagan en
-  efectivo) siguen en Ventas locales.
+- No pasa por Pagos ME ni por el Reportador.
+
+**Apartar una venta local (01-12, con Inventario):** el cliente de siempre (WhatsApp, tienda) avisa «mañana paso». En
+**Ventas → Nueva venta**, marca **Venta LOCAL** y **Pasa a buscarlo después: apartar**, elige **Guardar hasta** (mañana,
+2, 3, 5, 7 o 15 días), carga cliente, productos y precios y toca **Apartar**:
+- La venta queda en **borrador** y la mercancía **apartada**: cuenta como comprometida en Stock en ML (no se vende por
+  MercadoLibre) aunque todavía no se descontó del inventario. En el detalle de la venta dice «Apartada hasta el dd/mm».
+- Sale en **Despachos → Retiros personales** con la marca **LOCAL** y su **etiqueta** («APARTADO · RETIRA», cliente,
+  venta, fechas y productos), igual que los retiros de MercadoLibre.
+- Cuando viene y paga: **Entregado** → la venta queda **Local** (entregada) y se **descuenta del inventario**, igual que
+  verificar el pago de una venta local. Si no hay stock suficiente, lo avisa y queda apartada.
+- Si no viene: **No retiró** → se **borra** la venta en borrador (nunca tocó el inventario) y la mercancía vuelve a estar
+  disponible.
+- Si pasa la fecha, **no se libera sola**: queda en rojo («venció el dd/mm: ¿viene o no?») para que decidas.
+- También se puede cerrar desde **Ventas** como cualquier venta local (verificar el pago o eliminar el borrador). No pasa
+  por Calificaciones, Pagos ME ni el Reportador (no es de MercadoLibre).
 
 **Otra agencia (MRW, Domesa…):** cuando el comprador pide que se lo envíes por otra agencia fuera de MercadoEnvíos
 (Cobro Destino, Pagado en Origen o Casillero), en **Mensajes**, arriba de la conversación, toca **Envío por fuera → Otra agencia**. Escribe la

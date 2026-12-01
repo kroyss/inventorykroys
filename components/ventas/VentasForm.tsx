@@ -1,6 +1,8 @@
 'use client'
 import { FotoProducto } from '@/components/ui/FotoProducto'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSession } from 'next-auth/react'
+import { tieneModulo } from '@/lib/modulos'
 import type { Sale, InventoryItem, Country } from '@/lib/types'
 import { Combobox, type ComboOption } from '@/components/ui/Combobox'
 import { digitsOnly } from '@/lib/inputGuards'
@@ -79,6 +81,13 @@ export default function VentasForm({ editing, products, country, onClose, onSave
   const [error,  setError]  = useState<string | null>(null)
   const [isLocal, setIsLocal] = useState(editing?.ml_order_number.startsWith('LOCAL-') ?? false)
   const [isFlex, setIsFlex] = useState(editing?.is_flex ?? false)  // CO: venta FLEX
+  // Retiros fase 2 (01-12, mig 204): venta LOCAL que el cliente pasa a buscar después: queda en borrador y la mercancía
+  // apartada; se cierra en Despachos → Retiros (Entregado = cobra y descuenta / No retiró = se borra el borrador).
+  const { data: sesion } = useSession()
+  const puedeApartar = !editing && isLocal && country === 'VE' && tieneModulo(sesion?.user, 'despachos')
+  const [apartar, setApartar] = useState(false)
+  const [diasApartado, setDiasApartado] = useState(3)
+  const aparta = puedeApartar && apartar
   const [mounted, setMounted] = useState(false)
 
   // Chequeo EN VIVO de número de orden duplicado (debounced), igual que el combobox de Cliente.
@@ -292,6 +301,7 @@ export default function VentasForm({ editing, products, country, onClose, onSave
       notes:            notes.trim(),
       // FLEX solo aplica en CO y en ventas no-LOCAL
       ...(country === 'CO' ? { is_flex: isFlex && !isLocal } : {}),
+      ...(aparta ? { apartar_dias: diasApartado } : {}),
       items: items.map(i => ({
         product_id: i.product_id,
         quantity:   i.quantity,
@@ -404,6 +414,28 @@ Revísala en el detalle que se abre ahora.`)
                 }`}>
                   <input type="checkbox" checked={isFlex} onChange={e => setIsFlex(e.target.checked)} className="accent-green-600 w-4 h-4" />
                   Venta FLEX
+                </label>
+              )}
+            </div>
+          )}
+
+          {puedeApartar && (
+            <div className={`rounded-lg border px-3 py-2 text-sm transition-colors ${apartar ? 'border-amber-400 bg-amber-50' : 'border-neutral-200 bg-white'}`}>
+              <label className="flex cursor-pointer items-start gap-2">
+                <input type="checkbox" checked={apartar} onChange={e => setApartar(e.target.checked)} className="mt-0.5 h-4 w-4 accent-amber-600" />
+                <span>
+                  <b className="font-medium text-neutral-900">Pasa a buscarlo después: apartar</b>
+                  <span className="block text-xs text-neutral-600">Queda en borrador con la mercancía apartada (no se vende por ML) y su etiqueta sale en Despachos → Retiros. Cuando venga: «Entregado» (cobra y descuenta del inventario).</span>
+                </span>
+              </label>
+              {apartar && (
+                <label className="mt-2 flex flex-wrap items-center gap-2 pl-6 text-xs text-neutral-700">
+                  Guardar hasta
+                  <select value={diasApartado} onChange={e => setDiasApartado(Number(e.target.value))}
+                    className="rounded-md border border-neutral-300 bg-white px-2 py-1 text-sm">
+                    {[1, 2, 3, 5, 7, 15].map(d => <option key={d} value={d}>{d === 1 ? 'mañana' : `${d} días`}</option>)}
+                  </select>
+                  <span className="text-neutral-500">Vencido no se libera solo: queda en rojo para que decidas.</span>
                 </label>
               )}
             </div>
@@ -686,6 +718,11 @@ Revísala en el detalle que se abre ahora.`)
             <>
               {/* Con "Pago correcto" un solo botón (verifica, procesa y manda la guía). Sin él (cobro en
                   destino, pago por WhatsApp u otro medio): borrador o seguir en el detalle, como siempre. */}
+              {aparta ? (
+                <button onClick={() => save('close')} disabled={busy || noCustomer || items.length === 0 || hasInsufficientStock || hasInvalidQty} className="btn-primary text-sm">
+                  {busy ? 'Apartando…' : 'Apartar'}
+                </button>
+              ) : <>
               <button onClick={() => save('close')} disabled={busy || noCustomer || items.length === 0 || !!orderDup || !!orderNumErr || hasInsufficientStock || hasInvalidQty} className={pagoOk ? 'btn-primary text-sm' : 'btn-secondary text-sm'}>
                 {busy ? 'Guardando…' : pagoOk ? 'Crear y procesar' : 'Guardar borrador'}
               </button>
@@ -699,6 +736,7 @@ Revísala en el detalle que se abre ahora.`)
                   {busy ? 'Guardando…' : 'Crear y continuar'}
                 </button>
               )}
+              </>}
             </>
           )}
         </div>

@@ -5,7 +5,7 @@ import { getSessionDb, unauthorized } from '@/lib/session'
 import { despachosForbidden } from '@/lib/despachos'
 import { llevaInventario } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
-import { cerrarRetiro, ErrorRetiro, estadoRetiro, listaRetiros, marcarRetiro, quitarRetiro } from '@/lib/retiros'
+import { cerrarRetiro, ErrorRetiro, estadoRetiro, listaApartadosLocales, listaRetiros, marcarRetiro, quitarRetiro } from '@/lib/retiros'
 
 /**
  * Retiro personal (01-12, mig 203; lib/retiros.ts).
@@ -35,7 +35,10 @@ export async function GET(req: NextRequest) {
       if (!PACK.test(pack)) return NextResponse.json({ error: 'Venta inválida' }, { status: 400 })
       return NextResponse.json(await estadoRetiro(s.db, pack))
     }
-    return NextResponse.json({ retiros: await listaRetiros(s.db) })
+    // Fase 2 (mig 204): con Inventario, también las ventas LOCAL apartadas.
+    const [ml, locales] = await Promise.all([
+      listaRetiros(s.db), llevaInventario(s.session.user) ? listaApartadosLocales(s.db) : Promise.resolve([])])
+    return NextResponse.json({ retiros: [...ml, ...locales] })
   } catch (err) {
     return apiError(err)
   }

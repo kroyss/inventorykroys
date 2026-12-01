@@ -309,6 +309,7 @@ export interface Sale {
   reopen_count: number
   is_flex: boolean
   guia_impresa?: boolean   // su guía ya se imprimió en Despachos (GET /api/sales/[id], 22-10)
+  apartado_hasta?: string | null   // venta LOCAL apartada hasta dd/mm (Retiros fase 2, mig 204; GET /api/sales/[id])
   items: SaleItem[]
 }
 

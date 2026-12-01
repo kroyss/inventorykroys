@@ -124,6 +124,12 @@ export async function cerrarRetiro(db: Pool, pack: string, accion: 'entregado' |
 }
 
 export interface FilaRetiro {
+  /** 'ml' = venta de MercadoLibre marcada como retiro · 'local' = venta LOCAL apartada (fase 2, mig 204). */
+  tipo: 'ml' | 'local'
+  /** Local: id de la venta (Entregado = verificar su pago; No retiró = borrar el borrador). */
+  saleId: number | null
+  /** Local: pasó la fecha de «apartado hasta» (no se libera sola: se decide). */
+  vencida: boolean
   pack: string; fecha: string; cuenta: string; comprador: string | null; nick: string | null
   total: number | null; moneda: string | null
   productos: { titulo: string; variante: string | null; cantidad: number }[]
@@ -161,10 +167,41 @@ export async function listaRetiros(db: Pick<Pool, 'query'>): Promise<FilaRetiro[
       .filter(d => d?.titulo).map(d => ({ titulo: d.titulo!, variante: d.variante ?? null, cantidad: Number(d.cantidad) || 1 }))
     return {
       pack: r.pack, fecha: r.fecha, cuenta: r.cuenta, comprador: r.comprador, nick: r.nick, total: r.total, moneda: r.moneda,
+      tipo: 'ml' as const, saleId: null, vencida: false,
       productos: lineas.length ? lineas : [{ titulo: r.productos_txt ?? 'Producto', variante: null, cantidad: 1 }],
       at: r.at, por: r.por, impreso: r.impreso, vence: r.vence, conEnvio: !!r.con_envio, registrada: !!r.registrada,
     }
   })
+}
+
+/** Fase 2 (mig 204): ventas LOCAL apartadas (en borrador, con apartado_hasta), la que vence antes primero. */
+export async function listaApartadosLocales(db: Pick<Pool, 'query'>): Promise<FilaRetiro[]> {
+  const { rows } = await db.query(
+    `SELECT s.id, s.ml_order_number AS pack, s.created_at AS fecha, s.customer_name AS comprador,
+            s.total_amount::float AS total, s.apartado_at AS at, s.apartado_impreso_at AS impreso,
+            to_char(s.apartado_hasta, 'DD/MM') AS vence, s.apartado_hasta < CURRENT_DATE AS vencida,
+            (SELECT COALESCE(NULLIF(u.full_name, ''), u.username) FROM users u WHERE u.id = s.apartado_por) AS por,
+            COALESCE((SELECT jsonb_agg(jsonb_build_object('titulo', p.name, 'cantidad', si.quantity) ORDER BY si.id)
+                      FROM sale_items si JOIN products p ON p.id = si.product_id WHERE si.sale_id = s.id), '[]') AS productos
+     FROM sales s
+     WHERE s.apartado_hasta IS NOT NULL AND s.status = 'BORRADOR'
+     ORDER BY s.apartado_hasta, s.id`)
+  return rows.map(r => ({
+    tipo: 'local' as const, saleId: Number(r.id), vencida: !!r.vencida,
+    pack: r.pack, fecha: r.fecha, cuenta: 'Venta local', comprador: r.comprador, nick: null, total: r.total, moneda: null,
+    productos: (r.productos as { titulo: string; cantidad: number }[]).map(p => ({ titulo: p.titulo, variante: null, cantidad: Number(p.cantidad) || 1 })),
+    at: r.at, por: r.por, impreso: r.impreso, vence: r.vence, conEnvio: false, registrada: false,
+  }))
+}
+
+/** Unidades apartadas por producto en ventas LOCAL (cuentan como comprometidas en Stock en ML, vencidas incluidas). */
+export async function apartadosLocalesPorProducto(db: Pick<Pool, 'query'>): Promise<Map<number, number>> {
+  const { rows } = await db.query(
+    `SELECT si.product_id, SUM(si.quantity)::int AS n
+     FROM sales s JOIN sale_items si ON si.sale_id = s.id
+     WHERE s.apartado_hasta IS NOT NULL AND s.status = 'BORRADOR'
+     GROUP BY si.product_id`)
+  return new Map(rows.map(r => [Number(r.product_id), Number(r.n)]))
 }
 
 /** Marca como impresas las etiquetas de esos retiros. */
@@ -172,6 +209,10 @@ export async function marcarImpresos(db: Pick<Pool, 'query'>, packs: string[]) {
   await db.query(
     `UPDATE ml_ordenes SET retiro_impreso_at = COALESCE(retiro_impreso_at, NOW())
      WHERE COALESCE(pack_id, id)::text = ANY($1::text[]) AND retiro_estado = 'espera'`, [packs])
+  const locales = packs.filter(p => p.startsWith('LOCAL-'))
+  if (locales.length) await db.query(
+    `UPDATE sales SET apartado_impreso_at = COALESCE(apartado_impreso_at, NOW())
+     WHERE ml_order_number = ANY($1::text[]) AND apartado_hasta IS NOT NULL AND status = 'BORRADOR'`, [locales])
 }
 
 // ── Etiqueta (100 × 150 mm, como las de MercadoEnvíos y otra agencia: una por página) ─────────────────────────
@@ -224,7 +265,7 @@ export async function etiquetasRetiro(filas: FilaRetiro[]) {
     // Franja negra: RETIRO PERSONAL
     const alto = 34
     pag.drawRectangle({ x: MARGEN, y: y - alto, width: util, height: alto, color: negro })
-    const titulo = 'RETIRO PERSONAL'
+    const titulo = f.tipo === 'local' ? 'APARTADO · RETIRA' : 'RETIRO PERSONAL'
     let fsT = 22
     while (negrita.widthOfTextAtSize(titulo, fsT) > util - 12 && fsT > 12) fsT--
     pag.drawText(titulo, { x: MARGEN + (util - negrita.widthOfTextAtSize(titulo, fsT)) / 2, y: y - alto / 2 - fsT * 0.35, size: fsT, font: negrita, color: blanco })
@@ -240,7 +281,11 @@ export async function etiquetasRetiro(filas: FilaRetiro[]) {
     y -= 6
 
     // Venta, cuenta, fechas
-    const datos = [
+    const datos = f.tipo === 'local' ? [
+      ['Venta', f.pack],
+      ['Apartado', fechaCorta(f.at)],
+      ['Apartado hasta', f.vence],
+    ] : [
       ['Venta', f.pack],
       ['Cuenta', f.cuenta],
       ['Compra', fechaCorta(f.fecha)],

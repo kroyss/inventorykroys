@@ -10,6 +10,7 @@ import { tieneModulo } from '@/lib/modulos'
 type EstadoRetiro = 'espera' | 'entregado' | 'no_retiro'
 export interface Info { disponible: boolean; motivo: string | null; estado: EstadoRetiro | null; at: string | null; por: string | null; impreso: boolean; registrada: boolean }
 interface Fila {
+  tipo: 'ml' | 'local'; saleId: number | null; vencida: boolean   // 'local' = venta LOCAL apartada (fase 2, mig 204)
   pack: string; fecha: string; cuenta: string; comprador: string | null; nick: string | null; total: number | null; moneda: string | null
   productos: { titulo: string; variante: string | null; cantidad: number }[]
   at: string; por: string | null; impreso: string | null; vence: string; conEnvio: boolean; registrada: boolean
@@ -36,7 +37,7 @@ export function useCerrarRetiro() {
       ? await confirm({
         title: '¿Entregado?', confirmText: 'Sí, lo retiró',
         message: conInventario
-          ? 'El comprador retiró y pagó. En Calificaciones queda concretada. Registra la venta en Ventas → Por confirmar como siempre: ahí se descuenta del inventario (hasta entonces la unidad sigue apartada).'
+          ? 'El comprador retiró y pagó. En Calificaciones queda concretada. Regístrala en Por confirmar (Ventas, o Pagos ME si no entras a Ventas) como siempre: ahí se descuenta del inventario (hasta entonces la unidad sigue apartada).'
           : 'El comprador retiró y pagó. En Calificaciones queda concretada y sale de pendientes.',
       })
       : await confirm({
@@ -107,10 +108,35 @@ export function RetiroEnCabecera({ pack, onCambio }: { pack: string; onCambio?: 
   )
 }
 
+/** Fase 2 (mig 204): cerrar una venta LOCAL apartada. Entregado = verificar su pago (la venta LOCAL de siempre: queda
+ *  entregada y descuenta del inventario); No retiró = borrar el borrador (nunca tocó el inventario). */
+function useCerrarLocal() {
+  const confirm = useConfirm()
+  return async (f: Fila, a: 'entregado' | 'no_retiro') => {
+    const ok = a === 'entregado'
+      ? await confirm({
+        title: '¿Entregado?', confirmText: 'Sí, cobré y lo retiró',
+        message: `${f.comprador ?? 'El cliente'} pagó y se lo llevó: la venta ${f.pack} queda como «Local» (entregada) y se descuenta del inventario.`,
+      })
+      : await confirm({
+        title: '¿No retiró?', confirmText: 'No retiró', danger: true,
+        message: `Se borra la venta ${f.pack} (estaba en borrador, no tocó el inventario) y la mercancía vuelve a estar disponible.`,
+      })
+    if (!ok || !f.saleId) return null
+    const r = a === 'entregado'
+      ? await fetch(`/api/sales/${f.saleId}/status`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'PAGO_VERIFICADO' }) }).catch(() => null)
+      : await fetch(`/api/sales/${f.saleId}`, { method: 'DELETE' }).catch(() => null)
+    const d = r ? await r.json().catch(() => ({})) : {}
+    if (!r?.ok) throw new Error(d.error ?? 'No se pudo. Intenta de nuevo.')
+    return true
+  }
+}
+
 /** Despachos → Retiros: los que vienen a buscar, con su etiqueta. Sin ninguno no se muestra nada. */
 export function PanelRetiros() {
   const { puede } = usePuedeRetiro()
   const cerrar = useCerrarRetiro()
+  const cerrarLocal = useCerrarLocal()
   const [lista, setLista] = useState<Fila[] | null>(null)
   const [sel, setSel] = useState<Set<string>>(new Set())
   const [ocupado, setOcupado] = useState<string | null>(null)
@@ -129,9 +155,9 @@ export function PanelRetiros() {
     // Al volver la marca de «impresa» ya está guardada.
     setTimeout(() => { void cargar(); setSel(new Set()) }, 2500)
   }
-  const cerrarUno = async (pack: string, a: 'entregado' | 'no_retiro') => {
-    setOcupado(pack); setError(null)
-    try { if (await cerrar(pack, a)) await cargar() }
+  const cerrarUno = async (f: Fila, a: 'entregado' | 'no_retiro') => {
+    setOcupado(f.pack); setError(null)
+    try { if (await (f.tipo === 'local' ? cerrarLocal(f, a) : cerrar(f.pack, a))) await cargar() }
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo') }
     finally { setOcupado(null) }
   }
@@ -143,7 +169,7 @@ export function PanelRetiros() {
       <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 px-4 py-3">
         <div className="mr-auto">
           <h2 className="font-semibold text-neutral-900">Retiros personales <span className="text-sm font-normal text-neutral-500">({lista.length} por retirar)</span></h2>
-          <p className="text-xs text-neutral-500">Pasan a buscarlo y pagan al retirar. Imprime la etiqueta para apartar la mercancía; cuando vengan, «Entregado».</p>
+          <p className="text-xs text-neutral-500">Pasan a buscarlo y pagan al retirar. Imprime la etiqueta para apartar la mercancía; cuando vengan, «Entregado». Para apartar una venta local: Ventas → Nueva venta → LOCAL → «Pasa a buscarlo después».</p>
         </div>
         {sel.size > 0
           ? <button type="button" onClick={() => imprimir([...sel])} className="btn-primary text-sm">Imprimir {sel.size} {sel.size === 1 ? 'etiqueta' : 'etiquetas'}</button>
@@ -158,19 +184,23 @@ export function PanelRetiros() {
               <span className="min-w-0 text-sm">
                 <span className="font-medium text-neutral-900">{f.comprador ?? f.nick ?? 'Comprador'}</span>
                 {f.nick && f.comprador && <span className="text-neutral-500"> · {f.nick}</span>}
+                {f.tipo === 'local' && <span className="ml-1.5 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 ring-1 ring-amber-200">Local</span>}
                 <span className="block text-neutral-700">{f.productos.map(p => `${p.cantidad} × ${p.titulo}${p.variante ? ` (${p.variante})` : ''}`).join(' · ')}</span>
                 <span className="block text-xs text-neutral-500">
-                  Venta {f.pack} · {f.cuenta} · apartado hasta el {f.vence}
+                  {f.tipo === 'local'
+                    ? <a href={`/ventas?venta=${encodeURIComponent(f.pack)}`} className="underline-offset-2 hover:text-neutral-800 hover:underline">Venta {f.pack}</a>
+                    : <>Venta {f.pack} · {f.cuenta}</>}
+                  {' · '}<span className={f.vencida ? 'font-semibold text-red-700' : ''}>{f.vencida ? `venció el ${f.vence}: ¿viene o no?` : `apartado hasta el ${f.vence}`}</span>
                   {f.impreso ? ' · etiqueta impresa' : ' · sin imprimir'}{f.registrada ? ' · registrada en Ventas' : ''}
                 </span>
                 {f.conEnvio && <span className="mt-1 block text-xs font-medium text-amber-800">Ojo: ya tiene guía o pedido de envío. Si cambió a envío, quítale «Retiro personal» desde Mensajes.</span>}
               </span>
             </label>
-            <div className="flex shrink-0 gap-2 sm:pt-0.5">
+            <div className="flex shrink-0 flex-wrap gap-2 pl-7 sm:pl-0 sm:pt-0.5">
               <button type="button" disabled={ocupado === f.pack} onClick={() => imprimir([f.pack])} className="btn-secondary text-xs">Etiqueta</button>
-              <button type="button" disabled={ocupado === f.pack} onClick={() => cerrarUno(f.pack, 'entregado')}
+              <button type="button" disabled={ocupado === f.pack} onClick={() => cerrarUno(f, 'entregado')}
                 className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">Entregado</button>
-              <button type="button" disabled={ocupado === f.pack} onClick={() => cerrarUno(f.pack, 'no_retiro')}
+              <button type="button" disabled={ocupado === f.pack} onClick={() => cerrarUno(f, 'no_retiro')}
                 className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">No retiró</button>
             </div>
           </li>

@@ -24,6 +24,8 @@ export async function GET(
       s.discount_percent::float AS discount_percent,
       s.notes, s.created_at, s.updated_at,
       s.payment_verified_at, s.processed_at, s.reopen_count, s.is_flex,
+      -- Retiros fase 2 (mig 204): venta LOCAL apartada (pasa a buscarlo), dd/mm.
+      CASE WHEN s.status = 'BORRADOR' THEN to_char(s.apartado_hasta, 'DD/MM') END AS apartado_hasta,
       -- ¿Su guía ya se imprimió en Despachos? (22-10: el aviso de "Reabrir" lo dice: el paquete ya salió)
       EXISTS (SELECT 1 FROM despacho_etiquetas de WHERE de.venta = s.ml_order_number AND de.impresa) AS guia_impresa,
       uc.username AS created_by,
