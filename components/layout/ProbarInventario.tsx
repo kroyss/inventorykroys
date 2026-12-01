@@ -5,18 +5,18 @@ import { Ventana } from '@/components/ui/Ventana'
 /** 30-11-2026 (el dueño): botón «Prueba Inventario gratis» DENTRO del aviso de la prueba de la cuenta (AvisoCuenta), en
  *  sus últimos 7 a 2 días. Abre la ventana con el trato (gratis hasta el mismo día que su prueba; para quedarse con él,
  *  Completo con su precio) y «Activar» → directo a «Importar desde ML». El precio se pide al abrir (no en cada pantalla). */
-export default function ProbarInventario({ hasta, incluye, diasDatos, claseBoton }: {
-  hasta: string; incluye: string[]; diasDatos: number; claseBoton: string
+export default function ProbarInventario({ hasta, incluye, claseBoton }: {
+  hasta: string; incluye: string[]; claseBoton: string
 }) {
   const [abierta, setAbierta] = useState(false)
-  const [precios, setPrecios] = useState<{ completo: number; automatizaciones: number } | null>(null)
+  const [precios, setPrecios] = useState<{ completo: number } | null>(null)
   const [activando, setActivando] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const abrir = () => {
     setAbierta(true); setError(null)
     if (!precios) fetch('/api/mi-plan/inventario', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
-      .then(d => { if (d?.disponible) setPrecios({ completo: d.completo, automatizaciones: d.automatizaciones }) }).catch(() => {})
+      .then(d => { if (d?.disponible) setPrecios({ completo: d.completo }) }).catch(() => {})
   }
   const activar = async () => {
     setActivando(true); setError(null)
@@ -39,15 +39,11 @@ export default function ProbarInventario({ hasta, incluye, diasDatos, claseBoton
                 <li key={t} className="flex gap-2"><span aria-hidden className="mt-0.5 text-emerald-600">✓</span><span>{t}</span></li>
               ))}
             </ul>
-            <div className="space-y-1.5 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5">
-              <p><b className="font-semibold text-neutral-900">Gratis hasta el {hasta}</b>, el mismo día que tu prueba. No se cobra nada.</p>
-              <p>
-                Para quedarte con él, al pagar elige <b className="font-semibold">Completo</b>
-                {precios ? <> (<b className="font-semibold text-neutral-900">{usd(precios.completo)}/mes</b> en tu escalón; Automatizaciones {usd(precios.automatizaciones)}/mes)</> : null}.
-                Con otro plan se apaga solo y tus datos se guardan {diasDatos} días.
-              </p>
-            </div>
-            <p>Al activarlo vas a <b className="font-semibold">Importar desde ML</b>: marcas tus publicaciones, pones su costo y ves cuánto te queda de cada venta.</p>
+            <p className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5">
+              <b className="font-semibold text-neutral-900">Gratis hasta el {hasta}.</b> Para quedarte con él, al pagar elige <b className="font-semibold">Completo</b>
+              {precios ? <> ({usd(precios.completo)}/mes)</> : null}.
+            </p>
+            <p>Al activarlo vas a <b className="font-semibold">Importar desde ML</b>: marcas tus publicaciones, pones su costo y comienzas a usarlo.</p>
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-800">{error}</p>}
             <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setAbierta(false)} disabled={activando}
