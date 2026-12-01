@@ -13,14 +13,23 @@
 //     cancelada, "Ya pagó, no recordar", o una conversación VIVA: el comprador escribió y nadie le contestó todavía, o
 //     escribió hace menos de 24 h (06-11: antes cualquier mensaje lo frenaba para siempre, aunque se le contestara y
 //     el comprador no volviera a escribir);
-//   - justo antes de mandar se relee la orden y la conversación en ML (no solo lo guardado).
+//   - justo antes de mandar se relee la orden y la conversación en ML (no solo lo guardado);
+//   - 01-12 (el dueño, caso BUYBOOK: sábado y domingo casi nadie trae pagos): se cuentan RECORDATORIOS, no días. Cada
+//     compra tiene días × veces; un turno sin traída no gasta ninguno (salen después, con la traída) y se puede recordar
+//     hasta el día DIA_TOPE de la compra (ML la da por concretada sola). El último es el que completa la cuenta (o el
+//     último turno del día tope).
 import type { Pool } from 'pg'
 import { mlFetch, ErrorML } from '@/lib/ml'
 import { leerHilo, totalVenta } from '@/lib/mensajesML'
 import { tasaBCVHoy } from '@/lib/tasaDia'
 import { registrarOrigen } from '@/lib/respuestasOrigen'
+import { ML_CONCRETA_SOLA_DIAS } from '@/lib/noConcretada'
 
 export const CLAVE_CONFIG = 'recordatorios_pago'
+/** Hasta qué día de la compra se recuerda (ML la concreta sola a los 7). */
+export const DIA_TOPE = ML_CONCRETA_SOLA_DIAS
+/** Recordatorios que le tocan a cada compra (días × veces al día). */
+export const totalRecordatorios = (cfg: { dias: number; veces: number }) => cfg.dias * cfg.veces
 export const CLAVE_TURNO = 'recordatorios_pago_turno'
 /** Hora (del país) de cada turno: 1 al día = 10:00; 2 al día = 10:00 y 17:00. */
 export const HORAS = [10, 17]
@@ -128,22 +137,22 @@ export async function montosVenta(db: Pool, conexionId: number, pack: string): P
   return { precio: t.usd, tasa: await tasaBCVHoy(db) }
 }
 
-/** Ventas a recordar HOY (sin mirar el turno): dentro de los días, sin ninguna señal de pago.
- *  $1 = días configurados. Una fila por venta (pack). */
+/** Ventas a recordar HOY (sin mirar el turno): del 2.º día al DIA_TOPE, con recordatorios por mandar y sin ninguna
+ *  señal de pago. $1 = recordatorios por compra, $2 = día tope. Una fila por venta (pack). */
 export const SQL_CANDIDATOS = `
   WITH o AS (
     SELECT DISTINCT ON (COALESCE(o.pack_id, o.id)) COALESCE(o.pack_id, o.id) AS pack, o.id, o.conexion_id, o.fecha,
            o.comprador, o.comprador_nombre, COALESCE(o.detalle->0->>'titulo', o.productos) AS producto, o.productos,
            CURRENT_DATE - o.fecha::date AS dia, x.nickname AS cuenta
     FROM ml_ordenes o JOIN ml_conexiones x ON x.id = o.conexion_id AND x.estado = 'activa'
-    WHERE o.fecha::date BETWEEN CURRENT_DATE - ($1::int + 1) AND CURRENT_DATE - 2
+    WHERE o.fecha::date BETWEEN CURRENT_DATE - $2::int AND CURRENT_DATE - 2
     ORDER BY COALESCE(o.pack_id, o.id), o.fecha
   )
   SELECT o.pack::text, o.id::text, o.conexion_id, o.fecha, o.comprador, o.comprador_nombre, o.producto, o.productos, o.dia, o.cuenta,
          COALESCE(r.enviados, 0) AS enviados, r.ultimo_at, r.ultimo_turno, r.error
   FROM o
   LEFT JOIN ml_recordatorios r ON r.pack_id = o.pack
-  WHERE r.detenido IS NULL
+  WHERE r.detenido IS NULL AND COALESCE(r.enviados, 0) < $1::int
     -- Toda orden de la venta: ni cancelada ni calificada.
     AND NOT EXISTS (SELECT 1 FROM ml_ordenes o2 WHERE COALESCE(o2.pack_id, o2.id) = o.pack
                       AND (o2.estado = 'cancelled' OR o2.cal_vendedor IS NOT NULL))
@@ -168,12 +177,14 @@ export async function leerConfigDb(db: Pool) {
 }
 
 export async function candidatos(db: Pool, cfg: ConfigRecordatorios) {
-  const { rows } = await db.query<Candidato>(`${SQL_CANDIDATOS} ORDER BY o.fecha`, [cfg.dias])
+  const { rows } = await db.query<Candidato>(`${SQL_CANDIDATOS} ORDER BY o.fecha`, [totalRecordatorios(cfg), DIA_TOPE])
   return rows
 }
 
-/** ¿Es el último recordatorio de esta venta? (último día y último turno del día). */
-const esUltimo = (cfg: ConfigRecordatorios, dia: number, turno: number) => dia >= cfg.dias + 1 && turno >= cfg.veces - 1
+/** ¿Es el último recordatorio de esta venta? El que completa su cuenta, o el último turno del día tope. Sin `turno`
+ *  (la vista previa de la pantalla) cuenta el día tope entero. */
+export const esUltimo = (cfg: ConfigRecordatorios, c: { dia: number; enviados: number }, turno?: number) =>
+  c.enviados + 1 >= totalRecordatorios(cfg) || (c.dia >= DIA_TOPE && (turno == null || turno >= cfg.veces - 1))
 
 interface EstadoTurno {
   clave: string; estado: 'esperando_me' | 'enviando' | 'listo' | 'omitido'
@@ -245,7 +256,7 @@ export async function recordarPagos(db: Pool) {
   const lista = (await candidatos(db, cfg)).filter(c => c.ultimo_turno !== clave).slice(0, MAX_POR_TURNO)
   let enviados = 0, errores = 0, saltados = 0
   for (const c of lista) {
-    const r = await recordarUna(db, c, cfg, clave, esUltimo(cfg, c.dia, turno))
+    const r = await recordarUna(db, c, cfg, clave, esUltimo(cfg, c, turno))
     if (r === 'enviado') enviados++
     else if (r === 'error') errores++
     else saltados++
