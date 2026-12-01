@@ -321,7 +321,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
   }
 
   const descartar = async (lote: LoteDetalle) => {
-    if (!await confirm({ title: 'Descartar lote', message: `¿Descartar este lote de ${lote.etiquetas.length} etiqueta(s)? No se imprimió nada.`, confirmText: 'Descartar', danger: true })) return
+    if (!await confirm({ title: 'Descartar lote', message: `¿Descartar este lote de ${lote.etiquetas.length} etiqueta(s)? Ojo: el lote descartado no queda en ninguna pantalla y no se puede recuperar. Las ventas no cambian (su pago y su envío siguen igual). Si solo quieres sacar una etiqueta, usa «Quitar del lote».`, confirmText: 'Descartar', danger: true })) return
     await fetch(`/api/despachos/lotes/${lote.id}`, { method: 'DELETE' })
     cargar()
   }
@@ -688,7 +688,7 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={onRevalidar} className="btn-secondary h-9 py-0" title={desdeML ? 'Volver a buscar las ventas y las notas en MercadoLibre' : 'Volver a cruzar con las ventas (p.ej. después de cargar una venta que faltaba)'}>↻ Revalidar</button>
-          <button onClick={onDescartar} className="btn-secondary h-9 py-0">Descartar</button>
+          <button onClick={onDescartar} title="Tira todo el lote: no se imprime y no queda en ninguna pantalla" className="btn-secondary h-9 py-0">Descartar</button>
           <div role="radiogroup" aria-label="Formato del PDF" className="inline-flex h-9 overflow-hidden rounded-lg border border-neutral-300 bg-white text-sm shadow-sm">
               {FORMATOS.map(f => (
                 <button key={f.id} type="button" role="radio" aria-checked={formato === f.id} disabled={generando}

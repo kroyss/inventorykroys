@@ -1080,6 +1080,8 @@ Si ya imprimiste el PDF, esas etiquetas simplemente no se usan. Desde el segundo
 **Si despachas algunas órdenes con otro programa:** no hace falta sacarlas del lote. Cuando MercadoEnvíos muestra la
 orden como completada, el sistema la deja sin tildar con la nota «Despachada por otro lado» y no la imprime. Mejor no
 descartar lotes para limpiar; si igual descartas uno, sus guías de Pagos ME vuelven a entrar al marcar «Pago correcto».
+**Descartar** tira el lote completo: no queda en ninguna pantalla y no se puede recuperar (al tocarlo, el sistema lo
+avisa). Las ventas no cambian: su pago y su envío siguen igual. Para sacar una sola etiqueta usa **Quitar del lote**.
 
 **Guías Tealca:** TEALCA cambia la guía en la oficina; escribe la guía final de cada envío en «Guías Tealca» para
 que el Reportador se la mande al comprador. Los envíos por **otra agencia** (MRW, Domesa…) salen en la misma lista con
