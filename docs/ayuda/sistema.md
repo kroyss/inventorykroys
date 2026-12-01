@@ -970,7 +970,7 @@ agencia ni guía en Despachos). Desde ese momento:
   del stock; hasta entonces la unidad sigue apartada. Sin inventario sale de pendientes como «Ya la despaché por fuera».
 - Si no viene: **No retiró** → queda «No se concretó» (motivo «No retiró»): se libera la unidad apartada y en
   Calificaciones no se le califica mal. Si ya estaba registrada en Ventas, primero hay que reabrirla o anularla ahí.
-- **Quitar** (arriba de la conversación) la deja como una venta normal, por ejemplo si al final pidió envío. Si ya
+- **Quitar** (arriba de la conversación o en Despachos → Retiros personales) la deja como una venta normal, por ejemplo si al final pidió envío. Si ya
   tiene guía o pedido de envío, en Retiros sale «Ojo: ya tiene guía o pedido de envío».
 - No pasa por Pagos ME ni por el Reportador.
 

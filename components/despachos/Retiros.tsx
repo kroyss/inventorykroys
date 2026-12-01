@@ -149,6 +149,7 @@ export function PanelRetiros() {
   const { puede } = usePuedeRetiro()
   const cerrar = useCerrarRetiro()
   const cerrarLocal = useCerrarLocal()
+  const confirmar = useConfirm()
   const [lista, setLista] = useState<Fila[] | null>(null)
   const [sel, setSel] = useState<Set<string>>(new Set())
   const [formato, setFormato] = useState<Formato>(() => leerFormato())
@@ -169,6 +170,20 @@ export function PanelRetiros() {
     window.location.href = `/api/retiros/etiquetas?${q}`
     // Al volver la marca de «impresa» ya está guardada.
     setTimeout(() => { void cargar(); setSel(new Set()) }, 2500)
+  }
+  const quitarUno = async (f: Fila) => {
+    const ok = await confirmar({
+      title: '¿Quitar retiro personal?',
+      message: f.pagado
+        ? 'La venta vuelve a ser normal: sale de Retiros, se quita el pedido de entrega personal (ya pagada) y su etiqueta queda cancelada en Despachos. Úsalo si al final se envía por agencia o MercadoEnvíos.'
+        : 'La venta vuelve a ser normal: sale de Retiros y la unidad deja de estar apartada aparte.',
+      confirmText: 'Quitar',
+    })
+    if (!ok) return
+    setOcupado(f.pack); setError(null)
+    try { await accion(f.pack, 'quitar'); await cargar() }
+    catch (e) { setError(e instanceof Error ? e.message : 'No se pudo') }
+    finally { setOcupado(null) }
   }
   const cerrarUno = async (f: Fila, a: 'entregado' | 'no_retiro') => {
     setOcupado(f.pack); setError(null)
@@ -236,7 +251,7 @@ export function PanelRetiros() {
                     <span className="text-neutral-500">· etiqueta {f.pagado.etiqueta === 'impresa' ? 'impresa en Despachos' : f.pagado.etiqueta === 'en_lote' ? 'en el lote de Despachos' : 'entra al lote al verificar el pago'}</span>
                   </span>
                 )}
-                {f.conEnvio && <span className="mt-1 block text-xs font-medium text-amber-800">Ojo: ya tiene guía o pedido de envío. Si cambió a envío, quítale «Retiro personal» desde Mensajes.</span>}
+                {f.conEnvio && <span className="mt-1 block text-xs font-medium text-amber-800">Ojo: ya tiene guía o pedido de envío. Si cambió a envío, toca «Quitar».</span>}
               </span>
             </label>
             <div className="flex shrink-0 flex-wrap gap-2 pl-7 sm:pl-0 sm:pt-0.5">
@@ -245,6 +260,12 @@ export function PanelRetiros() {
                 className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">Entregado</button>
               <button type="button" disabled={ocupado === f.pack} onClick={() => cerrarUno(f, 'no_retiro')}
                 className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">No retiró</button>
+              {/* 01-12: «Quitar» también aquí (antes solo en Mensajes): la venta vuelve a ser normal. Las locales se
+                  cierran con Entregado / No retiró (no tienen otro camino). */}
+              {f.tipo === 'ml' && (
+                <button type="button" disabled={ocupado === f.pack} onClick={() => quitarUno(f)}
+                  className="rounded-lg px-2 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-800 hover:underline disabled:opacity-50">Quitar</button>
+              )}
             </div>
           </li>
         ))}
