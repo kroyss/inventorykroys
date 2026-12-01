@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { usePrimera } from '@/lib/primera'
+import { BotonCambioME } from '@/components/despachos/OtraAgencia'
 
 interface Envio {
   id: number
@@ -227,13 +228,15 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
                       <input data-guia value={valorDe(e)} inputMode={e.carrier === 'AGENCIA' ? 'text' : 'numeric'} maxLength={e.carrier === 'AGENCIA' ? 40 : 20}
                              onChange={ev => setValores(v => ({ ...v, [e.id]: ev.target.value.replace(/\s+/g, '').toUpperCase() }))}
                              onKeyDown={siguiente}
-                             className={`border rounded px-2 py-1 text-sm font-mono ${e.carrier === 'AGENCIA' ? 'w-56' : 'w-40'} ${err ? 'border-red-400 bg-red-50' : 'border-neutral-300'}`} />
+                             className={`border rounded px-2 py-1 text-sm font-mono w-40 ${err ? 'border-red-400 bg-red-50' : 'border-neutral-300'}`} />
                       {err
                         ? <span className="text-xs text-red-700">{err}</span>
                         : valorDe(e).trim() !== '' && <span className="text-xs text-green-700">✓</span>}
                     </div>
                   </td>
                   <td className="px-3 py-1.5 text-right">
+                    {/* 01-12: el comprador de otra agencia terminó llenando MercadoEnvíos: sale de aquí (su etiqueta queda cancelada). */}
+                    {e.carrier === 'AGENCIA' && <span className="mr-3 inline-flex"><BotonCambioME pack={e.venta} corto onCambio={() => { void cargar() }} /></span>}
                     <button onClick={() => yaAvise([e.id])} title="Ya le pasé la guía al comprador por fuera: no se reporta"
                             className="text-xs text-neutral-500 hover:text-neutral-900 underline underline-offset-2 whitespace-nowrap">Ya avisé</button>
                   </td>

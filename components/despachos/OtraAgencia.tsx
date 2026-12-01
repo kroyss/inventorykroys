@@ -71,7 +71,7 @@ export function AgenciaEnCabecera({ pack, adjuntos, onCambio }: { pack: string; 
 
 /** «Cambió a MercadoEnvíos» (01-12): el comprador terminó llenando el formulario de MercadoEnvíos. Quita el pedido de
  *  otra agencia (su etiqueta queda cancelada como historial) para que «Traer pagos y guías» traiga el de MercadoEnvíos. */
-export function BotonCambioME({ pack, onCambio }: { pack: string; onCambio?: () => void }) {
+export function BotonCambioME({ pack, onCambio, corto = false }: { pack: string; onCambio?: () => void; corto?: boolean }) {
   const confirm = useConfirm()
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -92,7 +92,7 @@ export function BotonCambioME({ pack, onCambio }: { pack: string; onCambio?: () 
       <button type="button" onClick={cambiar} disabled={ocupado}
         title="El comprador terminó llenando el formulario de MercadoEnvíos: quitar el pedido de otra agencia"
         className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-500 hover:text-neutral-900 hover:underline underline-offset-2 disabled:opacity-50">
-        {ocupado ? 'Cambiando…' : 'Cambió a MercadoEnvíos'}
+        {ocupado ? 'Cambiando…' : corto ? 'Cambió a ME' : 'Cambió a MercadoEnvíos'}
       </button>
       {error && <span role="alert" className="text-[11px] text-red-700">{error}</span>}
     </>

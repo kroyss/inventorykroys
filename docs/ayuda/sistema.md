@@ -989,7 +989,7 @@ comprobante o esa casilla.
   **Envío por fuera** → Otra agencia o Retiro personal (misma ventana; el comprobante se sube o se pega con Ctrl+V), sin
   pasar por Mensajes.
 - **Cambió a MercadoEnvíos** (01-12): si el comprador pidió otra agencia y después llenó el formulario de MercadoEnvíos,
-  toca **Cambió a MercadoEnvíos** (al lado de «MRW · Cobro Destino», en Mensajes o en Por confirmar). Se quita el pedido de
+  toca **Cambió a MercadoEnvíos** (al lado de «MRW · Cobro Destino», en Mensajes o en Por confirmar; o **Cambió a ME** en Reportador → Guías Tealca y otras agencias). Se quita el pedido de
   otra agencia y su etiqueta queda **cancelada** en Despachos (historial: no sale en manifiestos nuevos ni en Guías de
   otras agencias; si ya la imprimiste, ese paquete no se despacha por la agencia). Toca **Traer pagos y guías**: entra el
   pedido de MercadoEnvíos y, al verificarlo, su guía pasa a Despachos como cualquier otra. La venta registrada en Ventas no
