@@ -991,7 +991,8 @@ comprobante o esa casilla.
 - **Cambió a MercadoEnvíos** (01-12): si el comprador pidió otra agencia y después llenó el formulario de MercadoEnvíos,
   toca **Cambió a MercadoEnvíos** (al lado de «MRW · Cobro Destino», en Mensajes o en Por confirmar; o **Cambió a ME** en Reportador → Guías Tealca y otras agencias). Se quita el pedido de
   otra agencia y su etiqueta queda **cancelada** en Despachos (historial: no sale en manifiestos nuevos ni en Guías de
-  otras agencias; si ya la imprimiste, ese paquete no se despacha por la agencia). Toca **Traer pagos y guías**: entra el
+  otras agencias; si ya la imprimiste, ese paquete no se despacha por la agencia). Toca **Traer pagos y guías**: la venta
+  queda anotada para que esa traída la busque por su número (aunque su aviso del portal ya se haya leído antes), entra el
   pedido de MercadoEnvíos y, al verificarlo, su guía pasa a Despachos como cualquier otra. La venta registrada en Ventas no
   cambia (es la misma venta y la misma unidad). No se puede si la guía de la agencia ya se cargó o se reportó.
 - Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · Cobro Destino»): verificas

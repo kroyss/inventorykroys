@@ -215,6 +215,16 @@ export async function cambiarAMercadoEnvios(db: Pool, pack: string, userId: numb
               apartado_por = $3, apartado_at = NOW(), incluida = CASE WHEN impresa THEN incluida ELSE FALSE END
        WHERE (venta = $1 OR venta = $2) AND carrier = 'AGENCIA' AND apartado IS DISTINCT FROM 'cancelado'`, [pack, o.id, userId])
     await client.query(`DELETE FROM me_pagos WHERE id = $1`, [p.id])
+    // 01-12 (venta 2000019825917286): el aviso del portal de esta venta ya se leyó cuando era de agencia (y se saltó), así
+    // que la traída por avisos no la vuelve a ver. Se anota en seguimiento como hace el cuadre: la próxima «Traer pagos»
+    // la pide por su número. Cuenta del portal = la del Vigilante conectado a esa cuenta de ML.
+    await client.query(
+      `INSERT INTO me_seguimiento (cuenta, orden, venta, fecha_orden, motivo)
+       SELECT COALESCE(l.cuenta, l.perfil), $1, $1, $2::timestamptz, 'cuadre'
+       FROM me_latidos l WHERE l.conexion_id = $3 AND l.perfil <> 'DESPERTADOR'
+       ORDER BY l.visto_at DESC LIMIT 1
+       ON CONFLICT (empresa_id, cuenta, orden) DO UPDATE SET motivo = 'cuadre', caida_at = NULL, actualizado_at = NOW()`,
+      [o.id, o.fecha, o.conexion_id])
     await client.query('COMMIT')
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {})
