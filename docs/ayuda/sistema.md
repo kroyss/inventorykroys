@@ -960,8 +960,9 @@ agencia ni guía en Despachos). Desde ese momento:
   cerrarla, queda en «revisar». Ojo: MercadoLibre la concreta sola a los 7 días de la compra; por eso la etiqueta dice
   «Apartado hasta» el día 6.
 - En **Despachos → Retiros personales** aparece con su **etiqueta** (RETIRO PERSONAL, comprador, venta, cuenta, apartado
-  hasta, productos, la **nota** de la venta y espacio para anotar la entrega). La nota y el título funcionan **igual que
-  en ZOOM y TEALCA** (una línea que se achica y, si no cabe, se corta con «...»; respetan «sin título» / «sin nota»).
+  hasta, productos, la **nota** de la venta y espacio para anotar la entrega). Los títulos largos siguen en la línea de abajo y
+  la nota ocupa **hasta 2 líneas** (se achica un poco y, si aun así no cabe, se corta con «...»); respetan «sin título» /
+  «sin nota» como en ZOOM y TEALCA.
   **Etiqueta** imprime una; **Imprimir N sin imprimir**, o las que marques (con **Todas** se marcan todas de una vez),
   imprime varias. **Formato** (se recuerda): **8 por hoja A4** (la de siempre), **6 por hoja A4** (más lugar para
   notas o títulos largos) o **Térmica 10 × 7,5 cm** (una por etiqueta, más chica que la guía ZOOM/TEALCA).

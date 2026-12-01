@@ -310,6 +310,20 @@ function unaLinea(texto: string, fuente: PDFFont, fs: number, fsMin: number, anc
   return { t, fs }
 }
 
+/** La nota en hasta 2 líneas (01-12, el dueño: en las de retiro hay lugar): 8 pt; si no entra en 2, se achica hasta
+ *  6,5 y, si aun así no entra, la 2ª línea se corta con "...". Los saltos de línea del texto se juntan. */
+function notaEnDos(texto: string, fuente: PDFFont, ancho: number) {
+  const plano = latin1(texto).replace(/\s*\n\s*/g, ' ')
+  let fs = 8
+  let lineas = envolver(plano, fuente, fs, ancho)
+  while (lineas.length > 2 && fs > 6.5) { fs -= 0.5; lineas = envolver(plano, fuente, fs, ancho) }
+  if (lineas.length > 2) {
+    const resto = lineas.slice(1).join(' ')
+    lineas = [lineas[0], unaLinea(resto, fuente, fs, fs, ancho).t]
+  }
+  return { lineas, fs }
+}
+
 /** Dibuja una etiqueta en el rectángulo (x, y = abajo a la izquierda, ancho a, alto h). */
 function dibujarRetiro(pag: PDFPage, f: FilaRetiro, x: number, y0: number, a: number, h: number,
   fuentes: { normal: PDFFont; negrita: PDFFont }, imp: ImpresionRetiro, grande: boolean) {
@@ -346,8 +360,9 @@ function dibujarRetiro(pag: PDFPage, f: FilaRetiro, x: number, y0: number, a: nu
 
   // Nota (igual que ZOOM/TEALCA, respeta «sin nota» de la empresa en las ventas de ML).
   const conNota = !!f.nota?.trim() && !(f.tipo === 'ml' && imp.sin_nota)
-  const nota = conNota ? unaLinea(f.nota!, normal, 8, 6.5, util) : null
+  const nota = conNota ? notaEnDos(f.nota!, normal, util) : null
   const yNota = yPie + 13
+  const altoNota = nota ? nota.lineas.length * (nota.fs + 2) : 0
 
   // Productos: «N × título (variante)»; con «sin título» de la empresa, solo la cantidad.
   const sinTitulo = f.tipo === 'ml' && imp.sin_titulo
@@ -357,13 +372,16 @@ function dibujarRetiro(pag: PDFPage, f: FilaRetiro, x: number, y0: number, a: nu
     lineasP.push(...envolver(txt, normal, 9, util))
   }
   const paso = 11
-  const tope = (nota ? yNota + nota.fs + 3 : yPie + 12)
+  const tope = (nota ? yNota + altoNota + 2 : yPie + 12)
   const caben = Math.max(1, Math.floor((y - tope) / paso))
   const visibles = lineasP.length > caben ? [...lineasP.slice(0, caben - 1), `... y más (ver sistema)`] : lineasP
   for (const l of visibles) { pag.drawText(l, { x: izq, y: y - 9, size: 9, font: normal, color: negro }); y -= paso }
 
   // Como en ZOOM: la nota va justo debajo de los productos (el espacio ya quedó reservado arriba del pie).
-  if (nota) pag.drawText(nota.t, { x: izq, y: Math.max(yNota, y - nota.fs - 1), size: nota.fs, font: normal, color: negro })
+  if (nota) {
+    let yn = Math.max(yNota + altoNota - nota.fs - 2, y - nota.fs - 1)
+    for (const l of nota.lineas) { pag.drawText(l, { x: izq, y: yn, size: nota.fs, font: normal, color: negro }); yn -= nota.fs + 2 }
+  }
 }
 
 /** PDF con las etiquetas de retiro: 8 o 6 por hoja A4, o térmica de 100 × 75 mm (una por página). */
