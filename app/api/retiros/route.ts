@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     const b = Schema.parse(await req.json())
     const userId = parseInt(s.session.user.id, 10)
     const estado = b.accion === 'marcar' ? await marcarRetiro(s.db, b.pack, userId)
-      : b.accion === 'quitar' ? await quitarRetiro(s.db, b.pack)
+      : b.accion === 'quitar' ? await quitarRetiro(s.db, b.pack, userId)
       : await cerrarRetiro(s.db, b.pack, b.accion, userId, llevaInventario(s.session.user))
     return NextResponse.json({ ok: true, ...estado })
   } catch (err) {
