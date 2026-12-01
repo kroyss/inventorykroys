@@ -175,7 +175,9 @@ async function guiaALote(db: Pool, venta: string, guiaPath: string, userId: numb
     `SELECT e.id, (l.status = 'DESCARTADO') AS descartada FROM despacho_etiquetas e
      JOIN despacho_lotes l ON l.id = e.lote_id
      -- 01-12: la etiqueta de otra agencia cancelada («Cambió a MercadoEnvíos») no frena la guía de MercadoEnvíos.
-     WHERE e.venta = $1 AND NOT (e.carrier = 'AGENCIA' AND e.apartado = 'cancelado')
+     -- IS NOT DISTINCT FROM: con «= 'cancelado'» y apartado NULL el NOT daba NULL y la etiqueta de agencia no se
+     -- encontraba: al verificar el pago entraba otra vez (duplicada en el lote).
+     WHERE e.venta = $1 AND NOT (e.carrier = 'AGENCIA' AND e.apartado IS NOT DISTINCT FROM 'cancelado')
      ORDER BY (l.status = 'DESCARTADO'), e.id DESC LIMIT 1`, [venta])
   if (ya && !ya.descartada) return 'ya_estaba' as const
   if (ya) {
