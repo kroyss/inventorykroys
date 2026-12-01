@@ -339,7 +339,7 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
               <button type="button" aria-pressed={esRetiro} disabled={!esRetiro && !puedeRetiro}
                 onClick={() => { if (!esRetiro) { setAlRetirar(true); setError(null) } }}
                 title={!esRetiro && !puedeRetiro ? retiro?.motivo ?? 'No se puede en esta venta' : 'Pasa a buscarlo'}
-                className={`rounded-full border px-2.5 py-1 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${esRetiro ? 'border-amber-600 bg-amber-500 text-white' : 'border-amber-300 bg-amber-50 text-amber-900 enabled:hover:border-amber-500 enabled:hover:bg-amber-100'}`}>
+                className={`rounded-full border px-2.5 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 ${esRetiro ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 enabled:hover:border-neutral-500'}`}>
                 Retiro personal
               </button>
             )}
