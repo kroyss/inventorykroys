@@ -229,7 +229,9 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
   const agenciaRef = useRef<HTMLInputElement>(null)
   // Atajos: las agencias que usa la empresa (las 6 primeras); la × las oculta para toda la empresa.
   const [ocultas, setOcultas] = useState<Set<string>>(new Set())
-  const atajos = estado.sugerencias.filter(a => a !== ENTREGA_PERSONAL && !ocultas.has(a)).slice(0, 6)
+  // Si se ocultan todas en esta ventana, quedan las que vinieron (nunca solo «Retiro personal»).
+  const visibles = estado.sugerencias.filter(a => a !== ENTREGA_PERSONAL && !ocultas.has(a))
+  const atajos = (visibles.length ? visibles : estado.sugerencias.filter(a => a !== ENTREGA_PERSONAL)).slice(0, 6)
   const elegirAgencia = (a: string) => { setAgencia(a); setVia('agencia'); setCuando(null); setError(null) }
   const elegirRetiro = () => { setVia('retiro'); setCuando(estado.soloEntrega ? 'pagado' : null); setError(null) }
   const escribirAgencia = (v: string) => {

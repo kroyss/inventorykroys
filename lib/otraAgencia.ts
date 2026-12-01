@@ -91,10 +91,13 @@ async function sugerencias(db: Pick<Pool, 'query'>) {
   const { rows: [mi] } = await db.query(`SELECT value FROM app_settings WHERE key = $1`, [MI_IA_KEY])
   const deMiIA = (leerMiIA(mi?.value)?.envio?.agencias ?? []).map(a => normalizarAgencia(a.nombre)).filter(Boolean)
   const ocultas = new Set(await leerOcultas(db))
-  const propias = [...new Set([...rows.map(r => r.carrier as string), ...deMiIA])]
+  const propias = [...new Set([...rows.map(r => r.carrier as string), ...deMiIA])].filter(a => !ocultas.has(a) && a !== ENTREGA_PERSONAL)
+  // Siempre hay opciones en pantalla (01-12, el dueño: con solo «Retiro personal» no se entiende): si quedan menos de 4
+  // se completa con las de siempre que no estén ocultas, y si se ocultó todo, vuelven las de siempre.
   // ZOOM y TEALCA también (29-11): a veces se agenda por ellas fuera de MercadoLibre. Van en su propio manifiesto.
-  const lista = propias.length ? propias : ['MRW', 'DOMESA', 'ZOOM', 'TEALCA']
-  return lista.filter(a => !ocultas.has(a) && a !== ENTREGA_PERSONAL)
+  const base = ['MRW', 'DOMESA', 'ZOOM', 'TEALCA']
+  const lista = propias.length >= 4 ? propias : [...new Set([...propias, ...base.filter(a => !ocultas.has(a))])]
+  return lista.length ? lista : base
 }
 
 export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Promise<EstadoAgencia> {

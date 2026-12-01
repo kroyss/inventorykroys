@@ -1010,7 +1010,7 @@ Si la marcaste «paga al retirar» y al final pagó antes, toca **Ya pagó** arr
 **Otra agencia (MRW, Domesa…):** cuando el comprador pide que se lo envíes por otra agencia fuera de MercadoEnvíos
 (Cobro Destino, Pagado en Origen o Casillero), en **Mensajes**, arriba de la conversación, toca **Envío por fuera**. El
 formulario se va abriendo según lo que elijas: primero **¿Por dónde sale?** — toca una agencia de los atajos (las que tu
-empresa ya usó y las de Mi IA; MRW, DOMESA, ZOOM y TEALCA solo mientras no usaste ninguna) o escribe otra (por ejemplo
+empresa ya usó y las de Mi IA; si son menos de 4 se completa con MRW, DOMESA, ZOOM y TEALCA: siempre hay opciones) o escribe otra (por ejemplo
 MRW: todo lo que se escribe es una agencia de envío y tiene su propio manifiesto; «mrw» y «MRW» son la misma).
 La **×** de un atajo lo quita para toda la empresa; vuelve solo si escribes esa agencia otra vez. Si escribes «retiro»,
 «retiro personal» o «entrega», pasa solo a **Retiro personal** (no se crea una agencia). ZOOM o TEALCA también valen
