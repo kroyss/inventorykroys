@@ -13,7 +13,12 @@
 //     cancelada, "Ya pagó, no recordar", o una conversación VIVA: el comprador escribió y nadie le contestó todavía, o
 //     escribió hace menos de 24 h (06-11: antes cualquier mensaje lo frenaba para siempre, aunque se le contestara y
 //     el comprador no volviera a escribir);
-//   - justo antes de mandar se relee la orden y la conversación en ML (no solo lo guardado).
+//   - justo antes de mandar se relee la orden y la conversación en ML (no solo lo guardado);
+//   - 01-12 (el dueño, caso BUYBOOK: fin de semana casi nadie trae pagos): si en la última hora del turno todavía no se
+//     trajeron, se manda SOLO a quien no tiene en el chat el aviso automático de ML con el número de guía (lo manda ML al
+//     pagar MercadoEnvíos, mediana ~10 min) y nunca escribió (el que paga por fuera escribe). Como máximo 1 por compra
+//     así (`sin_traer`, mig 202); los demás esperan una traída. Simulación 60 días sin ninguna traída: 5 de 3.695
+//     compras (SolucionesMC) y 1 de 457 (BUYBOOK) ya habían pagado; ~300 sin pagar, recordadas bien.
 import type { Pool } from 'pg'
 import { mlFetch, ErrorML } from '@/lib/ml'
 import { leerHilo, totalVenta } from '@/lib/mensajesML'
@@ -25,7 +30,11 @@ export const CLAVE_TURNO = 'recordatorios_pago_turno'
 /** Hora (del país) de cada turno: 1 al día = 10:00; 2 al día = 10:00 y 17:00. */
 export const HORAS = [10, 17]
 /** Lo que muestra el turno mientras espera que el vendedor traiga los pagos. */
-const ESPERANDO = 'esperando que toques «Traer pagos y guías» para mandarlos (sin eso no se manda, para no recordarle a quien ya pagó)'
+const ESPERANDO = 'esperando que toques «Traer pagos y guías» para mandarlos (si no, en la última hora del turno sale solo a quien no tiene el aviso de pago de ML en el chat ni te escribió)'
+/** Aviso automático que ML manda al comprador (a nombre del vendedor) al pagar MercadoEnvíos (igual que en reportadorApi). */
+const AVISO_PAGO_ML = /n[uú]mero de gu[ií]a para tu env[ií]o es/i
+/** Sin traer pagos, como máximo estos recordatorios por compra. */
+const MAX_SIN_TRAER = 1
 /** Un turno solo arranca dentro de estas horas desde su hora (prenderlo de noche no manda nada). */
 const VENTANA_H = 3
 const MAX_POR_TURNO = 60
@@ -140,7 +149,7 @@ export const SQL_CANDIDATOS = `
     ORDER BY COALESCE(o.pack_id, o.id), o.fecha
   )
   SELECT o.pack::text, o.id::text, o.conexion_id, o.fecha, o.comprador, o.comprador_nombre, o.producto, o.productos, o.dia, o.cuenta,
-         COALESCE(r.enviados, 0) AS enviados, r.ultimo_at, r.ultimo_turno, r.error
+         COALESCE(r.enviados, 0) AS enviados, COALESCE(r.sin_traer, 0) AS sin_traer, r.ultimo_at, r.ultimo_turno, r.error
   FROM o
   LEFT JOIN ml_recordatorios r ON r.pack_id = o.pack
   WHERE r.detenido IS NULL
@@ -158,7 +167,7 @@ export const SQL_CANDIDATOS = `
 
 export interface Candidato {
   pack: string; id: string; conexion_id: number; fecha: string; comprador: string | null; comprador_nombre: string | null
-  producto: string | null; productos: string | null; dia: number; cuenta: string; enviados: number
+  producto: string | null; productos: string | null; dia: number; cuenta: string; enviados: number; sin_traer: number
   ultimo_at: string | null; ultimo_turno: string | null; error: string | null
 }
 
@@ -178,6 +187,8 @@ const esUltimo = (cfg: ConfigRecordatorios, dia: number, turno: number) => dia >
 interface EstadoTurno {
   clave: string; estado: 'esperando_me' | 'enviando' | 'listo' | 'omitido'
   pedido?: number; at?: string; enviados?: number; errores?: number; saltados?: number; motivo?: string
+  /** Se mandó sin «Traer pagos y guías» (solo a quien no tiene el aviso de pago de ML ni escribió). */
+  sinTraer?: boolean
 }
 
 async function guardarTurno(db: Pool, t: EstadoTurno, soloSi?: EstadoTurno['estado']) {
@@ -222,53 +233,62 @@ export async function recordarPagos(db: Pool) {
   const { rows: perf } = await db.query(
     `SELECT perfil FROM me_latidos WHERE perfil <> 'DESPERTADOR' AND visto_at > NOW() - INTERVAL '1 day'`)
   const perfiles = perf.map(p => p.perfil as string)
-  if (!perfiles.length) return null
-  const { rows: peds } = await db.query(
-    `SELECT id, resultados FROM me_pedidos
-     WHERE NOT pesos AND pedido_at >= CURRENT_DATE + make_interval(hours => $1) ORDER BY pedido_at DESC LIMIT 5`,
-    [Math.max(0, HORAS[turno] - HORAS_ANTES)])
-  const completos = peds.map(p => ({ id: Number(p.id), res: (p.resultados ?? {}) as Record<string, { ok: boolean }> }))
-    .filter(p => perfiles.every(x => p.res[x]))
-  const bueno = completos.find(p => perfiles.every(x => p.res[x].ok))
-  if (!bueno) {
-    // Trajo, pero con error: que lo vuelva a tocar (se sigue esperando dentro del turno).
-    const conError = completos[0] ? perfiles.filter(x => !completos[0].res[x].ok) : []
+  // Última hora del turno (12:00 / 19:00): si para entonces no se trajeron los pagos, va el modo «sin traer» (01-12).
+  const ultimaHora = h.h >= HORAS[turno] + VENTANA_H - 1
+  let bueno: { id: number } | undefined
+  let conError: string[] = []
+  if (perfiles.length) {
+    const { rows: peds } = await db.query(
+      `SELECT id, resultados FROM me_pedidos
+       WHERE NOT pesos AND pedido_at >= CURRENT_DATE + make_interval(hours => $1) ORDER BY pedido_at DESC LIMIT 5`,
+      [Math.max(0, HORAS[turno] - HORAS_ANTES)])
+    const completos = peds.map(p => ({ id: Number(p.id), res: (p.resultados ?? {}) as Record<string, { ok: boolean }> }))
+      .filter(p => perfiles.every(x => p.res[x]))
+    bueno = completos.find(p => perfiles.every(x => p.res[x].ok))
+    conError = !bueno && completos[0] ? perfiles.filter(x => !completos[0].res[x].ok) : []
+  }
+  const sinTraer = !bueno
+  if (!bueno && !ultimaHora) {
+    // Todavía hay tiempo: se sigue esperando (si trajo con error, que lo vuelva a tocar).
     const motivo = conError.length ? `«Traer pagos y guías» terminó con error en ${conError.join(', ')}: vuelve a tocarlo` : ESPERANDO
     if (motivo !== estado.motivo) await guardarTurno(db, { ...estado, motivo }, 'esperando_me')
     return null
   }
-  estado.pedido = bueno.id
+  if (bueno) estado.pedido = bueno.id
 
   // 3) Mandar (ya con los pagos al día). "enviando" lo toma una sola pasada.
   delete estado.motivo
   if (!(await guardarTurno(db, { ...estado, estado: 'enviando' }, 'esperando_me'))) return null
-  const lista = (await candidatos(db, cfg)).filter(c => c.ultimo_turno !== clave).slice(0, MAX_POR_TURNO)
+  const lista = (await candidatos(db, cfg))
+    .filter(c => c.ultimo_turno !== clave && (!sinTraer || c.sin_traer < MAX_SIN_TRAER)).slice(0, MAX_POR_TURNO)
   let enviados = 0, errores = 0, saltados = 0
   for (const c of lista) {
-    const r = await recordarUna(db, c, cfg, clave, esUltimo(cfg, c.dia, turno))
+    const r = await recordarUna(db, c, cfg, clave, esUltimo(cfg, c.dia, turno), sinTraer)
     if (r === 'enviado') enviados++
     else if (r === 'error') errores++
     else saltados++
   }
-  await guardarTurno(db, { clave, estado: 'listo', pedido: estado.pedido, at: new Date().toISOString(), enviados, errores, saltados })
-  return { turno: clave, enviados, errores, saltados }
+  await guardarTurno(db, { clave, estado: 'listo', pedido: estado.pedido, at: new Date().toISOString(), enviados, errores, saltados, ...(sinTraer ? { sinTraer } : {}) })
+  return { turno: clave, enviados, errores, saltados, sinTraer }
 }
 
-async function anotar(db: Pool, c: Candidato, campos: { enviado?: boolean; error?: string | null; detenido?: string; turno: string }) {
+async function anotar(db: Pool, c: Candidato, campos: { enviado?: boolean; error?: string | null; detenido?: string; turno: string; sinTraer?: boolean }) {
   await db.query(
-    `INSERT INTO ml_recordatorios (pack_id, orden_id, enviados, ultimo_at, ultimo_turno, error, detenido, detenido_at)
-     VALUES ($1::bigint, $2::bigint, $3::int, CASE WHEN $3::int > 0 THEN NOW() END, $4, $5, $6, CASE WHEN $6::text IS NOT NULL THEN NOW() END)
+    `INSERT INTO ml_recordatorios (pack_id, orden_id, enviados, ultimo_at, ultimo_turno, error, detenido, detenido_at, sin_traer)
+     VALUES ($1::bigint, $2::bigint, $3::int, CASE WHEN $3::int > 0 THEN NOW() END, $4, $5, $6, CASE WHEN $6::text IS NOT NULL THEN NOW() END, $7::int)
      ON CONFLICT (empresa_id, pack_id) DO UPDATE SET
        enviados = ml_recordatorios.enviados + EXCLUDED.enviados,
+       sin_traer = ml_recordatorios.sin_traer + EXCLUDED.sin_traer,
        ultimo_at = COALESCE(EXCLUDED.ultimo_at, ml_recordatorios.ultimo_at),
        ultimo_turno = EXCLUDED.ultimo_turno, error = EXCLUDED.error,
        detenido = COALESCE(EXCLUDED.detenido, ml_recordatorios.detenido),
        detenido_at = COALESCE(EXCLUDED.detenido_at, ml_recordatorios.detenido_at)`,
-    [c.pack, c.id, campos.enviado ? 1 : 0, campos.turno, campos.error ?? null, campos.detenido ?? null])
+    [c.pack, c.id, campos.enviado ? 1 : 0, campos.turno, campos.error ?? null, campos.detenido ?? null,
+     campos.enviado && campos.sinTraer ? 1 : 0])
 }
 
 /** Relee la venta y la conversación en ML y, si sigue sin señales, manda el recordatorio. */
-async function recordarUna(db: Pool, c: Candidato, cfg: ConfigRecordatorios, turno: string, ultimo: boolean)
+async function recordarUna(db: Pool, c: Candidato, cfg: ConfigRecordatorios, turno: string, ultimo: boolean, sinTraer = false)
   : Promise<'enviado' | 'saltado' | 'error'> {
   // Staging tiene copias de los tokens de producción: NUNCA manda mensajes reales desde ahí.
   if (process.env.APP_ENV === 'staging') { await anotar(db, c, { turno, error: 'staging: no se manda' }); return 'saltado' }
@@ -281,6 +301,10 @@ async function recordarUna(db: Pool, c: Candidato, cfg: ConfigRecordatorios, tur
     // ¿Conversación viva? (leerHilo también guarda los mensajes: la próxima vez ya se ve en la consulta).
     const hilo = await leerHilo(db, c.conexion_id, c.pack, seller, false)
     if (conversacionViva(hilo.mensajes, c.fecha)) {
+      await anotar(db, c, { turno }); return 'saltado'
+    }
+    // Sin «Traer pagos»: solo si en el chat NO está el aviso de pago de ML y el comprador nunca escribió.
+    if (sinTraer && hilo.mensajes.some(m => !m.propio || AVISO_PAGO_ML.test(m.texto ?? ''))) {
       await anotar(db, c, { turno }); return 'saltado'
     }
     const plantilla = ultimo && cfg.final.activo ? cfg.final.texto : cfg.texto
@@ -296,7 +320,7 @@ async function recordarUna(db: Pool, c: Candidato, cfg: ConfigRecordatorios, tur
        ON CONFLICT (empresa_id, pack_id) DO UPDATE SET ultimo_texto = EXCLUDED.ultimo_texto, ultimo_de_comprador = FALSE,
          ultimo_at = NOW(), actualizada_at = NOW()`,
       [c.pack, c.conexion_id, c.productos, c.comprador, c.comprador_nombre, texto])
-    await anotar(db, c, { turno, enviado: true })
+    await anotar(db, c, { turno, enviado: true, sinTraer })
     // Registro de quién lo mandó (en la conversación sale "automático").
     await registrarOrigen(db, { modulo: 'mensajes', ref: String(c.pack), fuente: 'automatica', base: texto, texto })
     return 'enviado'

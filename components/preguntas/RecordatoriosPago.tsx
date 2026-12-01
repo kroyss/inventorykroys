@@ -9,7 +9,7 @@ interface Fila {
   pack: string; cuenta: string; comprador: string | null; producto: string | null; fecha: string; dia: number
   enviados: number; ultimo_at: string | null; error: string | null; ultimo: boolean; texto: string
 }
-interface Turno { clave: string; estado: string; at?: string; enviados?: number; errores?: number; saltados?: number; motivo?: string }
+interface Turno { clave: string; estado: string; at?: string; enviados?: number; errores?: number; saltados?: number; motivo?: string; sinTraer?: boolean }
 interface Datos {
   config: Config; horas: number[]; turno: Turno | null; puedeConfigurar: boolean; lista: Fila[]
   detenidos: { pack: string; detenido: string; detenido_at: string; enviados: number; comprador: string | null; producto: string | null }[]
@@ -61,7 +61,8 @@ export default function RecordatoriosPago() {
             <span className="block text-sm text-neutral-600">
               Desde el <b>2.º día</b> de la compra se le manda un mensaje por MercadoLibre. Salen cuando tocas
               {' '}<b>«Traer pagos y guías»</b> (vale desde 4 horas antes de cada turno): así no se le recuerda a quien ya pagó.
-              {' '}Si ese turno no traes los pagos, <b>no se manda nada</b>.
+              {' '}Si no los traes, en la última hora del turno se le manda <b>solo a quien no tiene en el chat el aviso de pago de ML</b>
+              {' '}(el del número de guía) <b>y nunca te escribió</b>, como máximo 1 vez por compra; los demás esperan a que los traigas.
             </span>
             <span className="block text-xs text-neutral-500 mt-1">
               No se le manda a quien: ya tiene el pago traído, la venta registrada o la guía en Despachos, está calificada o cancelada,
@@ -72,7 +73,7 @@ export default function RecordatoriosPago() {
         {t && (
           <p className="text-xs text-neutral-600 border-t border-black/5 pt-2">
             Último turno: {t.at ? fechaCorta(t.at) : t.clave.split('#')[0]} ·{' '}
-            {t.estado === 'listo' ? <>{t.enviados ?? 0} enviados{t.saltados ? ` · ${t.saltados} saltados (ya escribieron o se cancelaron)` : ''}{t.errores ? <span className="text-red-700"> · {t.errores} con error</span> : ''}</>
+            {t.estado === 'listo' ? <>{t.enviados ?? 0} enviados{t.sinTraer ? ' sin traer pagos (solo a quien no tiene el aviso de pago de ML ni te escribió)' : ''}{t.saltados ? ` · ${t.saltados} saltados (ya escribieron o se cancelaron)` : ''}{t.errores ? <span className="text-red-700"> · {t.errores} con error</span> : ''}</>
               : t.estado === 'omitido' ? <span className="text-amber-800">no se mandó nada: {t.motivo}</span>
               : t.estado === 'esperando_me' ? <span className="text-amber-800">{t.motivo ?? 'esperando los pagos de MercadoEnvíos…'}</span> : 'enviando…'}
           </p>
