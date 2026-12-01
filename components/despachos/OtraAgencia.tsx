@@ -374,7 +374,7 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
           {puedeAgencia && (
             <>
               <input id={`agencia-${pack}`} ref={agenciaRef} list={`agencias-${pack}`} value={agencia} onChange={e => escribirAgencia(e.target.value)} maxLength={40}
-                aria-label="Otra agencia" placeholder="Otra agencia: escríbela (ej. PEDIDOS YA)"
+                aria-label="Otra agencia" placeholder="Otra agencia: escríbela (ej. MRW)"
                 className={`mt-2 w-full rounded-lg border px-3 py-2 text-base uppercase placeholder:normal-case focus:border-neutral-500 focus:outline-none sm:text-sm ${via === 'agencia' && agencia.trim() && !atajos.includes(agencia.trim().toUpperCase()) ? 'border-neutral-900' : 'border-neutral-300'}`} />
               <datalist id={`agencias-${pack}`}>{estado.sugerencias.filter(a => a !== ENTREGA_PERSONAL).map(a => <option key={a} value={a} />)}</datalist>
             </>
