@@ -61,7 +61,7 @@ export default function RecordatoriosPago() {
             <span className="block text-sm text-neutral-600">
               Desde el <b>2.º día</b> de la compra se le manda un mensaje por MercadoLibre. Salen cuando tocas
               {' '}<b>«Traer pagos y guías»</b> (vale desde 4 horas antes de cada turno): así no se le recuerda a quien ya pagó.
-              {' '}Si un turno no traes los pagos, ese no se pierde: sale la próxima vez que los traigas, <b>hasta el 7.º día</b> de la compra.
+              {' '}Si ese turno no traes los pagos, <b>no se manda nada</b>.
             </span>
             <span className="block text-xs text-neutral-500 mt-1">
               No se le manda a quien: ya tiene el pago traído, la venta registrada o la guía en Despachos, está calificada o cancelada,

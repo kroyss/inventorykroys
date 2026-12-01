@@ -613,9 +613,7 @@ lo que guardas en un lado lo usan las dos IA. Las Respuestas rápidas de Mensaje
 - **Recordatorios de pago:** le recuerda el pago a quien compró y no ha concretado (1 vez al día a las 10:00, o 2
   veces: 10:00 y 17:00). Puedes poner otro texto para el último aviso. Si ya pagó, toca **Ya pagó, no recordar**.
   Los recordatorios salen cuando tocas **Traer pagos y guías** (Pagos ME), desde 4 horas antes de cada turno: así no se
-  le recuerda a quien ya pagó. Nada se trae solo. Cada compra tiene sus recordatorios (días × veces al día, p. ej. 3 días
-  × 2 = 6): si un turno no traes los pagos, ese no se pierde, sale la próxima vez que los traigas (uno por turno),
-  hasta el 7.º día de la compra (ML la da por concretada sola). El último aviso es el que completa la cuenta.
+  le recuerda a quien ya pagó. Si ese turno no traes los pagos, no se manda nada. Nada se trae solo.
   Se saltan las ventas canceladas y las conversaciones abiertas: el comprador te escribió y todavía no le contestas, o
   te escribió hace menos de 24 h. Si le contestaste y no volvió a escribir en 24 h, se le sigue recordando.
 - **Pedir calificación:** cuando calificaste una venta como concretada y positiva y el comprador no te calificó

@@ -5,7 +5,7 @@ import { sesionPreguntas } from '@/lib/preguntasSesion'
 import { tieneModulo } from '@/lib/modulos'
 import { puede, type Permiso } from '@/lib/permisos'
 import {
-  CLAVE_CONFIG, HORAS, MAX_TEXTO, armarTexto, candidatos, detenerRecordatorio, esUltimo, leerConfigDb, ultimoTurno,
+  CLAVE_CONFIG, HORAS, MAX_TEXTO, armarTexto, candidatos, detenerRecordatorio, leerConfigDb, ultimoTurno,
   variablesDesconocidas, errorVariables,
 } from '@/lib/recordatoriosPago'
 
@@ -42,8 +42,8 @@ export async function GET() {
       lista: lista.map(c => ({
         pack: c.pack, cuenta: c.cuenta, comprador: c.comprador, producto: c.producto, fecha: c.fecha, dia: c.dia,
         enviados: c.enviados, ultimo_at: c.ultimo_at, error: c.error,
-        ultimo: esUltimo(cfg, c),
-        texto: armarTexto(esUltimo(cfg, c) && cfg.final.activo ? cfg.final.texto : cfg.texto, c.comprador_nombre, c.producto),
+        ultimo: c.dia >= cfg.dias + 1,
+        texto: armarTexto(c.dia >= cfg.dias + 1 && cfg.final.activo ? cfg.final.texto : cfg.texto, c.comprador_nombre, c.producto),
       })),
       detenidos,
     })
