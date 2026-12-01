@@ -223,10 +223,20 @@ export async function guardarAgencia(db: Pool, d: {
     }
 
     // Si ya estaba en un lote sin imprimir, su etiqueta se cambia por la nueva (la nota y el lote se conservan).
+    // 01-12: UNA sola (la activa; si solo hay canceladas —«Quitar», «No retiró», «Cambió a MercadoEnvíos»— la más
+    // reciente vuelve a estar activa). Antes se tocaban todas: la cancelada cambiaba de nombre y, como seguía
+    // cancelada, al conectar entraba otra etiqueta y el lote la marcaba «Duplicada».
     await client.query(
       `UPDATE despacho_etiquetas SET file_path = $3, sha256 = $4, agencia = $5,
-              destinatario = $6, original_name = $7
-       WHERE (venta = $1 OR venta = $2) AND carrier = 'AGENCIA' AND NOT impresa`,
+              destinatario = $6, original_name = $7,
+              -- Solo se levanta la cancelación (un «apartado» en espera o enviada se respeta).
+              apartado_nota = CASE WHEN apartado = 'cancelado' THEN NULL ELSE apartado_nota END,
+              apartado_por  = CASE WHEN apartado = 'cancelado' THEN NULL ELSE apartado_por END,
+              apartado_at   = CASE WHEN apartado = 'cancelado' THEN NULL ELSE apartado_at END,
+              apartado      = CASE WHEN apartado = 'cancelado' THEN NULL ELSE apartado END
+       WHERE id = (SELECT id FROM despacho_etiquetas
+                   WHERE (venta = $1 OR venta = $2) AND carrier = 'AGENCIA' AND NOT impresa
+                   ORDER BY (apartado IS NOT DISTINCT FROM 'cancelado'), id DESC LIMIT 1)`,
       [d.pack, o.id, guiaPath, sha256(pdf), agencia, primeraLinea(datosEtiqueta), `agencia-${d.pack}.pdf`])
     await client.query('COMMIT')
   } catch (err) {
