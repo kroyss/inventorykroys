@@ -623,8 +623,10 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
         {f.pago?.bancoRes && f.pago.verificacion !== 'invalido' && <LineaBanco b={f.pago.bancoRes} />}
         {/* 29-11 (mig 200): pedido «Otra agencia» creado desde Mensajes: su agencia y corregir (hasta imprimir). */}
         {f.pago?.agencia && (
-          <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-violet-800">
-            <span>Otra agencia: <b className="font-semibold">{f.pago.agencia.nombre}</b> · {f.pago.agencia.cobro === 'origen' ? 'Pagado en Origen' : f.pago.agencia.cobro === 'casillero' ? 'Casillero' : 'Cobro Destino'}</span>
+          <div className={`flex flex-wrap items-center gap-x-2 text-[11px] ${f.pago.agencia.cobro === 'entrega' ? 'text-amber-900' : 'text-violet-800'}`}>
+            {f.pago.agencia.cobro === 'entrega'
+              ? <span><b className="font-semibold">Entrega personal</b> · pagó antes y pasa a buscarlo (etiqueta en el lote de Despachos)</span>
+              : <span>Otra agencia: <b className="font-semibold">{f.pago.agencia.nombre}</b> · {f.pago.agencia.cobro === 'origen' ? 'Pagado en Origen' : f.pago.agencia.cobro === 'casillero' ? 'Casillero' : 'Cobro Destino'}</span>}
             {f.pago.agencia.confirmadoPor && <span className="text-emerald-700">✓ Pago confirmado a mano por {f.pago.agencia.confirmadoPor} · sin comprobante</span>}
             {f.despacho !== 'impresa' && f.despacho !== 'reportada' && <CorregirAgencia pack={f.numero} />}
             {f.despacho !== 'reportada' && <CambioME pack={f.numero} />}

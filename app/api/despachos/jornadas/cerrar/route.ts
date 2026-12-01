@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { unlink } from 'fs/promises'
+import { ENTREGA_PERSONAL } from '@/lib/entregaPersonal'
 import { z } from 'zod'
 import { apiError } from '@/lib/apiError'
 import { getSessionDb, unauthorized } from '@/lib/session'
@@ -79,7 +80,8 @@ export async function POST(req: NextRequest) {
       manifiestos[t] = await guardarArchivo('manifiestos', nombre, pdf)
     }
     // 29-11 (mig 200): «Otra agencia», un manifiesto por agencia (MRW, DOMESA…), cada una va a su oficina.
-    const nombresAg = [...new Set(envios.filter(e => e.carrier === 'AGENCIA').map(e => String(e.agencia || 'OTRA')))].sort()
+    // 01-12 (mig 205): la entrega personal ya pagada no va a ningún manifiesto (la retira el comprador).
+    const nombresAg = [...new Set(envios.filter(e => e.carrier === 'AGENCIA' && e.agencia !== ENTREGA_PERSONAL).map(e => String(e.agencia || 'OTRA')))].sort()
     for (const [k, ag] of nombresAg.entries()) {
       const delA = envios.filter(e => e.carrier === 'AGENCIA' && String(e.agencia || 'OTRA') === ag)
       const pdf = await armarManifiesto(remitente, hoy, delA, `OTRA AGENCIA · ${ag}`)

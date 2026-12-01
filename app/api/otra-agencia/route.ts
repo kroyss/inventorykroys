@@ -13,7 +13,7 @@ import { cambiarAMercadoEnvios, ErrorAgencia, estadoAgencia, guardarAgencia, MAX
 /**
  * «Otra agencia» (29-11, mig 200): ventas que salen por MRW, Domesa u otra agencia.
  *   GET  ?pack=N  → { disponible, motivo, pedido, sugerencias }
- *   POST (multipart) pack, agencia, cobro (destino|origen), datos, y el comprobante: `adjunto` (nombre del archivo
+ *   POST (multipart) pack, agencia, cobro (destino|origen|casillero|entrega), datos, y el comprobante: `adjunto` (nombre del archivo
  *        del chat de ML) o `archivo` (subido o pegado con Ctrl+V: lo que mandó por WhatsApp); `pago_confirmado=1` = la casilla
  *        «Pago ya confirmado» (entra a Pagos ME ya verificado, sin comprobante). Crea o corrige el pedido (hasta imprimir).
  *   DELETE ?pack=N → «Cambió a MercadoEnvíos» (01-12): quita el pedido; la etiqueta de la agencia queda cancelada.
@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
 const Schema = z.object({
   pack: z.string().regex(PACK, 'Venta inválida'),
   agencia: z.string().trim().min(1, 'Escribe la agencia').max(40, 'La agencia es muy larga'),
-  cobro: z.enum(['destino', 'origen', 'casillero']),
+  cobro: z.enum(['destino', 'origen', 'casillero', 'entrega']),   // entrega = entrega personal ya pagada (mig 205)
   datos: z.string().trim().min(1, 'Pega los datos de envío del comprador').max(MAX_DATOS, `Los datos de envío pasan de ${MAX_DATOS} caracteres`),
   adjunto: z.string().regex(/^[\w.\-]{1,200}$/).optional(),
   pago_confirmado: z.enum(['1']).optional(),

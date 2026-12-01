@@ -754,9 +754,14 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
                       : e.customer_name && <div className="font-sans text-neutral-500">{e.customer_name}</div>}
                   </td>
                   <td className="px-3 py-2 font-mono text-xs">
-                    {e.carrier === 'AGENCIA' ? <span className="font-sans text-neutral-500" title="Otra agencia: la guía la da la agencia al despachar">sin guía ME</span> : (e.guia ?? '—')}
+                    {e.carrier === 'AGENCIA'
+                      ? <span className="font-sans text-neutral-500" title={e.agencia === 'ENTREGA PERSONAL' ? 'Entrega personal: el comprador ya pagó y pasa a buscarlo' : 'Otra agencia: la guía la da la agencia al despachar'}>{e.agencia === 'ENTREGA PERSONAL' ? 'la retira' : 'sin guía ME'}</span>
+                      : (e.guia ?? '—')}
                     {e.carrier === 'TEALCA' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 font-sans">Tealca</span>}
-                    {e.carrier === 'AGENCIA' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-800 font-sans" title="Otra agencia">{e.agencia ?? 'Otra agencia'}</span>}
+                    {/* 01-12 (mig 205): la entrega personal ya pagada se imprime aquí con las demás, pero no va a manifiestos. */}
+                    {e.carrier === 'AGENCIA' && (e.agencia === 'ENTREGA PERSONAL'
+                      ? <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-sans" title="Entrega personal (pagó antes): no va a manifiestos">Entrega personal</span>
+                      : <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-800 font-sans" title="Otra agencia">{e.agencia ?? 'Otra agencia'}</span>)}
                   </td>
                   <td className="px-3 py-2 text-xs">{e.remitente?.slice(0, 22) ?? '—'}</td>
                   <td className={`px-3 py-2 text-xs ${desdeML && impresion.sin_titulo ? 'text-neutral-400' : ''}`}

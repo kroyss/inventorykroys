@@ -11,6 +11,10 @@ hoja del tamaño de la etiqueta térmica (100 x 150 mm) con
 
 Se reconoce por los metadatos del PDF (subject = MARCA), no por el texto: el nombre de la agencia
 es libre. No toca ZOOM ni TEALCA.
+
+01-12 (mig 205, pedido de SHOPIT_VE): cobro 'entrega' = ENTREGA PERSONAL ya pagada (el comprador pasa a
+buscarlo): franja «PAGADO · RETIRA EN PERSONA», «DATOS DEL COMPRADOR» y sin remitente. Se imprime en el lote
+con las demás para armar todos los paquetes juntos.
 """
 import io
 import json
@@ -72,12 +76,16 @@ def _envolver(texto, fuente, fs, ancho):
 
 
 def generar(venta, agencia, cobro, datos, remitente=""):
-    """PDF de una página (100 x 150 mm). `cobro`: 'destino', 'origen' o 'casillero' (01-12)."""
+    """PDF de una página (100 x 150 mm). `cobro`: 'destino', 'origen', 'casillero' o 'entrega' (01-12)."""
     venta = str(venta).strip()
     agencia = _latin1(agencia.strip().upper())
     datos = _latin1(datos.strip())
     remitente = _latin1((remitente or "").strip())
-    franja = {"destino": "COBRO DESTINO", "origen": "PAGADO EN ORIGEN", "casillero": "CASILLERO"}.get(cobro, "COBRO DESTINO")
+    franja = {"destino": "COBRO DESTINO", "origen": "PAGADO EN ORIGEN", "casillero": "CASILLERO",
+              "entrega": "PAGADO · RETIRA EN PERSONA"}.get(cobro, "COBRO DESTINO")
+    entrega = cobro == "entrega"
+    if entrega:
+        remitente = ""
 
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=(ANCHO, ALTO))
@@ -107,7 +115,10 @@ def generar(venta, agencia, cobro, datos, remitente=""):
     c.setFillGray(0)
     c.rect(MARGEN, y - alto_franja, ancho, alto_franja, stroke=0, fill=1)
     c.setFillGray(1)
-    c.setFont("Helvetica-Bold", 15)
+    fs_franja = 15
+    while fs_franja > 10 and stringWidth(franja, "Helvetica-Bold", fs_franja) > ancho - 8:
+        fs_franja -= 0.5
+    c.setFont("Helvetica-Bold", fs_franja)
     c.drawCentredString(ANCHO / 2, y - alto_franja + 6, franja)
     c.setFillGray(0)
     y -= alto_franja + 14
@@ -123,7 +134,7 @@ def generar(venta, agencia, cobro, datos, remitente=""):
         y -= 13
 
     c.setFont("Helvetica-Bold", 9)
-    c.drawString(MARGEN, y, "DATOS DE ENVÍO")
+    c.drawString(MARGEN, y, "DATOS DEL COMPRADOR" if entrega else "DATOS DE ENVÍO")
     y -= 4
 
     # Datos tal cual: 14 pt, se achica hasta que entren en el espacio que queda arriba de la franja de texto.

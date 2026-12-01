@@ -14,6 +14,7 @@
 import type { Pool } from 'pg'
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib'
 import { ML_CONCRETA_SOLA_DIAS } from '@/lib/noConcretada'
+import { SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
 
 export type EstadoRetiro = 'espera' | 'entregado' | 'no_retiro'
 
@@ -47,10 +48,11 @@ export async function estadoRetiro(db: Pick<Pool, 'query'>, pack: string): Promi
                     OR s.ml_order_number IN (SELECT id::text FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint)
                     OR s.id IN (SELECT venta_local_id FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint)) AS registrada,
             EXISTS (SELECT 1 FROM me_pagos p WHERE (p.venta = $1 OR p.venta IN (SELECT id::text FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint))
-                    AND p.verificacion <> 'invalido'
+                    AND p.verificacion <> 'invalido' AND p.agencia_cobro IS DISTINCT FROM 'entrega'   -- mig 205: la entrega ya pagada es un retiro
                     AND NOT (COALESCE(p.envio_metodo, '') ILIKE 'retiro en tienda%' OR COALESCE(p.carrier, '') ILIKE 'retiro en tienda%')) AS pedido,
-            EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.venta = $1
-                    OR e.venta IN (SELECT id::text FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint)) AS guia`, [pack])
+            EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE (e.venta = $1
+                    OR e.venta IN (SELECT id::text FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint))
+                    AND NOT ${SQL_ES_ENTREGA('e')} AND e.apartado IS DISTINCT FROM 'cancelado') AS guia`, [pack])
   let motivo: string | null = null
   if (!o.estado) {
     if (o.cancelada) motivo = 'La venta está cancelada en MercadoLibre'
@@ -78,12 +80,36 @@ export async function marcarRetiro(db: Pool, pack: string, userId: number) {
 }
 
 /** Quita la marca (solo mientras espera): la venta vuelve a ser una venta normal. */
-export async function quitarRetiro(db: Pool, pack: string) {
-  const { rowCount } = await db.query(
-    `UPDATE ml_ordenes o SET retiro_estado = NULL, retiro_at = NULL, retiro_por = NULL, retiro_impreso_at = NULL
-     WHERE ${PACK_SQL} AND o.retiro_estado = 'espera'`, [pack])
-  if (!rowCount) throw new ErrorRetiro('Solo se puede quitar mientras está por retirar')
+export async function quitarRetiro(db: Pool, pack: string, userId: number) {
+  const client = await db.connect()
+  try {
+    await client.query('BEGIN')
+    const { rowCount } = await client.query(
+      `UPDATE ml_ordenes o SET retiro_estado = NULL, retiro_at = NULL, retiro_por = NULL, retiro_impreso_at = NULL
+       WHERE ${PACK_SQL} AND o.retiro_estado = 'espera'`, [pack])
+    if (!rowCount) throw new ErrorRetiro('Solo se puede quitar mientras está por retirar')
+    // Entrega personal ya pagada (mig 205): sin retiro deja de tener sentido su pedido; su etiqueta queda cancelada.
+    await quitarEntregaPagada(client, pack, userId, 'Se quitó el retiro personal')
+    await client.query('COMMIT')
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {})
+    throw err
+  } finally {
+    client.release()
+  }
   return estadoRetiro(db, pack)
+}
+
+/** Quita el pedido «Entrega personal» ya pagado de la venta y deja su etiqueta cancelada en Despachos (historial). */
+async function quitarEntregaPagada(client: Pick<Pool, 'query'>, pack: string, userId: number, nota: string) {
+  const ids = `(SELECT id::text FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint)`
+  await client.query(
+    `UPDATE despacho_etiquetas e SET apartado = 'cancelado', apartado_nota = $2, apartado_por = $3, apartado_at = NOW(),
+            incluida = CASE WHEN e.impresa THEN e.incluida ELSE FALSE END
+     WHERE (e.venta = $1 OR e.venta IN ${ids}) AND ${SQL_ES_ENTREGA('e')} AND e.apartado IS DISTINCT FROM 'cancelado'`,
+    [pack, nota, userId])
+  await client.query(
+    `DELETE FROM me_pagos WHERE (venta = $1 OR venta IN ${ids}) AND origen = 'agencia' AND agencia_cobro = 'entrega'`, [pack])
 }
 
 /**
@@ -104,6 +130,13 @@ export async function cerrarRetiro(db: Pool, pack: string, accion: 'entregado' |
        WHERE ${PACK_SQL} AND o.retiro_estado = 'espera'`, [pack, accion, userId])
     if (!rowCount) throw new ErrorRetiro('Otra persona ya la cerró')
     if (accion === 'no_retiro') {
+      // Entrega ya pagada (mig 205): su etiqueta queda cancelada (no sale del depósito); el pedido queda como historial
+      // del pago (la devolución, si la hay, se hace por fuera).
+      await client.query(
+        `UPDATE despacho_etiquetas e SET apartado = 'cancelado', apartado_nota = 'No retiró (entrega personal)', apartado_por = $2,
+                apartado_at = NOW(), incluida = CASE WHEN e.impresa THEN e.incluida ELSE FALSE END
+         WHERE (e.venta = $1 OR e.venta IN (SELECT id::text FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint))
+           AND ${SQL_ES_ENTREGA('e')} AND e.apartado IS DISTINCT FROM 'cancelado'`, [pack, userId])
       await client.query(
         `UPDATE ml_ordenes o SET no_concretada_at = NOW(), no_concretada_motivo = 'no_retiro',
                 no_concretada_nota = 'No retiró (retiro personal)', no_concretada_por = $2
@@ -130,6 +163,8 @@ export interface FilaRetiro {
   saleId: number | null
   /** Local: pasó la fecha de «apartado hasta» (no se libera sola: se decide). */
   vencida: boolean
+  /** Entrega personal YA PAGADA (mig 205): su pago y su etiqueta van por Pagos ME y el lote de Despachos. */
+  pagado: null | { verificacion: 'pendiente' | 'valido' | 'invalido'; etiqueta: 'sin_lote' | 'en_lote' | 'impresa' }
   pack: string; fecha: string; cuenta: string; comprador: string | null; nick: string | null
   total: number | null; moneda: string | null
   productos: { titulo: string; variante: string | null; cantidad: number }[]
@@ -158,8 +193,13 @@ export async function listaRetiros(db: Pick<Pool, 'query'>): Promise<FilaRetiro[
             g.at, g.impreso,
             (SELECT COALESCE(NULLIF(u.full_name, ''), u.username) FROM users u WHERE u.id = g.retiro_por) AS por,
             to_char(g.fecha + make_interval(days => $1), 'DD/MM') AS vence,
-            EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.venta = ANY(g.ids || g.pack_n::text))
-              OR EXISTS (SELECT 1 FROM me_pagos p WHERE p.venta = ANY(g.ids || g.pack_n::text) AND p.verificacion <> 'invalido') AS con_envio,
+            EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.venta = ANY(g.ids || g.pack_n::text)
+                      AND NOT ${SQL_ES_ENTREGA('e')} AND e.apartado IS DISTINCT FROM 'cancelado')
+              OR EXISTS (SELECT 1 FROM me_pagos p WHERE p.venta = ANY(g.ids || g.pack_n::text) AND p.verificacion <> 'invalido'
+                           AND p.agencia_cobro IS DISTINCT FROM 'entrega') AS con_envio,
+            (SELECT p.verificacion FROM me_pagos p WHERE p.venta = ANY(g.ids || g.pack_n::text) AND p.agencia_cobro = 'entrega' LIMIT 1) AS pago_entrega,
+            (SELECT CASE WHEN bool_or(e.impresa) THEN 'impresa' ELSE 'en_lote' END FROM despacho_etiquetas e
+              WHERE e.venta = ANY(g.ids || g.pack_n::text) AND ${SQL_ES_ENTREGA('e')} AND e.apartado IS DISTINCT FROM 'cancelado') AS etiqueta_entrega,
             EXISTS (SELECT 1 FROM sales s WHERE s.ml_order_number = ANY(g.ids || g.pack_n::text)) OR g.enlazada AS registrada
      FROM g ORDER BY g.fecha`, [ML_CONCRETA_SOLA_DIAS - 1])
   return rows.map(r => {
@@ -168,6 +208,7 @@ export async function listaRetiros(db: Pick<Pool, 'query'>): Promise<FilaRetiro[
     return {
       pack: r.pack, fecha: r.fecha, cuenta: r.cuenta, comprador: r.comprador, nick: r.nick, total: r.total, moneda: r.moneda,
       tipo: 'ml' as const, saleId: null, vencida: false,
+      pagado: r.pago_entrega ? { verificacion: r.pago_entrega, etiqueta: r.etiqueta_entrega ?? 'sin_lote' } : null,
       productos: lineas.length ? lineas : [{ titulo: r.productos_txt ?? 'Producto', variante: null, cantidad: 1 }],
       at: r.at, por: r.por, impreso: r.impreso, vence: r.vence, conEnvio: !!r.con_envio, registrada: !!r.registrada,
     }
@@ -187,7 +228,7 @@ export async function listaApartadosLocales(db: Pick<Pool, 'query'>): Promise<Fi
      WHERE s.apartado_hasta IS NOT NULL AND s.status = 'BORRADOR'
      ORDER BY s.apartado_hasta, s.id`)
   return rows.map(r => ({
-    tipo: 'local' as const, saleId: Number(r.id), vencida: !!r.vencida,
+    tipo: 'local' as const, saleId: Number(r.id), vencida: !!r.vencida, pagado: null,
     pack: r.pack, fecha: r.fecha, cuenta: 'Venta local', comprador: r.comprador, nick: null, total: r.total, moneda: null,
     productos: (r.productos as { titulo: string; cantidad: number }[]).map(p => ({ titulo: p.titulo, variante: null, cantidad: Number(p.cantidad) || 1 })),
     at: r.at, por: r.por, impreso: r.impreso, vence: r.vence, conEnvio: false, registrada: false,

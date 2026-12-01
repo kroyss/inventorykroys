@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
 import { apiError } from '@/lib/apiError'
 import { getSessionDb, unauthorized, forbidden } from '@/lib/session'
 import { requestConnection } from '@/lib/requestConnection'
@@ -25,6 +26,7 @@ export async function GET() {
        JOIN despacho_lotes l ON l.id = e.lote_id
        LEFT JOIN despacho_jornadas j ON j.id = l.jornada_id
        WHERE e.carrier IN ('TEALCA', 'AGENCIA') AND e.impresa AND NOT e.reimpresion AND l.status = 'GENERADO'
+         AND NOT ${SQL_ES_ENTREGA('e')}   -- mig 205: la entrega personal no tiene guía de agencia
          AND (e.reporte_estado IS NULL OR e.reporte_estado IN ('RECHAZADO', 'ERROR'))
          AND (e.apartado IS NULL OR e.apartado = 'espera')   -- mig. 107: cancelado no se envía · mig. 147: 'enviada' ya salió por fuera
        ORDER BY l.generated_at DESC, e.id DESC

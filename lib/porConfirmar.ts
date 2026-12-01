@@ -48,7 +48,8 @@ export interface PorConfirmar {
           // Lo que dijo el banco (mig. 110, "Comprobar con el banco"): null si todavía no se cruzó.
           bancoRes: BancoPago | null
           // «Otra agencia» (29-11, mig 200): el pedido se creó desde Mensajes (MRW, Domesa…), no vino del portal.
-          agencia?: { nombre: string; cobro: 'destino' | 'origen' | 'casillero'; confirmadoPor: string | null } | null } | null
+          // 01-12 (mig 205): cobro 'entrega' = entrega personal ya pagada (pasa a buscarlo).
+          agencia?: { nombre: string; cobro: 'destino' | 'origen' | 'casillero' | 'entrega'; confirmadoPor: string | null } | null } | null
   mensaje: { texto: string; at: string } | null    // lo último que escribió el comprador (después de comprar)
   // 01-11 (sugerencia de un cliente): el comprador escribió ALGO después de comprar, aunque ya se le haya contestado.
   // Sus últimos mensajes (máx. 3, el más nuevo primero) se ven al pasar el mouse por "Conversación".
@@ -197,7 +198,7 @@ export async function ventasPorConfirmar(db: Pool, desde: string | null = null) 
                                metodo: r.metodo_pago ?? null, carrier: r.carrier ?? null, comprobante: !!r.tiene_comprobante,
                                verificadoAt: r.verificado_at ?? null,
                                bancoRes: r.banco_nivel ? { nivel: r.banco_nivel, motivo: r.banco_motivo ?? '', mov: r.banco_mov ?? null, at: r.banco_at } : null,
-                               agencia: r.origen === 'agencia' ? { nombre: r.carrier ?? '', cobro: r.agencia_cobro === 'origen' || r.agencia_cobro === 'casillero' ? r.agencia_cobro : 'destino', confirmadoPor: r.confirmado_por ?? null } : null } : null,
+                               agencia: r.origen === 'agencia' ? { nombre: r.carrier ?? '', cobro: r.agencia_cobro === 'origen' || r.agencia_cobro === 'casillero' || r.agencia_cobro === 'entrega' ? r.agencia_cobro : 'destino', confirmadoPor: r.confirmado_por ?? null } : null } : null,
       mensaje: r.msg_texto ? { texto: r.msg_texto, at: r.msg_at } : null,
       escribio: escribioDe.get(r.numero) ?? [], nota: !!r.tiene_nota,
       vencida: r.vencida, sinStock, despacho: r.despacho ?? null,

@@ -11,6 +11,8 @@ type EstadoRetiro = 'espera' | 'entregado' | 'no_retiro'
 export interface Info { disponible: boolean; motivo: string | null; estado: EstadoRetiro | null; at: string | null; por: string | null; impreso: boolean; registrada: boolean }
 interface Fila {
   tipo: 'ml' | 'local'; saleId: number | null; vencida: boolean   // 'local' = venta LOCAL apartada (fase 2, mig 204)
+  /** Entrega personal YA PAGADA (mig 205): su pago va por Pagos ME y su etiqueta por el lote de Despachos. */
+  pagado: null | { verificacion: 'pendiente' | 'valido' | 'invalido'; etiqueta: 'sin_lote' | 'en_lote' | 'impresa' }
   pack: string; fecha: string; cuenta: string; comprador: string | null; nick: string | null; total: number | null; moneda: string | null
   productos: { titulo: string; variante: string | null; cantidad: number }[]
   at: string; por: string | null; impreso: string | null; vence: string; conEnvio: boolean; registrada: boolean
@@ -92,7 +94,7 @@ export function RetiroEnCabecera({ pack, onCambio }: { pack: string; onCambio?: 
           <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'entregado'))} className={`${btn} text-emerald-700 hover:underline`}>Entregado</button>
           <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'no_retiro'))} className={`${btn} text-red-700 hover:underline`}>No retiró</button>
           <button type="button" disabled={ocupado} onClick={() => hacer(async () => {
-            if (!await confirm({ title: '¿Quitar retiro personal?', message: 'La venta vuelve a ser normal (sale de Despachos → Retiros y la unidad deja de estar apartada aparte).', confirmText: 'Quitar' })) return null
+            if (!await confirm({ title: '¿Quitar retiro personal?', message: 'La venta vuelve a ser normal (sale de Despachos → Retiros y la unidad deja de estar apartada aparte). Si era una entrega personal ya pagada, se quita ese pedido y su etiqueta queda cancelada en Despachos.', confirmText: 'Quitar' })) return null
             return accion(pack, 'quitar')
           })} className={`${btn} text-neutral-500 hover:underline`}>Quitar</button>
         </span>
@@ -161,7 +163,7 @@ export function PanelRetiros() {
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo') }
     finally { setOcupado(null) }
   }
-  const sinImprimir = lista.filter(f => !f.impreso).length
+  const sinImprimir = lista.filter(f => !f.impreso && !f.pagado).length
   const alterna = (p: string) => setSel(s => { const n = new Set(s); if (n.has(p)) n.delete(p); else n.add(p); return n })
 
   return (
@@ -180,7 +182,7 @@ export function PanelRetiros() {
         {lista.map(f => (
           <li key={f.pack} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start">
             <label className="flex flex-1 cursor-pointer items-start gap-3">
-              <input type="checkbox" checked={sel.has(f.pack)} onChange={() => alterna(f.pack)} className="mt-1 h-4 w-4" aria-label={`Elegir ${f.comprador ?? f.nick ?? f.pack}`} />
+              <input type="checkbox" checked={sel.has(f.pack)} onChange={() => alterna(f.pack)} disabled={!!f.pagado} title={f.pagado ? 'Su etiqueta se imprime en el lote de Despachos' : undefined} className="mt-1 h-4 w-4 disabled:opacity-30" aria-label={`Elegir ${f.comprador ?? f.nick ?? f.pack}`} />
               <span className="min-w-0 text-sm">
                 <span className="font-medium text-neutral-900">{f.comprador ?? f.nick ?? 'Comprador'}</span>
                 {f.nick && f.comprador && <span className="text-neutral-500"> · {f.nick}</span>}
@@ -193,11 +195,20 @@ export function PanelRetiros() {
                   {' · '}<span className={f.vencida ? 'font-semibold text-red-700' : ''}>{f.vencida ? `venció el ${f.vence}: ¿viene o no?` : `apartado hasta el ${f.vence}`}</span>
                   {f.impreso ? ' · etiqueta impresa' : ' · sin imprimir'}{f.registrada ? ' · registrada en Ventas' : ''}
                 </span>
+                {f.pagado && (
+                  <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800 ring-1 ring-emerald-200">Pagó antes</span>
+                    <span className={f.pagado.verificacion === 'valido' ? 'text-emerald-700' : f.pagado.verificacion === 'invalido' ? 'text-red-700' : 'text-amber-800'}>
+                      {f.pagado.verificacion === 'valido' ? 'pago verificado' : f.pagado.verificacion === 'invalido' ? 'pago inválido' : 'pago por verificar (Pagos ME)'}
+                    </span>
+                    <span className="text-neutral-500">· etiqueta {f.pagado.etiqueta === 'impresa' ? 'impresa en Despachos' : f.pagado.etiqueta === 'en_lote' ? 'en el lote de Despachos' : 'entra al lote al verificar el pago'}</span>
+                  </span>
+                )}
                 {f.conEnvio && <span className="mt-1 block text-xs font-medium text-amber-800">Ojo: ya tiene guía o pedido de envío. Si cambió a envío, quítale «Retiro personal» desde Mensajes.</span>}
               </span>
             </label>
             <div className="flex shrink-0 flex-wrap gap-2 pl-7 sm:pl-0 sm:pt-0.5">
-              <button type="button" disabled={ocupado === f.pack} onClick={() => imprimir([f.pack])} className="btn-secondary text-xs">Etiqueta</button>
+              {!f.pagado && <button type="button" disabled={ocupado === f.pack} onClick={() => imprimir([f.pack])} className="btn-secondary text-xs">Etiqueta</button>}
               <button type="button" disabled={ocupado === f.pack} onClick={() => cerrarUno(f, 'entregado')}
                 className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">Entregado</button>
               <button type="button" disabled={ocupado === f.pack} onClick={() => cerrarUno(f, 'no_retiro')}

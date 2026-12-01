@@ -14,15 +14,19 @@ import type { Pool, PoolClient } from 'pg'
 import { etiquetaAgencia, remitenteConfigurado, sha256 } from '@/lib/despachos'
 import { conectarVenta, guardarArchivoME } from '@/lib/pagosME'
 import { leerMiIA, MI_IA_KEY } from '@/lib/miIA'
+import { ENTREGA_PERSONAL } from '@/lib/entregaPersonal'
+export { ENTREGA_PERSONAL, SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
 
-export type Cobro = 'destino' | 'origen' | 'casillero'
+/** 'entrega' (01-12, mig 205, pedido de SHOPIT_VE): ENTREGA PERSONAL ya pagada: el comprador pagó antes y pasa a buscarlo. */
+export type Cobro = 'destino' | 'origen' | 'casillero' | 'entrega'
 /** Lo que se guarda en me_pagos.envio_metodo (destino/origen = los textos del portal de MercadoEnvíos; no cambiarlos:
  *  Costos ML filtra por 'Cobro a destino'). */
-export const COBRO_TEXTO: Record<Cobro, string> = { destino: 'Cobro a destino', origen: 'Pagado en origen', casillero: 'Casillero' }
+export const COBRO_TEXTO: Record<Cobro, string> = { destino: 'Cobro a destino', origen: 'Pagado en origen', casillero: 'Casillero', entrega: 'Entrega personal' }
 /** Cómo se muestra (01-12, el dueño: «Cobro Destino», «Pagado en Origen», «Casillero»). */
-export const COBRO_ETIQUETA: Record<Cobro, string> = { destino: 'Cobro Destino', origen: 'Pagado en Origen', casillero: 'Casillero' }
-export const COBROS = ['destino', 'origen', 'casillero'] as const
-export const leerCobro = (x: unknown): Cobro => x === 'origen' || x === 'casillero' ? x : 'destino'
+export const COBRO_ETIQUETA: Record<Cobro, string> = { destino: 'Cobro Destino', origen: 'Pagado en Origen', casillero: 'Casillero', entrega: 'Pagó antes' }
+export const COBROS = ['destino', 'origen', 'casillero', 'entrega'] as const
+export const leerCobro = (x: unknown): Cobro => x === 'origen' || x === 'casillero' || x === 'entrega' ? x : 'destino'
+const MOTIVO_RETIRO = 'Está marcada como retiro personal (quítalo en Mensajes si va por agencia)'
 export const OPCION_AGENCIA = 'Otra agencia'
 export const MAX_DATOS = 600
 
@@ -44,6 +48,8 @@ export interface EstadoAgencia {
   motivo: string | null
   pedido: PedidoAgencia | null
   sugerencias: string[]
+  /** Marcada como retiro personal (paga al retirar) y sin pedido: solo se puede pasar a «Entrega personal · ya pagó». */
+  soloEntrega: boolean
 }
 
 /** La venta de ML del chat (pack o venta suelta): su cuenta y si sigue vigente. */
@@ -70,7 +76,7 @@ async function sugerencias(db: Pick<Pool, 'query'>) {
 export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Promise<EstadoAgencia> {
   const sug = await sugerencias(db)
   const o = await ventaML(db, pack)
-  if (!o) return { disponible: false, motivo: 'No es una venta de MercadoLibre de tus cuentas', pedido: null, sugerencias: sug }
+  if (!o) return { disponible: false, motivo: 'No es una venta de MercadoLibre de tus cuentas', pedido: null, sugerencias: sug, soloEntrega: false }
   const { rows: [p] } = await db.query(
     `SELECT p.id, p.origen, p.carrier, p.agencia_cobro, p.agencia_datos, p.verificacion, p.comprobante_path IS NOT NULL AS comprobante,
             CASE WHEN p.verificacion = 'valido' AND p.comprobante_path IS NULL THEN COALESCE(NULLIF(u.full_name, ''), u.username) END AS confirmado_por
@@ -78,7 +84,8 @@ export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Prom
      WHERE p.venta = $1 OR p.venta = $2 ORDER BY (p.verificacion = 'invalido') LIMIT 1`, [pack, o.id])
   // 01-12 (mig 203): marcada como retiro personal (pasa a buscarla): no va por agencia.
   const { rows: [rt] } = await db.query(
-    `SELECT bool_or(retiro_estado IS NOT NULL) AS retiro FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint`, [pack])
+    `SELECT bool_or(retiro_estado = 'espera') AS retiro, bool_or(retiro_estado IN ('entregado', 'no_retiro')) AS cerrado
+     FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint`, [pack])
   const { rows: [e] } = await db.query(
     `SELECT bool_or(carrier <> 'AGENCIA') AS otra_guia, bool_or(impresa AND carrier = 'AGENCIA') AS impresa
      FROM despacho_etiquetas WHERE venta = $1 OR venta = $2`, [pack, o.id])
@@ -89,11 +96,12 @@ export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Prom
   } : null
   let motivo: string | null = null
   if (o.estado === 'cancelled') motivo = 'La venta está cancelada en MercadoLibre'
-  else if (rt?.retiro && !pedido) motivo = 'Está marcada como retiro personal (quítalo en Mensajes si va por agencia)'
+  else if (rt?.cerrado && !pedido) motivo = 'El retiro personal de esta venta ya se cerró (Entregado o No retiró)'
   else if (p && p.origen !== 'agencia' && p.verificacion !== 'invalido') motivo = 'Esta venta ya tiene su pedido de MercadoEnvíos en Pagos ME'
   else if (e?.otra_guia) motivo = 'Esta venta ya tiene guía de MercadoEnvíos en Despachos'
   else if (pedido?.impresa) motivo = 'La etiqueta ya se imprimió: el envío quedó fijo'
-  return { disponible: !motivo, motivo, pedido, sugerencias: sug }
+  // Marcada «Retiro personal» sin pedido: no puede ir por una agencia, pero sí pasar a «ya pagó» (entrega personal).
+  return { disponible: !motivo, motivo, pedido, sugerencias: sug, soloEntrega: !motivo && !!rt?.retiro && !pedido }
 }
 
 export class ErrorAgencia extends Error {}
@@ -110,13 +118,17 @@ export async function guardarAgencia(db: Pool, d: {
   pagoConfirmado: boolean
   userId: number; pagosME: boolean; desdeML: boolean
 }) {
-  const agencia = normalizarAgencia(d.agencia)
+  // Entrega personal ya pagada (mig 205): agencia y cobro fijos (escrita a mano, también cuenta como entrega).
+  const entrega = d.cobro === 'entrega' || normalizarAgencia(d.agencia) === ENTREGA_PERSONAL
+  const agencia = entrega ? ENTREGA_PERSONAL : normalizarAgencia(d.agencia)
+  const cobro: Cobro = entrega ? 'entrega' : d.cobro
   const datos = d.datos.trim().slice(0, MAX_DATOS)
   if (!agencia) throw new ErrorAgencia('Escribe la agencia')
-  if (!datos) throw new ErrorAgencia('Pega los datos de envío del comprador')
+  if (!datos) throw new ErrorAgencia(entrega ? 'Escribe los datos del comprador (al menos su nombre)' : 'Pega los datos de envío del comprador')
 
   const antes = await estadoAgencia(db, d.pack)
   if (!antes.disponible) throw new ErrorAgencia(antes.motivo ?? 'No se puede en esta venta')
+  if (antes.soloEntrega && !entrega) throw new ErrorAgencia(MOTIVO_RETIRO)
   if (!antes.pedido && !d.comprobante && d.pagosME && !d.pagoConfirmado) {
     throw new ErrorAgencia('Falta el comprobante de pago (del chat, un archivo o pegado con Ctrl+V), o marca «Pago ya confirmado»')
   }
@@ -125,7 +137,7 @@ export async function guardarAgencia(db: Pool, d: {
   // La etiqueta y el comprobante se escriben antes de la transacción (si algo falla después, quedan sueltos en disco,
   // igual que con lo que trae el Vigilante; no cambian nada en la base).
   const remitente = await remitenteConfigurado(db)
-  const pdf = await etiquetaAgencia({ venta: d.pack, agencia, cobro: d.cobro, datos, remitente })
+  const pdf = await etiquetaAgencia({ venta: d.pack, agencia, cobro, datos, remitente })
   const guiaPath = await guardarArchivoME(pdf, 'pdf')
   const compPath = d.comprobante ? await guardarArchivoME(d.comprobante.data, d.comprobante.ext) : null
 
@@ -161,8 +173,21 @@ export async function guardarAgencia(db: Pool, d: {
          verificado_at  = CASE WHEN $13 AND me_pagos.verificacion <> 'valido' THEN NOW() ELSE me_pagos.verificado_at END,
          actualizado_at = NOW()
        WHERE me_pagos.origen = 'agencia'`,
-      [d.pack, o.cuenta, o.fecha, COBRO_TEXTO[d.cobro], OPCION_AGENCIA, agencia, guiaPath, compPath,
-       datos, d.cobro, d.userId, verifInicial, d.pagoConfirmado])
+      [d.pack, o.cuenta, o.fecha, COBRO_TEXTO[cobro], OPCION_AGENCIA, agencia, guiaPath, compPath,
+       datos, cobro, d.userId, verifInicial, d.pagoConfirmado])
+
+    // Entrega personal: además queda como retiro personal por retirar (se cierra con Entregado / No retiró, sin
+    // recordatorios, la unidad apartada). Si una entrega pasa a ser otra agencia, deja de ser retiro.
+    if (entrega) {
+      await client.query(
+        `UPDATE ml_ordenes o SET retiro_estado = 'espera', retiro_at = NOW(), retiro_por = $2,
+                retiro_cerrado_at = NULL, retiro_cerrado_por = NULL
+         WHERE COALESCE(o.pack_id, o.id) = $1::bigint AND o.retiro_estado IS NULL`, [d.pack, d.userId])
+    } else if (antes.pedido?.cobro === 'entrega') {
+      await client.query(
+        `UPDATE ml_ordenes o SET retiro_estado = NULL, retiro_at = NULL, retiro_por = NULL, retiro_impreso_at = NULL
+         WHERE COALESCE(o.pack_id, o.id) = $1::bigint AND o.retiro_estado = 'espera'`, [d.pack])
+    }
 
     // Si ya estaba en un lote sin imprimir, su etiqueta se cambia por la nueva (la nota y el lote se conservan).
     await client.query(
@@ -215,6 +240,10 @@ export async function cambiarAMercadoEnvios(db: Pool, pack: string, userId: numb
               apartado_por = $3, apartado_at = NOW(), incluida = CASE WHEN impresa THEN incluida ELSE FALSE END
        WHERE (venta = $1 OR venta = $2) AND carrier = 'AGENCIA' AND apartado IS DISTINCT FROM 'cancelado'`, [pack, o.id, userId])
     await client.query(`DELETE FROM me_pagos WHERE id = $1`, [p.id])
+    // Si era una entrega personal ya pagada (mig 205), deja de estar por retirar: ahora va por MercadoEnvíos.
+    await client.query(
+      `UPDATE ml_ordenes o SET retiro_estado = NULL, retiro_at = NULL, retiro_por = NULL, retiro_impreso_at = NULL
+       WHERE COALESCE(o.pack_id, o.id) = $1::bigint AND o.retiro_estado = 'espera'`, [pack])
     // 01-12 (venta 2000019825917286): el aviso del portal de esta venta ya se leyó cuando era de agencia (y se saltó), así
     // que la traída por avisos no la vuelve a ver. Se anota en seguimiento como hace el cuadre: la próxima «Traer pagos»
     // la pide por su número. Cuenta del portal = la del Vigilante conectado a esa cuenta de ML.

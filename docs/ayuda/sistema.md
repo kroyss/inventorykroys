@@ -520,9 +520,9 @@ Los mensajes de tus ventas en MercadoLibre (posventa), de todas tus cuentas, par
   «⚠ Sin envío gratis» y la IA con algo pendiente. Lo demás va como texto: la cuenta, el color del producto, «● Activa ·
   N disp.» (con el lápiz para cambiar el stock), «Gratis ZOOM y TEALCA», **Ver ME ↗**, **Calificar** y **Envío por
   fuera** (01-12: una sola entrada para lo que no sale por MercadoEnvíos; al tocarla eliges **Otra agencia** —MRW,
-  Domesa…, ver Despachos → Otra agencia— o **Retiro personal** —pasa a buscarlo y paga al retirar, ver Despachos →
-  Retiro personal—). Ya elegido, queda su estado: «MRW · Cobro Destino» o «Retiro personal · por retirar» con Entregado /
-  No retiró / Quitar.
+  Domesa…, ver Despachos → Otra agencia— o **Retiro personal** —pasa a buscarlo; ahí eliges **Paga al retirar** o **Ya
+  pagó**, ver Despachos → Retiro personal—). Ya elegido, queda su estado: «MRW · Cobro Destino», «Retiro personal · por
+  retirar» o «Entrega personal · pagó antes», con Entregado / No retiró / Quitar (y **Ya pagó** si al final pagó antes).
 - **Calificar desde la conversación:** arriba, junto al comprador y el número de venta, un botón dice cómo está su
   calificación: **☆ Calificar** (con un reloj si está en tus días de espera: la fecha sale al pasar el cursor) o **✓ Calificada: concretada / no concretada**.
   Al tocarlo eliges **Concretada**, **No concretada** o **No concretada · sin problema** (compra duplicada o anulada de
@@ -948,8 +948,10 @@ unidad queda normal («1 - …»). La **ⓘ** junto al título resume cómo func
    **Manifiestos** (en el aviso de la jornada recién cerrada y en el historial de cada jornada), que abre una ventana
    con los de ese día para bajar el que necesites. La jornada se abre sola con el primer lote.
 
-**Retiro personal (01-12):** cuando el comprador de una venta de MercadoLibre pasa a buscarlo y **paga al retirar**, en
-**Mensajes**, arriba de la conversación, toca **Envío por fuera → Retiro personal** (sale si la venta no tiene pedido de MercadoEnvíos u otra
+**Retiro personal (01-12):** cuando el comprador de una venta de MercadoLibre pasa a buscarlo, en **Mensajes**, arriba de
+la conversación (o en Por confirmar / Pagos ME), toca **Envío por fuera → Retiro personal** y elige **¿Cuándo paga?**:
+**Paga al retirar** (lo que sigue) o **Ya pagó** (ver «Entrega personal ya pagada» más abajo). Paga al retirar (sale si la
+venta no tiene pedido de MercadoEnvíos u otra
 agencia ni guía en Despachos). Desde ese momento:
 - La mercancía queda **apartada**: la unidad cuenta como comprometida (no se vuelve a ofrecer en MercadoLibre) mientras
   espera, sin el tope de 8 días.
@@ -982,6 +984,22 @@ agencia ni guía en Despachos). Desde ese momento:
 - Si pasa la fecha, **no se libera sola**: queda en rojo («venció el dd/mm: ¿viene o no?») para que decidas.
 - También se puede cerrar desde **Ventas** como cualquier venta local (verificar el pago o eliminar el borrador). No pasa
   por Calificaciones, Pagos ME ni el Reportador (no es de MercadoLibre).
+
+**Entrega personal ya pagada (01-12):** el comprador **paga antes** y después pasa a buscarlo. Es como un Cobro Destino,
+solo que no se envía. Se elige en **Envío por fuera → Retiro personal → Ya pagó**, o en la ventana de **Otra agencia**
+con el botón **Entrega personal** (al lado de las agencias). Si la marcaste «paga al retirar» y al final pagó antes,
+toca **Ya pagó** arriba de la conversación.
+- Misma ventana que una agencia, sin agencia ni Cobro Destino / Pagado en Origen: **Datos del comprador** (nombre,
+  cédula, teléfono y una nota si hace falta) y el **comprobante** (del chat, subido o pegado), o «Pago ya confirmado».
+- El pago va a **Pagos ME / Por confirmar** para verificarlo, como cualquier pedido de agencia («Entrega personal · pagó
+  antes»). Verificado, su etiqueta **ENTREGA PERSONAL** («PAGADO · RETIRA EN PERSONA», venta y datos del comprador) entra
+  al **lote de Despachos** y se imprime **con todas las demás** al armar los paquetes. Sin Pagos ME entra directo.
+- **No** va a manifiestos, ni a **Guías Tealca y otras agencias**, ni al Reportador: nadie la transporta.
+- Además queda en **Despachos → Retiros personales** con «Pagó antes» (estado del pago y de la etiqueta; su etiqueta no se
+  imprime ahí). Cuando la retira: **Entregado** (concretada; con inventario se registra en Por confirmar como siempre).
+  Si no viene: **No retiró** (no concretada; su etiqueta queda cancelada en Despachos; la devolución del pago, si la hay,
+  va por fuera). **Quitar** la deja como venta normal y quita el pedido de entrega.
+- Si el comprador termina llenando MercadoEnvíos: **Cambió a MercadoEnvíos**, igual que con una agencia.
 
 **Otra agencia (MRW, Domesa…):** cuando el comprador pide que se lo envíes por otra agencia fuera de MercadoEnvíos
 (Cobro Destino, Pagado en Origen o Casillero), en **Mensajes**, arriba de la conversación, toca **Envío por fuera → Otra agencia**. Escribe la
