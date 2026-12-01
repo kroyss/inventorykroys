@@ -366,7 +366,11 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
               )
             })}
             {(desdeEnvio || entrega) && (
-              <button type="button" aria-pressed={esRetiro} disabled={!esRetiro && !puedeRetiro} onClick={() => { if (!esRetiro) elegirRetiro() }}
+              <button type="button" aria-pressed={esRetiro} disabled={!esRetiro && !puedeRetiro} onClick={() => {
+                  if (!esRetiro) elegirRetiro()
+                  // Tocarlo otra vez lo quita y vuelve a «¿Por dónde sale?» (salvo que la venta ya sea solo retiro).
+                  else if (puedeAgencia) { setVia(null); setCuando(null); setError(null) }
+                }}
                 title={!esRetiro && !puedeRetiro ? retiro?.motivo ?? 'No se puede en esta venta' : 'Pasa a buscarlo'}
                 className={`rounded-full border px-3 py-1.5 text-xs font-medium sm:py-1 disabled:cursor-not-allowed disabled:opacity-50 ${esRetiro ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 enabled:hover:border-neutral-500'}`}>
                 Retiro personal
