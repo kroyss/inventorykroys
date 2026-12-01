@@ -35,7 +35,6 @@ FRANJA_TEXTO = 112          # pt libres abajo para productos y nota (los escribe
 
 FS_AGENCIA, FS_AGENCIA_MIN = 30, 14
 FS_DATOS, FS_DATOS_MIN = 14, 8
-FS_NOTA = 8
 PASO_PROD = 11
 MAX_LINEAS_PROD = 5
 
@@ -221,10 +220,8 @@ def celda(out_page, cell, pdf_bytes, lineas_producto, nota, fuentes, cap):
         cantidad.dibujar_linea(out_page, (x, y), linea, fs)
         y += PASO_PROD
     if nota:
-        f = FS_NOTA
-        while f > 5.5 and fitz.get_text_length(nota, fontname="helv", fontsize=f) > ancho:
-            f -= 0.5
-        texto = nota
-        while len(texto) > 4 and fitz.get_text_length(texto, fontname="helv", fontsize=f) > ancho:
-            texto = texto[:-4] + "..."
-        out_page.insert_text((x, y + 1), texto, fontsize=f, fontname="helv")
+        # 01-12 (el dueño): la nota igual que en ZOOM/TEALCA (la gente ya está acostumbrada): una línea de 8 pt que se
+        # achica hasta 6,5 pt y, si aun así no cabe, se corta con "...". Antes bajaba hasta 5,5 pt.
+        from despacho_core import NOTE_TEXT_SIZE_DELTA, TEXT_FONT, TEXT_SIZE
+        [texto], f = ajustar_lineas([nota], ancho, TEXT_SIZE - NOTE_TEXT_SIZE_DELTA)
+        out_page.insert_text((x, y + 1), texto, fontsize=max(4, f), fontname=TEXT_FONT)

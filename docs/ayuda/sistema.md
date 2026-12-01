@@ -959,9 +959,12 @@ agencia ni guía en Despachos). Desde ese momento:
 - No le llegan **recordatorios de pago** y en **Calificaciones** no se da por no concretada sola: si pasa el plazo sin
   cerrarla, queda en «revisar». Ojo: MercadoLibre la concreta sola a los 7 días de la compra; por eso la etiqueta dice
   «Apartado hasta» el día 6.
-- En **Despachos → Retiros personales** aparece con su **etiqueta** (térmica 100 × 150 mm: RETIRO PERSONAL, comprador,
-  venta, cuenta, compra, apartado hasta, productos y espacio para anotar entrega y pago). **Etiqueta** imprime una;
-  **Imprimir N sin imprimir** (o las que marques) imprime varias, una por página.
+- En **Despachos → Retiros personales** aparece con su **etiqueta** (RETIRO PERSONAL, comprador, venta, cuenta, apartado
+  hasta, productos, la **nota** de la venta y espacio para anotar la entrega). La nota y el título funcionan **igual que
+  en ZOOM y TEALCA** (una línea que se achica y, si no cabe, se corta con «...»; respetan «sin título» / «sin nota»).
+  **Etiqueta** imprime una; **Imprimir N sin imprimir**, o las que marques (con **Todas** se marcan todas de una vez),
+  imprime varias. **Formato** (se recuerda): **8 por hoja A4** (la de siempre), **6 por hoja A4** (más lugar para
+  notas o títulos largos) o **Térmica 10 × 7,5 cm** (una por etiqueta, más chica que la guía ZOOM/TEALCA).
 - Cuando viene: **Entregado** (en Despachos o arriba de la conversación). En Calificaciones queda **concretada**. Con
   inventario, regístrala en **Ventas → Por confirmar** como siempre: aparece arriba, con las que faltan registrar (no en «Sin pago todavía», porque pagó en mano), con «✓ Retiro entregado · regístrala»; ahí se descuenta
   del stock; hasta entonces la unidad sigue apartada. Sin inventario sale de pendientes como «Ya la despaché por fuera».

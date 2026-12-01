@@ -30,6 +30,16 @@ export async function accion(pack: string, a: 'marcar' | 'quitar' | 'entregado' 
   return d as Info
 }
 
+// Formato de las etiquetas de retiro (01-12): 8 o 6 por hoja A4, o térmica de 100 × 75 mm. Se recuerda en este navegador.
+type Formato = '8' | '6' | 'termica'
+const CLAVE_FORMATO = 'retiros-formato'
+function leerFormato(): Formato {
+  try {
+    const f = typeof window === 'undefined' ? null : localStorage.getItem(CLAVE_FORMATO)
+    return f === '6' || f === 'termica' ? f : '8'
+  } catch { return '8' }
+}
+
 /** Las preguntas antes de cerrar (mismas en Mensajes y en Despachos). */
 export function useCerrarRetiro() {
   const confirm = useConfirm()
@@ -141,6 +151,8 @@ export function PanelRetiros() {
   const cerrarLocal = useCerrarLocal()
   const [lista, setLista] = useState<Fila[] | null>(null)
   const [sel, setSel] = useState<Set<string>>(new Set())
+  const [formato, setFormato] = useState<Formato>(() => leerFormato())
+  const elegirFormato = (f: Formato) => { setFormato(f); try { localStorage.setItem(CLAVE_FORMATO, f) } catch { /* sin almacenamiento */ } }
   const [ocupado, setOcupado] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const cargar = useCallback(async () => {
@@ -152,8 +164,9 @@ export function PanelRetiros() {
   if (!puede || !lista?.length) return null
 
   const imprimir = (packs: string[]) => {
-    const q = packs.length ? `?packs=${packs.join(',')}` : ''
-    window.location.href = `/api/retiros/etiquetas${q}`
+    const q = new URLSearchParams({ formato })
+    if (packs.length) q.set('packs', packs.join(','))
+    window.location.href = `/api/retiros/etiquetas?${q}`
     // Al volver la marca de «impresa» ya está guardada.
     setTimeout(() => { void cargar(); setSel(new Set()) }, 2500)
   }
@@ -165,6 +178,10 @@ export function PanelRetiros() {
   }
   const sinImprimir = lista.filter(f => !f.impreso && !f.pagado).length
   const alterna = (p: string) => setSel(s => { const n = new Set(s); if (n.has(p)) n.delete(p); else n.add(p); return n })
+  // Selección masiva (01-12): todas las que se imprimen aquí (las ya pagadas van por el lote de Despachos).
+  const elegibles = lista.filter(f => !f.pagado).map(f => f.pack)
+  const todas = elegibles.length > 0 && elegibles.every(p => sel.has(p))
+  const alternaTodas = () => setSel(todas ? new Set() : new Set(elegibles))
 
   return (
     <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
@@ -173,6 +190,21 @@ export function PanelRetiros() {
           <h2 className="font-semibold text-neutral-900">Retiros personales <span className="text-sm font-normal text-neutral-500">({lista.length} por retirar)</span></h2>
           <p className="text-xs text-neutral-500">Pasan a buscarlo y pagan al retirar. Imprime la etiqueta para apartar la mercancía; cuando vengan, «Entregado». Para apartar una venta local: Ventas → Nueva venta → LOCAL → «Pasa a buscarlo después».</p>
         </div>
+        {elegibles.length > 1 && (
+          <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-neutral-700">
+            <input type="checkbox" checked={todas} onChange={alternaTodas} className="h-4 w-4" />
+            Todas
+          </label>
+        )}
+        <label className="inline-flex items-center gap-1.5 text-sm text-neutral-600">
+          <span className="sr-only sm:not-sr-only">Formato</span>
+          <select value={formato} onChange={e => elegirFormato(e.target.value as Formato)}
+            className="rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm focus:border-neutral-500 focus:outline-none">
+            <option value="8">8 por hoja (A4)</option>
+            <option value="6">6 por hoja (A4)</option>
+            <option value="termica">Térmica 10 × 7,5 cm</option>
+          </select>
+        </label>
         {sel.size > 0
           ? <button type="button" onClick={() => imprimir([...sel])} className="btn-primary text-sm">Imprimir {sel.size} {sel.size === 1 ? 'etiqueta' : 'etiquetas'}</button>
           : sinImprimir > 0 && <button type="button" onClick={() => imprimir([])} className="btn-primary text-sm">Imprimir {sinImprimir} sin imprimir</button>}

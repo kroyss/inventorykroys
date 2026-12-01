@@ -12,7 +12,7 @@
  * No pasa por Pagos ME ni por el Reportador. Todo va en TODAS las órdenes del pack.
  */
 import type { Pool } from 'pg'
-import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib'
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import { ML_CONCRETA_SOLA_DIAS } from '@/lib/noConcretada'
 import { SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
 
@@ -174,6 +174,8 @@ export interface FilaRetiro {
   /** Ya tiene guía de MercadoEnvíos en Despachos o pedido en Pagos ME: el comprador cambió de idea (revisar). */
   conEnvio: boolean
   registrada: boolean
+  /** La nota de la venta (la de ML; en las locales, la de la venta): va en la etiqueta como en ZOOM/TEALCA. */
+  nota: string | null
 }
 
 /** Las ventas por retirar (Despachos → Retiros), la más vieja primero. */
@@ -185,12 +187,13 @@ export async function listaRetiros(db: Pick<Pool, 'query'>): Promise<FilaRetiro[
               sum(o.total)::float AS total, max(o.moneda) AS moneda,
               jsonb_agg(o.detalle) FILTER (WHERE o.detalle IS NOT NULL) AS detalles, string_agg(o.productos, ' · ') AS productos_txt,
               max(o.retiro_at) AS at, max(o.retiro_impreso_at) AS impreso, max(o.retiro_por) AS retiro_por,
-              array_agg(o.id::text) AS ids, bool_or(o.venta_local_id IS NOT NULL) AS enlazada
+              array_agg(o.id::text) AS ids, bool_or(o.venta_local_id IS NOT NULL) AS enlazada,
+              string_agg(DISTINCT NULLIF(btrim(o.notas), ''), ' · ') AS nota
        FROM ml_ordenes o JOIN ml_conexiones x ON x.id = o.conexion_id
        WHERE o.retiro_estado = 'espera'
        GROUP BY COALESCE(o.pack_id, o.id))
      SELECT g.pack_n::text AS pack, g.fecha, g.cuenta, g.comprador, g.nick, g.total, g.moneda, g.detalles, g.productos_txt,
-            g.at, g.impreso,
+            g.at, g.impreso, g.nota,
             (SELECT COALESCE(NULLIF(u.full_name, ''), u.username) FROM users u WHERE u.id = g.retiro_por) AS por,
             to_char(g.fecha + make_interval(days => $1), 'DD/MM') AS vence,
             EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.venta = ANY(g.ids || g.pack_n::text)
@@ -211,6 +214,7 @@ export async function listaRetiros(db: Pick<Pool, 'query'>): Promise<FilaRetiro[
       pagado: r.pago_entrega ? { verificacion: r.pago_entrega, etiqueta: r.etiqueta_entrega ?? 'sin_lote' } : null,
       productos: lineas.length ? lineas : [{ titulo: r.productos_txt ?? 'Producto', variante: null, cantidad: 1 }],
       at: r.at, por: r.por, impreso: r.impreso, vence: r.vence, conEnvio: !!r.con_envio, registrada: !!r.registrada,
+      nota: r.nota ?? null,
     }
   })
 }
@@ -219,7 +223,7 @@ export async function listaRetiros(db: Pick<Pool, 'query'>): Promise<FilaRetiro[
 export async function listaApartadosLocales(db: Pick<Pool, 'query'>): Promise<FilaRetiro[]> {
   const { rows } = await db.query(
     `SELECT s.id, s.ml_order_number AS pack, s.created_at AS fecha, s.customer_name AS comprador,
-            s.total_amount::float AS total, s.apartado_at AS at, s.apartado_impreso_at AS impreso,
+            s.total_amount::float AS total, NULLIF(btrim(s.notes), '') AS nota, s.apartado_at AS at, s.apartado_impreso_at AS impreso,
             to_char(s.apartado_hasta, 'DD/MM') AS vence, s.apartado_hasta < CURRENT_DATE AS vencida,
             (SELECT COALESCE(NULLIF(u.full_name, ''), u.username) FROM users u WHERE u.id = s.apartado_por) AS por,
             COALESCE((SELECT jsonb_agg(jsonb_build_object('titulo', p.name, 'cantidad', si.quantity) ORDER BY si.id)
@@ -231,7 +235,7 @@ export async function listaApartadosLocales(db: Pick<Pool, 'query'>): Promise<Fi
     tipo: 'local' as const, saleId: Number(r.id), vencida: !!r.vencida, pagado: null,
     pack: r.pack, fecha: r.fecha, cuenta: 'Venta local', comprador: r.comprador, nick: null, total: r.total, moneda: null,
     productos: (r.productos as { titulo: string; cantidad: number }[]).map(p => ({ titulo: p.titulo, variante: null, cantidad: Number(p.cantidad) || 1 })),
-    at: r.at, por: r.por, impreso: r.impreso, vence: r.vence, conEnvio: false, registrada: false,
+    at: r.at, por: r.por, impreso: r.impreso, vence: r.vence, conEnvio: false, registrada: false, nota: r.nota ?? null,
   }))
 }
 
@@ -256,9 +260,8 @@ export async function marcarImpresos(db: Pick<Pool, 'query'>, packs: string[]) {
      WHERE ml_order_number = ANY($1::text[]) AND apartado_hasta IS NOT NULL AND status = 'BORRADOR'`, [locales])
 }
 
-// ── Etiqueta (100 × 150 mm, como las de MercadoEnvíos y otra agencia: una por página) ─────────────────────────
+// ── Etiqueta de retiro (01-12: 8 o 6 por hoja A4, o térmica de 100 × 75 mm) ─────────────────────────────────
 const MM = 72 / 25.4
-const ANCHO = 100 * MM, ALTO = 150 * MM, MARGEN = 12
 
 /** Helvetica estándar solo dibuja WinAnsi (acentos y ñ sí; emojis no): lo demás (emojis) se quita. */
 const latin1 = (s: string) => s.normalize('NFC').replace(/[^\x20-\x7E\xA0-\xFF\n]/gu, '').replace(/ {2,}/g, ' ').trim()
@@ -284,79 +287,115 @@ function envolver(texto: string, fuente: PDFFont, fs: number, ancho: number) {
   return lineas
 }
 
-const fechaCorta = (s: string) => {
-  const d = new Date(s)
-  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`
+/** Formatos de la etiqueta de retiro (01-12, el dueño): llevan poco texto, así que entran varias por hoja.
+ *  '8' = A4 con 8 (2 × 4) · '6' = A4 con 6 (2 × 3, más lugar para notas o títulos largos) ·
+ *  'termica' = una por página de 100 × 75 mm (más chica que la guía ZOOM/TEALCA de 100 × 150). */
+export const FORMATOS_RETIRO = ['8', '6', 'termica'] as const
+export type FormatoRetiro = typeof FORMATOS_RETIRO[number]
+
+/** Qué se imprime además de la cantidad: la misma opción de la empresa que en ZOOM/TEALCA (solo ventas de ML). */
+export interface ImpresionRetiro { sin_titulo: boolean; sin_nota: boolean }
+
+const A4_W = 595.28, A4_H = 841.89, A4_MARGEN = 16, A4_HUECO = 8
+const TERMICA_W = 100 * MM, TERMICA_H = 75 * MM
+
+/** Una línea como la nota de ZOOM/TEALCA: 8 pt que se achica hasta 6,5 y, si aun así no cabe, se corta con "...". */
+function unaLinea(texto: string, fuente: PDFFont, fs: number, fsMin: number, ancho: number) {
+  let t = latin1(texto).replace(/\s*\n\s*/g, ' ')
+  while (fs > fsMin && fuente.widthOfTextAtSize(t, fs) > ancho) fs -= 0.5
+  if (fuente.widthOfTextAtSize(t, fs) > ancho) {
+    while (t.length > 1 && fuente.widthOfTextAtSize(t.replace(/[\s.…]+$/, '') + '...', fs) > ancho) t = t.slice(0, -1)
+    t = t.replace(/[\s.…]+$/, '') + '...'
+  }
+  return { t, fs }
 }
 
-/** PDF con una etiqueta por retiro (para la térmica de 100 × 150 mm, igual que las demás de Despachos). */
-export async function etiquetasRetiro(filas: FilaRetiro[]) {
+/** Dibuja una etiqueta en el rectángulo (x, y = abajo a la izquierda, ancho a, alto h). */
+function dibujarRetiro(pag: PDFPage, f: FilaRetiro, x: number, y0: number, a: number, h: number,
+  fuentes: { normal: PDFFont; negrita: PDFFont }, imp: ImpresionRetiro, grande: boolean) {
+  const { normal, negrita } = fuentes
+  const negro = rgb(0, 0, 0), blanco = rgb(1, 1, 1), gris = rgb(0.35, 0.35, 0.35)
+  const pad = 9, util = a - 2 * pad, izq = x + pad
+  let y = y0 + h - pad
+
+  // Franja negra: RETIRO PERSONAL / APARTADO · RETIRA
+  const alto = grande ? 24 : 20
+  pag.drawRectangle({ x: izq, y: y - alto, width: util, height: alto, color: negro })
+  const titulo = f.tipo === 'local' ? 'APARTADO · RETIRA' : 'RETIRO PERSONAL'
+  let fsT = grande ? 15 : 13
+  while (negrita.widthOfTextAtSize(titulo, fsT) > util - 10 && fsT > 9) fsT--
+  pag.drawText(titulo, { x: izq + (util - negrita.widthOfTextAtSize(titulo, fsT)) / 2, y: y - alto / 2 - fsT * 0.35, size: fsT, font: negrita, color: blanco })
+  y -= alto + 6
+
+  // Comprador (grande, una línea) y debajo venta · cuenta · hasta
+  const nombre = unaLinea(f.comprador || f.nick || 'Comprador', negrita, grande ? 16 : 14, 9, util)
+  pag.drawText(nombre.t, { x: izq, y: y - nombre.fs, size: nombre.fs, font: negrita, color: negro })
+  y -= nombre.fs + 4
+  const extra = f.tipo === 'local'
+    ? `Venta ${f.pack} · hasta ${f.vence}`
+    : `Venta ${f.pack} · ${f.cuenta}${f.nick && f.comprador ? ` · ${f.nick}` : ''} · hasta ${f.vence}`
+  const linea2 = unaLinea(extra, normal, 8.5, 6.5, util)
+  pag.drawText(linea2.t, { x: izq, y: y - linea2.fs, size: linea2.fs, font: normal, color: gris })
+  y -= linea2.fs + 5
+  pag.drawLine({ start: { x: izq, y }, end: { x: izq + util, y }, thickness: 0.8, color: negro })
+  y -= 3
+
+  // Abajo: línea para escribir al entregar.
+  const yPie = y0 + pad
+  pag.drawText('Entregado ____/____   Firma ____________________', { x: izq, y: yPie, size: 8, font: normal, color: gris })
+
+  // Nota (igual que ZOOM/TEALCA, respeta «sin nota» de la empresa en las ventas de ML).
+  const conNota = !!f.nota?.trim() && !(f.tipo === 'ml' && imp.sin_nota)
+  const nota = conNota ? unaLinea(f.nota!, normal, 8, 6.5, util) : null
+  const yNota = yPie + 13
+
+  // Productos: «N × título (variante)»; con «sin título» de la empresa, solo la cantidad.
+  const sinTitulo = f.tipo === 'ml' && imp.sin_titulo
+  const lineasP: string[] = []
+  for (const p of f.productos) {
+    const txt = sinTitulo ? `${p.cantidad} u.` : `${p.cantidad} × ${p.titulo}${p.variante ? ` (${p.variante})` : ''}`
+    lineasP.push(...envolver(txt, normal, 9, util))
+  }
+  const paso = 11
+  const tope = (nota ? yNota + nota.fs + 3 : yPie + 12)
+  const caben = Math.max(1, Math.floor((y - tope) / paso))
+  const visibles = lineasP.length > caben ? [...lineasP.slice(0, caben - 1), `... y más (ver sistema)`] : lineasP
+  for (const l of visibles) { pag.drawText(l, { x: izq, y: y - 9, size: 9, font: normal, color: negro }); y -= paso }
+
+  // Como en ZOOM: la nota va justo debajo de los productos (el espacio ya quedó reservado arriba del pie).
+  if (nota) pag.drawText(nota.t, { x: izq, y: Math.max(yNota, y - nota.fs - 1), size: nota.fs, font: normal, color: negro })
+}
+
+/** PDF con las etiquetas de retiro: 8 o 6 por hoja A4, o térmica de 100 × 75 mm (una por página). */
+export async function etiquetasRetiro(filas: FilaRetiro[], formato: FormatoRetiro = '8',
+  imp: ImpresionRetiro = { sin_titulo: false, sin_nota: false }) {
   const pdf = await PDFDocument.create()
   pdf.setTitle('Retiros personales')
   pdf.setSubject('despacho-retiro-personal')
-  const normal = await pdf.embedFont(StandardFonts.Helvetica)
-  const negrita = await pdf.embedFont(StandardFonts.HelveticaBold)
-  const negro = rgb(0, 0, 0), blanco = rgb(1, 1, 1), gris = rgb(0.35, 0.35, 0.35)
-  const util = ANCHO - 2 * MARGEN
+  const fuentes = { normal: await pdf.embedFont(StandardFonts.Helvetica), negrita: await pdf.embedFont(StandardFonts.HelveticaBold) }
 
-  for (const f of filas) {
-    const pag = pdf.addPage([ANCHO, ALTO])
-    let y = ALTO - MARGEN
-
-    // Franja negra: RETIRO PERSONAL
-    const alto = 34
-    pag.drawRectangle({ x: MARGEN, y: y - alto, width: util, height: alto, color: negro })
-    const titulo = f.tipo === 'local' ? 'APARTADO · RETIRA' : 'RETIRO PERSONAL'
-    let fsT = 22
-    while (negrita.widthOfTextAtSize(titulo, fsT) > util - 12 && fsT > 12) fsT--
-    pag.drawText(titulo, { x: MARGEN + (util - negrita.widthOfTextAtSize(titulo, fsT)) / 2, y: y - alto / 2 - fsT * 0.35, size: fsT, font: negrita, color: blanco })
-    y -= alto + 16
-
-    // Comprador (grande) y apodo
-    const nombre = f.comprador || f.nick || 'Comprador'
-    let fsN = 20
-    let lineasN = envolver(nombre, negrita, fsN, util)
-    while (lineasN.length > 2 && fsN > 12) { fsN--; lineasN = envolver(nombre, negrita, fsN, util) }
-    for (const l of lineasN.slice(0, 2)) { pag.drawText(l, { x: MARGEN, y: y - fsN, size: fsN, font: negrita, color: negro }); y -= fsN + 4 }
-    if (f.nick && f.comprador) { pag.drawText(latin1(f.nick), { x: MARGEN, y: y - 10, size: 10, font: normal, color: gris }); y -= 14 }
-    y -= 6
-
-    // Venta, cuenta, fechas
-    const datos = f.tipo === 'local' ? [
-      ['Venta', f.pack],
-      ['Apartado', fechaCorta(f.at)],
-      ['Apartado hasta', f.vence],
-    ] : [
-      ['Venta', f.pack],
-      ['Cuenta', f.cuenta],
-      ['Compra', fechaCorta(f.fecha)],
-      ['Apartado hasta', f.vence],
-    ]
-    for (const [k, v] of datos) {
-      pag.drawText(latin1(`${k}:`), { x: MARGEN, y: y - 11, size: 11, font: normal, color: gris })
-      pag.drawText(latin1(v), { x: MARGEN + 92, y: y - 11, size: 11, font: negrita, color: negro })
-      y -= 16
+  if (formato === 'termica') {
+    for (const f of filas) {
+      const pag = pdf.addPage([TERMICA_W, TERMICA_H])
+      dibujarRetiro(pag, f, 0, 0, TERMICA_W, TERMICA_H, fuentes, imp, false)
     }
-    y -= 6
-    pag.drawLine({ start: { x: MARGEN, y }, end: { x: ANCHO - MARGEN, y }, thickness: 1, color: negro })
-    y -= 8
-
-    // Productos (lo que se aparta)
-    const lineasP: string[] = []
-    for (const p of f.productos) {
-      const txt = `${p.cantidad} × ${p.titulo}${p.variante ? ` (${p.variante})` : ''}`
-      lineasP.push(...envolver(txt, normal, 11, util))
-    }
-    const reservaAbajo = 70
-    const caben = Math.max(1, Math.floor((y - MARGEN - reservaAbajo) / 14))
-    const visibles = lineasP.length > caben ? [...lineasP.slice(0, caben - 1), '...'] : lineasP
-    for (const l of visibles) { pag.drawText(l, { x: MARGEN, y: y - 11, size: 11, font: normal, color: negro }); y -= 14 }
-
-    // Abajo: espacio para escribir (entregado / pagó)
-    const yNota = MARGEN + reservaAbajo - 10
-    pag.drawLine({ start: { x: MARGEN, y: yNota }, end: { x: ANCHO - MARGEN, y: yNota }, thickness: 0.6, color: gris })
-    pag.drawText('Entregado el ____/____   Pagó: ______________', { x: MARGEN, y: yNota - 22, size: 10, font: normal, color: negro })
-    pag.drawText('Firma / nota: _____________________________', { x: MARGEN, y: yNota - 44, size: 10, font: normal, color: negro })
+    return Buffer.from(await pdf.save())
   }
+
+  const filasHoja = formato === '6' ? 3 : 4
+  const porHoja = filasHoja * 2
+  const a = (A4_W - 2 * A4_MARGEN - A4_HUECO) / 2
+  const h = (A4_H - 2 * A4_MARGEN - (filasHoja - 1) * A4_HUECO) / filasHoja
+  const corte = rgb(0.75, 0.75, 0.75)
+  let pag: PDFPage | null = null
+  filas.forEach((f, i) => {
+    if (i % porHoja === 0) pag = pdf.addPage([A4_W, A4_H])
+    const k = i % porHoja, col = k % 2, fila = Math.floor(k / 2)
+    const x = A4_MARGEN + col * (a + A4_HUECO)
+    const y = A4_H - A4_MARGEN - (fila + 1) * h - fila * A4_HUECO
+    // Borde punteado para recortar.
+    pag!.drawRectangle({ x, y, width: a, height: h, borderColor: corte, borderWidth: 0.6, borderDashArray: [3, 3] })
+    dibujarRetiro(pag!, f, x, y, a, h, fuentes, imp, formato === '6')
+  })
   return Buffer.from(await pdf.save())
 }
