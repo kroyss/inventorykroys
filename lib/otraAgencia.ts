@@ -14,7 +14,7 @@ import type { Pool, PoolClient } from 'pg'
 import { etiquetaAgencia, remitenteConfigurado, sha256 } from '@/lib/despachos'
 import { conectarVenta, guardarArchivoME } from '@/lib/pagosME'
 import { leerMiIA, MI_IA_KEY } from '@/lib/miIA'
-import { ENTREGA_PERSONAL } from '@/lib/entregaPersonal'
+import { ENTREGA_PERSONAL, esTextoRetiro } from '@/lib/entregaPersonal'
 export { ENTREGA_PERSONAL, SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
 
 /** 'entrega' (01-12, mig 205, pedido de SHOPIT_VE): ENTREGA PERSONAL ya pagada: el comprador pagó antes y pasa a buscarlo. */
@@ -61,16 +61,40 @@ async function ventaML(db: Pick<Pool, 'query'>, pack: string) {
   return o as { id: string; estado: string | null; fecha: string; conexion_id: number; cuenta: string } | undefined
 }
 
-/** Agencias para sugerir: las ya usadas (más usadas primero) y las de Mi IA. */
+/** Agencias ocultadas de los atajos (× en el chip, 01-12): por empresa. Vuelven solas si se usan otra vez. */
+const OCULTAS_KEY = 'agencias_ocultas'
+async function leerOcultas(db: Pick<Pool, 'query'>): Promise<string[]> {
+  const { rows: [r] } = await db.query(`SELECT value FROM app_settings WHERE key = $1`, [OCULTAS_KEY])
+  try { const v = JSON.parse(r?.value ?? '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [] }
+  catch { return [] }
+}
+async function guardarOcultas(db: Pick<Pool, 'query'>, lista: string[]) {
+  await db.query(
+    `INSERT INTO app_settings (key, value) VALUES ($1, $2) ON CONFLICT (empresa_id, key) DO UPDATE SET value = EXCLUDED.value`,
+    [OCULTAS_KEY, JSON.stringify([...new Set(lista)].slice(0, 100))])
+}
+/** Ocultar (o volver a mostrar) una agencia de los atajos del formulario. */
+export async function ocultarAgencia(db: Pick<Pool, 'query'>, nombre: string, ocultar: boolean) {
+  const a = normalizarAgencia(nombre)
+  if (!a) return
+  const lista = await leerOcultas(db)
+  await guardarOcultas(db, ocultar ? [...lista, a] : lista.filter(x => x !== a))
+}
+
+
+/** Agencias para sugerir: las ya usadas (más usadas primero) y las de Mi IA, sin las ocultadas. Las 4 de siempre
+ *  (MRW, DOMESA, ZOOM, TEALCA) solo cuando la empresa todavía no tiene ninguna (01-12, el dueño). */
 async function sugerencias(db: Pick<Pool, 'query'>) {
   const { rows } = await db.query(
-    `SELECT carrier FROM me_pagos WHERE origen = 'agencia' AND carrier IS NOT NULL
-     GROUP BY carrier ORDER BY COUNT(*) DESC, carrier LIMIT 12`)
+    `SELECT carrier FROM me_pagos WHERE origen = 'agencia' AND carrier IS NOT NULL AND carrier <> $1
+     GROUP BY carrier ORDER BY COUNT(*) DESC, carrier LIMIT 12`, [ENTREGA_PERSONAL])
   const { rows: [mi] } = await db.query(`SELECT value FROM app_settings WHERE key = $1`, [MI_IA_KEY])
-  // ZOOM y TEALCA también (29-11, el dueño): a veces se agenda por ellas fuera de MercadoLibre porque el comprador no
-  // pudo llenar el formulario de MercadoEnvíos. Van en su propio manifiesto («ZOOM (otra agencia)»), no en el de ME.
   const deMiIA = (leerMiIA(mi?.value)?.envio?.agencias ?? []).map(a => normalizarAgencia(a.nombre)).filter(Boolean)
-  return [...new Set([...rows.map(r => r.carrier as string), ...deMiIA, 'MRW', 'DOMESA', 'ZOOM', 'TEALCA'])]
+  const ocultas = new Set(await leerOcultas(db))
+  const propias = [...new Set([...rows.map(r => r.carrier as string), ...deMiIA])]
+  // ZOOM y TEALCA también (29-11): a veces se agenda por ellas fuera de MercadoLibre. Van en su propio manifiesto.
+  const lista = propias.length ? propias : ['MRW', 'DOMESA', 'ZOOM', 'TEALCA']
+  return lista.filter(a => !ocultas.has(a) && a !== ENTREGA_PERSONAL)
 }
 
 export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Promise<EstadoAgencia> {
@@ -122,14 +146,17 @@ export async function guardarAgencia(db: Pool, d: {
   const entrega = d.cobro === 'entrega' || normalizarAgencia(d.agencia) === ENTREGA_PERSONAL
   const agencia = entrega ? ENTREGA_PERSONAL : normalizarAgencia(d.agencia)
   const cobro: Cobro = entrega ? 'entrega' : d.cobro
+  // Ya pagó (01-12, el dueño): lo escrito son observaciones OPCIONALES; la etiqueta lleva igual el comprador de ML.
   const datos = d.datos.trim().slice(0, MAX_DATOS)
   if (!agencia) throw new ErrorAgencia('Escribe la agencia')
-  if (!datos) throw new ErrorAgencia(entrega ? 'Escribe los datos del comprador (al menos su nombre)' : 'Pega los datos de envío del comprador')
+  if (!entrega && esTextoRetiro(agencia)) throw new ErrorAgencia('Para un retiro personal elige «Retiro personal» (no se escribe como agencia)')
+  if (!entrega && !datos) throw new ErrorAgencia('Pega los datos de envío del comprador')
 
   const antes = await estadoAgencia(db, d.pack)
   if (!antes.disponible) throw new ErrorAgencia(antes.motivo ?? 'No se puede en esta venta')
   if (antes.soloEntrega && !entrega) throw new ErrorAgencia(MOTIVO_RETIRO)
-  if (!antes.pedido && !d.comprobante && d.pagosME && !d.pagoConfirmado) {
+  // El comprobante es obligatorio con agencia; en «Ya pagó» es opcional (sin él entra a Pagos ME por verificar).
+  if (!entrega && !antes.pedido && !d.comprobante && d.pagosME && !d.pagoConfirmado) {
     throw new ErrorAgencia('Falta el comprobante de pago (del chat, un archivo o pegado con Ctrl+V), o marca «Pago ya confirmado»')
   }
   const o = (await ventaML(db, d.pack))!
@@ -137,7 +164,10 @@ export async function guardarAgencia(db: Pool, d: {
   // La etiqueta y el comprobante se escriben antes de la transacción (si algo falla después, quedan sueltos en disco,
   // igual que con lo que trae el Vigilante; no cambian nada en la base).
   const remitente = await remitenteConfigurado(db)
-  const pdf = await etiquetaAgencia({ venta: d.pack, agencia, cobro, datos, remitente })
+  // Entrega personal: arriba el comprador de ML (nombre y apodo) y debajo las observaciones, si hay.
+  const comprador = entrega ? await compradorDe(db, d.pack) : ''
+  const datosEtiqueta = entrega ? [comprador, datos].filter(Boolean).join('\n').slice(0, MAX_DATOS) : datos
+  const pdf = await etiquetaAgencia({ venta: d.pack, agencia, cobro, datos: datosEtiqueta, remitente })
   const guiaPath = await guardarArchivoME(pdf, 'pdf')
   const compPath = d.comprobante ? await guardarArchivoME(d.comprobante.data, d.comprobante.ext) : null
 
@@ -194,7 +224,7 @@ export async function guardarAgencia(db: Pool, d: {
       `UPDATE despacho_etiquetas SET file_path = $3, sha256 = $4, agencia = $5,
               destinatario = $6, original_name = $7
        WHERE (venta = $1 OR venta = $2) AND carrier = 'AGENCIA' AND NOT impresa`,
-      [d.pack, o.id, guiaPath, sha256(pdf), agencia, primeraLinea(datos), `agencia-${d.pack}.pdf`])
+      [d.pack, o.id, guiaPath, sha256(pdf), agencia, primeraLinea(datosEtiqueta), `agencia-${d.pack}.pdf`])
     await client.query('COMMIT')
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {})
@@ -203,9 +233,19 @@ export async function guardarAgencia(db: Pool, d: {
     client.release()
   }
 
+  if (!entrega) await ocultarAgencia(db, agencia, false).catch(() => {})
   // Igual que un pago traído del portal: si corresponde, la etiqueta entra al lote pendiente de Despachos.
   await conectarVenta(db, d.pack, d.userId, d.desdeML).catch(err => console.error('[otra agencia] conectarVenta', d.pack, err))
   return estadoAgencia(db, d.pack)
+}
+
+/** Nombre y apodo del comprador de la venta (para la etiqueta de entrega personal). */
+async function compradorDe(db: Pick<Pool, 'query'>, pack: string) {
+  const { rows: [r] } = await db.query(
+    `SELECT max(NULLIF(btrim(comprador_nombre), '')) AS nombre, max(NULLIF(btrim(comprador), '')) AS nick
+     FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint`, [pack])
+  const nombre = r?.nombre as string | null, nick = r?.nick as string | null
+  return [nombre ?? nick ?? 'Comprador', nombre && nick ? nick : null].filter(Boolean).join('\n')
 }
 
 /** El destinatario del manifiesto: la primera línea de los datos (casi siempre el nombre), sin acentos. */

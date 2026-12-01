@@ -288,9 +288,9 @@ function envolver(texto: string, fuente: PDFFont, fs: number, ancho: number) {
 }
 
 /** Formatos de la etiqueta de retiro (01-12, el dueño): llevan poco texto, así que entran varias por hoja.
- *  '8' = A4 con 8 (2 × 4) · '6' = A4 con 6 (2 × 3, más lugar para notas o títulos largos) ·
- *  'termica' = una por página de 100 × 75 mm (más chica que la guía ZOOM/TEALCA de 100 × 150). */
-export const FORMATOS_RETIRO = ['8', '6', 'termica'] as const
+ *  '8' = A4 con 8 (2 × 4) · 'termica' = una por página de 100 × 75 mm (más chica que la guía ZOOM/TEALCA de 100 × 150).
+ *  (El de 6 por hoja se quitó el mismo día: con 8 alcanza.) */
+export const FORMATOS_RETIRO = ['8', 'termica'] as const
 export type FormatoRetiro = typeof FORMATOS_RETIRO[number]
 
 /** Qué se imprime además de la cantidad: la misma opción de la empresa que en ZOOM/TEALCA (solo ventas de ML). */
@@ -384,7 +384,7 @@ function dibujarRetiro(pag: PDFPage, f: FilaRetiro, x: number, y0: number, a: nu
   }
 }
 
-/** PDF con las etiquetas de retiro: 8 o 6 por hoja A4, o térmica de 100 × 75 mm (una por página). */
+/** PDF con las etiquetas de retiro: 8 por hoja A4 o térmica de 100 × 75 mm (una por página). */
 export async function etiquetasRetiro(filas: FilaRetiro[], formato: FormatoRetiro = '8',
   imp: ImpresionRetiro = { sin_titulo: false, sin_nota: false }) {
   const pdf = await PDFDocument.create()
@@ -400,7 +400,7 @@ export async function etiquetasRetiro(filas: FilaRetiro[], formato: FormatoRetir
     return Buffer.from(await pdf.save())
   }
 
-  const filasHoja = formato === '6' ? 3 : 4
+  const filasHoja = 4
   const porHoja = filasHoja * 2
   const a = (A4_W - 2 * A4_MARGEN - A4_HUECO) / 2
   const h = (A4_H - 2 * A4_MARGEN - (filasHoja - 1) * A4_HUECO) / filasHoja
@@ -413,7 +413,7 @@ export async function etiquetasRetiro(filas: FilaRetiro[], formato: FormatoRetir
     const y = A4_H - A4_MARGEN - (fila + 1) * h - fila * A4_HUECO
     // Borde punteado para recortar.
     pag!.drawRectangle({ x, y, width: a, height: h, borderColor: corte, borderWidth: 0.6, borderDashArray: [3, 3] })
-    dibujarRetiro(pag!, f, x, y, a, h, fuentes, imp, formato === '6')
+    dibujarRetiro(pag!, f, x, y, a, h, fuentes, imp, false)
   })
   return Buffer.from(await pdf.save())
 }

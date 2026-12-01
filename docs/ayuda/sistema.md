@@ -964,8 +964,7 @@ agencia ni guía en Despachos). Desde ese momento:
   la nota ocupa **hasta 2 líneas** (se achica un poco y, si aun así no cabe, se corta con «...»); respetan «sin título» /
   «sin nota» como en ZOOM y TEALCA.
   **Etiqueta** imprime una; **Imprimir N sin imprimir**, o las que marques (con **Todas** se marcan todas de una vez),
-  imprime varias. **Formato** (se recuerda): **8 por hoja A4** (la de siempre), **6 por hoja A4** (más lugar para
-  notas o títulos largos) o **Térmica 10 × 7,5 cm** (una por etiqueta, más chica que la guía ZOOM/TEALCA).
+  imprime varias. **Formato** (se recuerda): **8 por hoja A4** o **Térmica 10 × 7,5 cm** (una por etiqueta, más chica que la guía ZOOM/TEALCA).
 - Cuando viene: **Entregado** (en Despachos o arriba de la conversación). En Calificaciones queda **concretada**. Con
   inventario, regístrala en **Ventas → Por confirmar** como siempre: aparece arriba, con las que faltan registrar (no en «Sin pago todavía», porque pagó en mano), con «✓ Retiro entregado · regístrala»; ahí se descuenta
   del stock; hasta entonces la unidad sigue apartada. Sin inventario sale de pendientes como «Ya la despaché por fuera».
@@ -993,8 +992,10 @@ agencia ni guía en Despachos). Desde ese momento:
 **Entrega personal ya pagada (01-12):** el comprador **paga antes** y después pasa a buscarlo. Es como un Cobro Destino,
 solo que no se envía. Se elige en **Envío por fuera → Retiro personal → Ya pagó** (la misma pantalla de las agencias).
 Si la marcaste «paga al retirar» y al final pagó antes, toca **Ya pagó** arriba de la conversación.
-- Misma ventana que una agencia, sin agencia ni Cobro Destino / Pagado en Origen: **Datos del comprador** (nombre,
-  cédula, teléfono y una nota si hace falta) y el **comprobante** (del chat, subido o pegado), o «Pago ya confirmado».
+- Misma ventana que una agencia, pero **nada es obligatorio**: **Observaciones** (opcional: lo que quieras que salga en
+  la etiqueta; el nombre y el apodo del comprador de ML ya van solos) y el **comprobante** (opcional: del chat, subido o
+  pegado) o «Pago ya confirmado». Sin comprobante entra a Pagos ME «por verificar · sin comprobante: verifícalo en el
+  banco».
 - El pago va a **Pagos ME / Por confirmar** para verificarlo, como cualquier pedido de agencia («Entrega personal · pagó
   antes»). Verificado, su etiqueta **ENTREGA PERSONAL** («PAGADO · RETIRA EN PERSONA», venta y datos del comprador) entra
   al **lote de Despachos** y se imprime **con todas las demás** al armar los paquetes (sin fecha de vencimiento; abajo
@@ -1007,10 +1008,14 @@ Si la marcaste «paga al retirar» y al final pagó antes, toca **Ya pagó** arr
 - Si el comprador termina llenando MercadoEnvíos: **Cambió a MercadoEnvíos**, igual que con una agencia.
 
 **Otra agencia (MRW, Domesa…):** cuando el comprador pide que se lo envíes por otra agencia fuera de MercadoEnvíos
-(Cobro Destino, Pagado en Origen o Casillero), en **Mensajes**, arriba de la conversación, toca **Envío por fuera → Otra agencia**. Escribe la
-**agencia** (campo aparte; te sugiere las que ya usaste y las de Mi IA; «mrw» y «MRW» son la misma; también vale
-ZOOM o TEALCA cuando se agenda por ellas fuera de MercadoLibre porque el comprador no pudo llenar el formulario de
-MercadoEnvíos: van en su propio manifiesto, aparte del de MercadoEnvíos), elige el **Envío**:
+(Cobro Destino, Pagado en Origen o Casillero), en **Mensajes**, arriba de la conversación, toca **Envío por fuera**. El
+formulario se va abriendo según lo que elijas: primero **¿Por dónde sale?** — toca una agencia de los atajos (las que tu
+empresa ya usó y las de Mi IA; MRW, DOMESA, ZOOM y TEALCA solo mientras no usaste ninguna) o escribe otra (por ejemplo
+PEDIDOS YA: todo lo que se escribe es una agencia de envío y tiene su propio manifiesto; «mrw» y «MRW» son la misma).
+La **×** de un atajo lo quita para toda la empresa; vuelve solo si escribes esa agencia otra vez. Si escribes «retiro»,
+«retiro personal» o «entrega», pasa solo a **Retiro personal** (no se crea una agencia). ZOOM o TEALCA también valen
+cuando se agenda por ellas fuera de MercadoLibre (van en su propio manifiesto, aparte del de MercadoEnvíos). Elegida la
+agencia aparece el **Envío**:
 **Cobro Destino**, **Pagado en Origen** o **Casillero** (01-12), pega los **datos de envío** tal cual del chat (nombre, cédula, teléfono, oficina…) y
 elige el **comprobante**: una imagen del chat, un archivo que subes (por ejemplo, el que te mandó por WhatsApp) o una
 captura que pegas con **Ctrl+V**. Si ya viste el pago en el banco y no tienes imagen, marca **Pago ya confirmado**: pasa

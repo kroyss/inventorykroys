@@ -628,6 +628,10 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
               ? <span><b className="font-semibold">Entrega personal</b> · pagó antes y pasa a buscarlo (etiqueta en el lote de Despachos)</span>
               : <span>Otra agencia: <b className="font-semibold">{f.pago.agencia.nombre}</b> · {f.pago.agencia.cobro === 'origen' ? 'Pagado en Origen' : f.pago.agencia.cobro === 'casillero' ? 'Casillero' : 'Cobro Destino'}</span>}
             {f.pago.agencia.confirmadoPor && <span className="text-emerald-700">✓ Pago confirmado a mano por {f.pago.agencia.confirmadoPor} · sin comprobante</span>}
+            {/* 01-12: en «Ya pagó» el comprobante es opcional; sin él se verifica mirando el banco. */}
+            {!f.pago.comprobante && !f.pago.agencia.confirmadoPor && f.pago.verificacion === 'pendiente' && (
+              <span className="text-amber-800">sin comprobante: verifícalo en el banco</span>
+            )}
             {f.despacho !== 'impresa' && f.despacho !== 'reportada' && <CorregirAgencia pack={f.numero} />}
             {f.despacho !== 'reportada' && <CambioME pack={f.numero} />}
           </div>

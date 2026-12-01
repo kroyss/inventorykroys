@@ -30,13 +30,13 @@ export async function accion(pack: string, a: 'marcar' | 'quitar' | 'entregado' 
   return d as Info
 }
 
-// Formato de las etiquetas de retiro (01-12): 8 o 6 por hoja A4, o térmica de 100 × 75 mm. Se recuerda en este navegador.
-type Formato = '8' | '6' | 'termica'
+// Formato de las etiquetas de retiro (01-12): 8 por hoja A4 o térmica de 100 × 75 mm. Se recuerda en este navegador.
+type Formato = '8' | 'termica'
 const CLAVE_FORMATO = 'retiros-formato'
 function leerFormato(): Formato {
   try {
     const f = typeof window === 'undefined' ? null : localStorage.getItem(CLAVE_FORMATO)
-    return f === '6' || f === 'termica' ? f : '8'
+    return f === 'termica' ? f : '8'
   } catch { return '8' }
 }
 
@@ -201,7 +201,6 @@ export function PanelRetiros() {
           <select value={formato} onChange={e => elegirFormato(e.target.value as Formato)}
             className="rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm focus:border-neutral-500 focus:outline-none">
             <option value="8">8 por hoja (A4)</option>
-            <option value="6">6 por hoja (A4)</option>
             <option value="termica">Térmica 10 × 7,5 cm</option>
           </select>
         </label>

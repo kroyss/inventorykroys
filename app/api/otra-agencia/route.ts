@@ -8,7 +8,7 @@ import { puede } from '@/lib/permisos'
 import { MAX_ARCHIVO } from '@/lib/pagosME'
 import { adjuntoDeHilo } from '@/lib/mensajesML'
 import { ErrorML } from '@/lib/ml'
-import { cambiarAMercadoEnvios, ErrorAgencia, estadoAgencia, guardarAgencia, MAX_DATOS } from '@/lib/otraAgencia'
+import { cambiarAMercadoEnvios, ErrorAgencia, estadoAgencia, guardarAgencia, MAX_DATOS, ocultarAgencia } from '@/lib/otraAgencia'
 
 /**
  * «Otra agencia» (29-11, mig 200): ventas que salen por MRW, Domesa u otra agencia.
@@ -17,6 +17,8 @@ import { cambiarAMercadoEnvios, ErrorAgencia, estadoAgencia, guardarAgencia, MAX
  *        del chat de ML) o `archivo` (subido o pegado con Ctrl+V: lo que mandó por WhatsApp); `pago_confirmado=1` = la casilla
  *        «Pago ya confirmado» (entra a Pagos ME ya verificado, sin comprobante). Crea o corrige el pedido (hasta imprimir).
  *   DELETE ?pack=N → «Cambió a MercadoEnvíos» (01-12): quita el pedido; la etiqueta de la agencia queda cancelada.
+ *   PATCH { ocultar: 'MRW' } → la quita de los atajos del formulario (vuelve sola si se usa otra vez).
+ *         { mostrar: 'MRW' } → la vuelve a mostrar.
  * Despachos (VE) + ver Mensajes o Ventas (desde Por confirmar se corrige).
  */
 async function sesion() {
@@ -48,7 +50,8 @@ const Schema = z.object({
   pack: z.string().regex(PACK, 'Venta inválida'),
   agencia: z.string().trim().min(1, 'Escribe la agencia').max(40, 'La agencia es muy larga'),
   cobro: z.enum(['destino', 'origen', 'casillero', 'entrega']),   // entrega = entrega personal ya pagada (mig 205)
-  datos: z.string().trim().min(1, 'Pega los datos de envío del comprador').max(MAX_DATOS, `Los datos de envío pasan de ${MAX_DATOS} caracteres`),
+  // Con agencia se exigen (lo valida guardarAgencia); en «Ya pagó» son observaciones opcionales (01-12).
+  datos: z.string().trim().max(MAX_DATOS, `Los datos pasan de ${MAX_DATOS} caracteres`).default(''),
   adjunto: z.string().regex(/^[\w.\-]{1,200}$/).optional(),
   pago_confirmado: z.enum(['1']).optional(),
 })
@@ -118,6 +121,22 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ ok: true, ...(await cambiarAMercadoEnvios(s.db, pack, parseInt(s.session.user.id, 10))) })
   } catch (err) {
     if (err instanceof ErrorAgencia) return NextResponse.json({ error: err.message }, { status: 400 })
+    return apiError(err)
+  }
+}
+
+const Ocultar = z.object({ ocultar: z.string().trim().min(1).max(40).optional(), mostrar: z.string().trim().min(1).max(40).optional() })
+
+export async function PATCH(req: NextRequest) {
+  const s = await sesion()
+  if ('error' in s) return s.error
+  try {
+    const b = Ocultar.parse(await req.json())
+    if (b.ocultar) await ocultarAgencia(s.db, b.ocultar, true)
+    if (b.mostrar) await ocultarAgencia(s.db, b.mostrar, false)
+    return NextResponse.json({ ok: true })
+  } catch (err) {
+    if (err instanceof z.ZodError) return NextResponse.json({ error: 'Agencia inválida' }, { status: 400 })
     return apiError(err)
   }
 }
