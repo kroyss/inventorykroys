@@ -219,7 +219,8 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
             to_char(prueba_hasta, 'YYYY-MM-DD') AS prueba_hasta, to_char(radar_pro_hasta, 'YYYY-MM-DD') AS radar_pro_hasta,
             to_char(radar_mes_hasta, 'YYYY-MM-DD') AS radar_mes_hasta,
             inventario_oferta, to_char(inventario_prueba_hasta, 'YYYY-MM-DD') AS inventario_prueba_hasta,
-            (SELECT bool_and(modulos <@ ARRAY['radar', 'radar_dia']::text[] AND cardinality(modulos) > 0) FROM empresas WHERE organizacion_id = organizaciones.id) AS solo_radar
+            (SELECT bool_and(modulos <@ ARRAY['radar', 'radar_dia']::text[] AND cardinality(modulos) > 0) FROM empresas WHERE organizacion_id = organizaciones.id) AS solo_radar,
+            EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = organizaciones.id AND 'inventario' = ANY(e.modulos)) AS con_inventario
      FROM organizaciones WHERE id = $1`, [orgId])
   if (!o) throw new Error('Organización no encontrada')
   const hoy = currentDate()
@@ -246,7 +247,10 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
   // 21-11 (mig. 193): con un plan en «Próximamente», igual lo puede contratar quien tiene la oferta de Inventario, su prueba o ya lo paga.
   const conCompleto = !!o.inventario_oferta || !!o.inventario_prueba_hasta || o.plan === 'completo'
   const disponibles = PLANES.map(p => p.id).filter(id => !PLANES_PROXIMAMENTE.includes(id) || (id === 'completo' && conCompleto))
-  const planSugerido = (conPlan && disponibles.includes(o.plan) ? o.plan : 'automatizaciones') as Plan['id']
+  // 30-11 (el dueño): sin plan (en prueba) y usando Inventario (su prueba de Inventario o dado a mano) → se le sugiere
+  // Completo, que es lo que tiene prendido; si no, Automatizaciones como siempre.
+  const planSugerido = (conPlan && disponibles.includes(o.plan) ? o.plan
+    : !conPlan && o.con_inventario && disponibles.includes('completo') ? 'completo' : 'automatizaciones') as Plan['id']
   const activo = estado === 'activo' && conPlan && !!o.plan_hasta && o.plan_hasta >= hoy
   const proDesde = o.radar_pro_hasta && o.radar_pro_hasta >= hoy ? o.radar_pro_hasta : hoy
   const inicioPlan = [o.plan_hasta, o.estado === 'prueba' ? o.prueba_hasta : null, hoy]

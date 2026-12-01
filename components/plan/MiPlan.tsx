@@ -112,7 +112,9 @@ export default function MiPlan({ acceso }: { acceso?: string }) {
   const op = s.opciones.find(o => o.id === plan) ?? s.opciones[0]
   // 15-11 (el dueño): qué cambia al mover el plan, contra su plan o, sin plan (prueba o prueba vencida), contra la prueba
   // = Automatizaciones. Baja → «dejas de tener» (ámbar); sube → «ganas» (verde); su plan → invitación al siguiente.
-  const base = (s.plan ?? 'automatizaciones') as string
+  // 30-11: en prueba con Inventario prendido la base es Completo (lo que está usando): bajar a Automatizaciones avisa
+  // «dejas de tener Inventario».
+  const base = (s.plan ?? s.planSugerido) as string
   const pierde = pierdeAlBajar(base, op.id)
   const gana = ganaAlSubir(base, op.id)
   const sig = op.id === base ? planSiguiente(base, s.disponibles) : null

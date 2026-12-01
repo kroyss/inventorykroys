@@ -10,6 +10,10 @@
 //  · Pasar a Completo: la diferencia de plan por los días que le quedan al plan, contados DESDE QUE TERMINA LA PRUEBA
 //    (pagar antes no le quita días gratis). Con su descuento: Fundador 30 % (único, no se suma) o trimestral 10 %.
 //  · Si termina sin Completo: al día siguiente se apaga el módulo; los datos quedan guardados (60 días prometidos).
+//  · 30-11 (el dueño): las cuentas EN PRUEBA la ven solas (sin «Ofrecer Inventario») en los últimos 7 a 2 días de su
+//    prueba, dentro del aviso de la cuenta (AvisoCuenta), y su Inventario vence EL MISMO DÍA que la prueba de la cuenta
+//    (si quedan 4 días, prueba 4). Al activarla va directo a «Importar desde ML». Al pagar: Completo se queda con él,
+//    otro plan lo apaga al día siguiente del fin (sin días extra). El último día no se ofrece (un día no sirve).
 import { dbGlobal } from '@/lib/db'
 import { calcularMejora, type Mejora } from '@/lib/cobros'
 import { chatsDuenoPlataforma } from '@/lib/registro'
@@ -19,6 +23,9 @@ import { currentDate } from '@/lib/tz'
 export const DIAS_PRUEBA_INVENTARIO = 15
 export const DIAS_DATOS_INVENTARIO = 60
 export const AVISAR_INVENTARIO_DESDE = 3
+/** Cuentas en prueba: la oferta sale cuando a su prueba le quedan entre estos días (7 = una semana; 2 = no el último). */
+export const OFERTA_PRUEBA_DESDE = 7
+export const OFERTA_PRUEBA_HASTA = 2
 
 const ddmm = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}`
 function sumarDias(f: string, n: number) {
@@ -37,6 +44,8 @@ export interface InfoInventario {
   conInventario: boolean
   /** Hay un pago de plan Completo en revisión (no se apaga ni se insiste mientras tanto). */
   completoEnRevision: boolean
+  /** Prueba de la CUENTA (estado prueba): último día y días que quedan; esperando = sus días todavía no corren. */
+  pruebaHasta: string | null; pruebaQuedan: number | null; esperando: boolean
 }
 
 export async function infoInventario(organizacionId: number): Promise<InfoInventario | null> {
@@ -44,6 +53,9 @@ export async function infoInventario(organizacionId: number): Promise<InfoInvent
     `SELECT o.inventario_oferta AS oferta, to_char(o.inventario_prueba_desde, 'YYYY-MM-DD') AS desde,
             to_char(o.inventario_prueba_hasta, 'YYYY-MM-DD') AS hasta,
             o.inventario_prueba_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date AS quedan,
+            to_char(o.prueba_hasta, 'YYYY-MM-DD') AS prueba_hasta,
+            o.prueba_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date AS prueba_quedan,
+            (o.prueba_dias IS NOT NULL AND o.prueba_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date >= o.prueba_dias) AS esperando,
             o.estado, o.interna, o.plan, o.escalon, o.ciclo, o.fundador, to_char(o.plan_hasta, 'YYYY-MM-DD') AS plan_hasta,
             EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = o.id AND 'inventario' = ANY(e.modulos)) AS con_inventario,
             EXISTS (SELECT 1 FROM organizacion_cobros k WHERE k.organizacion_id = o.id AND k.estado = 'revision'
@@ -54,12 +66,24 @@ export async function infoInventario(organizacionId: number): Promise<InfoInvent
     oferta: !!o.oferta, desde: o.desde, hasta: o.hasta, quedan: o.quedan == null ? null : Number(o.quedan),
     estado: o.estado, interna: !!o.interna, plan: o.plan, escalon: o.escalon == null ? null : Number(o.escalon), ciclo: o.ciclo,
     fundador: !!o.fundador, planHasta: o.plan_hasta, conInventario: !!o.con_inventario, completoEnRevision: !!o.completo_en_revision,
+    pruebaHasta: o.prueba_hasta, pruebaQuedan: o.prueba_quedan == null ? null : Number(o.prueba_quedan), esperando: !!o.esperando,
   }
 }
 
 /** ¿Puede activar la prueba ahora? (oferta prendida, nunca la tuvo, cuenta al día y todavía sin Inventario). */
 export function puedeActivar(i: InfoInventario) {
-  return i.oferta && !i.hasta && !i.conInventario && (i.estado === 'activo' || i.estado === 'prueba')
+  return (i.oferta || ofertaPorPrueba(i)) && !i.hasta && !i.conInventario && (i.estado === 'activo' || i.estado === 'prueba')
+}
+
+/** 30-11: cuenta en prueba en sus últimos 7 a 2 días (con los días ya corriendo), sin Inventario y sin haberlo probado. */
+export function ofertaPorPrueba(i: InfoInventario) {
+  return i.estado === 'prueba' && !i.interna && !i.esperando && !i.hasta && !i.conInventario && i.pruebaQuedan != null
+    && i.pruebaQuedan >= OFERTA_PRUEBA_HASTA && i.pruebaQuedan <= OFERTA_PRUEBA_DESDE
+}
+
+/** Hasta qué día iría la prueba de Inventario si la activa hoy: cuenta en prueba = el mismo día que su prueba; si no, 15 días. */
+export function hastaSiActiva(i: Pick<InfoInventario, 'estado' | 'pruebaHasta'>, hoy = currentDate()) {
+  return i.estado === 'prueba' && i.pruebaHasta && i.pruebaHasta >= hoy ? i.pruebaHasta : sumarDias(hoy, DIAS_PRUEBA_INVENTARIO)
 }
 
 /** Lo que pagaría HOY por pasar a Completo (null si su plan no está activo o vence antes de que termine la prueba: en
@@ -78,18 +102,26 @@ export async function activarPruebaInventario(organizacionId: number, userId: nu
   try {
     await client.query('BEGIN')
     const { rows: [o] } = await client.query(
-      `SELECT nombre, estado, inventario_oferta, inventario_prueba_hasta,
+      `SELECT nombre, estado, inventario_oferta, inventario_prueba_hasta, interna,
+              to_char(prueba_hasta, 'YYYY-MM-DD') AS prueba_hasta,
+              prueba_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date AS prueba_quedan,
+              (prueba_dias IS NOT NULL AND prueba_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date >= prueba_dias) AS esperando,
               EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = o.id AND 'inventario' = ANY(e.modulos)) AS con_inventario
        FROM organizaciones o WHERE id = $1 FOR UPDATE`, [organizacionId])
-    if (!o || !o.inventario_oferta) throw new ErrorPrueba('La prueba de Inventario no está disponible para tu cuenta.')
+    const q = o?.prueba_quedan == null ? null : Number(o.prueba_quedan)
+    // 30-11: las cuentas en prueba la tienen sola en sus últimos 7 a 2 días.
+    const porPrueba = !!o && o.estado === 'prueba' && !o.interna && !o.esperando && q != null && q >= OFERTA_PRUEBA_HASTA && q <= OFERTA_PRUEBA_DESDE
+    if (!o || (!o.inventario_oferta && !porPrueba)) throw new ErrorPrueba('La prueba de Inventario no está disponible para tu cuenta.')
     if (o.inventario_prueba_hasta) throw new ErrorPrueba('Ya usaste tu prueba de Inventario.')
     if (o.con_inventario) throw new ErrorPrueba('Tu cuenta ya tiene Inventario.')
     if (o.estado !== 'activo' && o.estado !== 'prueba') throw new ErrorPrueba('Tu cuenta está pausada: primero renueva tu plan en Mi plan.')
-    // Mismo cálculo que la prueba gratis de la cuenta (Plataforma → Dar prueba): hoy + 15, hora de Venezuela.
+    // Cuenta en prueba: vence el mismo día que su prueba (30-11, el dueño: «todo vence el mismo día»). Si no: hoy + 15,
+    // mismo cálculo que la prueba gratis de la cuenta (Plataforma → Dar prueba), hora de Venezuela.
+    const mismoDia = o.estado === 'prueba' && q != null && q >= 0
     const { rows: [h] } = await client.query(
       `UPDATE organizaciones SET inventario_prueba_desde = (NOW() AT TIME ZONE 'America/Caracas')::date,
-         inventario_prueba_hasta = (NOW() AT TIME ZONE 'America/Caracas')::date + $2::int
-       WHERE id = $1 RETURNING to_char(inventario_prueba_hasta, 'YYYY-MM-DD') AS hasta`, [organizacionId, DIAS_PRUEBA_INVENTARIO])
+         inventario_prueba_hasta = CASE WHEN $3 THEN prueba_hasta ELSE (NOW() AT TIME ZONE 'America/Caracas')::date + $2::int END
+       WHERE id = $1 RETURNING to_char(inventario_prueba_hasta, 'YYYY-MM-DD') AS hasta`, [organizacionId, DIAS_PRUEBA_INVENTARIO, mismoDia])
     await client.query(
       `UPDATE empresas SET modulos = ARRAY(SELECT DISTINCT unnest(modulos || ARRAY['inventario']::text[])) WHERE organizacion_id = $1`,
       [organizacionId])
@@ -98,7 +130,8 @@ export async function activarPruebaInventario(organizacionId: number, userId: nu
     await client.query('COMMIT')
     const html = `📦 <b>${esc(o.nombre)}</b> activó la <b>prueba de Inventario</b> (hasta el ${ddmm(h.hasta)}).`
     for (const chat of await chatsDuenoPlataforma().catch(() => [])) await enviarTelegram(chat, html).catch(() => {})
-    return { hasta: h.hasta as string }
+    // En prueba lo primero es ver SUS productos: directo a «Importar desde ML» (Primeros pasos sigue en Inicio).
+    return { hasta: h.hasta as string, destino: mismoDia ? '/productos/importar-ml' : '/dashboard' }
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {})
     throw err

@@ -2,7 +2,7 @@ import Link from '@/components/ui/Link'
 import { currentDate } from '@/lib/tz'
 import { PLANES } from '@/lib/planes'
 import {
-  AVISAR_INVENTARIO_DESDE, DIAS_DATOS_INVENTARIO, DIAS_PRUEBA_INVENTARIO, datosHasta, fmtUsd, infoInventario, pasarACompleto, puedeActivar,
+  AVISAR_INVENTARIO_DESDE, DIAS_DATOS_INVENTARIO, DIAS_PRUEBA_INVENTARIO, datosHasta, fmtUsd, hastaSiActiva, infoInventario, ofertaPorPrueba, pasarACompleto, puedeActivar,
 } from '@/lib/pruebaInventario'
 import AvisoInventarioOferta from './AvisoInventarioOferta'
 import AvisoCerrable from './AvisoCerrable'
@@ -17,9 +17,6 @@ const ddmm = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}`
 function lunes(hoy: string) {
   const d = new Date(`${hoy}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10)
 }
-function sumarDias(f: string, n: number) {
-  const d = new Date(`${f}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10)
-}
 
 export async function avisoInventario(organizacionId: number, esAdmin: boolean): Promise<ItemAviso | null> {
   if (!esAdmin) return null
@@ -28,8 +25,13 @@ export async function avisoInventario(organizacionId: number, esAdmin: boolean):
   const hoy = currentDate()
   const semana = lunes(hoy)
 
+  // 30-11: la cuenta en prueba ve su oferta dentro del aviso de la prueba (AvisoCuenta → ProbarInventario), no aquí.
+  if (ofertaPorPrueba(i)) return null
+  // Y con la prueba de Inventario corriendo, el aviso de la prueba de la cuenta ya dice cuándo vence todo (mismo día).
+  if (i.estado === 'prueba' && i.hasta && i.quedan != null && i.quedan >= 0) return null
+
   if (puedeActivar(i)) {
-    const hasta = sumarDias(hoy, DIAS_PRUEBA_INVENTARIO)
+    const hasta = hastaSiActiva(i, hoy)
     // Lo que pagaría al terminar la prueba (si su plan sigue después de ella).
     const m = pasarACompleto({ ...i, hasta }, hoy)
     const incluye = PLANES.find(p => p.id === 'completo')?.incluye ?? []

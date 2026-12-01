@@ -53,7 +53,8 @@ marcado es donde estás). El **Radar** se abre desde el menú de tu cuenta (arri
   cuántas respondiste, el tiempo **típico** de respuesta (la mitad se respondió en menos de eso; «< 1 min» si fue casi al
   instante; ↓ verde si fue más rápido que la semana anterior, ↑ ámbar si más lento) y qué % respondió la IA sola. Si no hubo preguntas, no sale.
 
-**Avisos de tu cuenta** (20-11-2026, arriba de todas las pantallas): el vencimiento de la prueba o del plan, el pago en
+**Avisos de tu cuenta** (20-11-2026, arriba de todas las pantallas; 30-11: el ámbar de «vence el …» es corto, fecha +
+**Pagar mi plan**; lo de «si no pagas, la cuenta se pausa» sale en el rojo, mañana y hoy): el vencimiento de la prueba o del plan, el pago en
 revisión, una cuenta de ML desconectada, los créditos de IA bajos o agotados y Radar PRO salen **juntos en un solo
 recuadro**: se ve el más importante con su botón y debajo **«Ver N avisos más»** despliega el resto. Los **rojos**
 (cuenta vencida o cortada, ML desconectada, créditos agotados, vence hoy o mañana) **siempre se ven**. Cada aviso sale
@@ -138,6 +139,14 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   movimientos) se guardan 60 días: si pasas a Completo en ese tiempo, vuelve todo. **Si tu plan vence durante la
   prueba** y no lo renuevas, se pausa toda la cuenta como siempre (datos guardados); si lo renuevas, la prueba sigue
   hasta su fecha, o renuévalo directamente en Completo para quedarte con Inventario.
+- **Inventario en tu prueba gratis** (30-11-2026): en los **últimos 7 días** de tu prueba gratis (no el último día),
+  el administrador ve en el aviso de arriba **«📦 Prueba Inventario gratis hasta el DD/MM →»** (si todavía no tiene
+  Inventario). La ventana dice qué incluye, que es gratis **hasta el mismo día que vence tu prueba** y cuánto cuesta
+  **Completo** al mes en tu escalón. **Activar prueba gratis** lo prende al instante y te lleva a **Importar desde ML**
+  (marcas tus publicaciones, pones su costo y ves cuánto te queda de cada venta). Es una sola vez. **Al pagar:** con
+  Inventario prendido, **Mi plan te sugiere Completo**; si eliges Automatizaciones o Esencial ves «dejas de tener…» y
+  Inventario se apaga al día siguiente del fin de la prueba, sin días extra (tus datos se guardan 60 días). Si no
+  pagas, se pausa toda la cuenta como siempre.
 - **Cuenta solo del Radar:** si te registraste desde radar.elcomerciantedigital.com, tu cuenta entra solo al
   Radar; si intentas entrar al Sistema te lo indica. Para usar el Sistema, escríbenos.
 - **Radar mensual (solo Radar):** el registro del Radar está siempre abierto. Desde el 18-11-2026 el registro invita a **probarlo
