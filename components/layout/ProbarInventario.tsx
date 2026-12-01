@@ -3,20 +3,17 @@ import { useState } from 'react'
 import { Ventana } from '@/components/ui/Ventana'
 
 /** 30-11-2026 (el dueño): botón «Prueba Inventario gratis» DENTRO del aviso de la prueba de la cuenta (AvisoCuenta), en
- *  sus últimos 7 a 2 días. Abre la ventana con el trato (gratis hasta el mismo día que su prueba; para quedarse con él,
- *  Completo con su precio) y «Activar» → directo a «Importar desde ML». El precio se pide al abrir (no en cada pantalla). */
+ *  sus últimos 7 a 2 días. Abre la ventana (qué incluye, gratis hasta el mismo día que su prueba) y «Activar» → directo a
+ *  «Importar desde ML». El plan y su precio los ve en Mi plan al elegir (el dueño: no repetirlo aquí). */
 export default function ProbarInventario({ hasta, incluye, claseBoton }: {
   hasta: string; incluye: string[]; claseBoton: string
 }) {
   const [abierta, setAbierta] = useState(false)
-  const [precios, setPrecios] = useState<{ completo: number } | null>(null)
   const [activando, setActivando] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const abrir = () => {
     setAbierta(true); setError(null)
-    if (!precios) fetch('/api/mi-plan/inventario', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
-      .then(d => { if (d?.disponible) setPrecios({ completo: d.completo }) }).catch(() => {})
   }
   const activar = async () => {
     setActivando(true); setError(null)
@@ -25,7 +22,6 @@ export default function ProbarInventario({ hasta, incluye, claseBoton }: {
     if (!r?.ok) { setActivando(false); setError(d.error ?? 'No se pudo activar. Intenta de nuevo.'); return }
     window.location.href = d.destino ?? '/dashboard'
   }
-  const usd = (n: number) => `$${n.toLocaleString('de-DE', { maximumFractionDigits: 2 })}`
 
   return (
     <>
@@ -40,8 +36,7 @@ export default function ProbarInventario({ hasta, incluye, claseBoton }: {
               ))}
             </ul>
             <p className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5">
-              <b className="font-semibold text-neutral-900">Gratis hasta el {hasta}.</b> Para quedarte con él, al pagar elige <b className="font-semibold">Completo</b>
-              {precios ? <> ({usd(precios.completo)}/mes)</> : null}.
+              <b className="font-semibold text-neutral-900">Gratis hasta el {hasta}.</b>
             </p>
             <p>Al activarlo vas a <b className="font-semibold">Importar desde ML</b>: marcas tus publicaciones, pones su costo y comienzas a usarlo.</p>
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-800">{error}</p>}
