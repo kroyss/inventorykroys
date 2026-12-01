@@ -87,7 +87,7 @@ export function RetiroEnCabecera({ pack, onCambio }: { pack: string; onCambio?: 
           className={`${btn} text-neutral-600 hover:text-neutral-900 hover:underline`}>Retiro personal</button>
       )}
       {info.estado === 'espera' && (
-        <span className="inline-flex shrink-0 items-center gap-2 text-[11px]">
+        <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
           <span className="font-medium text-amber-800">Retiro personal · por retirar{info.impreso ? ' · etiqueta impresa' : ''}</span>
           <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'entregado'))} className={`${btn} text-emerald-700 hover:underline`}>Entregado</button>
           <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'no_retiro'))} className={`${btn} text-red-700 hover:underline`}>No retiró</button>
