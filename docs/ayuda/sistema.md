@@ -1046,6 +1046,9 @@ comprobante o esa casilla.
   en Despachos solo tira el lote de etiquetas, el pedido sigue en la venta.
 - Si después vuelves a elegir agencia o retiro «Ya pagó» en esa venta, se reutiliza la misma etiqueta (no se duplica) y
   vuelve **marcada** al lote pendiente de Despachos para imprimirse; si su lote ya se había generado, pasa al pendiente.
+- Si su etiqueta **ya estaba impresa**, Quitar, Cambió a MercadoEnvíos y No retiró lo avisan primero («saca ese paquete,
+  no lo despaches») y en el lote impreso de Despachos queda en rojo como cancelada. Después de quitarla puedes volver a
+  elegir otra agencia aunque la etiqueta vieja se haya impreso.
 - Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · Cobro Destino»): verificas
   el pago igual que los demás y puedes tocar **Corregir** hasta que se imprima. Sin Pagos ME pasa directo a Despachos.
 - En **Despachos** entra al lote con su etiqueta propia (sale marcada con el nombre de la agencia): la agencia grande,
@@ -1080,6 +1083,9 @@ sale» el motivo es opcional y para «No se enviará» es obligatorio:
 - **Ya la envié:** el paquete ya salió por fuera de Despachos. Sale de la jornada y del manifiesto, y la venta **no**
   se cancela. No uses «Cancelar envío» para esto.
 - Si la etiqueta ya estaba impresa, separa el paquete físico.
+- **En el lote ya generado** (02-12) se ven por separado: en **rojo** «✕ N cancelada: no la despaches», con la venta y
+  el comprador o la agencia de cada una (se canceló después de imprimir: por Quitar, Cambió a MercadoEnvíos, No retiró o
+  Cancelar envío); en ámbar las **en espera** (no salen hasta liberarlas) y en gris las **ya enviadas por fuera**.
 
 **Primer día en Despachos:** el sistema trae también las guías pagadas de días anteriores, y muchas ya las enviaste
 por tu cuenta. Arriba sale el aviso «Es tu primer día en Despachos» → **¿Cuáles ya enviaste?**: marca esas (o

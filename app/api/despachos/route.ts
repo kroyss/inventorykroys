@@ -21,7 +21,12 @@ export async function GET() {
       db.query(
         `SELECT l.id, l.generated_at, l.label_count, l.page_count, u.username AS generated_by,
                 (l.page_count = 0 AND l.output_path IS NULL) AS ya_impreso,   -- "Sale hoy" de un apartado de otra jornada (sin PDF nuevo)
-                (SELECT COUNT(*)::int FROM despacho_etiquetas x WHERE x.lote_id = l.id AND x.impresa AND x.apartado IS NOT NULL) AS apartados
+                (SELECT COUNT(*)::int FROM despacho_etiquetas x WHERE x.lote_id = l.id AND x.impresa AND x.apartado IS NOT NULL) AS apartados,
+                -- 02-12 (el dueño): cuáles y de qué tipo. Una CANCELADA ya impresa es un paquete armado que no se despacha:
+                -- antes todas decían «en espera (no sale)».
+                (SELECT COALESCE(json_agg(json_build_object('venta', x.venta, 'tipo', x.apartado,
+                          'quien', COALESCE(NULLIF(x.destinatario, ''), x.agencia, x.carrier)) ORDER BY x.id), '[]'::json)
+                 FROM despacho_etiquetas x WHERE x.lote_id = l.id AND x.impresa AND x.apartado IS NOT NULL) AS apartados_det
          FROM despacho_lotes l
          JOIN despacho_jornadas j ON j.id = l.jornada_id AND j.status = 'ABIERTA'
          LEFT JOIN users u ON u.id = l.generated_by

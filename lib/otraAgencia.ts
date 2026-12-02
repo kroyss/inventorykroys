@@ -114,7 +114,10 @@ export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Prom
     `SELECT bool_or(retiro_estado = 'espera') AS retiro, bool_or(retiro_estado IN ('entregado', 'no_retiro')) AS cerrado
      FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint`, [pack])
   const { rows: [e] } = await db.query(
-    `SELECT bool_or(carrier <> 'AGENCIA') AS otra_guia, bool_or(impresa AND carrier = 'AGENCIA') AS impresa
+    // 02-12: una etiqueta CANCELADA (Quitar, No retiró, Cambió a ME) no cuenta: si estaba impresa, la venta quedaba
+    // trabada («el envío quedó fijo») y no se podía mandar por otra agencia.
+    `SELECT bool_or(carrier <> 'AGENCIA') AS otra_guia,
+            bool_or(impresa AND carrier = 'AGENCIA' AND apartado IS DISTINCT FROM 'cancelado') AS impresa
      FROM despacho_etiquetas WHERE venta = $1 OR venta = $2`, [pack, o.id])
   const pedido: PedidoAgencia | null = p?.origen === 'agencia' ? {
     id: Number(p.id), agencia: p.carrier, cobro: leerCobro(p.agencia_cobro), datos: p.agencia_datos ?? '',
@@ -184,7 +187,7 @@ export async function guardarAgencia(db: Pool, d: {
       await client.query(`DELETE FROM me_pagos WHERE id = $1 AND verificacion = 'invalido'`, [p.id])
     }
     const { rows: [imp] } = await client.query(
-      `SELECT 1 FROM despacho_etiquetas WHERE (venta = $1 OR venta = $2) AND impresa FOR UPDATE`, [d.pack, o.id])
+      `SELECT 1 FROM despacho_etiquetas WHERE (venta = $1 OR venta = $2) AND impresa AND apartado IS DISTINCT FROM 'cancelado' FOR UPDATE`, [d.pack, o.id])
     if (imp) throw new ErrorAgencia('La etiqueta ya se imprimió: el envío quedó fijo')
 
     const verifInicial = d.pagosME && !d.pagoConfirmado ? 'pendiente' : 'valido'

@@ -44,17 +44,24 @@ function leerFormato(): Formato {
 export function useCerrarRetiro() {
   const confirm = useConfirm()
   const { conInventario } = usePuedeRetiro()
-  return async (pack: string, a: 'entregado' | 'no_retiro') => {
+  // 02-12 (QA): los textos dicen lo que de verdad pasa con ESA venta. `registrada`: ya está en Ventas (el stock ya se
+  // descontó). `etiquetaImpresa`: entrega ya pagada con su etiqueta impresa (hay un paquete apartado con ese papel).
+  return async (pack: string, a: 'entregado' | 'no_retiro', x: { registrada?: boolean; etiquetaImpresa?: boolean } = {}) => {
+    // Registrada en Ventas: «No retiró» no se puede hasta reabrirla o anularla ahí. Sin preguntar: el servidor lo explica.
+    if (a === 'no_retiro' && x.registrada) return accion(pack, a)
     const ok = a === 'entregado'
       ? await confirm({
         title: '¿Entregado?', confirmText: 'Sí, lo retiró',
-        message: conInventario
-          ? 'El comprador retiró y pagó. En Calificaciones queda concretada. Regístrala en Por confirmar (Ventas, o Pagos ME si no entras a Ventas) como siempre: ahí se descuenta del inventario (hasta entonces la unidad sigue apartada).'
-          : 'El comprador retiró y pagó. En Calificaciones queda concretada y sale de pendientes.',
+        message: !conInventario
+          ? 'El comprador retiró y pagó. En Calificaciones queda concretada y sale de pendientes.'
+          : x.registrada
+            ? 'El comprador retiró y pagó. En Calificaciones queda concretada. La venta ya está registrada en Ventas (el stock ya se descontó).'
+            : 'El comprador retiró y pagó. En Calificaciones queda concretada. Regístrala en Por confirmar (Ventas, o Pagos ME si no entras a Ventas) como siempre: ahí se descuenta del inventario (hasta entonces la unidad sigue apartada).',
       })
       : await confirm({
         title: '¿No retiró?', confirmText: 'No retiró', danger: true,
-        message: 'Se marca «No se concretó» (en Calificaciones no se le califica mal al comprador) y la unidad apartada vuelve a estar disponible.',
+        message: (x.etiquetaImpresa ? '⚠ Su etiqueta de entrega ya se imprimió: queda cancelada; saca ese paquete de los apartados.\n\n' : '')
+          + 'Se marca «No se concretó» (en Calificaciones no se le califica mal al comprador) y la unidad apartada vuelve a estar disponible.',
       })
     if (!ok) return null
     return accion(pack, a)
@@ -101,8 +108,8 @@ export function RetiroEnCabecera({ pack, onCambio }: { pack: string; onCambio?: 
       {info.estado === 'espera' && (
         <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
           <span className="font-medium text-amber-800">Retiro personal · por retirar{info.impreso ? ' · etiqueta impresa' : ''}</span>
-          <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'entregado'))} className={`${btn} text-emerald-700 hover:underline`}>Entregado</button>
-          <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'no_retiro'))} className={`${btn} text-red-700 hover:underline`}>No retiró</button>
+          <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'entregado', { registrada: info.registrada }))} className={`${btn} text-emerald-700 hover:underline`}>Entregado</button>
+          <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'no_retiro', { registrada: info.registrada }))} className={`${btn} text-red-700 hover:underline`}>No retiró</button>
           <button type="button" disabled={ocupado} onClick={() => hacer(async () => {
             if (!await confirm({ title: '¿Quitar retiro personal?', message: 'La venta vuelve a ser normal (sale de Despachos → Retiros y la unidad deja de estar apartada aparte). Si era una entrega personal ya pagada, se quita ese pedido y su etiqueta queda cancelada en Despachos.', confirmText: 'Quitar' })) return null
             return accion(pack, 'quitar')
@@ -177,7 +184,8 @@ export function PanelRetiros({ onCambio }: { onCambio?: () => void } = {}) {
     const ok = await confirmar({
       title: '¿Quitar retiro personal?',
       message: f.pagado
-        ? 'La venta vuelve a ser normal: sale de Retiros, se quita el pedido de entrega personal (ya pagada) y su etiqueta queda cancelada en Despachos. Úsalo si al final se envía por agencia o MercadoEnvíos.'
+        ? (f.pagado.etiqueta === 'impresa' ? '⚠ Su etiqueta de entrega ya se imprimió: queda cancelada; saca ese paquete de los apartados.\n\n' : '')
+          + 'La venta vuelve a ser normal: sale de Retiros, se quita el pedido de entrega personal (ya pagada) y su etiqueta queda cancelada en Despachos. Úsalo si al final se envía por agencia o MercadoEnvíos.'
         : 'La venta vuelve a ser normal: sale de Retiros y la unidad deja de estar apartada aparte.',
       confirmText: 'Quitar',
     })
@@ -189,7 +197,7 @@ export function PanelRetiros({ onCambio }: { onCambio?: () => void } = {}) {
   }
   const cerrarUno = async (f: Fila, a: 'entregado' | 'no_retiro') => {
     setOcupado(f.pack); setError(null)
-    try { if (await (f.tipo === 'local' ? cerrarLocal(f, a) : cerrar(f.pack, a))) { await cargar(); onCambio?.() } }
+    try { if (await (f.tipo === 'local' ? cerrarLocal(f, a) : cerrar(f.pack, a, { registrada: f.registrada, etiquetaImpresa: f.pagado?.etiqueta === 'impresa' }))) { await cargar(); onCambio?.() } }
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo') }
     finally { setOcupado(null) }
   }

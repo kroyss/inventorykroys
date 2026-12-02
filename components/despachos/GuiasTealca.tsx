@@ -237,7 +237,7 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
                   <td className="px-3 py-1.5">
                     <div className="flex items-center justify-end gap-3 whitespace-nowrap">
                       {/* 01-12: el comprador de otra agencia terminó llenando MercadoEnvíos: sale de aquí (su etiqueta queda cancelada). */}
-                      {e.carrier === 'AGENCIA' && <BotonCambioME pack={e.venta} corto onCambio={() => { void cargar() }} />}
+                      {e.carrier === 'AGENCIA' && <BotonCambioME pack={e.venta} corto impresa onCambio={() => { void cargar() }} />}
                       <button onClick={() => yaAvise([e.id])} title="Ya le pasé la guía al comprador por fuera: no se reporta"
                               className="text-xs text-neutral-500 hover:text-neutral-900 underline underline-offset-2 whitespace-nowrap">Ya avisé</button>
                     </div>

@@ -512,14 +512,14 @@ function CorregirAgencia({ pack }: { pack: string }) {
   return <BotonCorregirAgencia pack={pack} onCambio={() => { void recargar() }} />
 }
 /** 01-12: «Quitar» el envío por fuera (la venta vuelve a ser normal; su etiqueta queda cancelada). */
-function QuitarAgencia({ pack }: { pack: string }) {
+function QuitarAgencia({ pack, impresa }: { pack: string; impresa?: boolean }) {
   const recargar = useContext(Recargar)
-  return <BotonQuitarAgencia pack={pack} onCambio={() => { void recargar() }} />
+  return <BotonQuitarAgencia pack={pack} impresa={impresa} onCambio={() => { void recargar() }} />
 }
 /** 01-12: «Cambió a MercadoEnvíos» (quita el pedido de otra agencia; entra el de MercadoEnvíos al traer los pagos). */
-function CambioME({ pack }: { pack: string }) {
+function CambioME({ pack, impresa }: { pack: string; impresa?: boolean }) {
   const recargar = useContext(Recargar)
-  return <BotonCambioME pack={pack} onCambio={() => { void recargar() }} />
+  return <BotonCambioME pack={pack} impresa={impresa} onCambio={() => { void recargar() }} />
 }
 /** 29-11: crear el pedido de otra agencia desde aquí (Ventas → Por confirmar y Pagos ME), sin ir a Mensajes.
  *  01-12: «Envío por fuera» (otra agencia o retiro personal), igual que en Mensajes. */
@@ -638,8 +638,8 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
               <span className="text-amber-800">sin comprobante: verifícalo en el banco</span>
             )}
             {f.despacho !== 'impresa' && f.despacho !== 'reportada' && <CorregirAgencia pack={f.numero} />}
-            {f.despacho !== 'reportada' && <CambioME pack={f.numero} />}
-            {f.despacho !== 'reportada' && <QuitarAgencia pack={f.numero} />}
+            {f.despacho !== 'reportada' && <CambioME pack={f.numero} impresa={f.despacho === 'impresa'} />}
+            {f.despacho !== 'reportada' && <QuitarAgencia pack={f.numero} impresa={f.despacho === 'impresa'} />}
           </div>
         )}
         {/* Sin pedido de MercadoEnvíos ni guía en Despachos: se puede despachar por otra agencia desde aquí. */}

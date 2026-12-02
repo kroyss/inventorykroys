@@ -61,9 +61,9 @@ export function AgenciaEnCabecera({ pack, adjuntos, onCambio }: { pack: string; 
           {p.verificacion === 'invalido' && <span className="text-red-700">· pago inválido</span>}
         </button>
       ) : null}
-      {p && <BotonCambioME pack={pack} onCambio={() => { void cargar(); onCambio?.() }} />}
+      {p && <BotonCambioME pack={pack} impresa={p.impresa} onCambio={() => { void cargar(); onCambio?.() }} />}
       {/* La entrega personal se quita con el «Quitar» del retiro (va al lado). */}
-      {p && p.cobro !== 'entrega' && <BotonQuitarAgencia pack={pack} onCambio={() => { void cargar(); onCambio?.() }} />}
+      {p && p.cobro !== 'entrega' && <BotonQuitarAgencia pack={pack} impresa={p.impresa} onCambio={() => { void cargar(); onCambio?.() }} />}
       {!p && (
         <button type="button" onClick={() => setAbierta(true)}
           title="El comprador quiere que se lo envíes por MRW, Domesa u otra agencia (fuera de MercadoEnvíos)"
@@ -79,14 +79,17 @@ export function AgenciaEnCabecera({ pack, adjuntos, onCambio }: { pack: string; 
 
 /** «Cambió a MercadoEnvíos» (01-12): el comprador terminó llenando el formulario de MercadoEnvíos. Quita el pedido de
  *  otra agencia (su etiqueta queda cancelada como historial) para que «Traer pagos y guías» traiga el de MercadoEnvíos. */
-export function BotonCambioME({ pack, onCambio, corto = false }: { pack: string; onCambio?: () => void; corto?: boolean }) {
+/** 02-12: con la etiqueta YA IMPRESA el aviso lo dice primero: hay un paquete armado que no se despacha. */
+const AVISO_IMPRESA = '⚠ Su etiqueta YA SE IMPRIMIÓ: saca ese paquete, no lo despaches (queda cancelada en Despachos y no entra al manifiesto).\n\n'
+
+export function BotonCambioME({ pack, onCambio, corto = false, impresa = false }: { pack: string; onCambio?: () => void; corto?: boolean; impresa?: boolean }) {
   const confirm = useConfirm()
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const cambiar = async () => {
     if (!await confirm({
       title: '¿El comprador cambió a MercadoEnvíos?', confirmText: 'Sí, cambió a MercadoEnvíos',
-      message: 'Se quita el pedido de otra agencia. Su etiqueta queda cancelada en Despachos (solo historial: no sale en manifiestos nuevos ni en Guías de otras agencias); si ya la imprimiste, no despaches ese paquete por la agencia. Toca «Traer pagos y guías»: entra el pedido de MercadoEnvíos con su guía y, al verificarlo, la guía pasa a Despachos como cualquier otra. La venta registrada en Ventas no cambia.',
+      message: (impresa ? AVISO_IMPRESA : '') + 'Se quita el pedido de otra agencia. Su etiqueta queda cancelada en Despachos (solo historial: no sale en manifiestos nuevos ni en Guías de otras agencias); si ya la imprimiste, no despaches ese paquete por la agencia. Toca «Traer pagos y guías»: entra el pedido de MercadoEnvíos con su guía y, al verificarlo, la guía pasa a Despachos como cualquier otra. La venta registrada en Ventas no cambia.',
     })) return
     setOcupado(true); setError(null)
     const r = await fetch(`/api/otra-agencia?pack=${pack}`, { method: 'DELETE' }).catch(() => null)
@@ -111,14 +114,14 @@ export function BotonCambioME({ pack, onCambio, corto = false }: { pack: string;
 
 /** «Quitar» (01-12, el dueño: «Descartar» en Despachos tiraba el lote pero el pedido seguía en la venta): quita el envío
  *  por fuera y la venta vuelve a ser normal. Su etiqueta queda cancelada en Despachos. No se puede si ya salió. */
-export function BotonQuitarAgencia({ pack, onCambio, corto = false }: { pack: string; onCambio?: () => void; corto?: boolean }) {
+export function BotonQuitarAgencia({ pack, onCambio, corto = false, impresa = false }: { pack: string; onCambio?: () => void; corto?: boolean; impresa?: boolean }) {
   const confirm = useConfirm()
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const quitar = async () => {
     if (!await confirm({
       title: '¿Quitar el envío por fuera?', confirmText: 'Quitar', danger: true,
-      message: 'La venta vuelve a ser normal, sin envío elegido: el pedido sale de Pagos ME / Por confirmar y su etiqueta queda cancelada en Despachos (no se imprime ni sale en manifiestos). Si ya la imprimiste, no despaches ese paquete. La venta registrada en Ventas no cambia. Después puedes elegir otra agencia o retiro personal en «Envío por fuera».',
+      message: (impresa ? AVISO_IMPRESA : '') + 'La venta vuelve a ser normal, sin envío elegido: el pedido sale de Pagos ME / Por confirmar y su etiqueta queda cancelada en Despachos (no se imprime ni sale en manifiestos). Si ya la imprimiste, no despaches ese paquete. La venta registrada en Ventas no cambia. Después puedes elegir otra agencia o retiro personal en «Envío por fuera».',
     })) return
     setOcupado(true); setError(null)
     const r = await fetch(`/api/otra-agencia?pack=${pack}&quitar=1`, { method: 'DELETE' }).catch(() => null)

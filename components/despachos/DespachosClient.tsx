@@ -52,7 +52,8 @@ interface LoteDetalle {
   etiquetas: Etiqueta[]
 }
 interface LoteGenerado { id: number; generated_at: string; label_count: number; page_count: number; generated_by: string | null
-  ya_impreso: boolean; apartados: number }   // ya_impreso: "Sale en el próximo manifiesto" de un apartado de otra jornada (sin PDF)
+  ya_impreso: boolean; apartados: number
+  apartados_det?: { venta: string | null; tipo: 'espera' | 'cancelado' | 'enviada'; quien: string | null }[] }   // ya_impreso: "Sale en el próximo manifiesto" de un apartado de otra jornada (sin PDF)
 interface Overview {
   jornada: { id: number; opened_at: string; opened_by: string | null; lotes: LoteGenerado[]; total_envios: number } | null
   pendientes: { id: number; created_at: string; created_by: string | null; etiquetas: number }[]
@@ -479,7 +480,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
                       {l.ya_impreso
                         ? <span className="text-xs text-neutral-500" title="Estaba en espera y se liberó: su etiqueta ya estaba impresa">venía en espera · ya impresa</span>
                         : <button onClick={() => descargar(`/api/despachos/lotes/${l.id}/pdf`)} className="btn-secondary text-xs">↓ PDF</button>}
-                      {l.apartados > 0 && <div className="mt-0.5 text-[11px] text-amber-700">{l.apartados} en espera (no sale{l.apartados === 1 ? '' : 'n'})</div>}
+                      <ApartadosDelLote total={l.apartados} det={l.apartados_det} />
                     </td>
                   </tr>
                 ))}
@@ -855,5 +856,28 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
         <Dropzone onFiles={onAgregar} busy={busy === 'subir'} compact />
       </div>
     </section>
+  )
+}
+
+/** 02-12 (el dueño): lo apartado de un lote YA IMPRESO, por tipo. La cancelada va en rojo y con su venta: el papel ya
+ *  salió, así que quien arma los paquetes tiene que sacar ese paquete (antes todo decía «en espera (no sale)»). */
+function ApartadosDelLote({ total, det }: { total: number; det?: { venta: string | null; tipo: 'espera' | 'cancelado' | 'enviada'; quien: string | null }[] }) {
+  if (!total) return null
+  // Versión anterior de la API (sin detalle): como antes.
+  if (!det) return <div className="mt-0.5 text-[11px] text-amber-700">{total} apartada{total === 1 ? '' : 's'} (no sale{total === 1 ? '' : 'n'})</div>
+  const de = (t: string) => det.filter(x => x.tipo === t)
+  const canc = de('cancelado'), esp = de('espera'), env = de('enviada')
+  const s = (n: number) => (n === 1 ? '' : 's')
+  return (
+    <div className="mt-0.5 space-y-0.5 text-[11px] leading-snug">
+      {canc.length > 0 && (
+        <div className="font-medium text-red-700" title="Su etiqueta ya está impresa: saca ese paquete, no lo despaches">
+          ✕ {canc.length} cancelada{s(canc.length)}: no la{s(canc.length)} despaches
+          {canc.map(x => <span key={`${x.venta}-c`} className="block font-normal">venta {x.venta ?? '—'}{x.quien ? ` · ${x.quien}` : ''}</span>)}
+        </div>
+      )}
+      {esp.length > 0 && <div className="text-amber-700">⏸ {esp.length} en espera (no sale{esp.length === 1 ? '' : 'n'} hasta liberarla{s(esp.length)})</div>}
+      {env.length > 0 && <div className="text-neutral-500">{env.length} ya enviada{s(env.length)} por fuera</div>}
+    </div>
   )
 }

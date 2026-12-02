@@ -95,7 +95,7 @@ export async function ventasPorConfirmar(db: Pool, desde: string | null = null) 
                  THEN (SELECT COALESCE(NULLIF(u.full_name, ''), u.username) FROM users u WHERE u.id = p.verificado_por) END AS confirmado_por,
             p.banco_nivel, p.banco_motivo, p.banco_mov, p.banco_at,
             (SELECT CASE WHEN bool_or(e.reportado_at IS NOT NULL) THEN 'reportada' WHEN bool_or(e.impresa) THEN 'impresa' ELSE 'en_lote' END FROM despacho_etiquetas e
-             WHERE e.venta IN (o.id::text, o.pack_id::text)) AS despacho,
+             WHERE e.venta IN (o.id::text, o.pack_id::text) AND e.apartado IS DISTINCT FROM 'cancelado') AS despacho,   -- 02-12: la cancelada no cuenta
             (p.verificacion IS NULL OR p.verificacion = 'invalido') AND o.retiro_estado IS NULL AND o.fecha < NOW() - make_interval(days => $1) AS vencida,
             o.retiro_estado,
             ($4::timestamptz IS NOT NULL AND o.fecha < $4) AS antes_inventario,
