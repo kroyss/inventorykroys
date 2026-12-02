@@ -292,9 +292,12 @@ const SQL_DESDE_ML = `
          EXISTS (
            SELECT 1 FROM despacho_etiquetas p
            WHERE p.venta = e.venta AND p.impresa AND p.id <> e.id
+             AND NOT (p.carrier = 'AGENCIA' AND p.apartado IS NOT DISTINCT FROM 'cancelado')   -- 02-12: la etiqueta de agencia cancelada (Quitar / Cambió a ME) no salió: no hace «repetida» a la nueva (mismo AG-venta)
          ) AS venta_ya_impresa,
          (SELECT o2.lote_id FROM despacho_etiquetas o2
-           WHERE o2.guia = e.guia AND o2.impresa AND o2.id <> e.id ORDER BY o2.id DESC LIMIT 1) AS ya_impresa,
+           WHERE o2.guia = e.guia AND o2.impresa AND o2.id <> e.id
+             AND NOT (o2.carrier = 'AGENCIA' AND o2.apartado IS NOT DISTINCT FROM 'cancelado')
+           ORDER BY o2.id DESC LIMIT 1) AS ya_impresa,
          e.reimprimir_at IS NOT NULL AS reimprimir,
          (SELECT u.username FROM users u WHERE u.id = e.reimprimir_por) AS reimprimir_por,
          (SELECT MIN(d.id) FROM despacho_etiquetas d
@@ -392,7 +395,9 @@ async function validarConInventario(db: Pool, loteId: number): Promise<EtiquetaV
               WHERE si.sale_id = s.id
             ), '[]'::json) AS items,
             (SELECT o.lote_id FROM despacho_etiquetas o
-              WHERE o.guia = e.guia AND o.impresa AND o.id <> e.id ORDER BY o.id DESC LIMIT 1) AS ya_impresa,
+              WHERE o.guia = e.guia AND o.impresa AND o.id <> e.id
+                AND NOT (o.carrier = 'AGENCIA' AND o.apartado IS NOT DISTINCT FROM 'cancelado')   -- 02-12: la etiqueta de agencia cancelada (Quitar / Cambió a ME) no salió: no hace «repetida» a la nueva (mismo AG-venta)
+              ORDER BY o.id DESC LIMIT 1) AS ya_impresa,
             e.reimprimir_at IS NOT NULL AS reimprimir,
             (SELECT u.username FROM users u WHERE u.id = e.reimprimir_por) AS reimprimir_por,
             (SELECT MIN(d.id) FROM despacho_etiquetas d

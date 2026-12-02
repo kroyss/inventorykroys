@@ -121,7 +121,7 @@ export function BotonQuitarAgencia({ pack, onCambio, corto = false, impresa = fa
   const quitar = async () => {
     if (!await confirm({
       title: '¿Quitar el envío por fuera?', confirmText: 'Quitar', danger: true,
-      message: (impresa ? AVISO_IMPRESA : '') + 'La venta vuelve a ser normal, sin envío elegido: el pedido sale de Pagos ME / Por confirmar y su etiqueta queda cancelada en Despachos (no se imprime ni sale en manifiestos). Si ya la imprimiste, no despaches ese paquete. La venta registrada en Ventas no cambia. Después puedes elegir otra agencia o retiro personal en «Envío por fuera».',
+      message: (impresa ? AVISO_IMPRESA : '') + 'La venta vuelve a ser normal, sin envío elegido: el pedido sale de Pagos ME / Por confirmar y su etiqueta queda cancelada en Despachos (no se imprime ni sale en manifiestos).' + (impresa ? '' : ' Si ya la imprimiste, no despaches ese paquete.') + ' La venta registrada en Ventas no cambia. Después puedes elegir otra agencia o retiro personal en «Envío por fuera».',
     })) return
     setOcupado(true); setError(null)
     const r = await fetch(`/api/otra-agencia?pack=${pack}&quitar=1`, { method: 'DELETE' }).catch(() => null)
