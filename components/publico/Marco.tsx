@@ -1,4 +1,4 @@
-import { SITIO, APP, INSTAGRAM, TELEGRAM } from '@/lib/seo'
+import { SITIO, APP, REDES } from '@/lib/seo'
 
 // Cabecera y pie de las guías públicas (02-12-2026). Mismo estilo que /inicio y /precios.
 // Las páginas del sitio público van con ruta relativa (sirven igual en el dominio raíz y en la app); el inicio, el
@@ -45,9 +45,10 @@ export function Pie() {
         <a href="/precios" className="hover:text-neutral-800">Precios</a>
         <a href="/despegue" className="hover:text-neutral-800">Programa Despegue</a>
       </nav>
+      <nav aria-label="Redes" className="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-1 px-5">
+        {REDES.map(r => <a key={r.h} href={r.h} target="_blank" rel="noreferrer" className="hover:text-neutral-800">{r.t}</a>)}
+      </nav>
       © {anio} El Comerciante Digital
-      {' · '}<a href={TELEGRAM} target="_blank" rel="noreferrer" className="hover:text-neutral-800">Telegram</a>
-      {' · '}<a href={INSTAGRAM} target="_blank" rel="noreferrer" className="hover:text-neutral-800">Instagram</a>
       {' · '}<a href={`${APP}/terminos`} className="hover:text-neutral-800">Términos</a>
       {' · '}<a href={`${APP}/privacidad`} className="hover:text-neutral-800">Privacidad</a>
       <p className="mx-auto mt-3 max-w-xl px-5 text-[11px] leading-relaxed text-neutral-400">

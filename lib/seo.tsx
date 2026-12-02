@@ -15,6 +15,14 @@ export const LOGO = `${SITIO}/marca/ecd.png`
 export const INSTAGRAM = 'https://www.instagram.com/comerciantedigital.ve/'
 export const TELEGRAM = 'https://t.me/elcomerciantedigital'
 export const YOUTUBE_PLAYLIST = 'https://www.youtube.com/playlist?list=PLECJe7v2_uYU'
+// 02-12 (el dueño): perfiles oficiales. Van en `sameAs` (así Google une la web con sus redes) y en el pie.
+export const YOUTUBE = 'https://www.youtube.com/@elcomerciantedigital'
+export const TIKTOK = 'https://www.tiktok.com/@comerciantedigital.ve'
+export const COMUNIDAD = 'https://t.me/comerciantedigitalve'
+export const REDES = [
+  { t: 'Instagram', h: INSTAGRAM }, { t: 'TikTok', h: TIKTOK }, { t: 'YouTube', h: YOUTUBE },
+  { t: 'Telegram', h: TELEGRAM }, { t: 'Comunidad de Vendedores', h: COMUNIDAD },
+]
 
 /** Páginas públicas del dominio raíz (van al sitemap; las guías se agregan aparte desde lib/guias.ts). */
 export const RUTAS_PUBLICAS = ['/', '/como-funciona', '/precios', '/guias', '/despegue', '/tasa'] as const
@@ -45,7 +53,7 @@ export function ldOrganizacion() {
     '@graph': [
       {
         '@type': 'Organization', '@id': `${SITIO}/#organizacion`, name: NOMBRE, url: `${SITIO}/`, logo: LOGO,
-        sameAs: [INSTAGRAM, TELEGRAM],
+        sameAs: [INSTAGRAM, TIKTOK, YOUTUBE, TELEGRAM, COMUNIDAD],
         areaServed: { '@type': 'Country', name: 'Venezuela' },
         contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: TELEGRAM, availableLanguage: 'es' },
       },

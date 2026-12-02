@@ -1,5 +1,5 @@
 import { CREDITOS_PRUEBA, CUENTAS_INCLUIDAS } from '@/lib/planes'
-import { metaPublica, JsonLd, ldMigas, ldPreguntas, APP, TELEGRAM } from '@/lib/seo'
+import { metaPublica, JsonLd, ldMigas, ldPreguntas, APP, TELEGRAM, REDES } from '@/lib/seo'
 
 // «Cómo funciona» (02-12-2026, posicionamiento web; pedido del dueño: UNA sola página que explique el sistema, en vez
 // de una por servicio). Mismo estilo que /inicio y /precios. Textos sacados del manual (docs/ayuda/sistema.md) y de
@@ -308,6 +308,9 @@ export default function ComoFuncionaPage() {
           <a href="/despegue" className="hover:text-neutral-800">Programa Despegue</a>
           <a href="/guias" className="hover:text-neutral-800">Guías</a>
           <a href="/tasa" className="hover:text-neutral-800">Tasa BCV</a>
+        </nav>
+        <nav aria-label="Redes" className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
+          {REDES.map(r => <a key={r.h} href={r.h} target="_blank" rel="noreferrer" className="hover:text-neutral-700">{r.t}</a>)}
         </nav>
         © {anio} El Comerciante Digital · <a href={LOGIN} className="hover:text-neutral-700">Entrar</a>
         {' · '}<a href={`${APP}/terminos`} className="hover:text-neutral-700">Términos</a>
