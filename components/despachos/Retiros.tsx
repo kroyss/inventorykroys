@@ -23,7 +23,7 @@ function usePuedeRetiro() {
   return { puede: !!data?.user && data.user.country === 'VE' && tieneModulo(data.user, 'despachos'), conInventario: tieneModulo(data?.user, 'inventario') }
 }
 
-export async function accion(pack: string, a: 'marcar' | 'quitar' | 'entregado' | 'no_retiro') {
+export async function accion(pack: string, a: 'marcar' | 'quitar' | 'entregado' | 'no_retiro' | 'deshacer') {
   const r = await fetch('/api/retiros', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pack, accion: a }) }).catch(() => null)
   const d = r ? await r.json().catch(() => ({})) : {}
   if (!r?.ok) throw new Error(d.error ?? 'No se pudo. Intenta de nuevo.')
@@ -121,7 +121,20 @@ export function RetiroEnCabecera({ pack, onCambio }: { pack: string; onCambio?: 
           ✓ Retiro entregado{conInventario && !info.registrada ? ' · regístrala en Ventas → Por confirmar' : ''}
         </span>
       )}
-      {info.estado === 'no_retiro' && <span className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-500">Retiro personal · no retiró</span>}
+      {info.estado === 'no_retiro' && (
+        <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+          <span className="font-medium text-neutral-500">Retiro personal · no retiró</span>
+          {/* 02-12: deshacer un «No retiró» marcado por error (mientras no se haya calificado en ML). */}
+          <button type="button" disabled={ocupado} title="Se marcó por error: vuelve a «por retirar»"
+            onClick={() => hacer(async () => {
+              if (!await confirm({
+                title: '¿Deshacer «No retiró»?', confirmText: 'Deshacer',
+                message: 'La venta vuelve a «por retirar» (la unidad otra vez apartada) y deja de estar como «No se concretó». Si era una entrega ya pagada, su etiqueta vuelve al lote de Despachos para imprimirla. Si ya se calificó en MercadoLibre no se puede: ML no deja cambiar la calificación.',
+              })) return null
+              return accion(pack, 'deshacer')
+            })} className={`${btn} text-neutral-600 hover:text-neutral-900 hover:underline`}>Deshacer</button>
+        </span>
+      )}
       {error && <span role="alert" className="text-[11px] text-red-700">{error}</span>}
     </>
   )

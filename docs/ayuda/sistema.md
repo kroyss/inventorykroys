@@ -1009,6 +1009,9 @@ Si la marcaste «paga al retirar» y al final pagó antes, toca **Ya pagó** arr
   imprime ahí). Cuando la retira: **Entregado** (concretada; con inventario se registra en Por confirmar como siempre).
   Si no viene: **No retiró** (no concretada; su etiqueta queda cancelada en Despachos; la devolución del pago, si la hay,
   va por fuera; un retiro ya cerrado no se vuelve a marcar: lo avisa como «ya se cerró como Entregado / No retiró»).
+  **Deshacer** (02-12): si marcaste «No retiró» por error, en la cabecera de Mensajes («Retiro personal · no retiró») toca
+  **Deshacer**: vuelve a «por retirar» (la unidad otra vez apartada), sale de «No se concretó» y, si era una entrega ya
+  pagada, su etiqueta vuelve al lote de Despachos. No se puede si la venta ya se calificó en MercadoLibre.
   **Quitar** la deja como venta normal y quita el pedido de entrega.
 - Si el comprador termina llenando MercadoEnvíos: **Cambió a MercadoEnvíos**, igual que con una agencia.
 
@@ -1143,7 +1146,8 @@ Le escribe a cada comprador su **número de guía** por MercadoLibre, después d
    final).
 3. **Reportar por API:** el sistema le escribe a cada comprador solo. Puedes cerrar la pantalla o
    bloquear el teléfono. Antes de cada envío revisa la conversación para no repetirle la guía a nadie. Opción
-   «Reportar solo al cerrar la jornada».
+   «Reportar solo al cerrar la jornada» (si la jornada solo tuvo canceladas, apartadas o entregas personales, no se
+   arranca: no hay a quién avisar).
 
 **Mensajes:** puedes tener varias versiones (se elige una al azar por comprador) y un texto final que se agrega a
 todas (ej. «¡Gracias por comprar en MI TIENDA!»). **MercadoLibre rechaza links de Facebook** (incluso acortados);

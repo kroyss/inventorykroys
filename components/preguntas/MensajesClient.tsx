@@ -154,6 +154,17 @@ export default function MensajesClient({ pack: packPedido = null, miIA = false, 
       .then(d => { if (d?.conversacion) { setAbierta(d.conversacion); if (window.innerWidth < 1024) window.scrollTo({ top: 0 }) } })
       .catch(() => setError('No se pudo abrir la conversación'))
   }
+  // 02-12 (QA): tras Quitar / Cambió a ME / No retiró, la cabecera de la conversación abierta («· despachada …») se
+  // vuelve a leer: venía de la lista y quedaba vieja hasta recargar la página.
+  const refrescarConv = (pack: string) => {
+    fetch(`/api/mensajes/de-venta?numero=${pack}`).then(r => r.ok ? r.json() : null)
+      .then(d => {
+        const n = d?.conversacion as Conversacion | undefined
+        if (!n || n.pack_id !== pack) return
+        setAbierta(a => a?.pack_id === pack ? { ...a, ...n } : a)
+        setEnVentana(a => a?.pack_id === pack ? { ...a, ...n } : a)
+      }).catch(() => {})
+  }
   const enSeg = vista === 'sin_leer' && seg !== 'todas' && !!segDatos?.senal
   // Link directo a una conversación (/mensajes?pack=…, p. ej. desde Calificaciones → "Escribirle"): abre
   // Atendidas con esa conversación (si no está en la lista, la pide sola) y la trae a la vista en el celular.
@@ -218,7 +229,7 @@ export default function MensajesClient({ pack: packPedido = null, miIA = false, 
           {subConfig === 'datos' && rapidas.esAdmin && <><p className="text-xs text-neutral-500">Son los mismos datos que en Preguntas: lo que guardes aquí lo usan las dos IA.</p><DatosProductos /></>}
           {enVentana && (
             <Ventana ancha titulo={`Conversación con ${enVentana.comprador_nombre || enVentana.comprador_nick || 'el comprador'}`} onCerrar={() => setEnVentana(null)}>
-              <Hilo key={enVentana.pack_id} c={enVentana} rapidas={rapidas.lista} onCambio={() => { cargar(); cargarSeg() }} />
+              <Hilo key={enVentana.pack_id} c={enVentana} rapidas={rapidas.lista} onCambio={() => { cargar(); cargarSeg() }} onEnvio={() => refrescarConv(enVentana.pack_id)} />
             </Ventana>
           )}
           {subConfig === 'ia_prueba' && iaPrueba && <MensajesIAPrueba onAbrir={abrirEnVentana} onMiIA={miIA ? () => abrirConfig('mi_ia') : undefined} />}
@@ -293,7 +304,7 @@ export default function MensajesClient({ pack: packPedido = null, miIA = false, 
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
                   Volver a la lista
                 </button>
-                <Hilo key={abierta.pack_id} c={abierta} rapidas={rapidas.lista} onCambio={() => { cargar(); cargarSeg() }} />
+                <Hilo key={abierta.pack_id} c={abierta} rapidas={rapidas.lista} onCambio={() => { cargar(); cargarSeg() }} onEnvio={() => refrescarConv(abierta.pack_id)} />
               </div>
             : <div className="hidden lg:block bg-white rounded-xl border border-dashed border-neutral-200 p-10 text-center text-sm text-neutral-400">Elige una conversación</div>}
         </div>
@@ -330,7 +341,7 @@ function compradorAntes(ms: { propio: boolean; texto: string }[], i: number) {
 /** Venta en bolívares con su precio en dólares (si la moneda ya es USD no se repite). */
 const conUsd = (it: { usd?: number | null; moneda?: string | null }) => it.usd != null && it.moneda !== 'USD'
 
-export function Hilo({ c, rapidas, onCambio, soloLectura = false, sinNotas = false }: { c: Conversacion; rapidas: MensajeRapido[]; onCambio: () => void; soloLectura?: boolean; sinNotas?: boolean }) {
+export function Hilo({ c, rapidas, onCambio, onEnvio, soloLectura = false, sinNotas = false }: { c: Conversacion; rapidas: MensajeRapido[]; onCambio: () => void; /** Cambió el envío por fuera: releer la cabecera. */ onEnvio?: () => void; soloLectura?: boolean; sinNotas?: boolean }) {
   const [mensajes, setMensajes] = useState<Mensaje[] | null>(null)
   const [corregirIA, setCorregirIA] = useState(false)   // 28-11: «Corregir a la IA» (permiso de Mi IA)
   const [comprador, setComprador] = useState<{ nick: string | null; nombre: string | null } | null>(null)
@@ -472,7 +483,7 @@ export function Hilo({ c, rapidas, onCambio, soloLectura = false, sinNotas = fal
           {/* 01-12: «Envío por fuera» = una sola entrada → Otra agencia (mig 200: MRW, Domesa…) o Retiro personal (mig 203).
               Ya elegido, su estado. Solo VE con Despachos. */}
           {!soloLectura && <EnvioPorFueraEnCabecera pack={String(c.pack_id)}
-            adjuntos={(mensajes ?? []).filter(m => !m.propio).flatMap(m => m.adjuntos)} onCambio={onCambio} />}
+            adjuntos={(mensajes ?? []).filter(m => !m.propio).flatMap(m => m.adjuntos)} onCambio={() => { onCambio(); onEnvio?.() }} />}
           {/* Informativo (sin protagonismo): si su guía ya salió en Despachos. Pudo despacharse sin registrarlo aquí. */}
           {c.cancelada
             ? <span className="text-neutral-400">· cancelada en ML</span>

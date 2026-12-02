@@ -3,14 +3,14 @@ import { z } from 'zod'
 import { apiError } from '@/lib/apiError'
 import { getSessionDb, unauthorized } from '@/lib/session'
 import { despachosForbidden } from '@/lib/despachos'
-import { llevaInventario } from '@/lib/modulos'
+import { llevaInventario, ventasDesdeML } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
-import { cerrarRetiro, ErrorRetiro, estadoRetiro, listaApartadosLocales, listaRetiros, marcarRetiro, quitarRetiro } from '@/lib/retiros'
+import { cerrarRetiro, deshacerNoRetiro, ErrorRetiro, estadoRetiro, listaApartadosLocales, listaRetiros, marcarRetiro, quitarRetiro } from '@/lib/retiros'
 
 /**
  * Retiro personal (01-12, mig 203; lib/retiros.ts).
  *   GET  ?pack=N → estado de esa venta (cabecera de Mensajes) · GET sin pack → las por retirar (Despachos → Retiros)
- *   POST { pack, accion: marcar | quitar | entregado | no_retiro }
+ *   POST { pack, accion: marcar | quitar | entregado | no_retiro | deshacer }
  * VE con Despachos + ver Mensajes, Despachos o Ventas.
  */
 async function sesion() {
@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
 
 const Schema = z.object({
   pack: z.string().regex(PACK, 'Venta inválida'),
-  accion: z.enum(['marcar', 'quitar', 'entregado', 'no_retiro']),
+  accion: z.enum(['marcar', 'quitar', 'entregado', 'no_retiro', 'deshacer']),
 })
 
 export async function POST(req: NextRequest) {
@@ -57,6 +57,8 @@ export async function POST(req: NextRequest) {
     const userId = parseInt(s.session.user.id, 10)
     const estado = b.accion === 'marcar' ? await marcarRetiro(s.db, b.pack, userId)
       : b.accion === 'quitar' ? await quitarRetiro(s.db, b.pack, userId)
+      // 02-12: deshacer un «No retiró» marcado por error.
+      : b.accion === 'deshacer' ? await deshacerNoRetiro(s.db, b.pack, userId, ventasDesdeML(s.session.user))
       : await cerrarRetiro(s.db, b.pack, b.accion, userId, llevaInventario(s.session.user))
     return NextResponse.json({ ok: true, ...estado })
   } catch (err) {

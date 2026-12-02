@@ -10,6 +10,7 @@ import { NextResponse } from 'next/server'
 import type { Pool } from 'pg'
 import { dbEmpresa, dbGlobal } from '@/lib/db'
 import { ES_STAGING, MENSAJE_STAGING_REPORTADOR } from '@/lib/entorno'
+import { SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
 
 // MercadoLibre corta el mensaje en 350 caracteres SIN AVISAR (main_reportador.py).
 export const LIMITE_CARACTERES = 350
@@ -222,7 +223,10 @@ export async function crearOrdenesAuto(db: Pick<Pool, 'query'>, jornadaId: numbe
                        WHERE o.equipo_id = q.id AND o.estado IN ('PENDIENTE', 'EN_CURSO'))
        AND EXISTS (SELECT 1 FROM despacho_etiquetas e
                    JOIN despacho_lotes l ON l.id = e.lote_id
-                   WHERE l.jornada_id = $1 AND e.impresa AND NOT e.reimpresion AND l.status = 'GENERADO')`,
+                   WHERE l.jornada_id = $1 AND e.impresa AND NOT e.reimpresion AND l.status = 'GENERADO'
+                     -- 02-12 (QA): sin apartadas (canceladas, en espera, enviadas por fuera) ni entregas personales:
+                     -- con solo eso no hay a quién avisar y la orden corría vacía.
+                     AND e.apartado IS NULL AND NOT COALESCE(${SQL_ES_ENTREGA('e')}, false))`,
     [jornadaId, userId])
   return rowCount ?? 0
 }

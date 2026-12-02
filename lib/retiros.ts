@@ -16,6 +16,7 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf
 import { ML_CONCRETA_SOLA_DIAS } from '@/lib/noConcretada'
 import { SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
 import { archivarPagos } from '@/lib/pagosQuitados'
+import { conectarVenta } from '@/lib/pagosME'
 
 export type EstadoRetiro = 'espera' | 'entregado' | 'no_retiro'
 
@@ -73,7 +74,7 @@ export async function marcarRetiro(db: Pool, pack: string, userId: number) {
   const e = await estadoRetiro(db, pack)
   // 02-12 (QA): ya cerrado (Entregado / No retiró) no es «ya marcada»: decirlo como es.
   if (e.estado === 'entregado') throw new ErrorRetiro('Este retiro personal ya se cerró como «Entregado»')
-  if (e.estado === 'no_retiro') throw new ErrorRetiro('Este retiro personal ya se cerró como «No retiró»: la venta quedó como no concretada')
+  if (e.estado === 'no_retiro') throw new ErrorRetiro('Este retiro personal ya se cerró como «No retiró»: si fue un error, toca «Deshacer» en la conversación de Mensajes')
   if (e.estado) throw new ErrorRetiro('Esta venta ya está marcada como retiro personal')
   if (!e.disponible) throw new ErrorRetiro(e.motivo ?? 'No se puede en esta venta')
   await db.query(
@@ -159,6 +160,46 @@ export async function cerrarRetiro(db: Pool, pack: string, accion: 'entregado' |
   } finally {
     client.release()
   }
+  return estadoRetiro(db, pack)
+}
+
+/**
+ * 02-12 (QA, el dueño): deshacer un «No retiró» marcado por error. La venta vuelve a «por retirar» (la unidad otra vez
+ * apartada) y sale de «No se concretó». Si era una entrega ya pagada, su pedido seguía guardado (No retiró no lo borra):
+ * su etiqueta vuelve a Despachos como una nueva (la cancelada queda de historial). No se puede si la venta ya se
+ * calificó en MercadoLibre (ML no deja cambiar la calificación) ni si se canceló en ML.
+ */
+export async function deshacerNoRetiro(db: Pool, pack: string, userId: number, desdeML: boolean) {
+  const e = await estadoRetiro(db, pack)
+  if (e.estado !== 'no_retiro') throw new ErrorRetiro('Esta venta no está marcada como «No retiró»')
+  const { rows: [o] } = await db.query(
+    `SELECT bool_or(o.cal_vendedor IS NOT NULL) AS calificada, bool_or(o.estado = 'cancelled') AS cancelada
+     FROM ml_ordenes o WHERE ${PACK_SQL}`, [pack])
+  if (o?.cancelada) throw new ErrorRetiro('La venta está cancelada en MercadoLibre: no se puede deshacer')
+  if (o?.calificada) throw new ErrorRetiro('Ya se calificó en MercadoLibre como no concretada: ML no deja cambiarlo')
+  const client = await db.connect()
+  try {
+    await client.query('BEGIN')
+    const { rowCount } = await client.query(
+      `UPDATE ml_ordenes o SET retiro_estado = 'espera', retiro_cerrado_at = NULL, retiro_cerrado_por = NULL
+       WHERE ${PACK_SQL} AND o.retiro_estado = 'no_retiro'`, [pack])
+    if (!rowCount) throw new ErrorRetiro('Otra persona ya la cambió')
+    // Solo la marca que puso «No retiró» (una «No se concretó» puesta a mano por otro motivo se respeta).
+    await client.query(
+      `UPDATE ml_ordenes o SET no_concretada_at = NULL, no_concretada_motivo = NULL, no_concretada_nota = NULL, no_concretada_por = NULL
+       WHERE ${PACK_SQL} AND o.no_concretada_motivo = 'no_retiro' AND o.cal_vendedor IS NULL`, [pack])
+    await client.query('COMMIT')
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {})
+    throw err
+  } finally {
+    client.release()
+  }
+  // Entrega ya pagada: su etiqueta vuelve al lote pendiente (guiaALote no mira las canceladas: entra una nueva).
+  const { rows: [p] } = await db.query(
+    `SELECT venta FROM me_pagos WHERE (venta = $1 OR venta IN (SELECT id::text FROM ml_ordenes WHERE COALESCE(pack_id, id) = $1::bigint))
+       AND origen = 'agencia' AND agencia_cobro = 'entrega' LIMIT 1`, [pack])
+  if (p) await conectarVenta(db, p.venta, userId, desdeML).catch(err => console.error('[retiros] deshacer: conectarVenta', pack, err))
   return estadoRetiro(db, pack)
 }
 
