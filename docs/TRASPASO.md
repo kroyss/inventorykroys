@@ -20,6 +20,7 @@
 10. **Commit y push los hago yo** (agente), con el trailer de coautoría. Rama de trabajo: `importar-ml`; producción = `main` (`git push origin importar-ml:main`).
 11. Nunca `docker compose down` ni `prune --volumes` en el VPS. No esperar deploys con `pgrep -f` (se encuentra a sí mismo).
 12. **País en cada cambio (desde 02-12-2026): [VE], [CO] o [Ambos].** Venezuela y Colombia comparten el código pero crecen distinto. Toda propuesta y todo commit empiezan con la etiqueta. **[Ambos]** o algo compartido (Ventas, Inventario, Calificaciones, Por confirmar, IA): antes de pedir OK, dos líneas «En Venezuela: … / En Colombia: …» y prueba en staging con las dos empresas (SolucionesMC VE id 1 y CO id 2). **[VE]** o **[CO]**: demostrar que el otro país no cambia (consulta o condición). Nunca otro producto ni otra copia del código; lo de un país se separa por `country`/`site_id` o módulo. Ojo: en MLV también hay órdenes `paid`: para «es Colombia» mirar el país o `site_id`, no el estado. Plan de Colombia: `docs/propuesta-colombia.md` (local, no se sube: trae cifras del negocio).
+13. **Nada falla en silencio (desde 02-12-2026).** Si algo no se guarda, se descarta o se recorta (una regla, un dato, un pedido a ML), se le dice al usuario en pantalla y queda en el log; nunca un `catch` vacío, un recorte sin aviso ni un «Guardado» cuando no se guardó. Origen: las «Correcciones de mi equipo» se borraban solas (tope de 1.500 letras y el autoguardado de Mi IA pisándolas) y 4 cuentas perdieron 21 reglas sin que nadie se enterara.
 
 ## 2. Infraestructura y deploy
 

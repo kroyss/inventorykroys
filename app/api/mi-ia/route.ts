@@ -9,6 +9,7 @@ import { leerMiIA, MI_IA_KEY, textoMiIA, datoDeContacto } from '@/lib/miIA'
 import { CLAVE_AUTO, autoTodo } from '@/lib/mensajesIAPrueba'
 import type { Pool } from 'pg'
 import { pruebasQuedan } from '@/lib/miIAPruebasTope'
+import { unirCorrecciones, TITULO_CORRECCIONES } from '@/lib/miIAPruebas'
 
 async function mensajesAuto(db: Pool) {
   const { rows: [a] } = await db.query(`SELECT value FROM app_settings WHERE key = $1`, [CLAVE_AUTO])
@@ -52,9 +53,13 @@ export async function PUT(req: NextRequest) {
   const s = await sesion()
   if ('error' in s) return s.error
   try {
-    const p = Esquema.safeParse(await req.json())
+    const cuerpo = await req.json()
+    const p = Esquema.safeParse(cuerpo)
     if (!p.success) return NextResponse.json({ error: p.error.message }, { status: 400 })
-    const c = p.data
+    // 02-12: la lista «Correcciones de mi equipo» tal como la cargó el formulario (lib/miIAPruebas.ts, unirCorrecciones).
+    const base = typeof cuerpo?.correccionesBase === 'string' ? cuerpo.correccionesBase : cuerpo?.correccionesBase === null ? null : undefined
+    const { rows: [ant] } = await s.db.query(`SELECT value FROM app_settings WHERE key = $1`, [MI_IA_KEY])
+    const c = unirCorrecciones(p.data, leerMiIA(ant?.value), base)
     // MercadoLibre borra o sanciona teléfonos, correos y links: no se dejan en lo que la IA repite siempre.
     for (const [campo, v] of [['La oferta fija', c.oferta?.texto], ['El saludo', c.tono?.saludo], ['La despedida', c.tono?.despedida]] as const) {
       if (datoDeContacto(v)) return NextResponse.json({ error: `${campo} tiene un teléfono, correo o link: MercadoLibre borra o sanciona esas respuestas.` }, { status: 400 })
@@ -65,6 +70,7 @@ export async function PUT(req: NextRequest) {
        ON CONFLICT (empresa_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`, [MI_IA_KEY, valor])
     // 12-11 (el dueño): con Mi IA guardado, las «Políticas para la IA» viejas quedan desechadas: se borran.
     await s.db.query(`DELETE FROM app_settings WHERE key = 'preguntas_politicas'`)
-    return NextResponse.json({ ok: true })
+    // Devuelve la lista que quedó guardada: el formulario la toma como nueva base (y muestra las reglas que se sumaron).
+    return NextResponse.json({ ok: true, correcciones: c.extras?.find(x => x.titulo === TITULO_CORRECCIONES)?.texto ?? null })
   } catch (err) { return apiError(err) }
 }

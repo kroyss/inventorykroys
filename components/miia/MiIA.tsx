@@ -489,6 +489,16 @@ const ACEPTO = 'La IA responde en tu nombre.\n\nSolo salen solas las respuestas 
 // usuario corrige se aprende: dato del producto → Datos del producto; regla → Mi IA «Correcciones de mi equipo».
 type MarcaCaso = { marca: 'bien' | 'mal' | null; error?: string | null; correccion?: string | null; aprendido?: { producto?: string; regla?: string; reglaError?: string } | null }
 const TITULO_CORRECCIONES = 'Correcciones de mi equipo'
+const textoCorrecciones = (c: { extras?: { titulo: string; texto: string }[] } | null | undefined) =>
+  c?.extras?.find(x => x.titulo === TITULO_CORRECCIONES)?.texto ?? null
+function conCorrecciones(c: Config, texto: string | null): Config {
+  if (texto === null) return c
+  const xs = [...(c.extras ?? [])]
+  const i = xs.findIndex(x => x.titulo === TITULO_CORRECCIONES)
+  if (i >= 0) xs[i] = { ...xs[i], texto, siempre: true }
+  else xs.push({ titulo: TITULO_CORRECCIONES, texto, siempre: true })
+  return { ...c, extras: xs, extrasNoAplica: false }
+}
 type PruebaG = { id: string | null; creado_at: string; casos: Caso[]; marcas: Record<string, MarcaCaso> }
 const aCaso = (x: Caso & { pregunta?: string; mensaje?: string }): Caso => ({ ...x, texto: x.texto ?? x.pregunta ?? x.mensaje ?? '' })
 const fechaPrueba = (s: string) => new Date(s).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -750,7 +760,7 @@ function filasPase(c: Config, propuesto: Partial<Config>): Fila[] {
   return out
 }
 
-function PasarPoliticas({ c, pase, onListo, onCerrar }: { c: Config; pase: Pase; onListo: () => void; onCerrar: () => void }) {
+function PasarPoliticas({ c, pase, onListo, onCerrar, correccionesBase }: { c: Config; pase: Pase; onListo: () => void; onCerrar: () => void; correccionesBase: string | null }) {
   const filas = filasPase(c, pase.propuesto)
   const extras = pase.propuesto.extras ?? []
   const [elige, setElige] = useState<Record<string, 'mi' | 'pol'>>({})
@@ -762,7 +772,7 @@ function PasarPoliticas({ c, pase, onListo, onCerrar }: { c: Config; pase: Pase;
     for (const f of filas) if (f.estado === 'nuevo' || (f.estado === 'choca' && elige[f.id] === 'pol')) final[f.id] = f.valor
     if (extras.length) { final.extras = [...(c.extras ?? []), ...extras].slice(0, 12); delete final.extrasNoAplica }
     setGuardando(true); setError(null)
-    const r = await fetch('/api/mi-ia/politicas', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ miIA: final }) })
+    const r = await fetch('/api/mi-ia/politicas', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ miIA: final, correccionesBase }) })
     const d = await r.json().catch(() => ({}))
     setGuardando(false)
     if (!r.ok) { setError(d.error ?? 'No se pudo guardar'); return }
@@ -866,6 +876,7 @@ export default function MiIA({ inicial = null, frenosInicial = null }: { inicial
     }
     setDatos(d); if (d.miIA) setC(d.miIA); setSugeridos([])
     ultimoGuardado.current = d.miIA ? JSON.stringify(d.miIA) : null
+    corrBase.current = textoCorrecciones(d.miIA)
   }
   useEffect(() => { cargar() }, [])
   // Desde las recomendaciones de la prueba (09-11): abre el tema de Mi IA que hay que mejorar ('*' = todos).
@@ -878,6 +889,9 @@ export default function MiIA({ inicial = null, frenosInicial = null }: { inicial
   // 11-11 (el dueño: "demora al pasar de tema"): sin cambios no se guarda nada, y los guardados van en fila (uno detrás
   // de otro) para que uno lento no pise al siguiente.
   const ultimoGuardado = useRef<string | null>(null)
+  // 02-12: la lista «Correcciones de mi equipo» tal como se cargó. Va con cada guardado para que el servidor no borre las
+  // reglas aprendidas después (en una prueba o con «Corregir a la IA») y devuelve la lista que quedó, que pasa a ser la base.
+  const corrBase = useRef<string | null>(null)
   const [dir, setDir] = useState<'adelante' | 'atras'>('adelante')
   const [guardadoOk, setGuardadoOk] = useState(false)
   const timerOk = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -903,11 +917,17 @@ export default function MiIA({ inicial = null, frenosInicial = null }: { inicial
     if (json === ultimoGuardado.current) return colaGuardar.current
     setGuardando(true); setError(null)
     const p = colaGuardar.current.then(async () => {
-      const r = await fetch('/api/mi-ia', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: json }).catch(() => null)
+      const r = await fetch('/api/mi-ia', { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...cuerpo, correccionesBase: corrBase.current }) }).catch(() => null)
       const d = await r?.json().catch(() => ({}))
       setGuardando(false)
       if (!r?.ok) { setError(d?.error ?? 'No se pudo guardar (revisa tu conexión)'); return false }
       ultimoGuardado.current = json
+      if (d?.correcciones !== undefined) {
+        corrBase.current = d.correcciones
+        // Se sumaron reglas aprendidas mientras el formulario estaba abierto: se muestran sin recargar.
+        if (d.correcciones !== textoCorrecciones(cuerpo)) setC(prev => conCorrecciones(prev, d.correcciones))
+      }
       setGuardadoOk(true)
       if (timerOk.current) clearTimeout(timerOk.current)
       timerOk.current = setTimeout(() => setGuardadoOk(false), 1800)
@@ -1127,7 +1147,7 @@ export default function MiIA({ inicial = null, frenosInicial = null }: { inicial
           <button type="button" onClick={() => recorrer(faltan)} className="px-4 py-2 rounded-lg bg-neutral-900 text-white text-sm">Continuar →</button>
         </div>
       )}
-      {pase && <PasarPoliticas c={c} pase={pase} onCerrar={() => setPase(null)} onListo={() => { setPase(null); cargar() }} />}
+      {pase && <PasarPoliticas c={c} pase={pase} correccionesBase={corrBase.current} onCerrar={() => setPase(null)} onListo={() => { setPase(null); cargar() }} />}
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
         {PASOS.map((p, i) => {
           const ok = p.lleno(c), r = ok ? resumen(p.id, c) : ''

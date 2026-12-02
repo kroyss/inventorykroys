@@ -329,6 +329,8 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
      Esa lista guarda hasta **6.000 letras** y **nunca se borra nada sola** (desde el 02-12; antes guardaba 1.500 y las
      más viejas se perdían sin aviso). Si se llena, te avisa que la regla no se guardó: borra las que ya no sirvan en
      Mi IA → Información extra y vuelve a guardar. Debajo de la lista ves cuántas letras llevas.
+     Si tenías Mi IA abierto mientras la IA aprendía algo (en una prueba o con «Corregir a la IA»), al guardar Mi IA
+     esas reglas nuevas **se conservan** y aparecen en la lista; lo que tú borraste o cambiaste a mano se respeta.
    - Arriba aparece **«Para mejorar»** con qué arreglar (un tema de Mi IA o la publicación) y un botón para ir directo.
    - A la izquierda (arriba en el celular) quedan las **pruebas anteriores**, con sus marcas y correcciones, para ver
      cómo va mejorando. También se abren con **Pruebas anteriores** en la tarjeta.

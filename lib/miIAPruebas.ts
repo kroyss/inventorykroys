@@ -141,3 +141,30 @@ export async function marcarCaso(db: Db, pruebaId: string, casoId: string, m: Ma
     [pruebaId, casoId, JSON.stringify(nueva)])
   return nueva
 }
+
+// ── Guardar Mi IA sin pisar lo aprendido (02-12) ──────────────────────────────────────────────────────────────────
+// El formulario de Mi IA guarda TODO el cuestionario (y se autoguarda). Si se cargó antes de una prueba, mandaba la lista
+// «Correcciones de mi equipo» vieja y borraba las reglas aprendidas mientras tanto (una cuenta perdió 5 con la lista a
+// medio llenar). El cliente manda `correccionesBase` (la lista tal como la cargó): las líneas que hoy están en la base y no
+// estaban al cargar son nuevas → se conservan arriba. Lo que el usuario borró o editó de lo que veía se respeta.
+const lineasCorr = (t: string | null | undefined) => (t ?? '').split('\n').map(l => l.trim()).filter(Boolean)
+const textoCorr = (c: { extras?: { titulo: string; texto: string }[] } | null | undefined) =>
+  c?.extras?.find(x => x.titulo === TITULO_CORRECCIONES)?.texto ?? null
+
+/** Devuelve el cuestionario a guardar con las correcciones nuevas de la base unidas (o el mismo si no hay nada que unir). */
+export function unirCorrecciones<T extends { extras?: { titulo: string; texto: string; palabras?: string; siempre?: boolean }[] }>(
+  entrante: T, enBase: { extras?: { titulo: string; texto: string }[] } | null, base: string | null | undefined): T {
+  if (base === undefined) return entrante                      // cliente viejo (antes de este arreglo): como siempre
+  const enDb = lineasCorr(textoCorr(enBase))
+  const vistas = new Set(lineasCorr(base))
+  const entran = lineasCorr(textoCorr(entrante))
+  const nuevas = enDb.filter(l => !vistas.has(l) && !entran.includes(l))
+  if (!nuevas.length) return entrante
+  const extras = [...(entrante.extras ?? [])]
+  const i = extras.findIndex(x => x.titulo === TITULO_CORRECCIONES)
+  const texto = [...nuevas, ...entran].join('\n')
+  if (i >= 0) extras[i] = { ...extras[i], texto, siempre: true }
+  else if (extras.length < 12) extras.push({ titulo: TITULO_CORRECCIONES, texto, siempre: true })
+  else return entrante
+  return { ...entrante, extras }
+}
