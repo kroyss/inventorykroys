@@ -46,17 +46,18 @@ function Icono({ d, className = 'h-5 w-5' }: { d: string; className?: string }) 
 
 // 15-11 (el dueño): textos al día (la IA ya responde sola, rentabilidad en vez de margen) y lo que faltaba; máximo 6
 // puntos por tarjeta. `etiqueta`: el aviso de la tarjeta (Inventario en Completo, abierto desde el 21-11).
-const HACEMOS: { t: string; i: string; d: string; x: string[]; etiqueta?: string }[] = [
-  { t: 'Automatizaciones', i: I.rayo, d: 'Lo que te quita el día, resuelto en un solo lugar para todas tus cuentas y tu equipo.',
+// 02-12: `a` = su sección en /como-funciona («Ver cómo funciona →» en la tarjeta).
+const HACEMOS: { t: string; i: string; d: string; x: string[]; etiqueta?: string; a: string }[] = [
+  { t: 'Automatizaciones', i: I.rayo, a: 'preguntas', d: 'Lo que te quita el día, resuelto en un solo lugar para todas tus cuentas y tu equipo.',
     x: ['La IA responde tus preguntas sola, con los datos de tu negocio', 'Mensajes de tus ventas y seguimiento de cada cliente',
         'Calificaciones en lote, pedidos de cambio y alertas de contradictorias', 'Guías del día con el detalle del producto y manifiesto',
         'Reportador: cada comprador recibe su guía en segundos', 'Avisos de stock y de todo por Telegram'] },
-  { t: 'Pagos MercadoEnvíos', i: I.pago, etiqueta: 'Nuevo', d: 'Los pagos y las guías del portal llegan solos, listos para verificar.',
+  { t: 'Pagos MercadoEnvíos', i: I.pago, a: 'pagos-me', etiqueta: 'Nuevo', d: 'Los pagos y las guías del portal llegan solos, listos para verificar.',
     x: ['Pagos y comprobantes traídos solos', 'Comprobación con tu estado de cuenta del banco', 'Las guías pasan directo a despachos'] },
-  { t: 'Inventario', i: I.caja, etiqueta: 'Plan Completo', d: 'Tu stock, tus ventas y tus ganancias al día, sin cuaderno ni Excel.',
+  { t: 'Inventario', i: I.caja, a: 'inventario', etiqueta: 'Plan Completo', d: 'Tu stock, tus ventas y tus ganancias al día, sin cuaderno ni Excel.',
     x: ['Ventas, compras y stock con aviso de reposición', 'Rentabilidad real después de comisión, envío y cambio',
         'Publicaciones y promociones en lote, en un clic', 'Top de vendidos y sugerencias de compra para los próximos meses'] },
-  { t: 'Radar de Oportunidades', i: I.radar, d: 'Qué se vende en MercadoLibre Venezuela, a qué precio real y qué está creciendo.',
+  { t: 'Radar de Oportunidades', i: I.radar, a: 'radar', d: 'Qué se vende en MercadoLibre Venezuela, a qué precio real y qué está creciendo.',
     x: ['Lo más vendido, categoría por categoría', 'Tendencias validadas con Google Trends', 'Competencia y señales de demanda'] },
 ]
 
@@ -81,8 +82,7 @@ export default async function InicioPage() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
           <span className="text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></span>
           <span className="flex items-center gap-4">
-            <a href="/guias" className="hidden text-sm font-medium text-neutral-300 transition hover:text-white sm:inline">Guías</a>
-            <a href="/calculadora" className="hidden text-sm font-medium text-neutral-300 transition hover:text-white sm:inline">Calculadora</a>
+            <a href="/como-funciona" className="text-sm font-medium text-neutral-300 transition hover:text-white">Cómo funciona</a>
             <a href={PRECIOS} className="text-sm font-medium text-neutral-300 transition hover:text-white">Precios</a>
             <a href={LOGIN} className="rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5">Entrar</a>
           </span>
@@ -176,6 +176,9 @@ export default async function InicioPage() {
                     </li>
                   ))}
                 </ul>
+                <a href={`/como-funciona#${h.a}`} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-lime-700 hover:text-lime-800">
+                  Ver cómo funciona <span aria-hidden="true">→</span>
+                </a>
               </li>
             ))}
           </ul>
@@ -327,8 +330,8 @@ export default async function InicioPage() {
 
       <footer className="border-t border-neutral-200 py-6 text-center text-xs text-neutral-400">
         <nav className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-neutral-500">
+          <a href="/como-funciona" className="hover:text-neutral-800">Cómo funciona</a>
           <a href="/guias" className="hover:text-neutral-800">Guías</a>
-          <a href="/calculadora" className="hover:text-neutral-800">Calculadora de ganancia</a>
           <a href="/tasa" className="hover:text-neutral-800">Tasa BCV</a>
           <a href="/precios" className="hover:text-neutral-800">Precios</a>
           <a href="/despegue" className="hover:text-neutral-800">Programa Despegue</a>

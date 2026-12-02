@@ -26,7 +26,7 @@
 | `llms.txt` para asistentes de IA | `app/llms.txt/route.ts` |
 | Metadatos, canónica en la raíz y vista previa al compartir | `lib/seo.tsx` → `metaPublica()` |
 | Datos estructurados: Organización (inicio), Producto con precios + Preguntas (precios), Artículo + Migas + Preguntas (guías), App web (calculadora) | `lib/seo.tsx` + cada página |
-| Calculadora pública de ganancia ML VE | `/calculadora` (`components/publico/Calculadora.tsx`) |
+| «Cómo funciona»: UNA página con todo el sistema y capturas (pedido del dueño: no una página por servicio). La calculadora se quitó (no le gustó): /calculadora redirige aquí | `/como-funciona` |
 | Guías (6) | `/guias`, contenido en `lib/guias.ts` |
 | Tasa BCV con texto y título para buscadores | `/tasa` |
 | Enlaces internos: menú y pie con Guías / Calculadora / Tasa | inicio, precios, páginas nuevas |
@@ -38,7 +38,7 @@ portada. Hay que dejar pasar también las páginas públicas nuevas. Crear `/etc
 
 ```nginx
 # Posicionamiento web (02-12-2026): páginas públicas servidas en la raíz de elcomerciantedigital.com
-location ~ ^/(precios|calculadora|tasa|guias|guias/[a-z0-9-]+|robots\.txt|sitemap\.xml|llms\.txt)$ {
+location ~ ^/(como-funciona|precios|calculadora|tasa|guias|guias/[a-z0-9-]+|robots\.txt|sitemap\.xml|llms\.txt)$ {
     include snippets/ecd_proxy.conf;
 }
 location ^~ /api/public/tasa/ {

@@ -17,7 +17,7 @@ export const TELEGRAM = 'https://t.me/elcomerciantedigital'
 export const YOUTUBE_PLAYLIST = 'https://www.youtube.com/playlist?list=PLECJe7v2_uYU'
 
 /** Páginas públicas del dominio raíz (van al sitemap; las guías se agregan aparte desde lib/guias.ts). */
-export const RUTAS_PUBLICAS = ['/', '/precios', '/calculadora', '/guias', '/despegue', '/tasa'] as const
+export const RUTAS_PUBLICAS = ['/', '/como-funciona', '/precios', '/guias', '/despegue', '/tasa'] as const
 /** Páginas públicas que viven solo en la app (formulario y legales): robots las deja leer, el resto de la app no. */
 export const RUTAS_APP_PUBLICAS = ['/registro', '/terminos', '/privacidad', '/fundadores', '/extension'] as const
 

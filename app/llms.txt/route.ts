@@ -17,7 +17,7 @@ export function GET() {
     '## Páginas',
     `- [Inicio](${SITIO}/): qué hacemos.`,
     `- [Planes y precios](${SITIO}/precios): ${PLANES.map(p => `${p.nombre} (${p.resumen.replace(/\.$/, '')})`).join('; ')}.`,
-    `- [Calculadora de ganancia de MercadoLibre Venezuela](${SITIO}/calculadora): comisión, envío gratis por peso y tasa BCV del día. Gratis.`,
+    `- [Cómo funciona](${SITIO}/como-funciona): cada parte del sistema con capturas (preguntas y mensajes con IA, calificaciones, guías ZOOM y TEALCA, reporte de guías, pagos de MercadoEnvíos, stock, inventario y Radar).`,
     `- [Tasa BCV hoy](${SITIO}/tasa): tasa oficial del día.`,
     `- [Programa Despegue](${SITIO}/despegue): 8 semanas de acompañamiento para vender en MercadoLibre Venezuela.`,
     `- [Prueba gratis 15 días](${APP}/registro)`,

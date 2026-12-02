@@ -83,9 +83,15 @@ export default async function PreciosPage() {
           <p className="mt-4 max-w-2xl leading-relaxed text-neutral-400 lg:text-lg">
             Eliges el plan según las herramientas que usas, y el precio según cuánto vendes. En bolívares a tasa BCV del día.
           </p>
-          <a href={REGISTRO} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-lime-400 px-5 py-3 text-sm font-semibold text-neutral-950 shadow-[0_8px_30px_-8px_rgba(163,230,53,0.6)] transition hover:bg-lime-300">
-            <Icono d={I.rayo} className="h-4 w-4" /> Prueba 15 días gratis
-          </a>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <a href={REGISTRO} className="inline-flex items-center gap-2 rounded-xl bg-lime-400 px-5 py-3 text-sm font-semibold text-neutral-950 shadow-[0_8px_30px_-8px_rgba(163,230,53,0.6)] transition hover:bg-lime-300">
+              <Icono d={I.rayo} className="h-4 w-4" /> Prueba 15 días gratis
+            </a>
+            {/* 02-12: lo que hace cada parte, con capturas (/como-funciona). */}
+            <a href="/como-funciona" className="inline-flex items-center gap-2 rounded-xl border border-lime-400/50 px-5 py-3 text-sm font-semibold text-lime-400 transition hover:border-lime-400 hover:bg-lime-400/10">
+              Ver cómo funciona
+            </a>
+          </div>
           <p className="mt-3 text-sm text-neutral-400">Incluye {CREDITOS_PRUEBA} créditos de IA. Sin tarjeta.</p>
         </div>
       </section>
@@ -258,8 +264,8 @@ export default async function PreciosPage() {
 
       <footer className="border-t border-neutral-200 py-6 text-center text-xs text-neutral-400">
         © {anio} El Comerciante Digital · <a href={INICIO} className="hover:text-neutral-700">Inicio</a> · <a href={`${APP}/login`} className="hover:text-neutral-700">Entrar</a>
+        {' · '}<a href="/como-funciona" className="hover:text-neutral-700">Cómo funciona</a>
         {' · '}<a href="/guias" className="hover:text-neutral-700">Guías</a>
-        {' · '}<a href="/calculadora" className="hover:text-neutral-700">Calculadora</a>
         {' · '}<a href={`${APP}/terminos`} className="hover:text-neutral-700">Términos</a>
         {' · '}<a href={`${APP}/privacidad`} className="hover:text-neutral-700">Privacidad</a>
       </footer>

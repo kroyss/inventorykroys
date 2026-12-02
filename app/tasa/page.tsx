@@ -35,8 +35,8 @@ export default async function TasaPage() {
             </div>
           ))}
           <p>
-            ¿Vendes en MercadoLibre? Calcula cuánto te queda de cada venta con la tasa de hoy en la{' '}
-            <a href="/calculadora" className="font-medium text-[#FFB020] underline underline-offset-2">calculadora de ganancia</a>, o lee las{' '}
+            ¿Vendes en MercadoLibre? Mira{' '}
+            <a href="/como-funciona" className="font-medium text-[#FFB020] underline underline-offset-2">cómo funciona El Comerciante Digital</a>, o lee las{' '}
             <a href="/guias" className="font-medium text-[#FFB020] underline underline-offset-2">guías para vender en MercadoLibre Venezuela</a>.
           </p>
         </div>

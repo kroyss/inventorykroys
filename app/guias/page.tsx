@@ -29,10 +29,10 @@ export default function GuiasPage() {
         </div>
         <div className="mt-10 rounded-2xl bg-neutral-950 p-6 text-white sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
-            <p className="font-semibold">Calculadora de ganancia de MercadoLibre</p>
-            <p className="mt-1 text-sm text-neutral-400">Comisión, envío y tasa BCV del día: cuánto te queda de verdad.</p>
+            <p className="font-semibold">Todas tus cuentas de MercadoLibre, en un solo lugar</p>
+            <p className="mt-1 text-sm text-neutral-400">Preguntas y mensajes con IA, guías ZOOM y TEALCA, pagos de MercadoEnvíos e inventario.</p>
           </div>
-          <a href="/calculadora" className="mt-4 inline-flex shrink-0 rounded-xl bg-lime-400 px-5 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-lime-300 sm:mt-0">Abrir la calculadora</a>
+          <a href="/como-funciona" className="mt-4 inline-flex shrink-0 rounded-xl bg-lime-400 px-5 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-lime-300 sm:mt-0">Ver cómo funciona</a>
         </div>
       </main>
       <Pie />

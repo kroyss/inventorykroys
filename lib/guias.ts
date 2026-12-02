@@ -58,7 +58,7 @@ export const GUIAS: Guia[] = [
       ] },
       { h: '4. Pon un precio que te deje ganancia', b: [
         'El error más común al empezar es publicar al precio de la competencia sin hacer la cuenta. Del precio publicado hay que restar la **comisión de MercadoLibre**, el **costo de envío** que te toque y el **costo de la mercancía**. Lo que queda es tu ganancia real.',
-        'Haz la cuenta en segundos con la [calculadora de ganancia de MercadoLibre Venezuela](/calculadora).',
+        'La cuenta completa, con ejemplo, está en [comisión de MercadoLibre Venezuela](/guias/comision-mercadolibre-venezuela).',
       ] },
       { h: '5. Responde rápido', b: [
         'Una pregunta sin responder es una venta que se va a otra publicación. Responder en minutos, no en horas, se nota en las ventas. Mira [cómo responder preguntas más rápido](/guias/responder-preguntas-mercadolibre).',
@@ -79,7 +79,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'comision-mercadolibre-venezuela',
     titulo: 'Comisión de MercadoLibre Venezuela: cuánto te queda de cada venta',
-    descripcion: 'Cómo calcular lo que realmente te queda al vender en MercadoLibre Venezuela: comisión, envío, tasa de cambio y costo del producto, con ejemplo y calculadora.',
+    descripcion: 'Cómo calcular lo que realmente te queda al vender en MercadoLibre Venezuela: comisión, envío, tasa de cambio y costo del producto, con un ejemplo paso a paso.',
     resumen: 'De cada venta en MercadoLibre Venezuela te queda: el precio cobrado, menos la comisión de MercadoLibre (en las cuentas que manejamos ronda el 12 %), menos el envío que te toque, menos lo que te costó el producto. Si repones mercancía a una tasa distinta a la BCV, también hay que restar esa diferencia.',
     actualizada: '2026-12-02',
     lectura: 5,
@@ -98,8 +98,8 @@ export const GUIAS: Guia[] = [
         'Le sumaste un 100 % al costo, pero tu rentabilidad real es de 69,5 %: los otros 30,5 puntos se los llevaron la comisión y el envío. Y si además repones a una tasa más alta que la BCV, la ganancia baja todavía más.',
         { nota: 'Por eso conviene mirar la **rentabilidad sobre costo** (ganancia ÷ costo) después de MercadoLibre, no el recargo que le pusiste.' },
       ] },
-      { h: 'Hazlo con tus números', b: [
-        'La [calculadora de ganancia](/calculadora) hace esta cuenta con la tasa BCV del día: pones el costo, el precio y el peso, y te dice cuánto te queda, tu rentabilidad y a qué precio tendrías que publicar para ganar lo que quieres.',
+      { h: 'Para todo tu catálogo', b: [
+        'Hacer esta cuenta producto por producto toma tiempo. Con el Inventario del plan Completo ves la rentabilidad real de cada producto después de comisión, envío y cambio: [mira cómo funciona](/como-funciona#inventario).',
       ] },
       { h: 'Errores que se comen la ganancia', b: [
         { lista: [
@@ -114,7 +114,7 @@ export const GUIAS: Guia[] = [
       { p: '¿La comisión se cobra sobre el precio con descuento?', r: 'Se calcula sobre lo que paga el comprador, es decir, sobre el precio final después del descuento.' },
       { p: '¿Qué es la rentabilidad sobre costo?', r: 'Es lo que ganas por cada dólar que pusiste en mercancía: ganancia ÷ costo del producto. Si ganas $5 en un producto que te costó $10, tu rentabilidad es del 50 %.' },
     ],
-    accion: { texto: 'Calcula tu ganancia real con la tasa BCV de hoy.', ruta: '/calculadora', boton: 'Abrir la calculadora' },
+    accion: { texto: 'Rentabilidad real de cada producto, después de comisión, envío y cambio.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
   },
 
   {
@@ -145,7 +145,7 @@ export const GUIAS: Guia[] = [
       { p: '¿El peso es el del producto o el del paquete?', r: 'El del paquete como sale despachado, con su empaque. Pesa siempre con la caja o la bolsa incluida.' },
       { p: '¿Cada cuánto cambia la tabla?', r: 'MercadoLibre la ajusta cada cierto tiempo. Esta es la que usamos desde octubre de 2026; si tu cuenta muestra otra, guíate por la de tu cuenta.' },
     ],
-    accion: { texto: 'La calculadora te dice el mínimo para envío gratis según el peso.', ruta: '/calculadora', boton: 'Abrir la calculadora' },
+    accion: { texto: 'Promociones en lote sin perder el envío gratis, con el plan Completo.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
   },
 
   {
@@ -178,7 +178,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Puedo dar mi número de teléfono en una pregunta de MercadoLibre?', r: 'No. MercadoLibre no permite datos de contacto en las preguntas. Después de la compra, la conversación sigue por los mensajes de la venta.' },
       { p: '¿Es seguro responder con IA?', r: 'Sí, si la IA responde solo con los datos de tu negocio y deja las preguntas dudosas para que las respondas tú. Lo importante es revisar cómo responde antes de dejarla sola.' },
     ],
-    accion: { texto: 'Prueba gratis 15 días las preguntas con IA con tus propias ventas.', ruta: '/precios', boton: 'Ver planes y prueba gratis' },
+    accion: { texto: 'Mira cómo responde la IA las preguntas de tus cuentas, con los datos de tu negocio.', ruta: '/como-funciona#preguntas', boton: 'Ver cómo funciona' },
   },
 
   {
@@ -237,14 +237,14 @@ export const GUIAS: Guia[] = [
         ] },
       ] },
       { h: 'La tasa BCV de hoy', b: [
-        'Puedes ver la [tasa BCV del día](/tasa), actualizada varias veces al día, y hacer la cuenta completa en la [calculadora](/calculadora).',
+        'Puedes ver la [tasa BCV del día](/tasa), actualizada varias veces al día.',
       ] },
     ],
     preguntas: [
       { p: '¿Puedo publicar en dólares en MercadoLibre Venezuela?', r: 'Sí. Lo habitual es publicar en dólares y cobrar el equivalente en bolívares a la tasa BCV del día.' },
       { p: '¿Con qué tasa calculo mi ganancia?', r: 'Con la tasa a la que realmente repones tu mercancía. Si calculas solo con la BCV y repones a otra, tu ganancia real será menor de lo que crees.' },
     ],
-    accion: { texto: 'Haz la cuenta con la tasa BCV de hoy y la tasa a la que repones.', ruta: '/calculadora', boton: 'Abrir la calculadora' },
+    accion: { texto: 'Rentabilidad real de cada producto, después de comisión, envío y cambio.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
   },
 ]
 

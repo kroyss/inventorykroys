@@ -1,13 +1,13 @@
 import { SITIO, APP, INSTAGRAM, TELEGRAM } from '@/lib/seo'
 
-// Cabecera y pie de las páginas públicas nuevas (guías y calculadora, 02-12-2026). Mismo estilo que /inicio y /precios.
+// Cabecera y pie de las guías públicas (02-12-2026). Mismo estilo que /inicio y /precios.
 // Las páginas del sitio público van con ruta relativa (sirven igual en el dominio raíz y en la app); el inicio, el
 // login y el registro, con la dirección completa (viven en un dominio fijo).
 
 const MENU = [
-  { t: 'Guías', h: '/guias' },
-  { t: 'Calculadora', h: '/calculadora' },
+  { t: 'Cómo funciona', h: '/como-funciona' },
   { t: 'Precios', h: '/precios' },
+  { t: 'Guías', h: '/guias' },
 ]
 
 export function Cabecera() {
@@ -20,6 +20,7 @@ export function Cabecera() {
             <a key={m.h} href={m.h} className="hidden rounded-lg px-2.5 py-1.5 text-sm text-neutral-300 transition hover:bg-white/5 hover:text-white sm:inline-block">{m.t}</a>
           ))}
           <a href={`${APP}/login`} className="rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium transition hover:border-white/40 hover:bg-white/5">Entrar</a>
+          <a href={`${APP}/registro`} className="rounded-lg bg-lime-400 px-3.5 py-1.5 text-sm font-semibold text-neutral-950 transition hover:bg-lime-300">Prueba gratis</a>
         </nav>
       </div>
       {/* En el celular el menú va en una segunda fila (sin menú desplegable: son 3 enlaces). */}
@@ -38,8 +39,8 @@ export function Pie() {
     <footer className="border-t border-neutral-200 bg-white py-8 text-center text-xs text-neutral-500">
       <nav className="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-2 px-5 text-sm">
         <a href={`${SITIO}/`} className="hover:text-neutral-800">Inicio</a>
+        <a href="/como-funciona" className="hover:text-neutral-800">Cómo funciona</a>
         <a href="/guias" className="hover:text-neutral-800">Guías</a>
-        <a href="/calculadora" className="hover:text-neutral-800">Calculadora</a>
         <a href="/tasa" className="hover:text-neutral-800">Tasa BCV</a>
         <a href="/precios" className="hover:text-neutral-800">Precios</a>
         <a href="/despegue" className="hover:text-neutral-800">Programa Despegue</a>
