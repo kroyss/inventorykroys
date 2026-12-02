@@ -599,7 +599,8 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
           {f.retiroPersonal === 'espera' && <Etiqueta tono="ambar" title="Marcada en Mensajes: pasa a buscarlo y paga al retirar. La unidad queda apartada; no vence mientras espera. Cuando venga: Despachos → Retiros → Entregado">Retiro personal · por retirar</Etiqueta>}
           {f.retiroPersonal === 'entregado' && <Etiqueta tono="verde" title="Ya retiró y pagó: regístrala (ahí se descuenta del inventario)">✓ Retiro entregado · regístrala</Etiqueta>}
           {/* Solo vence la que no tiene pago (26-10: salía "Vence hoy" en una venta pagada y ya despachada). */}
-          {!f.vencida && !f.retiroPersonal && quedan <= 2 && (!f.pago || f.pago.verificacion === 'invalido') && <Etiqueta tono="rojo">{quedan <= 0 ? 'Vence hoy' : `Quedan ${quedan} día${quedan === 1 ? '' : 's'}`}</Etiqueta>}
+          {f.pagadaML && <Etiqueta tono="verde" title="MercadoLibre ya cobró esta venta: solo falta registrarla (ahí se descuenta del inventario)">✓ Pagada en ML</Etiqueta>}
+          {!f.vencida && !f.retiroPersonal && !f.pagadaML && quedan <= 2 && (!f.pago || f.pago.verificacion === 'invalido') && <Etiqueta tono="rojo">{quedan <= 0 ? 'Vence hoy' : `Quedan ${quedan} día${quedan === 1 ? '' : 's'}`}</Etiqueta>}
           <span className="text-[11px] text-neutral-400">
             compró {hace(f.fecha)}{f.pago?.at ? ` · pago traído ${hace(f.pago.at)}` : ''} · {f.cuenta}
           </span>

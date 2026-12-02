@@ -231,7 +231,10 @@ const BASE = `CASE WHEN o.fuera_at IS NOT NULL THEN o.fuera_at
          COALESCE(g.impresa, FALSE) AS guia_impresa, g.reportada_at, m.usa_despachos`
 /** El envío se canceló en Despachos («Ya no se envía» / «No se enviará»). */
 export const CANCELADA_DESP = `EXISTS (SELECT 1 FROM despacho_etiquetas ec WHERE ec.venta IN (o.id::text, o.pack_id::text) AND ec.apartado = 'cancelado')`
-const PAGO_ME = `EXISTS (SELECT 1 FROM me_pagos mp WHERE mp.venta IN (o.id::text, o.pack_id::text) AND mp.verificacion <> 'invalido')`
+// 02-12 (Colombia, fase 1): fuera de Venezuela ML cobra la venta (Mercado Pago) y la orden queda `paid`: eso ya es el pago.
+// En MLV las órdenes nunca vienen pagadas (el cobro va por fuera), así que VE no cambia.
+export const PAGO_ML = `(x.site_id <> 'MLV' AND o.estado = 'paid')`
+const PAGO_ME = `(EXISTS (SELECT 1 FROM me_pagos mp WHERE mp.venta IN (o.id::text, o.pack_id::text) AND mp.verificacion <> 'invalido') OR ${PAGO_ML})`
 /** 10-11 (caso Ainy): la empresa usa Pagos ME pero NO buscó los pagos después de que venció el plazo de esta venta: "sin
  *  pago" no es seguro (pudo pagar y el sistema no lo sabe). En vez de "no concretada" va a 'revisar' (decide una persona,
  *  nunca se califica sola). Tocando "Traer pagos y guías" se aclara sola. Quien no usa Pagos ME sigue igual. */

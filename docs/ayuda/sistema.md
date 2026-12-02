@@ -1885,7 +1885,8 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   (Ventas: Por confirmar, Por despachar, Borradores; Compras: Por finalizar, en camino; Inventario: sin stock, por reponer). **Ventas registradas** = las procesadas en Ventas (las de ML van abajo por cuenta). «antes N» = cuánto
   era antes, cuando la base es chica (si el período anterior no tuvo ventas, no hay gris ni «antes»). **Diferencial** = cuánto más cara está la tasa paralela que la oficial.
 - **Ventas:** **Por confirmar** = ventas de MercadoLibre que faltan registrar (verificas el pago y «Registrar venta»
-  descuenta del inventario). **Traer pagos y ventas** trae al instante las nuevas (con Pagos ME también pagos y guías,
+  descuenta del inventario). En **Colombia** MercadoLibre cobra la venta: la que ML ya cobró sale con «✓ Pagada en ML»,
+  no vence ni Calificaciones la toma como no concretada; solo falta registrarla. **Traer pagos y ventas** trae al instante las nuevas (con Pagos ME también pagos y guías,
   1 a 3 min); además llegan solas cada hora. **Comprobar con el banco** (con Pagos ME) cruza con el estado de cuenta
   (solo las ventas que siguen abiertas en la lista: no las despachadas por fuera, no concretadas ni de «Otra agencia»);
   **Ir a Despachos** salta a imprimir las guías. Estados: Borrador · Por despachar · Despachada · Local. **Nueva venta**:

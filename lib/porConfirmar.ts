@@ -10,7 +10,7 @@
 //     sigue siendo válida. Queda hasta registrarla o marcar el pago inválido (tope DIAS_CON_PAGO).
 //   - Sin pago, a los DIAS_MAX, o cancelada en ML: sale de la lista.
 import type { Pool } from 'pg'
-import { leerPlantillasCal, traerOrden } from '@/lib/calificacionesML'
+import { leerPlantillasCal, traerOrden, PAGO_ML } from '@/lib/calificacionesML'
 import { sqlFacturaIncluye } from '@/lib/invoicesServer'
 import type { MotivoNoConcretada } from '@/lib/noConcretada'
 
@@ -59,6 +59,8 @@ export interface PorConfirmar {
   vencida: boolean
   /** 10-11: vencida que ya se calificó como CONCRETADA en ML sin venta ni pago en el sistema: revisar. */
   concretadaSinVenta?: boolean
+  /** 02-12 (Colombia): ML ya la cobró (orden `paid`, fuera de MLV). No vence: solo falta registrarla. */
+  pagadaML?: boolean
   // Algún producto vinculado no alcanza en stock (con inventario): "No se concretó" propone el motivo "Sin stock".
   sinStock: boolean
   // Su guía ya está en Despachos (23-10): para no trabajarla dos veces.
@@ -96,8 +98,8 @@ export async function ventasPorConfirmar(db: Pool, desde: string | null = null) 
             p.banco_nivel, p.banco_motivo, p.banco_mov, p.banco_at,
             (SELECT CASE WHEN bool_or(e.reportado_at IS NOT NULL) THEN 'reportada' WHEN bool_or(e.impresa) THEN 'impresa' ELSE 'en_lote' END FROM despacho_etiquetas e
              WHERE e.venta IN (o.id::text, o.pack_id::text) AND e.apartado IS DISTINCT FROM 'cancelado') AS despacho,   -- 02-12: la cancelada no cuenta
-            (p.verificacion IS NULL OR p.verificacion = 'invalido') AND o.retiro_estado IS NULL AND o.fecha < NOW() - make_interval(days => $1) AS vencida,
-            o.retiro_estado,
+            (p.verificacion IS NULL OR p.verificacion = 'invalido') AND NOT ${PAGO_ML} AND o.retiro_estado IS NULL AND o.fecha < NOW() - make_interval(days => $1) AS vencida,
+            o.retiro_estado, ${PAGO_ML} AS pagada_ml,
             ($4::timestamptz IS NOT NULL AND o.fecha < $4) AS antes_inventario,
             o.cal_vendedor IS NOT NULL AS calificada, COALESCE(o.cal_concretada, FALSE) AS cal_concretada
      FROM ml_ordenes o
@@ -110,7 +112,7 @@ export async function ventasPorConfirmar(db: Pool, desde: string | null = null) 
      LEFT JOIN ml_conversaciones c ON c.pack_id = COALESCE(o.pack_id, o.id)
      WHERE o.fecha > NOW() - make_interval(days => GREATEST($2::int, $3::int))
        AND (o.fecha > NOW() - make_interval(days => $2)
-            OR ((p.verificacion <> 'invalido' OR o.retiro_estado IN ('espera', 'entregado')) AND o.fecha > NOW() - make_interval(days => $3)))
+            OR ((p.verificacion <> 'invalido' OR o.retiro_estado IN ('espera', 'entregado') OR ${PAGO_ML}) AND o.fecha > NOW() - make_interval(days => $3)))
        AND COALESCE(o.estado, '') <> 'cancelled' AND o.no_concretada_at IS NULL AND o.fuera_at IS NULL
        AND o.sin_inv_at IS NULL       -- mig 183: quitada de pendientes con «Sin inventario»
        AND o.venta_local_id IS NULL   -- mig 165: enlazada a la venta LOCAL que se registró a mano
@@ -203,6 +205,7 @@ export async function ventasPorConfirmar(db: Pool, desde: string | null = null) 
       escribio: escribioDe.get(r.numero) ?? [], nota: !!r.tiene_nota,
       vencida: r.vencida, sinStock, despacho: r.despacho ?? null,
       ...(r.antes_inventario ? { antesInventario: true } : {}),
+      ...(r.pagada_ml ? { pagadaML: true } : {}),
       ...(r.retiro_estado === 'espera' || r.retiro_estado === 'entregado' ? { retiroPersonal: r.retiro_estado } : {}),
       ...(r.vencida && r.calificada && r.cal_concretada ? { concretadaSinVenta: true } : {}),
       calificada: !!r.calificada,
