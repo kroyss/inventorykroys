@@ -7,6 +7,7 @@ import { despachosForbidden } from '@/lib/despachos'
 import { RESERVA_HORAS } from '@/lib/reportador'
 import { SIGUE_EN_ESPERA } from '@/lib/despachosApartados'
 import { sqlFacturaIncluye } from '@/lib/invoicesServer'
+import { archivarPagos } from '@/lib/pagosQuitados'
 
 // Envíos apartados (20-10, migración 107): sacar un envío puntual de Despachos / Reportador sin perderlo.
 //   GET  ?buscar=venta|guía → los que están "En espera" y, si se busca, los envíos que se pueden apartar.
@@ -161,7 +162,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, n: rowCount ?? 0 })
     }
     const { rows: [e] } = await db.query(
-      `SELECT e.id, e.venta, e.impresa, e.apartado, e.lote_id, e.reimpresion, e.reporte_estado, e.incluida, l.status AS lote_status,
+      `SELECT e.id, e.venta, e.carrier, e.impresa, e.apartado, e.lote_id, e.reimpresion, e.reporte_estado, e.incluida, l.status AS lote_status,
               (e.reporte_tomado_at > NOW() - make_interval(hours => ${RESERVA_HORAS})) AS tomado,
               j.status AS jornada_status
        FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id LEFT JOIN despacho_jornadas j ON j.id = l.jornada_id
@@ -177,6 +178,17 @@ export async function POST(req: NextRequest) {
       }
       if (concretada === undefined) await marcarCanceladaEnML(db, e.venta, userId, nota)
       else await marcarResultadoEnML(db, e.venta, userId, concretada, nota, !!anular)
+      // 02-12 (plan ZOOM/TEALCA: un solo lugar para deshacer): en una etiqueta de otra agencia / entrega personal,
+      // «No se enviará» también quita el pedido (como Quitar): el pago pasa al historial con su comprobante, sale de
+      // Pagos ME / Por confirmar y la entrega deja de estar por retirar.
+      if (e.carrier === 'AGENCIA' && e.venta) {
+        const deLaVenta = `(venta = $1 OR venta IN (SELECT id::text FROM ml_ordenes WHERE id::text = $1 OR pack_id::text = $1))`
+        const { rows: pp } = await db.query(`SELECT id FROM me_pagos WHERE ${deLaVenta} AND origen = 'agencia'`, [e.venta])
+        await archivarPagos(db, pp.map(r => r.id), 'no_se_envia', userId)
+        await db.query(
+          `UPDATE ml_ordenes SET retiro_estado = NULL, retiro_at = NULL, retiro_por = NULL, retiro_impreso_at = NULL
+           WHERE (id::text = $1 OR pack_id::text = $1) AND retiro_estado = 'espera'`, [e.venta])
+      }
       return null
     }
 

@@ -15,6 +15,7 @@ import type { Pool } from 'pg'
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import { ML_CONCRETA_SOLA_DIAS } from '@/lib/noConcretada'
 import { SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
+import { archivarPagos } from '@/lib/pagosQuitados'
 
 export type EstadoRetiro = 'espera' | 'entregado' | 'no_retiro'
 
@@ -111,8 +112,10 @@ async function quitarEntregaPagada(client: Pick<Pool, 'query'>, pack: string, us
             incluida = CASE WHEN e.impresa THEN e.incluida ELSE FALSE END
      WHERE (e.venta = $1 OR e.venta IN ${ids}) AND ${SQL_ES_ENTREGA('e')} AND e.apartado IS DISTINCT FROM 'cancelado'`,
     [pack, nota, userId])
-  await client.query(
-    `DELETE FROM me_pagos WHERE (venta = $1 OR venta IN ${ids}) AND origen = 'agencia' AND agencia_cobro = 'entrega'`, [pack])
+  // 02-12 (mig 207): el pago ya no se borra: pasa al historial con su comprobante (se recupera si vuelve a ir por fuera).
+  const { rows } = await client.query(
+    `SELECT id FROM me_pagos WHERE (venta = $1 OR venta IN ${ids}) AND origen = 'agencia' AND agencia_cobro = 'entrega'`, [pack])
+  await archivarPagos(client, rows.map(r => r.id), 'quitar', userId)
 }
 
 /**

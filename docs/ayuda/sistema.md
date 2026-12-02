@@ -1049,6 +1049,14 @@ comprobante o esa casilla.
   La venta en Ventas no cambia y después puedes volver a elegir agencia o retiro en **Envío por fuera**. No se puede si
   la guía de la agencia ya se cargó o se reportó. Es lo que hay que usar para «deshacer» un envío por fuera: **Descartar**
   en Despachos solo tira el lote de etiquetas, el pedido sigue en la venta.
+- **El pago nunca se pierde** (02-12): Quitar, Cambió a MercadoEnvíos, Quitar retiro y «No se enviará» ya no borran el
+  pago: queda guardado en el historial con su comprobante y quién lo verificó. Si después vuelves a mandar esa venta por
+  otra agencia o «Ya pagó», la ventana dice «Se usa el pago del pedido anterior…» y no pide el comprobante otra vez (si
+  estaba verificado, sigue verificado; si subes uno nuevo, vuelve a «por verificar»).
+- **Un solo lugar para deshacer** (02-12): en Despachos, una etiqueta de otra agencia o de entrega personal se aparta
+  igual que una de ZOOM/TEALCA: «Todavía no sale», «Ya la envié» o **«No se enviará»**, que además quita el pedido (como
+  Quitar: el pago pasa al historial, sale de Pagos ME / Por confirmar y la entrega deja de estar por retirar). Los botones
+  de Mensajes y Por confirmar hacen lo mismo.
 - Si después vuelves a elegir agencia o retiro «Ya pagó» en esa venta, se reutiliza la misma etiqueta (no se duplica) y
   vuelve **marcada** al lote pendiente de Despachos para imprimirse; si su lote ya se había generado, pasa al pendiente.
 - Una etiqueta cancelada después de imprimirse **no cuenta como despachada** en ningún lado (Mensajes deja de decir
@@ -1056,8 +1064,12 @@ comprobante o esa casilla.
 - Si su etiqueta **ya estaba impresa**, Quitar, Cambió a MercadoEnvíos y No retiró lo avisan primero («saca ese paquete,
   no lo despaches») y en el lote impreso de Despachos queda en rojo como cancelada. Después de quitarla puedes volver a
   elegir otra agencia aunque la etiqueta vieja se haya impreso.
+- **Corregir con la etiqueta ya impresa** (02-12, como cuando ML emite otra guía): ya no queda fija. Al guardar avisa
+  que el paquete impreso no sale así; la etiqueta impresa queda cancelada («Se corrigió el envío») y sale una **nueva**
+  al lote pendiente de Despachos, con el mismo pago y comprobante. Al corregir también se puede pasar de agencia a
+  **Retiro personal · Ya pagó** (y al revés). Solo queda fija cuando la guía de la agencia ya se cargó o se reportó.
 - Con **Pagos ME**, aparece en Ventas → Por confirmar como un pedido más («Otra agencia: MRW · Cobro Destino»): verificas
-  el pago igual que los demás y puedes tocar **Corregir** hasta que se imprima. Sin Pagos ME pasa directo a Despachos.
+  el pago igual que los demás y puedes tocar **Corregir** (también impresa: sale una etiqueta nueva). Sin Pagos ME pasa directo a Despachos.
 - En **Despachos** entra al lote con su etiqueta propia (sale marcada con el nombre de la agencia): la agencia grande,
   COBRO DESTINO, PAGADO EN ORIGEN o CASILLERO, el número de venta (sin código de barras: la verificación de códigos no la exige), los datos de envío y, abajo, los
   productos y la nota, como las demás. Va en la hoja A4 o en la térmica. Una vez impresa queda fija.
@@ -1101,7 +1113,9 @@ Si ya imprimiste el PDF, esas etiquetas simplemente no se usan. Desde el segundo
 
 **Si despachas algunas órdenes con otro programa:** no hace falta sacarlas del lote. Cuando MercadoEnvíos muestra la
 orden como completada, el sistema la deja sin tildar con la nota «Despachada por otro lado» y no la imprime. Mejor no
-descartar lotes para limpiar; si igual descartas uno, sus guías de Pagos ME vuelven a entrar al marcar «Pago correcto».
+descartar lotes para limpiar; si igual descartas uno, en **Pagos ME** el pago verificado cuya guía quedó fuera muestra
+**Volver a Despachos →** (en su detalle): la guía entra al lote pendiente sin volver a verificar (02-12; ZOOM, TEALCA y
+otra agencia).
 **Descartar** tira el lote completo: no queda en ninguna pantalla y no se puede recuperar (al tocarlo, el sistema lo
 avisa). Las ventas no cambian: su pago y su envío siguen igual. Para sacar una sola etiqueta usa **Quitar del lote**.
 

@@ -15,6 +15,7 @@ import { etiquetaAgencia, remitenteConfigurado, sha256 } from '@/lib/despachos'
 import { conectarVenta, guardarArchivoME, lotePendiente } from '@/lib/pagosME'
 import { leerMiIA, MI_IA_KEY } from '@/lib/miIA'
 import { ENTREGA_PERSONAL, esTextoRetiro } from '@/lib/entregaPersonal'
+import { archivarPagos, pagoAnterior } from '@/lib/pagosQuitados'
 export { ENTREGA_PERSONAL, SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
 
 /** 'entrega' (01-12, mig 205, pedido de SHOPIT_VE): ENTREGA PERSONAL ya pagada: el comprador pagó antes y pasa a buscarlo. */
@@ -50,6 +51,9 @@ export interface EstadoAgencia {
   sugerencias: string[]
   /** Marcada como retiro personal (paga al retirar) y sin pedido: solo se puede pasar a «Entrega personal · ya pagó». */
   soloEntrega: boolean
+  /** 02-12 (mig 207): sin pedido, el pago de un pedido anterior que se quitó (con comprobante o verificado): al
+   *  guardar se usa ese, sin pedir el comprobante otra vez. */
+  pagoAnterior?: { comprobante: boolean; verificado: boolean; quitadoAt: string; quitadoPor: string | null; agencia: string | null } | null
 }
 
 /** La venta de ML del chat (pack o venta suelta): su cuenta y si sigue vigente. */
@@ -103,7 +107,7 @@ async function sugerencias(db: Pick<Pool, 'query'>) {
 export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Promise<EstadoAgencia> {
   const sug = await sugerencias(db)
   const o = await ventaML(db, pack)
-  if (!o) return { disponible: false, motivo: 'No es una venta de MercadoLibre de tus cuentas', pedido: null, sugerencias: sug, soloEntrega: false }
+  if (!o) return { disponible: false, motivo: 'No es una venta de MercadoLibre de tus cuentas', pedido: null, sugerencias: sug, soloEntrega: false, pagoAnterior: null }
   const { rows: [p] } = await db.query(
     `SELECT p.id, p.origen, p.carrier, p.agencia_cobro, p.agencia_datos, p.verificacion, p.comprobante_path IS NOT NULL AS comprobante,
             CASE WHEN p.verificacion = 'valido' AND p.comprobante_path IS NULL THEN COALESCE(NULLIF(u.full_name, ''), u.username) END AS confirmado_por
@@ -117,7 +121,9 @@ export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Prom
     // 02-12: una etiqueta CANCELADA (Quitar, No retiró, Cambió a ME) no cuenta: si estaba impresa, la venta quedaba
     // trabada («el envío quedó fijo») y no se podía mandar por otra agencia.
     `SELECT bool_or(carrier <> 'AGENCIA') AS otra_guia,
-            bool_or(impresa AND carrier = 'AGENCIA' AND apartado IS DISTINCT FROM 'cancelado') AS impresa
+            bool_or(impresa AND carrier = 'AGENCIA' AND apartado IS DISTINCT FROM 'cancelado') AS impresa,
+            -- 02-12: con la guía de la agencia cargada o reportada el paquete ya salió: eso sí queda fijo.
+            bool_or(carrier = 'AGENCIA' AND apartado IS DISTINCT FROM 'cancelado' AND (guia_final IS NOT NULL OR reportado_at IS NOT NULL)) AS salio
      FROM despacho_etiquetas WHERE venta = $1 OR venta = $2`, [pack, o.id])
   const pedido: PedidoAgencia | null = p?.origen === 'agencia' ? {
     id: Number(p.id), agencia: p.carrier, cobro: leerCobro(p.agencia_cobro), datos: p.agencia_datos ?? '',
@@ -129,9 +135,15 @@ export async function estadoAgencia(db: Pick<Pool, 'query'>, pack: string): Prom
   else if (rt?.cerrado && !pedido) motivo = 'El retiro personal de esta venta ya se cerró (Entregado o No retiró)'
   else if (p && p.origen !== 'agencia' && p.verificacion !== 'invalido') motivo = 'Esta venta ya tiene su pedido de MercadoEnvíos en Pagos ME'
   else if (e?.otra_guia) motivo = 'Esta venta ya tiene guía de MercadoEnvíos en Despachos'
-  else if (pedido?.impresa) motivo = 'La etiqueta ya se imprimió: el envío quedó fijo'
+  // 02-12 (plan ZOOM/TEALCA): impresa ya NO queda fija: al corregir sale una etiqueta nueva y la vieja queda cancelada
+  // (como cuando ML emite otra guía). Solo queda fija si la guía de la agencia ya se cargó o se reportó.
+  else if (pedido && e?.salio) motivo = 'La guía de la agencia ya se cargó o se reportó: ese envío ya salió'
+  const ant = !pedido && !motivo ? await pagoAnterior(db, [pack, o.id]) : null
   // Marcada «Retiro personal» sin pedido: no puede ir por una agencia, pero sí pasar a «ya pagó» (entrega personal).
-  return { disponible: !motivo, motivo, pedido, sugerencias: sug, soloEntrega: !motivo && !!rt?.retiro && !pedido }
+  return {
+    disponible: !motivo, motivo, pedido, sugerencias: sug, soloEntrega: !motivo && !!rt?.retiro && !pedido,
+    pagoAnterior: ant ? { comprobante: !!ant.comprobantePath, verificado: ant.verificacion === 'valido', quitadoAt: ant.quitadoAt, quitadoPor: ant.quitadoPor, agencia: ant.agencia } : null,
+  }
 }
 
 export class ErrorAgencia extends Error {}
@@ -162,10 +174,12 @@ export async function guardarAgencia(db: Pool, d: {
   if (!antes.disponible) throw new ErrorAgencia(antes.motivo ?? 'No se puede en esta venta')
   if (antes.soloEntrega && !entrega) throw new ErrorAgencia(MOTIVO_RETIRO)
   // El comprobante es obligatorio con agencia; en «Ya pagó» es opcional (sin él entra a Pagos ME por verificar).
-  if (!entrega && !antes.pedido && !d.comprobante && d.pagosME && !d.pagoConfirmado) {
+  const o = (await ventaML(db, d.pack))!
+  // 02-12 (mig 207): sin pedido, el pago de un pedido anterior que se quitó se vuelve a usar (comprobante y verificación).
+  const previo = antes.pedido ? null : await pagoAnterior(db, [d.pack, o.id])
+  if (!entrega && !antes.pedido && !d.comprobante && !previo && d.pagosME && !d.pagoConfirmado) {
     throw new ErrorAgencia('Falta el comprobante de pago (del chat, un archivo o pegado con Ctrl+V), o marca «Pago ya confirmado»')
   }
-  const o = (await ventaML(db, d.pack))!
 
   // La etiqueta y el comprobante se escriben antes de la transacción (si algo falla después, quedan sueltos en disco,
   // igual que con lo que trae el Vigilante; no cambian nada en la base).
@@ -175,7 +189,9 @@ export async function guardarAgencia(db: Pool, d: {
   const datosEtiqueta = entrega ? [comprador, datos].filter(Boolean).join('\n').slice(0, MAX_DATOS) : datos
   const pdf = await etiquetaAgencia({ venta: d.pack, agencia, cobro, datos: datosEtiqueta, remitente })
   const guiaPath = await guardarArchivoME(pdf, 'pdf')
-  const compPath = d.comprobante ? await guardarArchivoME(d.comprobante.data, d.comprobante.ext) : null
+  const compPath = d.comprobante ? await guardarArchivoME(d.comprobante.data, d.comprobante.ext) : previo?.comprobantePath ?? null
+  // El pago anterior ya verificado sigue verificado (con quién y cuándo), salvo que llegue un comprobante nuevo.
+  const previoValido = !!previo && previo.verificacion === 'valido' && !d.comprobante
 
   const client: PoolClient = await db.connect()
   try {
@@ -186,16 +202,23 @@ export async function guardarAgencia(db: Pool, d: {
       // Un pedido de MercadoEnvíos marcado inválido: se convierte (el comprador terminó yendo por otra agencia).
       await client.query(`DELETE FROM me_pagos WHERE id = $1 AND verificacion = 'invalido'`, [p.id])
     }
-    const { rows: [imp] } = await client.query(
-      `SELECT 1 FROM despacho_etiquetas WHERE (venta = $1 OR venta = $2) AND impresa AND apartado IS DISTINCT FROM 'cancelado' FOR UPDATE`, [d.pack, o.id])
-    if (imp) throw new ErrorAgencia('La etiqueta ya se imprimió: el envío quedó fijo')
+    const { rows: impresas } = await client.query(
+      `SELECT id, (guia_final IS NOT NULL OR reportado_at IS NOT NULL) AS salio FROM despacho_etiquetas
+       WHERE (venta = $1 OR venta = $2) AND impresa AND apartado IS DISTINCT FROM 'cancelado' FOR UPDATE`, [d.pack, o.id])
+    if (impresas.some(x => x.salio)) throw new ErrorAgencia('La guía de la agencia ya se cargó o se reportó: ese envío ya salió')
+    // 02-12 (plan ZOOM/TEALCA): corregir con la etiqueta ya impresa = como ML cuando emite otra guía: la impresa queda
+    // cancelada (historial, fuera del manifiesto) y sale una nueva al lote pendiente (conectarVenta → guiaALote).
+    if (impresas.length) await client.query(
+      `UPDATE despacho_etiquetas SET apartado = 'cancelado', apartado_nota = 'Se corrigió el envío: sale una etiqueta nueva',
+              apartado_por = $2, apartado_at = NOW()
+       WHERE id = ANY($1::int[])`, [impresas.map(x => x.id), d.userId])
 
-    const verifInicial = d.pagosME && !d.pagoConfirmado ? 'pendiente' : 'valido'
+    const verifInicial = d.pagoConfirmado || !d.pagosME || previoValido ? 'valido' : 'pendiente'
     await client.query(
       `INSERT INTO me_pagos (venta, cuenta, fecha_orden, envio_metodo, envio_opcion, carrier, guia_path, comprobante_path,
                              origen, agencia_datos, agencia_cobro, agencia_por, verificacion, verificado_por, verificado_at)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'agencia', $9, $10, $11, $12,
-               CASE WHEN $12 = 'valido' THEN $11::int END, CASE WHEN $12 = 'valido' THEN NOW() END)
+               CASE WHEN $12 = 'valido' THEN COALESCE($14::int, $11::int) END, CASE WHEN $12 = 'valido' THEN COALESCE($15::timestamptz, NOW()) END)
        ON CONFLICT (empresa_id, venta) DO UPDATE SET
          envio_metodo = EXCLUDED.envio_metodo, carrier = EXCLUDED.carrier, guia_path = EXCLUDED.guia_path,
          comprobante_path = COALESCE(EXCLUDED.comprobante_path, me_pagos.comprobante_path),
@@ -210,7 +233,9 @@ export async function guardarAgencia(db: Pool, d: {
          actualizado_at = NOW()
        WHERE me_pagos.origen = 'agencia'`,
       [d.pack, o.cuenta, o.fecha, COBRO_TEXTO[cobro], OPCION_AGENCIA, agencia, guiaPath, compPath,
-       datos, cobro, d.userId, verifInicial, d.pagoConfirmado])
+       datos, cobro, d.userId, verifInicial, d.pagoConfirmado,
+       previoValido && !d.pagoConfirmado ? previo!.verificadoPor : null, previoValido && !d.pagoConfirmado ? previo!.verificadoAt : null])
+    if (previo) await client.query(`UPDATE me_pagos_quitados SET reusado_at = NOW() WHERE id = $1`, [previo.id])
 
     // Entrega personal: además queda como retiro personal por retirar (se cierra con Entregado / No retiró, sin
     // recordatorios, la unidad apartada). Si una entrega pasa a ser otra agencia, deja de ser retiro.
@@ -308,7 +333,8 @@ export async function cambiarAMercadoEnvios(db: Pool, pack: string, userId: numb
               apartado_por = $3, apartado_at = NOW(), incluida = CASE WHEN impresa THEN incluida ELSE FALSE END
        WHERE (venta = $1 OR venta = $2) AND carrier = 'AGENCIA' AND apartado IS DISTINCT FROM 'cancelado'`,
       [pack, o.id, userId, modo === 'quitar' ? 'Se quitó el envío por fuera' : 'El comprador cambió a MercadoEnvíos'])
-    await client.query(`DELETE FROM me_pagos WHERE id = $1`, [p.id])
+    // 02-12 (mig 207): el pago no se borra: pasa al historial con su comprobante (se recupera si vuelve a ir por agencia).
+    await archivarPagos(client, [p.id], modo === 'quitar' ? 'quitar' : 'cambio_me', userId)
     // Si era una entrega personal ya pagada (mig 205), deja de estar por retirar: ahora va por MercadoEnvíos.
     await client.query(
       `UPDATE ml_ordenes o SET retiro_estado = NULL, retiro_at = NULL, retiro_por = NULL, retiro_impreso_at = NULL

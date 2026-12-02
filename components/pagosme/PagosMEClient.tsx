@@ -155,6 +155,18 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
     cargar()
   }
 
+  // «Volver a Despachos» (02-12): la guía de un pago quedó fuera (se descartó su lote): entra al lote pendiente.
+  const aDespachos = async (id: number) => {
+    setBusy('despachos'); setError(null); setAviso(null)
+    const r = await fetch(`/api/pagos-me/${id}/a-despachos`, { method: 'POST' }).catch(() => null)
+    const d = r ? await r.json().catch(() => ({})) : {}
+    setBusy(null)
+    if (!r?.ok) { setError(d.error ?? 'No se pudo'); return }
+    setAviso(d.guia === 'ya_estaba' ? 'La guía ya estaba en Despachos.' : 'La guía volvió a Despachos: sale en el próximo lote.')
+    setVer(null)
+    cargar()
+  }
+
   const conectar = async () => {
     setError(null)
     const r = await fetch('/api/pagos-me/conexion', { method: 'POST' })
@@ -389,7 +401,14 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
                 {ver.apartado && <span className="block font-medium text-amber-700">{ver.apartado === 'espera' ? '⏸ apartado: en espera' : ver.apartado === 'enviada' ? '✓ ya enviada por fuera' : '✕ envío cancelado'}</span>}
                 {!datos?.desdeML && (ver.sale_status ? <span className="block">{ver.sale_status}</span> : <span className="block text-neutral-400">no registrada</span>)}
                 {ver.en_despachos ? <a href="/despachos" className="underline underline-offset-2 hover:text-sky-700">{ver.guia_impresa ? '✓ guía ya impresa' : 'en Despachos, sin imprimir'} →</a>
-                  : datos?.desdeML && <span className="text-neutral-400">{ver.tiene_guia ? 'todavía no en Despachos' : 'sin guía todavía'}</span>}</dd>
+                  : datos?.desdeML && <span className="text-neutral-400">{ver.tiene_guia ? 'todavía no en Despachos' : 'sin guía todavía'}</span>}
+                {!ver.en_despachos && ver.tiene_guia && !ver.apartado && ver.verificacion === 'valido' && ver.ml_estado !== 'cancelled' && (
+                  <button type="button" onClick={() => aDespachos(ver.id)} disabled={busy === 'despachos'}
+                    title="Su lote se descartó y la guía quedó fuera: vuelve al lote pendiente de Despachos"
+                    className="mt-1 block font-medium text-sky-700 underline underline-offset-2 hover:text-sky-900 disabled:opacity-50">
+                    {busy === 'despachos' ? 'Pasando…' : 'Volver a Despachos →'}
+                  </button>
+                )}</dd>
               <dt className="text-neutral-500">Estado</dt><dd><span className={`inline-block px-2 py-0.5 rounded-full ${VERIF[ver.verificacion].c}`}>{VERIF[ver.verificacion].t}</span>
                 {ver.verificado_por && <span className="ml-1.5 text-neutral-500">por {ver.verificado_por}{ver.verificado_at ? ` · ${hora(ver.verificado_at)}` : ''}</span>}</dd>
             </dl>

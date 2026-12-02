@@ -17,7 +17,11 @@ import { esTextoRetiro } from '@/lib/entregaPersonal'
 // 'entrega' (01-12, mig 205, pedido de SHOPIT_VE): ENTREGA PERSONAL ya pagada: pagó antes y pasa a buscarlo.
 type Cobro = 'destino' | 'origen' | 'casillero' | 'entrega'
 interface Pedido { id: number; agencia: string; cobro: Cobro; datos: string; verificacion: 'pendiente' | 'valido' | 'invalido'; impresa: boolean; comprobante: boolean; confirmadoPor: string | null }
-export interface Estado { disponible: boolean; motivo: string | null; pedido: Pedido | null; sugerencias: string[]; soloEntrega?: boolean }
+export interface Estado {
+  disponible: boolean; motivo: string | null; pedido: Pedido | null; sugerencias: string[]; soloEntrega?: boolean
+  /** 02-12 (mig 207): pago de un pedido anterior que se quitó: se vuelve a usar al guardar. */
+  pagoAnterior?: { comprobante: boolean; verificado: boolean; quitadoAt: string; quitadoPor: string | null; agencia: string | null } | null
+}
 export interface AdjuntoChat { archivo: string; nombre: string; tipo: string | null }
 
 // 01-12 (el dueño): «Cobro Destino», «Pagado en Origen» y «Casillero».
@@ -52,8 +56,8 @@ export function AgenciaEnCabecera({ pack, adjuntos, onCambio }: { pack: string; 
   return (
     <>
       {p ? (
-        <button type="button" onClick={() => setAbierta(true)} disabled={p.impresa}
-          title={p.impresa ? 'La etiqueta ya se imprimió: quedó fija' : p.cobro === 'entrega' ? 'Entrega personal ya pagada · tocar para corregir' : 'Despacho por otra agencia · tocar para corregir'}
+        <button type="button" onClick={() => setAbierta(true)}
+          title={p.impresa ? 'Etiqueta ya impresa · tocar para corregir (sale una etiqueta nueva y la impresa queda cancelada)' : p.cobro === 'entrega' ? 'Entrega personal ya pagada · tocar para corregir' : 'Despacho por otra agencia · tocar para corregir'}
           className={`inline-flex h-6 shrink-0 items-center gap-1 text-[11px] font-medium enabled:hover:underline underline-offset-2 disabled:cursor-default ${p.cobro === 'entrega' ? 'text-amber-800' : 'text-violet-700'}`}>
           {nombrePedido(p)}
           {p.verificacion === 'pendiente' && <span className="text-amber-700">· pago por verificar</span>}
@@ -89,7 +93,7 @@ export function BotonCambioME({ pack, onCambio, corto = false, impresa = false }
   const cambiar = async () => {
     if (!await confirm({
       title: '¿El comprador cambió a MercadoEnvíos?', confirmText: 'Sí, cambió a MercadoEnvíos',
-      message: (impresa ? AVISO_IMPRESA : '') + 'Se quita el pedido de otra agencia. Su etiqueta queda cancelada en Despachos (solo historial: no sale en manifiestos nuevos ni en Guías de otras agencias); si ya la imprimiste, no despaches ese paquete por la agencia. Toca «Traer pagos y guías»: entra el pedido de MercadoEnvíos con su guía y, al verificarlo, la guía pasa a Despachos como cualquier otra. La venta registrada en Ventas no cambia.',
+      message: (impresa ? AVISO_IMPRESA : '') + 'Se quita el pedido de otra agencia (el pago y su comprobante quedan guardados en el historial). Su etiqueta queda cancelada en Despachos (solo historial: no sale en manifiestos nuevos ni en Guías de otras agencias); si ya la imprimiste, no despaches ese paquete por la agencia. Toca «Traer pagos y guías»: entra el pedido de MercadoEnvíos con su guía y, al verificarlo, la guía pasa a Despachos como cualquier otra. La venta registrada en Ventas no cambia.',
     })) return
     setOcupado(true); setError(null)
     const r = await fetch(`/api/otra-agencia?pack=${pack}`, { method: 'DELETE' }).catch(() => null)
@@ -121,7 +125,7 @@ export function BotonQuitarAgencia({ pack, onCambio, corto = false, impresa = fa
   const quitar = async () => {
     if (!await confirm({
       title: '¿Quitar el envío por fuera?', confirmText: 'Quitar', danger: true,
-      message: (impresa ? AVISO_IMPRESA : '') + 'La venta vuelve a ser normal, sin envío elegido: el pedido sale de Pagos ME / Por confirmar y su etiqueta queda cancelada en Despachos (no se imprime ni sale en manifiestos).' + (impresa ? '' : ' Si ya la imprimiste, no despaches ese paquete.') + ' La venta registrada en Ventas no cambia. Después puedes elegir otra agencia o retiro personal en «Envío por fuera».',
+      message: (impresa ? AVISO_IMPRESA : '') + 'La venta vuelve a ser normal, sin envío elegido: el pedido sale de Pagos ME / Por confirmar (el pago y su comprobante quedan guardados: si vuelve a ir por fuera se recuperan solos) y su etiqueta queda cancelada en Despachos (no se imprime ni sale en manifiestos).' + (impresa ? '' : ' Si ya la imprimiste, no despaches ese paquete.') + ' La venta registrada en Ventas no cambia. Después puedes elegir otra agencia o retiro personal en «Envío por fuera».',
     })) return
     setOcupado(true); setError(null)
     const r = await fetch(`/api/otra-agencia?pack=${pack}&quitar=1`, { method: 'DELETE' }).catch(() => null)
@@ -236,6 +240,8 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
   retiro?: { puede: boolean; motivo: string | null; marcar: () => Promise<unknown> }
 }) {
   const p = estado.pedido
+  const ant = p ? null : estado.pagoAnterior ?? null
+  const confirm = useConfirm()
   const { data: ses } = useSession()
   const conPagosME = tieneModulo(ses?.user, 'pagos_me')
   const [borrador] = useState(() => leerBorrador(pack))
@@ -262,7 +268,10 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
   const cobroFinal: Cobro = entrega ? 'entrega' : cobro
   // Volver a «otra agencia» se puede salvo que la venta esté marcada como retiro personal (paga al retirar).
   const puedeAgencia = !estado.soloEntrega
-  const puedeRetiro = !!retiro?.puede
+  // «Paga al retirar» solo desde «Envío por fuera»; «Ya pagó» también al corregir un pedido de agencia (02-12: conserva
+  // el comprobante y lo verificado).
+  const puedeAlRetirar = !!retiro?.puede
+  const puedeRetiro = puedeAlRetirar || (!!p && p.cobro !== 'entrega')
   const agenciaRef = useRef<HTMLInputElement>(null)
   // Atajos: las agencias que usa la empresa (las 6 primeras); la × las oculta para toda la empresa.
   const [ocultas, setOcultas] = useState<Set<string>>(new Set())
@@ -293,9 +302,9 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const delChat = adjuntos.filter(esComprobante)
-  const yaVerificado = p?.verificacion === 'valido'
+  const yaVerificado = p?.verificacion === 'valido' || (!p && !!ant?.verificado && !archivo && !adjunto)
   // Con agencia el comprobante es obligatorio (o «Pago ya confirmado»); en «Ya pagó» es opcional.
-  const faltaComprobante = !entrega && conPagosME && !p && !archivo && !adjunto && !confirmado
+  const faltaComprobante = !entrega && conPagosME && !p && !ant && !archivo && !adjunto && !confirmado
   const listo = via === 'agencia' || (esRetiro && !!cuando)
 
   // Guarda el borrador con cada cambio (solo si difiere de lo que ya estaba guardado en el pedido).
@@ -358,6 +367,11 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
     if (!entrega && !agencia.trim()) return setError('Elige o escribe la agencia (o «Retiro personal»)')
     if (!entrega && !datos.trim()) return setError('Pega los datos de envío del comprador')
     if (faltaComprobante) return setError('Falta el comprobante de pago: elige uno del chat, súbelo o pégalo con Ctrl+V. O marca «Pago ya confirmado».')
+    // 02-12: corregir con la etiqueta ya impresa = etiqueta nueva; la impresa queda cancelada (ese paquete no sale así).
+    if (p?.impresa && !await confirm({
+      title: '¿Corregir un envío ya impreso?', confirmText: 'Sí, sacar etiqueta nueva',
+      message: AVISO_IMPRESA + 'Sale una etiqueta nueva con los datos corregidos: entra al lote pendiente de Despachos para imprimirla con las próximas. El pago y el comprobante se conservan.',
+    })) return
     setGuardando(true)
     const f = new FormData()
     f.set('pack', pack); f.set('agencia', entrega ? ENTREGA_PERSONAL : agencia); f.set('cobro', cobroFinal); f.set('datos', datos)
@@ -406,7 +420,7 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
                 </span>
               )
             })}
-            {(desdeEnvio || entrega) && (
+            {(desdeEnvio || entrega || puedeRetiro) && (
               <button type="button" aria-pressed={esRetiro} disabled={!esRetiro && !puedeRetiro} onClick={() => {
                   if (!esRetiro) elegirRetiro()
                   // Tocarlo otra vez lo quita y vuelve a «¿Por dónde sale?» (salvo que la venta ya sea solo retiro).
@@ -450,8 +464,8 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
         <div className="text-sm">
           <span className="font-medium text-neutral-800">¿Cuándo paga?</span>
           <div className="mt-1.5 grid grid-cols-2 gap-2">
-            <button type="button" disabled={!puedeRetiro && !alRetirar} aria-pressed={alRetirar} onClick={() => { setCuando('retirar'); setError(null) }}
-              title={!puedeRetiro && !alRetirar ? 'Aquí no se puede cambiar a «paga al retirar»' : undefined}
+            <button type="button" disabled={!puedeAlRetirar && !alRetirar} aria-pressed={alRetirar} onClick={() => { setCuando('retirar'); setError(null) }}
+              title={!puedeAlRetirar && !alRetirar ? 'Aquí no se puede cambiar a «paga al retirar»' : undefined}
               className={`rounded-lg border px-2 py-2 text-xs font-medium sm:px-3 sm:text-sm disabled:cursor-not-allowed disabled:opacity-50 ${alRetirar ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 enabled:hover:border-neutral-500'}`}>
               Paga al retirar
             </button>
@@ -486,6 +500,13 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
         <span className="font-medium text-neutral-800">Comprobante de pago</span>
         {entrega && !p?.comprobante && <span className="ml-1 text-neutral-500">(opcional)</span>}
         {p?.comprobante && !adjunto && !archivo && <span className="ml-1 text-neutral-500">(ya tiene uno; elige otro solo si quieres cambiarlo)</span>}
+        {ant && !adjunto && !archivo && (
+          <span className="mt-1 block rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+            Se usa el pago del pedido anterior{ant.agencia ? ` (${ant.agencia === ENTREGA_PERSONAL ? 'entrega personal' : ant.agencia})` : ''}, quitado
+            el {new Date(ant.quitadoAt).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' })}{ant.quitadoPor ? ` por ${ant.quitadoPor}` : ''}:
+            {ant.verificado ? ' ✓ ya verificado' : ' por verificar'}{ant.comprobante ? ', con su comprobante' : ''}. Elige otro solo si quieres cambiarlo.
+          </span>
+        )}
         {/* Todo en una fila: las del chat, el archivo subido o pegado y el cuadro para subir. */}
         <div className="mt-1.5 flex flex-wrap gap-2">
           {delChat.map(a => {
