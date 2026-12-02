@@ -162,10 +162,13 @@ export async function PUT(
           updatedNotes = existingNotes.replace(/\[REABIERTA[^\]]*\]/, reopenTag)
         }
 
+        // 02-12 (QA): una local apartada que ya se entregó, al reabrirla, NO vuelve a «por retirar» en Retiros (el
+        // comprador ya se la llevó y «No retiró» borraría una venta real). Reabrir es para corregir: queda borrador sin
+        // apartado. (Una apartada siempre está en BORRADOR y no se puede reabrir, así que esto solo toca entregadas.)
         await db.query(
           `UPDATE sales
            SET status='BORRADOR', reopened_at=NOW(), updated_at=NOW(),
-               reopen_count=$1, notes=$2
+               reopen_count=$1, notes=$2, apartado_hasta=NULL
            WHERE id=$3`,
           [newCount, updatedNotes, id]
         )
@@ -319,7 +322,7 @@ export async function PUT(
         // Reabierta con la guía ya impresa (22-10, Drystar 2000019110155834): al procesarla de nuevo la guía no se
         // vuelve a imprimir, así que quedaba para siempre en "Por descargar". Ya salió: queda descargada.
         const { rows: [impresa] } = await db.query(
-          `SELECT 1 FROM despacho_etiquetas WHERE venta = $1 AND impresa LIMIT 1`, [sale.ml_order_number])
+          `SELECT 1 FROM despacho_etiquetas WHERE venta = $1 AND impresa AND apartado IS DISTINCT FROM 'cancelado' LIMIT 1`, [sale.ml_order_number])
         const guiaYaImpresa = !!impresa
         await db.query(
           `UPDATE sales

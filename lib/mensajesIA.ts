@@ -219,7 +219,7 @@ export async function borradorMensaje(db: Pool, conexionId: number, sellerId: nu
     ({ rows: [g] } = await db.query(
       `SELECT e.carrier, COALESCE(e.guia_final, e.guia) AS guia, j.status AS jornada, j.closed_at
        FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id JOIN despacho_jornadas j ON j.id = l.jornada_id
-       WHERE e.venta = $1 AND e.impresa AND l.status = 'GENERADO' ORDER BY e.id DESC LIMIT 1`, [pack]))
+       WHERE e.venta = $1 AND e.impresa AND l.status = 'GENERADO' AND e.apartado IS DISTINCT FROM 'cancelado' ORDER BY e.id DESC LIMIT 1`, [pack]))
     // Sin Despachos: la guía y el estado que da MercadoEnvíos (31-10).
     ml = venta?.envioId ? await envioML(db, conexionId, venta.envioId).catch(() => null) : null
   }

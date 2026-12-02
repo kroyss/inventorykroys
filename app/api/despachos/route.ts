@@ -22,6 +22,9 @@ export async function GET() {
         `SELECT l.id, l.generated_at, l.label_count, l.page_count, u.username AS generated_by,
                 (l.page_count = 0 AND l.output_path IS NULL) AS ya_impreso,   -- "Sale hoy" de un apartado de otra jornada (sin PDF nuevo)
                 (SELECT COUNT(*)::int FROM despacho_etiquetas x WHERE x.lote_id = l.id AND x.impresa AND x.apartado IS NOT NULL) AS apartados,
+                -- 02-12 (QA): la entrega personal ya pagada no la lleva ningún transportista ni va a manifiestos: no es un envío.
+                (SELECT COUNT(*)::int FROM despacho_etiquetas x WHERE x.lote_id = l.id AND x.impresa AND x.apartado IS NULL
+                   AND ${SQL_ES_ENTREGA('x')}) AS entregas,
                 -- 02-12 (el dueño): cuáles y de qué tipo. Una CANCELADA ya impresa es un paquete armado que no se despacha:
                 -- antes todas decían «en espera (no sale)».
                 (SELECT COALESCE(json_agg(json_build_object('venta', x.venta, 'tipo', x.apartado,
@@ -71,7 +74,7 @@ export async function GET() {
       ? {
           ...abierta.rows[0],
           lotes: lotes.rows,
-          total_envios: lotes.rows.reduce((s, l) => s + (l.label_count ?? 0) - (l.apartados ?? 0), 0),
+          total_envios: lotes.rows.reduce((s, l) => s + (l.label_count ?? 0) - (l.apartados ?? 0) - (l.entregas ?? 0), 0),
         }
       : null
 

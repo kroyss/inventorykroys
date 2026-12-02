@@ -41,7 +41,9 @@ export async function GET(req: NextRequest) {
        JOIN ml_conexiones x ON x.id = c.conexion_id
        LEFT JOIN LATERAL (
          SELECT l.generated_at AS despachada_at FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id
-         WHERE e.venta = c.pack_id::text AND e.impresa AND l.status = 'GENERADO' ORDER BY l.generated_at DESC LIMIT 1
+         WHERE e.venta = c.pack_id::text AND e.impresa AND l.status = 'GENERADO'
+           AND e.apartado IS DISTINCT FROM 'cancelado'   -- 02-12: cancelada tras imprimir = no salió
+         ORDER BY l.generated_at DESC LIMIT 1
        ) d ON TRUE
        LEFT JOIN LATERAL (SELECT * FROM ((SELECT estado FROM ml_ordenes WHERE id = c.pack_id LIMIT 1)
          UNION ALL (SELECT estado FROM ml_ordenes WHERE pack_id = c.pack_id LIMIT 1)) u LIMIT 1) o ON TRUE

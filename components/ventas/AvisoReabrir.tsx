@@ -39,7 +39,10 @@ export default function AvisoReabrir({ orden, guiaImpresa, factura, puedeCorregi
 
   const consecuencias = [
     { i: I.caja, t: 'El stock vuelve al inventario', d: 'como si el producto no hubiera salido.' },
-    { i: I.pausa, t: 'La venta queda en borrador', d: 'y su guía no se imprime hasta procesarla otra vez.' },
+    // 02-12 (QA): una venta local no tiene guía; si estaba apartada, ya no vuelve a Retiros (se la llevaron).
+    { i: I.pausa, t: 'La venta queda en borrador', d: orden.startsWith('LOCAL-')
+      ? 'sin apartado: no vuelve a Retiros personales.'
+      : 'y su guía no se imprime hasta procesarla otra vez.' },
     { i: I.reloj, t: 'Tienes que procesarla de nuevo', d: 'al terminar; si no, queda abierta.' },
   ]
 

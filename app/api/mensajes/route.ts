@@ -55,7 +55,9 @@ export async function GET(req: NextRequest) {
        -- ZOOM/TEALCA ML no lo sabe). Dato informativo: pudo despacharse sin registrarlo aquí.
        LEFT JOIN LATERAL (
          SELECT l.generated_at AS despachada_at FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id
-         WHERE e.venta = c.pack_id::text AND e.impresa AND l.status = 'GENERADO' ORDER BY l.generated_at DESC LIMIT 1
+         WHERE e.venta = c.pack_id::text AND e.impresa AND l.status = 'GENERADO'
+           AND e.apartado IS DISTINCT FROM 'cancelado'   -- 02-12: cancelada tras imprimir = no salió
+         ORDER BY l.generated_at DESC LIMIT 1
        ) d ON TRUE
        -- La venta: por número y, si no, por paquete (un OR entre las dos columnas recorría todas las ventas
        -- por cada conversación: Atendidas 1,8 s por página → 0,1 s, 17-10).

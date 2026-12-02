@@ -947,7 +947,9 @@ unidad queda normal («1 - …»). La **ⓘ** junto al título resume cómo func
 4. Al final del día: **Cerrar jornada → Manifiesto**. Se genera un manifiesto por transportista (ZOOM / TEALCA) con
    todos los envíos de la jornada. **No se baja nada solo:** los manifiestos quedan guardados y se bajan con el botón
    **Manifiestos** (en el aviso de la jornada recién cerrada y en el historial de cada jornada), que abre una ventana
-   con los de ese día para bajar el que necesites. La jornada se abre sola con el primer lote.
+   con los de ese día para bajar el que necesites. La jornada se abre sola con el primer lote. El número de envíos
+   (y el de «Manifiesto (N)») no cuenta las **entregas personales ya pagadas** ni las canceladas o en espera: esas no van
+   a ningún manifiesto (02-12).
 
 **Retiro personal (01-12):** cuando el comprador de una venta de MercadoLibre pasa a buscarlo, en **Mensajes**, arriba de
 la conversación (o en Por confirmar / Pagos ME), toca **Envío por fuera**, elige **Retiro personal** al lado de las agencias y abajo **¿Cuándo paga?**: **Paga al
@@ -986,6 +988,8 @@ agencia ni guía en Despachos). Desde ese momento:
 - Si no viene: **No retiró** → se **borra** la venta en borrador (nunca tocó el inventario) y la mercancía vuelve a estar
   disponible.
 - Si pasa la fecha, **no se libera sola**: queda en rojo («venció el dd/mm: ¿viene o no?») para que decidas.
+- Si después de **Entregado** la **reabres** en Ventas (para corregirla), queda en borrador **sin apartado**: no vuelve a
+  Retiros personales, porque el cliente ya se la llevó (02-12).
 - También se puede cerrar desde **Ventas** como cualquier venta local (verificar el pago o eliminar el borrador). No pasa
   por Calificaciones, Pagos ME ni el Reportador (no es de MercadoLibre).
 
@@ -1046,6 +1050,8 @@ comprobante o esa casilla.
   en Despachos solo tira el lote de etiquetas, el pedido sigue en la venta.
 - Si después vuelves a elegir agencia o retiro «Ya pagó» en esa venta, se reutiliza la misma etiqueta (no se duplica) y
   vuelve **marcada** al lote pendiente de Despachos para imprimirse; si su lote ya se había generado, pasa al pendiente.
+- Una etiqueta cancelada después de imprimirse **no cuenta como despachada** en ningún lado (Mensajes deja de decir
+  «despachada», la IA no la da por enviada, Ventas no la trata como guía impresa) (02-12).
 - Si su etiqueta **ya estaba impresa**, Quitar, Cambió a MercadoEnvíos y No retiró lo avisan primero («saca ese paquete,
   no lo despaches») y en el lote impreso de Despachos queda en rojo como cancelada. Después de quitarla puedes volver a
   elegir otra agencia aunque la etiqueta vieja se haya impreso.

@@ -93,7 +93,9 @@ export async function POST(req: NextRequest) {
        SET status = 'CERRADA', closed_at = NOW(), closed_by = $2, manifest_path = $3, manifest_tealca_path = $4,
            total_envios = $5, manifest_agencias = $6::jsonb
        WHERE id = $1`,
-      [jornada.id, userId, manifiestos.ZOOM ?? null, manifiestos.TEALCA ?? null, envios.length,
+      // 02-12 (QA): la entrega personal no cuenta como envío (no va a manifiestos); la jornada igual se cierra con ella.
+      [jornada.id, userId, manifiestos.ZOOM ?? null, manifiestos.TEALCA ?? null,
+       envios.filter(e => !(e.carrier === 'AGENCIA' && e.agencia === ENTREGA_PERSONAL)).length,
        nombresAg.length ? JSON.stringify(agencias) : null])
     await client.query('COMMIT')
 
@@ -104,7 +106,7 @@ export async function POST(req: NextRequest) {
       return 0
     })
     return NextResponse.json({
-      ok: true, jornada_id: jornada.id, envios: envios.length, reportando,
+      ok: true, jornada_id: jornada.id, envios: envios.filter(e => !(e.carrier === 'AGENCIA' && e.agencia === ENTREGA_PERSONAL)).length, reportando,
       manifiestos: Object.keys(manifiestos),
       agencias: Object.keys(agencias),
     })
