@@ -222,8 +222,12 @@ export default function ComoFuncionaPage() {
                   <div className="flex gap-1.5 border-b border-neutral-100 px-3 py-2" aria-hidden="true">
                     <span className="h-2.5 w-2.5 rounded-full bg-neutral-200" /><span className="h-2.5 w-2.5 rounded-full bg-neutral-200" /><span className="h-2.5 w-2.5 rounded-full bg-neutral-200" />
                   </div>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={m.img} alt={`${m.t} en El Comerciante Digital`} width={1360} height={860} loading="lazy" className="block h-auto w-full" />
+                  {/* WebP (la mitad de peso) con el PNG de respaldo para navegadores viejos. */}
+                  <picture>
+                    <source srcSet={m.img.replace(/\.png$/, '.webp')} type="image/webp" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={m.img} alt={`${m.t} en El Comerciante Digital`} width={1360} height={860} loading="lazy" decoding="async" className="block h-auto w-full" />
+                  </picture>
                 </figure>
               ) : (
                 <div className="relative overflow-hidden rounded-3xl border border-lime-400/50 bg-neutral-950 p-6 text-white sm:p-8">
