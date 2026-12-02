@@ -51,7 +51,13 @@ y agregar `include snippets/ecd_seo.conf;` dentro del `server { ... }` de `elcom
 Orden: primero el deploy del código, después nginx (si se hace al revés, /precios en la raíz sirve la versión vieja
 sin canónica, que no rompe nada pero conviene evitar).
 
-## Fase 2 — dar de alta (lo hace el dueño; 30–40 min en total)
+## Fase 2 — dar de alta
+
+**Estado 02-12:** Search Console VERIFICADO (propiedad de dominio, TXT `google-site-verification` en Cloudflare),
+sitemap enviado («Correcto», 12 páginas), indexación pedida para `/`, `/como-funciona`, `/precios`, `/guias`.
+Bing: falta que el dueño entre con Google en bing.com/webmasters y elija «Importar desde Google Search Console».
+Redes (Instagram, TikTok, YouTube) en Search Console: las conecta el dueño desde «Descripción general» (pide iniciar
+sesión en cada red). Perfiles oficiales en `lib/seo.tsx` → `REDES` (van en `sameAs` y en el pie).
 
 1. **Google Search Console** → https://search.google.com/search-console → "Agregar propiedad" → **Dominio** →
    `elcomerciantedigital.com`. Te da un registro TXT: en Cloudflare → DNS → Agregar registro TXT en `@` con ese valor.
