@@ -207,7 +207,7 @@ export async function leerOriginal(filePath: string, hash: string) {
 // ── Validación ──────────────────────────────────────────────────────────────
 export type EstadoEtiqueta =
   | 'OK'            // lista para imprimir
-  | 'REIMPRESION'   // venta DESCARGADA: se imprime, avisando
+  | 'REIMPRESION'   // la MISMA guía otra vez («Reimprimir igual»): se imprime y NO se reporta (02-12: antes, venta DESCARGADA)
   | 'ERROR_PDF'     // no se pudo abrir
   | 'NO_ETIQUETA'   // sin número de venta o sin guía (ZOOM / TEALCA)
   | 'SIN_VENTA'     // la venta no está cargada en el sistema (o no está en ML, sin inventario)
@@ -432,13 +432,16 @@ async function validarConInventario(db: Pool, loteId: number): Promise<EtiquetaV
     // 24-10: marcada "Ya la despaché por fuera" en Pagos ME: ya se envió, no se despacha dos veces.
     else if (r.fuera)                          { estado = 'ESTADO';      detalle = 'Marcada «Ya la despaché por fuera» en Pagos ME: ya se envió. Si fue un error, deshazlo allá' }
     else if (r.items.length === 0)             { estado = 'SIN_PRODUCTOS'; detalle = 'La venta no tiene productos' }
-    else if (r.sale_status === 'DESCARGADA')   { estado = 'REIMPRESION'; detalle = 'La venta ya estaba DESCARGADA' }
+    // 02-12 (el dueño: «no le llegó el reporte»): antes «venta DESCARGADA» = reimpresión = no se reporta, sin comprobar que
+    // el comprador hubiera recibido algo (la etiqueta de agencia cancelada la había dejado DESCARGADA y la guía ZOOM nueva
+    // nunca se reportó). Reimpresión es SOLO la misma guía otra vez (abajo); una guía distinta se imprime y se reporta.
+    else if (r.sale_status === 'DESCARGADA')   { detalle = 'La venta ya estaba DESCARGADA (salió antes con otra guía o por fuera): esta guía nueva se imprime y se le reporta al comprador' }
 
     // 12-11: «Reimprimir igual» pedido sobre una guía que ya salió en otro lote.
-    if ((estado === 'OK' || estado === 'REIMPRESION') && r.ya_impresa && r.reimprimir) {
+    if (estado === 'OK' && r.ya_impresa && r.reimprimir) {
       estado = 'REIMPRESION'; detalle = `Reimpresión pedida${r.reimprimir_por ? ` por ${r.reimprimir_por}` : ''}: la guía ya salió en el lote #${r.ya_impresa}`
     }
-    if (estado === 'OK' && r.page_count > 1) detalle = `El PDF tiene ${r.page_count} páginas: se usa solo la primera`
+    if (estado === 'OK' && r.page_count > 1) detalle = [detalle, `El PDF tiene ${r.page_count} páginas: se usa solo la primera`].filter(Boolean).join(' · ')
 
     const out = { ...r, estado, detalle }
     delete out.read_error; delete out.ya_impresa; delete out.primera_con_guia
@@ -469,13 +472,14 @@ async function validarDesdeML(db: Pool, loteId: number): Promise<EtiquetaValidad
     // (se devolvió el dinero) no debe salir. Con inventario no hace falta: sin venta registrada ya es SIN_VENTA.
     else if (r.no_concretada)                  { estado = 'ESTADO';      detalle = 'Marcada «No se concretó» en Por confirmar (se devolvió el dinero). Si fue un error, deshazlo allá' }
     else if (r.items.length === 0)             { estado = 'SIN_PRODUCTOS'; detalle = 'MercadoLibre no trajo los productos de la venta' }
-    else if (r.venta_ya_impresa)               { estado = 'REIMPRESION'; detalle = 'Esta venta ya salió en otro lote' }
+    // 02-12: otra guía de la misma venta no es reimpresión (ver validarConInventario): se imprime y se reporta.
+    else if (r.venta_ya_impresa)               { detalle = 'Esta venta ya salió en otro lote con otra guía: esta guía nueva se imprime y se le reporta al comprador' }
 
     // 12-11: «Reimprimir igual» pedido sobre una guía que ya salió en otro lote.
-    if ((estado === 'OK' || estado === 'REIMPRESION') && r.ya_impresa && r.reimprimir) {
+    if (estado === 'OK' && r.ya_impresa && r.reimprimir) {
       estado = 'REIMPRESION'; detalle = `Reimpresión pedida${r.reimprimir_por ? ` por ${r.reimprimir_por}` : ''}: la guía ya salió en el lote #${r.ya_impresa}`
     }
-    if (estado === 'OK' && r.page_count > 1) detalle = `El PDF tiene ${r.page_count} páginas: se usa solo la primera`
+    if (estado === 'OK' && r.page_count > 1) detalle = [detalle, `El PDF tiene ${r.page_count} páginas: se usa solo la primera`].filter(Boolean).join(' · ')
 
     const out = { ...r, estado, detalle }
     delete out.read_error; delete out.ya_impresa; delete out.primera_con_guia; delete out.venta_ya_impresa

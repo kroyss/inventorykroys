@@ -21,7 +21,7 @@ const ESTADO_UI: Record<string, { label: string; cls: string }> = {
   CSV:       { label: 'Por CSV (viejo)',      cls: 'bg-neutral-100 text-neutral-600' },
   FUERA:     { label: 'Avisada por fuera',    cls: 'bg-neutral-200 text-neutral-700' },   // Guías Tealca → «Ya avisé»
 }
-const REIMPRESION = { label: 'Reimpresión (ya reportado)', cls: 'bg-neutral-100 text-neutral-600' }
+const REIMPRESION = { label: 'Reimpresión (misma guía: se reporta una vez)', cls: 'bg-neutral-100 text-neutral-600' }
 const PENDIENTE = { label: 'Pendiente', cls: 'bg-sky-100 text-sky-800' }
 const APARTADO = {
   espera:    { label: 'En espera (no se reporta)', cls: 'bg-amber-100 text-amber-900' },

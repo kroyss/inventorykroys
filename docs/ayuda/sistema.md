@@ -1167,6 +1167,11 @@ Despachos. Sube su PDF a Despachos (o deja que entre sola desde Pagos ME con el 
 y **cierra la jornada**: ahí entra a la cola del Reportador. Si es TEALCA u otra agencia, además escribe la guía final en «Guías
 Tealca». Si la apartaste («En espera»), no se reporta hasta que toques «Sale en el próximo manifiesto».
 
+**¿Y si la venta cambia de guía?** (por ejemplo, el comprador pidió otra agencia y después generó guía por
+MercadoEnvíos) La guía nueva se imprime y **se reporta**, aunque la venta ya haya salido antes: el comprador necesita
+el número nuevo para rastrear. Solo no se reporta una **reimpresión**: la misma guía impresa otra vez («Reimprimir
+igual»), que ya se reportó con la original.
+
 **Importante:** si imprimes las guías directo desde MercadoLibre (sin Despachos), el sistema no se entera y no las
 reporta. También existe un **programa de escritorio** (respaldo) que se vincula con un código.
 

@@ -364,7 +364,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
     const partes = [
       `Solo si vas a usar el Reportador VIEJO (el .exe con CSV). Los ${j.a_reportar} envío(s) pendientes pasan a ese programa y el Reportador conectado ya no los va a tomar.`,
       j.reimpresiones > 0
-        ? `${j.reimpresiones} reimpresión(es) no van en el CSV: esos compradores ya fueron reportados.`
+        ? `${j.reimpresiones} reimpresión(es) no van en el CSV: es la misma guía impresa otra vez, se reporta una sola vez.`
         : '',
     ].filter(Boolean)
     if (!await confirm({
