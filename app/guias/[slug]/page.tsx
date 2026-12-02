@@ -56,8 +56,8 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
       <Cabecera />
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
         <nav aria-label="Migas" className="text-xs text-neutral-500">
-          <a href={`${SITIO}/`} className="hover:text-neutral-800">Inicio</a> <span className="mx-1">›</span>
-          <a href="/guias" className="hover:text-neutral-800">Guías</a>
+          <a href={`${SITIO}/`} className="inline-block py-1.5 hover:text-neutral-800">Inicio</a> <span className="mx-1">›</span>
+          <a href="/guias" className="inline-block py-1.5 hover:text-neutral-800">Guías</a>
         </nav>
         <article className="mt-4">
           <h1 className="text-3xl font-semibold leading-tight tracking-tight text-neutral-900 sm:text-4xl">{g.titulo}</h1>

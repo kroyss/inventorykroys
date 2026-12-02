@@ -263,11 +263,11 @@ export default async function PreciosPage() {
       </main>
 
       <footer className="border-t border-neutral-200 py-6 text-center text-xs text-neutral-400">
-        © {anio} El Comerciante Digital · <a href={INICIO} className="hover:text-neutral-700">Inicio</a> · <a href={`${APP}/login`} className="hover:text-neutral-700">Entrar</a>
-        {' · '}<a href="/como-funciona" className="hover:text-neutral-700">Cómo funciona</a>
-        {' · '}<a href="/guias" className="hover:text-neutral-700">Guías</a>
-        {' · '}<a href={`${APP}/terminos`} className="hover:text-neutral-700">Términos</a>
-        {' · '}<a href={`${APP}/privacidad`} className="hover:text-neutral-700">Privacidad</a>
+        © {anio} El Comerciante Digital · <a href={INICIO} className="inline-block py-1.5 hover:text-neutral-700">Inicio</a> · <a href={`${APP}/login`} className="inline-block py-1.5 hover:text-neutral-700">Entrar</a>
+        {' · '}<a href="/como-funciona" className="inline-block py-1.5 hover:text-neutral-700">Cómo funciona</a>
+        {' · '}<a href="/guias" className="inline-block py-1.5 hover:text-neutral-700">Guías</a>
+        {' · '}<a href={`${APP}/terminos`} className="inline-block py-1.5 hover:text-neutral-700">Términos</a>
+        {' · '}<a href={`${APP}/privacidad`} className="inline-block py-1.5 hover:text-neutral-700">Privacidad</a>
       </footer>
     </div>
   )

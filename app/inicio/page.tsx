@@ -80,10 +80,10 @@ export default async function InicioPage() {
       {/* ── Barra ── */}
       <header className="absolute inset-x-0 top-0 z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-          <span className="text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></span>
-          <span className="flex items-center gap-4">
-            <a href="/como-funciona" className="text-sm font-medium text-neutral-300 transition hover:text-white">Cómo funciona</a>
-            <a href={PRECIOS} className="text-sm font-medium text-neutral-300 transition hover:text-white">Precios</a>
+          <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></span>
+          <span className="flex items-center gap-3 sm:gap-4">
+            <a href="/como-funciona" className="hidden whitespace-nowrap py-1.5 text-sm font-medium min-[440px]:inline text-neutral-300 transition hover:text-white">Cómo funciona</a>
+            <a href={PRECIOS} className="py-1.5 text-sm font-medium text-neutral-300 transition hover:text-white">Precios</a>
             <a href={LOGIN} className="rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5">Entrar</a>
           </span>
         </div>
@@ -330,15 +330,15 @@ export default async function InicioPage() {
 
       <footer className="border-t border-neutral-200 py-6 text-center text-xs text-neutral-400">
         <nav className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-neutral-500">
-          <a href="/como-funciona" className="hover:text-neutral-800">Cómo funciona</a>
-          <a href="/guias" className="hover:text-neutral-800">Guías</a>
-          <a href="/tasa" className="hover:text-neutral-800">Tasa BCV</a>
-          <a href="/precios" className="hover:text-neutral-800">Precios</a>
-          <a href="/despegue" className="hover:text-neutral-800">Programa Despegue</a>
+          <a href="/como-funciona" className="inline-block py-1.5 hover:text-neutral-800">Cómo funciona</a>
+          <a href="/guias" className="inline-block py-1.5 hover:text-neutral-800">Guías</a>
+          <a href="/tasa" className="inline-block py-1.5 hover:text-neutral-800">Tasa BCV</a>
+          <a href="/precios" className="inline-block py-1.5 hover:text-neutral-800">Precios</a>
+          <a href="/despegue" className="inline-block py-1.5 hover:text-neutral-800">Programa Despegue</a>
         </nav>
-        © {anio} El Comerciante Digital · <a href={LOGIN} className="hover:text-neutral-700">Entrar</a>
-        {' · '}<a href="https://app.elcomerciantedigital.com/terminos" className="hover:text-neutral-700">Términos</a>
-        {' · '}<a href="https://app.elcomerciantedigital.com/privacidad" className="hover:text-neutral-700">Privacidad</a>
+        © {anio} El Comerciante Digital · <a href={LOGIN} className="inline-block py-1.5 hover:text-neutral-700">Entrar</a>
+        {' · '}<a href="https://app.elcomerciantedigital.com/terminos" className="inline-block py-1.5 hover:text-neutral-700">Términos</a>
+        {' · '}<a href="https://app.elcomerciantedigital.com/privacidad" className="inline-block py-1.5 hover:text-neutral-700">Privacidad</a>
       </footer>
     </div>
   )

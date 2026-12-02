@@ -147,9 +147,9 @@ export default function ComoFuncionaPage() {
       {/* ── Barra (igual que /inicio) ── */}
       <header className="absolute inset-x-0 top-0 z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-          <a href="https://elcomerciantedigital.com/" className="text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></a>
+          <a href="https://elcomerciantedigital.com/" className="whitespace-nowrap py-1.5 text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></a>
           <span className="flex items-center gap-4">
-            <a href="/precios" className="text-sm font-medium text-neutral-300 transition hover:text-white">Precios</a>
+            <a href="/precios" className="py-1.5 text-sm font-medium text-neutral-300 transition hover:text-white">Precios</a>
             <a href={LOGIN} className="rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5">Entrar</a>
           </span>
         </div>
@@ -307,18 +307,18 @@ export default function ComoFuncionaPage() {
 
       <footer className="border-t border-neutral-200 py-6 text-center text-xs text-neutral-400">
         <nav className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-neutral-500">
-          <a href="https://elcomerciantedigital.com/" className="hover:text-neutral-800">Inicio</a>
-          <a href="/precios" className="hover:text-neutral-800">Precios</a>
-          <a href="/despegue" className="hover:text-neutral-800">Programa Despegue</a>
-          <a href="/guias" className="hover:text-neutral-800">Guías</a>
-          <a href="/tasa" className="hover:text-neutral-800">Tasa BCV</a>
+          <a href="https://elcomerciantedigital.com/" className="inline-block py-1.5 hover:text-neutral-800">Inicio</a>
+          <a href="/precios" className="inline-block py-1.5 hover:text-neutral-800">Precios</a>
+          <a href="/despegue" className="inline-block py-1.5 hover:text-neutral-800">Programa Despegue</a>
+          <a href="/guias" className="inline-block py-1.5 hover:text-neutral-800">Guías</a>
+          <a href="/tasa" className="inline-block py-1.5 hover:text-neutral-800">Tasa BCV</a>
         </nav>
         <nav aria-label="Redes" className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
-          {REDES.map(r => <a key={r.h} href={r.h} target="_blank" rel="noreferrer" className="hover:text-neutral-700">{r.t}</a>)}
+          {REDES.map(r => <a key={r.h} href={r.h} target="_blank" rel="noreferrer" className="inline-block py-1.5 hover:text-neutral-700">{r.t}</a>)}
         </nav>
-        © {anio} El Comerciante Digital · <a href={LOGIN} className="hover:text-neutral-700">Entrar</a>
-        {' · '}<a href={`${APP}/terminos`} className="hover:text-neutral-700">Términos</a>
-        {' · '}<a href={`${APP}/privacidad`} className="hover:text-neutral-700">Privacidad</a>
+        © {anio} El Comerciante Digital · <a href={LOGIN} className="inline-block py-1.5 hover:text-neutral-700">Entrar</a>
+        {' · '}<a href={`${APP}/terminos`} className="inline-block py-1.5 hover:text-neutral-700">Términos</a>
+        {' · '}<a href={`${APP}/privacidad`} className="inline-block py-1.5 hover:text-neutral-700">Privacidad</a>
         <p className="mx-auto mt-2 max-w-xl px-5 text-[11px]">No somos parte de MercadoLibre. MercadoLibre y MercadoEnvíos son marcas de sus dueños.</p>
       </footer>
     </div>

@@ -14,20 +14,22 @@ export function Cabecera() {
   return (
     <header className="bg-neutral-950 text-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
-        <a href={`${SITIO}/`} className="text-sm font-semibold tracking-tight">El Comerciante <span className="text-lime-400">Digital</span></a>
+        <a href={`${SITIO}/`} className="whitespace-nowrap py-1.5 text-sm font-semibold tracking-tight">El Comerciante <span className="text-lime-400">Digital</span></a>
         <nav className="flex items-center gap-1 sm:gap-2">
           {MENU.map(m => (
             <a key={m.h} href={m.h} className="hidden rounded-lg px-2.5 py-1.5 text-sm text-neutral-300 transition hover:bg-white/5 hover:text-white sm:inline-block">{m.t}</a>
           ))}
-          <a href={`${APP}/login`} className="rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium transition hover:border-white/40 hover:bg-white/5">Entrar</a>
-          <a href={`${APP}/registro`} className="rounded-lg bg-lime-400 px-3.5 py-1.5 text-sm font-semibold text-neutral-950 transition hover:bg-lime-300">Prueba gratis</a>
+          <a href={`${APP}/login`} className="hidden rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium min-[400px]:inline-block transition hover:border-white/40 hover:bg-white/5">Entrar</a>
+          <a href={`${APP}/registro`} className="whitespace-nowrap rounded-lg bg-lime-400 px-3.5 py-1.5 text-sm font-semibold text-neutral-950 transition hover:bg-lime-300">Prueba gratis</a>
         </nav>
       </div>
-      {/* En el celular el menú va en una segunda fila (sin menú desplegable: son 3 enlaces). */}
+      {/* En el celular el menú va en una segunda fila (sin menú desplegable: son 3 enlaces + Entrar). */}
       <nav className="flex gap-1 overflow-x-auto px-3 pb-3 sm:hidden">
         {MENU.map(m => (
           <a key={m.h} href={m.h} className="shrink-0 rounded-lg bg-white/5 px-3 py-1.5 text-sm text-neutral-200">{m.t}</a>
         ))}
+        {/* En pantallas muy angostas «Entrar» no entra arriba: va aquí. */}
+        <a href={`${APP}/login`} className="ml-auto shrink-0 rounded-lg border border-white/20 px-3 py-1.5 text-sm font-medium min-[400px]:hidden">Entrar</a>
       </nav>
     </header>
   )
@@ -38,19 +40,19 @@ export function Pie() {
   return (
     <footer className="border-t border-neutral-200 bg-white py-8 text-center text-xs text-neutral-500">
       <nav className="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-2 px-5 text-sm">
-        <a href={`${SITIO}/`} className="hover:text-neutral-800">Inicio</a>
-        <a href="/como-funciona" className="hover:text-neutral-800">Cómo funciona</a>
-        <a href="/guias" className="hover:text-neutral-800">Guías</a>
-        <a href="/tasa" className="hover:text-neutral-800">Tasa BCV</a>
-        <a href="/precios" className="hover:text-neutral-800">Precios</a>
-        <a href="/despegue" className="hover:text-neutral-800">Programa Despegue</a>
+        <a href={`${SITIO}/`} className="inline-block py-1.5 hover:text-neutral-800">Inicio</a>
+        <a href="/como-funciona" className="inline-block py-1.5 hover:text-neutral-800">Cómo funciona</a>
+        <a href="/guias" className="inline-block py-1.5 hover:text-neutral-800">Guías</a>
+        <a href="/tasa" className="inline-block py-1.5 hover:text-neutral-800">Tasa BCV</a>
+        <a href="/precios" className="inline-block py-1.5 hover:text-neutral-800">Precios</a>
+        <a href="/despegue" className="inline-block py-1.5 hover:text-neutral-800">Programa Despegue</a>
       </nav>
       <nav aria-label="Redes" className="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-1 px-5">
-        {REDES.map(r => <a key={r.h} href={r.h} target="_blank" rel="noreferrer" className="hover:text-neutral-800">{r.t}</a>)}
+        {REDES.map(r => <a key={r.h} href={r.h} target="_blank" rel="noreferrer" className="inline-block py-1.5 hover:text-neutral-800">{r.t}</a>)}
       </nav>
       © {anio} El Comerciante Digital
-      {' · '}<a href={`${APP}/terminos`} className="hover:text-neutral-800">Términos</a>
-      {' · '}<a href={`${APP}/privacidad`} className="hover:text-neutral-800">Privacidad</a>
+      {' · '}<a href={`${APP}/terminos`} className="inline-block py-1.5 hover:text-neutral-800">Términos</a>
+      {' · '}<a href={`${APP}/privacidad`} className="inline-block py-1.5 hover:text-neutral-800">Privacidad</a>
       <p className="mx-auto mt-3 max-w-xl px-5 text-[11px] leading-relaxed text-neutral-400">
         No somos parte de MercadoLibre. MercadoLibre y MercadoEnvíos son marcas de sus dueños; las usamos solo para describir con qué trabajan nuestras herramientas.
       </p>
