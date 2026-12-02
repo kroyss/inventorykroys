@@ -3,6 +3,7 @@ import { SQL_MENSAJE_VIGENTE, sqlPendienteIA } from '@/lib/mensajesML'
 import { getSessionDb, unauthorized } from '@/lib/session'
 import { tieneModulo, ventasDesdeML } from '@/lib/modulos'
 import { SQL_PENDIENTE, SQL_REPORTABLE } from '@/lib/reportador'
+import { SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
 import { leerPlantillasCal, sqlBandeja, sqlLista } from '@/lib/calificacionesML'
 import { contarAlertas } from '@/lib/alertasStock'
 import { SQL_AVISO_REPUTACION } from '@/lib/reputacionML'
@@ -64,7 +65,8 @@ export async function GET() {
         `SELECT COUNT(*)::int AS n FROM despacho_etiquetas e
          JOIN despacho_lotes l ON l.id = e.lote_id AND l.status = 'GENERADO'
          JOIN despacho_jornadas j ON j.id = l.jornada_id AND j.status = 'ABIERTA'
-         WHERE e.impresa`)
+         WHERE e.impresa AND e.apartado IS NULL AND NOT COALESCE(${SQL_ES_ENTREGA('e')}, false)`)
+      // 02-12 (QA): igual que «Manifiesto (N)» y el cierre: sin canceladas / en espera / enviadas por fuera ni entregas personales.
       out.despachos = d.n
     }
     if (u.country === 'VE' && tieneModulo(u, 'despachos') && tieneModulo(u, 'reportador')) {

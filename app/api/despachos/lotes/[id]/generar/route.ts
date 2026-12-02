@@ -7,7 +7,7 @@ import {
   IMPRIMIBLE, leerOriginal, MAX_POR_LOTE, respuestaServicio,
   refrescarVentasML, impresionEtiqueta,
 } from '@/lib/despachos'
-import { tieneModulo, ventasDesdeML } from '@/lib/modulos'
+import { llevaInventario, tieneModulo, ventasDesdeML } from '@/lib/modulos'
 
 /**
  * POST /api/despachos/lotes/[id]/generar — arma el PDF del lote: 4 por hoja A4, o con body { formato: 'termica' }
@@ -128,6 +128,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       `UPDATE sales SET status = 'DESCARGADA', updated_at = NOW()
        WHERE id = ANY($1) AND status = 'PROCESADA'`,
       [saleIds])
+    // 02-12 (QA): con inventario pero sin «despachos de ventas» la etiqueta no va atada a la venta del sistema; si esa
+    // venta ya está registrada (procesada), al imprimirse su etiqueta pasa a DESCARGADA igual. Antes se quedaba para
+    // siempre «Por despachar» (y fuera de lo cerrado en Finanzas). Por número de venta o por orden del mismo pack.
+    if (desdeML && llevaInventario(session.user)) {
+      const ventas = [...new Set(aImprimir.map(e => e.venta).filter((v): v is string => !!v))]
+      if (ventas.length) await client.query(
+        `UPDATE sales s SET status = 'DESCARGADA', updated_at = NOW()
+         WHERE s.status = 'PROCESADA'
+           AND (s.ml_order_number = ANY($1)
+                OR s.ml_order_number IN (SELECT o.id::text FROM ml_ordenes o WHERE COALESCE(o.pack_id, o.id)::text = ANY($1)))`,
+        [ventas])
+    }
 
     // Las que NO se imprimieron (pago sin verificar, destildadas, con error) pasan al lote pendiente (26-10): antes
     // quedaban dentro de este lote ya generado y no se veían en ningún lado (BUYBOOK: 14 guías). Las apartadas siguen

@@ -948,7 +948,7 @@ unidad queda normal («1 - …»). La **ⓘ** junto al título resume cómo func
    todos los envíos de la jornada. **No se baja nada solo:** los manifiestos quedan guardados y se bajan con el botón
    **Manifiestos** (en el aviso de la jornada recién cerrada y en el historial de cada jornada), que abre una ventana
    con los de ese día para bajar el que necesites. La jornada se abre sola con el primer lote. El número de envíos
-   (y el de «Manifiesto (N)») no cuenta las **entregas personales ya pagadas** ni las canceladas o en espera: esas no van
+   (el de «Manifiesto (N)» y el número de **Despachos** en el menú) no cuenta las **entregas personales ya pagadas** ni las canceladas o en espera: esas no van
    a ningún manifiesto (02-12).
 
 **Retiro personal (01-12):** cuando el comprador de una venta de MercadoLibre pasa a buscarlo, en **Mensajes**, arriba de
@@ -1008,7 +1008,8 @@ Si la marcaste «paga al retirar» y al final pagó antes, toca **Ya pagó** arr
 - Además queda en **Despachos → Retiros personales** con «Pagó antes» (estado del pago y de la etiqueta; su etiqueta no se
   imprime ahí). Cuando la retira: **Entregado** (concretada; con inventario se registra en Por confirmar como siempre).
   Si no viene: **No retiró** (no concretada; su etiqueta queda cancelada en Despachos; la devolución del pago, si la hay,
-  va por fuera). **Quitar** la deja como venta normal y quita el pedido de entrega.
+  va por fuera; un retiro ya cerrado no se vuelve a marcar: lo avisa como «ya se cerró como Entregado / No retiró»).
+  **Quitar** la deja como venta normal y quita el pedido de entrega.
 - Si el comprador termina llenando MercadoEnvíos: **Cambió a MercadoEnvíos**, igual que con una agencia.
 
 **Otra agencia (MRW, Domesa…):** cuando el comprador pide que se lo envíes por otra agencia fuera de MercadoEnvíos
@@ -1619,7 +1620,8 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
 - **Ventas:** órdenes de MercadoLibre y ventas locales. Al registrar una venta se descuenta el inventario.
   **Estados de una venta (VE):** **Borrador** (falta registrarla) · **Por despachar** (registrada, el inventario ya se
   descontó, falta imprimir la guía) · **Despachada** (la guía salió en Despachos; pasa sola al generar el lote, o directo
-  si es retiro en tienda o la guía ya estaba impresa) · **Local** (venta LOCAL entregada). «Verificado» casi nunca se
+  si es retiro en tienda o la guía ya estaba impresa; también con inventario sin «Despachos de ventas»: la venta
+  registrada pasa a Despachada cuando se imprime la etiqueta de esa venta de ML) · **Local** (venta LOCAL entregada). «Verificado» casi nunca se
   ve: «Registrar venta» verifica y procesa de una vez; solo aparece si alguna quedó ahí con «Verificar pago».
   **Verificar el pago de un toque:** toca el chip azul «Pago por verificar · Bs …» → «✓ Sí, verificado» (o «✗ Inválido»):
   queda verificado como cuando cuadra con el banco y el botón pasa a «Registrar venta»; «deshacer» lo vuelve atrás.

@@ -70,6 +70,9 @@ export async function estadoRetiro(db: Pick<Pool, 'query'>, pack: string): Promi
 /** Marca la venta como retiro personal (queda «por retirar»). */
 export async function marcarRetiro(db: Pool, pack: string, userId: number) {
   const e = await estadoRetiro(db, pack)
+  // 02-12 (QA): ya cerrado (Entregado / No retiró) no es «ya marcada»: decirlo como es.
+  if (e.estado === 'entregado') throw new ErrorRetiro('Este retiro personal ya se cerró como «Entregado»')
+  if (e.estado === 'no_retiro') throw new ErrorRetiro('Este retiro personal ya se cerró como «No retiró»: la venta quedó como no concretada')
   if (e.estado) throw new ErrorRetiro('Esta venta ya está marcada como retiro personal')
   if (!e.disponible) throw new ErrorRetiro(e.motivo ?? 'No se puede en esta venta')
   await db.query(
