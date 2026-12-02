@@ -17,7 +17,7 @@
 - **Redes y directorios:** un perfil por sitio, con datos reales. Nada de cuentas falsas ni comentarios propios
   haciéndose pasar por clientes.
 
-## Fase 1 — técnica (código, HECHO en staging 02-12)
+## Fase 1 — técnica (EN PRODUCCIÓN 02-12, nginx de la raíz aplicado: snippets/ecd_seo.conf, copia previa /root/ecd-nginx-antes-seo.conf)
 
 | Qué | Dónde |
 |---|---|
