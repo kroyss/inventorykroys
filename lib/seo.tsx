@@ -1,0 +1,76 @@
+import type { Metadata } from 'next'
+
+// Posicionamiento web (02-12-2026). Una sola fuente para las direcciones y los metadatos de las páginas públicas.
+//
+// El sitio público vive en el dominio raíz (SITIO). La app (login, paneles) vive en APP. Las páginas públicas también
+// se pueden abrir en APP (por compatibilidad con enlaces viejos), pero su dirección CANÓNICA es siempre la del dominio
+// raíz: así Google junta todo en un solo dominio y no las ve como contenido duplicado.
+// nginx del dominio raíz deja pasar solo las rutas de RUTAS_PUBLICAS (ver docs/SEO.md).
+
+export const SITIO = 'https://elcomerciantedigital.com'
+export const APP = 'https://app.elcomerciantedigital.com'
+export const NOMBRE = 'El Comerciante Digital'
+export const IMAGEN_COMPARTIR = `${SITIO}/marca/ecd-compartir.png`
+export const LOGO = `${SITIO}/marca/ecd.png`
+export const INSTAGRAM = 'https://www.instagram.com/comerciantedigital.ve/'
+export const TELEGRAM = 'https://t.me/elcomerciantedigital'
+export const YOUTUBE_PLAYLIST = 'https://www.youtube.com/playlist?list=PLECJe7v2_uYU'
+
+/** Páginas públicas del dominio raíz (van al sitemap; las guías se agregan aparte desde lib/guias.ts). */
+export const RUTAS_PUBLICAS = ['/', '/precios', '/calculadora', '/guias', '/despegue', '/tasa'] as const
+/** Páginas públicas que viven solo en la app (formulario y legales): robots las deja leer, el resto de la app no. */
+export const RUTAS_APP_PUBLICAS = ['/registro', '/terminos', '/privacidad', '/fundadores', '/extension'] as const
+
+/** Metadatos de una página pública: título, descripción, canónica en el dominio raíz y vista previa al compartir. */
+export function metaPublica({ titulo, descripcion, ruta, absoluto, tipo = 'website', imagen = IMAGEN_COMPARTIR }: {
+  titulo: string; descripcion: string; ruta: string; absoluto?: boolean; tipo?: 'website' | 'article'; imagen?: string
+}): Metadata {
+  const url = ruta === '/' ? `${SITIO}/` : `${SITIO}${ruta}`
+  return {
+    title: absoluto ? { absolute: titulo } : titulo,
+    description: descripcion,
+    alternates: { canonical: url },
+    openGraph: {
+      type: tipo, url, siteName: NOMBRE, locale: 'es_VE', title: titulo, description: descripcion,
+      images: [{ url: imagen, width: 1200, height: 630, type: 'image/png', alt: NOMBRE }],
+    },
+    twitter: { card: 'summary_large_image', title: titulo, description: descripcion, images: [imagen] },
+  }
+}
+
+/** Datos estructurados de la organización (van en la portada). */
+export function ldOrganizacion() {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization', '@id': `${SITIO}/#organizacion`, name: NOMBRE, url: `${SITIO}/`, logo: LOGO,
+        sameAs: [INSTAGRAM, TELEGRAM],
+        areaServed: { '@type': 'Country', name: 'Venezuela' },
+        contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: TELEGRAM, availableLanguage: 'es' },
+      },
+      { '@type': 'WebSite', '@id': `${SITIO}/#sitio`, name: NOMBRE, url: `${SITIO}/`, inLanguage: 'es-VE', publisher: { '@id': `${SITIO}/#organizacion` } },
+    ],
+  }
+}
+
+/** Preguntas frecuentes en formato schema.org (ayuda a buscadores y asistentes de IA a entender las respuestas). */
+export function ldPreguntas(preguntas: { p: string; r: string }[]) {
+  return {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: preguntas.map(x => ({ '@type': 'Question', name: x.p, acceptedAnswer: { '@type': 'Answer', text: x.r } })),
+  }
+}
+
+/** Migas de pan (Inicio › Guías › Artículo). */
+export function ldMigas(items: { nombre: string; ruta: string }[]) {
+  return {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.nombre, item: x.ruta === '/' ? `${SITIO}/` : `${SITIO}${x.ruta}` })),
+  }
+}
+
+/** Script JSON-LD listo para meter en la página (el `<` se escapa para que nunca cierre la etiqueta). */
+export function JsonLd({ data }: { data: object }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />
+}

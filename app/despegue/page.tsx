@@ -4,12 +4,15 @@ import {
 } from '@/lib/despegue'
 import { BotonCupo, MedirVista, VideoSerie } from '@/components/despegue/DespegueCliente'
 import { LineaLegal } from '@/components/legal/PaginaLegal'
+import { metaPublica } from '@/lib/seo'
 
-export const metadata = {
-  title: 'Programa Despegue',
-  description: 'Caso real: así llevé una cuenta nueva de 0, con reputación gris, a MercadoLíder en 60 días, con más de 80 ventas. '
+// 02-12 (posicionamiento web): canónica en la raíz y vista previa al compartir (lib/seo.tsx).
+export const metadata = metaPublica({
+  titulo: 'Programa Despegue: acompañamiento para vender en MercadoLibre',
+  descripcion: 'Caso real: así llevé una cuenta nueva de 0, con reputación gris, a MercadoLíder en 60 días, con más de 80 ventas. '
     + '8 semanas de acompañamiento para vender en MercadoLibre Venezuela, empieces de cero o ya tengas cuenta. Empiezas cuando quieras.',
-}
+  ruta: '/despegue',
+})
 
 // Qué incluye (21-10): 4 tarjetas, una idea cada una. El Domingo de Radar NO va aquí: es el bono de la portada.
 // Íconos de trazo (24×24).

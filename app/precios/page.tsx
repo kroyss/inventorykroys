@@ -4,18 +4,21 @@ import { currentDate } from '@/lib/tz'
 import {
   precioRadarMes, CREDITOS_PRUEBA, CUENTA_EXTRA, CUENTAS_INCLUIDAS, DESCUENTO_TRIMESTRAL, ESCALONES, PLANES, PRECIO_DESDE, RADAR_PRO, RECARGA_IA, RECARGAS_IA,
 } from '@/lib/planes'
+import { metaPublica, JsonLd, ldPreguntas, APP, SITIO, NOMBRE } from '@/lib/seo'
 
-export const metadata = {
-  title: 'Planes y precios',
-  description: `Herramientas para vender en MercadoLibre Venezuela desde $${PRECIO_DESDE}/mes: preguntas con IA, mensajes, guías ZOOM y TEALCA, `
+// 02-12 (posicionamiento web): canónica en la raíz + datos del producto y de las preguntas (lib/seo.tsx).
+export const metadata = metaPublica({
+  titulo: 'Planes y precios',
+  descripcion: `Herramientas para vender en MercadoLibre Venezuela desde $${PRECIO_DESDE}/mes: preguntas con IA, mensajes, guías ZOOM y TEALCA, `
     + 'pagos de MercadoEnvíos e inventario. Precio fijo en bolívares a tasa BCV, sin porcentaje de tus ventas. Prueba 15 días gratis.',
-}
+  ruta: '/precios',
+})
 
 // Página pública de planes (27-10-2026; sin login, ver proxy.ts "precios$"). Los montos salen de lib/planes.ts.
-// Mismo estilo que /inicio y /despegue. Vive en app.elcomerciantedigital.com (el dominio raíz solo deja pasar páginas
-// puntuales en nginx): el inicio la enlaza con la dirección completa, como a /registro.
+// Mismo estilo que /inicio y /despegue. 02-12: se sirve también en el dominio raíz (su dirección canónica); por eso
+// login, registro y legales van con la dirección completa de la app.
 
-const REGISTRO = '/registro'
+const REGISTRO = `${APP}/registro`
 const INICIO = 'https://elcomerciantedigital.com'
 
 const I = {
@@ -52,8 +55,18 @@ export default async function PreciosPage() {
   await connection()   // 12-11: el precio del Radar mensual cambia con la fecha (promo de noviembre)
   const radarMes = precioRadarMes(currentDate('America/Caracas'))
   const anio = new Date().getFullYear()
+  // 02-12: el producto con su rango de precios (de lib/planes.ts) para buscadores y asistentes de IA.
+  const todos = ESCALONES.flatMap(e => Object.values(e.precios))
+  const producto = {
+    '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: NOMBRE, url: `${SITIO}/`,
+    applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'es-VE',
+    description: 'Herramientas para vendedores de MercadoLibre Venezuela: preguntas y mensajes con IA, calificaciones, guías ZOOM y TEALCA, pagos de MercadoEnvíos e inventario.',
+    offers: { '@type': 'AggregateOffer', priceCurrency: 'USD', lowPrice: String(Math.min(...todos)), highPrice: String(Math.max(...todos)), offerCount: String(todos.length), url: `${SITIO}/precios` },
+  }
   return (
     <div className="min-h-screen bg-neutral-50">
+      <JsonLd data={producto} />
+      <JsonLd data={ldPreguntas(PREGUNTAS)} />
       {/* ── Portada ── */}
       <section className="relative overflow-hidden bg-neutral-950 text-white">
         <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-lime-400/15" />
@@ -61,7 +74,7 @@ export default async function PreciosPage() {
         <div className="relative mx-auto max-w-5xl px-5 pb-12 pt-6 sm:px-8 sm:pb-16">
           <div className="flex items-center justify-between">
             <a href={INICIO} className="text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></a>
-            <a href="/login" className="rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5">Entrar</a>
+            <a href={`${APP}/login`} className="rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5">Entrar</a>
           </div>
           <p className="mt-12 text-xs font-semibold uppercase tracking-[0.2em] text-lime-400">Planes y precios</p>
           <h1 className="mt-3 max-w-3xl text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-5xl">
@@ -244,9 +257,11 @@ export default async function PreciosPage() {
       </main>
 
       <footer className="border-t border-neutral-200 py-6 text-center text-xs text-neutral-400">
-        © {anio} El Comerciante Digital · <a href={INICIO} className="hover:text-neutral-700">Inicio</a> · <a href="/login" className="hover:text-neutral-700">Entrar</a>
-        {' · '}<a href="/terminos" className="hover:text-neutral-700">Términos</a>
-        {' · '}<a href="/privacidad" className="hover:text-neutral-700">Privacidad</a>
+        © {anio} El Comerciante Digital · <a href={INICIO} className="hover:text-neutral-700">Inicio</a> · <a href={`${APP}/login`} className="hover:text-neutral-700">Entrar</a>
+        {' · '}<a href="/guias" className="hover:text-neutral-700">Guías</a>
+        {' · '}<a href="/calculadora" className="hover:text-neutral-700">Calculadora</a>
+        {' · '}<a href={`${APP}/terminos`} className="hover:text-neutral-700">Términos</a>
+        {' · '}<a href={`${APP}/privacidad`} className="hover:text-neutral-700">Privacidad</a>
       </footer>
     </div>
   )

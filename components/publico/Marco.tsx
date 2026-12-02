@@ -1,0 +1,72 @@
+import { SITIO, APP, INSTAGRAM, TELEGRAM } from '@/lib/seo'
+
+// Cabecera y pie de las páginas públicas nuevas (guías y calculadora, 02-12-2026). Mismo estilo que /inicio y /precios.
+// Las páginas del sitio público van con ruta relativa (sirven igual en el dominio raíz y en la app); el inicio, el
+// login y el registro, con la dirección completa (viven en un dominio fijo).
+
+const MENU = [
+  { t: 'Guías', h: '/guias' },
+  { t: 'Calculadora', h: '/calculadora' },
+  { t: 'Precios', h: '/precios' },
+]
+
+export function Cabecera() {
+  return (
+    <header className="bg-neutral-950 text-white">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
+        <a href={`${SITIO}/`} className="text-sm font-semibold tracking-tight">El Comerciante <span className="text-lime-400">Digital</span></a>
+        <nav className="flex items-center gap-1 sm:gap-2">
+          {MENU.map(m => (
+            <a key={m.h} href={m.h} className="hidden rounded-lg px-2.5 py-1.5 text-sm text-neutral-300 transition hover:bg-white/5 hover:text-white sm:inline-block">{m.t}</a>
+          ))}
+          <a href={`${APP}/login`} className="rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium transition hover:border-white/40 hover:bg-white/5">Entrar</a>
+        </nav>
+      </div>
+      {/* En el celular el menú va en una segunda fila (sin menú desplegable: son 3 enlaces). */}
+      <nav className="flex gap-1 overflow-x-auto px-3 pb-3 sm:hidden">
+        {MENU.map(m => (
+          <a key={m.h} href={m.h} className="shrink-0 rounded-lg bg-white/5 px-3 py-1.5 text-sm text-neutral-200">{m.t}</a>
+        ))}
+      </nav>
+    </header>
+  )
+}
+
+export function Pie() {
+  const anio = new Date().getFullYear()
+  return (
+    <footer className="border-t border-neutral-200 bg-white py-8 text-center text-xs text-neutral-500">
+      <nav className="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-2 px-5 text-sm">
+        <a href={`${SITIO}/`} className="hover:text-neutral-800">Inicio</a>
+        <a href="/guias" className="hover:text-neutral-800">Guías</a>
+        <a href="/calculadora" className="hover:text-neutral-800">Calculadora</a>
+        <a href="/tasa" className="hover:text-neutral-800">Tasa BCV</a>
+        <a href="/precios" className="hover:text-neutral-800">Precios</a>
+        <a href="/despegue" className="hover:text-neutral-800">Programa Despegue</a>
+      </nav>
+      © {anio} El Comerciante Digital
+      {' · '}<a href={TELEGRAM} target="_blank" rel="noreferrer" className="hover:text-neutral-800">Telegram</a>
+      {' · '}<a href={INSTAGRAM} target="_blank" rel="noreferrer" className="hover:text-neutral-800">Instagram</a>
+      {' · '}<a href={`${APP}/terminos`} className="hover:text-neutral-800">Términos</a>
+      {' · '}<a href={`${APP}/privacidad`} className="hover:text-neutral-800">Privacidad</a>
+      <p className="mx-auto mt-3 max-w-xl px-5 text-[11px] leading-relaxed text-neutral-400">
+        No somos parte de MercadoLibre. MercadoLibre y MercadoEnvíos son marcas de sus dueños; las usamos solo para describir con qué trabajan nuestras herramientas.
+      </p>
+    </footer>
+  )
+}
+
+/** Convierte **negrita** y [texto](/ruta) de las guías en elementos (sin HTML crudo). */
+export function Texto({ t }: { t: string }) {
+  const partes: React.ReactNode[] = []
+  const re = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)]+)\)/g
+  let ultimo = 0, m: RegExpExecArray | null, k = 0
+  while ((m = re.exec(t))) {
+    if (m.index > ultimo) partes.push(t.slice(ultimo, m.index))
+    if (m[1]) partes.push(<strong key={k++} className="font-semibold text-neutral-900">{m[1]}</strong>)
+    else partes.push(<a key={k++} href={m[3]} className="font-medium text-lime-700 underline decoration-lime-400/60 underline-offset-2 hover:text-lime-800">{m[2]}</a>)
+    ultimo = re.lastIndex
+  }
+  if (ultimo < t.length) partes.push(t.slice(ultimo))
+  return <>{partes}</>
+}

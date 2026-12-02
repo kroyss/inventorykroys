@@ -1,0 +1,34 @@
+import { GUIAS } from '@/lib/guias'
+import { PLANES, PRECIO_DESDE } from '@/lib/planes'
+import { SITIO, APP, TELEGRAM, INSTAGRAM } from '@/lib/seo'
+
+// /llms.txt (02-12-2026, posicionamiento web): resumen del sitio para asistentes de IA (ChatGPT, Perplexity, Gemini…),
+// formato llmstxt.org. Se arma con los mismos datos que las páginas (planes, guías): nunca queda desactualizado.
+export const dynamic = 'force-static'
+
+export function GET() {
+  const t = [
+    '# El Comerciante Digital',
+    '',
+    '> Herramientas y acompañamiento para vendedores de MercadoLibre Venezuela: preguntas y mensajes con IA, calificaciones, guías ZOOM y TEALCA, pagos de MercadoEnvíos, inventario, Radar de Oportunidades y el Programa Despegue. No es parte de MercadoLibre.',
+    '',
+    `Planes desde $${PRECIO_DESDE}/mes, cobrados en bolívares a tasa BCV, sin porcentaje de las ventas. Prueba gratis de 15 días. Soporte por Telegram.`,
+    '',
+    '## Páginas',
+    `- [Inicio](${SITIO}/): qué hacemos.`,
+    `- [Planes y precios](${SITIO}/precios): ${PLANES.map(p => `${p.nombre} (${p.resumen.replace(/\.$/, '')})`).join('; ')}.`,
+    `- [Calculadora de ganancia de MercadoLibre Venezuela](${SITIO}/calculadora): comisión, envío gratis por peso y tasa BCV del día. Gratis.`,
+    `- [Tasa BCV hoy](${SITIO}/tasa): tasa oficial del día.`,
+    `- [Programa Despegue](${SITIO}/despegue): 8 semanas de acompañamiento para vender en MercadoLibre Venezuela.`,
+    `- [Prueba gratis 15 días](${APP}/registro)`,
+    '',
+    '## Guías',
+    ...GUIAS.map(g => `- [${g.titulo}](${SITIO}/guias/${g.slug}): ${g.resumen}`),
+    '',
+    '## Contacto',
+    `- Telegram: ${TELEGRAM}`,
+    `- Instagram: ${INSTAGRAM}`,
+    '',
+  ].join('\n')
+  return new Response(t, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } })
+}

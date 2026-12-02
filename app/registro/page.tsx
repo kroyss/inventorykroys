@@ -4,7 +4,12 @@ import { marca } from '@/lib/marca'
 import { RADAR_URL } from '@/lib/cuenta'
 import RegistroForm from '@/components/login/RegistroForm'
 
-export const metadata = { title: 'Prueba gratis 15 días' }
+// 02-12 (posicionamiento web): descripción propia; vive solo en la app, así que su canónica es la de la app.
+export const metadata = {
+  title: 'Prueba gratis 15 días',
+  description: 'Crea tu cuenta y prueba gratis 15 días las herramientas para vender en MercadoLibre Venezuela con tus propias ventas.',
+  alternates: { canonical: 'https://app.elcomerciantedigital.com/registro' },
+}
 
 // Autoregistro público (26-10, migración 125; lib/registro.ts): crea la cuenta al instante en prueba de 15 días.
 // Sin login (proxy.ts: "registro$"). Mismo formato que la entrada (components/login/LoginForm.tsx).

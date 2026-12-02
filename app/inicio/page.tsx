@@ -3,6 +3,7 @@ import { COMUNIDAD_TELEGRAM, cifrasRadar, TELEGRAM_DESPEGUE, PRECIO, PRECIO_DESP
 import { CREDITOS_PRUEBA, ESCALONES, PLANES, PRECIO_DESDE, RADAR_PRO, precioRadarMes } from '@/lib/planes'
 import { currentDate } from '@/lib/tz'
 import { dbGlobal } from '@/lib/db'
+import { metaPublica, JsonLd, ldOrganizacion } from '@/lib/seo'
 
 const TITULO = 'El Comerciante Digital · MercadoLibre Venezuela'
 const DESCRIPCION = 'Herramientas y acompañamiento para vender en MercadoLibre Venezuela: automatizaciones, pagos de '
@@ -11,20 +12,8 @@ const DESCRIPCION = 'Herramientas y acompañamiento para vender en MercadoLibre 
 // WhatsApp, Facebook o Instagram. URL absoluta: esta página se sirve en la raíz de elcomerciantedigital.com.
 const IMAGEN_COMPARTIR = 'https://elcomerciantedigital.com/marca/ecd-compartir.png'
 
-export const metadata = {
-  title: { absolute: TITULO },
-  description: DESCRIPCION,
-  openGraph: {
-    type: 'website',
-    url: 'https://elcomerciantedigital.com/',
-    siteName: 'El Comerciante Digital',
-    locale: 'es_VE',
-    title: TITULO,
-    description: DESCRIPCION,
-    images: [{ url: IMAGEN_COMPARTIR, width: 1200, height: 630, type: 'image/png', alt: 'El Comerciante Digital' }],
-  },
-  twitter: { card: 'summary_large_image', title: TITULO, description: DESCRIPCION, images: [IMAGEN_COMPARTIR] },
-}
+// 02-12 (posicionamiento web): canónica en la raíz + datos de la organización (lib/seo.tsx).
+export const metadata = metaPublica({ titulo: TITULO, descripcion: DESCRIPCION, ruta: '/', absoluto: true, imagen: IMAGEN_COMPARTIR })
 
 // Página de inicio pública de elcomerciantedigital.com (21-10-2026; sin login, ver proxy.ts; nginx sirve la raíz con
 // esta página). Qué hacemos, la prueba gratis de 15 días (26-10, /registro), el Programa Despegue y cómo contactarnos.
@@ -33,7 +22,7 @@ export const metadata = {
 const INSTAGRAM = 'https://www.instagram.com/comerciantedigital.ve/'
 const LOGIN = 'https://app.elcomerciantedigital.com/login'
 const REGISTRO = 'https://app.elcomerciantedigital.com/registro'   // prueba gratis de 15 días (26-10)
-const PRECIOS = 'https://app.elcomerciantedigital.com/precios'     // planes (27-10; lib/planes.ts)
+const PRECIOS = '/precios'     // planes (27-10; lib/planes.ts). 02-12: se sirve en la raíz (posicionamiento web, docs/SEO.md)
 
 // Íconos de trazo (24×24).
 const I = {
@@ -85,12 +74,15 @@ export default async function InicioPage() {
   return (
     <div className="min-h-screen bg-neutral-50">
       <style>{'html { scroll-behavior: smooth; }'}</style>
+      <JsonLd data={ldOrganizacion()} />
 
       {/* ── Barra ── */}
       <header className="absolute inset-x-0 top-0 z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
           <span className="text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></span>
           <span className="flex items-center gap-4">
+            <a href="/guias" className="hidden text-sm font-medium text-neutral-300 transition hover:text-white sm:inline">Guías</a>
+            <a href="/calculadora" className="hidden text-sm font-medium text-neutral-300 transition hover:text-white sm:inline">Calculadora</a>
             <a href={PRECIOS} className="text-sm font-medium text-neutral-300 transition hover:text-white">Precios</a>
             <a href={LOGIN} className="rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5">Entrar</a>
           </span>
@@ -334,6 +326,13 @@ export default async function InicioPage() {
       </main>
 
       <footer className="border-t border-neutral-200 py-6 text-center text-xs text-neutral-400">
+        <nav className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-neutral-500">
+          <a href="/guias" className="hover:text-neutral-800">Guías</a>
+          <a href="/calculadora" className="hover:text-neutral-800">Calculadora de ganancia</a>
+          <a href="/tasa" className="hover:text-neutral-800">Tasa BCV</a>
+          <a href="/precios" className="hover:text-neutral-800">Precios</a>
+          <a href="/despegue" className="hover:text-neutral-800">Programa Despegue</a>
+        </nav>
         © {anio} El Comerciante Digital · <a href={LOGIN} className="hover:text-neutral-700">Entrar</a>
         {' · '}<a href="https://app.elcomerciantedigital.com/terminos" className="hover:text-neutral-700">Términos</a>
         {' · '}<a href="https://app.elcomerciantedigital.com/privacidad" className="hover:text-neutral-700">Privacidad</a>

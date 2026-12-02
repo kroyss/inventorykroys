@@ -48,7 +48,8 @@ export const config = {
   // Next y CUALQUIER archivo estático (con extensión: logo.jpg, favicon*.png,
   // .ico, .webmanifest, etc.) para que el auth no los redirija. "fundadores$": la página
   // pública del Programa Fundadores (solicitudes de vendedores sin cuenta). "despegue$": la del Programa Despegue (21-10). "inicio$": la de inicio de elcomerciantedigital.com (21-10). "registro$": la prueba gratis de 15 días (26-10). "precios$": planes y precios (27-10). "privacidad$"/"terminos$": páginas legales públicas (21-11, las pide Meta para la publicidad). "renovar$": Mi plan de la cuenta vencida, que no puede iniciar sesión (02-11). "extension(?:/.*)?$": todo lo de la
-  // extensión de Chrome (link, política de privacidad), público: lo pide la Chrome Web Store.
+  // extensión de Chrome (link, política de privacidad), público: lo pide la Chrome Web Store. "calculadora$" y
+  // "guias(?:/.*)?$": calculadora y guías públicas (02-12, posicionamiento web; lib/seo.tsx).
   // /api pasa aparte solo por el candado de "Ver como" (no pide sesión: cada ruta la chequea).
-  matcher: ['/((?!login|registro$|precios$|renovar$|fundadores$|despegue$|inicio$|privacidad$|terminos$|extension(?:/.*)?$|api|tasa(?:/.*)?$|_next/static|_next/image|.*\\.).*)', '/api/:path*'],
+  matcher: ['/((?!login|registro$|precios$|renovar$|fundadores$|despegue$|inicio$|privacidad$|terminos$|extension(?:/.*)?$|calculadora$|guias(?:/.*)?$|api|tasa(?:/.*)?$|_next/static|_next/image|.*\\.).*)', '/api/:path*'],
 }
