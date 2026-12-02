@@ -326,6 +326,9 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
      dirías a tu equipo, y toca **Guardar**. **La IA lo aprende:** si es un dato fijo del producto lo guarda en
      **Datos del producto** de esa publicación, y si es una forma de trabajar lo guarda como regla en Mi IA →
      Información extra → «Correcciones de mi equipo». Te muestra qué aprendió.
+     Esa lista guarda hasta **6.000 letras** y **nunca se borra nada sola** (desde el 02-12; antes guardaba 1.500 y las
+     más viejas se perdían sin aviso). Si se llena, te avisa que la regla no se guardó: borra las que ya no sirvan en
+     Mi IA → Información extra y vuelve a guardar. Debajo de la lista ves cuántas letras llevas.
    - Arriba aparece **«Para mejorar»** con qué arreglar (un tema de Mi IA o la publicación) y un botón para ir directo.
    - A la izquierda (arriba en el celular) quedan las **pruebas anteriores**, con sus marcas y correcciones, para ver
      cómo va mejorando. También se abren con **Pruebas anteriores** en la tarjeta.
@@ -408,7 +411,11 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
 - Responde solo lo que llega **después** de encenderla.
 - **Siempre pasa a una persona:** reclamos, devoluciones y garantías, pagos y comprobantes, datos personales o de
   envío, cuando la IA diría que no hay, pedidos de otro color o cantidad, montos que no están escritos y los temas que
-  pusiste en «Siempre una persona» (esto es en Modo Seguro; en Modo Total salen todas). En Mensajes esos quedan con la respuesta de la IA ya escrita en la conversación
+  pusiste en «Siempre una persona». Desde el 02-12 también **preguntas por un color, tono, talla o «modelo 3» en una
+  publicación sin variantes en MercadoLibre** (ahí el stock no es por color y los colores solo están en fotos o
+  descripción): las confirma una persona, salvo que hayas anotado los colores o modelos en **Datos del producto** de
+  esa publicación. Y si la IA corrige sola una respuesta que recomendaba otra publicación y en la corrección se pierde
+  ese link, queda para revisar (esto es en Modo Seguro; en Modo Total salen todas). En Mensajes esos quedan con la respuesta de la IA ya escrita en la conversación
   («Borrador de la IA · Usar»); en Preguntas, en «Sin responder» con la respuesta escrita.
 - Al encenderla quedan unos **frenos de fábrica** (los cambias en Mi IA → Frenos): máximo 3 respuestas automáticas por
   comprador en 24 horas, sin horario (responde a cualquier hora) y, en Mensajes, una frase corta («¡Hola! Recibimos tu

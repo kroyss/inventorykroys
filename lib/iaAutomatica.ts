@@ -166,6 +166,27 @@ export function motivosRevisar(b: { respuesta: string; confianza: string; falta_
   return m
 }
 
+// 02-12 (el dueño, caso de una tienda de cosméticos): en publicaciones SIN variantes en ML los colores solo están en fotos o
+// descripción (a veces contradictorias) y el stock no es por color. La IA afirmó «el plateado sí lo tenemos» y no había.
+// Color, tono, talla o «modelo N» en una publicación sin tabla VARIANTES → lo confirma una persona, salvo que el vendedor
+// haya anotado esos datos en Datos del producto (ml_item_notas). Medido 30 días: frena 1–3 % de las que salían solas.
+const PIDE_VARIANTE = /\b(colou?r(es)?|tonos?|tallas?|modelo\s+(\d{1,2}|[a-z])\b|negr[oa]s?|blanc[oa]s?|azul(es)?|roj[oa]s?|verdes?|amarill[oa]s?|rosad[oa]s?|rosas?|morad[oa]s?|lilas?|dorad[oa]s?|platead[oa]s?|gris(es)?|marr[oó]n|beige|fucsias?|celestes?|naranjas?|turquesas?|nude)\b/i
+const NOTA_VARIANTE = /colou?r|tono|talla|modelo/i
+export const MOTIVO_VARIANTE = 'Pregunta por un color, tono o modelo y la publicación no tiene variantes: lo confirma una persona'
+// No cuentan: frases que no son variantes («puntos negros», «aguas blancas», «luz/color cálido o frío») ni palabras que ya
+// están en el título (la «Mascarilla Puntos Negros», el «Envoplast Negro»: preguntan por lo publicado, no por otro color).
+const NO_VARIANTE = /puntos? negros?|aguas? blancas?|(colou?r|luz) (c[aá]lid|fr[ií])[oa]?|cabeza negra|caja negra|lista negra/gi
+export function motivosDelContexto(c: Contexto): string[] {
+  if (c.variantes?.length) return []
+  const titulo = sinTildes((c.item?.title ?? c.titulo ?? '').toLowerCase())
+  const pregunta = c.pregunta.texto.replace(NO_VARIANTE, ' ')
+  const pide = [...pregunta.matchAll(new RegExp(PIDE_VARIANTE.source, 'gi'))].map(m => m[0])
+    .filter(w => !titulo.includes(sinTildes(w.toLowerCase())))
+  if (!pide.length) return []
+  if (c.notas.some(n => NOTA_VARIANTE.test(n))) return []
+  return [MOTIVO_VARIANTE]
+}
+
 /** Lo llama el cron (después de las respuestas rápidas automáticas). Devuelve el resumen de la pasada o null. */
 export const MOTIVO_SOLO_EQUIPO = 'Esta publicación la responde tu equipo'
 
@@ -204,7 +225,8 @@ export async function procesarIAAutomatica(db: Pool, empresaId: number, country:
       }
       const c = await armarContexto(db, Number(q.id), country)
       let b: Awaited<ReturnType<typeof pedirBorrador>> & { corregida?: boolean; original?: string } = await pedirBorrador(c, false, undefined, cfg.v2, true)
-      let motivos = motivosRevisar(b, c.item?.status ?? q.item_estado, c.pregunta.texto, datosPublicacion(c), cfg.v2, textoVendedor(c), datosCompatibilidad(c))
+      let motivos = [...motivosRevisar(b, c.item?.status ?? q.item_estado, c.pregunta.texto, datosPublicacion(c), cfg.v2, textoVendedor(c), datosCompatibilidad(c)),
+        ...(b.respuesta ? motivosDelContexto(c) : [])]
       // 12-11: frenada por algo que se arregla escribiendo → la IA la corrige (y vuelve a pasar por todo).
       if (cfg.v2) {
         const k = await corregirPregunta(c, b, motivos, c.item?.status ?? q.item_estado)
@@ -330,6 +352,7 @@ async function repasarEconomica(db: Pool, country: string) {
 // (tope, pagos, montos, compatibilidad, posventa, publicación pausada…) no se corrige: lo ve una persona.
 const ARREGLABLE = /^(Confianza (baja|media)|La IA no propuso respuesta|Dice que no hay|No está en los datos|Falta contestar|Habla como un tercero|Promete verificar|La respuesta no le habla|Recomienda otra publicación|La IA devolvió texto inválido)/
 export const corregible = (motivos: string[]) => motivos.length > 0 && motivos.every(m => ARREGLABLE.test(m))
+const LINK_PUBLICACION = /articulo\.mercadolibre\.com\.(ve|co)\/M(LV|CO)-?\d+/i
 const MINIMO = /m[ií]nimo|\b(desde|a partir de) (2|dos|3|tres) (unidades|piezas)/i
 const PIDE_COMPAT = /\bsirve|compatib|funciona (con|en|para)|le (queda|sirve)|aplica (para|a|en)|es para (un|una|mi)\b|para (un|una|mi) [a-z]/i
 /** Lo que queda de la respuesta sin saludo, despedida ni "no tenemos ese dato": ¿aporta algo? */
@@ -351,7 +374,11 @@ export async function corregirPregunta(c: Contexto, b: { respuesta: string; conf
   const nb = { respuesta: k.respuesta, confianza: k.confianza, falta_dato: k.falta_dato, verificacion: v ? (v.ok ? 'ok' : v.motivo) : null }
   const m2 = motivosRevisar(nb, itemEstado, c.pregunta.texto, datosPublicacion(c), true, textoVendedor(c), datosCompatibilidad(c))
   if (!v) m2.push('El verificador no respondió')
+  m2.push(...motivosDelContexto(c))
   if (MINIMO.test(b.respuesta) && !MINIMO.test(k.respuesta)) m2.push('La corrección quitó el mínimo de unidades del envío gratis')
+  // 02-12 (el dueño, revisando 21 corregidas): la original recomendaba otra publicación con su link y la corrección lo sacó
+  // («del doble no tenemos información»). Si se pierde el link, mejor la original revisada por una persona.
+  if (LINK_PUBLICACION.test(b.respuesta) && !LINK_PUBLICACION.test(k.respuesta)) m2.push('La corrección quitó el link a la otra publicación')
   if (PIDE_COMPAT.test(c.pregunta.texto) && soloSinDato(k.respuesta)) m2.push('Pregunta si sirve y la respuesta solo dice que no tenemos el dato')
   return { b: { ...nb, corregida: true, original: b.respuesta }, motivos: m2, llamadas }
 }

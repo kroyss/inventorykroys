@@ -8,7 +8,7 @@ import { leerMiIA, MI_IA_KEY, datoDeContacto } from '@/lib/miIA'
 
 type Db = Pool
 export type TipoPrueba = 'preguntas' | 'mensajes'
-export interface Aprendido { producto?: string; productoId?: number; regla?: string }
+export interface Aprendido { producto?: string; productoId?: number; regla?: string; reglaError?: string }
 export interface MarcaCaso { marca: 'bien' | 'mal' | null; error?: string | null; correccion?: string | null; aprendido?: Aprendido | null }
 
 export async function guardarPrueba(db: Db, tipo: TipoPrueba, casos: unknown[], usuarioId: number | string | null): Promise<string | null> {
@@ -28,9 +28,12 @@ export async function listarPruebas(db: Db, tipo: TipoPrueba) {
 
 // ── Correcciones de mi equipo (Mi IA → Información extra) ─────────────────────────────────────────────────────────
 export const TITULO_CORRECCIONES = 'Correcciones de mi equipo'
-const LARGO = 1500
+// 02-12 (el dueño: «pensé que se guardaban todas»): antes 1.500 letras y las más viejas se caían solas (una cuenta perdió
+// 11 de 14 reglas sin enterarse). Ahora 6.000 y NUNCA se borra nada solo: si no entra, se avisa para que el equipo elija.
+export const LARGO_CORRECCIONES = 6000
+export const ERROR_LLENA = `Tu lista «${TITULO_CORRECCIONES}» está llena (${LARGO_CORRECCIONES.toLocaleString('es')} letras). Borra las que ya no sirvan en Mi IA → Información extra y vuelve a guardar.`
 
-/** Suma una regla general a Mi IA (las más nuevas primero; si no entra, se caen las más viejas). Devuelve el error o null. */
+/** Suma una regla general a Mi IA (las más nuevas primero). Si no entra, NO borra nada: devuelve el aviso. Devuelve el error o null. */
 // 28-11 (el dueño): una sola lista para Preguntas y Mensajes. Desde Mensajes se aceptan correcciones con teléfono o link
 // (después de la compra sí se dan); Preguntas las salta al leer Mi IA (lib/miIA.ts, lineaConContacto).
 export async function agregarCorreccionGeneral(db: Db, texto: string, tipo: TipoPrueba = 'preguntas'): Promise<string | null> {
@@ -43,8 +46,8 @@ export async function agregarCorreccionGeneral(db: Db, texto: string, tipo: Tipo
   const linea = `- ${texto}`
   if (i >= 0) {
     if (extras[i].texto.includes(texto)) return null
-    let t = `${linea}\n${extras[i].texto}`
-    while (t.length > LARGO && t.includes('\n')) t = t.slice(0, t.lastIndexOf('\n'))
+    const t = `${linea}\n${extras[i].texto}`
+    if (t.length > LARGO_CORRECCIONES) return ERROR_LLENA
     extras[i] = { ...extras[i], texto: t, siempre: true }
   } else {
     if (extras.length >= 12) return 'Mi IA ya tiene 12 secciones de información extra: borra una para agregar correcciones'
@@ -100,7 +103,7 @@ export async function aprenderCorreccion(db: Db, o: {
     contenido: `${o.itemId ? `PRODUCTO: ${o.producto ?? '—'}` : 'PRODUCTO: (no hay: es un mensaje, guarda solo "regla")'}\n` +
       `${o.tipo === 'preguntas' ? 'PREGUNTA' : 'MENSAJE'} DEL COMPRADOR: ${o.texto}\nLO QUE RESPONDIÓ LA IA: ${o.ia || '—'}\n` +
       `QUÉ ESTUVO MAL: ${ERRORES_TXT[o.error ?? ''] ?? '—'}\nCORRECCIÓN DEL VENDEDOR: ${o.correccion}\n` +
-      `YA ANOTADO: ${[...anotadas, reglas].filter(Boolean).join(' · ').slice(0, 2000) || '—'}`,
+      `YA ANOTADO: ${[...anotadas, reglas].filter(Boolean).join(' · ').slice(0, 7000) || '—'}`,
   })
   await registrarUso(db, 'fichas', [{ modelo: r.modelo, uso: r.uso }], o.usuarioId)
   const out: Aprendido = {}
@@ -110,7 +113,11 @@ export async function aprenderCorreccion(db: Db, o: {
     out.producto = dato; out.productoId = n?.id
   }
   const regla = (r.resultado.regla ?? '').trim().slice(0, 300)
-  if (regla.length >= 5 && !(await agregarCorreccionGeneral(db, regla, o.tipo))) out.regla = regla
+  if (regla.length >= 5) {
+    const error = await agregarCorreccionGeneral(db, regla, o.tipo)
+    if (!error) out.regla = regla
+    else if (error === ERROR_LLENA) out.reglaError = error   // se muestra en la prueba: antes se perdía sin aviso
+  }
   return out
 }
 

@@ -367,8 +367,11 @@ function Pantalla({ id, c, set, pais }: { id: string; c: Config; set: (f: (c: Co
                 className="flex-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium" />
               <button type="button" onClick={() => setX(xs.filter((_, j) => j !== i))} className="text-xs text-red-600 px-2">Quitar</button>
             </div>
-            <textarea rows={3} maxLength={1500} value={x.texto} onChange={e => setX(xs.map((y, j) => j === i ? { ...y, texto: e.target.value } : y))}
+            <textarea rows={x.titulo === TITULO_CORRECCIONES ? 6 : 3} maxLength={x.titulo === TITULO_CORRECCIONES ? 6000 : 1500} value={x.texto} onChange={e => setX(xs.map((y, j) => j === i ? { ...y, texto: e.target.value } : y))}
               placeholder="Lo que la IA debe saber de este tema" className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+            {/* 02-12: antes se borraban solas las más viejas; ahora se ve cuánto queda y nada se pierde sin aviso. */}
+            {x.titulo === TITULO_CORRECCIONES && <p className={`text-xs ${x.texto.length > 5400 ? 'text-amber-700' : 'text-neutral-500'}`}>
+              {x.texto.length.toLocaleString('es')} de 6.000 letras. Nada se borra solo: si se llena, te avisamos para que elijas qué quitar.</p>}
             <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-600">
               <span>La IA lo lee:</span>
               <Chip activo={!x.siempre} onClick={() => setX(xs.map((y, j) => j === i ? { ...y, siempre: false } : y))}>Cuando la pregunta trata de eso</Chip>
@@ -484,7 +487,8 @@ const ACEPTO = 'La IA responde en tu nombre.\n\nSolo salen solas las respuestas 
 // 10-11 (el dueño): la tarjeta de cada lado (Preguntas / Mensajes) es corta: encender, el modo y probar. La prueba se abre
 // en su propia pantalla, con el historial de pruebas anteriores y sus correcciones (mig 164, lib/miIAPruebas.ts). Lo que el
 // usuario corrige se aprende: dato del producto → Datos del producto; regla → Mi IA «Correcciones de mi equipo».
-type MarcaCaso = { marca: 'bien' | 'mal' | null; error?: string | null; correccion?: string | null; aprendido?: { producto?: string; regla?: string } | null }
+type MarcaCaso = { marca: 'bien' | 'mal' | null; error?: string | null; correccion?: string | null; aprendido?: { producto?: string; regla?: string; reglaError?: string } | null }
+const TITULO_CORRECCIONES = 'Correcciones de mi equipo'
 type PruebaG = { id: string | null; creado_at: string; casos: Caso[]; marcas: Record<string, MarcaCaso> }
 const aCaso = (x: Caso & { pregunta?: string; mensaje?: string }): Caso => ({ ...x, texto: x.texto ?? x.pregunta ?? x.mensaje ?? '' })
 const fechaPrueba = (s: string) => new Date(s).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -718,6 +722,7 @@ function CasoPrueba({ x, pruebaId, m, equipo, onMarca }: { x: Caso; pruebaId: st
               {ap.producto && <p>✓ Aprendido en <b>Datos del producto</b>: {ap.producto}</p>}
               {ap.regla && <p>✓ Aprendido como <b>regla para todas</b> (Mi IA → Información extra → «Correcciones de mi equipo»): {ap.regla}</p>}
             </div>
+          : ap?.reglaError ? <p className="text-xs text-amber-800">No se guardó la regla: {ap.reglaError}</p>
           : <p className="text-xs text-neutral-500">Guardado. No había un dato nuevo para recordar (o ya estaba anotado).</p>)}
       </div>}
     </div>
