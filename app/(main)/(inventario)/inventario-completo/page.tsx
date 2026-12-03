@@ -15,7 +15,7 @@ const GANAS: [string, string][] = [
   ['Ganancia real por venta', 'lo que te queda después de la comisión, el envío y el costo del producto.'],
   ['Rentabilidad de cada producto', 'en colores, cuáles te dejan buena ganancia, cuáles quedan justos y cuáles pierden.'],
   ['Ventas fuera de MercadoLibre', 'registra las ventas en tienda, por WhatsApp o en redes. Descuentan del mismo stock y entran en tus reportes.'],
-  ['Presupuestos', 'cotizaciones con tu logo para mandar al cliente; si lo acepta, se pasa a venta con un clic.'],
+  ['Presupuestos completos', 'cotiza también lo que no vendes en MercadoLibre; si el cliente acepta, pasa a venta con un clic y descuenta del stock.'],
   ['Stock real sincronizado con ML', 'el sistema lleva tu stock físico y desde ahí actualiza tus publicaciones. Si vendes por fuera, ML se entera.'],
   ['Kits y combos', 'una publicación con varios productos. La venta descuenta cada uno y ML muestra lo que realmente puedes armar.'],
   ['Análisis de ventas, compras y stock de tu negocio completo', 'con tus movimientos de cada día, no solo con lo que vendiste en ML.'],

@@ -25,6 +25,8 @@ export const NUEVOS = {
   calificar_mensajes: '2026-12-23',
   // 24-11: Productos → Catálogo PDF para todos los que llevan Inventario.
   catalogo_pdf: '2026-12-24',
+  // 03-12: Presupuestos para todos los que llevan Inventario (antes solo SolucionesMC) y en el Inventario Básico.
+  presupuestos: '2027-01-03',
   // 28-11: Modo Total en Mensajes abierto a todos. Tres marcas en cadena (pedido del dueño): el menú «Mensajes» se
   // quita al entrar a Mensajes, «Configuración» al abrirla y «Mi IA» al tocarla. Solo quien puede usar Mi IA.
   modo_total_menu: '2026-12-01',

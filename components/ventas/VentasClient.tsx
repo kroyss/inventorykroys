@@ -1,4 +1,5 @@
 'use client'
+import { Nuevo } from '@/components/ui/Nuevo'
 import CorregirPedido, { NotaAjustes } from '@/components/ventas/CorregirPedido'
 import { FotoProducto } from '@/components/ui/FotoProducto'
 import AvisoReabrir from '@/components/ventas/AvisoReabrir'
@@ -73,6 +74,7 @@ interface Props {
   country: Country
   facturas: boolean   // módulo Facturas (solo VE): sin él no se muestra el cuadro de factura
   presupuestos?: boolean  // módulo presupuestos (08-11): botón a Ventas → Presupuestos
+  presupuestosNuevo?: boolean  // 03-12: viene con el inventario (no estaba prendido a mano) → marca «Nuevo»
   porConfirmar: boolean   // cuentas de ML conectadas (módulo preguntas): pestaña "Por confirmar"
   pagoEnFila?: boolean   // cliente con inventario y Pagos ME (25-10): ✓ / ✗ del pago también en Por confirmar
   pagoChip?: boolean     // 16-11: con Pagos ME, el chip «Pago por verificar» se verifica de un toque
@@ -88,7 +90,7 @@ const EMPTY_COUNTS: Counts = {
   DESCARGADA: 0, DESCARGADA_LOCAL: 0, REABIERTA: 0,
 }
 
-export default function VentasClient({ products: initialProducts, userRole, country, facturas, porConfirmar, verificarPagos = true, pagoEnFila = false, pagoChip = false, conDespachos = false, presupuestos = false, inicial = null }: Props) {
+export default function VentasClient({ products: initialProducts, userRole, country, facturas, porConfirmar, verificarPagos = true, pagoEnFila = false, pagoChip = false, conDespachos = false, presupuestos = false, presupuestosNuevo = false, inicial = null }: Props) {
   // VE sin verificar pagos: se procesa directo desde borrador (como CO, pero sin FLEX ni Excel).
   const directoVE = country === 'VE' && !verificarPagos
   // VE: "Por despachar" / "Despachada" (ESTADOS_VENTA_VE). 17-11 (el dueño): en TODAS las empresas VE, tengan o no
@@ -499,10 +501,11 @@ export default function VentasClient({ products: initialProducts, userRole, coun
             {/* Presupuestos (09-11): se usa poco → ícono de hoja junto a las fechas, no un botón grande arriba. */}
             {presupuestos && (
               <a href="/ventas/presupuestos" title="Presupuestos: cotizaciones para clientes, imprimibles con tu logo" aria-label="Presupuestos"
-                className="grid place-items-center h-[38px] w-[38px] rounded-lg border border-neutral-300 bg-white text-neutral-500 hover:text-neutral-900 hover:border-neutral-500 transition-colors">
+                className="relative grid place-items-center h-[38px] w-[38px] rounded-lg border border-neutral-300 bg-white text-neutral-500 hover:text-neutral-900 hover:border-neutral-500 transition-colors">
                 <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" />
                 </svg>
+                {presupuestosNuevo && <Nuevo clave="presupuestos" className="pointer-events-none absolute -right-3 -top-2.5 ml-0" />}
               </a>
             )}
             {/* Modo RE (re-descarga de emergencia): recuperar guías ya descargadas.

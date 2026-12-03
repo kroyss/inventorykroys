@@ -28,7 +28,7 @@ Está organizado en **espacios**, cada uno con su propio menú:
 |---|---|---|
 | **Automatizaciones** | Preguntas, Mensajes, Stock, Pagos ME, Despachos, Calificaciones, Reportador, Cuentas de ML, Mis avisos | Todas las empresas |
 | **Inventario** | Inicio, Ventas, Inventario, Compras, Productos, Publicaciones, Reportes, Ajustes | Solo si la empresa tiene el módulo Inventario (Inventario Completo) |
-| **Inventario Básico** (en prueba) | El mismo espacio Inventario, recortado: Inicio, Publicaciones (con Promociones y Catálogo PDF) y Reportes, todo llenado solo desde MercadoLibre | Por ahora solo cuentas de prueba |
+| **Inventario Básico** (en prueba) | El mismo espacio Inventario, recortado: Inicio, Publicaciones (con Promociones, Catálogo PDF y Presupuestos) y Reportes, todo llenado solo desde MercadoLibre | Por ahora solo cuentas de prueba |
 | **Radar de Oportunidades** | Otra aplicación (radar.elcomerciantedigital.com) para buscar productos que conviene vender | Solo si la empresa tiene el módulo Radar |
 
 Lo que no es de ningún espacio (Usuarios, Aprendizaje, Novedades) está en todos.
@@ -1312,7 +1312,7 @@ vinculaste Telegram. Arriba, el administrador ve el nombre del negocio con **Cam
   quita a quien no deba verla). El administrador la ve siempre.
   **Configurar costos ML** deja a un empleado cambiar la comisión, el envío sin peso y los colores de la ganancia
   (Productos → Costos ML) sin darle Ajustes.
-  Con el **Inventario Básico** salen tres más: «Inventario Básico: Inicio», «…: Reportes» y «…: Promociones y Catálogo PDF» (ver [15a](#15a-inventario-básico-en-prueba-todavía-no-disponible-para-todas-las-cuentas)).
+  Con el **Inventario Básico** salen tres más: «Inventario Básico: Inicio», «…: Reportes» y «…: Promociones, Catálogo PDF y Presupuestos» (ver [15a](#15a-inventario-básico-en-prueba-todavía-no-disponible-para-todas-las-cuentas)).
 - **Ver como:** te muestra el sistema exactamente como lo ve esa persona, sin poder guardar nada.
 - **Cambiar contraseña / Desactivar:** cierra las sesiones abiertas de esa persona. Al desactivar, su historial se
   conserva.
@@ -1342,7 +1342,9 @@ siempre; el Inicio lleva la etiqueta **Inventario Básico**. Trae:
   **más vendidos** (por publicación, con su foto), ventas por cuenta y calificaciones. No trae ganancia, «Para hoy» ni bonos
   (piden costos y ventas registradas).
 - **Publicaciones:** Mis publicaciones (editar en ML), **Promociones** (Venezuela) y **Catálogo PDF** (sale de tus
-  publicaciones: título, foto, precio y disponible). Sin Vincular: eso es del Inventario Completo.
+  publicaciones: título, foto, precio y disponible) y **Presupuestos** (cotizaciones con tu logo armadas con tus
+  publicaciones —precio en dólares, lo publicado en bolívares pasa con el BCV— más ítems libres; como no hay Ventas,
+  «Aceptado» solo marca el estado). Sin Vincular: eso es del Inventario Completo.
 - **Reportes:** **Agotadas que se vendían** (publicaciones sin stock en ML que vendieron en los últimos 30 días y cuántas
   ventas dejaste de hacer, estimado) y, en Venezuela, **Cobros de envíos ME** (lo que MercadoEnvíos debía cobrarte por las
   guías del mes pasado, según el peso de cada publicación que trae Pagos ME, contra lo que te facturó; si una guía no tiene
@@ -1350,13 +1352,13 @@ siempre; el Inicio lleva la etiqueta **Inventario Básico**. Trae:
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Inventario Completo**, que es opcional y se pide aparte.
 - **Inventario Completo ✦** (en el menú; en el celular, en **Más**): explica qué ganas con el Inventario Completo
-  (ganancia real por venta, rentabilidad de cada producto, ventas fuera de MercadoLibre, presupuestos, stock real sincronizado con ML,
+  (ganancia real por venta, rentabilidad de cada producto, ventas fuera de MercadoLibre, presupuestos completos (también lo que no está en ML, y lo aceptado pasa a venta), stock real sincronizado con ML,
   kits y combos, análisis y reposición sobre tu stock real, compras, conteos, «Para hoy» y reportes con Excel) y qué
   tienes que cargar y usar (una vez: productos, costos y vínculos; cada día: confirmar y registrar ventas; al llegar
   mercancía: la compra; una vez al mes: un conteo). **Quiero activarlo** abre el soporte por Telegram (solo el admin; un
   empleado ve «Pídeselo al administrador de tu cuenta»).
 - **Empleados:** el admin decide quién lo ve en **Mi cuenta → Mi equipo → Permisos**: «Inventario Básico: Inicio»,
-  «Inventario Básico: Reportes» e «Inventario Básico: Promociones y Catálogo PDF» (los tres muestran montos). Sin
+  «Inventario Básico: Reportes» e «Inventario Básico: Promociones, Catálogo PDF y Presupuestos» (los tres muestran montos). Sin
   ninguno, el empleado no ve el espacio Inventario.
 
 **En el celular** (20-11-2026): Inventario, Productos, Compras, Importaciones, Márgenes, MercadoEnvíos (con el peso
@@ -1713,7 +1715,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   en Stock en ML y en Calificaciones siguen como cualquier venta (no cuentan como «despachada por fuera»). No esconde
   productos a futuro: las ventas nuevas siguen llegando a pendientes; lo correcto es cargar su inventario. Abajo,
   **Quitadas por sin inventario** muestra quién y cuándo, con **Devolver** (una o todas) a pendientes.
-- **Presupuestos** (Ventas → ícono de hoja junto a las fechas; en prueba, solo algunas empresas): cotizaciones para un cliente.
+- **Presupuestos** (Ventas → ícono de hoja junto a las fechas; viene con el Inventario desde el 03-12-2026, con la marca «Nuevo» hasta el 03-01): cotizaciones para un cliente.
   **+ Nuevo presupuesto:** cliente (cédula/RIF y teléfono opcionales), productos del inventario (el precio se carga
   solo y se puede cambiar) o **ítems libres** (servicio, envío), moneda (US$, Bs o pesos), descuento % y cuántos días
   vale. **Guardar y ver** muestra la hoja con tu logo; **Guardar PDF** abre la impresión (elige «Guardar como PDF»)

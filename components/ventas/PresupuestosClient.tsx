@@ -36,7 +36,9 @@ function achicar(file: File): Promise<string> {
   })
 }
 
-export default function PresupuestosClient({ productos, ajustes: aj0, monedaBase }: { productos: ProductoPres[]; ajustes: AjustesPresupuesto; monedaBase: 'USD' | 'COP' }) {
+// 03-12 (el dueño): deML = Inventario Básico. Los productos son las publicaciones de MercadoLibre (se guardan como ítem
+// con su título, sin producto) y, como no hay Ventas, «Aceptado» solo marca el estado (no pasa a venta).
+export default function PresupuestosClient({ productos, ajustes: aj0, monedaBase, deML = false }: { productos: ProductoPres[]; ajustes: AjustesPresupuesto; monedaBase: 'USD' | 'COP'; deML?: boolean }) {
   const [lista, setLista] = useState<Fila[] | null>(null)
   const [p, setP] = useState<Pres | null>(null)            // editando
   const [ver, setVer] = useState<Pres | null>(null)        // la hoja
@@ -135,7 +137,7 @@ export default function PresupuestosClient({ productos, ajustes: aj0, monedaBase
         </div>
       )}
 
-      {p && <Editor p={p} setP={setP} productos={productos} guardando={guardando} onGuardar={guardar} onCancelar={() => setP(null)} />}
+      {p && <Editor p={p} setP={setP} productos={productos} deML={deML} guardando={guardando} onGuardar={guardar} onCancelar={() => setP(null)} />}
 
       {ver && (
         <div className="space-y-3">
@@ -145,7 +147,9 @@ export default function PresupuestosClient({ productos, ajustes: aj0, monedaBase
               {!ver.venta && <button type="button" onClick={() => { setP(ver); setVer(null) }} className="btn-secondary text-sm">Editar</button>}
               {!ver.venta && ver.estado !== 'enviado' && <button type="button" onClick={() => estado(ver.id!, 'enviado')} className="btn-secondary text-sm">Marcar enviado</button>}
               {!ver.venta && ver.estado !== 'rechazado' && <button type="button" onClick={() => estado(ver.id!, 'rechazado')} className="btn-secondary text-sm">Rechazado</button>}
-              {!ver.venta && <button type="button" onClick={() => aVenta(ver.id!)} className="btn-secondary text-sm">Aceptado → pasar a venta</button>}
+              {!ver.venta && (deML
+                ? ver.estado !== 'aceptado' && <button type="button" onClick={() => estado(ver.id!, 'aceptado')} className="btn-secondary text-sm">Aceptado</button>
+                : <button type="button" onClick={() => aVenta(ver.id!)} className="btn-secondary text-sm">Aceptado → pasar a venta</button>)}
               {!ver.venta && <button type="button" onClick={() => borrar(ver.id!)} className="text-sm text-red-600 px-2">Borrar</button>}
               <button type="button" onClick={() => window.print()} className="btn-primary text-sm">Guardar PDF</button>
             </div>
@@ -160,8 +164,8 @@ export default function PresupuestosClient({ productos, ajustes: aj0, monedaBase
   )
 }
 
-function Editor({ p, setP, productos, guardando, onGuardar, onCancelar }: {
-  p: Pres; setP: (p: Pres) => void; productos: ProductoPres[]; guardando: boolean; onGuardar: () => void; onCancelar: () => void
+function Editor({ p, setP, productos, deML, guardando, onGuardar, onCancelar }: {
+  p: Pres; setP: (p: Pres) => void; productos: ProductoPres[]; deML: boolean; guardando: boolean; onGuardar: () => void; onCancelar: () => void
 }) {
   const [q, setQ] = useState('')
   const sugerencias = useMemo(() => {
@@ -188,17 +192,17 @@ function Editor({ p, setP, productos, guardando, onGuardar, onCancelar }: {
 
       <div className="space-y-2">
         <div className="relative">
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Agregar producto: busca por nombre o código" className={input} />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder={deML ? 'Agregar una publicación: busca por título' : 'Agregar producto: busca por nombre o código'} className={input} />
           {sugerencias.length > 0 && (
             <ul className="absolute z-10 mt-1 w-full bg-white border border-neutral-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
               {sugerencias.map(x => (
-                <li key={x.id}><button type="button" onClick={() => { set({ items: [...p.items, { product_id: x.id, descripcion: x.name, cantidad: '1', precio: String(x.precio).replace('.', ',') }] }); setQ('') }}
+                <li key={x.id}><button type="button" onClick={() => { set({ items: [...p.items, { product_id: deML ? null : x.id, descripcion: x.name, cantidad: '1', precio: String(x.precio).replace('.', ',') }] }); setQ('') }}
                   className="w-full text-left px-3 py-1.5 text-sm hover:bg-neutral-50 flex justify-between gap-2"><span className="truncate">{x.name}</span><span className="text-xs text-neutral-500 num">{x.stock} u. · {x.precio.toLocaleString('de-DE')}</span></button></li>
               ))}
             </ul>
           )}
         </div>
-        <button type="button" onClick={() => set({ items: [...p.items, { product_id: null, descripcion: '', cantidad: '1', precio: '' }] })} className="text-xs text-sky-700 hover:underline">+ Agregar un ítem libre (servicio, envío, algo que no está en el inventario)</button>
+        <button type="button" onClick={() => set({ items: [...p.items, { product_id: null, descripcion: '', cantidad: '1', precio: '' }] })} className="text-xs text-sky-700 hover:underline">+ Agregar un ítem libre (servicio, envío, algo que no está {deML ? 'en tus publicaciones' : 'en el inventario'})</button>
         {p.items.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -207,7 +211,7 @@ function Editor({ p, setP, productos, guardando, onGuardar, onCancelar }: {
                 {p.items.map((i, k) => (
                   <tr key={k}>
                     <td className="py-1 pr-2"><input value={i.descripcion} maxLength={200} onChange={e => item(k, { descripcion: e.target.value })} className="w-full rounded border border-neutral-200 px-2 py-1 text-sm" />
-                      {!i.product_id && <span className="text-[10px] text-neutral-400">ítem libre</span>}</td>
+                      {!i.product_id && !deML && <span className="text-[10px] text-neutral-400">ítem libre</span>}</td>
                     <td className="pl-1"><input inputMode="decimal" value={i.cantidad} onChange={e => item(k, { cantidad: e.target.value })} className="w-full rounded border border-neutral-200 px-2 py-1 text-sm text-right num" /></td>
                     <td className="pl-1"><input inputMode="decimal" value={i.precio} onChange={e => item(k, { precio: e.target.value })} className="w-full rounded border border-neutral-200 px-2 py-1 text-sm text-right num" /></td>
                     <td className="text-right num">{fmt((num(i.cantidad) || 0) * (num(i.precio) || 0), p.moneda)}</td>
@@ -231,7 +235,7 @@ function Editor({ p, setP, productos, guardando, onGuardar, onCancelar }: {
           <input inputMode="numeric" value={p.validez_dias} onChange={e => set({ validez_dias: e.target.value.replace(/\D/g, '') })} className={`mt-1 ${input} num`} /></label>
         <div className="text-right self-end"><span className="block text-xs text-neutral-500">Total</span><span className="text-lg font-semibold num">{fmt(total, p.moneda)}</span></div>
       </div>
-      <p className="text-[11px] text-neutral-500">Los precios se cargan del producto ({p.moneda === 'COP' ? 'precio de venta' : 'precio final en dólares'}); si cambias la moneda, ajusta los precios.</p>
+      <p className="text-[11px] text-neutral-500">Los precios se cargan {deML ? `de la publicación${p.moneda === 'USD' ? ' (lo publicado en bolívares se pasa a dólares con el BCV)' : ''}` : `del producto (${p.moneda === 'COP' ? 'precio de venta' : 'precio final en dólares'})`}; si cambias la moneda, ajusta los precios.</p>
       <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Nota para el cliente (opcional)</span>
         <textarea rows={2} maxLength={1000} value={p.notas} onChange={e => set({ notas: e.target.value })} className={`mt-1 ${input}`} /></label>
       <div className="flex justify-end gap-2">

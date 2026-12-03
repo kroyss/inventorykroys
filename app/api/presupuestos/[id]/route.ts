@@ -20,7 +20,7 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
 }
 
 // PUT → editar (mientras no se pasó a venta) o solo cambiar el estado ({ estado }).
-const SoloEstado = z.object({ estado: z.enum(['borrador', 'enviado', 'rechazado']) }).strict()
+const SoloEstado = z.object({ estado: z.enum(['borrador', 'enviado', 'rechazado', 'aceptado']) }).strict()
 export async function PUT(req: NextRequest, { params }: Ctx) {
   const s = await sesionPresupuestos()
   if ('error' in s) return s.error

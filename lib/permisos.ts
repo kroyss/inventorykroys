@@ -100,8 +100,8 @@ export function puede(user: { role?: UserRole; permisos?: string[] } | null | un
 const EN_INVENTARIO_BASICO: Partial<Record<Permiso, { nombre: string; detalle: string; tipo?: 'seccion' }>> = {
   costos:       { tipo: 'seccion', nombre: 'Inventario Básico: Inicio', detalle: 'Ventas de MercadoLibre del mes, más vendidos y cuentas (con montos)' },
   ver_reportes: { nombre: 'Inventario Básico: Reportes', detalle: 'Agotadas que se vendían y cobros de envíos de MercadoEnvíos' },
-  ver_productos:{ nombre: 'Inventario Básico: Promociones y Catálogo PDF', detalle: 'Las pestañas Promociones y Catálogo PDF de Publicaciones' },
-  promociones:  { nombre: 'Promociones de MercadoLibre', detalle: 'Ver las campañas de ML y hasta dónde puede bajar el precio sin perder el envío gratis (necesita «Inventario Básico: Promociones y Catálogo PDF»)' },
+  ver_productos:{ nombre: 'Inventario Básico: Promociones, Catálogo PDF y Presupuestos', detalle: 'Las pestañas Promociones, Catálogo PDF y Presupuestos de Publicaciones' },
+  promociones:  { nombre: 'Promociones de MercadoLibre', detalle: 'Ver las campañas de ML y hasta dónde puede bajar el precio sin perder el envío gratis (necesita «Inventario Básico: Promociones, Catálogo PDF y Presupuestos»)' },
 }
 
 /** Permisos que aplican a una empresa (los que se muestran en Usuarios), con su nombre y detalle. */

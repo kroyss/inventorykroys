@@ -16,10 +16,10 @@ import PestanaVisible from '@/components/productos/PestanaVisible'
 //   (AvisoColaML) y el historial queda como enlace a la derecha.
 /** 13-11 (el dueño): las direcciones de las pestañas de Publicaciones (algunas viven bajo /productos o /inventario): con
  *  cualquiera abierta, el menú marca «Publicaciones» y no Productos ni Inventario. */
-export const RUTAS_PUBLICACIONES = ['/publicaciones', '/vincular-ml', '/inventario/stock-ml', '/productos/promociones', '/productos/mercadoenvios']
+export const RUTAS_PUBLICACIONES = ['/publicaciones', '/vincular-ml', '/inventario/stock-ml', '/productos/promociones', '/productos/mercadoenvios', '/productos/presupuestos']
 export const enPublicaciones = (pathname: string) => RUTAS_PUBLICACIONES.some(r => pathname === r || pathname.startsWith(r + '/'))
 
-export type PestanaML = 'editar' | 'vincular' | 'stock' | 'precios' | 'promociones' | 'catalogo' | 'envios' | 'tareas'
+export type PestanaML = 'editar' | 'vincular' | 'stock' | 'precios' | 'promociones' | 'catalogo' | 'presupuestos' | 'envios' | 'tareas'
 type UsuarioML = { role?: UserRole; permisos?: string[]; modulos?: string[]; country?: string }
 
 /** Lo que este usuario puede abrir, en el orden del menú (el primero es adonde lleva «Publicaciones»). */
@@ -38,6 +38,8 @@ export function pestanasML(user: UsuarioML) {
   if (user.country === 'VE' && tieneModulo(user, 'inventario') && puede(user, 'ver_productos')) p.push({ k: 'envios', t: 'Pesos y envío gratis', href: '/productos/mercadoenvios' })
   // 02-12: en la fase 1 del inventario el Catálogo PDF sale de las publicaciones (no hay Productos): va como pestaña aquí.
   if (inventarioFase1(user) && tieneModulo(user, 'catalogo_pdf') && puede(user, 'ver_productos')) p.push({ k: 'catalogo', t: 'Catálogo PDF', href: '/productos/catalogo' })
+  // 03-12: Presupuestos del Inventario Básico, con las publicaciones de ML (en el Completo está dentro de Ventas).
+  if (inventarioFase1(user) && tieneModulo(user, 'presupuestos') && puede(user, 'ver_productos')) p.push({ k: 'presupuestos', t: 'Presupuestos', href: '/productos/presupuestos' })
   // Tareas en MercadoLibre (09-11): lo que se manda a ML en segundo plano; cada uno ve las de sus secciones.
   if (tiposPermitidos(user).length) p.push({ k: 'tareas', t: 'Historial de tareas', href: '/publicaciones/lotes' })
   return p

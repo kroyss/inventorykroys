@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getSessionDb } from '@/lib/session'
-import { tieneModulo } from '@/lib/modulos'
+import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
 
 // Presupuestos (08-11-2026, mig 153, módulo `presupuestos`): cotización imprimible para un cliente. Los datos del
@@ -44,7 +44,22 @@ export function totalDe(items: ItemPresupuesto[], descuento: number) {
 export async function sesionPresupuestos() {
   const { session, db } = await getSessionDb()
   if (!session || !db) return { error: NextResponse.json({ error: 'No autorizado' }, { status: 401 }) } as const
-  if (!tieneModulo(session.user, 'presupuestos') || !puede(session.user, 'ver_ventas'))
+  // 03-12: en el Inventario Básico no hay Ventas: lo abre quien tiene «Inventario Básico: Promociones, Catálogo PDF y Presupuestos».
+  if (!tieneModulo(session.user, 'presupuestos') || !puede(session.user, inventarioFase1(session.user) ? 'ver_productos' : 'ver_ventas'))
     return { error: NextResponse.json({ error: 'Prohibido' }, { status: 403 }) } as const
   return { session, db } as const
+}
+
+/** Datos del negocio para la hoja (los del Catálogo PDF si todavía no se guardaron los propios). */
+export async function ajustesPresupuesto(db: { query: (q: string, v?: unknown[]) => Promise<{ rows: { value: string }[] }> }, nombre: string) {
+  const [{ rows: [aj] }, { rows: [cat] }] = await Promise.all([
+    db.query(`SELECT value FROM app_settings WHERE key = $1`, [CLAVE_AJUSTES]),
+    db.query(`SELECT value FROM app_settings WHERE key = 'catalogo'`),
+  ])
+  let ajustes: AjustesPresupuesto = { logo: null, nombre, datos: '', condiciones: '' }
+  try {
+    if (aj) ajustes = { ...ajustes, ...JSON.parse(aj.value) }
+    else if (cat) { const c = JSON.parse(cat.value); ajustes = { ...ajustes, logo: c.logo ?? null, nombre: c.nombre || ajustes.nombre } }
+  } catch (e) { console.error('[presupuestos] ajustes ilegibles, quedan los de fábrica', e) }
+  return ajustes
 }

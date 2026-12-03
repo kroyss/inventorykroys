@@ -100,6 +100,7 @@ export const MODULO_DE_RUTA: Record<string, Modulo> = {
   '/publicaciones/precios':   'precio_vs_ml',
   '/productos/catalogo':      'catalogo_pdf',
   '/ventas/presupuestos':     'presupuestos',
+  '/productos/presupuestos':  'presupuestos',   // 03-12: Presupuestos del Inventario Básico (pestaña de Publicaciones)
 }
 
 /** Empresa que solo tiene el Radar: no tiene nada que ver en el Sistema. */
@@ -115,8 +116,9 @@ export function soloRadar(modulos: string[]) {
 // cambia para nadie hasta que se prenda Promociones en Plataforma.
 // 24-11 (el dueño): el Catálogo PDF también viene con el Inventario (antes solo SolucionesMC).
 /** 02-12 (el dueño): lo que la FASE 1 del inventario trae de una vez, porque funciona solo con MercadoLibre. */
-export const CON_FASE1: readonly Modulo[] = ['publicaciones', 'promociones', 'catalogo_pdf']
-export const CON_INVENTARIO: readonly Modulo[] = ['analisis_stock', 'metricas', 'publicaciones', 'promociones', 'catalogo_pdf']
+export const CON_FASE1: readonly Modulo[] = ['publicaciones', 'promociones', 'catalogo_pdf', 'presupuestos']
+// 03-12 (el dueño): + presupuestos, que viene con el inventario para todos (antes solo SolucionesMC).
+export const CON_INVENTARIO: readonly Modulo[] = ['analisis_stock', 'metricas', 'publicaciones', 'promociones', 'catalogo_pdf', 'presupuestos']
 
 /** El módulo prendido en Plataforma (sin contar lo que viene implícito con el Inventario). */
 export function moduloPrendido(user: { modulos?: string[] } | null | undefined, modulo: Modulo) {
@@ -141,7 +143,7 @@ export const inventarioFase1 = (user: { modulos?: string[] } | null | undefined)
 /** Lo del espacio Inventario que en fase 1 NO aparece (registro de ventas, stock, compras, productos, finanzas, ajustes). */
 const FUERA_DE_FASE1 = ['/ventas', '/facturas', '/inventario', '/compras', '/productos', '/finanzas', '/tasas', '/vincular-ml', '/recepcion', '/hoja-inventario']
 // Dentro de /productos, lo que la fase 1 sí trae (Promociones y Catálogo PDF, desde las publicaciones de ML).
-const EN_FASE1 = ['/productos/promociones', '/productos/catalogo']
+const EN_FASE1 = ['/productos/promociones', '/productos/catalogo', '/productos/presupuestos']
 export const fueraDeFase1 = (ruta: string) => !EN_FASE1.some(r => ruta === r || ruta.startsWith(r + '/') || ruta.startsWith(r + '?'))
   && FUERA_DE_FASE1.some(r => ruta === r || ruta.startsWith(r + '/') || ruta.startsWith(r + '?'))
 

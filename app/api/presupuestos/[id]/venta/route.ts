@@ -2,12 +2,15 @@ import { NextRequest, NextResponse } from 'next/server'
 import { apiError } from '@/lib/apiError'
 import { requestConnection } from '@/lib/requestConnection'
 import { sesionPresupuestos, type ItemPresupuesto } from '@/lib/presupuestos'
+import { inventarioFase1 } from '@/lib/modulos'
 
 // POST → el cliente aceptó: se crea una venta LOCAL en BORRADOR con los productos del presupuesto (los ítems libres,
 // sin producto, van en la nota de la venta). Desde ahí sigue el flujo normal de Ventas (verificar pago, inventario).
 export async function POST(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const s = await sesionPresupuestos()
   if ('error' in s) return s.error
+  // 03-12: el Inventario Básico no tiene Ventas: ahí «Aceptado» solo marca el estado.
+  if (inventarioFase1(s.session.user)) return NextResponse.json({ error: 'Pasar a venta llega con el Inventario Completo' }, { status: 403 })
   const id = Number((await params).id)
   const db = await requestConnection(s.db)
   try {
