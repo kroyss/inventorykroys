@@ -237,6 +237,11 @@ export default function DashboardAdmin({ country, bonos, reportes = false, accio
   const iHoy = (() => { let i = serie.length - 1; while (i > 0 && serie[i].actual == null) i--; return i })()
   const enHoy = serie[iHoy]
   const cierre = iHoy < serie.length - 1 ? serie[serie.length - 1]?.anterior : null
+  // 03-12: «Mes pasado a la fecha $X» de la leyenda = el MISMO número del ▲▼ de las cifras (hasta esta misma hora del
+  // período anterior). Antes tomaba el punto de la línea gris de hoy, que suma el día completo: de madrugada daba
+  // «$849» en la leyenda contra «▲ 6,7 %» (base ≈ $528) en la cifra grande. La línea gris sigue siendo por día.
+  const antAF = chart?.anterior
+  const anteriorALaFecha = antAF ? (metrica === 'ventas' ? antAF.ventas : antAF.ganancia) : (enHoy?.anterior ?? 0)
   const hayDatos = serie.some(p => p.dia !== 0 || p.anterior !== 0)
   // 20-11 (el dueño): si el período anterior no tuvo ventas (empresa nueva), la línea gris pegada a $0, su «$0» y
   // «Mes pasado a la fecha $0 · cerró $0» no dicen nada: queda solo la línea de este período.
@@ -430,14 +435,14 @@ export default function DashboardAdmin({ country, bonos, reportes = false, accio
                   {period === 'today' ? 'Hoy' : period === 'month' ? 'Este mes' : period === 'year' ? 'Este año' : 'Este período'}
                   <b className="num font-semibold text-neutral-900">${money0(enHoy.actual ?? 0)}</b></span>
                 {!sinAnterior && <span className="flex items-center gap-1.5"><span aria-hidden className="h-0.5 w-4 rounded-full" style={{ background: GRIS }} />
-                  {ANTERIOR_A_LA_FECHA[period]} <b className="num font-semibold text-neutral-700">${money0(enHoy.anterior)}</b>
+                  {ANTERIOR_A_LA_FECHA[period]} <b className="num font-semibold text-neutral-700">${money0(anteriorALaFecha)}</b>
                   {cierre != null && <span className="text-neutral-500">· cerró <span className="num">${money0(cierre)}</span></span>}</span>}
               </div>
             )}
           </div>
           {datosGrafico ? (
             <div className={`relative h-56 transition-opacity sm:h-64 ${cargandoGrafico ? 'opacity-50' : ''}`} role="img"
-              aria-label={`${metrica === 'ventas' ? 'Ventas' : 'Ganancia'} acumulada del período: $${money0(enHoy?.actual ?? 0)}${sinAnterior ? '' : `, contra $${money0(enHoy?.anterior ?? 0)} ${ANTERIOR_A_LA_FECHA[period].toLowerCase()}`}${!sinAnterior && cierre != null ? `; el período anterior cerró en $${money0(cierre)}` : ''}`}>
+              aria-label={`${metrica === 'ventas' ? 'Ventas' : 'Ganancia'} acumulada del período: $${money0(enHoy?.actual ?? 0)}${sinAnterior ? '' : `, contra $${money0(anteriorALaFecha)} ${ANTERIOR_A_LA_FECHA[period].toLowerCase()}`}${!sinAnterior && cierre != null ? `; el período anterior cerró en $${money0(cierre)}` : ''}`}>
               <Chart type="line" data={datosGrafico} options={chartOptions} plugins={[valorAlFinal]} />
             </div>
           ) : chart ? (
