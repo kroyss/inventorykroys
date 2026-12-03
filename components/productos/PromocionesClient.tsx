@@ -119,7 +119,8 @@ const ENVIO: Record<EstadoEnvio, { t: string; c: string }> = {
 }
 const Chip = ({ e }: { e: EstadoEnvio }) => <span className={`inline-block px-2 py-0.5 rounded-full border text-[11px] ${ENVIO[e].c}`}>{ENVIO[e].t}</span>
 
-export default function PromocionesClient({ filas, campanas: campanasBase, vencidas = [], cuentas, pesosAl, conPagosME, historial, pausas = {}, inicialTasa = null, buscarInicial = '' }: {
+export default function PromocionesClient({ filas, campanas: campanasBase, vencidas = [], cuentas, pesosAl, conPagosME, historial, pausas = {}, inicialTasa = null, buscarInicial = '', conProductos = true }: {
+  conProductos?: boolean   // 02-12: fase 1 del inventario (sin Productos): sin el botón «← Productos»
   buscarInicial?: string   // 18-11: desde «En promo» de Mis publicaciones llega ?buscar=MLV…
   inicialTasa?: import('@/lib/inicial').TasaYAjustes | null   // 12-11: tasa y Ajustes ya vinieron en el HTML
   filas: FilaPromo[]; campanas: CampanaVista[]
@@ -456,7 +457,7 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
       <EncabezadoInfo info={<><li>Las campañas de MercadoLibre: qué publicaciones pueden entrar y hasta dónde bajar el precio.</li><li>Antes de entrar ves la rentabilidad al precio de la promo y si mantiene el envío gratis por transportista, también para quien lleva varias (cada cantidad hasta 20).</li><li><b className="font-medium text-neutral-800">+ Campaña propia</b>: tu propia promoción, con las publicaciones que elijas.</li><li>Filtros: <b className="font-medium text-neutral-800">Todas · En promoción · Sin promoción · ⚠ Para revisar</b>. «Para revisar» abre debajo solo los problemas que tienen algo (envío, rentabilidad, peso); cada uno explica para qué es al pasar el cursor.</li><li><b className="font-medium text-neutral-800">Tus campañas vencidas</b>: las propias que vencieron y ML ya no muestra. «Volver a crear» arma una nueva con el mismo nombre y % y te propone sus publicaciones; las que borras a mano no salen ahí.</li></>} title="Promociones" subtitle="Campañas de MercadoLibre, envío gratis por transportista y rentabilidad al precio de la promo"
         actions={<>
-          <Link href="/productos" className="btn-secondary text-sm whitespace-nowrap">← Productos</Link>
+          {conProductos && <Link href="/productos" className="btn-secondary text-sm whitespace-nowrap">← Productos</Link>}
           <button onClick={() => setModal({ tipo: 'nueva' })} disabled={!!busy || sinFoto} className="btn-secondary text-sm whitespace-nowrap">+ Campaña propia</button>
         </>} />
 

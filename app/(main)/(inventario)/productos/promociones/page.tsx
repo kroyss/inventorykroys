@@ -3,7 +3,7 @@ import { leerPctCampanas } from '@/lib/promocionesML'
 import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
 import { dbDeSesion } from '@/lib/session'
-import { tieneModulo } from '@/lib/modulos'
+import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
 import type { FotoPromociones } from '@/lib/promocionesML'
 import PublicacionesMLTabs from '@/components/productos/PublicacionesMLTabs'
@@ -125,6 +125,7 @@ export default async function PromocionesPage({ searchParams }: { searchParams: 
   return (<>
     <PublicacionesMLTabs user={session.user} actual="promociones" />
     <PromocionesClient
+      conProductos={!inventarioFase1(session.user)}
       inicialTasa={await tasaYAjustes()}
       pausas={pausas}
       filas={filas}
