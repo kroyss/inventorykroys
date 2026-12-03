@@ -62,7 +62,7 @@ const MORE: NavItem[] = [
   { href: '/facturas',   label: 'Facturas',   icon: 'facturas',   countries: ['VE'] },
   { href: '/productos',  label: 'Productos',  icon: 'productos',  countries: ['VE', 'CO'] },
   { href: '/publicaciones', label: 'Publicaciones', icon: 'productos', countries: ['VE', 'CO'] },
-  { href: '/inventario-completo', label: 'Modo Completo ✦', icon: 'inventario', countries: ['VE', 'CO'] },   // 03-12: solo Inventario Básico
+  { href: '/inventario-completo', label: 'Modo', icon: 'inventario', countries: ['VE', 'CO'] },   // 03-12: solo Inventario Básico
   { href: '/finanzas',   label: 'Finanzas',   icon: 'finanzas',   countries: ['VE', 'CO'] },
   { href: '/tasas',      label: 'Ajustes',    icon: 'ajustes',    countries: ['VE', 'CO'] },
   { href: '/mi-cuenta',  label: 'Mi cuenta',  icon: 'usuarios',   countries: ['VE', 'CO'] },
@@ -142,7 +142,8 @@ export default function BottomNav({ role, permisos, country, modulos }: { role: 
   // Avisos de lo que quedó en "Más" (p. ej. calificaciones): un punto en el botón.
   const avisosMas = more.reduce((a, i) => a + (AVISO_DE_RUTA[i.href] ? avisos[AVISO_DE_RUTA[i.href].clave] : 0)
     + (i.href === '/calificaciones' ? avisos.negativas : 0), 0)
-  const etiqueta = (i: NavItem) => i.href === '/compras' && !puede(u, 'compras_editar') ? 'Recepciones' : i.label
+  const etiqueta = (i: NavItem) => i.href === '/compras' && !puede(u, 'compras_editar') ? 'Recepciones'
+    : i.href === '/inventario-completo' ? <>{i.label} <span className="text-blue-600" aria-hidden>✦</span></> : i.label
 
   const boton = (i: NavItem) => {
     const on = activo(i.href)

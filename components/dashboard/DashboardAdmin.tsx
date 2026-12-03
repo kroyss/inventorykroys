@@ -339,7 +339,7 @@ export default function DashboardAdmin({ country, bonos, reportes = false, accio
       <section aria-labelledby="neg-t" className="rounded-2xl border border-neutral-200 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 px-4 py-3 sm:px-5">
           <div>
-            <h2 id="neg-t" className="font-semibold text-neutral-900">Cómo va tu negocio{faseUno && <span className="ml-2 rounded-full bg-sky-50 px-2 py-0.5 align-middle text-[11px] font-medium text-sky-700 ring-1 ring-sky-200">Inventario Básico</span>}</h2>
+            <h2 id="neg-t" className="font-semibold text-neutral-900">Cómo va tu negocio</h2>
             <p className="text-xs text-neutral-500">{faseUno ? 'Con tus ventas de MercadoLibre. El período elegido cambia todo lo de esta página.' : 'El período elegido cambia todo lo de esta página, salvo «Para hoy».'}</p>
           </div>
           {/* 20-11: Hoy / Mes / Trim. / Año y «Fechas…», que abre las dos fechas solo cuando se necesitan. */}

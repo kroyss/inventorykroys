@@ -7,7 +7,7 @@ import ActivarModoCompleto from '@/components/inventario/ActivarModoCompleto'
 import { PageHeader } from '@/components/ui'
 import { TELEGRAM_SOPORTE } from '@/lib/cuenta'
 
-export const metadata = { title: 'Modo Completo' }
+export const metadata = { title: 'Modo ✦' }
 
 // 03-12 (el dueño): «Modo Completo ✦» (antes «Inventario Completo»). En el Inventario Básico, qué gana el cliente si activa el Inventario Completo y qué tiene que cargar
 // y usar para que valga la pena. Es opcional y a pedido (soporte por Telegram). Lo prometido = lo que hoy trae el
@@ -39,7 +39,7 @@ export default async function InventarioCompletoPage() {
     ['Cuando llega mercancía', 'cargar la compra.'],
     ['Una vez al mes', 'un conteo rápido para que el stock no se descuadre.'],
   ]
-  const enlace = `${TELEGRAM_SOPORTE}?text=${encodeURIComponent('Hola, quiero activar el Modo Completo en mi cuenta.')}`
+  const enlace = `${TELEGRAM_SOPORTE}?text=${encodeURIComponent('Hola, quiero activar el Modo ✦ en mi cuenta.')}`
   // 03-12: el admin lo prueba solo 15 días (una vez por cuenta). Si ya la usó, por Telegram.
   const info = u.role === 'admin' && u.organizacionId ? await infoInventario(u.organizacionId) : null
   const disponible = !!info && puedeActivar(info) && !u.verComo && !u.soporte
@@ -51,12 +51,12 @@ export default async function InventarioCompletoPage() {
     : GANAS
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <PageHeader title={<span className="inline-flex items-center gap-2">Modo Completo<span className="text-blue-600" aria-hidden>✦</span></span>}
+      <PageHeader title={<span className="inline-flex items-center gap-2">Modo<span className="text-blue-600" aria-hidden>✦</span></span>}
         subtitle="Opcional: pruébalo 15 días gratis" />
 
       <section className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-4 sm:px-5">
         <p className="text-sm leading-relaxed text-sky-900">
-          El <b className="font-semibold">Inventario Básico</b> te muestra lo que reporta MercadoLibre. El <b className="font-semibold">Modo Completo</b> lleva
+          El <b className="font-semibold">Inventario Básico</b> te muestra lo que reporta MercadoLibre. El <b className="font-semibold">Modo <span className="text-blue-600">✦</span></b> lleva
           todo tu negocio: también lo que vendes por fuera y lo que entra y sale de tu depósito cada día. Por eso sus números son los reales.
         </p>
       </section>

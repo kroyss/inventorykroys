@@ -22,7 +22,7 @@ const allLinks: { href: string; label: string; countries: Country[]; espacio?: E
   { href: '/reportes',   label: 'Reportes',  countries: ['VE', 'CO'] as Country[] },
   { href: '/finanzas',   label: 'Finanzas',  countries: ['VE', 'CO'] as Country[] },
   // 03-12: solo en el Inventario Básico (rutaHabilitada): qué trae el Inventario Completo y cómo pedirlo.
-  { href: '/inventario-completo', label: 'Modo Completo', countries: ['VE', 'CO'] as Country[] },
+  { href: '/inventario-completo', label: 'Modo', countries: ['VE', 'CO'] as Country[] },
   // Ajustes, Usuarios y Plataforma viven en el menú de la cuenta (UserMenu).
   // ── Automatizaciones ──
   { href: '/automatizaciones', label: 'Inicio',     countries: ['VE', 'CO'], espacio: 'automatizaciones' },

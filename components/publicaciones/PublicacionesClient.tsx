@@ -83,13 +83,7 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
   return (
     <div className="space-y-3">
       {/* 08-11 (el dueño): acciones como botones, no como links sueltos. */}
-      <div className="flex flex-wrap justify-end items-center gap-2">
-        <VistoNuevo clave="mis_publicaciones" />
-        {/* 18-11 Fase 4: Vincular y Pesos (antes el submenú «Preparar») se abren desde aquí, con lo que falta. */}
-        {vinc && <Link href={vinc.href} className="btn-secondary !px-3 !py-1.5" title="Unir cada publicación o variante con su producto">Vincular<PendientesPreparar de="sinVincular" /></Link>}
-        {envios && <Link href={envios.href} className="btn-secondary !px-3 !py-1.5" title="Pesos de los productos y el envío gratis de MercadoEnvíos">Pesos y envío gratis<PendientesPreparar de="sinPeso" /></Link>}
-        <Link href="/publicaciones/textos" className="btn-secondary !px-3 !py-1.5"><svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7}><path d="M5 3h7l3 3v11H5z M8 9h5 M8 12h5" strokeLinecap="round" strokeLinejoin="round" /></svg>Textos de descripción</Link>
-      </div>
+      <VistoNuevo clave="mis_publicaciones" />
       <div className="flex flex-wrap gap-2">
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por título, SKU o número (MLV…)"
           className="flex-1 min-w-[220px] rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
@@ -102,6 +96,11 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
         <select value={estado} onChange={e => { setEstado(e.target.value); setPagina(1); setTodasBusqueda(false) }} className="rounded-lg border border-neutral-300 px-2 py-2 text-sm bg-white">
           <option value="">Activas y pausadas</option><option value="active">Activas</option><option value="paused">Pausadas</option>
         </select>
+        {/* 03-12 (el dueño): los botones en la misma línea que los filtros, para no ocupar otra fila. */}
+        {/* 18-11 Fase 4: Vincular y Pesos (antes el submenú «Preparar») se abren desde aquí, con lo que falta. */}
+        {vinc && <Link href={vinc.href} className="btn-secondary !px-3 !py-2" title="Unir cada publicación o variante con su producto">Vincular<PendientesPreparar de="sinVincular" /></Link>}
+        {envios && <Link href={envios.href} className="btn-secondary !px-3 !py-2" title="Pesos de los productos y el envío gratis de MercadoEnvíos">Pesos y envío gratis<PendientesPreparar de="sinPeso" /></Link>}
+        <Link href="/publicaciones/textos" className="btn-secondary !px-3 !py-2"><svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7}><path d="M5 3h7l3 3v11H5z M8 9h5 M8 12h5" strokeLinecap="round" strokeLinejoin="round" /></svg>Textos de descripción</Link>
       </div>
       {r && Object.values(r.avisos ?? {}).some(n => (n ?? 0) > 0) && (
         <FilterPills value={aviso} onChange={v => { setAviso(v); setPagina(1); limpiar() }} options={[
