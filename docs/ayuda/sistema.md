@@ -1216,7 +1216,8 @@ la hora que elijas y cuántos días después de reportar la guía; No concretada
 seguridad del día 6). Cada cambio **se guarda solo** («✓ Guardado»); lo explicativo está en las ⓘ de cada fila.
 
 **Calificación automática:** las concretadas se califican solas unos días después de reportar la guía, a la hora
-que elijas. Las no concretadas aparecen en tu lista y no se califican solas. **Las calificaciones son públicas y
+que elijas. Las no concretadas aparecen en tu lista y no se califican solas. La automática decide igual que la
+lista que ves en pantalla, tengas o no el Inventario Completo. **Las calificaciones son públicas y
 salen a tu nombre; no se pueden deshacer desde aquí.**
 
 **Ojo:** MercadoLibre da por **concretada sola** una venta a los 7 días de la compra y cobra la comisión. Si nadie

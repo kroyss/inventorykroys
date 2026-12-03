@@ -1,3 +1,4 @@
+import { ventasDesdeML } from '@/lib/modulos'
 import { NextRequest, NextResponse } from 'next/server'
 import { conEmpresa, dbGlobal } from '@/lib/db'
 import { costoDe, comoPruebaInterna } from '@/lib/ia'
@@ -20,7 +21,7 @@ async function correr(req: NextRequest) {
   const empresa = Number(q.get('empresa') ?? 1)
   const n = Math.max(1, Math.min(12, Number(q.get('n') ?? 10))), offset = Number(q.get('offset') ?? 0)
   const desde = q.get('desde') ?? '2026-11-07'
-  const { rows: [e] } = await dbGlobal().query(`SELECT country, 'inventario' = ANY(modulos) AS inv FROM empresas WHERE id = $1`, [empresa])
+  const { rows: [e] } = await dbGlobal().query(`SELECT country, modulos FROM empresas WHERE id = $1`, [empresa])
   if (!e) return NextResponse.json({ error: 'Empresa no existe' }, { status: 404 })
   const resultados = await conEmpresa(empresa, e.country as Country, async db => {
     const out = []
@@ -35,7 +36,7 @@ async function correr(req: NextRequest) {
         try {
           const fecha = new Date(r.mensaje_at).toISOString()
           const { rows: antes } = await db.query(`SELECT texto FROM ml_mensajes WHERE pack_id = $1 AND propio AND fecha < $2 ORDER BY fecha`, [r.pack_id, fecha])
-          const k = await borradorMensaje(db, r.conexion_id, Number(r.ml_user_id), r.pack_id, e.country, e.inv, fecha, { anterior: r.respuesta ?? '', problemas: r.motivos })
+          const k = await borradorMensaje(db, r.conexion_id, Number(r.ml_user_id), r.pack_id, e.country, !ventasDesdeML(e), fecha, { anterior: r.respuesta ?? '', problemas: r.motivos })
           const motivos = k.respuesta ? motivosMensaje(k, r.comprador ?? '', persona, antes.map(x => String(x.texto)).join('\n')) : ['vacía']
           out.push({ id: r.id, pregunta: r.comprador, marca: r.marca, antes: r.respuesta, motivosAntes: r.motivos, despues: k.respuesta,
             confianza: k.confianza, decision: motivos.length ? 'revisar' : 'sola', motivos, costo: costoDe(k.modelo, k.uso) })

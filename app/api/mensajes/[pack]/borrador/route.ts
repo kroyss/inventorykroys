@@ -3,7 +3,7 @@ import { apiError } from '@/lib/apiError'
 import { sesionPreguntas } from '@/lib/preguntasSesion'
 import { cupoIA, iaConfigurada, mensajeCupoAgotado, registrarUso } from '@/lib/ia'
 import { borradorMensaje } from '@/lib/mensajesIA'
-import { llevaInventario, tieneModulo } from '@/lib/modulos'
+import { tieneModulo, ventasDesdeML } from '@/lib/modulos'
 import { borradorPrueba } from '@/lib/mensajesIAPrueba'
 
 // GET → el borrador que dejó la IA en prueba (mig 145) para el último mensaje del comprador, si nadie contestó todavía.
@@ -31,7 +31,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ pa
       `SELECT c.conexion_id, x.ml_user_id FROM ml_conversaciones c JOIN ml_conexiones x ON x.id = c.conexion_id WHERE c.pack_id = $1`, [pack])
     if (!c) return NextResponse.json({ error: 'Conversación no encontrada' }, { status: 404 })
     const b = await borradorMensaje(s.db, c.conexion_id, Number(c.ml_user_id), pack, s.session.user.country,
-      llevaInventario(s.session.user))
+      !ventasDesdeML(s.session.user))
     await registrarUso(s.db, 'mensajes', [{ modelo: b.modelo, uso: b.uso }], s.session.user.id)
     return NextResponse.json({ borrador: { respuesta: b.respuesta, confianza: b.confianza, falta_dato: b.falta_dato }, ejemplos: b.ejemplos, cupo: await cupoIA(s.db, s.session.user.empresaId) })
   } catch (err) {

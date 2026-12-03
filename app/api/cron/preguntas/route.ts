@@ -1,3 +1,4 @@
+import { ventasDesdeML } from '@/lib/modulos'
 import { DIAS_INACTIVA, MINUTOS_INACTIVA, SQL_CUENTA_SINCRONIZA } from '@/lib/cuenta'
 import { after, NextRequest, NextResponse } from 'next/server'
 import { conEmpresa, dbGlobal } from '@/lib/db'
@@ -44,7 +45,7 @@ export async function GET(req: NextRequest) {
   const { rows: todas } = await dbGlobal().query(
     // Solo cuentas al día o vencidas hace poco (lib/cuenta.ts): de quien no volvió no se trae nada.
     // Inactiva: ningún usuario suyo usó el sistema en DIAS_INACTIVA días (la plataforma nunca).
-    `SELECT e.id, e.country, 'alertas_stock' = ANY(e.modulos) AS stock, 'inventario' = ANY(e.modulos) AS inventario, 'pagos_me' = ANY(e.modulos) AS pagos_me,
+    `SELECT e.id, e.country, e.modulos, 'alertas_stock' = ANY(e.modulos) AS stock, 'inventario' = ANY(e.modulos) AS inventario, 'pagos_me' = ANY(e.modulos) AS pagos_me,
             ('promociones' = ANY(e.modulos) OR 'inventario' = ANY(e.modulos) OR 'negocio_ml' = ANY(e.modulos)) AS promociones, 'ia_automatica' = ANY(e.modulos) AS ia_auto, 'mensajes_ia' = ANY(e.modulos) AS msg_ia, o.estado = 'propietario' AS propietaria, 'publicaciones' = ANY(e.modulos) AS publicaciones,
             o.estado <> 'propietario' AND COALESCE((
               SELECT MAX(GREATEST(u.ultima_actividad, u.last_login)) FROM usuario_empresas ue JOIN users u ON u.id = ue.user_id
@@ -159,7 +160,7 @@ export async function GET(req: NextRequest) {
     // solo Modo Seguro, con el automático encendido y créditos: procesarMensajesIA lo revisa).
     for (const e of sincronizadas.filter(x => x.msg_ia)) {
       try {
-        const r = await conEmpresa(e.id, e.country as Country, db => procesarMensajesIA(db, e.country, e.inventario, !e.propietaria, e.id))
+        const r = await conEmpresa(e.id, e.country as Country, db => procesarMensajesIA(db, e.country, !ventasDesdeML(e), !e.propietaria, e.id))
         if (r) console.log('[mensajes ia]', e.id, r)
       } catch (err) {
         console.error('[mensajes ia]', e.id, err instanceof Error ? err.message : err)
@@ -169,10 +170,10 @@ export async function GET(req: NextRequest) {
     // prendieron, una vez al día desde las 10:00 de su país. Antes del contexto de la IA (que tarda).
     for (const e of sincronizadas) {
       try {
-        const r = await conEmpresa(e.id, e.country as Country, db => calificarAutomatico(db, e.inventario))
+        const r = await conEmpresa(e.id, e.country as Country, db => calificarAutomatico(db, ventasDesdeML(e)))
         if (r) console.log('[calificacion automatica]', e.id, r)
         // No concretadas (23-10, solo si la empresa lo prendió): red de seguridad el día 6, antes de que ML las concrete.
-        const nc = await conEmpresa(e.id, e.country as Country, db => noConcretadasAutomaticas(db, e.inventario))
+        const nc = await conEmpresa(e.id, e.country as Country, db => noConcretadasAutomaticas(db, ventasDesdeML(e)))
         if (nc) console.log('[no concretadas automaticas]', e.id, nc)
       } catch (err) {
         console.error('[calificacion automatica]', e.id, err instanceof Error ? err.message : err)

@@ -89,7 +89,9 @@ const MIN_SIN_AVANCE = 10
 export const CLAVE_ULTIMO = 'calificaciones_auto_ultimo'
 
 /** Si la empresa lo tiene prendido y hoy no corrió: califica las concretadas. Lo llama el cron. */
-export async function calificarAutomatico(db: Pool, conInventario: boolean) {
+// 03-12: `desdeML` = ventasDesdeML(empresa) (lib/modulos.ts), la MISMA regla que la pantalla de Calificaciones. Antes el
+// cron pasaba «tiene inventario»: un cliente con el Completo que no registra ventas no calificaba ninguna concretada sola.
+export async function calificarAutomatico(db: Pool, desdeML: boolean) {
   const { rows: [pl] } = await db.query(`SELECT value FROM app_settings WHERE key = 'calificaciones_plantillas'`)
   const p = leerPlantillasCal(pl?.value)
   if (!p.auto) return null
@@ -122,7 +124,7 @@ export async function calificarAutomatico(db: Pool, conInventario: boolean) {
       [CLAVE_ULTIMO, estado, new Date().toISOString(), calificadas, errores, quitadas])
   }
   const { rows } = await db.query(
-    `SELECT b.id FROM (${sqlBandeja(!conInventario)}) b
+    `SELECT b.id FROM (${sqlBandeja(desdeML)}) b
      WHERE b.sugerencia = 'concretada' AND ${sqlLista(p.esperaDias)}
      ORDER BY b.fecha LIMIT ${MAX_POR_DIA}`, [p.noConcretada.dias])
   const demo = await esDemo(db)
@@ -144,7 +146,7 @@ export const CLAVE_NC = 'calificaciones_auto_nc'
  *  CALENDARIO desde la compra (DIA_AUTO_NO_CONCRETADA) y nadie tocó: ML las concreta solas a los 7 días y cobra la
  *  comisión. Solo las que el sistema ya sugiere así y que además NO tienen pago traído, ni venta registrada, ni guía en
  *  Despachos. Lo llama el cron. */
-export async function noConcretadasAutomaticas(db: Pool, conInventario: boolean) {
+export async function noConcretadasAutomaticas(db: Pool, desdeML: boolean) {
   const { rows: [pl] } = await db.query(`SELECT value FROM app_settings WHERE key = 'calificaciones_plantillas'`)
   const p = leerPlantillasCal(pl?.value)
   if (!p.autoNoConcretada) return null
@@ -157,7 +159,7 @@ export async function noConcretadasAutomaticas(db: Pool, conInventario: boolean)
      RETURNING value`, [CLAVE_NC, p.horaNc])
   if (!tomada) return null
   const { rows } = await db.query(
-    `SELECT b.id FROM (${sqlBandeja(!conInventario)}) b
+    `SELECT b.id FROM (${sqlBandeja(desdeML)}) b
      JOIN ml_ordenes o ON o.id = b.id::bigint
      WHERE b.sugerencia = 'no_concretada'
        AND o.fecha::date <= CURRENT_DATE - ${DIA_AUTO_NO_CONCRETADA}
