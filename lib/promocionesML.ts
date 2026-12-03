@@ -494,6 +494,12 @@ export async function actualizarCampanas(db: Pool, conexionId: number): Promise<
        RETURNING (xmax = 0) AS nueva`, [conexionId, k.id, k.tipo, k.nombre, k.inicio, k.fin, k.limite])
     if (n?.nueva) nuevas.push(k)
   }
+  // 03-12: el aviso de Telegram de «campaña nueva» mira primera_vez_at, no lo que devuelve esta función: la primera
+  // lectura de una cuenta las deja como vistas hace días, así no llega una tanda de «nuevas» al abrirle el aviso a una
+  // empresa (Inventario o Inventario Básico). El aviso de «cierra pronto» sigue saliendo.
+  if (antes.n === 0 && campanas.length) {
+    await db.query(`UPDATE ml_campanas_vistas SET primera_vez_at = NOW() - INTERVAL '4 days' WHERE conexion_id = $1`, [conexionId])
+  }
   return antes.n === 0 ? [] : nuevas
 }
 

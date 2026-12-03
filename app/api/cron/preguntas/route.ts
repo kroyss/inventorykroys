@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
     // Solo cuentas al día o vencidas hace poco (lib/cuenta.ts): de quien no volvió no se trae nada.
     // Inactiva: ningún usuario suyo usó el sistema en DIAS_INACTIVA días (la plataforma nunca).
     `SELECT e.id, e.country, 'alertas_stock' = ANY(e.modulos) AS stock, 'inventario' = ANY(e.modulos) AS inventario, 'pagos_me' = ANY(e.modulos) AS pagos_me,
-            'promociones' = ANY(e.modulos) AS promociones, 'ia_automatica' = ANY(e.modulos) AS ia_auto, 'mensajes_ia' = ANY(e.modulos) AS msg_ia, o.estado = 'propietario' AS propietaria, 'publicaciones' = ANY(e.modulos) AS publicaciones,
+            ('promociones' = ANY(e.modulos) OR 'inventario' = ANY(e.modulos) OR 'negocio_ml' = ANY(e.modulos)) AS promociones, 'ia_automatica' = ANY(e.modulos) AS ia_auto, 'mensajes_ia' = ANY(e.modulos) AS msg_ia, o.estado = 'propietario' AS propietaria, 'publicaciones' = ANY(e.modulos) AS publicaciones,
             o.estado <> 'propietario' AND COALESCE((
               SELECT MAX(GREATEST(u.ultima_actividad, u.last_login)) FROM usuario_empresas ue JOIN users u ON u.id = ue.user_id
               WHERE ue.empresa_id = e.id) < NOW() - INTERVAL '${DIAS_INACTIVA} days', TRUE) AS inactiva
@@ -178,9 +178,10 @@ export async function GET(req: NextRequest) {
         console.error('[calificacion automatica]', e.id, err instanceof Error ? err.message : err)
       }
     }
-    // Promociones (migración 097): campañas nuevas de ML cada 6 h, solo empresas con Inventario + Promociones
-    // (VE). De ahí sale el aviso por Telegram de campaña nueva o por cerrar.
-    for (const e of sincronizadas.filter(x => x.promociones && x.inventario && x.country === 'VE')) {
+    // Promociones (migración 097): campañas nuevas de ML cada 6 h, empresas de VE con Promociones (prendido a mano, o
+    // incluido con el Inventario o el Inventario Básico: 03-12, antes solo con los dos marcados = solo SolucionesMC).
+    // De ahí sale el aviso por Telegram de campaña nueva o por cerrar.
+    for (const e of sincronizadas.filter(x => x.promociones && x.country === 'VE')) {
       try {
         const r = await conEmpresa(e.id, e.country as Country, db => vigilarCampanas(db))
         if (r?.nuevas) console.log('[promociones]', e.id, r)

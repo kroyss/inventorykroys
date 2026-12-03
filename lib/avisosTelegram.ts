@@ -19,7 +19,7 @@ import { puede, type Permiso } from '@/lib/permisos'
 import { SQL_MENSAJE_VIGENTE } from '@/lib/mensajesML'
 import { leerPlantillasCal, sqlBandeja, sqlLista } from '@/lib/calificacionesML'
 import { sqlCaliente, SQL_VENDIDA, umbralStock, DIAS_VENDIDAS } from '@/lib/alertasStock'
-import { ventasDesdeML } from '@/lib/modulos'
+import { tieneModulo, ventasDesdeML } from '@/lib/modulos'
 import { ML_CONCRETA_SOLA_DIAS } from '@/lib/noConcretada'
 import { SQL_CUENTA_SINCRONIZA } from '@/lib/cuenta'
 import { SQL_PENDIENTE as SQL_SIN_REPORTAR, SQL_REPORTABLE } from '@/lib/reportador'
@@ -114,8 +114,9 @@ export function avisosDisponibles(u: { role: UserRole; permisos: string[] | null
     vende: conML && u.modulos.includes('inventario') && puede(user, 'ver_inventario') && puede(user, 'reponer_stock'),
     // «Se acabó» marcado por bodega (16-11): a quien ajusta el inventario.
     sinFisico: conML && u.modulos.includes('inventario') && puede(user, 'inventario_config'),
-    // Promociones: solo con Inventario + Promociones y el permiso (nunca los Fundadores, que no tienen inventario).
-    promos: u.modulos.includes('promociones') && u.modulos.includes('inventario') && puede(user, 'promociones'),
+    // Promociones: a quien ve la pantalla de Promociones (módulo prendido o incluido con el Inventario o el Inventario
+    // Básico, 03-12) y tiene el permiso. Antes pedía «promociones» marcado a mano + inventario: solo le llegaba a SolucionesMC.
+    promos: tieneModulo({ modulos: u.modulos }, 'promociones') && puede(user, 'promociones') && puede(user, 'ver_productos'),
     reportador: u.modulos.includes('despachos') && u.modulos.includes('reportador') && puede(user, 'ver_reportador'),
     resumen: true,
   }
