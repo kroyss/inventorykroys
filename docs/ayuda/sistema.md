@@ -1349,6 +1349,12 @@ siempre; el Inicio lleva la etiqueta **Inventario Básico**. Trae:
   peso se estima con el promedio, y si ML todavía no factura el mes dice «Aún no lo factura»).
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Inventario Completo**, que es opcional y se pide aparte.
+- **Inventario Completo ✦** (en el menú; en el celular, en **Más**): explica qué ganas con el Inventario Completo
+  (ganancia real por venta, rentabilidad de cada producto, ventas fuera de MercadoLibre, stock real sincronizado con ML,
+  kits y combos, análisis y reposición sobre tu stock real, compras, conteos, «Para hoy» y reportes con Excel) y qué
+  tienes que cargar y usar (una vez: productos, costos y vínculos; cada día: confirmar y registrar ventas; al llegar
+  mercancía: la compra; una vez al mes: un conteo). **Quiero activarlo** abre el soporte por Telegram (solo el admin; un
+  empleado ve «Pídeselo al administrador de tu cuenta»).
 - **Empleados:** el admin decide quién lo ve en **Mi cuenta → Mi equipo → Permisos**: «Inventario Básico: Inicio»,
   «Inventario Básico: Reportes» e «Inventario Básico: Promociones y Catálogo PDF» (los tres muestran montos). Sin
   ninguno, el empleado no ve el espacio Inventario.

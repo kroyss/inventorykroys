@@ -62,6 +62,7 @@ const MORE: NavItem[] = [
   { href: '/facturas',   label: 'Facturas',   icon: 'facturas',   countries: ['VE'] },
   { href: '/productos',  label: 'Productos',  icon: 'productos',  countries: ['VE', 'CO'] },
   { href: '/publicaciones', label: 'Publicaciones', icon: 'productos', countries: ['VE', 'CO'] },
+  { href: '/inventario-completo', label: 'Inventario Completo', icon: 'inventario', countries: ['VE', 'CO'] },   // 03-12: solo Inventario Básico
   { href: '/finanzas',   label: 'Finanzas',   icon: 'finanzas',   countries: ['VE', 'CO'] },
   { href: '/tasas',      label: 'Ajustes',    icon: 'ajustes',    countries: ['VE', 'CO'] },
   { href: '/mi-cuenta',  label: 'Mi cuenta',  icon: 'usuarios',   countries: ['VE', 'CO'] },
