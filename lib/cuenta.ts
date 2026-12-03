@@ -28,10 +28,13 @@ export const DIAS_SINCRONIZA_VENCIDA = 30
 export const DIAS_INACTIVA = 7
 export const MINUTOS_INACTIVA = 30
 
-/** Condición SQL (alias `o`): ¿el cron sigue trayendo sus datos de MercadoLibre? Habilitada, o prueba
- *  vencida hace menos de DIAS_SINCRONIZA_VENCIDA días. "Vencido" puesto a mano corta el mismo día. */
+/** Condición SQL (alias `o`): ¿el cron sigue trayendo sus datos de MercadoLibre? Habilitada, o prueba o plan
+ *  vencido hace menos de DIAS_SINCRONIZA_VENCIDA días (03-12, el dueño: los dos igual). "Vencido" puesto a mano o por
+ *  el corte de Fundadores corta el mismo día. OJO: solo LEER. Lo que actúa (responder, calificar, mensajes, recordatorios,
+ *  avisos, fichas IA, desactivar publicaciones) va con SQL_CUENTA_HABILITADA: se detiene el día que vence. */
 export const SQL_CUENTA_SINCRONIZA = `(${SQL_CUENTA_HABILITADA}
-  OR (o.estado = 'prueba' AND o.prueba_hasta >= (NOW() AT TIME ZONE 'America/Caracas')::date - ${DIAS_SINCRONIZA_VENCIDA}))`
+  OR (o.estado = 'prueba' AND o.prueba_hasta >= (NOW() AT TIME ZONE 'America/Caracas')::date - ${DIAS_SINCRONIZA_VENCIDA})
+  OR (o.estado = 'vencido' AND o.motivo_pausa = 'plan' AND o.pausa_fecha >= (NOW() AT TIME ZONE 'America/Caracas')::date - ${DIAS_SINCRONIZA_VENCIDA}))`
 
 /** El estado que vale hoy: una prueba vencida se muestra como "vencido". */
 export function estadoEfectivo(estado: EstadoCuenta, pruebaHasta: string | null, hoy: string): EstadoCuenta {

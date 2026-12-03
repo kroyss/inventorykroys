@@ -12,11 +12,13 @@ import { mlFetch } from '@/lib/ml'
 import { traerOrden } from '@/lib/calificacionesML'
 import { guardarPreguntaNotificada } from '@/lib/preguntas'
 import { mensajeNotificado } from '@/lib/mensajesML'
-import { SQL_CUENTA_SINCRONIZA } from '@/lib/cuenta'
+import { SQL_CUENTA_HABILITADA, SQL_CUENTA_SINCRONIZA } from '@/lib/cuenta'
 import type { Country } from '@/lib/types'
 
 /** `sincroniza` = la empresa tiene Preguntas y la cuenta al día (lo mismo que mira el cron): solo esas reciben ventas. */
-interface Cuenta { empresaId: number; country: Country; conexionId: number; sincroniza: boolean; iaAuto: boolean }
+// 03-12: `habilitada` = puede entrar (al día). Vencida (prueba o plan) se siguen LEYENDO sus datos 30 días, pero no se
+// responde ni se manda nada solo.
+interface Cuenta { empresaId: number; country: Country; conexionId: number; sincroniza: boolean; habilitada: boolean; iaAuto: boolean }
 let mapa: { at: number; cuentas: Map<string, Cuenta> } | null = null
 const MAPA_MIN = 10
 
@@ -24,13 +26,13 @@ async function cuentaDe(mlUserId: string): Promise<Cuenta | null> {
   if (!mapa || Date.now() - mapa.at > MAPA_MIN * 60_000) {
     const cuentas = new Map<string, Cuenta>()
     const { rows: empresas } = await dbGlobal().query(
-      `SELECT e.id, e.country, (e.is_active AND 'preguntas' = ANY(e.modulos) AND ${SQL_CUENTA_SINCRONIZA}) AS sincroniza,
+      `SELECT e.id, e.country, (e.is_active AND 'preguntas' = ANY(e.modulos) AND ${SQL_CUENTA_SINCRONIZA}) AS sincroniza, ${SQL_CUENTA_HABILITADA} AS habilitada,
               'ia_automatica' = ANY(e.modulos) AS ia_auto
        FROM empresas e JOIN organizaciones o ON o.id = e.organizacion_id`)
     for (const e of empresas) {
       const { rows } = await conEmpresa(e.id, e.country as Country, db =>
         db.query(`SELECT id, ml_user_id::text AS u FROM ml_conexiones WHERE estado = 'activa'`))
-      for (const r of rows) cuentas.set(r.u, { empresaId: e.id, country: e.country as Country, conexionId: r.id, sincroniza: !!e.sincroniza, iaAuto: !!e.ia_auto })
+      for (const r of rows) cuentas.set(r.u, { empresaId: e.id, country: e.country as Country, conexionId: r.id, sincroniza: !!e.sincroniza, habilitada: !!e.habilitada, iaAuto: !!e.ia_auto })
     }
     mapa = { at: Date.now(), cuentas }
   }
@@ -66,7 +68,7 @@ export async function procesarVentaNotificada(id: number, mlUserId: string | nul
         if (o && !estaba) {
           const { rows: [v] } = await db.query(
             `SELECT COALESCE(pack_id, id)::text AS pack, (EXTRACT(EPOCH FROM fecha) * 1000)::float8 AS ms FROM ml_ordenes WHERE id = $1`, [orden])
-          if (v && v.ms > Date.now() - 2 * 60_000) bienvenida = { empresaId: c.empresaId, country: c.country, pack: v.pack, ms: v.ms }
+          if (c.habilitada && v && v.ms > Date.now() - 2 * 60_000) bienvenida = { empresaId: c.empresaId, country: c.country, pack: v.pack, ms: v.ms }
         }
         return { empresa: c.empresaId, nueva: !estaba, estado: o?.status ?? null, ...(o ? {} : { error: 'no es de esta cuenta' }) }
       })
@@ -115,7 +117,7 @@ export async function procesarPreguntaNotificada(id: number, mlUserId: string | 
         const estado = await guardarPreguntaNotificada(db, c.conexionId, pregunta)
         // 07-11: sin esperar al cron, respuestas rápidas automáticas y la IA automática (lib/automaticasAhora.ts).
         let auto: unknown = null
-        if (estado === 'UNANSWERED') {
+        if (estado === 'UNANSWERED' && c.habilitada) {
           const { responderAlInstante } = await import('@/lib/automaticasAhora')
           auto = await responderAlInstante(db, c.empresaId, c.country, c.iaAuto)
             .catch(e => ({ error: (e instanceof Error ? e.message : String(e)).slice(0, 150) }))

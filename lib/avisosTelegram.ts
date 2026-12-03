@@ -21,7 +21,7 @@ import { leerPlantillasCal, sqlBandeja, sqlLista } from '@/lib/calificacionesML'
 import { sqlCaliente, SQL_VENDIDA, umbralStock, DIAS_VENDIDAS } from '@/lib/alertasStock'
 import { tieneModulo, ventasDesdeML } from '@/lib/modulos'
 import { ML_CONCRETA_SOLA_DIAS } from '@/lib/noConcretada'
-import { SQL_CUENTA_SINCRONIZA } from '@/lib/cuenta'
+import { SQL_CUENTA_HABILITADA } from '@/lib/cuenta'
 import { SQL_PENDIENTE as SQL_SIN_REPORTAR, SQL_REPORTABLE } from '@/lib/reportador'
 import { SIGUE_EN_ESPERA } from '@/lib/despachosApartados'
 import { respuestaDesdeTelegram } from '@/lib/soporte'
@@ -871,7 +871,7 @@ export async function enviarAvisosTelegram() {
      JOIN usuario_empresas ue ON ue.user_id = t.user_id
      JOIN empresas e ON e.id = ue.empresa_id AND e.is_active
      JOIN organizaciones o ON o.id = e.organizacion_id
-     WHERE t.chat_id IS NOT NULL AND t.entorno = $1 AND ${SQL_CUENTA_SINCRONIZA}
+     WHERE t.chat_id IS NOT NULL AND t.entorno = $1 AND ${SQL_CUENTA_HABILITADA}   -- 03-12: vencida = sin avisos
        AND (e.organizacion_id = $2 OR $3)
      ORDER BY e.id, t.user_id`, [ENTORNO, ORGANIZACION_PLATAFORMA, abierto.length > 0])
   if (!rows.length) return null

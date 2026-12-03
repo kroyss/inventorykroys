@@ -1,5 +1,5 @@
 import { ventasDesdeML } from '@/lib/modulos'
-import { DIAS_INACTIVA, MINUTOS_INACTIVA, SQL_CUENTA_SINCRONIZA } from '@/lib/cuenta'
+import { DIAS_INACTIVA, MINUTOS_INACTIVA, SQL_CUENTA_HABILITADA, SQL_CUENTA_SINCRONIZA } from '@/lib/cuenta'
 import { after, NextRequest, NextResponse } from 'next/server'
 import { conEmpresa, dbGlobal } from '@/lib/db'
 import { revisarStockPendiente } from '@/lib/alertasStock'
@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
   const { rows: todas } = await dbGlobal().query(
     // Solo cuentas al día o vencidas hace poco (lib/cuenta.ts): de quien no volvió no se trae nada.
     // Inactiva: ningún usuario suyo usó el sistema en DIAS_INACTIVA días (la plataforma nunca).
-    `SELECT e.id, e.country, e.modulos, 'alertas_stock' = ANY(e.modulos) AS stock, 'inventario' = ANY(e.modulos) AS inventario, 'pagos_me' = ANY(e.modulos) AS pagos_me,
+    `SELECT e.id, e.country, e.modulos, ${SQL_CUENTA_HABILITADA} AS habilitada, 'alertas_stock' = ANY(e.modulos) AS stock, 'inventario' = ANY(e.modulos) AS inventario, 'pagos_me' = ANY(e.modulos) AS pagos_me,
             ('promociones' = ANY(e.modulos) OR 'inventario' = ANY(e.modulos) OR 'negocio_ml' = ANY(e.modulos)) AS promociones, 'ia_automatica' = ANY(e.modulos) AS ia_auto, 'mensajes_ia' = ANY(e.modulos) AS msg_ia, o.estado = 'propietario' AS propietaria, 'publicaciones' = ANY(e.modulos) AS publicaciones,
             o.estado <> 'propietario' AND COALESCE((
               SELECT MAX(GREATEST(u.ultima_actividad, u.last_login)) FROM usuario_empresas ue JOIN users u ON u.id = ue.user_id
@@ -77,6 +77,9 @@ export async function GET(req: NextRequest) {
       resultado[e.id] = { error: err instanceof Error ? err.message : String(err) }
     }
   }
+  // 03-12 (el dueño): la cuenta vencida (prueba o plan) sigue SINCRONIZANDO 30 días (solo leer, para que al pagar esté
+  // todo al día), pero lo que actúa solo se detiene el día que vence: `activas` = las que pueden entrar.
+  const activas = sincronizadas.filter(x => x.habilitada)
   // Cola de tareas para MercadoLibre (lib/colaML.ts, mig 155): descripciones, precios, lecturas y promociones.
   // Corre DESPUÉS de responder (tarda hasta ~50 s) y con candado: nunca dos pasadas a la vez.
   after(async () => {
@@ -135,7 +138,7 @@ export async function GET(req: NextRequest) {
         console.error('[vende de más]', e.id, err instanceof Error ? err.message : err)
       }
       // «No volver a pedir» (17-11, lib/noReponer.ts): los marcados que se terminaron de vender se desactivan solos.
-      try {
+      if (e.habilitada) try {
         const n = await conEmpresa(e.id, e.country as Country, db => desactivarNoReponer(db))
         if (n.length) console.log('[no reponer]', e.id, n)
       } catch (err) {
@@ -146,7 +149,7 @@ export async function GET(req: NextRequest) {
     // vendedor activó como automáticas; lo primero, para responder en menos de un minuto.
     // + la IA automática (lib/iaAutomatica.ts) en las empresas que la prendieron. Desde el 07-11 lo normal es que ya lo
     // haya hecho el aviso de ML al llegar la pregunta (lib/automaticasAhora.ts, con candado por empresa); esto es el respaldo.
-    for (const e of sincronizadas) {
+    for (const e of activas) {
       try {
         const r = await conEmpresa(e.id, e.country as Country, db => responderAlInstante(db, e.id, e.country, !!e.ia_auto))
         if (r && (r.rapidas || r.ia)) console.log('[respuestas automaticas]', e.id, r)
@@ -158,7 +161,7 @@ export async function GET(req: NextRequest) {
     // los clientes (09-11), solo con el automático encendido y con créditos.
     // 12-11: de momento solo la propietaria. 27-11 (el dueño): abierto a todos los que tienen el módulo (los clientes,
     // solo Modo Seguro, con el automático encendido y créditos: procesarMensajesIA lo revisa).
-    for (const e of sincronizadas.filter(x => x.msg_ia)) {
+    for (const e of activas.filter(x => x.msg_ia)) {
       try {
         const r = await conEmpresa(e.id, e.country as Country, db => procesarMensajesIA(db, e.country, !ventasDesdeML(e), !e.propietaria, e.id))
         if (r) console.log('[mensajes ia]', e.id, r)
@@ -168,7 +171,7 @@ export async function GET(req: NextRequest) {
     }
     // Calificación automática de las concretadas (lib/calificacionesAuto.ts): solo empresas que la
     // prendieron, una vez al día desde las 10:00 de su país. Antes del contexto de la IA (que tarda).
-    for (const e of sincronizadas) {
+    for (const e of activas) {
       try {
         const r = await conEmpresa(e.id, e.country as Country, db => calificarAutomatico(db, ventasDesdeML(e)))
         if (r) console.log('[calificacion automatica]', e.id, r)
@@ -192,7 +195,7 @@ export async function GET(req: NextRequest) {
     }
     // Recordatorios de pago (lib/recordatoriosPago.ts): solo empresas con Pagos ME que los prendieron;
     // 06-11: ya no pide nada a la PC; espera que el vendedor toque «Traer pagos y guías» y recién ahí manda.
-    for (const e of sincronizadas.filter(x => x.pagos_me && x.country === 'VE')) {
+    for (const e of activas.filter(x => x.pagos_me && x.country === 'VE')) {
       try {
         const r = await conEmpresa(e.id, e.country as Country, db => recordarPagos(db))
         if (r) console.log('[recordatorios pago]', e.id, r)
@@ -201,7 +204,7 @@ export async function GET(req: NextRequest) {
       }
     }
     // Mensaje al comprar (lib/mensajeAlComprar.ts, mig 118): solo las empresas que lo prendieron; una vez por venta.
-    for (const e of sincronizadas) {
+    for (const e of activas) {
       try {
         const r = await conEmpresa(e.id, e.country as Country, db => mensajeAlComprar(db))
         if (r) console.log('[mensaje al comprar]', e.id, r)
@@ -217,7 +220,7 @@ export async function GET(req: NextRequest) {
           const { rows: cuentas } = await db.query(`SELECT id FROM ml_conexiones WHERE estado = 'activa' ORDER BY id`)
           for (const c of cuentas) await actualizarCatalogo(db, c.id)
           await importarHistorial(db)
-          if (iaConfigurada()) await generarFichasPendientes(db)
+          if (iaConfigurada() && e.habilitada) await generarFichasPendientes(db)   // gasta IA: solo al día
         })
       } catch (err) {
         console.error('[contexto IA]', e.id, err instanceof Error ? err.message : err)

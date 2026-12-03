@@ -257,6 +257,11 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
 - **Cuenta ya vencida:** al intentar entrar aparece el aviso con el botón **Pagar mi plan**, que abre Mi plan sin
   iniciar sesión (también en app.elcomerciantedigital.com/renovar con tu usuario y contraseña). Al aprobarse el
   pago vuelves a entrar normal.
+  **Qué pasa mientras está vencida (prueba o plan, igual para los dos):** el sistema sigue **trayendo tus datos de
+  MercadoLibre 30 días** (ventas, preguntas, mensajes), así al pagar encuentras todo al día. Desde el día que vence
+  **se detiene todo lo automático**: respuestas automáticas e IA, mensajes al comprar, recordatorios de pago,
+  calificaciones automáticas, avisos por Telegram, fichas de IA y desactivar las que no repones. Al aprobarse el pago
+  vuelve a funcionar solo.
 - Recargas de créditos de IA: en Mi plan → Créditos de IA (como el pago del plan).
 
 ---
