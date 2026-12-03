@@ -51,8 +51,8 @@ export async function GET(_: NextRequest) {
       RETURNING id
     `, [official_rate, parallel_rate, spread, recommended_discount, excess, userId])
 
-    // Poda: el historial es solo referencia, se conservan ~30 días.
-    await db.query(`DELETE FROM venezuela_exchange_rates WHERE rate_date < CURRENT_DATE - INTERVAL '30 days'`)
+    // 03-12: ya NO se poda a 30 días: el BCV de cada día pasa las ventas de ML en Bs a $ (Inicio, Reportes → Ventas en ML y
+    // su top por monto); sin la tasa de ese día la venta no sumaba en $. Es una fila por día: no pesa.
 
     return NextResponse.json({
       id: row.id,

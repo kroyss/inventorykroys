@@ -6,10 +6,13 @@ import { puede } from '@/lib/permisos'
 import { COUNTRY_TZ, currentDate } from '@/lib/tz'
 import { moverFecha } from '@/lib/rangoInicio'
 import { agotadasNegocio, enviosNegocio, ventasML } from '@/lib/negocioML'
+import { BASES, TOPS, topsML, tendenciasML, type BaseTendencia } from '@/lib/tendenciasML'
 
 // Reportes de la FASE 1 del inventario (02-12, lib/negocioML.ts, components/reportes/ReportesFase1.tsx). Solo lectura.
 // GET /api/negocio?agotadas=1 → agotadas en ML que se vendían (últimos 30 días).
 // GET /api/negocio?ventas=1&desde=&hasta=&pagina=&cuenta= → 03-12: todas las ventas de ML (resumen, por cuenta y lista de a 50).
+// GET /api/negocio?tops=1&desde=&hasta=&cuenta=&n=10|20|50|100 → 03-12: top por unidades y por monto (lib/tendenciasML.ts).
+// GET /api/negocio?tendencias=1&mes=YYYY-MM&base=prom3|mes|anio&cuenta=&n= → 03-12: qué sube, baja, es nuevo o dejó de venderse.
 // GET /api/negocio?envios=YYYY-MM → cobros de envíos de ese mes (consulta la facturación de ML: se pide a mano). Solo VE.
 // Módulo negocio_ml + cuentas de ML + permiso «Reportes» (en Inventario Básico lo marca el admin en Usuarios; muestra montos).
 export async function GET(req: NextRequest) {
@@ -27,6 +30,23 @@ export async function GET(req: NextRequest) {
       if (u.country !== 'VE') return NextResponse.json({ error: 'Los cobros de envíos son de MercadoEnvíos Venezuela' }, { status: 400 })
       const mes = /^\d{4}-\d{2}$/.test(envios) ? envios : moverFecha(currentDate(tz).slice(0, 8) + '01', -1).slice(0, 7)
       return NextResponse.json(await enviosNegocio(db, mes))
+    }
+    const nTop = TOPS.includes(Number(q.get('n')) as typeof TOPS[number]) ? Number(q.get('n')) : 10
+    if (q.get('tops') !== null) {
+      const F = /^\d{4}-\d{2}-\d{2}$/
+      const hoy = currentDate(tz)
+      let desde = q.get('desde') ?? '', hasta = q.get('hasta') ?? ''
+      if (!F.test(desde) || !F.test(hasta) || desde > hasta) { desde = hoy.slice(0, 8) + '01'; hasta = hoy }
+      if (Date.parse(hasta) - Date.parse(desde) > 366 * 864e5) return NextResponse.json({ error: 'Elige un rango de hasta un año' }, { status: 400 })
+      return NextResponse.json(await topsML(db, desde, hasta, q.get('cuenta') || null, nTop))
+    }
+    if (q.get('tendencias') !== null) {
+      const hoy = currentDate(tz)
+      const mesQ = q.get('mes') ?? ''
+      // Por defecto el último mes completo; nunca un mes futuro.
+      const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(mesQ) && mesQ <= hoy.slice(0, 7) ? mesQ : moverFecha(hoy.slice(0, 8) + '01', -1).slice(0, 7)
+      const base: BaseTendencia = Object.hasOwn(BASES, q.get('base') ?? '') ? q.get('base') as BaseTendencia : 'prom3'
+      return NextResponse.json(await tendenciasML(db, mes, base, q.get('cuenta') || null, nTop, hoy))
     }
     if (q.get('ventas') !== null) {
       const F = /^\d{4}-\d{2}-\d{2}$/

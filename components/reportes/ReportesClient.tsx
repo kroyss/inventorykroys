@@ -8,12 +8,13 @@ import {
   KPICard, DataTable, exportRows, money, type Column, Tabs, StatusBadge, Cargando, ESTADOS_VENTA_VE,
 } from '@/components/ui'
 import { usePersistedTab } from '@/lib/usePersistedTab'
-import { Agotadas, CobrosEnvios } from '@/components/reportes/ReportesFase1'
+import { Agotadas, CobrosEnvios, VentasML } from '@/components/reportes/ReportesFase1'
+import { TendenciasML } from '@/components/reportes/TendenciasML'
 import { matchFuzzy } from '@/lib/search'
 import { useDeepLinkParam } from '@/lib/useDeepLinkParam'
 import { EncabezadoInfo } from '@/components/ui/Info'
 
-type Tab = 'resumen' | 'ventas' | 'compras' | 'inventario' | 'stock' | 'top' | 'transito' | 'conteos' | 'atencion' | 'agotadas' | 'envios'
+type Tab = 'resumen' | 'ventas' | 'compras' | 'inventario' | 'stock' | 'top' | 'transito' | 'conteos' | 'atencion' | 'agotadas' | 'envios' | 'ventasml' | 'tendencias'
 
 // Valores aceptados en los deep-links ?tab= y ?sub= (en mayúsculas: el hook
 // normaliza, para que el link funcione escrito de cualquier forma).
@@ -45,7 +46,7 @@ export default function ReportesClient({ analisisStock, conteos = false, importa
   // 18-11: Stock (Reponer) se mudó a Inventario → Reponer; una pestaña recordada «stock» cae en Ventas.
   const tab: Tab = tabGuardada === 'resumen' || tabGuardada === 'atencion' || tabGuardada === 'top'
     || tabGuardada === 'stock' || (!conteos && tabGuardada === 'conteos')
-    || (!desdeML.agotadas && tabGuardada === 'agotadas') || (!desdeML.envios && tabGuardada === 'envios') ? 'ventas' : tabGuardada
+    || (!desdeML.agotadas && (tabGuardada === 'agotadas' || tabGuardada === 'ventasml' || tabGuardada === 'tendencias')) || (!desdeML.envios && tabGuardada === 'envios') ? 'ventas' : tabGuardada
   // Ventas: «Por venta» (la lista) o «Por producto» (el top, con las mismas fechas).
   const [vista, setVista] = useState<'venta' | 'producto'>(sp.get('vista') === 'producto' || sp.get('tab')?.toLowerCase() === 'top' ? 'producto' : 'venta')
   const stateTabs = STATE_TABS.filter(t => (analisisStock || t.key !== 'stock') && (conteos || t.key !== 'conteos'))
@@ -115,14 +116,18 @@ export default function ReportesClient({ analisisStock, conteos = false, importa
   return (
     <div className="space-y-4">
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
-      <EncabezadoInfo info={<><li>El detalle con Excel. <b className="font-medium text-neutral-800">Por fechas</b>: Ventas y Compras. <b className="font-medium text-neutral-800">Cómo estás hoy</b>: Inventario, En tránsito y Conteos.</li><li><b className="font-medium text-neutral-800">Ventas → Por producto</b>: el top de lo vendido y cuánto subió o bajó cada uno contra los días anteriores.</li><li>La ganancia se ve solo con permiso de costos.</li>{(desdeML.agotadas || desdeML.envios) && <li><b className="font-medium text-neutral-800">Desde MercadoLibre</b>: {desdeML.agotadas ? 'publicaciones agotadas que venían vendiendo' : ''}{desdeML.agotadas && desdeML.envios ? ' y ' : ''}{desdeML.envios ? 'lo que MercadoEnvíos debía cobrarte contra lo que te facturó' : ''}.</li>}<li>El resumen del negocio está en el <b className="font-medium text-neutral-800">Inicio</b>; qué comprar, en <b className="font-medium text-neutral-800">Inventario → Reponer</b>.</li></>} title="Reportes" subtitle="El detalle con Excel: ventas y compras por fechas, y cómo está tu inventario hoy. El resumen del negocio está en el Inicio." />
+      <EncabezadoInfo info={<><li>El detalle con Excel. <b className="font-medium text-neutral-800">Por fechas</b>: Ventas y Compras. <b className="font-medium text-neutral-800">Cómo estás hoy</b>: Inventario, En tránsito y Conteos.</li><li><b className="font-medium text-neutral-800">Ventas → Por producto</b>: el top de lo vendido y cuánto subió o bajó cada uno contra los días anteriores.</li><li>La ganancia se ve solo con permiso de costos.</li>{(desdeML.agotadas || desdeML.envios) && <li><b className="font-medium text-neutral-800">Desde MercadoLibre</b>: {desdeML.agotadas ? 'todas tus ventas de ML con el top de productos, las tendencias (qué sube, baja o dejó de venderse, para comprar) y las publicaciones agotadas que venían vendiendo' : ''}{desdeML.agotadas && desdeML.envios ? ' y ' : ''}{desdeML.envios ? 'lo que MercadoEnvíos debía cobrarte contra lo que te facturó' : ''}.</li>}<li>El resumen del negocio está en el <b className="font-medium text-neutral-800">Inicio</b>; qué comprar, en <b className="font-medium text-neutral-800">Inventario → Reponer</b>.</li></>} title="Reportes" subtitle="El detalle con Excel: ventas y compras por fechas, y cómo está tu inventario hoy. El resumen del negocio está en el Inicio." />
       {/* pestañas en dos grupos: por período | estado actual */}
       <Tabs value={tab} onChange={t => { setData(null); setTab(t) }} items={[
         ...PERIOD_TABS.map(t => ({ value: t.key, label: t.label, group: 'periodo' })),
         ...stateTabs.map(t => ({ value: t.key, label: t.label, group: 'estado' })),
-        ...(desdeML.agotadas ? [{ value: 'agotadas' as Tab, label: 'Agotadas que se vendían', group: 'ml' }] : []),
+        // 03-12 (el dueño): «Ventas en ML» y «Tendencias» también en el Completo (todas las ventas de ML, aunque no estén registradas).
+        ...(desdeML.agotadas ? [{ value: 'ventasml' as Tab, label: 'Ventas en ML', group: 'ml' }, { value: 'tendencias' as Tab, label: 'Tendencias', group: 'ml' },
+          { value: 'agotadas' as Tab, label: 'Agotadas que se vendían', group: 'ml' }] : []),
         ...(desdeML.envios ? [{ value: 'envios' as Tab, label: 'Cobros de envíos ME', group: 'ml' }] : []),
       ]} />
+      {tab === 'ventasml' && <VentasML />}
+      {tab === 'tendencias' && <TendenciasML />}
       {tab === 'agotadas' && <Agotadas />}
       {tab === 'envios' && <CobrosEnvios />}
 

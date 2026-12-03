@@ -7,13 +7,13 @@ import { DIAS_VENDIDAS, SQL_VENDIDA } from '@/lib/alertasStock'
 import { costosEnviosML } from '@/lib/costosEnviosML'
 import type { RangoInicio } from '@/lib/rangoInicio'
 
-const ENTRE = (col: string, a: number, b: number) => `${col} >= $${a}::date AND ${col} < $${b}::date + 1`
+export const ENTRE = (col: string, a: number, b: number) => `${col} >= $${a}::date AND ${col} < $${b}::date + 1`
 // En VE el monto de ML viene en Bs: a $ con la tasa oficial (BCV) del día de cada venta, como el Inicio (bloques).
-const TASA = `LEFT JOIN LATERAL (SELECT r.official_rate::float AS bcv FROM venezuela_exchange_rates r
+export const TASA = `LEFT JOIN LATERAL (SELECT r.official_rate::float AS bcv FROM venezuela_exchange_rates r
                 WHERE m.moneda = 'VES' AND r.rate_date <= m.fecha::date ORDER BY r.rate_date DESC, r.created_at DESC LIMIT 1) t ON TRUE`
-const USD = `(CASE WHEN m.moneda = 'VES' THEN m.total / NULLIF(t.bcv, 0) ELSE m.total END)`
-const UNIDADES = `(SELECT COALESCE(SUM((d->>'cantidad')::int), 0) FROM jsonb_array_elements(COALESCE(m.detalle, '[]'::jsonb)) d)`
-const VALIDA = `COALESCE(m.estado, '') <> 'cancelled' AND ${SQL_NO_PRACTICA_DEMO('m.id')}`
+export const USD = `(CASE WHEN m.moneda = 'VES' THEN m.total / NULLIF(t.bcv, 0) ELSE m.total END)`
+export const UNIDADES = `(SELECT COALESCE(SUM((d->>'cantidad')::int), 0) FROM jsonb_array_elements(COALESCE(m.detalle, '[]'::jsonb)) d)`
+export const VALIDA = `COALESCE(m.estado, '') <> 'cancelled' AND ${SQL_NO_PRACTICA_DEMO('m.id')}`
 const NO_CONCRETADA = `(m.no_concretada_at IS NOT NULL OR m.cal_concretada IS FALSE)`
 
 /** Fase 1 (02-12): las ventas de ML con las columnas que usan las consultas del Inicio sobre «sales s» (id, fechas,

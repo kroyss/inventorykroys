@@ -5,10 +5,11 @@ import { DateField } from '@/components/ui/DateField'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { usePersistedTab } from '@/lib/usePersistedTab'
 import type { Agotada, EnviosCuenta, VentaML } from '@/lib/negocioML'
+import { TopsML, TendenciasML } from '@/components/reportes/TendenciasML'
 
 // Reportes en la FASE 1 del inventario (02-12, el dueño). La misma pantalla de Reportes, con lo que se llena solo desde
 // MercadoLibre: agotadas que se vendían y los cobros de envíos de MercadoEnvíos (VE). Solo lectura. Datos: /api/negocio.
-type Tab = 'ventas' | 'agotadas' | 'envios'
+type Tab = 'ventas' | 'tendencias' | 'agotadas' | 'envios'
 interface DatosEnvios { mes: string; bcv: number | null; bcvFecha: string | null; cuentas: EnviosCuenta[] }
 
 const n = (x: number) => x.toLocaleString('de-DE')
@@ -243,6 +244,9 @@ export function VentasML({ inicial }: { inicial?: { desde: string; hasta: string
           </div>
         )}
 
+        <TopsML desde={fechas[0]} hasta={fechas[1]} cuenta={cuenta} ve={ve} />
+
+        <h2 className="pt-1 text-sm font-semibold text-neutral-900">Todas las ventas</h2>
         <div className={`overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-opacity ${cargando ? 'opacity-60' : ''}`}>
           {!d.ventas.length ? (
             <div className="px-4 py-10 text-center text-sm text-neutral-600">No hay ventas de MercadoLibre en estas fechas.</div>
@@ -298,6 +302,7 @@ export default function ReportesFase1({ pais, inicial }: { pais: string; inicial
   const tab: Tab = usoPedida && pedida ? pedida : (guardada === 'envios' && pais !== 'VE') ? 'ventas' : guardada
   const items = [
     { value: 'ventas' as Tab, label: 'Ventas en ML' },
+    { value: 'tendencias' as Tab, label: 'Tendencias' },
     { value: 'agotadas' as Tab, label: 'Agotadas que se vendían' },
     ...(pais === 'VE' ? [{ value: 'envios' as Tab, label: 'Cobros de envíos ME' }] : []),
   ]
@@ -306,12 +311,13 @@ export default function ReportesFase1({ pais, inicial }: { pais: string; inicial
   return (
     <div className="space-y-4">
       <EncabezadoInfo title="Reportes" subtitle="Lo que sale solo de tu MercadoLibre."
-        info={<><li><b className="font-medium text-neutral-800">Ventas en ML</b>: todas tus ventas de MercadoLibre (sin las canceladas) en las fechas que elijas, por cuenta y una por una.</li>
+        info={<><li><b className="font-medium text-neutral-800">Ventas en ML</b>: todas tus ventas de MercadoLibre (sin las canceladas) en las fechas que elijas: el top de productos por unidades y por monto, por cuenta y una por una.</li>
+          <li><b className="font-medium text-neutral-800">Tendencias</b>: qué productos van subiendo, bajando, son nuevos o dejaron de venderse contra meses anteriores, con su stock de hoy: para saber qué comprar.</li>
           <li><b className="font-medium text-neutral-800">Agotadas que se vendían</b>: publicaciones sin stock en ML que venían vendiendo y cuánto dejaste de vender (estimado).</li>
           {pais === 'VE' && <li><b className="font-medium text-neutral-800">Cobros de envíos ME</b>: lo que MercadoEnvíos debía cobrarte por tus guías del mes pasado contra lo que te facturó.</li>}
           <li>Estás en el <b className="font-medium text-neutral-800">Inventario Básico</b>: se llena solo desde MercadoLibre. Las ventas fuera de ML, las compras y el stock real llegan con el Modo ✦.</li></>} />
       <Tabs value={tab} onChange={t => { setUsoPedida(false); setTab(t) }} items={items} />
-      {tab === 'ventas' ? <VentasML inicial={pedida ? fechasIniciales : undefined} /> : tab === 'agotadas' ? <Agotadas /> : <CobrosEnvios />}
+      {tab === 'ventas' ? <VentasML inicial={pedida ? fechasIniciales : undefined} /> : tab === 'tendencias' ? <TendenciasML /> : tab === 'agotadas' ? <Agotadas /> : <CobrosEnvios />}
     </div>
   )
 }

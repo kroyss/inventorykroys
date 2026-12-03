@@ -1358,7 +1358,20 @@ Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo ✦,
   «Aceptado» solo marca el estado). Sin Vincular: eso es del Modo Completo.
 - **Reportes:** **Ventas en ML** (todas tus ventas de MercadoLibre sin las canceladas: «Este mes», «Mes pasado», 7 o 30
   días o «Elegir fechas»; ventas, unidades y monto contra el período anterior —en Venezuela en $ con el BCV del día y
-  en Bs—, una tarjeta por cuenta que filtra al tocarla, y la lista de a 50 por página con «Anterior / Siguiente», con la foto de la publicación vendida en cada venta),
+  en Bs—, una tarjeta por cuenta que filtra al tocarla, y la lista de a 50 por página con «Anterior / Siguiente», con la foto de la publicación vendida en cada venta).
+  Arriba de la lista, el **Top de productos** en esas mismas fechas: **más vendidos en unidades** y **más vendidos en monto**
+  (en la computadora lado a lado; en el celular, «Por unidades» / «Por monto»), con foto, variante y el % contra el período
+  anterior. **Top 10** por defecto; se cambia a 20, 50 o 100 y se recuerda en ese navegador. En una venta con varios
+  productos el monto se reparte por unidades. En Venezuela, si una venta no tiene tasa BCV guardada para su día, no suma
+  en $ y se avisa (las tasas se guardan desde el 03-11-2026).
+  **Tendencias** (para comprar): eliges el **mes** (por defecto el último completo; el mes en curso se compara al mismo
+  ritmo, llevando lo de antes a los días que van) y **contra qué** compararlo: **promedio de los 3 meses anteriores** (por
+  defecto), **mes anterior** o **mismo mes del año pasado**; y la cuenta si tienes varias. Cuatro listas con cuántos hay en
+  cada una: **Subiendo**, **Bajando**, **Nuevas que venden** y **Dejaron de venderse**. Cada producto: foto, unidades
+  antes → ahora, % y el **stock de hoy en ML** (publicaciones activas o pausadas); **Reponer** = va en aumento y el stock no
+  le alcanza para un mes a ese ritmo; **Sin stock** en rojo. Solo entran productos con al menos 3 unidades en alguno de los
+  dos lados. El producto se reconoce por el título de la publicación: si le cambiaste el título, el viejo y el nuevo
+  salen por separado.
   **Agotadas que se vendían** (publicaciones sin stock en ML que vendieron en los últimos 30 días y cuántas
   ventas dejaste de hacer, estimado) y, en Venezuela, **Cobros de envíos ME** (lo que MercadoEnvíos debía cobrarte por las
   guías del mes pasado, según el peso de cada publicación que trae Pagos ME, contra lo que te facturó; si una guía no tiene
@@ -1379,7 +1392,7 @@ Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo ✦,
   ninguno, el empleado no ve el espacio Inventario.
 - **Pasar al Modo Completo** (con la prueba de 15 días o el plan Completo): no hay que cambiar nada. Aparecen
   Ventas, Inventario, Compras y Productos; lo del Básico sigue (Publicaciones, Promociones, Catálogo, Presupuestos) y en
-  **Reportes** siguen **Agotadas que se vendían** y **Cobros de envíos ME** (grupo «Desde MercadoLibre»). Los
+  **Reportes** siguen **Ventas en ML**, **Tendencias**, **Agotadas que se vendían** y **Cobros de envíos ME** (grupo «Desde MercadoLibre»). Los
   presupuestos hechos en el Básico quedan. Los permisos «Inventario Básico: …» de los empleados **no** dan acceso a
   costos en el Completo: ahí el admin marca los del Completo. Si el Completo se termina (fin de la prueba o cambio de
   plan), vuelves solo al Básico con todo como estaba.
@@ -1993,8 +2006,8 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   vs inventario pueda comparar. Lo que falta sale en el botón Vincular de Mis publicaciones y en cada fila. «Es un kit…»:
   varios productos distintos juntos (cada venta descuenta todos; ML muestra los kits que alcanzan con todos).
 - **Reportes:** el detalle con Excel: por fechas (Ventas, Compras) y cómo estás hoy (Inventario, En tránsito, Conteos).
-- **Reportes (Inventario Básico):** Ventas en ML (fechas y páginas de 50), Agotadas que se vendían y, en Venezuela, Cobros de envíos ME; se llena solo desde MercadoLibre. Ventas fuera de ML, compras y stock llegan con el Modo Completo.
-- **Reportes (Inventario Completo), grupo «Desde MercadoLibre»:** Agotadas que se vendían y, en Venezuela, Cobros de envíos ME (este último no sale si la empresa tiene Finanzas: está en Finanzas → Costos ML).
+- **Reportes (Inventario Básico):** Ventas en ML (fechas, top de productos por unidades y por monto, páginas de 50), Tendencias (sube, baja, nuevas, dejaron de venderse, con stock y «Reponer»), Agotadas que se vendían y, en Venezuela, Cobros de envíos ME; se llena solo desde MercadoLibre. Ventas fuera de ML, compras y stock llegan con el Modo Completo.
+- **Reportes (Inventario Completo), grupo «Desde MercadoLibre»:** Ventas en ML y Tendencias (iguales que en el Básico: todas las ventas de ML aunque no estén registradas), Agotadas que se vendían y, en Venezuela, Cobros de envíos ME (este último no sale si la empresa tiene Finanzas: está en Finanzas → Costos ML).
   Ventas → Por producto = el top y cuánto subió o bajó. La ganancia, solo con permiso de costos. El resumen está en el
   Inicio; qué comprar, en Inventario → Reponer.
 - **Finanzas:** de toda la organización (Venezuela y Colombia, en dólares): Movimientos, Cierre mensual, Capital /
