@@ -167,18 +167,18 @@ export default function NegocioML({ inicial, pais }: { inicial: DatosNegocio | n
           <div className="grid gap-4 lg:grid-cols-2">
             <Seccion titulo="Por cuenta">
               {d.cuentas.length === 0 ? <p className="text-sm text-neutral-500">Sin ventas en este período.</p> : (
-                <table className="w-full text-sm">
-                  <thead><tr className="text-left text-xs text-neutral-500"><th className="py-1 font-medium">Cuenta</th><th className="py-1 pl-3 text-right font-medium">Ventas</th><th className="py-1 pl-3 text-right font-medium">Facturación</th></tr></thead>
-                  <tbody>
-                    {d.cuentas.map(k => (
-                      <tr key={k.cuenta} className="border-t border-neutral-100 align-top">
-                        <td className="max-w-0 truncate py-1.5 font-medium text-neutral-800" title={k.cuenta}>{k.cuenta}</td>
-                        <td className="num whitespace-nowrap py-1.5 pl-3 text-right">{n(k.ventas)}<div className="text-[11px] leading-tight"><Cambio ahora={k.ventas} antes={k.antes} /></div></td>
-                        <td className="num whitespace-nowrap py-1.5 pl-3 text-right align-top">{usd(k.monto)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <ul className="divide-y divide-neutral-100 text-sm">
+                  {d.cuentas.map(k => (
+                    <li key={k.cuenta} className="flex items-center gap-3 py-1.5">
+                      <span className="min-w-0 flex-1 break-words font-medium text-neutral-800">{k.cuenta}</span>
+                      <span className="shrink-0 text-right">
+                        <span className="num block">{n(k.ventas)} {k.ventas === 1 ? 'venta' : 'ventas'}</span>
+                        <span className="block text-[11px] leading-tight"><Cambio ahora={k.ventas} antes={k.antes} /></span>
+                      </span>
+                      <span className="num w-20 shrink-0 text-right font-medium">{usd(k.monto)}</span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </Seccion>
 
