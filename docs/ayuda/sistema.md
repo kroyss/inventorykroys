@@ -256,7 +256,8 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
   revisamos. Pagar antes no hace perder días: el nuevo período arranca donde termina el actual.
 - **Cuenta ya vencida:** al intentar entrar aparece el aviso con el botón **Pagar mi plan**, que abre Mi plan sin
   iniciar sesión (también en app.elcomerciantedigital.com/renovar con tu usuario y contraseña). Al aprobarse el
-  pago vuelves a entrar normal.
+  pago vuelves a entrar normal. Si nunca conectaste tu cuenta de MercadoLibre, igual puedes pagar: pagas el
+  **primer escalón** y, al volver a entrar, la conectas; el próximo pago ya se calcula con tus ventas.
   **Qué pasa mientras está vencida (prueba o plan, igual para los dos):** el sistema sigue **trayendo tus datos de
   MercadoLibre 30 días** (ventas, preguntas, mensajes), así al pagar encuentras todo al día. Desde el día que vence
   **se detiene todo lo automático**: respuestas automáticas e IA, mensajes al comprar, recordatorios de pago,

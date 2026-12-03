@@ -187,6 +187,8 @@ export interface SituacionPlan {
   vence: string | null              // plan_hasta (activo) o prueba_hasta (prueba)
   radarProHasta: string | null
   ventasMes: number; ventasMesAnt: number; mes: string; cuentas: number; conectadas: number; cuentasExtra: number
+  /** 03-12: vencida sin ninguna cuenta de ML conectada (no puede entrar a conectarla): paga el primer escalón. */
+  sinML: boolean
   escalonSugerido: number; escalonNombre: string
   /** Créditos de IA que le quedan (saldo de su empresa principal); null = sin límite o no se pudo leer. */
   saldoIA: number | null
@@ -260,7 +262,7 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
     plan: conPlan ? o.plan : null, escalon: conPlan ? Number(o.escalon) : null, ciclo: o.ciclo ?? null,
     vence: estado === 'activo' ? o.plan_hasta : o.estado === 'prueba' ? o.prueba_hasta : o.plan_hasta,
     radarProHasta: o.radar_pro_hasta,
-    ventasMes: vMes, ventasMesAnt: vAnt, mes: mesPasado(), cuentas, conectadas, cuentasExtra,
+    ventasMes: vMes, ventasMesAnt: vAnt, mes: mesPasado(), cuentas, conectadas, cuentasExtra, sinML: !conectadas && estado === 'vencido',
     escalonSugerido: escalon, escalonNombre: ESCALONES[escalon]?.ventas ?? '', saldoIA, creditosPrimerPlan: yaPlan ? 0 : ESCALONES[escalon]?.creditos ?? 0,
     opciones, planSugerido,
     // 04-11 (el dueño): el mes de regalo es UNA vez, en el primer plan con Radar (radar_pro_hasta vacío = nunca lo tuvo).
@@ -314,7 +316,7 @@ export interface Reporte {
 export async function reportarCobro(orgId: number, userId: number, r: Reporte) {
   const s = await situacionPlan(orgId)
   if (s.ultimo?.estado === 'revision') throw new ErrorCobro('Ya tienes un pago en revisión: te avisamos apenas lo confirmemos.')
-  if (!s.conectadas && r.tipo !== 'radar_mes') throw new ErrorCobro('Primero conecta tu cuenta de MercadoLibre: el plan se calcula con sus ventas.')
+  if (!s.conectadas && !s.sinML && r.tipo !== 'radar_mes') throw new ErrorCobro('Primero conecta tu cuenta de MercadoLibre: el plan se calcula con sus ventas.')
   // El monto lo calcula el servidor (nunca el que manda la pantalla).
   const cicloPlan = s.ciclo === 'trimestral' ? 'trimestral' : 'mensual'
   if ((r.tipo === 'plan' || r.tipo === 'upgrade') && !s.disponibles.includes(r.plan)) throw new ErrorCobro('Ese plan estará disponible próximamente: elige otro.')

@@ -225,14 +225,22 @@ export default function MiPlan({ acceso }: { acceso?: string }) {
         </section>
       ))}
 
-      {!enRevision && !s.conectadas && !s.soloRadar && (
+      {!enRevision && !s.conectadas && !s.soloRadar && !s.sinML && (
         <section className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <p className="font-semibold">Primero conecta tu cuenta de MercadoLibre</p>
           <p className="mt-1">Tu plan se calcula con las ventas de tus cuentas de ML.{acceso ? '' : <> Conéctala en <a href="/cuentas-ml" className="underline">Cuentas de ML</a> y vuelve aquí.</>}</p>
         </section>
       )}
 
-      {!enRevision && (s.conectadas > 0 || s.soloRadar) && (
+      {!enRevision && s.sinML && !s.soloRadar && (
+        // 03-12 (el dueño): vencida sin ML conectada no puede entrar a conectarla → paga el primer escalón y,
+        // al volver a entrar, la conecta; el próximo pago ya se calcula con sus ventas.
+        <section className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+          <p>Todavía no conectaste tu cuenta de MercadoLibre, así que pagas el <b className="font-semibold">primer escalón</b>. Al volver a entrar, conéctala en Cuentas de ML: el próximo pago se calcula con tus ventas.</p>
+        </section>
+      )}
+
+      {!enRevision && (s.conectadas > 0 || s.soloRadar || s.sinML) && (
         // 06-11 (el dueño): en pantalla ancha, a la izquierda el plan y a la derecha cómo pagar (antes una columna angosta).
         <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0 items-start">
           {/* 1 · Lo que te toca */}
