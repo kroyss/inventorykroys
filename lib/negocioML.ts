@@ -113,6 +113,8 @@ export async function agotadasNegocio(db: Pool): Promise<Agotada[]> {
 export interface EnviosCuenta {
   cuenta: string; envios: number; calculadoUsd: number; sinPeso: number
   facturadoBs: number | null; facturadoUsd: number | null; error: string | null
+  /** ML todavía no emitió los cargos de envíos de ese mes (sin cargos de envíos en la factura). */
+  sinFacturar: boolean
 }
 
 /** Cobros de envíos del mes (cerrado): lo que ML debió cobrar por las guías de Despachos contra lo que facturó.
@@ -122,11 +124,13 @@ export async function enviosNegocio(db: Pool, mes: string) {
   const d = await costosEnviosML(db, mes, true, { pesoDesdeML: true })
   const cuentas: EnviosCuenta[] = d.cuentas.filter(c => c.conexionId && (c.envios > 0 || c.facturado?.cargos.length)).map(c => {
     const env = c.facturado?.cargos.filter(x => x.tipo === 'envios').reduce((s, x) => s + x.bs, 0) ?? 0
-    const fact = c.facturado && !c.facturado.error ? env : null
+    const leida = !!c.facturado && !c.facturado.error
+    const hay = !!c.facturado?.cargos.some(x => x.tipo === 'envios')
+    const fact = leida && hay ? env : null
     return {
       cuenta: c.cuenta, envios: c.envios, calculadoUsd: c.usdEstimado, sinPeso: c.sinPeso,
       facturadoBs: fact, facturadoUsd: fact != null && d.bcv ? Math.round((fact / d.bcv) * 100) / 100 : null,
-      error: c.facturado?.error ?? null,
+      error: c.facturado?.error ?? null, sinFacturar: leida && !hay,
     }
   })
   return { mes, bcv: d.bcv, bcvFecha: d.bcvFecha, cuentas }

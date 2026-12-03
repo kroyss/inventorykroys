@@ -229,12 +229,12 @@ export default function NegocioML({ inicial, pais }: { inicial: DatosNegocio | n
                           return (
                             <tr key={c.cuenta} className="border-t border-neutral-100 align-top">
                               <td className="py-1.5 font-medium text-neutral-800">{c.cuenta}
-                                {c.sinPeso > 0 && <div className="text-xs font-normal text-amber-700">{c.sinPeso} {c.sinPeso === 1 ? 'guía' : 'guías'} sin peso (no entran en el cálculo)</div>}
+                                {c.sinPeso > 0 && <div className="text-xs font-normal text-amber-700">{c.sinPeso} {c.sinPeso === 1 ? 'guía' : 'guías'} sin peso: {c.sinPeso === 1 ? 'se estimó' : 'se estimaron'} con el promedio</div>}
                                 {c.error && <div className="text-xs font-normal text-red-600">No se pudo leer la factura: {c.error}</div>}
                               </td>
                               <td className="num py-1.5 text-right">{n(c.envios)}</td>
                               <td className="num py-1.5 text-right">{usd(c.calculadoUsd, 2)}</td>
-                              <td className="num py-1.5 text-right">{c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : '—'}
+                              <td className="num py-1.5 text-right">{c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : c.sinFacturar ? <span className="text-xs text-neutral-500">ML aún no lo factura</span> : '—'}
                                 {c.facturadoBs != null && <div className="text-xs text-neutral-500">Bs {c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}</div>}
                               </td>
                               <td className={`num py-1.5 text-right font-medium ${dif == null ? 'text-neutral-400' : dif > 1 ? 'text-red-600' : 'text-emerald-700'}`}>
