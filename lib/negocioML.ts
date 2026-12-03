@@ -44,7 +44,7 @@ export async function topPublicaciones(db: Pool, r: RangoInicio, limite = 5) {
            WHERE ${VALIDA} AND (${ENTRE('m.fecha', 1, 2)} OR ${ENTRE('m.fecha', 3, 4)}) AND d->>'titulo' IS NOT NULL
            GROUP BY 1 HAVING COALESCE(SUM((d->>'cantidad')::int) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)}), 0) > 0
            ORDER BY unidades DESC, titulo LIMIT ${Number(limite)}) x
-     ORDER BY x.unidades DESC, x.nombre`, P)
+     ORDER BY x.unidades DESC, x.titulo`, P)
   return rows.map((x, i) => ({ id: -(i + 1), nombre: x.nombre as string, unidades: x.unidades as number, monto: 0, antes: x.antes as number, foto: (x.foto as string | null) ?? null }))
 }
 
