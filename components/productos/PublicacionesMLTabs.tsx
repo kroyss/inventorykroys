@@ -19,7 +19,7 @@ import PestanaVisible from '@/components/productos/PestanaVisible'
 export const RUTAS_PUBLICACIONES = ['/publicaciones', '/vincular-ml', '/inventario/stock-ml', '/productos/promociones', '/productos/mercadoenvios']
 export const enPublicaciones = (pathname: string) => RUTAS_PUBLICACIONES.some(r => pathname === r || pathname.startsWith(r + '/'))
 
-export type PestanaML = 'editar' | 'vincular' | 'stock' | 'precios' | 'promociones' | 'envios' | 'tareas'
+export type PestanaML = 'editar' | 'vincular' | 'stock' | 'precios' | 'promociones' | 'catalogo' | 'envios' | 'tareas'
 type UsuarioML = { role?: UserRole; permisos?: string[]; modulos?: string[]; country?: string }
 
 /** Lo que este usuario puede abrir, en el orden del menú (el primero es adonde lleva «Publicaciones»). */
@@ -36,6 +36,8 @@ export function pestanasML(user: UsuarioML) {
   // 02-12: en la fase 1 del inventario no hay productos que vincular (llega con la fase 2).
   if (!inventarioFase1(user) && (puede(user, 'vincular_ml') || (puede(user, 'ver_productos') && puede(user, 'importar_ml')))) p.push({ k: 'vincular', t: 'Vincular', href: '/vincular-ml' })
   if (user.country === 'VE' && tieneModulo(user, 'inventario') && puede(user, 'ver_productos')) p.push({ k: 'envios', t: 'Pesos y envío gratis', href: '/productos/mercadoenvios' })
+  // 02-12: en la fase 1 del inventario el Catálogo PDF sale de las publicaciones (no hay Productos): va como pestaña aquí.
+  if (inventarioFase1(user) && tieneModulo(user, 'catalogo_pdf') && puede(user, 'ver_productos')) p.push({ k: 'catalogo', t: 'Catálogo PDF', href: '/productos/catalogo' })
   // Tareas en MercadoLibre (09-11): lo que se manda a ML en segundo plano; cada uno ve las de sus secciones.
   if (tiposPermitidos(user).length) p.push({ k: 'tareas', t: 'Historial de tareas', href: '/publicaciones/lotes' })
   return p

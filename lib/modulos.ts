@@ -114,6 +114,8 @@ export function soloRadar(modulos: string[]) {
 // de campañas del cron y sus avisos de Telegram siguen mirando el módulo PRENDIDO DE VERDAD (moduloPrendido): eso no
 // cambia para nadie hasta que se prenda Promociones en Plataforma.
 // 24-11 (el dueño): el Catálogo PDF también viene con el Inventario (antes solo SolucionesMC).
+/** 02-12 (el dueño): lo que la FASE 1 del inventario trae de una vez, porque funciona solo con MercadoLibre. */
+export const CON_FASE1: readonly Modulo[] = ['publicaciones', 'promociones', 'catalogo_pdf']
 export const CON_INVENTARIO: readonly Modulo[] = ['analisis_stock', 'metricas', 'publicaciones', 'promociones', 'catalogo_pdf']
 
 /** El módulo prendido en Plataforma (sin contar lo que viene implícito con el Inventario). */
@@ -130,7 +132,7 @@ export function conConteos(user: { modulos?: string[] } | null | undefined) {
 export function tieneModulo(user: { modulos?: string[] } | null | undefined, modulo: Modulo) {
   const m = user?.modulos
   return !!m && (m.includes(modulo) || (CON_INVENTARIO.includes(modulo) && m.includes('inventario'))
-    || (modulo === 'publicaciones' && m.includes('negocio_ml')))   // 02-12: fase 1 trae Mis publicaciones
+    || (CON_FASE1.includes(modulo) && m.includes('negocio_ml') && !m.includes('inventario')))   // 02-12: lo que trae la fase 1
 }
 
 /** Fase 1 del inventario (02-12): el espacio Inventario recortado, sin el módulo «inventario». */
@@ -138,7 +140,10 @@ export const inventarioFase1 = (user: { modulos?: string[] } | null | undefined)
   !!user?.modulos?.includes('negocio_ml') && !user.modulos.includes('inventario')
 /** Lo del espacio Inventario que en fase 1 NO aparece (registro de ventas, stock, compras, productos, finanzas, ajustes). */
 const FUERA_DE_FASE1 = ['/ventas', '/facturas', '/inventario', '/compras', '/productos', '/finanzas', '/tasas', '/vincular-ml', '/recepcion', '/hoja-inventario']
-export const fueraDeFase1 = (ruta: string) => FUERA_DE_FASE1.some(r => ruta === r || ruta.startsWith(r + '/') || ruta.startsWith(r + '?'))
+// Dentro de /productos, lo que la fase 1 sí trae (Promociones y Catálogo PDF, desde las publicaciones de ML).
+const EN_FASE1 = ['/productos/promociones', '/productos/catalogo']
+export const fueraDeFase1 = (ruta: string) => !EN_FASE1.some(r => ruta === r || ruta.startsWith(r + '/') || ruta.startsWith(r + '?'))
+  && FUERA_DE_FASE1.some(r => ruta === r || ruta.startsWith(r + '/') || ruta.startsWith(r + '?'))
 
 /** ¿La ruta del menú está habilitada para estos módulos? */
 export function rutaHabilitada(href: string, modulos: string[]) {

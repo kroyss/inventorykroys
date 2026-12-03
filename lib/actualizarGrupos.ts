@@ -1,7 +1,7 @@
 // Central de actualización (18-11, el dueño: «traer pesos, traer guías, traer publicaciones… todas las secciones tienen
 // un botón»). UN botón arriba, junto a Novedades, con un panel por grupo. Este archivo sirve al cliente y al servidor
 // (sin base de datos): qué grupos hay, cuándo se consideran viejos y el evento que avisa a las pantallas.
-import { tieneModulo } from '@/lib/modulos'
+import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
 import type { UserRole } from '@/lib/types'
 
@@ -44,7 +44,7 @@ export function gruposDe(u: Usuario | null | undefined): Grupo[] {
     g.push('ventas', 'preguntas')
     if (tieneModulo(u, 'publicaciones') || tieneModulo(u, 'alertas_stock') || tieneModulo(u, 'inventario')) g.push('publicaciones')
   }
-  if (u.country === 'VE' && tieneModulo(u, 'promociones') && tieneModulo(u, 'inventario')
+  if (u.country === 'VE' && tieneModulo(u, 'promociones') && (tieneModulo(u, 'inventario') || inventarioFase1(u))
     && puede(u, 'ver_productos') && puede(u, 'promociones')) g.push('promociones')
   if (u.country === 'VE' && tieneModulo(u, 'pagos_me')) g.push('pagosme')
   return g
