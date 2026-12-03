@@ -3,7 +3,8 @@ import Link from '@/components/ui/Link'
 import { usePathname } from 'next/navigation'
 import { espacioActual } from '@/lib/espacios'
 import { useAvisos } from './Avisos'
-import { useNuevo } from '@/components/ui/Nuevo'
+import { useEffect } from 'react'
+import { useNuevo, vistoNuevo } from '@/components/ui/Nuevo'
 import { inventarioFase1 } from '@/lib/modulos'
 
 // Íconos de trazo (24x24), heredan el color del texto.
@@ -28,9 +29,11 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos 
   const pathname = usePathname()
   const actual = espacioActual(pathname, modulos)
   const avisos = useAvisos()
-  // 03-12: «Nuevo» en Inventario para quien recibió el Inventario Básico (se quita al entrar al Inicio del Básico).
+  // 03-12: punto verde en Inventario para quien recibió el Inventario Básico (se quita al entrar la primera vez).
   const nuevo = useNuevo('inventario_basico')
   const basicoNuevo = nuevo && inventarioFase1({ modulos })
+  // Cualquier pantalla del espacio Inventario cuenta como «ya entró» (un empleado sin el Inicio cae en Reportes o Publicaciones).
+  useEffect(() => { if (basicoNuevo && actual === 'inventario') vistoNuevo('inventario_basico') }, [basicoNuevo, actual])
   const urgentesAuto = avisos.preguntas + avisos.mensajes + avisos.negativas
   // 21-11 (el dueño: un «3» gris por guías y calificaciones se leía como urgente): en el interruptor solo un PUNTO ROJO
   // si hay algo urgente (preguntas, mensajes, negativas) y nada en los demás casos (guías, despachos y por calificar
@@ -69,7 +72,7 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos 
             {activo && <span className="hidden sm:inline">{NOMBRES[o.id]}</span>}
             {!activo && urgente && <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-neutral-100" />}
             {!activo && o.id === 'inventario' && basicoNuevo && (
-              <span aria-hidden className="absolute -right-1.5 -top-2 rounded-full bg-lime-100 px-1 text-[9px] font-semibold uppercase leading-[14px] text-lime-800 ring-2 ring-white">Nuevo</span>
+              <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-neutral-100" />
             )}
             {!activo && (
               <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-focus-visible:opacity-100">

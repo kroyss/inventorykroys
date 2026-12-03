@@ -1339,7 +1339,8 @@ una está en [Notas ⓘ de cada pantalla](#20-notas--de-cada-pantalla).
 
 El **Inventario Básico** es el mismo espacio Inventario, pero **se llena solo con lo que ya está en tu MercadoLibre**: no
 cargas productos, no registras ventas ni llevas stock. Arriba, en el selector de espacios, sale **Inventario** como
-siempre (con la marca «Nuevo» hasta que entras); el Inicio lleva la etiqueta **Inventario Básico**. Viene con Automatizaciones. Trae:
+siempre (con un punto verde hasta que entras la primera vez); el Inicio lleva la etiqueta **Inventario Básico**. Viene con
+Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo Completo, al Inicio del Inventario). Trae:
 
 - **Inicio:** **Vendiste en MercadoLibre** (monto en dólares; las ventas en bolívares se pasan con el BCV del día de la
   venta), **Ventas en ML**, unidades y ticket promedio contra el período anterior, el gráfico acumulado de ventas, tus
