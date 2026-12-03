@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation'
 import ReportesClient from '@/components/reportes/ReportesClient'
 import ReportesFase1 from '@/components/reportes/ReportesFase1'
 import { tieneModulo, conConteos, inventarioFase1 } from '@/lib/modulos'
-import { puede } from '@/lib/permisos'
+import { puede, entradaInventarioBasico } from '@/lib/permisos'
 
 export const metadata = { title: 'Reportes' }
 
@@ -12,7 +12,7 @@ export default async function ReportesPage() {
   const session = await getServerSession(authOptions)
   // 02-12: fase 1 del inventario → los reportes que salen solos de MercadoLibre (agotadas, cobros de envíos).
   if (session && inventarioFase1(session.user)) {
-    if (!puede(session.user, 'costos')) redirect('/automatizaciones')
+    if (!puede(session.user, 'ver_reportes')) redirect(entradaInventarioBasico(session.user))
     return <ReportesFase1 pais={session.user.country} />
   }
   if (!session || !puede(session.user, 'ver_reportes')) redirect('/dashboard')

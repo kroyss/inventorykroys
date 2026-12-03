@@ -5,7 +5,7 @@ import { apiError } from '@/lib/apiError'
 import { getSessionDb, unauthorized, forbidden } from '@/lib/session'
 
 import { PASSWORD_MAX, PASSWORD_MIN, USERNAME_RE } from '@/lib/usuarios'
-import { PERMISOS, PREDETERMINADO_USUARIO, permisosDeEmpresa } from '@/lib/permisos'
+import { PREDETERMINADO_USUARIO, permisosDeEmpresa } from '@/lib/permisos'
 
 // Usuarios de la EMPRESA de la sesión (usuario_empresas). `users` es global y sin RLS:
 // todo acceso se acota por usuario_empresas.empresa_id. Solo admin. Contraseñas: bcrypt.
@@ -30,7 +30,6 @@ export async function GET() {
        ORDER BY u.is_active DESC, ue.role, u.username`, [session.user.empresaId])
     // Permisos que aplican a ESTA empresa (según sus módulos y país), para la ficha de cada usuario.
     const disponibles = permisosDeEmpresa(session.user.modulos, session.user.country)
-      .map(clave => ({ clave, ...PERMISOS[clave] }))
     return NextResponse.json({ users: rows, me: parseInt(session.user.id, 10), disponibles, predeterminado: PREDETERMINADO_USUARIO })
   } catch (err) {
     return apiError(err)

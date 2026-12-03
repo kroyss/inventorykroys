@@ -5,7 +5,7 @@ import DashboardAdmin from '@/components/dashboard/DashboardAdmin'
 import DashboardUser  from '@/components/dashboard/DashboardUser'
 import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import { esDuenoPlataforma } from '@/lib/empresa'
-import { puede, rutaPermitida } from '@/lib/permisos'
+import { puede, rutaPermitida, entradaInventarioBasico } from '@/lib/permisos'
 import { deApi } from '@/lib/inicial'
 import { GET as resumen } from '@/app/api/dashboard/summary/route'
 import { GET as grafico } from '@/app/api/reports/chart-data/route'
@@ -22,7 +22,7 @@ export default async function DashboardPage() {
   // 02-12: fase 1 del inventario → el mismo Inicio con las ventas de MercadoLibre (chart-data y bloques las devuelven).
   // Sin «Para hoy», bonos ni Primeros pasos del inventario: eso es de la fase 2. Muestra montos: admin o «Ver costos».
   if (inventarioFase1(session!.user)) {
-    if (!puede(session!.user, 'costos')) redirect('/automatizaciones')
+    if (!puede(session!.user, 'costos')) redirect(entradaInventarioBasico(session!.user))
     const chart = await deApi<ChartData>(grafico, '/api/reports/chart-data?period=month')
     const vacio: Summary = { active_products: 0, sales_count_month: 0, sales_amount_month: 0, costs_month: 0, profit_month: 0, profit_pct: 0,
       low_stock_alerts: 0, no_stock: 0, pending_sales: 0, in_transit: 0, remate_count: 0, reposicion_count: 0, last_month_sales_amount: 0, last_month_profit_amount: 0 }

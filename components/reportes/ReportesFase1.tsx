@@ -140,7 +140,7 @@ export default function ReportesFase1({ pais }: { pais: string }) {
       <EncabezadoInfo title="Reportes" subtitle="Lo que sale solo de tu MercadoLibre. El resumen de ventas está en el Inicio."
         info={<><li><b className="font-medium text-neutral-800">Agotadas que se vendían</b>: publicaciones sin stock en ML que venían vendiendo y cuánto dejaste de vender (estimado).</li>
           {pais === 'VE' && <li><b className="font-medium text-neutral-800">Cobros de envíos ME</b>: lo que MercadoEnvíos debía cobrarte por tus guías del mes pasado contra lo que te facturó.</li>}
-          <li>Ventas, compras e inventario llegan cuando activas el inventario completo.</li></>} />
+          <li>Estás en el <b className="font-medium text-neutral-800">Inventario Básico</b>: se llena solo desde MercadoLibre. Ventas, compras y stock llegan con el Inventario Completo.</li></>} />
       <Tabs value={tab} onChange={setTab} items={items} />
       {tab === 'agotadas' ? <Agotadas /> : <CobrosEnvios />}
     </div>

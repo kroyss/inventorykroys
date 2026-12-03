@@ -68,7 +68,7 @@ export const MODULOS = {
   // que se llena solo con MercadoLibre (Inicio, Reportes, Publicaciones), solo lectura. NO prende «inventario» (que
   // cambia Por confirmar, Pagos ME, la IA…): todo lo que pregunta por «inventario» sigue igual. Fase 2 = prender «inventario».
   // En prueba solo en DEMO y EmpresaPruebas. (La clave queda negocio_ml para no tocar la base.)
-  negocio_ml:         'Inventario fase 1 (en prueba): el espacio Inventario con lo que se llena solo desde MercadoLibre (Inicio, Reportes, Publicaciones), sin registrar ventas ni stock',
+  negocio_ml:         'Inventario Básico (en prueba): el espacio Inventario con lo que se llena solo desde MercadoLibre (Inicio, Reportes, Publicaciones), sin registrar ventas ni stock',
   precio_vs_ml:       'Precio vs sistema: el precio de cada publicación de ML contra el precio con exceso del sistema, y ponerlo en ML por la cola (VE, con inventario)',
 } as const
 

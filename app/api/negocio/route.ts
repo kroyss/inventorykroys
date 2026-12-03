@@ -10,12 +10,12 @@ import { agotadasNegocio, enviosNegocio } from '@/lib/negocioML'
 // Reportes de la FASE 1 del inventario (02-12, lib/negocioML.ts, components/reportes/ReportesFase1.tsx). Solo lectura.
 // GET /api/negocio?agotadas=1 → agotadas en ML que se vendían (últimos 30 días).
 // GET /api/negocio?envios=YYYY-MM → cobros de envíos de ese mes (consulta la facturación de ML: se pide a mano). Solo VE.
-// Módulo negocio_ml + cuentas de ML + permiso «Ver costos y ganancias» (muestra montos).
+// Módulo negocio_ml + cuentas de ML + permiso «Reportes» (en Inventario Básico lo marca el admin en Usuarios; muestra montos).
 export async function GET(req: NextRequest) {
   const { session, db } = await getSessionDb()
   if (!session || !db) return unauthorized()
   const u = session.user
-  if (!tieneModulo(u, 'negocio_ml') || !tieneModulo(u, 'preguntas') || !puede(u, 'costos')) return forbidden()
+  if (!tieneModulo(u, 'negocio_ml') || !tieneModulo(u, 'preguntas') || !puede(u, 'ver_reportes')) return forbidden()
   const q = req.nextUrl.searchParams
   const tz = COUNTRY_TZ[u.country as 'VE' | 'CO'] ?? COUNTRY_TZ.VE
   try {

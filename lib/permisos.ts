@@ -9,7 +9,7 @@
 // Los módulos de la empresa mandan por encima: un permiso de una sección cuyo módulo la empresa
 // no tiene no sirve de nada (ni se muestra en Usuarios).
 import type { UserRole } from '@/lib/types'
-import { tieneModulo, ventasDesdeML, type Modulo } from '@/lib/modulos'
+import { tieneModulo, ventasDesdeML, inventarioFase1, type Modulo } from '@/lib/modulos'
 
 interface DefPermiso {
   tipo: 'seccion' | 'accion'
@@ -94,14 +94,35 @@ export function puede(user: { role?: UserRole; permisos?: string[] } | null | un
   return (user.permisos ?? PREDETERMINADO_USUARIO as string[]).includes(p)
 }
 
-/** Permisos que aplican a una empresa (los que se muestran en Usuarios). */
+/** 02-12 (el dueño: «que el admin de la empresa lo decida»): con el Inventario Básico (negocio_ml sin inventario) estos
+ *  permisos del inventario también se dan en Usuarios, con el nombre de lo que abren ahí. Sin marcarlos, el empleado no
+ *  ve el espacio Inventario (como antes). Las empresas con inventario completo los siguen viendo con su nombre de siempre. */
+const EN_INVENTARIO_BASICO: Partial<Record<Permiso, { nombre: string; detalle: string; tipo?: 'seccion' }>> = {
+  costos:       { tipo: 'seccion', nombre: 'Inventario Básico: Inicio', detalle: 'Ventas de MercadoLibre del mes, más vendidos y cuentas (con montos)' },
+  ver_reportes: { nombre: 'Inventario Básico: Reportes', detalle: 'Agotadas que se vendían y cobros de envíos de MercadoEnvíos' },
+  ver_productos:{ nombre: 'Inventario Básico: Promociones y Catálogo PDF', detalle: 'Las pestañas Promociones y Catálogo PDF de Publicaciones' },
+  promociones:  { nombre: 'Promociones de MercadoLibre', detalle: 'Ver las campañas de ML y hasta dónde puede bajar el precio sin perder el envío gratis (necesita «Inventario Básico: Promociones y Catálogo PDF»)' },
+}
+
+/** Permisos que aplican a una empresa (los que se muestran en Usuarios), con su nombre y detalle. */
 export function permisosDeEmpresa(modulos: string[], country: string) {
+  const basico = inventarioFase1({ modulos })
   return TODOS.filter(p => {
     const d: DefPermiso = PERMISOS[p]
+    if (basico && EN_INVENTARIO_BASICO[p]) return true
     // 18-11: con lo que viene implícito con el Inventario (Editar publicaciones, Promociones), como el menú.
     return (!d.modulo || tieneModulo({ modulos }, d.modulo)) && (!d.soloVE || country === 'VE')
-  })
+  }).map(clave => ({ clave, ...(PERMISOS[clave] as DefPermiso), ...(basico ? EN_INVENTARIO_BASICO[clave] : undefined) }))
 }
+
+/** ¿Este usuario entra al espacio Inventario del Inventario Básico? (algún permiso de los de arriba). */
+export const veInventarioBasico = (user: { role?: UserRole; permisos?: string[]; modulos?: string[] }) =>
+  inventarioFase1(user) && (['costos', 'ver_reportes', 'ver_productos'] as Permiso[]).some(p => puede(user, p))
+
+/** A dónde entra en el Inventario Básico quien no tiene el Inicio (empleado con solo Reportes o Catálogo). */
+export const entradaInventarioBasico = (user: { role?: UserRole; permisos?: string[] }) =>
+  puede(user, 'costos') ? '/dashboard' : puede(user, 'ver_reportes') ? '/reportes'
+    : puede(user, 'ver_productos') ? '/productos/catalogo' : '/automatizaciones'
 
 // Página → permiso de sección (lo que no está aquí no pide permiso: Inicio, Automatizaciones…).
 // Usuarios, Ajustes (/tasas) y Plataforma son solo de admin y se chequean por rol.

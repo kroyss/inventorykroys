@@ -27,7 +27,8 @@ Está organizado en **espacios**, cada uno con su propio menú:
 | Espacio | Qué tiene | Quién lo ve |
 |---|---|---|
 | **Automatizaciones** | Preguntas, Mensajes, Stock, Pagos ME, Despachos, Calificaciones, Reportador, Cuentas de ML, Mis avisos | Todas las empresas |
-| **Inventario** | Inicio, Ventas, Inventario, Compras, Productos, Publicaciones, Reportes, Ajustes | Solo si la empresa tiene el módulo Inventario |
+| **Inventario** | Inicio, Ventas, Inventario, Compras, Productos, Publicaciones, Reportes, Ajustes | Solo si la empresa tiene el módulo Inventario (Inventario Completo) |
+| **Inventario Básico** (en prueba) | El mismo espacio Inventario, recortado: Inicio, Publicaciones (con Promociones y Catálogo PDF) y Reportes, todo llenado solo desde MercadoLibre | Por ahora solo cuentas de prueba |
 | **Radar de Oportunidades** | Otra aplicación (radar.elcomerciantedigital.com) para buscar productos que conviene vender | Solo si la empresa tiene el módulo Radar |
 
 Lo que no es de ningún espacio (Usuarios, Aprendizaje, Novedades) está en todos.
@@ -1311,6 +1312,7 @@ vinculaste Telegram. Arriba, el administrador ve el nombre del negocio con **Cam
   quita a quien no deba verla). El administrador la ve siempre.
   **Configurar costos ML** deja a un empleado cambiar la comisión, el envío sin peso y los colores de la ganancia
   (Productos → Costos ML) sin darle Ajustes.
+  Con el **Inventario Básico** salen tres más: «Inventario Básico: Inicio», «…: Reportes» y «…: Promociones y Catálogo PDF» (ver [15a](#15a-inventario-básico-en-prueba-todavía-no-disponible-para-todas-las-cuentas)).
 - **Ver como:** te muestra el sistema exactamente como lo ve esa persona, sin poder guardar nada.
 - **Cambiar contraseña / Desactivar:** cierra las sesiones abiertas de esa persona. Al desactivar, su historial se
   conserva.
@@ -1326,6 +1328,30 @@ en Automatizaciones) resume en pocas líneas cómo funciona esa sección: tócal
 una está en [Notas ⓘ de cada pantalla](#20-notas--de-cada-pantalla).
 
 > Este espacio se prende por empresa (plan Completo). Si no lo ves, tu empresa trabaja «todo desde MercadoLibre».
+
+### 15a. Inventario Básico (en prueba, todavía no disponible para todas las cuentas)
+
+*Cómo lo pregunta la gente:* inventario básico, inventario sencillo, inventario completo, por qué no veo Ventas ni Compras, qué trae el inventario.
+
+El **Inventario Básico** es el mismo espacio Inventario, pero **se llena solo con lo que ya está en tu MercadoLibre**: no
+cargas productos, no registras ventas ni llevas stock. Arriba, en el selector de espacios, sale **Inventario** como
+siempre; el Inicio lleva la etiqueta **Inventario Básico**. Trae:
+
+- **Inicio:** **Vendiste en MercadoLibre** (monto en dólares; las ventas en bolívares se pasan con el BCV del día de la
+  venta), **Ventas en ML**, unidades y ticket promedio contra el período anterior, el gráfico acumulado de ventas, tus
+  **más vendidos** (por publicación, con su foto), ventas por cuenta y calificaciones. No trae ganancia, «Para hoy» ni bonos
+  (piden costos y ventas registradas).
+- **Publicaciones:** Mis publicaciones (editar en ML), **Promociones** (Venezuela) y **Catálogo PDF** (sale de tus
+  publicaciones: título, foto, precio y disponible). Sin Vincular: eso es del Inventario Completo.
+- **Reportes:** **Agotadas que se vendían** (publicaciones sin stock en ML que vendieron en los últimos 30 días y cuántas
+  ventas dejaste de hacer, estimado) y, en Venezuela, **Cobros de envíos ME** (lo que MercadoEnvíos debía cobrarte por las
+  guías del mes pasado, según el peso de cada publicación que trae Pagos ME, contra lo que te facturó; si una guía no tiene
+  peso se estima con el promedio, y si ML todavía no factura el mes dice «Aún no lo factura»).
+- Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
+  Llegan con el **Inventario Completo**, que es opcional y se pide aparte.
+- **Empleados:** el admin decide quién lo ve en **Mi cuenta → Mi equipo → Permisos**: «Inventario Básico: Inicio»,
+  «Inventario Básico: Reportes» e «Inventario Básico: Promociones y Catálogo PDF» (los tres muestran montos). Sin
+  ninguno, el empleado no ve el espacio Inventario.
 
 **En el celular** (20-11-2026): Inventario, Productos, Compras, Importaciones, Márgenes, MercadoEnvíos (con el peso
 editable en la tarjeta) y Promociones (con su casilla para marcar) muestran cada producto, publicación u orden como una
@@ -1935,6 +1961,7 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   vs inventario pueda comparar. Lo que falta sale en el botón Vincular de Mis publicaciones y en cada fila. «Es un kit…»:
   varios productos distintos juntos (cada venta descuenta todos; ML muestra los kits que alcanzan con todos).
 - **Reportes:** el detalle con Excel: por fechas (Ventas, Compras) y cómo estás hoy (Inventario, En tránsito, Conteos).
+- **Reportes (Inventario Básico):** Agotadas que se vendían y, en Venezuela, Cobros de envíos ME; se llena solo desde MercadoLibre. Ventas, compras y stock llegan con el Inventario Completo.
   Ventas → Por producto = el top y cuánto subió o bajó. La ganancia, solo con permiso de costos. El resumen está en el
   Inicio; qué comprar, en Inventario → Reponer.
 - **Finanzas:** de toda la organización (Venezuela y Colombia, en dólares): Movimientos, Cierre mensual, Capital /
