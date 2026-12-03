@@ -1370,8 +1370,9 @@ Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo ✦,
   cada una: **Subiendo**, **Bajando**, **Nuevas que venden** y **Dejaron de venderse**. Cada producto: foto, unidades
   antes → ahora, % y el **stock de hoy en ML** (publicaciones activas o pausadas); **Reponer** = va en aumento y el stock no
   le alcanza para un mes a ese ritmo; **Sin stock** en rojo. Solo entran productos con al menos 3 unidades en alguno de los
-  dos lados. El producto se reconoce por el título de la publicación: si le cambiaste el título, el viejo y el nuevo
-  salen por separado.
+  dos lados. Cada producto es una **publicación** (su número MLV/MCO) con su variante: aunque cambies el título (o ML lo
+  sugiera) sigue siendo el mismo, y se muestra con el título de hoy y la cuenta. La misma mercancía en dos cuentas
+  sale como dos publicaciones.
   **Agotadas que se vendían** (publicaciones sin stock en ML que vendieron en los últimos 30 días y cuántas
   ventas dejaste de hacer, estimado) y, en Venezuela, **Cobros de envíos ME** (lo que MercadoEnvíos debía cobrarte por las
   guías del mes pasado, según el peso de cada publicación que trae Pagos ME, contra lo que te facturó; si una guía no tiene

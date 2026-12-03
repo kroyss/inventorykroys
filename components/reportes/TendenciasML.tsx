@@ -47,8 +47,8 @@ function Selector({ valor, onChange }: { valor: number; onChange: (v: number) =>
 function Titulo({ p }: { p: ProductoML }) {
   return (
     <div className="min-w-0 flex-1">
-      <p className="line-clamp-2 text-sm leading-snug text-neutral-900" title={p.titulo}>{p.titulo}</p>
-      {p.variante && <p className="mt-0.5 truncate text-[11px] text-neutral-500">{p.variante}</p>}
+      <p className="line-clamp-2 text-sm leading-snug text-neutral-900" title={p.item ? `${p.titulo} · ${p.item}` : p.titulo}>{p.titulo}</p>
+      {(p.variante || p.cuenta) && <p className="mt-0.5 truncate text-[11px] text-neutral-500">{[p.variante, p.cuenta].filter(Boolean).join(' · ')}</p>}
     </div>
   )
 }
@@ -108,7 +108,7 @@ function ListaTop({ tipo, filas, oculta, ve }: { tipo: 'unidades' | 'monto'; fil
       {!filas.length ? <p className="px-4 py-8 text-center text-sm text-neutral-500">Sin ventas en estas fechas.</p> : (
         <ol className="divide-y divide-neutral-100">
           {filas.map((p, i) => (
-            <li key={`${p.titulo}|${p.variante}`} className="flex items-center gap-3 px-3 py-2 sm:px-4">
+            <li key={`${p.item ?? p.titulo}|${p.variante}`} className="flex items-center gap-3 px-3 py-2 sm:px-4">
               <span className="num w-5 shrink-0 text-right text-xs font-semibold text-neutral-400">{i + 1}</span>
               <Foto src={p.foto} />
               <Titulo p={p} />
@@ -217,7 +217,7 @@ export function TendenciasML() {
               {filas.map(p => {
                 const reponer = (lista === 'suben' || lista === 'nuevas') && p.stock != null && p.stock < ritmo(p)
                 return (
-                  <li key={`${p.titulo}|${p.variante}`} className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
+                  <li key={`${p.item ?? p.titulo}|${p.variante}`} className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
                     <Foto src={p.foto} />
                     <div className="min-w-0 flex-1">
                       <Titulo p={p} />
