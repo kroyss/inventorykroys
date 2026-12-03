@@ -66,7 +66,6 @@ const MORE: NavItem[] = [
   { href: '/finanzas',   label: 'Finanzas',   icon: 'finanzas',   countries: ['VE', 'CO'] },
   { href: '/tasas',      label: 'Ajustes',    icon: 'ajustes',    countries: ['VE', 'CO'] },
   { href: '/mi-cuenta',  label: 'Mi cuenta',  icon: 'usuarios',   countries: ['VE', 'CO'] },
-  { href: '/aprendizaje', label: 'Aprendizaje', icon: 'aprendizaje', countries: ['VE', 'CO'] },
   { href: '/novedades',   label: 'Novedades',   icon: 'novedades',   countries: ['VE', 'CO'] },
 ]
 
@@ -84,7 +83,6 @@ const MORE_AUTO: NavItem[] = [
   { href: '/calificaciones',   label: 'Calificaciones', icon: 'calificaciones', countries: ['VE', 'CO'] },
   { href: '/reportador',       label: 'Reportador', icon: 'reportador', countries: ['VE'] },
   { href: '/dashboard',        label: 'Inventario', icon: 'inventario', countries: ['VE', 'CO'] },
-  { href: '/aprendizaje',      label: 'Aprendizaje', icon: 'aprendizaje', countries: ['VE', 'CO'] },
   { href: '/novedades',        label: 'Novedades',   icon: 'novedades',   countries: ['VE', 'CO'] },
 ]
 
@@ -114,16 +112,7 @@ export default function BottomNav({ role, permisos, country, modulos }: { role: 
     return () => { vivo = false }
   }, [pathname])
 
-  // 12-11: ¿hay un video «Nuevo» de Aprendizaje sin ver? → etiqueta en «Más». Se consulta al abrir «Más».
-  const [videoNuevo, setVideoNuevo] = useState(false)
-  useEffect(() => {
-    if (!showMore) return
-    let vivo = true
-    comun<{ exento: boolean; videos: { nuevo: boolean; completado: boolean }[] }>('aprendizaje')
-      .then(d => { if (vivo && d) setVideoNuevo(!d.exento && d.videos.some((v: { nuevo: boolean; completado: boolean }) => v.nuevo && !v.completado)) })
-      .catch(() => {})
-    return () => { vivo = false }
-  }, [showMore])
+  // 03-12: Aprendizaje salió de «Más»: en el celular es un ícono arriba (AprendizajeNav), con su punto verde.
 
   const visible = (items: NavItem[]) =>
     items.filter(i => rutaPermitida(i.href, u) && i.countries.includes(country) && rutaHabilitada(i.href, modulos)
@@ -180,7 +169,6 @@ export default function BottomNav({ role, permisos, country, modulos }: { role: 
                   <span className="absolute top-1.5 right-2 flex gap-0.5">
                     {i.href === '/calificaciones' ? <NumerosCalificaciones avisos={avisos} />
                       : i.href === '/novedades' ? (novedades > 0 && <span className="w-2 h-2 rounded-full bg-lime-500" />)
-                      : i.href === '/aprendizaje' ? (videoNuevo && <span className="rounded-full bg-lime-100 px-1 text-[9px] font-semibold uppercase leading-4 text-lime-800">Nuevo</span>)
                       : aviso && <Numerito n={avisos[aviso.clave]} urgente={aviso.urgente} />}
                   </span>
                 </Link>

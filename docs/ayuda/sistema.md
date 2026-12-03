@@ -1831,7 +1831,8 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
 
 *Cómo lo pregunta la gente:* videos, tutoriales, cómo se usa, qué hay de nuevo.
 
-- **Aprendizaje** (menú Aprendizaje): son los **Manuales**. Los videos cortos ya no van en una lista aparte: cada uno está
+- **Aprendizaje** (el libro en la barra de arriba; en el celular, un ícono redondo junto a Actualizar, Ayuda y Novedades, con
+  punto verde mientras te falte algo o haya un video nuevo): son los **Manuales**. Los videos cortos ya no van en una lista aparte: cada uno está
   dentro de su capítulo del manual (guarda por dónde vas y marca ✓). Los videos nuevos o con versión nueva muestran «Nuevo» durante 14 días.
 - **Manuales** (arriba en Aprendizaje): el **Manual de Inventario** (para empresas con Inventario) explica cada pantalla
   —Para empezar, Inicio, Productos, Publicaciones, Ventas, Inventario, Compras, Reportes y Ajustes— con capturas (se

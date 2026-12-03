@@ -32,7 +32,18 @@ export default function AprendizajeNav() {
   // Exento (organización de la plataforma): siempre como completado.
   const completo = n.exento || (n.total > 0 && n.hechos >= n.total)
   const chico = !completo && n.dias >= DIAS_GRANDE
-  return (
+  const libro = <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" />
+  const titulo = !n.exento && n.nuevos > 0 ? 'Aprendizaje: hay un video nuevo' : 'Aprendizaje: manuales del sistema'
+  return (<>
+    {/* 03-12 (el dueño): en el celular, ícono redondo junto a Actualizar, Ayuda y Novedades (ya no va en «Más»).
+        Punto verde mientras falte completar o haya un video nuevo. */}
+    <Link href="/aprendizaje" title={titulo} aria-label={titulo}
+      className={`relative inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors md:hidden ${activo ? 'bg-neutral-900 text-lime-400' : 'text-neutral-600 hover:bg-neutral-100'}`}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+        {libro}<path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />
+      </svg>
+      {!activo && ((!n.exento && n.nuevos > 0) || !completo) && <span aria-hidden className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-lime-500 ring-2 ring-white" />}
+    </Link>
     <Link href="/aprendizaje" title={!n.exento && n.nuevos > 0 ? 'Aprendizaje: hay un video nuevo' : 'Aprendizaje: manuales del sistema'}
       className={`hidden md:inline-flex items-center gap-1.5 rounded-full py-1 text-sm transition-colors ${chico || completo ? 'px-2' : 'px-3'} ${
         activo ? 'bg-neutral-900 text-white' : completo ? 'text-neutral-500 hover:bg-neutral-100' : 'bg-lime-50 text-lime-900 ring-1 ring-inset ring-lime-300 hover:bg-lime-100'}`}>
@@ -44,5 +55,5 @@ export default function AprendizajeNav() {
       {!completo && !chico && 'Aprendizaje'}
       {!n.exento && n.nuevos > 0 && <span className="rounded-full bg-lime-100 px-1.5 py-px text-[10px] font-semibold uppercase leading-4 text-lime-800">Nuevo</span>}
     </Link>
-  )
+  </>)
 }
