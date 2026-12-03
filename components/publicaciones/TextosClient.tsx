@@ -107,7 +107,7 @@ export default function TextosClient() {
           <section key={tipo} className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="flex flex-wrap items-center gap-2 font-semibold text-neutral-900"><span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${PARTE(tipo).chip}`}>{tipo === 'encabezado' ? '1' : tipo === 'condiciones' ? '3' : '4'}</span>{tipo === 'pie' ? 'Pies (al final)' : tipo === 'condiciones' ? 'Condiciones de compra (después del producto, antes del pie)' : 'Encabezados (arriba de la descripción)'}</h2>
+                <h2 className="flex items-start gap-2 font-semibold text-neutral-900"><span className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${PARTE(tipo).chip}`}>{tipo === 'encabezado' ? '1' : tipo === 'condiciones' ? '3' : '4'}</span>{tipo === 'pie' ? 'Pies (al final)' : tipo === 'condiciones' ? 'Condiciones de compra (después del producto, antes del pie)' : 'Encabezados (arriba de la descripción)'}</h2>
                 <p className="text-xs text-neutral-500">{tipo === 'pie' ? 'Ubicación, horario, datos de la tienda…' : tipo === 'condiciones' ? 'Envíos, montos mínimos, formas de pago, garantía, cambios…' : 'Saludo o datos que van antes de la descripción del producto.'}</p>
               </div>
               <button type="button" onClick={() => nuevo(tipo)} className="btn-secondary !px-3 !py-1.5">+ Nuevo</button>
