@@ -64,6 +64,9 @@ export const MODULOS = {
   presupuestos:       'Presupuestos: cotizaciones imprimibles con logo (cliente, productos, validez); aceptado se pasa a venta (Ventas)',
   metricas:           'Métricas: en el Inicio, con el período del gráfico contra el anterior: más vendidos, cuentas de ML, atención y calificaciones',
   // 22-11 (migración 195): Publicaciones → «Precio vs sistema». En prueba solo SolucionesMC.
+  // 02-12 (el dueño): fase 1 del inventario para los de Automatizaciones: «Tu negocio», solo lectura con las ventas de ML
+  // (ventas, por cuenta, más vendidos, agotadas y cobros de envíos). No escribe nada. En prueba solo en DEMO y EmpresaPruebas.
+  negocio_ml:         'Tu negocio (fase 1 del inventario, en prueba): ventas de MercadoLibre, por cuenta, más vendidos, agotadas y cobros de envíos, solo lectura',
   precio_vs_ml:       'Precio vs sistema: el precio de cada publicación de ML contra el precio con exceso del sistema, y ponerlo en ML por la cola (VE, con inventario)',
 } as const
 
@@ -95,6 +98,7 @@ export const MODULO_DE_RUTA: Record<string, Modulo> = {
   '/publicaciones/precios':   'precio_vs_ml',
   '/productos/catalogo':      'catalogo_pdf',
   '/ventas/presupuestos':     'presupuestos',
+  '/negocio':                 'negocio_ml',
 }
 
 /** Empresa que solo tiene el Radar: no tiene nada que ver en el Sistema. */

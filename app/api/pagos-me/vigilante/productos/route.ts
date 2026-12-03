@@ -24,7 +24,8 @@ const Body = z.object({
 export async function POST(req: NextRequest) {
   const a = await autenticarVigilante(req)
   if ('error' in a) return a.error
-  if (!a.modulos.includes('promociones') && !a.modulos.includes('inventario')) return NextResponse.json({ ok: true, ignorado: true })
+  // 02-12: también «Tu negocio» (negocio_ml): el peso calcula los cobros de envíos sin inventario.
+  if (!a.modulos.includes('promociones') && !a.modulos.includes('inventario') && !a.modulos.includes('negocio_ml')) return NextResponse.json({ ok: true, ignorado: true })
   try {
     const b = Body.parse(await req.json())
     const filas = b.items

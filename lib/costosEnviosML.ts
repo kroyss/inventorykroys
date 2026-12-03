@@ -68,7 +68,9 @@ export interface CuentaCostos {
 const COL_TXT = { c1: '3 a 50 envíos', c2: '51 a 150 envíos (20% desc.)', c3: 'más de 150 envíos (50% desc.)' }
 const finMes = (mes: string) => { const [y, m] = mes.split('-').map(Number); return `${m === 12 ? y + 1 : y}-${String(m === 12 ? 1 : m + 1).padStart(2, '0')}-01` }
 
-export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean) {
+/** `pesoDesdeML` (02-12, «Tu negocio», sin inventario): la guía sin venta registrada toma el peso de la ORDEN de ML con el
+ *  peso del portal de MercadoEnvíos (me_productos). Apagado (Finanzas → Costos ML de siempre) no cambia nada. */
+export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean, opciones: { pesoDesdeML?: boolean } = {}) {
   const desde = `${mes}-01`, hasta = finMes(mes)
   const { rows: [cfg] } = await db.query(`SELECT value FROM app_settings WHERE key = $1`, [CLAVE_TABLA])
   const tabla = leerTabla(cfg?.value)
@@ -108,6 +110,31 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean)
   for (const r of rows) {
     const p = r.sid != null ? pesoDe.get(r.sid) : undefined
     r.peso = p?.peso ?? null; r.sin_peso = p?.sin_peso ?? true; r.productos = p?.productos ?? null
+  }
+  if (opciones.pesoDesdeML) {
+    // Por orden (o paquete): una sola publicación → peso × unidades; varias → suma de sus pesos (aproximado).
+    // Si a alguna publicación le falta el peso del portal, la guía queda «sin peso» (se estima con el promedio, como siempre).
+    const nums = [...new Set(rows.filter(r => r.sid == null && r.venta && /^[0-9]{1,18}$/.test(r.venta)).map(r => r.venta as string))]
+    const { rows: pm } = nums.length ? await db.query(
+      `WITH v AS (SELECT unnest($1::text[]) AS venta),
+       o AS (SELECT v.venta, (SELECT array_agg(x) FROM unnest(o.items) x WHERE x NOT LIKE '%:%') AS base,
+                    (SELECT COALESCE(SUM((d->>'cantidad')::int), 1) FROM jsonb_array_elements(o.detalle) d) AS unidades,
+                    o.detalle
+             FROM v JOIN ml_ordenes o ON o.id = v.venta::bigint OR o.pack_id = v.venta::bigint)
+       SELECT o.venta,
+              SUM(CASE WHEN cardinality(o.base) = 1 THEN (SELECT mp.peso_kg FROM me_productos mp WHERE mp.publicacion = o.base[1] AND mp.peso_kg > 0) * o.unidades
+                       ELSE (SELECT SUM(mp.peso_kg) FROM me_productos mp WHERE mp.publicacion = ANY(o.base) AND mp.peso_kg > 0) END)::float AS peso,
+              bool_or(o.base IS NULL OR EXISTS (SELECT 1 FROM unnest(o.base) b WHERE NOT EXISTS (
+                SELECT 1 FROM me_productos mp WHERE mp.publicacion = b AND mp.peso_kg > 0))) AS sin_peso,
+              string_agg((SELECT string_agg((d->>'cantidad') || '× ' || (d->>'titulo'), ' · ') FROM jsonb_array_elements(o.detalle) d), ' · ') AS productos
+       FROM o GROUP BY o.venta`, [nums]) : { rows: [] }
+    const deML = new Map(pm.map(x => [x.venta as string, x]))
+    for (const r of rows) {
+      if (r.sid != null) continue
+      const x = deML.get(r.venta)
+      if (!x) continue
+      r.peso = x.peso ?? null; r.sin_peso = !!x.sin_peso || !(x.peso > 0); r.productos = x.productos ?? null
+    }
   }
 
   const { rows: conexiones } = await db.query(

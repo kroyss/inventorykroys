@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     // pedida con "Actualizar pesos". La extensión 1.3.2+ los lee; las anteriores ignoran el dato.
     let pesos = false
     // 13-11 (mig. 174): también con Inventario (los pesos pasan a los productos: precios, margen, Costos ML).
-    if (p && (a.modulos.includes('promociones') || a.modulos.includes('inventario'))) {
+    if (p && (a.modulos.includes('promociones') || a.modulos.includes('inventario') || a.modulos.includes('negocio_ml'))) {   // 02-12: + Tu negocio
       if (p.pesos) pesos = true
       else {
         const { rows: [f] } = await a.db.query(

@@ -112,6 +112,7 @@ const SECCION_DE_RUTA: [string, Permiso][] = [
   ['/mensajes', 'ver_mensajes'], ['/calificaciones', 'ver_calificaciones'], ['/despachos', 'ver_despachos'],
   ['/reportador', 'ver_reportador'], ['/alertas-stock', 'ver_stock'], ['/aprendizaje', 'ver_aprendizaje'],
   ['/vincular-ml', 'vincular_ml'],
+  ['/negocio', 'costos'],   // 02-12: «Tu negocio» muestra montos de venta (como el Inicio completo)
 ]
 const SOLO_ADMIN = ['/tasas', '/usuarios', '/plataforma']
 
