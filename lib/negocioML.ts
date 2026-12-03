@@ -97,3 +97,53 @@ export async function enviosNegocio(db: Pool, mes: string) {
   })
   return { mes, bcv: d.bcv, bcvFecha: d.bcvFecha, cuentas }
 }
+
+/** Reportes → «Ventas en ML» del Inventario Básico (03-12, el dueño: «un desglose general de ventas»). Todas las ventas
+ *  de MercadoLibre no canceladas entre `desde` y `hasta` (fechas del país), con el resumen contra el período anterior
+ *  del mismo largo, el desglose por cuenta y la lista paginada (`porPagina` por hoja). VE: montos en $ con el BCV del día
+ *  (como el Inicio) y también en Bs; CO: en pesos. */
+export const VENTAS_POR_PAGINA = 50
+export interface VentaML { id: string; numero: string; fecha: string; cuenta: string; comprador: string | null; productos: string; unidades: number; monto: number; usd: number | null; moneda: string }
+export async function ventasML(db: Pool, desde: string, hasta: string, pagina: number, cuenta: string | null) {
+  const largo = Math.round((Date.parse(hasta) - Date.parse(desde)) / 864e5) + 1
+  const antesHasta = new Date(Date.parse(desde) - 864e5).toISOString().slice(0, 10)
+  const antesDesde = new Date(Date.parse(desde) - largo * 864e5).toISOString().slice(0, 10)
+  const P = [desde, hasta, antesDesde, antesHasta, cuenta]
+  const CUENTA = `($5::text IS NULL OR k.nickname = $5)`
+  const [res, cuentas, lista] = await Promise.all([
+    db.query(
+      `SELECT COUNT(*) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)})::int AS ventas,
+              COALESCE(SUM(${UNIDADES}) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)}), 0)::int AS unidades,
+              COALESCE(SUM(m.total) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)}), 0)::float AS monto,
+              SUM(${USD}) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)} AND m.moneda = 'VES')::float AS usd,
+              COUNT(*) FILTER (WHERE ${ENTRE('m.fecha', 3, 4)})::int AS antes_ventas,
+              SUM(${USD}) FILTER (WHERE ${ENTRE('m.fecha', 3, 4)} AND m.moneda = 'VES')::float AS antes_usd,
+              COALESCE(SUM(m.total) FILTER (WHERE ${ENTRE('m.fecha', 3, 4)}), 0)::float AS antes_monto,
+              MAX(m.moneda) AS moneda
+       FROM ml_ordenes m JOIN ml_conexiones k ON k.id = m.conexion_id ${TASA}
+       WHERE ${VALIDA} AND ${CUENTA} AND (${ENTRE('m.fecha', 1, 2)} OR ${ENTRE('m.fecha', 3, 4)})`, P),
+    db.query(
+      `SELECT k.nickname AS cuenta, COUNT(*)::int AS ventas, COALESCE(SUM(${UNIDADES}), 0)::int AS unidades,
+              COALESCE(SUM(m.total), 0)::float AS monto, SUM(${USD}) FILTER (WHERE m.moneda = 'VES')::float AS usd
+       FROM ml_ordenes m JOIN ml_conexiones k ON k.id = m.conexion_id ${TASA}
+       WHERE ${VALIDA} AND ${ENTRE('m.fecha', 1, 2)}
+       GROUP BY k.nickname ORDER BY ventas DESC, k.nickname`, [desde, hasta]),
+    db.query(
+      `SELECT m.id::text, COALESCE(m.pack_id, m.id)::text AS numero, to_char(m.fecha, 'YYYY-MM-DD"T"HH24:MI') AS fecha,
+              k.nickname AS cuenta, m.comprador, m.productos, ${UNIDADES}::int AS unidades, m.total::float AS monto,
+              CASE WHEN m.moneda = 'VES' THEN (${USD})::float END AS usd, m.moneda
+       FROM ml_ordenes m JOIN ml_conexiones k ON k.id = m.conexion_id ${TASA}
+       WHERE ${VALIDA} AND ${CUENTA} AND ${ENTRE('m.fecha', 1, 2)}
+       ORDER BY m.fecha DESC, m.id DESC LIMIT ${VENTAS_POR_PAGINA} OFFSET ${Math.max(0, pagina - 1) * VENTAS_POR_PAGINA}`,
+      [desde, hasta, null, null, cuenta]),
+  ])
+  const r = res.rows[0]
+  return {
+    desde, hasta, antesDesde, antesHasta, pagina, porPagina: VENTAS_POR_PAGINA,
+    paginas: Math.max(1, Math.ceil((r.ventas as number) / VENTAS_POR_PAGINA)),
+    resumen: { ventas: r.ventas as number, unidades: r.unidades as number, monto: r.monto as number, usd: r.usd as number | null,
+      moneda: (r.moneda as string | null) ?? null, antesVentas: r.antes_ventas as number, antesUsd: r.antes_usd as number | null, antesMonto: r.antes_monto as number },
+    cuentas: cuentas.rows as { cuenta: string; ventas: number; unidades: number; monto: number; usd: number | null }[],
+    ventas: lista.rows as VentaML[],
+  }
+}

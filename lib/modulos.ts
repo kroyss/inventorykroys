@@ -56,7 +56,7 @@ export const MODULOS = {
   // descripción). En prueba solo SolucionesMC.
   publicaciones:      'Publicaciones: editar las publicaciones de MercadoLibre desde el sistema (precio, stock, fotos, características, variantes, descripción)',
   // 08-11 (migración 151): Reportes → Atención ML y el bloque «Tu semana» del resumen de los lunes. En prueba solo SolucionesMC.
-  atencion_ml:        'Atención ML: reporte de preguntas, respuestas, tiempo de respuesta y ventas de ML, y «Tu semana» en el resumen de Telegram de los lunes (en prueba)',
+  atencion_ml:        'Atención ML: reporte de preguntas, respuestas, tiempo de respuesta y ventas de ML, y «Tu semana» en el resumen de Telegram de los lunes (desde 03-12 viene con Preguntas)',
   mensajes_ia:        'Mensajes con IA automática: con el automático encendido (Mi IA) responde sola lo seguro y deja escrito el resto (1 crédito cada una). En la plataforma, además, la pestaña IA en prueba',
   // 08-11 (migración 152): Productos → Catálogo PDF (logo, con o sin precio, elegir productos) para mandar por WhatsApp.
   catalogo_pdf:       'Catálogo PDF: armar un catálogo con logo, fotos y precios (o sin precios) para mandar por WhatsApp (Productos)',
@@ -68,7 +68,7 @@ export const MODULOS = {
   // que se llena solo con MercadoLibre (Inicio, Reportes, Publicaciones), solo lectura. NO prende «inventario» (que
   // cambia Por confirmar, Pagos ME, la IA…): todo lo que pregunta por «inventario» sigue igual. Fase 2 = prender «inventario».
   // En prueba solo en DEMO y EmpresaPruebas. (La clave queda negocio_ml para no tocar la base.)
-  negocio_ml:         'Inventario Básico (en prueba): el espacio Inventario con lo que se llena solo desde MercadoLibre (Inicio, Reportes, Publicaciones), sin registrar ventas ni stock',
+  negocio_ml:         'Inventario Básico (viene con Automatizaciones, 03-12): el espacio Inventario con lo que se llena solo desde MercadoLibre (Inicio, Reportes, Publicaciones), sin registrar ventas ni stock',
   precio_vs_ml:       'Precio vs sistema: el precio de cada publicación de ML contra el precio con exceso del sistema, y ponerlo en ML por la cola (VE, con inventario)',
 } as const
 
@@ -134,7 +134,8 @@ export function conConteos(user: { modulos?: string[] } | null | undefined) {
 export function tieneModulo(user: { modulos?: string[] } | null | undefined, modulo: Modulo) {
   const m = user?.modulos
   return !!m && (m.includes(modulo) || (CON_INVENTARIO.includes(modulo) && m.includes('inventario'))
-    || (CON_FASE1.includes(modulo) && m.includes('negocio_ml') && !m.includes('inventario')))   // 02-12: lo que trae la fase 1
+    || (CON_FASE1.includes(modulo) && m.includes('negocio_ml') && !m.includes('inventario'))   // 02-12: lo que trae la fase 1
+    || (modulo === 'atencion_ml' && m.includes('preguntas')))   // 03-12 (el dueño): Atención ML viene con Automatizaciones
 }
 
 /** Fase 1 del inventario (02-12): el espacio Inventario recortado, sin el módulo «inventario». */

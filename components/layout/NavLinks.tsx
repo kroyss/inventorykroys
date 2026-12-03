@@ -22,7 +22,7 @@ const allLinks: { href: string; label: string; countries: Country[]; espacio?: E
   { href: '/reportes',   label: 'Reportes',  countries: ['VE', 'CO'] as Country[] },
   { href: '/finanzas',   label: 'Finanzas',  countries: ['VE', 'CO'] as Country[] },
   // 03-12: solo en el Inventario Básico (rutaHabilitada): qué trae el Inventario Completo y cómo pedirlo.
-  { href: '/inventario-completo', label: 'Inventario Completo', countries: ['VE', 'CO'] as Country[] },
+  { href: '/inventario-completo', label: 'Modo Completo', countries: ['VE', 'CO'] as Country[] },
   // Ajustes, Usuarios y Plataforma viven en el menú de la cuenta (UserMenu).
   // ── Automatizaciones ──
   { href: '/automatizaciones', label: 'Inicio',     countries: ['VE', 'CO'], espacio: 'automatizaciones' },
@@ -78,7 +78,7 @@ export default function NavLinks({ role, permisos, country, modulos }: Props) {
     <>
       {ES_INICIO(l.href) ? <><Casita /><span className="sr-only">{l.label}</span></>
         : l.href === '/compras' && !puede(u, 'compras_editar') ? 'Recepciones'
-        : l.href === '/inventario-completo' ? <>{l.label}<span className="text-sky-600" aria-hidden>✦</span></> : l.label}
+        : l.href === '/inventario-completo' ? <>{l.label}<span className="ml-0.5 text-blue-600" aria-hidden>✦</span></> : l.label}
       {l.href === '/mensajes' && conMiIA && <Nuevo clave="modo_total_menu" />}
       {l.href === '/calificaciones' ? <NumerosCalificaciones avisos={avisos} />
         : AVISO_DE_RUTA[l.href] && <Numerito n={avisos[AVISO_DE_RUTA[l.href].clave]} urgente={AVISO_DE_RUTA[l.href].urgente} />}

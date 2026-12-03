@@ -28,7 +28,7 @@ Está organizado en **espacios**, cada uno con su propio menú:
 |---|---|---|
 | **Automatizaciones** | Preguntas, Mensajes, Stock, Pagos ME, Despachos, Calificaciones, Reportador, Cuentas de ML, Mis avisos | Todas las empresas |
 | **Inventario** | Inicio, Ventas, Inventario, Compras, Productos, Publicaciones, Reportes, Ajustes | Solo si la empresa tiene el módulo Inventario (Inventario Completo) |
-| **Inventario Básico** (en prueba) | El mismo espacio Inventario, recortado: Inicio, Publicaciones (con Promociones, Catálogo PDF y Presupuestos) y Reportes, todo llenado solo desde MercadoLibre | Por ahora solo cuentas de prueba |
+| **Inventario Básico** | El mismo espacio Inventario, recortado: Inicio, Publicaciones (con Promociones, Catálogo PDF y Presupuestos) y Reportes, todo llenado solo desde MercadoLibre | Viene con Automatizaciones (desde 03-12-2026) |
 | **Radar de Oportunidades** | Otra aplicación (radar.elcomerciantedigital.com) para buscar productos que conviene vender | Solo si la empresa tiene el módulo Radar |
 
 Lo que no es de ningún espacio (Usuarios, Aprendizaje, Novedades) está en todos.
@@ -809,7 +809,10 @@ esta búsqueda», hasta 3.000; activas y pausadas). Abajo aparece la barra:
   que falta.
 
 **Textos de descripción** (link arriba de la lista): los encabezados, condiciones de compra y pies guardados, cada uno **para una cuenta o
-para todas**. Al **editar** uno que ya usan publicaciones, se puede marcar «Actualizarlo también en MercadoLibre» y
+para todas**. La descripción en ML va en 4 partes y en este orden: 1 encabezado, 2 descripción del producto (la de cada
+publicación), 3 condiciones de compra y 4 pie. **Ver ejemplo** abre una ventana con las 4 partes marcadas con su color
+(«Aquí va el encabezado»…; si ya guardaste uno, muestra el tuyo) y **Usar este ejemplo** lo carga para editarlo. Una
+sección vacía ofrece «Empezar con un ejemplo» y un texto nuevo vacío, «Cargar un ejemplo». Al **editar** uno que ya usan publicaciones, se puede marcar «Actualizarlo también en MercadoLibre» y
 se cambia en todas las que lo usan (activas y pausadas). **Detectar textos repetidos:** «Leer descripciones» de una
 cuenta (solo lee, tarda unos minutos) y «Buscar repetidos» muestra los finales (o inicios) que ya están iguales en
 muchas publicaciones, para guardarlos con un clic. Al guardar un texto, las descripciones que ya lo tienen igual
@@ -1313,7 +1316,7 @@ vinculaste Telegram. Arriba, el administrador ve el nombre del negocio con **Cam
   quita a quien no deba verla). El administrador la ve siempre.
   **Configurar costos ML** deja a un empleado cambiar la comisión, el envío sin peso y los colores de la ganancia
   (Productos → Costos ML) sin darle Ajustes.
-  Con el **Inventario Básico** salen tres más: «Inventario Básico: Inicio», «…: Reportes» y «…: Promociones, Catálogo PDF y Presupuestos» (ver [15a](#15a-inventario-básico-en-prueba-todavía-no-disponible-para-todas-las-cuentas)).
+  Con el **Inventario Básico** salen tres más: «Inventario Básico: Inicio», «…: Reportes» y «…: Promociones, Catálogo PDF y Presupuestos» (ver [15a](#15a-inventario-básico-viene-con-automatizaciones)).
 - **Ver como:** te muestra el sistema exactamente como lo ve esa persona, sin poder guardar nada.
 - **Cambiar contraseña / Desactivar:** cierra las sesiones abiertas de esa persona. Al desactivar, su historial se
   conserva.
@@ -1330,38 +1333,44 @@ una está en [Notas ⓘ de cada pantalla](#20-notas--de-cada-pantalla).
 
 > Este espacio se prende por empresa (plan Completo). Si no lo ves, tu empresa trabaja «todo desde MercadoLibre».
 
-### 15a. Inventario Básico (en prueba, todavía no disponible para todas las cuentas)
+### 15a. Inventario Básico (viene con Automatizaciones)
 
-*Cómo lo pregunta la gente:* inventario básico, inventario sencillo, inventario completo, por qué no veo Ventas ni Compras, qué trae el inventario.
+*Cómo lo pregunta la gente:* inventario básico, inventario sencillo, inventario completo, modo completo, probar inventario, por qué no veo Ventas ni Compras, qué trae el inventario.
 
 El **Inventario Básico** es el mismo espacio Inventario, pero **se llena solo con lo que ya está en tu MercadoLibre**: no
 cargas productos, no registras ventas ni llevas stock. Arriba, en el selector de espacios, sale **Inventario** como
-siempre; el Inicio lleva la etiqueta **Inventario Básico**. Trae:
+siempre (con la marca «Nuevo» hasta que entras); el Inicio lleva la etiqueta **Inventario Básico**. Viene con Automatizaciones. Trae:
 
 - **Inicio:** **Vendiste en MercadoLibre** (monto en dólares; las ventas en bolívares se pasan con el BCV del día de la
   venta), **Ventas en ML**, unidades y ticket promedio contra el período anterior, el gráfico acumulado de ventas, tus
-  **más vendidos** (por publicación, con su foto), ventas por cuenta y calificaciones. No trae ganancia, «Para hoy» ni bonos
+  **más vendidos** (por publicación, con su foto; «Ver todas las ventas» abre Reportes → Ventas en ML con esas fechas), ventas por cuenta, Atención en MercadoLibre y calificaciones. No trae ganancia, «Para hoy» ni bonos
   (piden costos y ventas registradas).
 - **Publicaciones:** Mis publicaciones (editar en ML), **Promociones** (Venezuela) y **Catálogo PDF** (sale de tus
   publicaciones: título, foto, precio y disponible) y **Presupuestos** (cotizaciones con tu logo armadas con tus
   publicaciones —precio en dólares, lo publicado en bolívares pasa con el BCV— más ítems libres; como no hay Ventas,
-  «Aceptado» solo marca el estado). Sin Vincular: eso es del Inventario Completo.
-- **Reportes:** **Agotadas que se vendían** (publicaciones sin stock en ML que vendieron en los últimos 30 días y cuántas
+  «Aceptado» solo marca el estado). Sin Vincular: eso es del Modo Completo.
+- **Reportes:** **Ventas en ML** (todas tus ventas de MercadoLibre sin las canceladas: «Este mes», «Mes pasado», 7 o 30
+  días o «Elegir fechas»; ventas, unidades y monto contra el período anterior —en Venezuela en $ con el BCV del día y
+  en Bs—, una tarjeta por cuenta que filtra al tocarla, y la lista de a 50 por página con «Anterior / Siguiente»),
+  **Agotadas que se vendían** (publicaciones sin stock en ML que vendieron en los últimos 30 días y cuántas
   ventas dejaste de hacer, estimado) y, en Venezuela, **Cobros de envíos ME** (lo que MercadoEnvíos debía cobrarte por las
   guías del mes pasado, según el peso de cada publicación que trae Pagos ME, contra lo que te facturó; si una guía no tiene
   peso se estima con el promedio, y si ML todavía no factura el mes dice «Aún no lo factura»).
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
-  Llegan con el **Inventario Completo**, que es opcional y se pide aparte.
-- **Inventario Completo ✦** (en el menú; en el celular, en **Más**): explica qué ganas con el Inventario Completo
-  (ganancia real por venta, rentabilidad de cada producto, ventas fuera de MercadoLibre, presupuestos completos (también lo que no está en ML, y lo aceptado pasa a venta), stock real sincronizado con ML,
+  Llegan con el **Modo Completo**, que es opcional.
+- **Modo Completo ✦** (estrella azul; en el menú; en el celular, en **Más**): explica qué ganas con el Modo Completo
+  (ganancia real por venta, rentabilidad de cada producto, ventas fuera de MercadoLibre, en Venezuela con Pagos ME: Pagos ME
+  pasa a «Por confirmar» dentro de Ventas y cada pago confirmado registra la venta y descuenta el stock, presupuestos completos (también lo que no está en ML, y lo aceptado pasa a venta), stock real sincronizado con ML,
   kits y combos, análisis y reposición sobre tu stock real, compras, conteos, «Para hoy» y reportes con Excel) y qué
   tienes que cargar y usar (una vez: productos, costos y vínculos; cada día: confirmar y registrar ventas; al llegar
-  mercancía: la compra; una vez al mes: un conteo). **Quiero activarlo** abre el soporte por Telegram (solo el admin; un
-  empleado ve «Pídeselo al administrador de tu cuenta»).
+  mercancía: la compra; una vez al mes: un conteo). **Probar 15 días gratis** (solo el admin; un empleado ve «Pídeselo
+  al administrador de tu cuenta») abre una ventana con hasta cuándo va y esos pasos del día a día; hay que marcar
+  «Entiendo…» y tocar **Activar 15 días gratis**. Se activa al instante (una sola prueba por cuenta) y lleva a traer los
+  productos desde MercadoLibre. Si la prueba ya se usó, el botón es **Escríbenos para activarlo** (Telegram).
 - **Empleados:** el admin decide quién lo ve en **Mi cuenta → Mi equipo → Permisos**: «Inventario Básico: Inicio»,
   «Inventario Básico: Reportes» e «Inventario Básico: Promociones, Catálogo PDF y Presupuestos» (los tres muestran montos). Sin
   ninguno, el empleado no ve el espacio Inventario.
-- **Pasar al Inventario Completo** (con la prueba de 15 días o el plan Completo): no hay que cambiar nada. Aparecen
+- **Pasar al Modo Completo** (con la prueba de 15 días o el plan Completo): no hay que cambiar nada. Aparecen
   Ventas, Inventario, Compras y Productos; lo del Básico sigue (Publicaciones, Promociones, Catálogo, Presupuestos) y en
   **Reportes** siguen **Agotadas que se vendían** y **Cobros de envíos ME** (grupo «Desde MercadoLibre»). Los
   presupuestos hechos en el Básico quedan. Los permisos «Inventario Básico: …» de los empleados **no** dan acceso a
@@ -1418,7 +1427,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   que llega el nuevo. Abajo, en dos columnas: a la izquierda **Más vendidos** (top 5 y cuánto subió o bajó —«▲ antes
   2», «antes 0» si antes no vendió—; la barra sale solo si no vendieron todos lo mismo; «Ver todos los productos» abre
   Reportes → Ventas → Por producto con esas fechas); a la derecha **Por cuenta de MercadoLibre** (ventas, «antes N» y el
-  monto en **$**; en VE, los Bs pasados a $ con la tasa oficial de cada día y al lado los Bs), **Atención en MercadoLibre** (preguntas, tiempo de respuesta, cuántas respondió la
+  monto en **$**; en VE, los Bs pasados a $ con la tasa oficial de cada día y al lado los Bs), **Atención en MercadoLibre** (desde 03-12 en todas las cuentas con Automatizaciones; preguntas, tiempo de respuesta, cuántas respondió la
   IA, ventas por pregunta) y **Calificaciones** (con 1 o 3 cuentas va como tarjeta al lado de la última cuenta; con 2 o 4, en
   una línea abajo; las negativas y contradictorias se marcan solo si hay. **Cada número lleva a su lista** en
   Calificaciones → Me calificaron: neutrales, negativas o contradictorias, filtradas, con «Ver todas»; positivas y el
@@ -1976,7 +1985,7 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   vs inventario pueda comparar. Lo que falta sale en el botón Vincular de Mis publicaciones y en cada fila. «Es un kit…»:
   varios productos distintos juntos (cada venta descuenta todos; ML muestra los kits que alcanzan con todos).
 - **Reportes:** el detalle con Excel: por fechas (Ventas, Compras) y cómo estás hoy (Inventario, En tránsito, Conteos).
-- **Reportes (Inventario Básico):** Agotadas que se vendían y, en Venezuela, Cobros de envíos ME; se llena solo desde MercadoLibre. Ventas, compras y stock llegan con el Inventario Completo.
+- **Reportes (Inventario Básico):** Ventas en ML (fechas y páginas de 50), Agotadas que se vendían y, en Venezuela, Cobros de envíos ME; se llena solo desde MercadoLibre. Ventas fuera de ML, compras y stock llegan con el Modo Completo.
 - **Reportes (Inventario Completo), grupo «Desde MercadoLibre»:** Agotadas que se vendían y, en Venezuela, Cobros de envíos ME (este último no sale si la empresa tiene Finanzas: está en Finanzas → Costos ML).
   Ventas → Por producto = el top y cuánto subió o bajó. La ganancia, solo con permiso de costos. El resumen está en el
   Inicio; qué comprar, en Inventario → Reponer.

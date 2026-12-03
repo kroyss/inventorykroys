@@ -75,7 +75,8 @@ export async function infoInventario(organizacionId: number): Promise<InfoInvent
 
 /** ¿Puede activar la prueba ahora? (oferta prendida, nunca la tuvo, cuenta al día y todavía sin Inventario). */
 export function puedeActivar(i: InfoInventario) {
-  return (i.oferta || ofertaPorPrueba(i)) && !i.hasta && !i.conInventario && (i.estado === 'activo' || i.estado === 'prueba')
+  // 03-12 (el dueño): con el Inventario Básico la prueba del Modo Completo está siempre disponible (página /inventario-completo).
+  return (i.oferta || i.basico || ofertaPorPrueba(i)) && !i.hasta && !i.conInventario && (i.estado === 'activo' || i.estado === 'prueba')
 }
 
 /** 30-11: cuenta en prueba en sus últimos 7 a 2 días (con los días ya corriendo), sin Inventario y sin haberlo probado. */
@@ -109,12 +110,13 @@ export async function activarPruebaInventario(organizacionId: number, userId: nu
               to_char(prueba_hasta, 'YYYY-MM-DD') AS prueba_hasta,
               prueba_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date AS prueba_quedan,
               (prueba_dias IS NOT NULL AND prueba_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date >= prueba_dias) AS esperando,
-              EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = o.id AND 'inventario' = ANY(e.modulos)) AS con_inventario
+              EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = o.id AND 'inventario' = ANY(e.modulos)) AS con_inventario,
+              EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = o.id AND 'negocio_ml' = ANY(e.modulos)) AS basico
        FROM organizaciones o WHERE id = $1 FOR UPDATE`, [organizacionId])
     const q = o?.prueba_quedan == null ? null : Number(o.prueba_quedan)
     // 30-11: las cuentas en prueba la tienen sola en sus últimos 7 a 2 días.
     const porPrueba = !!o && o.estado === 'prueba' && !o.interna && !o.esperando && q != null && q >= OFERTA_PRUEBA_HASTA && q <= OFERTA_PRUEBA_DESDE
-    if (!o || (!o.inventario_oferta && !porPrueba)) throw new ErrorPrueba('La prueba de Inventario no está disponible para tu cuenta.')
+    if (!o || (!o.inventario_oferta && !o.basico && !porPrueba)) throw new ErrorPrueba('La prueba de Inventario no está disponible para tu cuenta.')
     if (o.inventario_prueba_hasta) throw new ErrorPrueba('Ya usaste tu prueba de Inventario.')
     if (o.con_inventario) throw new ErrorPrueba('Tu cuenta ya tiene Inventario.')
     if (o.estado !== 'activo' && o.estado !== 'prueba') throw new ErrorPrueba('Tu cuenta está pausada: primero renueva tu plan en Mi plan.')
@@ -131,7 +133,9 @@ export async function activarPruebaInventario(organizacionId: number, userId: nu
     await client.query(`INSERT INTO organizacion_eventos (organizacion_id, tipo, detalle, por) VALUES ($1, 'prueba_inventario', $2, $3)`,
       [organizacionId, `Prueba de Inventario hasta ${h.hasta}`, userId])
     await client.query('COMMIT')
-    const html = `📦 <b>${esc(o.nombre)}</b> activó la <b>prueba de Inventario</b> (hasta el ${ddmm(h.hasta)}).`
+    const html = o.basico
+      ? `📦✦ <b>${esc(o.nombre)}</b> activó el <b>Modo Completo</b> desde el Inventario Básico: prueba de 15 días (hasta el ${ddmm(h.hasta)}).`
+      : `📦 <b>${esc(o.nombre)}</b> activó la <b>prueba de Inventario</b> (hasta el ${ddmm(h.hasta)}).`
     for (const chat of await chatsDuenoPlataforma().catch(() => [])) await enviarTelegram(chat, html).catch(() => {})
     // En prueba lo primero es ver SUS productos: directo a «Importar desde ML» (Primeros pasos sigue en Inicio).
     return { hasta: h.hasta as string, destino: mismoDia ? '/productos/importar-ml' : '/dashboard' }

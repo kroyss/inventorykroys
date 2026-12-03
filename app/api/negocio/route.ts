@@ -5,10 +5,11 @@ import { tieneModulo } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
 import { COUNTRY_TZ, currentDate } from '@/lib/tz'
 import { moverFecha } from '@/lib/rangoInicio'
-import { agotadasNegocio, enviosNegocio } from '@/lib/negocioML'
+import { agotadasNegocio, enviosNegocio, ventasML } from '@/lib/negocioML'
 
 // Reportes de la FASE 1 del inventario (02-12, lib/negocioML.ts, components/reportes/ReportesFase1.tsx). Solo lectura.
 // GET /api/negocio?agotadas=1 → agotadas en ML que se vendían (últimos 30 días).
+// GET /api/negocio?ventas=1&desde=&hasta=&pagina=&cuenta= → 03-12: todas las ventas de ML (resumen, por cuenta y lista de a 50).
 // GET /api/negocio?envios=YYYY-MM → cobros de envíos de ese mes (consulta la facturación de ML: se pide a mano). Solo VE.
 // Módulo negocio_ml + cuentas de ML + permiso «Reportes» (en Inventario Básico lo marca el admin en Usuarios; muestra montos).
 export async function GET(req: NextRequest) {
@@ -26,6 +27,16 @@ export async function GET(req: NextRequest) {
       if (u.country !== 'VE') return NextResponse.json({ error: 'Los cobros de envíos son de MercadoEnvíos Venezuela' }, { status: 400 })
       const mes = /^\d{4}-\d{2}$/.test(envios) ? envios : moverFecha(currentDate(tz).slice(0, 8) + '01', -1).slice(0, 7)
       return NextResponse.json(await enviosNegocio(db, mes))
+    }
+    if (q.get('ventas') !== null) {
+      const F = /^\d{4}-\d{2}-\d{2}$/
+      const hoy = currentDate(tz)
+      let desde = q.get('desde') ?? '', hasta = q.get('hasta') ?? ''
+      if (!F.test(desde) || !F.test(hasta) || desde > hasta) { desde = hoy.slice(0, 8) + '01'; hasta = hoy }
+      // Tope de un año por consulta (la lista va paginada, el resumen recorre el rango entero).
+      if (Date.parse(hasta) - Date.parse(desde) > 366 * 864e5) return NextResponse.json({ error: 'Elige un rango de hasta un año' }, { status: 400 })
+      const pagina = Math.max(1, Math.min(10000, Number(q.get('pagina')) || 1))
+      return NextResponse.json(await ventasML(db, desde, hasta, pagina, q.get('cuenta') || null))
     }
     if (q.get('agotadas') !== null) return NextResponse.json({ agotadas: await agotadasNegocio(db) })
     return NextResponse.json({ error: 'Falta ?agotadas=1 o ?envios=' }, { status: 400 })

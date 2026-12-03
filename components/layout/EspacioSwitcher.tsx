@@ -3,6 +3,8 @@ import Link from '@/components/ui/Link'
 import { usePathname } from 'next/navigation'
 import { espacioActual } from '@/lib/espacios'
 import { useAvisos } from './Avisos'
+import { useNuevo } from '@/components/ui/Nuevo'
+import { inventarioFase1 } from '@/lib/modulos'
 
 // Íconos de trazo (24x24), heredan el color del texto.
 const ICONOS = {
@@ -26,6 +28,9 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos 
   const pathname = usePathname()
   const actual = espacioActual(pathname, modulos)
   const avisos = useAvisos()
+  // 03-12: «Nuevo» en Inventario para quien recibió el Inventario Básico (se quita al entrar al Inicio del Básico).
+  const nuevo = useNuevo('inventario_basico')
+  const basicoNuevo = nuevo && inventarioFase1({ modulos })
   const urgentesAuto = avisos.preguntas + avisos.mensajes + avisos.negativas
   // 21-11 (el dueño: un «3» gris por guías y calificaciones se leía como urgente): en el interruptor solo un PUNTO ROJO
   // si hay algo urgente (preguntas, mensajes, negativas) y nada en los demás casos (guías, despachos y por calificar
@@ -54,7 +59,7 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos 
       {opciones.map(o => {
         const activo = actual === o.id
         const urgente = o.id === 'automatizaciones' && urgentesAuto > 0
-        const ayuda = `${NOMBRES[o.id]}${urgente ? `: ${partes.join(', ')}` : ''}`
+        const ayuda = `${NOMBRES[o.id]}${urgente ? `: ${partes.join(', ')}` : ''}${o.id === 'inventario' && basicoNuevo ? ' (nuevo: se llena solo con tus ventas de MercadoLibre)' : ''}`
         return (
           <Link key={o.id} href={o.href} aria-current={activo ? 'page' : undefined} aria-label={activo ? undefined : ayuda}
             className={`group relative flex h-8 items-center gap-1.5 rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
@@ -63,6 +68,9 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos 
             {/* En el celular solo los íconos (el marcado dice dónde estás): con el selector de empresa no entraba. */}
             {activo && <span className="hidden sm:inline">{NOMBRES[o.id]}</span>}
             {!activo && urgente && <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-neutral-100" />}
+            {!activo && o.id === 'inventario' && basicoNuevo && (
+              <span aria-hidden className="absolute -right-1.5 -top-2 rounded-full bg-lime-100 px-1 text-[9px] font-semibold uppercase leading-[14px] text-lime-800 ring-2 ring-white">Nuevo</span>
+            )}
             {!activo && (
               <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-focus-visible:opacity-100">
                 {ayuda}

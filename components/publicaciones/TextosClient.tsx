@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from '@/components/ui/Link'
 import { useSearchParams } from 'next/navigation'
 import { caracteresNoPermitidos, limpiarTexto } from '@/lib/descripcionTexto'
+import { Ventana } from '@/components/ui/Ventana'
 
 // Textos de descripción (08-11): encabezados y pies guardados, por cuenta o para todas. Editar uno puede actualizarlo
 // en ML en todas las publicaciones que lo usan (en lote). «Detectar» busca textos que ya se repiten en muchas
@@ -10,6 +11,22 @@ import { caracteresNoPermitidos, limpiarTexto } from '@/lib/descripcionTexto'
 interface Texto { id: number; tipo: 'encabezado' | 'condiciones' | 'pie'; nombre: string; texto: string; conexion_id: number | null; cuenta: string | null; usos: number }
 interface Cuenta { id: number; nickname: string; publicaciones: number; leidas: number }
 interface Candidato { tipo: 'encabezado' | 'pie'; texto: string; lineas: number; publicaciones: number }
+
+// 03-12 (el dueño: «es confuso; con un clic ver un ejemplo y que se marque dónde va cada parte»): cómo queda una
+// descripción en MercadoLibre, parte por parte, con su color. Los ejemplos se cargan con un clic y se editan.
+type Tipo = 'encabezado' | 'condiciones' | 'pie'
+const PARTES: { tipo: Tipo | 'producto'; titulo: string; donde: string; color: string; chip: string; ejemplo: string }[] = [
+  { tipo: 'encabezado', titulo: 'Encabezado', donde: 'Arriba de todo. El mismo en muchas publicaciones.', color: 'border-sky-400 bg-sky-50/60', chip: 'bg-sky-100 text-sky-800',
+    ejemplo: '¡Gracias por visitar nuestra tienda!\nTodos nuestros productos son nuevos y se entregan en su empaque original.' },
+  { tipo: 'producto', titulo: 'Descripción del producto', donde: 'La de cada publicación. Se escribe en la publicación, no aquí.', color: 'border-neutral-300 bg-white', chip: 'bg-neutral-100 text-neutral-700',
+    ejemplo: 'VOLTÍMETRO DIGITAL 2 VÍAS\n- Mide de 5 a 120 V\n- Pantalla LED roja\n- Fácil de instalar' },
+  { tipo: 'condiciones', titulo: 'Condiciones de compra', donde: 'Después del producto. Envíos, pagos, garantía, cambios.', color: 'border-amber-400 bg-amber-50/60', chip: 'bg-amber-100 text-amber-800',
+    ejemplo: 'CONDICIONES DE COMPRA\n- Despachamos de lunes a viernes.\n- Enviamos por (tus transportistas).\n- Garantía: (cuántos días y qué cubre).' },
+  { tipo: 'pie', titulo: 'Pie', donde: 'Al final de todo. Ubicación, horario, datos de la tienda.', color: 'border-emerald-400 bg-emerald-50/60', chip: 'bg-emerald-100 text-emerald-800',
+    ejemplo: 'Estamos en (tu ciudad). Horario: lunes a viernes de 8:00 a 5:00.\n¡Gracias por tu compra!' },
+]
+const PARTE = (t: Tipo) => PARTES.find(p => p.tipo === t)!
+
 type Form = { id: number | null; tipo: 'encabezado' | 'condiciones' | 'pie'; nombre: string; texto: string; conexion_id: number | null; usos: number; actualizarEnML: boolean }
 
 export default function TextosClient() {
@@ -20,6 +37,7 @@ export default function TextosClient() {
   const [aviso, setAviso] = useState<React.ReactNode>(null)
   const [cuentaDet, setCuentaDet] = useState<number | null>(null)
   const [cand, setCand] = useState<{ leidas: number; candidatos: Candidato[] } | null>(null)
+  const [ejemplo, setEjemplo] = useState(false)
 
   // ?editar=ID (botón «Editar texto» del editor de publicación): abre ese texto apenas carga.
   const editar = Number(useSearchParams().get('editar')) || null
@@ -65,12 +83,23 @@ export default function TextosClient() {
 
   if (!d) return <div className="h-40 rounded-xl border border-neutral-200 bg-neutral-50 animate-pulse" />
   const malos = form ? caracteresNoPermitidos(form.texto) : []
-  const nuevo = (tipo: 'encabezado' | 'condiciones' | 'pie', texto = '', conexion_id: number | null = null) =>
-    setForm({ id: null, tipo, nombre: '', texto, conexion_id, usos: 0, actualizarEnML: false })
+  const nuevo = (tipo: 'encabezado' | 'condiciones' | 'pie', texto = '', conexion_id: number | null = null, nombre = '') =>
+    setForm({ id: null, tipo, nombre, texto, conexion_id, usos: 0, actualizarEnML: false })
 
   return (
     <div className="space-y-4">
       {aviso && <div className="text-sm bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg px-3 py-2 flex justify-between gap-2"><span>{aviso}</span><button type="button" onClick={() => setAviso(null)}>✕</button></div>}
+
+      <section className="flex flex-col gap-3 rounded-xl border border-neutral-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="font-semibold text-neutral-900">Cómo queda la descripción en MercadoLibre</h2>
+          <p className="text-xs text-neutral-500">Se arma en 4 partes, siempre en este orden. Aquí guardas las que se repiten en muchas publicaciones.</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {PARTES.map((p, i) => <span key={p.tipo} className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${p.chip}`}>{i + 1}. {p.titulo}</span>)}
+          </div>
+        </div>
+        <button type="button" onClick={() => setEjemplo(true)} className="btn-primary shrink-0 text-sm">Ver ejemplo</button>
+      </section>
 
       {(['encabezado', 'condiciones', 'pie'] as const).map(tipo => {
         const lista = d.textos.filter(t => t.tipo === tipo)
@@ -78,12 +107,15 @@ export default function TextosClient() {
           <section key={tipo} className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-semibold text-neutral-900">{tipo === 'pie' ? 'Pies (al final)' : tipo === 'condiciones' ? 'Condiciones de compra (después del producto, antes del pie)' : 'Encabezados (arriba de la descripción)'}</h2>
+                <h2 className="flex flex-wrap items-center gap-2 font-semibold text-neutral-900"><span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${PARTE(tipo).chip}`}>{tipo === 'encabezado' ? '1' : tipo === 'condiciones' ? '3' : '4'}</span>{tipo === 'pie' ? 'Pies (al final)' : tipo === 'condiciones' ? 'Condiciones de compra (después del producto, antes del pie)' : 'Encabezados (arriba de la descripción)'}</h2>
                 <p className="text-xs text-neutral-500">{tipo === 'pie' ? 'Ubicación, horario, datos de la tienda…' : tipo === 'condiciones' ? 'Envíos, montos mínimos, formas de pago, garantía, cambios…' : 'Saludo o datos que van antes de la descripción del producto.'}</p>
               </div>
               <button type="button" onClick={() => nuevo(tipo)} className="btn-secondary !px-3 !py-1.5">+ Nuevo</button>
             </div>
-            {!lista.length ? <p className="text-sm text-neutral-500">{tipo === 'condiciones' ? 'Ningunas todavía.' : 'Ninguno todavía.'}</p> : (
+            {!lista.length ? (
+              <p className="text-sm text-neutral-500">{tipo === 'condiciones' ? 'Ningunas todavía.' : 'Ninguno todavía.'}{' '}
+                <button type="button" onClick={() => nuevo(tipo, PARTE(tipo).ejemplo, null, `Ejemplo de ${PARTE(tipo).titulo.toLowerCase()}`)} className="font-medium text-sky-700 hover:underline">Empezar con un ejemplo</button></p>
+            ) : (
               <ul className="divide-y divide-neutral-100">
                 {lista.map(t => (
                   <li key={t.id} className="py-2 flex flex-wrap items-start gap-3">
@@ -135,6 +167,34 @@ export default function TextosClient() {
         ))}
       </section>
 
+      {ejemplo && (
+        <Ventana titulo="Ejemplo: así se ve la descripción en MercadoLibre" onCerrar={() => setEjemplo(false)} ancha>
+          <p className="text-xs text-neutral-500">El comprador ve todo junto, como un solo texto. Aquí cada parte va marcada con su color para que veas dónde va. Donde ya tienes uno guardado, se muestra el tuyo.</p>
+          <ol className="space-y-2">
+            {PARTES.map((p, i) => {
+              const tuyo = p.tipo === 'producto' ? null : d.textos.find(t => t.tipo === p.tipo)
+              return (
+                <li key={p.tipo} className={`rounded-lg border border-l-4 p-3 ${p.color}`}>
+                  <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.chip}`}>{i + 1}. Aquí va{p.tipo === 'condiciones' ? 'n' : ''} {p.tipo === 'condiciones' ? 'las condiciones de compra' : p.tipo === 'pie' ? 'el pie' : p.tipo === 'encabezado' ? 'el encabezado' : 'la descripción del producto'}</span>
+                      {tuyo && <span className="text-[11px] text-neutral-500">tu texto «{tuyo.nombre}»</span>}
+                    </span>
+                    {p.tipo !== 'producto' && !tuyo && (
+                      <button type="button" onClick={() => { setEjemplo(false); nuevo(p.tipo as Tipo, p.ejemplo, null, `Ejemplo de ${p.titulo.toLowerCase()}`) }}
+                        className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100">Usar este ejemplo</button>
+                    )}
+                  </div>
+                  <p className="whitespace-pre-wrap text-sm text-neutral-800">{tuyo ? tuyo.texto : p.ejemplo}</p>
+                  <p className="mt-1.5 text-[11px] text-neutral-500">{p.donde}</p>
+                </li>
+              )
+            })}
+          </ol>
+          <div className="flex justify-end"><button type="button" onClick={() => setEjemplo(false)} className="btn-secondary text-sm">Cerrar</button></div>
+        </Ventana>
+      )}
+
       {form && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => !guardando && setForm(null)}>
           <div className="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[88vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
@@ -153,7 +213,13 @@ export default function TextosClient() {
                   {d.cuentas.map(c => <option key={c.id} value={c.id}>Solo {c.nickname}</option>)}
                 </select></label>
             </div>
-            <textarea rows={10} value={form.texto} onChange={e => setForm({ ...form, texto: e.target.value })} className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-neutral-600">Texto <span className="font-normal text-neutral-500">· {PARTE(form.tipo).donde}</span></span>
+                {!form.texto.trim() && <button type="button" onClick={() => setForm({ ...form, texto: PARTE(form.tipo).ejemplo, nombre: form.nombre || `Ejemplo de ${PARTE(form.tipo).titulo.toLowerCase()}` })} className="shrink-0 text-xs font-medium text-sky-700 hover:underline">Cargar un ejemplo</button>}
+              </div>
+              <textarea rows={10} value={form.texto} onChange={e => setForm({ ...form, texto: e.target.value })} className={`w-full rounded-lg border border-l-4 border-neutral-300 px-3 py-2 text-sm ${PARTE(form.tipo).color.split(' ')[0]}`} />
+            </div>
             {malos.length > 0 && (
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2">
                 <span>MercadoLibre no acepta: <b className="tracking-widest">{malos.join(' ')}</b></span>

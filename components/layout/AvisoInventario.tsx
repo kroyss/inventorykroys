@@ -30,7 +30,8 @@ export async function avisoInventario(organizacionId: number, esAdmin: boolean):
   // Y con la prueba de Inventario corriendo, el aviso de la prueba de la cuenta ya dice cuándo vence todo (mismo día).
   if (i.estado === 'prueba' && i.hasta && i.quedan != null && i.quedan >= 0) return null
 
-  if (puedeActivar(i)) {
+  // 03-12: el Básico puede activarla desde Modo Completo (/inventario-completo); el aviso de arriba sigue solo con la oferta.
+  if (i.oferta && puedeActivar(i)) {
     const hasta = hastaSiActiva(i, hoy)
     // Lo que pagaría al terminar la prueba (si su plan sigue después de ella).
     const m = pasarACompleto({ ...i, hasta }, hoy)

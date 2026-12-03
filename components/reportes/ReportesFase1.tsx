@@ -1,13 +1,14 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { Tabs, Cargando } from '@/components/ui'
+import { Tabs, Cargando, chipCls, Pagination } from '@/components/ui'
+import { DateField } from '@/components/ui/DateField'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { usePersistedTab } from '@/lib/usePersistedTab'
-import type { Agotada, EnviosCuenta } from '@/lib/negocioML'
+import type { Agotada, EnviosCuenta, VentaML } from '@/lib/negocioML'
 
 // Reportes en la FASE 1 del inventario (02-12, el dueño). La misma pantalla de Reportes, con lo que se llena solo desde
 // MercadoLibre: agotadas que se vendían y los cobros de envíos de MercadoEnvíos (VE). Solo lectura. Datos: /api/negocio.
-type Tab = 'agotadas' | 'envios'
+type Tab = 'ventas' | 'agotadas' | 'envios'
 interface DatosEnvios { mes: string; bcv: number | null; bcvFecha: string | null; cuentas: EnviosCuenta[] }
 
 const n = (x: number) => x.toLocaleString('de-DE')
@@ -128,21 +129,188 @@ export function CobrosEnvios() {
   )
 }
 
-export default function ReportesFase1({ pais }: { pais: string }) {
-  const [guardada, setTab] = usePersistedTab<Tab>('tab:reportes-fase1', 'agotadas')
-  const tab: Tab = pais !== 'VE' ? 'agotadas' : guardada
+// ── Ventas en ML (03-12, el dueño: «un desglose general de ventas», sobre todo para el Básico) ─────────────────────────
+interface DatosVentas {
+  desde: string; hasta: string; antesDesde: string; antesHasta: string; pagina: number; porPagina: number; paginas: number
+  resumen: { ventas: number; unidades: number; monto: number; usd: number | null; moneda: string | null; antesVentas: number; antesUsd: number | null; antesMonto: number }
+  cuentas: { cuenta: string; ventas: number; unidades: number; monto: number; usd: number | null }[]
+  ventas: VentaML[]
+}
+type Rango = 'mes' | 'pasado' | '7' | '30' | 'otro'
+const RANGOS: { v: Rango; t: string }[] = [{ v: 'mes', t: 'Este mes' }, { v: 'pasado', t: 'Mes pasado' }, { v: '7', t: '7 días' }, { v: '30', t: '30 días' }, { v: 'otro', t: 'Elegir fechas' }]
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+function fechasDe(r: Rango): [string, string] {
+  const hoy = new Date()
+  if (r === 'pasado') return [iso(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1)), iso(new Date(hoy.getFullYear(), hoy.getMonth(), 0))]
+  if (r === '7' || r === '30') { const d = new Date(hoy); d.setDate(d.getDate() - Number(r) + 1); return [iso(d), iso(hoy)] }
+  return [iso(new Date(hoy.getFullYear(), hoy.getMonth(), 1)), iso(hoy)]
+}
+const diaCorto = (f: string) => { const [y, m, d] = f.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-VE', { day: 'numeric', month: 'short' }).replace('.', '') }
+const hora = (f: string) => f.slice(11, 16)
+function Cambio({ ahora, antes }: { ahora: number | null; antes: number | null }) {
+  if (ahora == null || !antes) return <span className="text-neutral-400">antes {antes == null ? '—' : '0'}</span>
+  const c = Math.round((ahora - antes) / antes * 100)
+  if (!c) return <span className="text-neutral-500">igual que antes</span>
+  return <span className={c > 0 ? 'text-emerald-600' : 'text-red-600'}>{c > 0 ? '▲' : '▼'} {Math.abs(c)}%</span>
+}
+function Tarjeta({ t, v, sub, delta }: { t: string; v: string; sub?: string; delta?: React.ReactNode }) {
+  return (
+    <div className="min-w-0 rounded-xl border border-neutral-200 bg-white p-3 shadow-sm sm:p-4">
+      <div className="text-xs text-neutral-500">{t}</div>
+      <div className="num mt-0.5 truncate text-lg font-semibold text-neutral-900 sm:text-xl">{v}</div>
+      {(sub || delta) && <div className="num mt-0.5 flex flex-wrap gap-x-2 text-[11px] text-neutral-500">{delta}{sub && <span>{sub}</span>}</div>}
+    </div>
+  )
+}
+
+export function VentasML({ inicial }: { inicial?: { desde: string; hasta: string } }) {
+  const [rango, setRango] = useState<Rango>(inicial ? 'otro' : 'mes')
+  const [fechas, setFechas] = useState<[string, string]>(inicial ? [inicial.desde, inicial.hasta] : fechasDe('mes'))
+  const [borrador, setBorrador] = useState<[string, string]>(fechas)
+  const [cuenta, setCuenta] = useState('')
+  const [pagina, setPagina] = useState(1)
+  const [d, setD] = useState<DatosVentas | null>(null)
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let vivo = true
+    setCargando(true); setError(null)
+    const qs = new URLSearchParams({ ventas: '1', desde: fechas[0], hasta: fechas[1], pagina: String(pagina), ...(cuenta ? { cuenta } : {}) })
+    pedir<DatosVentas>(`/api/negocio?${qs}`).then(j => { if (vivo) setD(j) })
+      .catch(e => { console.error('[reportes fase 1] ventas', e); if (vivo) setError(`No se pudieron cargar las ventas: ${e.message}`) })
+      .finally(() => { if (vivo) setCargando(false) })
+    return () => { vivo = false }
+  }, [fechas, pagina, cuenta])
+
+  const elegir = (r: Rango) => { setRango(r); if (r !== 'otro') { const f = fechasDe(r); setFechas(f); setBorrador(f); setPagina(1) } }
+  const aplicar = () => {
+    if (!borrador[0] || !borrador[1] || borrador[0] > borrador[1]) { setError('La fecha «Desde» tiene que ser anterior a «Hasta».'); return }
+    setFechas(borrador); setPagina(1)
+  }
+  const r = d?.resumen
+  const ve = r?.moneda === 'VES' || (r?.usd != null)
+  const fmtMonto = (monto: number, usdV: number | null) => ve ? (usdV != null ? usd(usdV) : '—') : `$ ${n(Math.round(monto))}`
+  const contra = d ? `contra ${diaCorto(d.antesDesde)} – ${diaCorto(d.antesHasta)}` : ''
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-3 rounded-xl border border-neutral-200 bg-white p-3 shadow-sm">
+        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+          {RANGOS.map(x => (
+            <button key={x.v} type="button" onClick={() => elegir(x.v)} aria-pressed={rango === x.v} className={`${chipCls(rango === x.v)} shrink-0 whitespace-nowrap`}>{x.t}</button>
+          ))}
+        </div>
+        {rango === 'otro' && (
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="block"><span className="block text-xs text-neutral-500">Desde</span>
+              <DateField value={borrador[0]} onChange={v => setBorrador([v, borrador[1]])} className="mt-1 w-36 rounded-lg border border-neutral-300 px-2 py-1.5 text-sm" /></label>
+            <label className="block"><span className="block text-xs text-neutral-500">Hasta</span>
+              <DateField value={borrador[1]} onChange={v => setBorrador([borrador[0], v])} className="mt-1 w-36 rounded-lg border border-neutral-300 px-2 py-1.5 text-sm" /></label>
+            <button type="button" onClick={aplicar} className="btn-primary text-sm">Ver</button>
+          </div>
+        )}
+        {d && d.cuentas.length > 1 && (
+          <label className="flex items-center gap-2 text-sm"><span className="text-xs text-neutral-500">Cuenta</span>
+            <select value={cuenta} onChange={e => { setCuenta(e.target.value); setPagina(1) }} className="rounded-lg border border-neutral-300 px-2 py-1.5 text-sm">
+              <option value="">Todas</option>
+              {d.cuentas.map(c => <option key={c.cuenta} value={c.cuenta}>{c.cuenta}</option>)}
+            </select></label>
+        )}
+      </div>
+
+      {error && <Aviso>{error}</Aviso>}
+      {!d ? (!error && <Cargando filas={6} />) : <>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <Tarjeta t="Ventas" v={n(r!.ventas)} delta={<Cambio ahora={r!.ventas} antes={r!.antesVentas} />} />
+          <Tarjeta t="Unidades" v={n(r!.unidades)} />
+          <Tarjeta t={ve ? 'Monto ($ BCV)' : 'Monto'} v={fmtMonto(r!.monto, r!.usd)}
+            delta={ve ? <Cambio ahora={r!.usd} antes={r!.antesUsd} /> : <Cambio ahora={r!.monto} antes={r!.antesMonto} />}
+            sub={ve && r!.monto ? `Bs ${n(Math.round(r!.monto))}` : undefined} />
+        </div>
+        <p className="text-xs text-neutral-500">Ventas de MercadoLibre no canceladas, {contra}.{ve ? ' Los $ salen con el BCV del día de cada venta, como en el Inicio.' : ''}</p>
+
+        {d.cuentas.length > 1 && !cuenta && (
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {d.cuentas.map(c => (
+              <button key={c.cuenta} type="button" onClick={() => { setCuenta(c.cuenta); setPagina(1) }}
+                className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-left shadow-sm transition-colors hover:bg-neutral-50">
+                <span className="min-w-0"><span className="block truncate text-xs font-medium text-neutral-500">{c.cuenta}</span>
+                  <span className="num text-sm font-semibold text-neutral-900">{n(c.ventas)} {c.ventas === 1 ? 'venta' : 'ventas'} · {n(c.unidades)} u.</span></span>
+                <span className="num shrink-0 text-sm text-neutral-700">{fmtMonto(c.monto, c.usd)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className={`overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-opacity ${cargando ? 'opacity-60' : ''}`}>
+          {!d.ventas.length ? (
+            <div className="px-4 py-10 text-center text-sm text-neutral-600">No hay ventas de MercadoLibre en estas fechas.</div>
+          ) : <>
+            {/* Celular: tarjetas */}
+            <ul className="divide-y divide-neutral-100 sm:hidden">
+              {d.ventas.map(v => (
+                <li key={v.id} className="px-3 py-2.5">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="line-clamp-2 min-w-0 text-sm text-neutral-900">{v.productos}</p>
+                    <span className="num shrink-0 text-sm font-semibold text-neutral-900">{fmtMonto(v.monto, v.usd)}</span>
+                  </div>
+                  <p className="num mt-0.5 flex flex-wrap gap-x-2 text-[11px] text-neutral-500">
+                    <span>{diaCorto(v.fecha)} {hora(v.fecha)}</span><span>{v.cuenta}</span><span>{n(v.unidades)} u.</span>{v.comprador && <span className="truncate">{v.comprador}</span>}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            {/* Computadora: tabla */}
+            <div className="hidden overflow-x-auto sm:block">
+              <table className="w-full text-sm">
+                <thead className="bg-neutral-50 text-left text-xs text-neutral-500">
+                  <tr><th className="px-4 py-2 font-medium">Fecha</th><th className="px-3 py-2 font-medium">Venta</th><th className="px-3 py-2 font-medium">Productos</th>
+                    <th className="px-3 py-2 text-right font-medium">Unid.</th><th className="px-4 py-2 text-right font-medium">Monto</th></tr>
+                </thead>
+                <tbody className="divide-y divide-neutral-100">
+                  {d.ventas.map(v => (
+                    <tr key={v.id} className="align-top">
+                      <td className="num whitespace-nowrap px-4 py-2 text-neutral-700">{diaCorto(v.fecha)} <span className="text-neutral-400">{hora(v.fecha)}</span></td>
+                      <td className="px-3 py-2"><span className="num block text-xs text-neutral-700">{v.numero}</span><span className="block text-[11px] text-neutral-500">{v.cuenta}{v.comprador ? ` · ${v.comprador}` : ''}</span></td>
+                      <td className="max-w-md px-3 py-2 text-neutral-900"><span className="line-clamp-2" title={v.productos}>{v.productos}</span></td>
+                      <td className="num px-3 py-2 text-right text-neutral-700">{n(v.unidades)}</td>
+                      <td className="num whitespace-nowrap px-4 py-2 text-right font-medium text-neutral-900">{fmtMonto(v.monto, v.usd)}
+                        {v.usd != null && <span className="block text-[11px] font-normal text-neutral-500">Bs {n(Math.round(v.monto))}</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>}
+          <Pagination total={r!.ventas} page={d.pagina} pageSize={d.porPagina} onChange={p => { setPagina(p); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />
+        </div>
+      </>}
+    </div>
+  )
+}
+
+export default function ReportesFase1({ pais, inicial }: { pais: string; inicial?: { tab: string; desde?: string; hasta?: string } }) {
+  const [guardada, setTab] = usePersistedTab<Tab>('tab:reportes-fase1', 'ventas')
+  const pedida = inicial?.tab === 'ventas' ? 'ventas' : null
+  const [usoPedida, setUsoPedida] = useState(!!pedida)
+  const tab: Tab = usoPedida && pedida ? pedida : (guardada === 'envios' && pais !== 'VE') ? 'ventas' : guardada
   const items = [
+    { value: 'ventas' as Tab, label: 'Ventas en ML' },
     { value: 'agotadas' as Tab, label: 'Agotadas que se vendían' },
     ...(pais === 'VE' ? [{ value: 'envios' as Tab, label: 'Cobros de envíos ME' }] : []),
   ]
+  const fechasIniciales = inicial?.desde && inicial?.hasta && /^\d{4}-\d{2}-\d{2}$/.test(inicial.desde) && /^\d{4}-\d{2}-\d{2}$/.test(inicial.hasta)
+    ? { desde: inicial.desde, hasta: inicial.hasta } : undefined
   return (
     <div className="space-y-4">
-      <EncabezadoInfo title="Reportes" subtitle="Lo que sale solo de tu MercadoLibre. El resumen de ventas está en el Inicio."
-        info={<><li><b className="font-medium text-neutral-800">Agotadas que se vendían</b>: publicaciones sin stock en ML que venían vendiendo y cuánto dejaste de vender (estimado).</li>
+      <EncabezadoInfo title="Reportes" subtitle="Lo que sale solo de tu MercadoLibre."
+        info={<><li><b className="font-medium text-neutral-800">Ventas en ML</b>: todas tus ventas de MercadoLibre (sin las canceladas) en las fechas que elijas, por cuenta y una por una.</li>
+          <li><b className="font-medium text-neutral-800">Agotadas que se vendían</b>: publicaciones sin stock en ML que venían vendiendo y cuánto dejaste de vender (estimado).</li>
           {pais === 'VE' && <li><b className="font-medium text-neutral-800">Cobros de envíos ME</b>: lo que MercadoEnvíos debía cobrarte por tus guías del mes pasado contra lo que te facturó.</li>}
-          <li>Estás en el <b className="font-medium text-neutral-800">Inventario Básico</b>: se llena solo desde MercadoLibre. Ventas, compras y stock llegan con el Inventario Completo.</li></>} />
-      <Tabs value={tab} onChange={setTab} items={items} />
-      {tab === 'agotadas' ? <Agotadas /> : <CobrosEnvios />}
+          <li>Estás en el <b className="font-medium text-neutral-800">Inventario Básico</b>: se llena solo desde MercadoLibre. Las ventas fuera de ML, las compras y el stock real llegan con el Modo Completo.</li></>} />
+      <Tabs value={tab} onChange={t => { setUsoPedida(false); setTab(t) }} items={items} />
+      {tab === 'ventas' ? <VentasML inicial={pedida ? fechasIniciales : undefined} /> : tab === 'agotadas' ? <Agotadas /> : <CobrosEnvios />}
     </div>
   )
 }

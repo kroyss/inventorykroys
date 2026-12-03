@@ -57,7 +57,8 @@ export async function crearCuenta(client: PoolClient, d: DatosAlta) {
   const { rows: [emp] } = await client.query(
     // 09-11 (mig. 156): créditos = saldo que no vence desde hoy (ia_saldo_desde). ia_limite_mes no NULL = usa saldo.
     `INSERT INTO empresas (organizacion_id, nombre, country, modulos, ia_limite_mes, ia_saldo_desde) VALUES ($1, $2, $3, $4, $5, NOW()) RETURNING id`,
-    [org.id, d.nombre, d.country, demo ? ['despachos', 'reportador', 'preguntas', 'alertas_stock'] : d.modulos,
+    // 03-12 (el dueño): el Inventario Básico (negocio_ml) viene con Automatizaciones (todo el que tiene Preguntas).
+    [org.id, d.nombre, d.country, conBasico(demo ? ['despachos', 'reportador', 'preguntas', 'alertas_stock'] : d.modulos),
      d.alta === 'radar' ? 0 : 100])
   // Prueba gratis (y altas manuales, Fundador, Demo): 500 créditos una sola vez. Solo Radar: nada.
   if (d.alta !== 'radar') await client.query(
@@ -111,3 +112,6 @@ export async function crearCuenta(client: PoolClient, d: DatosAlta) {
   return { organizacionId: org.id as number, empresaId: emp.id as number, userId: user.id as number,
            categorias: categorias.length, ajustes: ajustes.length }
 }
+
+/** 03-12: con Automatizaciones (Preguntas) viene el Inventario Básico. */
+export const conBasico = (modulos: string[]) => modulos.includes('preguntas') && !modulos.includes('negocio_ml') ? [...modulos, 'negocio_ml'] : modulos

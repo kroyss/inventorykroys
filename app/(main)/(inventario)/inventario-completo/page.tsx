@@ -1,13 +1,15 @@
 import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
-import { inventarioFase1 } from '@/lib/modulos'
+import { inventarioFase1, tieneModulo } from '@/lib/modulos'
+import { infoInventario, puedeActivar, hastaSiActiva } from '@/lib/pruebaInventario'
+import ActivarModoCompleto from '@/components/inventario/ActivarModoCompleto'
 import { PageHeader } from '@/components/ui'
 import { TELEGRAM_SOPORTE } from '@/lib/cuenta'
 
-export const metadata = { title: 'Inventario Completo' }
+export const metadata = { title: 'Modo Completo' }
 
-// 03-12 (el dueño): en el Inventario Básico, qué gana el cliente si activa el Inventario Completo y qué tiene que cargar
+// 03-12 (el dueño): «Modo Completo ✦» (antes «Inventario Completo»). En el Inventario Básico, qué gana el cliente si activa el Inventario Completo y qué tiene que cargar
 // y usar para que valga la pena. Es opcional y a pedido (soporte por Telegram). Lo prometido = lo que hoy trae el
 // inventario de un cliente (como SHOPIT_VE); lo exclusivo del equipo del dueño (importaciones, etiquetas, presupuestos,
 // facturas, finanzas, bonos) NO se ofrece. Texto aprobado por el dueño el 03-12; Presupuestos sí (03-12, el dueño: «es una opción sencilla dentro de Ventas»).
@@ -37,14 +39,24 @@ export default async function InventarioCompletoPage() {
     ['Cuando llega mercancía', 'cargar la compra.'],
     ['Una vez al mes', 'un conteo rápido para que el stock no se descuadre.'],
   ]
-  const enlace = `${TELEGRAM_SOPORTE}?text=${encodeURIComponent('Hola, quiero activar el Inventario Completo en mi cuenta.')}`
+  const enlace = `${TELEGRAM_SOPORTE}?text=${encodeURIComponent('Hola, quiero activar el Modo Completo en mi cuenta.')}`
+  // 03-12: el admin lo prueba solo 15 días (una vez por cuenta). Si ya la usó, por Telegram.
+  const info = u.role === 'admin' && u.organizacionId ? await infoInventario(u.organizacionId) : null
+  const disponible = !!info && puedeActivar(info) && !u.verComo && !u.soporte
+  const hastaIso = info ? hastaSiActiva(info) : null
+  const hasta = hastaIso ? hastaIso.split('-').reverse().slice(0, 2).join('/') : null
+  // Pagos ME (VE): en el Modo Completo pasa a «Por confirmar» dentro de Ventas.
+  const ganas: [string, string][] = ve && tieneModulo(u, 'pagos_me')
+    ? [...GANAS.slice(0, 3), ['Pagos ME dentro de Ventas', 'pasa a «Por confirmar»: funciona igual, pero cada pago confirmado registra la venta de MercadoLibre directo en tu inventario y descuenta el stock.'], ...GANAS.slice(3)]
+    : GANAS
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <PageHeader title="Inventario Completo" subtitle="Opcional: se activa a pedido" />
+      <PageHeader title={<span className="inline-flex items-center gap-2">Modo Completo<span className="text-blue-600" aria-hidden>✦</span></span>}
+        subtitle="Opcional: pruébalo 15 días gratis" />
 
       <section className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-4 sm:px-5">
         <p className="text-sm leading-relaxed text-sky-900">
-          El <b className="font-semibold">Inventario Básico</b> te muestra lo que reporta MercadoLibre. El <b className="font-semibold">Completo</b> lleva
+          El <b className="font-semibold">Inventario Básico</b> te muestra lo que reporta MercadoLibre. El <b className="font-semibold">Modo Completo</b> lleva
           todo tu negocio: también lo que vendes por fuera y lo que entra y sale de tu depósito cada día. Por eso sus números son los reales.
         </p>
       </section>
@@ -52,7 +64,7 @@ export default async function InventarioCompletoPage() {
       <section aria-labelledby="ic-ganas" className="rounded-2xl border border-neutral-200 bg-white shadow-sm">
         <h2 id="ic-ganas" className="border-b border-neutral-100 px-4 py-3 font-semibold text-neutral-900 sm:px-5">Lo que ganas</h2>
         <ul className="divide-y divide-neutral-100">
-          {GANAS.map(([t, d]) => (
+          {ganas.map(([t, d]) => (
             <li key={t} className="flex gap-3 px-4 py-2.5 sm:px-5">
               <span className="mt-0.5 shrink-0 text-emerald-600" aria-hidden>✓</span>
               <p className="min-w-0 text-sm text-neutral-700"><b className="font-medium text-neutral-900">{t}:</b> {d}</p>
@@ -78,7 +90,7 @@ export default async function InventarioCompletoPage() {
           Sirve si lo usas todos los días: mientras más movimientos cargas, más reales son tus números. Si no, el Inventario Básico ya trabaja solo.
         </p>
         {u.role === 'admin'
-          ? <a href={enlace} target="_blank" rel="noopener noreferrer" className="btn-primary shrink-0 justify-center text-sm">Quiero activarlo</a>
+          ? <ActivarModoCompleto hasta={hasta} hacer={hacer} disponible={disponible} telegram={enlace} />
           : <p className="shrink-0 text-sm font-medium text-neutral-700">Pídeselo al administrador de tu cuenta.</p>}
       </section>
     </div>

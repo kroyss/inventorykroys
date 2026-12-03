@@ -163,9 +163,9 @@ export default function BloquesInicio({ period, dateFrom, dateTo, reportes, caye
                     ))}
                   </ol>
                 )}
-                {reportes && !d.fase1 && (
-                  <Link href={verTodos} className="flex items-center justify-between border-t border-neutral-100 bg-neutral-50 px-4 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100">
-                    <span>Ver todos los productos</span><span aria-hidden>→</span>
+                {reportes && (
+                  <Link href={d.fase1 ? `/reportes?tab=ventas&desde=${r.desde}&hasta=${r.hasta}` : verTodos} className="flex items-center justify-between border-t border-neutral-100 bg-neutral-50 px-4 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100">
+                    <span>{d.fase1 ? "Ver todas las ventas" : "Ver todos los productos"}</span><span aria-hidden>→</span>
                   </Link>
                 )}
               </div>

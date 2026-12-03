@@ -449,6 +449,10 @@ async function modulosDelPlan(client: PoolClient, org: number, plan: Plan['id'])
          ARRAY(SELECT x FROM unnest(modulos) x WHERE x <> ALL($2::text[])) || $3::text[]) m),
        ia_limite_mes = COALESCE(ia_limite_mes, 100), ia_saldo_desde = COALESCE(ia_saldo_desde, NOW())
      WHERE organizacion_id = $1`, [org, [...MODULOS_CONTROLADOS], [...MODULOS_PLAN[plan]]])
+  // 03-12 (el dueño): con Automatizaciones (Preguntas) viene el Inventario Básico. No es controlado: bajar de plan no lo quita.
+  if (MODULOS_PLAN[plan].includes('preguntas')) await client.query(
+    `UPDATE empresas SET modulos = ARRAY(SELECT DISTINCT unnest(modulos || ARRAY['negocio_ml']::text[]))
+     WHERE organizacion_id = $1 AND 'preguntas' = ANY(modulos) AND NOT 'negocio_ml' = ANY(modulos)`, [org])
   // 21-11 (mig. 193): Completo trae Inventario. No se agrega a MODULOS_CONTROLADOS (bajar de plan no lo quita aquí: lo
   // apaga lib/pruebaInventario.ts solo en las cuentas que lo tuvieron por la prueba; la propia y las internas no se tocan).
   if (plan === 'completo') await client.query(

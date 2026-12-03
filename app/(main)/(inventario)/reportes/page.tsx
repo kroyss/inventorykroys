@@ -8,12 +8,13 @@ import { puede, entradaInventarioBasico } from '@/lib/permisos'
 
 export const metadata = { title: 'Reportes' }
 
-export default async function ReportesPage() {
+export default async function ReportesPage({ searchParams }: { searchParams: Promise<{ tab?: string; desde?: string; hasta?: string }> }) {
   const session = await getServerSession(authOptions)
   // 02-12: fase 1 del inventario → los reportes que salen solos de MercadoLibre (agotadas, cobros de envíos).
   if (session && inventarioFase1(session.user)) {
     if (!puede(session.user, 'ver_reportes')) redirect(entradaInventarioBasico(session.user))
-    return <ReportesFase1 pais={session.user.country} />
+    const sp = await searchParams
+    return <ReportesFase1 pais={session.user.country} inicial={sp.tab ? { tab: sp.tab, desde: sp.desde, hasta: sp.hasta } : undefined} />
   }
   if (!session || !puede(session.user, 'ver_reportes')) redirect('/dashboard')
   return <ReportesClient analisisStock={tieneModulo(session.user, 'analisis_stock')} conteos={conConteos(session.user)} importaciones={tieneModulo(session.user, 'importaciones')}

@@ -687,7 +687,7 @@ async function resumenDiario(db: Pool, e: EmpresaAvisos, d: Destinatario, disp: 
   if (solo.length) lineas.push('', '<b>Lo que hizo el sistema por ti</b>', ...solo)
 
   // Lunes (08-11, módulo atencion_ml): la semana contra la anterior, en el mismo mensaje.
-  if (e.modulos.includes('atencion_ml')) {
+  if (tieneModulo({ modulos: e.modulos }, 'atencion_ml')) {
     const { rows: [l] } = await db.query(`SELECT EXTRACT(ISODOW FROM CURRENT_DATE)::int AS dow`)
     if (l.dow === 1) {
       const semana = await bloqueSemana(db, disp).catch(err => { console.error('[resumen semana]', err); return [] as string[] })
