@@ -4,7 +4,7 @@ import { apiError } from '@/lib/apiError'
 import { whereFiltro } from '@/lib/publicacionesLista'
 import { actualizarCatalogo } from '@/lib/catalogoML'
 import { puede } from '@/lib/permisos'
-import { tieneModulo } from '@/lib/modulos'
+import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import { avisosStock, itemsEnPromo, SQL_SIN_PESO, SQL_SIN_VINCULAR, SQL_PARA_ACTIVAR, SQL_INVENTARIO_PUB, SQL_PRODUCTOS_PUB, SQL_LLEGO_PUB, type AvisoStock } from '@/lib/avisosPublicaciones'
 import { SQL_POCA_VENTA } from '@/lib/visitasML'
 
@@ -27,7 +27,8 @@ export async function GET(req: NextRequest) {
   const ve: Record<Aviso, boolean> = {
     activar: tieneModulo(u, 'inventario') && puede(u, 'ver_inventario'),
     stock: tieneModulo(u, 'inventario') && puede(u, 'ver_inventario'),
-    vincular: puede(u, 'vincular_ml') || (puede(u, 'ver_productos') && puede(u, 'importar_ml')),
+    // 02-12: en la fase 1 del inventario no hay productos: «Sin vincular» sería todo (Vincular llega con la fase 2).
+    vincular: !inventarioFase1(u) && (puede(u, 'vincular_ml') || (puede(u, 'ver_productos') && puede(u, 'importar_ml'))),
     peso: u.country === 'VE' && tieneModulo(u, 'inventario') && puede(u, 'ver_productos'),
     promo: u.country === 'VE' && tieneModulo(u, 'promociones') && puede(u, 'promociones') && puede(u, 'ver_productos'),
     visitas: true,

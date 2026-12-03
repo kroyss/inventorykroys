@@ -1,7 +1,7 @@
 import Link from '@/components/ui/Link'
 import type { UserRole } from '@/lib/types'
 import { puede } from '@/lib/permisos'
-import { tieneModulo } from '@/lib/modulos'
+import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import { tiposPermitidos } from '@/lib/colaPermisos'
 import { NumeritoAviso } from '@/components/layout/Avisos'
 import { Nuevo } from '@/components/ui/Nuevo'
@@ -33,7 +33,8 @@ export function pestanasML(user: UsuarioML) {
   if (user.country === 'VE' && tieneModulo(user, 'precio_vs_ml') && tieneModulo(user, 'inventario') && tieneModulo(user, 'preguntas')
       && tieneModulo(user, 'publicaciones') && puede(user, 'editar_publicaciones') && puede(user, 'ver_productos')) p.push({ k: 'precios', t: 'Precio vs sistema', href: '/publicaciones/precios' })
   // Preparar: Vincular y Pesos (MercadoEnvíos, 13-11 viene de Productos; 14-11 para toda empresa de Venezuela con Inventario).
-  if (puede(user, 'vincular_ml') || (puede(user, 'ver_productos') && puede(user, 'importar_ml'))) p.push({ k: 'vincular', t: 'Vincular', href: '/vincular-ml' })
+  // 02-12: en la fase 1 del inventario no hay productos que vincular (llega con la fase 2).
+  if (!inventarioFase1(user) && (puede(user, 'vincular_ml') || (puede(user, 'ver_productos') && puede(user, 'importar_ml')))) p.push({ k: 'vincular', t: 'Vincular', href: '/vincular-ml' })
   if (user.country === 'VE' && tieneModulo(user, 'inventario') && puede(user, 'ver_productos')) p.push({ k: 'envios', t: 'Pesos y envío gratis', href: '/productos/mercadoenvios' })
   // Tareas en MercadoLibre (09-11): lo que se manda a ML en segundo plano; cada uno ve las de sus secciones.
   if (tiposPermitidos(user).length) p.push({ k: 'tareas', t: 'Historial de tareas', href: '/publicaciones/lotes' })
