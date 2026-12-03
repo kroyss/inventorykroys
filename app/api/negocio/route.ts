@@ -15,7 +15,8 @@ export async function GET(req: NextRequest) {
   const { session, db } = await getSessionDb()
   if (!session || !db) return unauthorized()
   const u = session.user
-  if (!tieneModulo(u, 'negocio_ml') || !tieneModulo(u, 'preguntas') || !puede(u, 'ver_reportes')) return forbidden()
+  // 03-12: también con el Inventario Completo (Reportes → «Agotadas que se vendían» y «Cobros de envíos ME»).
+  if (!(tieneModulo(u, 'negocio_ml') || tieneModulo(u, 'inventario')) || !tieneModulo(u, 'preguntas') || !puede(u, 'ver_reportes')) return forbidden()
   const q = req.nextUrl.searchParams
   const tz = COUNTRY_TZ[u.country as 'VE' | 'CO'] ?? COUNTRY_TZ.VE
   try {

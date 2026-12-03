@@ -71,6 +71,15 @@ export const PERMISOS = {
   // 14-11: Productos → Costos ML (comisión, envío sin peso y colores de la ganancia), sin darle Ajustes.
   costos_ml_config:        { tipo: 'accion', nombre: 'Configurar costos ML', usuario: false, modulo: 'inventario',
                              detalle: 'Comisión de MercadoLibre, envío de los productos sin peso y desde qué % la ganancia es sana o ajustada (Productos → Costos ML)' },
+  // 03-12 (el dueño: pasar al Completo sin cambiar opciones ni romper nada): permisos PROPIOS del Inventario Básico.
+  // Mientras la empresa está en el Básico, puede(costos | ver_reportes | ver_productos) mira estos (BASICO_DE); con el
+  // Completo, los de siempre. Así un empleado del Básico no ve costos al pasar, y si vuelve al Básico recupera lo suyo.
+  basico_inicio:           { tipo: 'seccion', nombre: 'Inventario Básico: Inicio', usuario: false, modulo: 'negocio_ml',
+                             detalle: 'Ventas de MercadoLibre del mes, más vendidos y cuentas (con montos)' },
+  basico_reportes:         { tipo: 'seccion', nombre: 'Inventario Básico: Reportes', usuario: false, modulo: 'negocio_ml',
+                             detalle: 'Agotadas que se vendían y cobros de envíos de MercadoEnvíos' },
+  basico_publicaciones:    { tipo: 'seccion', nombre: 'Inventario Básico: Promociones, Catálogo PDF y Presupuestos', usuario: false, modulo: 'negocio_ml',
+                             detalle: 'Las pestañas Promociones, Catálogo PDF y Presupuestos de Publicaciones' },
   pagos_me_config:         { tipo: 'accion', nombre: 'Configurar Pagos ME', usuario: false, modulo: 'pagos_me', soloVE: true,
                              detalle: 'Clave de MercadoEnvíos y horario automático' },
 } as const satisfies Record<string, DefPermiso>
@@ -87,20 +96,29 @@ export function permisosEfectivos(role: UserRole, guardados: string[] | null | u
   return guardados ? guardados.filter(esPermiso) : PREDETERMINADO_USUARIO
 }
 
-/** ¿Puede? Admin siempre. Sesiones de antes de este cambio (sin permisos): los de su rol. */
-export function puede(user: { role?: UserRole; permisos?: string[] } | null | undefined, p: Permiso) {
+/** En el Inventario Básico, el permiso que hace las veces de cada uno del Completo (03-12). */
+const BASICO_DE: Partial<Record<Permiso, Permiso>> = { costos: 'basico_inicio', ver_reportes: 'basico_reportes', ver_productos: 'basico_publicaciones' }
+const ES_BASICO = new Set<string>(Object.values(BASICO_DE))
+
+/** ¿Puede? Admin siempre. Sesiones de antes de este cambio (sin permisos): los de su rol.
+ *  Con `modulos` y la empresa en el Inventario Básico, costos / ver_reportes / ver_productos se leen de sus pares
+ *  basico_* (y basico_* fuera del Básico no da nada). */
+export function puede(user: { role?: UserRole; permisos?: string[]; modulos?: string[] } | null | undefined, p: Permiso) {
   if (!user) return false
   if (user.role === 'admin') return true
-  return (user.permisos ?? PREDETERMINADO_USUARIO as string[]).includes(p)
+  const lista = user.permisos ?? PREDETERMINADO_USUARIO as string[]
+  if (user.modulos) {
+    const basico = inventarioFase1(user)
+    if (basico && BASICO_DE[p]) return lista.includes(BASICO_DE[p]!)
+    if (!basico && ES_BASICO.has(p)) return false
+  }
+  return lista.includes(p)
 }
 
 /** 02-12 (el dueño: «que el admin de la empresa lo decida»): con el Inventario Básico (negocio_ml sin inventario) estos
  *  permisos del inventario también se dan en Usuarios, con el nombre de lo que abren ahí. Sin marcarlos, el empleado no
  *  ve el espacio Inventario (como antes). Las empresas con inventario completo los siguen viendo con su nombre de siempre. */
-const EN_INVENTARIO_BASICO: Partial<Record<Permiso, { nombre: string; detalle: string; tipo?: 'seccion' }>> = {
-  costos:       { tipo: 'seccion', nombre: 'Inventario Básico: Inicio', detalle: 'Ventas de MercadoLibre del mes, más vendidos y cuentas (con montos)' },
-  ver_reportes: { nombre: 'Inventario Básico: Reportes', detalle: 'Agotadas que se vendían y cobros de envíos de MercadoEnvíos' },
-  ver_productos:{ nombre: 'Inventario Básico: Promociones, Catálogo PDF y Presupuestos', detalle: 'Las pestañas Promociones, Catálogo PDF y Presupuestos de Publicaciones' },
+const EN_INVENTARIO_BASICO: Partial<Record<Permiso, { nombre: string; detalle: string }>> = {
   promociones:  { nombre: 'Promociones de MercadoLibre', detalle: 'Ver las campañas de ML y hasta dónde puede bajar el precio sin perder el envío gratis (necesita «Inventario Básico: Promociones, Catálogo PDF y Presupuestos»)' },
 }
 
@@ -109,7 +127,8 @@ export function permisosDeEmpresa(modulos: string[], country: string) {
   const basico = inventarioFase1({ modulos })
   return TODOS.filter(p => {
     const d: DefPermiso = PERMISOS[p]
-    if (basico && EN_INVENTARIO_BASICO[p]) return true
+    // 03-12: los basico_* solo mientras la empresa está en el Básico (con el Completo valen los de siempre).
+    if (ES_BASICO.has(p)) return basico
     // 18-11: con lo que viene implícito con el Inventario (Editar publicaciones, Promociones), como el menú.
     return (!d.modulo || tieneModulo({ modulos }, d.modulo)) && (!d.soloVE || country === 'VE')
   }).map(clave => ({ clave, ...(PERMISOS[clave] as DefPermiso), ...(basico ? EN_INVENTARIO_BASICO[clave] : undefined) }))
@@ -117,10 +136,10 @@ export function permisosDeEmpresa(modulos: string[], country: string) {
 
 /** ¿Este usuario entra al espacio Inventario del Inventario Básico? (algún permiso de los de arriba). */
 export const veInventarioBasico = (user: { role?: UserRole; permisos?: string[]; modulos?: string[] }) =>
-  inventarioFase1(user) && (['costos', 'ver_reportes', 'ver_productos'] as Permiso[]).some(p => puede(user, p))
+  inventarioFase1(user) && (['costos', 'ver_reportes', 'ver_productos'] as Permiso[]).some(p => puede(user, p))   // → basico_*
 
 /** A dónde entra en el Inventario Básico quien no tiene el Inicio (empleado con solo Reportes o Catálogo). */
-export const entradaInventarioBasico = (user: { role?: UserRole; permisos?: string[] }) =>
+export const entradaInventarioBasico = (user: { role?: UserRole; permisos?: string[]; modulos?: string[] }) =>
   puede(user, 'costos') ? '/dashboard' : puede(user, 'ver_reportes') ? '/reportes'
     : puede(user, 'ver_productos') ? '/productos/catalogo' : '/automatizaciones'
 
@@ -141,7 +160,7 @@ export function seccionDeRuta(href: string): Permiso | null {
 }
 
 /** ¿Este usuario ve esta ruta del menú? (los módulos se chequean aparte con rutaHabilitada) */
-export function rutaPermitida(href: string, user: { role?: UserRole; permisos?: string[] }) {
+export function rutaPermitida(href: string, user: { role?: UserRole; permisos?: string[]; modulos?: string[] }) {
   if (SOLO_ADMIN.some(r => href === r || href.startsWith(r + '/'))) return user.role === 'admin'
   const p = seccionDeRuta(href)
   return !p || puede(user, p)

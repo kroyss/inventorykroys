@@ -89,7 +89,7 @@ const MORE_AUTO: NavItem[] = [
 ]
 
 export default function BottomNav({ role, permisos, country, modulos }: { role: UserRole; permisos: string[]; country: Country; modulos: string[] }) {
-  const u = { role, permisos }
+  const u = { role, permisos, modulos }   // 03-12: con modulos, en el Inventario Básico se leen los permisos basico_*
   const nuevoMensajes = useNuevo('modo_total_menu') && modulos.includes('mi_ia') && puede(u, 'automatizaciones_config')
   const pathname = usePathname()
   const avisos = useAvisos()

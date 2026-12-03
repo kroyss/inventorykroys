@@ -101,7 +101,7 @@ export function leerPrefs(v: unknown): PrefsAvisos {
 
 /** Qué avisos le aplican a esta persona en esta empresa (módulos + permisos). */
 export function avisosDisponibles(u: { role: UserRole; permisos: string[] | null; modulos: string[] }) {
-  const user = { role: u.role, permisos: u.permisos ?? undefined }
+  const user = { role: u.role, permisos: u.permisos ?? undefined, modulos: u.modulos }   // 03-12: modulos → permisos del Básico
   const conML = u.modulos.includes('preguntas')
   const ve = (p: Permiso) => conML && puede(user, p)
   return {

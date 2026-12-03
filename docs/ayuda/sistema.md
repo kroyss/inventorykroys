@@ -1360,6 +1360,12 @@ siempre; el Inicio lleva la etiqueta **Inventario Básico**. Trae:
 - **Empleados:** el admin decide quién lo ve en **Mi cuenta → Mi equipo → Permisos**: «Inventario Básico: Inicio»,
   «Inventario Básico: Reportes» e «Inventario Básico: Promociones, Catálogo PDF y Presupuestos» (los tres muestran montos). Sin
   ninguno, el empleado no ve el espacio Inventario.
+- **Pasar al Inventario Completo** (con la prueba de 15 días o el plan Completo): no hay que cambiar nada. Aparecen
+  Ventas, Inventario, Compras y Productos; lo del Básico sigue (Publicaciones, Promociones, Catálogo, Presupuestos) y en
+  **Reportes** siguen **Agotadas que se vendían** y **Cobros de envíos ME** (grupo «Desde MercadoLibre»). Los
+  presupuestos hechos en el Básico quedan. Los permisos «Inventario Básico: …» de los empleados **no** dan acceso a
+  costos en el Completo: ahí el admin marca los del Completo. Si el Completo se termina (fin de la prueba o cambio de
+  plan), vuelves solo al Básico con todo como estaba.
 
 **En el celular** (20-11-2026): Inventario, Productos, Compras, Importaciones, Márgenes, MercadoEnvíos (con el peso
 editable en la tarjeta) y Promociones (con su casilla para marcar) muestran cada producto, publicación u orden como una
@@ -1970,6 +1976,7 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   varios productos distintos juntos (cada venta descuenta todos; ML muestra los kits que alcanzan con todos).
 - **Reportes:** el detalle con Excel: por fechas (Ventas, Compras) y cómo estás hoy (Inventario, En tránsito, Conteos).
 - **Reportes (Inventario Básico):** Agotadas que se vendían y, en Venezuela, Cobros de envíos ME; se llena solo desde MercadoLibre. Ventas, compras y stock llegan con el Inventario Completo.
+- **Reportes (Inventario Completo), grupo «Desde MercadoLibre»:** Agotadas que se vendían y, en Venezuela, Cobros de envíos ME (este último no sale si la empresa tiene Finanzas: está en Finanzas → Costos ML).
   Ventas → Por producto = el top y cuánto subió o bajó. La ganancia, solo con permiso de costos. El resumen está en el
   Inicio; qué comprar, en Inventario → Reponer.
 - **Finanzas:** de toda la organización (Venezuela y Colombia, en dólares): Movimientos, Cierre mensual, Capital /

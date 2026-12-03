@@ -26,7 +26,7 @@ function Aviso({ children }: { children: React.ReactNode }) {
   return <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{children}</div>
 }
 
-function Agotadas() {
+export function Agotadas() {
   const [d, setD] = useState<Agotada[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
@@ -80,7 +80,7 @@ function Dato({ t, v, sub, cls = 'text-neutral-900' }: { t: string; v: string; s
   )
 }
 
-function CobrosEnvios() {
+export function CobrosEnvios() {
   const [d, setD] = useState<DatosEnvios | null>(null)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState<string | null>(null)

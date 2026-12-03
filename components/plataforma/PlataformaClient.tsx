@@ -671,7 +671,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                     empresas: empresas.filter(x => x.organizacion_id === sel.organizacion_id).map(x => ({ id: x.id, nombre: x.nombre })) }}
                   onCambio={msg => { setError(null); setAviso(msg); cargar() }} onError={msg => { setAviso(null); setError(msg) }} />
                 <div>
-                  <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500">Prueba de Inventario</h3>
+                  <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500">Inventario</h3>
                 <InventarioCliente key={sel.organizacion_id} organizacionId={sel.organizacion_id}
                   onCambio={msg => { setError(null); setAviso(msg); cargar() }} onError={msg => { setAviso(null); setError(msg) }} />
                 </div>

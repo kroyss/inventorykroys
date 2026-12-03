@@ -40,6 +40,8 @@ export interface InfoInventario {
   quedan: number | null
   estado: string; interna: boolean
   plan: string | null; escalon: number | null; ciclo: string | null; fundador: boolean; planHasta: string | null
+  /** 03-12: tiene el Inventario Básico (negocio_ml) en alguna empresa. */
+  basico: boolean
   /** Tiene hoy el módulo Inventario prendido en alguna empresa. */
   conInventario: boolean
   /** Hay un pago de plan Completo en revisión (no se apaga ni se insiste mientras tanto). */
@@ -58,6 +60,7 @@ export async function infoInventario(organizacionId: number): Promise<InfoInvent
             (o.prueba_dias IS NOT NULL AND o.prueba_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date >= o.prueba_dias) AS esperando,
             o.estado, o.interna, o.plan, o.escalon, o.ciclo, o.fundador, to_char(o.plan_hasta, 'YYYY-MM-DD') AS plan_hasta,
             EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = o.id AND 'inventario' = ANY(e.modulos)) AS con_inventario,
+            EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = o.id AND 'negocio_ml' = ANY(e.modulos)) AS basico,
             EXISTS (SELECT 1 FROM organizacion_cobros k WHERE k.organizacion_id = o.id AND k.estado = 'revision'
                       AND k.tipo IN ('plan', 'upgrade') AND k.plan = 'completo') AS completo_en_revision
      FROM organizaciones o WHERE o.id = $1`, [organizacionId])
@@ -65,7 +68,7 @@ export async function infoInventario(organizacionId: number): Promise<InfoInvent
   return {
     oferta: !!o.oferta, desde: o.desde, hasta: o.hasta, quedan: o.quedan == null ? null : Number(o.quedan),
     estado: o.estado, interna: !!o.interna, plan: o.plan, escalon: o.escalon == null ? null : Number(o.escalon), ciclo: o.ciclo,
-    fundador: !!o.fundador, planHasta: o.plan_hasta, conInventario: !!o.con_inventario, completoEnRevision: !!o.completo_en_revision,
+    fundador: !!o.fundador, planHasta: o.plan_hasta, conInventario: !!o.con_inventario, basico: !!o.basico, completoEnRevision: !!o.completo_en_revision,
     pruebaHasta: o.prueba_hasta, pruebaQuedan: o.prueba_quedan == null ? null : Number(o.prueba_quedan), esperando: !!o.esperando,
   }
 }

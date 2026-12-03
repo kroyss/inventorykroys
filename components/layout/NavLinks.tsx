@@ -59,7 +59,7 @@ function Casita() {
 }
 
 export default function NavLinks({ role, permisos, country, modulos }: Props) {
-  const u = { role, permisos }
+  const u = { role, permisos, modulos }   // 03-12: con modulos, en el Inventario Básico se leen los permisos basico_*
   const conMiIA = modulos.includes('mi_ia') && puede(u, 'automatizaciones_config')
   const pathname = usePathname()
   const avisos = useAvisos()

@@ -50,8 +50,8 @@ export default function CommandPalette({ role, permisos, country, modulos }: { r
     { label: 'Nueva venta',       hint: 'Acción',    action: go('/ventas?new=1'),    countries: ['VE','CO'] },
     { label: 'Nueva compra',      hint: 'Acción',    action: go('/compras?new=1'),   permiso: 'compras_editar' as Permiso,        countries: ['VE','CO'] },
     { label: 'Nuevo producto',    hint: 'Acción',    action: go('/productos?new=1'), countries: ['VE','CO'] },
-  ].filter(c => rutaPermitida((c.action as { href?: string }).href?.split('?')[0] ?? '', { role, permisos })
-      && (!c.permiso || puede({ role, permisos }, c.permiso)) && c.countries.includes(country)
+  ].filter(c => rutaPermitida((c.action as { href?: string }).href?.split('?')[0] ?? '', { role, permisos, modulos })
+      && (!c.permiso || puede({ role, permisos, modulos }, c.permiso)) && c.countries.includes(country)
       && !(c.label === 'Ir a Despachos' && !modulos.includes('despachos'))
       && !(c.label === 'Ir a Facturas' && !modulos.includes('facturas'))
       && rutaHabilitada((c.action as { href?: string }).href?.split('?')[0] ?? '', modulos)), [role, permisos, country, modulos, router])

@@ -1,4 +1,5 @@
 'use client'
+import InventarioBasicoTodos from './InventarioBasicoTodos'
 import { useState } from 'react'
 import Segmentos from './Segmentos'
 import { ESCALONES, PLANES, PLANES_PROXIMAMENTE, RECARGAS_IA, CREDITOS_PRUEBA, CUENTAS_INCLUIDAS, CUENTA_EXTRA,
@@ -17,13 +18,13 @@ const ddmm = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}`
 export default function ProgramasPanel({ hoy, visitas }: { hoy: string; visitas: unknown }) {
   const radar = precioRadarMes(hoy || new Date().toLocaleDateString('en-CA', { timeZone: 'America/Caracas' }))
   // 14-11: segmentos en vez de una página larga con plegables al final (lo vigente primero; lo que pasó, aparte).
-  const [sub, setSub] = useState<'precios' | 'prueba' | 'radar' | 'archivo'>('precios')
+  const [sub, setSub] = useState<'precios' | 'prueba' | 'basico' | 'radar' | 'archivo'>('precios')
   // 28-11 (el dueño, Fase 1): lo que ya pasó (Despegue Grupo 1, Fundadores) va junto en «Archivo», aparte de lo vigente.
   const [archivo, setArchivo] = useState<'despegue' | 'fundadores'>('fundadores')
   return (
     <div className="space-y-4">
       <Segmentos etiqueta="Ofertas" valor={sub} onCambio={setSub} items={[
-        { k: 'precios', t: 'Planes y precios' }, { k: 'prueba', t: 'Prueba 15 días' }, { k: 'radar', t: 'Prueba Radar' },
+        { k: 'precios', t: 'Planes y precios' }, { k: 'prueba', t: 'Prueba 15 días' }, { k: 'basico', t: 'Inventario Básico' }, { k: 'radar', t: 'Prueba Radar' },
         { k: 'archivo', t: 'Archivo' }]} />
 
       {sub === 'precios' && <section className="space-y-3">
@@ -80,6 +81,8 @@ export default function ProgramasPanel({ hoy, visitas }: { hoy: string; visitas:
           <VisitasRegistro inicial={visitas} />
         </div>
       </section>}
+
+      {sub === 'basico' && <section className="space-y-2"><InventarioBasicoTodos /></section>}
 
       {sub === 'radar' && <section className="space-y-2"><PruebasRadar /></section>}
 

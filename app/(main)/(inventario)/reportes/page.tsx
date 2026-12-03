@@ -18,5 +18,7 @@ export default async function ReportesPage() {
   if (!session || !puede(session.user, 'ver_reportes')) redirect('/dashboard')
   return <ReportesClient analisisStock={tieneModulo(session.user, 'analisis_stock')} conteos={conConteos(session.user)} importaciones={tieneModulo(session.user, 'importaciones')}
     despachaVE={session.user.country === 'VE' && tieneModulo(session.user, 'despachos')}
+    desdeML={{ agotadas: tieneModulo(session.user, 'preguntas'),
+      envios: session.user.country === 'VE' && tieneModulo(session.user, 'preguntas') && !tieneModulo(session.user, 'finanzas') }}
   />
 }
