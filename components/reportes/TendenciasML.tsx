@@ -101,6 +101,12 @@ function dinero(p: ProductoML, ve: boolean, antes = false) {
   const v = antes ? (ve ? p.antesUsd : p.antesMonto) : (ve ? p.usd : p.monto)
   return v == null ? '—' : (ve ? '$' : '$ ') + Math.round(v).toLocaleString('de-DE')
 }
+// En monto: sin ventas antes = «Nuevo»; con ventas antes pero sin su monto en $ (sin tasa BCV de esos días) no hay % que dar.
+function PctMonto({ p, ve }: { p: ProductoML; ve: boolean }) {
+  if (!p.antes) return <Pct ahora={1} antes={0} />
+  const antes = ve ? p.antesUsd : p.antesMonto, ahora = ve ? p.usd : p.monto
+  return antes == null || ahora == null ? null : <Pct ahora={ahora} antes={antes} />
+}
 function ListaTop({ tipo, filas, oculta, ve }: { tipo: 'unidades' | 'monto'; filas: ProductoML[]; oculta: boolean; ve: boolean }) {
   return (
     <section className={`min-w-0 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm ${oculta ? 'hidden lg:block' : ''}`}>
@@ -116,7 +122,7 @@ function ListaTop({ tipo, filas, oculta, ve }: { tipo: 'unidades' | 'monto'; fil
                 <div className="num text-sm font-semibold text-neutral-900">{tipo === 'unidades' ? `${n(p.unidades)} u.` : dinero(p, ve)}</div>
                 <div className="num mt-0.5 flex items-center justify-end gap-1.5 text-[11px] text-neutral-500">
                   <span>{tipo === 'unidades' ? dinero(p, ve) : `${n(p.unidades)} u.`}</span>
-                  {tipo === 'unidades' ? <Pct ahora={p.unidades} antes={p.antes} /> : <Pct ahora={(ve ? p.usd : p.monto) ?? 0} antes={(ve ? p.antesUsd : p.antesMonto) ?? 0} />}
+                  {tipo === 'unidades' ? <Pct ahora={p.unidades} antes={p.antes} /> : <PctMonto p={p} ve={ve} />}
                 </div>
               </div>
             </li>
@@ -232,7 +238,7 @@ export function TendenciasML() {
                         <div className="num text-sm text-neutral-900"><span className="text-neutral-400">{n(p.antes)} →</span> <b className="font-semibold">{n(p.unidades)}</b> u.</div>
                         <div className="mt-0.5 flex justify-end"><Pct ahora={p.unidades} antes={p.antes} /></div>
                       </div>
-                      <div className="w-24 text-right"><Stock p={p} reponer={reponer} /></div>
+                      <div className="w-36 whitespace-nowrap text-right"><Stock p={p} reponer={reponer} /></div>
                     </div>
                   </li>
                 )
