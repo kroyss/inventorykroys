@@ -157,7 +157,7 @@ export default function BottomNav({ role, permisos, country, modulos }: { role: 
           {i.href === '/mensajes' && nuevoMensajes && !(aviso && avisos[aviso.clave] > 0) &&
             <span className="absolute top-0.5 right-3 h-2 w-2 rounded-full bg-lime-500" title="Nuevo" />}
         </span>
-        <span className={`text-[11px] leading-none truncate max-w-full px-0.5 ${on ? 'font-semibold' : 'font-medium'}`}>{etiqueta(i)}</span>
+        <span className={`text-[11px] leading-none truncate max-w-full ${i.label.length > 10 ? 'tracking-tight' : 'px-0.5'} ${on ? 'font-semibold' : 'font-medium'}`}>{etiqueta(i)}</span>
       </Link>
     )
   }
