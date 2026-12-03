@@ -133,9 +133,9 @@ export async function ventasML(db: Pool, desde: string, hasta: string, pagina: n
               k.nickname AS cuenta, m.comprador, m.productos, ${UNIDADES}::int AS unidades, m.total::float AS monto,
               CASE WHEN m.moneda = 'VES' THEN (${USD})::float END AS usd, m.moneda
        FROM ml_ordenes m JOIN ml_conexiones k ON k.id = m.conexion_id ${TASA}
-       WHERE ${VALIDA} AND ${CUENTA} AND ${ENTRE('m.fecha', 1, 2)}
+       WHERE ${VALIDA} AND ($3::text IS NULL OR k.nickname = $3) AND ${ENTRE('m.fecha', 1, 2)}
        ORDER BY m.fecha DESC, m.id DESC LIMIT ${VENTAS_POR_PAGINA} OFFSET ${Math.max(0, pagina - 1) * VENTAS_POR_PAGINA}`,
-      [desde, hasta, null, null, cuenta]),
+      [desde, hasta, cuenta]),
   ])
   const r = res.rows[0]
   return {
