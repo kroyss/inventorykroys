@@ -210,7 +210,7 @@ export default function MiPlan({ acceso }: { acceso?: string }) {
         <section className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <p className="font-semibold">⏳ Tu pago está en revisión</p>
           <p className="mt-1">{titulo(s.ultimo)} · {fmtUsd(s.ultimo.monto_usd)}{s.ultimo.monto_bs ? ` (${fmtBs(s.ultimo.monto_bs)})` : ''} · {METODO[s.ultimo.metodo]} ref. {s.ultimo.referencia}</p>
-          <p className="mt-1 text-xs">Lo confirmamos a mano en el banco o en Binance y te avisamos. Mientras tanto tu cuenta sigue funcionando.</p>
+          <p className="mt-1 text-xs">Lo confirmamos a mano en el banco o en Binance y te avisamos. {acceso ? 'Al aprobarlo tu cuenta se reactiva sola y vuelves a entrar normal.' : 'Mientras tanto tu cuenta sigue funcionando.'}</p>
         </section>
       ) : s.ultimo.estado === 'rechazado' ? (
         <section className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
