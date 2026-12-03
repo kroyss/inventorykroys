@@ -52,6 +52,16 @@ function Seccion({ titulo, ayuda, children }: { titulo: string; ayuda?: string; 
   )
 }
 
+function Dato({ t, v, sub, cls = 'text-neutral-900' }: { t: string; v: string; sub?: string; cls?: string }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-xs text-neutral-500">{t}</div>
+      <div className={`num truncate text-sm font-semibold ${cls}`}>{v}</div>
+      {sub && <div className="num text-xs text-neutral-500">{sub}</div>}
+    </div>
+  )
+}
+
 /** Facturación acumulada: período actual contra el anterior (mismo día del período). */
 function Grafico({ serie }: { serie: ResumenNegocio['serie'] }) {
   const W = 600, H = 160, P = 4
@@ -158,13 +168,13 @@ export default function NegocioML({ inicial, pais }: { inicial: DatosNegocio | n
             <Seccion titulo="Por cuenta">
               {d.cuentas.length === 0 ? <p className="text-sm text-neutral-500">Sin ventas en este período.</p> : (
                 <table className="w-full text-sm">
-                  <thead><tr className="text-left text-xs text-neutral-500"><th className="py-1 font-medium">Cuenta</th><th className="py-1 text-right font-medium">Ventas</th><th className="py-1 text-right font-medium">Facturación</th></tr></thead>
+                  <thead><tr className="text-left text-xs text-neutral-500"><th className="py-1 font-medium">Cuenta</th><th className="py-1 pl-3 text-right font-medium">Ventas</th><th className="py-1 pl-3 text-right font-medium">Facturación</th></tr></thead>
                   <tbody>
                     {d.cuentas.map(k => (
-                      <tr key={k.cuenta} className="border-t border-neutral-100">
-                        <td className="truncate py-1.5 font-medium text-neutral-800">{k.cuenta}</td>
-                        <td className="num py-1.5 text-right">{n(k.ventas)} <span className="text-xs"><Cambio ahora={k.ventas} antes={k.antes} /></span></td>
-                        <td className="num py-1.5 text-right">{usd(k.monto)}</td>
+                      <tr key={k.cuenta} className="border-t border-neutral-100 align-top">
+                        <td className="max-w-0 truncate py-1.5 font-medium text-neutral-800" title={k.cuenta}>{k.cuenta}</td>
+                        <td className="num whitespace-nowrap py-1.5 pl-3 text-right">{n(k.ventas)}<div className="text-[11px] leading-tight"><Cambio ahora={k.ventas} antes={k.antes} /></div></td>
+                        <td className="num whitespace-nowrap py-1.5 pl-3 text-right align-top">{usd(k.monto)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -176,11 +186,13 @@ export default function NegocioML({ inicial, pais }: { inicial: DatosNegocio | n
               {d.top.length === 0 ? <p className="text-sm text-neutral-500">Sin ventas en este período.</p> : (
                 <ol className="space-y-1 text-sm">
                   {d.top.map((t, i) => (
-                    <li key={t.titulo} className="flex items-baseline gap-2 border-t border-neutral-100 pt-1 first:border-0 first:pt-0">
+                    <li key={t.titulo} className="flex items-start gap-2 border-t border-neutral-100 pt-1 first:border-0 first:pt-0">
                       <span className="w-5 shrink-0 text-xs text-neutral-400">{i + 1}.</span>
-                      <span className="min-w-0 flex-1 truncate text-neutral-800" title={t.titulo}>{t.titulo}</span>
-                      <span className="num shrink-0 font-medium">{n(t.unidades)}</span>
-                      <span className="num w-20 shrink-0 text-right text-xs text-neutral-500">antes {n(t.antes)}</span>
+                      <span className="min-w-0 flex-1 line-clamp-2 text-neutral-800 sm:truncate" title={t.titulo}>{t.titulo}</span>
+                      <span className="shrink-0 text-right">
+                        <span className="num block font-medium">{n(t.unidades)}</span>
+                        <span className="num block text-[11px] leading-tight text-neutral-500">antes {n(t.antes)}</span>
+                      </span>
                     </li>
                   ))}
                 </ol>
@@ -193,7 +205,7 @@ export default function NegocioML({ inicial, pais }: { inicial: DatosNegocio | n
               <ul className="divide-y divide-neutral-100 text-sm">
                 {d.agotadas.map((g, i) => (
                   <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1.5">
-                    <span className="min-w-0 flex-1 truncate text-neutral-800" title={g.titulo}>
+                    <span className="min-w-0 basis-full line-clamp-2 text-neutral-800 sm:basis-0 sm:flex-1 sm:truncate" title={g.titulo}>
                       {g.titulo}{g.variante && <span className="text-neutral-500"> · {g.variante}</span>}
                     </span>
                     <span className="text-xs text-neutral-500">agotada hace {g.dias} {g.dias === 1 ? 'día' : 'días'}</span>
@@ -217,35 +229,24 @@ export default function NegocioML({ inicial, pais }: { inicial: DatosNegocio | n
               {envios && (envios.cuentas.length === 0 ? <p className="text-sm text-neutral-500">Sin guías ni cobros de envíos en {nombreMes(envios.mes)}.</p> : (
                 <div className="space-y-2">
                   <p className="text-xs text-neutral-500">{nombreMes(envios.mes)}{envios.bcv ? ` · BCV ${envios.bcv.toLocaleString('de-DE')}` : ''}</p>
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[480px] text-sm">
-                      <thead><tr className="text-left text-xs text-neutral-500">
-                        <th className="py-1 font-medium">Cuenta</th><th className="py-1 text-right font-medium">Guías</th>
-                        <th className="py-1 text-right font-medium">Debía cobrar</th><th className="py-1 text-right font-medium">Facturó</th><th className="py-1 text-right font-medium">Diferencia</th>
-                      </tr></thead>
-                      <tbody>
-                        {envios.cuentas.map(c => {
-                          const dif = c.facturadoUsd != null ? c.facturadoUsd - c.calculadoUsd : null
-                          return (
-                            <tr key={c.cuenta} className="border-t border-neutral-100 align-top">
-                              <td className="py-1.5 font-medium text-neutral-800">{c.cuenta}
-                                {c.sinPeso > 0 && <div className="text-xs font-normal text-amber-700">{c.sinPeso} {c.sinPeso === 1 ? 'guía' : 'guías'} sin peso: {c.sinPeso === 1 ? 'se estimó' : 'se estimaron'} con el promedio</div>}
-                                {c.error && <div className="text-xs font-normal text-red-600">No se pudo leer la factura: {c.error}</div>}
-                              </td>
-                              <td className="num py-1.5 text-right">{n(c.envios)}</td>
-                              <td className="num py-1.5 text-right">{usd(c.calculadoUsd, 2)}</td>
-                              <td className="num py-1.5 text-right">{c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : c.sinFacturar ? <span className="text-xs text-neutral-500">ML aún no lo factura</span> : '—'}
-                                {c.facturadoBs != null && <div className="text-xs text-neutral-500">Bs {c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}</div>}
-                              </td>
-                              <td className={`num py-1.5 text-right font-medium ${dif == null ? 'text-neutral-400' : dif > 1 ? 'text-red-600' : 'text-emerald-700'}`}>
-                                {dif == null ? '—' : `${dif > 0 ? '+' : ''}${usd(dif, 2)}`}
-                              </td>
-                            </tr>
-                          )
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                  {envios.cuentas.map(c => {
+                    const dif = c.facturadoUsd != null ? c.facturadoUsd - c.calculadoUsd : null
+                    return (
+                      <div key={c.cuenta} className="rounded-lg border border-neutral-100 bg-neutral-50/60 p-2.5">
+                        <div className="text-sm font-medium text-neutral-800">{c.cuenta}</div>
+                        <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
+                          <Dato t="Guías" v={n(c.envios)} />
+                          <Dato t="Debía cobrar" v={usd(c.calculadoUsd, 2)} />
+                          <Dato t="Facturó" v={c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : c.sinFacturar ? 'Aún no lo factura' : '—'}
+                            sub={c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />
+                          <Dato t="Diferencia" v={dif == null ? '—' : `${dif > 0 ? '+' : ''}${usd(dif, 2)}`}
+                            cls={dif == null ? 'text-neutral-400' : dif > 1 ? 'text-red-600' : 'text-emerald-700'} />
+                        </div>
+                        {c.sinPeso > 0 && <p className="mt-1.5 text-xs text-amber-700">{c.sinPeso} {c.sinPeso === 1 ? 'guía' : 'guías'} sin peso: {c.sinPeso === 1 ? 'se estimó' : 'se estimaron'} con el promedio.</p>}
+                        {c.error && <p className="mt-1 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}</p>}
+                      </div>
+                    )
+                  })}
                 </div>
               ))}
             </Seccion>
