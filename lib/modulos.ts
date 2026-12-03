@@ -142,8 +142,13 @@ export const fueraDeFase1 = (ruta: string) => FUERA_DE_FASE1.some(r => ruta === 
 
 /** ¿La ruta del menú está habilitada para estos módulos? */
 export function rutaHabilitada(href: string, modulos: string[]) {
-  if (inventarioFase1({ modulos }) && fueraDeFase1(href)) return false
   const m = MODULO_DE_RUTA[href]
+  // Fase 1: lo de la fase 2 no aparece; lo demás del espacio Inventario (Inicio, Reportes, Publicaciones) sí, aunque
+  // la ruta pida «inventario».
+  if (inventarioFase1({ modulos })) {
+    if (fueraDeFase1(href)) return false
+    if (m === 'inventario') return true
+  }
   return !m || tieneModulo({ modulos }, m)
 }
 
