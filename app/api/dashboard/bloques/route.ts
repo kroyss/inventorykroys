@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { SQL_NO_PRACTICA_DEMO } from '@/lib/demo'
 import { apiError } from '@/lib/apiError'
 import { getSessionDb, unauthorized, forbidden } from '@/lib/session'
-import { tieneModulo } from '@/lib/modulos'
+import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
+import { topPublicaciones } from '@/lib/negocioML'
 import { puede } from '@/lib/permisos'
 import { COUNTRY_TZ } from '@/lib/tz'
 import { rangoInicio } from '@/lib/rangoInicio'
@@ -26,6 +27,7 @@ export async function GET(req: NextRequest) {
   const r = rangoInicio(q.get('period'), q.get('date_from'), q.get('date_to'), COUNTRY_TZ[u.country as 'VE' | 'CO'] ?? COUNTRY_TZ.VE)
   const P = [r.desde, r.hasta, r.antesDesde, r.antesHasta]
   const inventario = tieneModulo(u, 'inventario')
+  const fase1 = inventarioFase1(u)   // 02-12: fase 1 del inventario → más vendidos por publicación de ML
   const ml = tieneModulo(u, 'preguntas')
   try {
     const [top, cuentas, cal, hist, atencion] = await Promise.all([
@@ -38,7 +40,7 @@ export async function GET(req: NextRequest) {
          WHERE ${VENDIDA} AND (${ENTRE(FECHA, 1, 2)} OR ${ENTRE(FECHA, 3, 4)})
          GROUP BY p.id, p.name
          HAVING COALESCE(SUM(si.quantity) FILTER (WHERE ${ENTRE(FECHA, 1, 2)}), 0) > 0
-         ORDER BY unidades DESC, monto DESC LIMIT 5`, P).then(x => x.rows) : null,
+         ORDER BY unidades DESC, monto DESC LIMIT 5`, P).then(x => x.rows) : fase1 ? topPublicaciones(db, r) : null,
       ml && completo ? db.query(
         `SELECT k.nickname AS cuenta, MAX(m.moneda) AS moneda,
                 COUNT(*) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)})::int AS ventas,
@@ -67,7 +69,7 @@ export async function GET(req: NextRequest) {
     ])
     return NextResponse.json({
       rango: r, top: completo ? top : top?.map(p => ({ id: p.id, nombre: p.nombre, unidades: p.unidades, antes: p.antes })) ?? null, cuentas, calificaciones: cal, historialML: hist, atencion,
-      moneda: u.country === 'CO' ? 'COP' : 'USD',
+      moneda: u.country === 'CO' ? 'COP' : 'USD', fase1,
     })
   } catch (err) { return apiError(err) }
 }

@@ -176,8 +176,11 @@ function Delta({ ahora, antes, fmt = (n: number) => n.toLocaleString('es-VE'), c
 }
 const fmtMonto = (n: number) => `$${money0(n)}`
 
-export default function DashboardAdmin({ country, bonos, reportes = false, acciones, inicial }: {
+export default function DashboardAdmin({ country, bonos, reportes = false, acciones, inicial, faseUno = false }: {
   inicial?: { summary: Summary | null; chart: ChartData | null }   // 12-11: lo que ya vino en el HTML (lib/inicial.ts)
+  /** 02-12: fase 1 del inventario. El mismo Inicio con las ventas de MercadoLibre (las APIs ya las devuelven): sin
+   *  «Para hoy» ni ganancia (no hay costos ni ventas registradas). */
+  faseUno?: boolean
   country: Country; bonos: boolean
   reportes?: boolean       // permiso Reportes: «Ver todos» de Más vendidos (14-11, el Resumen vive aquí)
   acciones: AccionesInicioConfig   // 20-11: el bloque de arriba, igual para todos (lo arma la página según permisos)
@@ -189,7 +192,8 @@ export default function DashboardAdmin({ country, bonos, reportes = false, accio
   const [period,  setPeriod]  = useState<Period | 'custom'>('month')
   const [dateFrom, setDateFrom] = useState(monthStartStr())
   const [dateTo,   setDateTo]   = useState(todayStr())
-  const [metrica, setMetrica] = useState<Metrica>('ventas')
+  const [metrica, setMetricaElegida] = useState<Metrica>('ventas')
+  const setMetrica = (m: Metrica) => setMetricaElegida(faseUno ? 'ventas' : m)
   const [fechasAbiertas, setFechasAbiertas] = useState(false)
   // Mientras llega el período nuevo, el gráfico anterior queda a media luz (no salta ni se vacía).
   const [cargandoGrafico, setCargandoGrafico] = useState(false)
@@ -320,18 +324,18 @@ export default function DashboardAdmin({ country, bonos, reportes = false, accio
       <h1 className="sr-only">Inicio</h1>
 
       {/* 20-11: Ventas · Compras · Inventario + tasa, el mismo bloque que ve el empleado (AccionesInicio). */}
-      <AccionesInicio cfg={acciones} stock={summary} />
-
-      <AvisoStockVerificar n={summary.por_verificar ?? 0} />
-
-      {country === 'VE' && bonos && <BonusPipeline detalle />}
+      {!faseUno && <>
+        <AccionesInicio cfg={acciones} stock={summary} />
+        <AvisoStockVerificar n={summary.por_verificar ?? 0} />
+        {country === 'VE' && bonos && <BonusPipeline detalle />}
+      </>}
 
       {/* Cómo va el negocio: el período manda sobre todo lo de abajo */}
       <section aria-labelledby="neg-t" className="rounded-2xl border border-neutral-200 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 px-4 py-3 sm:px-5">
           <div>
             <h2 id="neg-t" className="font-semibold text-neutral-900">Cómo va tu negocio</h2>
-            <p className="text-xs text-neutral-500">El período elegido cambia todo lo de esta página, salvo «Para hoy».</p>
+            <p className="text-xs text-neutral-500">{faseUno ? 'Con tus ventas de MercadoLibre. El período elegido cambia todo lo de esta página.' : 'El período elegido cambia todo lo de esta página, salvo «Para hoy».'}</p>
           </div>
           {/* 20-11: Hoy / Mes / Trim. / Año y «Fechas…», que abre las dos fechas solo cuando se necesitan. */}
           <div className="relative flex flex-wrap items-center gap-1.5" role="group" aria-label="Período">
@@ -353,6 +357,21 @@ export default function DashboardAdmin({ country, bonos, reportes = false, accio
 
         {/* Cifra protagonista + tres de apoyo */}
         <div className="grid gap-4 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,2fr)] lg:items-center">
+          {faseUno ? (
+          <div>
+            <div className="flex items-center gap-1.5 text-sm font-medium text-neutral-600">
+              <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: AZUL }} />Vendiste en MercadoLibre
+            </div>
+            {s ? <>
+              <div className="num mt-1 text-4xl font-semibold tracking-tight text-neutral-900 sm:text-5xl">${money0(s.ventas)}</div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+                <Delta ahora={s.ventas} antes={ant?.cantidad ? ant.ventas : undefined} fmt={fmtMonto} chica={(ant?.cantidad ?? 0) < 5 ? Infinity : 0} />
+                {ant && ant.ventas > 0 && <span className="text-neutral-500">{contra}</span>}
+              </div>
+              <p className="mt-1 text-xs text-neutral-500">{country === 'VE' ? 'En dólares, con la tasa BCV del día de cada venta. ' : ''}Sin las canceladas.</p>
+            </> : <div className="mt-2 h-12 w-48 animate-pulse rounded-lg bg-neutral-100" />}
+          </div>
+          ) : (
           <div>
             <div className="flex items-center gap-1.5 text-sm font-medium text-neutral-600">
               <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: NARANJA }} />Te quedó
@@ -371,11 +390,12 @@ export default function DashboardAdmin({ country, bonos, reportes = false, accio
               </p>
             </> : <div className="mt-2 h-12 w-48 animate-pulse rounded-lg bg-neutral-100" />}
           </div>
+          )}
           <div className="grid grid-cols-3 gap-2.5">
             {/* 20-11: sin ventas en el período anterior (ant.cantidad = 0) no se compara: «antes 0» en todo era ruido. */}
             {/* 20-11: «Ventas $» ya está en «Vendiste …» de Te quedó y en el gráfico: en su lugar, las unidades. */}
-            <Apoyo titulo="Ventas registradas" valor={s ? s.cantidad.toLocaleString('es-VE') : null} delta={s && <Delta ahora={s.cantidad} antes={ant?.cantidad || undefined} />}
-              ayuda="Las ventas procesadas en Ventas de este sistema. Las de MercadoLibre, registradas o no, están más abajo por cuenta." />
+            <Apoyo titulo={faseUno ? 'Ventas en ML' : 'Ventas registradas'} valor={s ? s.cantidad.toLocaleString('es-VE') : null} delta={s && <Delta ahora={s.cantidad} antes={ant?.cantidad || undefined} />}
+              ayuda={faseUno ? 'Las ventas de tus cuentas de MercadoLibre (sin las canceladas). Por cuenta, más abajo.' : 'Las ventas procesadas en Ventas de este sistema. Las de MercadoLibre, registradas o no, están más abajo por cuenta.'} />
             <Apoyo titulo="Unidades vendidas" valor={s ? (s.unidades ?? 0).toLocaleString('es-VE') : null}
               delta={s && ant?.cantidad && ant.unidades != null ? <Delta ahora={s.unidades ?? 0} antes={ant.unidades} /> : null}
               ayuda="Cuántas unidades salieron en esas ventas" />
@@ -397,7 +417,7 @@ export default function DashboardAdmin({ country, bonos, reportes = false, accio
           {/* 20-11: una métrica a la vez (pestañas) y su leyenda con el total de cada línea. */}
           <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
             <div className="inline-flex rounded-lg bg-neutral-100 p-0.5 text-xs font-medium" role="tablist" aria-label="Qué mostrar en el gráfico">
-              {(['ventas', 'ganancia'] as Metrica[]).map(m => (
+              {(faseUno ? ['ventas'] as Metrica[] : ['ventas', 'ganancia'] as Metrica[]).map(m => (
                 <button key={m} type="button" role="tab" aria-selected={metrica === m} onClick={() => setMetrica(m)}
                   className={`rounded-md px-3 py-1 transition ${metrica === m ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}>
                   {m === 'ventas' ? 'Ventas' : 'Ganancia'}
@@ -423,7 +443,7 @@ export default function DashboardAdmin({ country, bonos, reportes = false, accio
           ) : chart ? (
             <div className="flex flex-col items-center gap-2 py-12 text-center">
               <p className="text-sm font-medium text-neutral-700">Todavía no hay ventas en este período</p>
-              <Link href="/ventas?new=1" className="btn-secondary text-sm">Registrar una venta</Link>
+              {!faseUno && <Link href="/ventas?new=1" className="btn-secondary text-sm">Registrar una venta</Link>}
             </div>
           ) : <div className="h-56 animate-pulse rounded-lg bg-neutral-50 sm:h-64" />}
         </div>

@@ -77,7 +77,6 @@ const PRIMARY_AUTO: NavItem[] = [
   { href: '/alertas-stock',    label: 'Stock',      icon: 'stock',      countries: ['VE', 'CO'] },
 ]
 const MORE_AUTO: NavItem[] = [
-  { href: '/negocio',          label: 'Tu negocio', icon: 'reportes',   countries: ['VE', 'CO'] },   // 02-12: módulo negocio_ml (en prueba)
   // Pagos ME primero, antes que Despachos (23-10); solo con las ventas de ML (como en el menú de arriba).
   { href: '/pagos-me',         label: 'Pagos ME',   icon: 'pagos',      countries: ['VE'] },
   { href: '/despachos',        label: 'Despachos',  icon: 'despachos',  countries: ['VE'] },

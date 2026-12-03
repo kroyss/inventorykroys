@@ -1,6 +1,6 @@
-// «Tu negocio» (02-12, el dueño: fase 1 del inventario para los de Automatizaciones). SOLO LECTURA sobre lo que ya se
-// sincroniza de MercadoLibre (ml_ordenes, ml_conexiones, ml_stock_alertas) y las guías de Despachos. No escribe nada.
-// Cuando la empresa pase al Inventario (fase 2), el Inicio muestra lo mismo con las ventas registradas.
+// FASE 1 del inventario (02-12, el dueño): el espacio Inventario se llena con lo que ya se sincroniza de MercadoLibre
+// (ml_ordenes, ml_conexiones, ml_stock_alertas) y las guías de Despachos. SOLO LECTURA: no escribe nada.
+// Lo usan el Inicio (chart-data, bloques) y Reportes (agotadas, cobros de envíos). En fase 2 vuelven las ventas registradas.
 import type { Pool } from 'pg'
 import { SQL_NO_PRACTICA_DEMO } from '@/lib/demo'
 import { DIAS_VENDIDAS, SQL_VENDIDA } from '@/lib/alertasStock'
@@ -16,74 +16,36 @@ const UNIDADES = `(SELECT COALESCE(SUM((d->>'cantidad')::int), 0) FROM jsonb_arr
 const VALIDA = `COALESCE(m.estado, '') <> 'cancelled' AND ${SQL_NO_PRACTICA_DEMO('m.id')}`
 const NO_CONCRETADA = `(m.no_concretada_at IS NOT NULL OR m.cal_concretada IS FALSE)`
 
-export interface Cifras { ventas: number; unidades: number; monto: number; noConcretadas: number }
-export interface ResumenNegocio {
-  actual: Cifras; anterior: Cifras
-  serie: { dia: number; actual: number | null; anterior: number | null }[]
-  cuentas: { cuenta: string; ventas: number; monto: number; antes: number }[]
-  top: { titulo: string; unidades: number; antes: number }[]
-  historial: boolean
+/** Fase 1 (02-12): las ventas de ML con las columnas que usan las consultas del Inicio sobre «sales s» (id, fechas,
+ *  total en $, estado y unidades), para que el MISMO Inicio se llene sin ventas registradas. Sin costos (no hay). */
+export const SQL_VENTAS_ML_COMO_SALES = `SELECT m.id, NULL::timestamptz AS processed_at, m.fecha AS created_at,
+    ${USD} AS total_amount, 'PROCESADA'::text AS status, ${UNIDADES} AS unidades
+  FROM ml_ordenes m ${TASA} WHERE ${VALIDA}`
+/** Reemplaza en una consulta del Inicio la tabla de ventas y el detalle de costos por las ventas de ML. */
+export function comoVentasML(sql: string) {
+  return sql
+    .replace(/FROM sales s\s+LEFT JOIN \([\s\S]*?\) si_cost ON si_cost\.sale_id = s\.id/g,
+      `FROM (${SQL_VENTAS_ML_COMO_SALES}) s CROSS JOIN LATERAL (SELECT 0::numeric AS costo, 0::numeric AS mercancia,
+         s.total_amount AS bruto, NULL::numeric AS estimado, s.unidades) si_cost`)
 }
 
-export async function resumenNegocio(db: Pool, r: RangoInicio): Promise<ResumenNegocio> {
+/** Fase 1: los 5 más vendidos por publicación (el «producto» es lo que se vende en ML), con la foto de la publicación
+ *  si está en Stock. Misma forma que los más vendidos del Inicio. */
+export async function topPublicaciones(db: Pool, r: RangoInicio, limite = 5) {
   const P = [r.desde, r.hasta, r.antesDesde, r.antesHasta]
-  const [cifras, serie, cuentas, top, hist] = await Promise.all([
-    db.query(
-      `SELECT p, COUNT(*) FILTER (WHERE ${VALIDA})::int AS ventas,
-              COALESCE(SUM(${UNIDADES}) FILTER (WHERE ${VALIDA}), 0)::int AS unidades,
-              COALESCE(SUM(${USD}) FILTER (WHERE ${VALIDA}), 0)::float AS monto,
-              COUNT(*) FILTER (WHERE ${VALIDA} AND ${NO_CONCRETADA})::int AS no_concretadas
-       FROM (SELECT m.*, CASE WHEN ${ENTRE('m.fecha', 1, 2)} THEN 'a' ELSE 'b' END AS p FROM ml_ordenes m
-             WHERE ${ENTRE('m.fecha', 1, 2)} OR ${ENTRE('m.fecha', 3, 4)}) m ${TASA}
-       GROUP BY p`, P),
-    // Facturación por día (para el gráfico acumulado): el día 1 del período actual contra el día 1 del anterior.
-    db.query(
-      `SELECT CASE WHEN ${ENTRE('m.fecha', 1, 2)} THEN 'a' ELSE 'b' END AS p,
-              (m.fecha::date - CASE WHEN ${ENTRE('m.fecha', 1, 2)} THEN $1::date ELSE $3::date END)::int AS dia,
-              SUM(${USD})::float AS monto
-       FROM ml_ordenes m ${TASA}
-       WHERE ${VALIDA} AND (${ENTRE('m.fecha', 1, 2)} OR ${ENTRE('m.fecha', 3, 4)})
-       GROUP BY 1, 2`, P),
-    db.query(
-      `SELECT k.nickname AS cuenta,
-              COUNT(*) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)})::int AS ventas,
-              COALESCE(SUM(${USD}) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)}), 0)::float AS monto,
-              COUNT(*) FILTER (WHERE ${ENTRE('m.fecha', 3, 4)})::int AS antes
-       FROM ml_ordenes m JOIN ml_conexiones k ON k.id = m.conexion_id ${TASA}
-       WHERE ${VALIDA} AND (${ENTRE('m.fecha', 1, 2)} OR ${ENTRE('m.fecha', 3, 4)})
-       GROUP BY k.nickname ORDER BY ventas DESC`, P),
-    // Más vendidos por título de la publicación (sin inventario no hay «producto»: es lo que vende en ML).
-    db.query(
-      `SELECT d->>'titulo' AS titulo,
-              COALESCE(SUM((d->>'cantidad')::int) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)}), 0)::int AS unidades,
-              COALESCE(SUM((d->>'cantidad')::int) FILTER (WHERE ${ENTRE('m.fecha', 3, 4)}), 0)::int AS antes
-       FROM ml_ordenes m, jsonb_array_elements(COALESCE(m.detalle, '[]'::jsonb)) d
-       WHERE ${VALIDA} AND (${ENTRE('m.fecha', 1, 2)} OR ${ENTRE('m.fecha', 3, 4)}) AND d->>'titulo' IS NOT NULL
-       GROUP BY 1 HAVING COALESCE(SUM((d->>'cantidad')::int) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)}), 0) > 0
-       ORDER BY unidades DESC, titulo LIMIT 10`, P),
-    // ¿Las ventas guardadas llegan al inicio del período anterior? (si no, la comparación sale corta y se avisa).
-    db.query(`SELECT MIN(fecha) <= $1::date AS alcanza FROM ml_ordenes`, [r.antesDesde]),
-  ])
-  const vacio: Cifras = { ventas: 0, unidades: 0, monto: 0, noConcretadas: 0 }
-  const de = (p: 'a' | 'b'): Cifras => {
-    const x = cifras.rows.find(f => f.p === p)
-    return x ? { ventas: x.ventas, unidades: x.unidades, monto: x.monto, noConcretadas: x.no_concretadas } : vacio
-  }
-  // Serie acumulada: tantos días como el período actual (hasta hoy) y el anterior completo hasta el mismo largo.
-  const dias = Math.round((Date.parse(r.hasta) - Date.parse(r.desde)) / 864e5) + 1
-  const diasAntes = Math.round((Date.parse(r.antesHasta) - Date.parse(r.antesDesde)) / 864e5) + 1
-  const largo = Math.max(dias, diasAntes)
-  const a = new Array(largo).fill(0), b = new Array(largo).fill(0)
-  for (const f of serie.rows) {
-    if (f.dia < 0 || f.dia >= largo) continue
-    if (f.p === 'a') a[f.dia] += f.monto; else b[f.dia] += f.monto
-  }
-  let sa = 0, sb = 0
-  const puntos = a.map((_, i) => {
-    sa += a[i]; sb += b[i]
-    return { dia: i + 1, actual: i < dias ? Math.round(sa * 100) / 100 : null, anterior: i < diasAntes ? Math.round(sb * 100) / 100 : null }
-  })
-  return { actual: de('a'), anterior: de('b'), serie: puntos, cuentas: cuentas.rows, top: top.rows, historial: !!hist.rows[0]?.alcanza }
+  const { rows } = await db.query(
+    `SELECT x.titulo AS nombre, x.unidades, x.monto, x.antes,
+            (SELECT a.imagen FROM ml_stock_alertas a WHERE a.titulo = x.titulo AND a.imagen IS NOT NULL ORDER BY a.actualizado_at DESC LIMIT 1) AS foto
+     FROM (SELECT d->>'titulo' AS titulo,
+                  COALESCE(SUM((d->>'cantidad')::int) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)}), 0)::int AS unidades,
+                  0::float AS monto,
+                  COALESCE(SUM((d->>'cantidad')::int) FILTER (WHERE ${ENTRE('m.fecha', 3, 4)}), 0)::int AS antes
+           FROM ml_ordenes m, jsonb_array_elements(COALESCE(m.detalle, '[]'::jsonb)) d
+           WHERE ${VALIDA} AND (${ENTRE('m.fecha', 1, 2)} OR ${ENTRE('m.fecha', 3, 4)}) AND d->>'titulo' IS NOT NULL
+           GROUP BY 1 HAVING COALESCE(SUM((d->>'cantidad')::int) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)}), 0) > 0
+           ORDER BY unidades DESC, titulo LIMIT ${Number(limite)}) x
+     ORDER BY x.unidades DESC, x.nombre`, P)
+  return rows.map((x, i) => ({ id: -(i + 1), nombre: x.nombre as string, unidades: x.unidades as number, monto: 0, antes: x.antes as number, foto: (x.foto as string | null) ?? null }))
 }
 
 export interface Agotada {

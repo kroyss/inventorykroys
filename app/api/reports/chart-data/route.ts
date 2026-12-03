@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { apiError } from '@/lib/apiError'
 import { getSessionDb, unauthorized, forbidden } from '@/lib/session'
 import { puede } from '@/lib/permisos'
+import { inventarioFase1 } from '@/lib/modulos'
+import { comoVentasML } from '@/lib/negocioML'
 
 export async function GET(req: NextRequest) {
   const { session, db } = await getSessionDb()
@@ -86,8 +88,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Trunc inválido' }, { status: 400 })
   }
 
+  // 02-12: fase 1 del inventario → las mismas consultas sobre las ventas de MercadoLibre (lib/negocioML.ts).
+  const fuente = inventarioFase1(session.user) ? comoVentasML : (sql: string) => sql
   try {
-    const { rows } = await db.query(`
+    const { rows } = await db.query(fuente(`
       SELECT
         to_char(DATE_TRUNC('${trunc}', COALESCE(s.processed_at, s.created_at)), ${FMT[trunc]}) AS periodo,
         COALESCE(SUM(s.total_amount), 0)              AS ventas,
@@ -110,8 +114,8 @@ export async function GET(req: NextRequest) {
         AND ${rangeSql}
       GROUP BY periodo
       ORDER BY periodo ASC
-    `, queryParams)
-    const { rows: prevRows } = await db.query(`
+    `), queryParams)
+    const { rows: prevRows } = await db.query(fuente(`
       SELECT to_char(DATE_TRUNC('${trunc}', COALESCE(s.processed_at, s.created_at) + ${shiftSql}), ${FMT[trunc]}) AS periodo,
              COALESCE(SUM(s.total_amount), 0) AS ventas,
              COALESCE(SUM(si_cost.costo), 0)  AS costos,
@@ -131,7 +135,7 @@ export async function GET(req: NextRequest) {
         AND ${prevSql}
       GROUP BY periodo
       ORDER BY periodo ASC
-    `, queryParams)
+    `), queryParams)
     const { rows: ejeRows } = await db.query(
       `SELECT to_char(g, ${FMT[trunc]}) AS label FROM generate_series(${ejeSql}) g ORDER BY g`, queryParams)
     // Dónde está «ahora» en el eje: la línea de este período llega hasta ahí; después, solo la gris.

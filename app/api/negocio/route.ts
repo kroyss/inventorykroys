@@ -4,13 +4,13 @@ import { getSessionDb, unauthorized, forbidden } from '@/lib/session'
 import { tieneModulo } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
 import { COUNTRY_TZ, currentDate } from '@/lib/tz'
-import { rangoInicio, moverFecha } from '@/lib/rangoInicio'
-import { agotadasNegocio, enviosNegocio, resumenNegocio } from '@/lib/negocioML'
+import { moverFecha } from '@/lib/rangoInicio'
+import { agotadasNegocio, enviosNegocio } from '@/lib/negocioML'
 
-// GET /api/negocio?period=today|month|quarter|year|custom&date_from&date_to → «Tu negocio» (lib/negocioML.ts): ventas de
-//     ML del período contra el anterior, por cuenta, más vendidos y agotadas. Solo lectura.
-// GET /api/negocio?envios=YYYY-MM → cobros de envíos de ese mes (consulta la facturación de ML: se pide a mano).
-// Módulo negocio_ml (en prueba) + permiso «Ver costos y ganancias» (muestra montos, como el Inicio completo).
+// Reportes de la FASE 1 del inventario (02-12, lib/negocioML.ts, components/reportes/ReportesFase1.tsx). Solo lectura.
+// GET /api/negocio?agotadas=1 → agotadas en ML que se vendían (últimos 30 días).
+// GET /api/negocio?envios=YYYY-MM → cobros de envíos de ese mes (consulta la facturación de ML: se pide a mano). Solo VE.
+// Módulo negocio_ml + cuentas de ML + permiso «Ver costos y ganancias» (muestra montos).
 export async function GET(req: NextRequest) {
   const { session, db } = await getSessionDb()
   if (!session || !db) return unauthorized()
@@ -21,14 +21,13 @@ export async function GET(req: NextRequest) {
   try {
     const envios = q.get('envios')
     if (envios !== null) {
-      // Por defecto el último mes cerrado (ML factura los envíos del mes en los primeros días del siguiente). Solo VE.
+      // Por defecto el último mes cerrado (ML factura los envíos del mes en los primeros días del siguiente).
       if (u.country !== 'VE') return NextResponse.json({ error: 'Los cobros de envíos son de MercadoEnvíos Venezuela' }, { status: 400 })
       const mes = /^\d{4}-\d{2}$/.test(envios) ? envios : moverFecha(currentDate(tz).slice(0, 8) + '01', -1).slice(0, 7)
       return NextResponse.json(await enviosNegocio(db, mes))
     }
-    const r = rangoInicio(q.get('period'), q.get('date_from'), q.get('date_to'), tz)
-    const [resumen, agotadas] = await Promise.all([resumenNegocio(db, r), agotadasNegocio(db)])
-    return NextResponse.json({ rango: r, ...resumen, agotadas, moneda: u.country === 'CO' ? 'COP' : 'USD' })
+    if (q.get('agotadas') !== null) return NextResponse.json({ agotadas: await agotadasNegocio(db) })
+    return NextResponse.json({ error: 'Falta ?agotadas=1 o ?envios=' }, { status: 400 })
   } catch (err) {
     return apiError(err)
   }

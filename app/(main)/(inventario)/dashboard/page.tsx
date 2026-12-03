@@ -1,8 +1,9 @@
 import { getServerSession } from 'next-auth'
+import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
 import DashboardAdmin from '@/components/dashboard/DashboardAdmin'
 import DashboardUser  from '@/components/dashboard/DashboardUser'
-import { tieneModulo } from '@/lib/modulos'
+import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import { esDuenoPlataforma } from '@/lib/empresa'
 import { puede, rutaPermitida } from '@/lib/permisos'
 import { deApi } from '@/lib/inicial'
@@ -17,6 +18,18 @@ export const metadata = { title: 'Inicio' }
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions)
   const country = session!.user.country
+
+  // 02-12: fase 1 del inventario → el mismo Inicio con las ventas de MercadoLibre (chart-data y bloques las devuelven).
+  // Sin «Para hoy», bonos ni Primeros pasos del inventario: eso es de la fase 2. Muestra montos: admin o «Ver costos».
+  if (inventarioFase1(session!.user)) {
+    if (!puede(session!.user, 'costos')) redirect('/automatizaciones')
+    const chart = await deApi<ChartData>(grafico, '/api/reports/chart-data?period=month')
+    const vacio: Summary = { active_products: 0, sales_count_month: 0, sales_amount_month: 0, costs_month: 0, profit_month: 0, profit_pct: 0,
+      low_stock_alerts: 0, no_stock: 0, pending_sales: 0, in_transit: 0, remate_count: 0, reposicion_count: 0, last_month_sales_amount: 0, last_month_profit_amount: 0 }
+    const sinAcciones: AccionesInicioConfig = { country, ventas: false, porConfirmar: false, despachos: false, verificarPagos: false, compras: false,
+      comprasEtapas: false, comprasEditar: false, importaciones: false, inventario: false, reponer: false, tasa: null }
+    return <DashboardAdmin inicial={{ summary: vacio, chart }} country={country} bonos={false} reportes={false} acciones={sinAcciones} faseUno />
+  }
 
   // 14-11: el bono se ve con el módulo Y el permiso «Ver el bono» (cada empleado por separado; el admin siempre).
   const bonos   = tieneModulo(session!.user, 'bonos') && puede(session!.user, 'ver_bono')

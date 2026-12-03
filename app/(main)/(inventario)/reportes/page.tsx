@@ -2,13 +2,19 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import ReportesClient from '@/components/reportes/ReportesClient'
-import { tieneModulo, conConteos } from '@/lib/modulos'
+import ReportesFase1 from '@/components/reportes/ReportesFase1'
+import { tieneModulo, conConteos, inventarioFase1 } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
 
 export const metadata = { title: 'Reportes' }
 
 export default async function ReportesPage() {
   const session = await getServerSession(authOptions)
+  // 02-12: fase 1 del inventario → los reportes que salen solos de MercadoLibre (agotadas, cobros de envíos).
+  if (session && inventarioFase1(session.user)) {
+    if (!puede(session.user, 'costos')) redirect('/automatizaciones')
+    return <ReportesFase1 pais={session.user.country} />
+  }
   if (!session || !puede(session.user, 'ver_reportes')) redirect('/dashboard')
   return <ReportesClient analisisStock={tieneModulo(session.user, 'analisis_stock')} conteos={conConteos(session.user)} importaciones={tieneModulo(session.user, 'importaciones')}
     despachaVE={session.user.country === 'VE' && tieneModulo(session.user, 'despachos')}

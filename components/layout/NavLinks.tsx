@@ -24,7 +24,6 @@ const allLinks: { href: string; label: string; countries: Country[]; espacio?: E
   // Ajustes, Usuarios y Plataforma viven en el menú de la cuenta (UserMenu).
   // ── Automatizaciones ──
   { href: '/automatizaciones', label: 'Inicio',     countries: ['VE', 'CO'], espacio: 'automatizaciones' },
-  { href: '/negocio',          label: 'Tu negocio', countries: ['VE', 'CO'], espacio: 'automatizaciones' },   // 02-12: módulo negocio_ml (en prueba)
   // Pagos ME primero, antes que Despachos (23-10, pedido del dueño: se verifica el pago antes de despachar). Solo con las
   // ventas de ML; con ventas cargadas va en el menú de la cuenta.
   { href: '/pagos-me',         label: 'Pagos ME',   countries: ['VE'],       espacio: 'automatizaciones', soloDesdeML: true },

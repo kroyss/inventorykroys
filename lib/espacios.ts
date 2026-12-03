@@ -5,7 +5,7 @@
 // El espacio lo decide la ruta; la cuenta, la empresa y los datos son los mismos.
 export type Espacio = 'inventario' | 'automatizaciones'
 
-const RUTAS_AUTOMATIZACIONES = ['/automatizaciones', '/negocio', '/despachos', '/reportador', '/preguntas', '/mensajes', '/calificaciones', '/alertas-stock', '/cuentas-ml', '/mis-avisos']
+const RUTAS_AUTOMATIZACIONES = ['/automatizaciones', '/despachos', '/reportador', '/preguntas', '/mensajes', '/calificaciones', '/alertas-stock', '/cuentas-ml', '/mis-avisos']
 
 export function espacioDe(pathname: string): Espacio {
   return RUTAS_AUTOMATIZACIONES.some(r => pathname === r || pathname.startsWith(r + '/'))
@@ -16,7 +16,8 @@ export function espacioDe(pathname: string): Espacio {
 /** El espacio en que se está: la empresa sin el módulo inventario vive siempre en
  *  Automatizaciones (también en Usuarios, Aprendizaje…, que no son de ningún espacio). */
 export function espacioActual(pathname: string, modulos: string[]): Espacio {
-  if (!modulos.includes('inventario')) return 'automatizaciones'
+  // 02-12: con la fase 1 del inventario (negocio_ml) también existe el espacio Inventario (recortado).
+  if (!modulos.includes('inventario') && !modulos.includes('negocio_ml')) return 'automatizaciones'
   // Pagos ME es de Automatizaciones donde Despachos trabaja con las ventas de ML (inventario simple);
   // con ventas cargadas (SolucionesMC) sigue en Inventario, al lado de Ventas. (18-11: sin cambios; la conexión se abre
   // desde el menú de la cuenta, que está en los dos espacios.)

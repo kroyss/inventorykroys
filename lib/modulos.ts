@@ -64,9 +64,11 @@ export const MODULOS = {
   presupuestos:       'Presupuestos: cotizaciones imprimibles con logo (cliente, productos, validez); aceptado se pasa a venta (Ventas)',
   metricas:           'Métricas: en el Inicio, con el período del gráfico contra el anterior: más vendidos, cuentas de ML, atención y calificaciones',
   // 22-11 (migración 195): Publicaciones → «Precio vs sistema». En prueba solo SolucionesMC.
-  // 02-12 (el dueño): fase 1 del inventario para los de Automatizaciones: «Tu negocio», solo lectura con las ventas de ML
-  // (ventas, por cuenta, más vendidos, agotadas y cobros de envíos). No escribe nada. En prueba solo en DEMO y EmpresaPruebas.
-  negocio_ml:         'Tu negocio (fase 1 del inventario, en prueba): ventas de MercadoLibre, por cuenta, más vendidos, agotadas y cobros de envíos, solo lectura',
+  // 02-12 (el dueño): FASE 1 del inventario para los de Automatizaciones. Abre el MISMO espacio Inventario, recortado a lo
+  // que se llena solo con MercadoLibre (Inicio, Reportes, Publicaciones), solo lectura. NO prende «inventario» (que
+  // cambia Por confirmar, Pagos ME, la IA…): todo lo que pregunta por «inventario» sigue igual. Fase 2 = prender «inventario».
+  // En prueba solo en DEMO y EmpresaPruebas. (La clave queda negocio_ml para no tocar la base.)
+  negocio_ml:         'Inventario fase 1 (en prueba): el espacio Inventario con lo que se llena solo desde MercadoLibre (Inicio, Reportes, Publicaciones), sin registrar ventas ni stock',
   precio_vs_ml:       'Precio vs sistema: el precio de cada publicación de ML contra el precio con exceso del sistema, y ponerlo en ML por la cola (VE, con inventario)',
 } as const
 
@@ -98,7 +100,6 @@ export const MODULO_DE_RUTA: Record<string, Modulo> = {
   '/publicaciones/precios':   'precio_vs_ml',
   '/productos/catalogo':      'catalogo_pdf',
   '/ventas/presupuestos':     'presupuestos',
-  '/negocio':                 'negocio_ml',
 }
 
 /** Empresa que solo tiene el Radar: no tiene nada que ver en el Sistema. */
@@ -128,11 +129,20 @@ export function conConteos(user: { modulos?: string[] } | null | undefined) {
 
 export function tieneModulo(user: { modulos?: string[] } | null | undefined, modulo: Modulo) {
   const m = user?.modulos
-  return !!m && (m.includes(modulo) || (CON_INVENTARIO.includes(modulo) && m.includes('inventario')))
+  return !!m && (m.includes(modulo) || (CON_INVENTARIO.includes(modulo) && m.includes('inventario'))
+    || (modulo === 'publicaciones' && m.includes('negocio_ml')))   // 02-12: fase 1 trae Mis publicaciones
 }
+
+/** Fase 1 del inventario (02-12): el espacio Inventario recortado, sin el módulo «inventario». */
+export const inventarioFase1 = (user: { modulos?: string[] } | null | undefined) =>
+  !!user?.modulos?.includes('negocio_ml') && !user.modulos.includes('inventario')
+/** Lo del espacio Inventario que en fase 1 NO aparece (registro de ventas, stock, compras, productos, finanzas, ajustes). */
+const FUERA_DE_FASE1 = ['/ventas', '/facturas', '/inventario', '/compras', '/productos', '/finanzas', '/tasas', '/vincular-ml', '/recepcion', '/hoja-inventario']
+export const fueraDeFase1 = (ruta: string) => FUERA_DE_FASE1.some(r => ruta === r || ruta.startsWith(r + '/') || ruta.startsWith(r + '?'))
 
 /** ¿La ruta del menú está habilitada para estos módulos? */
 export function rutaHabilitada(href: string, modulos: string[]) {
+  if (inventarioFase1({ modulos }) && fueraDeFase1(href)) return false
   const m = MODULO_DE_RUTA[href]
   return !m || tieneModulo({ modulos }, m)
 }

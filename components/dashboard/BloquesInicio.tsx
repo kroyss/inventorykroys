@@ -9,7 +9,7 @@ import { FotoProducto } from '@/components/ui/FotoProducto'
 // y con SU MISMO período (Hoy / Mes / Trim. / Año / fechas). Carga después del resto para que el Inicio abra igual de
 // rápido. Qué trae lo decide el servidor: quien ve costos, todo; el empleado con Reportes y sin costos, lo que no
 // muestra plata (sin cuentas de ML), en el mes.
-interface Top { id: number; nombre: string; unidades: number; monto?: number; antes: number }
+interface Top { id: number; nombre: string; unidades: number; monto?: number; antes: number; foto?: string | null }
 interface Datos {
   rango: RangoInicio
   top: Top[] | null
@@ -17,6 +17,7 @@ interface Datos {
   calificaciones: { positivas: number; neutrales: number; negativas: number; antes_negativas: number; contradictorias: number } | null
   historialML: boolean
   atencion: { actual: CifrasAtencion; anterior: CifrasAtencion } | null
+  fase1?: boolean   // 02-12: fase 1 del inventario: más vendidos por publicación de ML
 }
 const n = (x: number) => x.toLocaleString('es-VE')
 /** 20-11: el monto de cada cuenta en $ (como todo el Inicio); en VE, los Bs al lado, chicos. */
@@ -126,19 +127,23 @@ export default function BloquesInicio({ period, dateFrom, dateTo, reportes, caye
       {(d.top || (d.cuentas && d.cuentas.length > 0) || caen != null || a || c) && (
         <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
           {d.top && (
-            <Seccion titulo="Más vendidos" ayuda={`Unidades del período, ${contra}.`}>
+            <Seccion titulo="Más vendidos" ayuda={d.fase1 ? `Unidades vendidas en MercadoLibre por publicación, ${contra}.` : `Unidades del período, ${contra}.`}>
               <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
                 {!d.top.length ? (
                   <div className="px-4 py-8 text-center">
                     <p className="text-sm font-medium text-neutral-700">Todavía no hay ventas en este período</p>
-                    <p className="mt-0.5 text-xs text-neutral-500">Se cuentan las ventas procesadas en Ventas.</p>
+                    <p className="mt-0.5 text-xs text-neutral-500">{d.fase1 ? 'Se cuentan tus ventas de MercadoLibre.' : 'Se cuentan las ventas procesadas en Ventas.'}</p>
                   </div>
                 ) : (
                   <ol className="divide-y divide-neutral-100">
                     {d.top.map((p, i) => (
                       <li key={p.id} className="flex items-center gap-3 px-4 py-2.5">
                         <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold num ${i === 0 ? 'bg-amber-100 text-amber-800' : i < 3 ? 'bg-neutral-100 text-neutral-700' : 'text-neutral-400'}`}>{i + 1}</span>
-                        <FotoProducto id={p.id} nombre={p.nombre} />
+                        {d.fase1
+                          ? (p.foto
+                              ? <img src={p.foto} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-md border border-neutral-200 bg-white object-contain" />
+                              : <span className="h-9 w-9 shrink-0 rounded-md border border-neutral-200 bg-neutral-100" aria-hidden />)
+                          : <FotoProducto id={p.id} nombre={p.nombre} />}
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm text-neutral-900" title={p.nombre}>{p.nombre}</p>
                           {conBarras && <div className="mt-1.5 h-1 rounded-full bg-neutral-100">
@@ -158,7 +163,7 @@ export default function BloquesInicio({ period, dateFrom, dateTo, reportes, caye
                     ))}
                   </ol>
                 )}
-                {reportes && (
+                {reportes && !d.fase1 && (
                   <Link href={verTodos} className="flex items-center justify-between border-t border-neutral-100 bg-neutral-50 px-4 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100">
                     <span>Ver todos los productos</span><span aria-hidden>→</span>
                   </Link>
