@@ -315,7 +315,7 @@ export default function ReportesFase1({ pais, inicial }: { pais: string; inicial
           <li><b className="font-medium text-neutral-800">Tendencias</b>: qué productos van subiendo, bajando, son nuevos o dejaron de venderse contra meses anteriores, con su stock de hoy: para saber qué comprar.</li>
           <li><b className="font-medium text-neutral-800">Agotadas que se vendían</b>: publicaciones sin stock en ML que venían vendiendo y cuánto dejaste de vender (estimado).</li>
           {pais === 'VE' && <li><b className="font-medium text-neutral-800">Cobros de envíos ME</b>: lo que MercadoEnvíos debía cobrarte por tus guías del mes pasado contra lo que te facturó.</li>}
-          <li>Estás en el <b className="font-medium text-neutral-800">Inventario Básico</b>: se llena solo desde MercadoLibre. Las ventas fuera de ML, las compras y el stock real llegan con el Modo ✦.</li></>} />
+          <li>Estás en el <b className="font-medium text-neutral-800">Inventario Básico</b>: se llena solo desde MercadoLibre. Las ventas fuera de ML, las compras y el stock real llegan con el Modo Completo.</li></>} />
       <Tabs value={tab} onChange={t => { setUsoPedida(false); setTab(t) }} items={items} />
       {tab === 'ventas' ? <VentasML inicial={pedida ? fechasIniciales : undefined} /> : tab === 'tendencias' ? <TendenciasML /> : tab === 'agotadas' ? <Agotadas /> : <CobrosEnvios />}
     </div>

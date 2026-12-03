@@ -10,7 +10,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
   const s = await sesionPresupuestos()
   if ('error' in s) return s.error
   // 03-12: el Inventario Básico no tiene Ventas: ahí «Aceptado» solo marca el estado.
-  if (inventarioFase1(s.session.user)) return NextResponse.json({ error: 'Pasar a venta llega con el Modo ✦' }, { status: 403 })
+  if (inventarioFase1(s.session.user)) return NextResponse.json({ error: 'Pasar a venta llega con el Modo Completo' }, { status: 403 })
   const id = Number((await params).id)
   const db = await requestConnection(s.db)
   try {

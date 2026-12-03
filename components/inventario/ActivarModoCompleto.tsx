@@ -42,12 +42,12 @@ export default function ActivarModoCompleto({ hasta, hacer, disponible, telegram
       Probar 15 días gratis
     </button>
     {abierta && (
-      <Ventana titulo={listo ? 'Modo ✦ activado' : 'Activar el Modo ✦'} onCerrar={() => { if (!enviando) { setAbierta(false); if (listo) router.push(listo.destino) } }}>
+      <Ventana titulo={listo ? 'Modo Completo ✦ activado' : 'Activar el Modo Completo ✦'} onCerrar={() => { if (!enviando) { setAbierta(false); if (listo) router.push(listo.destino) } }}>
         {listo ? (
           <div className="space-y-3">
             <p className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-900">
               <span aria-hidden className="text-blue-600">✦</span>
-              <span>Listo: tienes el Modo ✦ hasta el <b className="font-semibold">{fecha(listo.hasta)}</b>. Empieza por traer tus productos desde MercadoLibre.</span>
+              <span>Listo: tienes el Modo Completo hasta el <b className="font-semibold">{fecha(listo.hasta)}</b>. Empieza por traer tus productos desde MercadoLibre.</span>
             </p>
             <div className="flex justify-end">
               <button type="button" onClick={() => { setAbierta(false); router.push(listo.destino); router.refresh() }} className="btn-primary text-sm">Empezar</button>
@@ -69,7 +69,7 @@ export default function ActivarModoCompleto({ hasta, hacer, disponible, telegram
             </div>
             <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-800 hover:bg-neutral-50">
               <input type="checkbox" checked={entendido} onChange={e => setEntendido(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>Entiendo que el Modo ✦ necesita estos pasos para que mis números sean reales.</span>
+              <span>Entiendo que el Modo Completo necesita estos pasos para que mis números sean reales.</span>
             </label>
             {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

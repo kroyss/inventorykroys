@@ -1346,7 +1346,8 @@ una está en [Notas ⓘ de cada pantalla](#20-notas--de-cada-pantalla).
 El **Inventario Básico** es el mismo espacio Inventario, pero **se llena solo con lo que ya está en tu MercadoLibre**: no
 cargas productos, no registras ventas ni llevas stock. Arriba, en el selector de espacios, sale **Inventario** como
 siempre (con un punto verde hasta que entras la primera vez). Viene con
-Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo ✦, al Inicio del Inventario). Trae:
+Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo Completo, al Inicio del Inventario). En el
+celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y Modo ✦** (lo demás en **Más**). Trae:
 
 - **Inicio:** **Vendiste en MercadoLibre** (monto en dólares; las ventas en bolívares se pasan con el BCV del día de la
   venta), **Ventas en ML**, unidades y ticket promedio contra el período anterior, el gráfico acumulado de ventas, tus
@@ -1379,7 +1380,8 @@ Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo ✦,
   peso se estima con el promedio, y si ML todavía no factura el mes dice «Aún no lo factura»).
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.
-- **Modo ✦** (con la estrella azul; en el menú; en el celular, en **Más**): explica qué ganas con el Modo ✦ (el inventario completo)
+- **Modo ✦** (con la estrella azul; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al
+  Modo Completo») explica qué ganas con el Modo Completo (el inventario completo)
   (ganancia real por venta, rentabilidad de cada producto, ventas fuera de MercadoLibre, en Venezuela con Pagos ME: Pagos ME
   pasa a «Por confirmar» dentro de Ventas y cada pago confirmado registra la venta y descuenta el stock, presupuestos completos (también lo que no está en ML, y lo aceptado pasa a venta), stock real sincronizado con ML,
   kits y combos, análisis y reposición sobre tu stock real, compras, conteos, «Para hoy» y reportes con Excel) y qué

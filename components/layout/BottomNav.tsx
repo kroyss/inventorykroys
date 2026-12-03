@@ -4,7 +4,7 @@ import Link from '@/components/ui/Link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import type { UserRole, Country } from '@/lib/types'
-import { rutaHabilitada } from '@/lib/modulos'
+import { rutaHabilitada, inventarioFase1 } from '@/lib/modulos'
 import { puede, rutaPermitida, listaPagosEnVentas } from '@/lib/permisos'
 import { espacioActual } from '@/lib/espacios'
 import { pestanasML, enPublicaciones, inicioPublicaciones } from '@/components/productos/PublicacionesMLTabs'
@@ -86,6 +86,15 @@ const MORE_AUTO: NavItem[] = [
   { href: '/novedades',        label: 'Novedades',   icon: 'novedades',   countries: ['VE', 'CO'] },
 ]
 
+// 03-12 (el dueño): el Inventario Básico tenía en la barra solo Inicio (Ventas y Compras no son del Básico). Ahora, como
+// Automatizaciones (Inicio + 3), lleva sus cuatro: Inicio, Publicaciones, Reportes y Modo ✦; lo demás en «Más».
+const PRIMARY_BASICO: NavItem[] = [
+  { href: '/dashboard',     label: 'Inicio',        icon: 'inicio',     countries: ['VE', 'CO'] },
+  { href: '/publicaciones', label: 'Publicaciones', icon: 'productos',  countries: ['VE', 'CO'] },
+  { href: '/reportes',      label: 'Reportes',      icon: 'reportes',   countries: ['VE', 'CO'] },
+  { href: '/inventario-completo', label: 'Modo', icon: 'inventario', countries: ['VE', 'CO'] },
+]
+
 export default function BottomNav({ role, permisos, country, modulos }: { role: UserRole; permisos: string[]; country: Country; modulos: string[] }) {
   const u = { role, permisos, modulos }   // 03-12: con modulos, en el Inventario Básico se leen los permisos basico_*
   const nuevoMensajes = useNuevo('modo_total_menu') && modulos.includes('mi_ia') && puede(u, 'automatizaciones_config')
@@ -121,8 +130,10 @@ export default function BottomNav({ role, permisos, country, modulos }: { role: 
 
   const auto    = espacioActual(pathname, modulos) === 'automatizaciones'
   const tieneAuto = modulos.includes('despachos') || modulos.includes('reportador') || modulos.includes('preguntas')
-  const primary = visible(auto ? PRIMARY_AUTO : PRIMARY)
+  const basico  = !auto && inventarioFase1({ modulos })
+  const primary = visible(auto ? PRIMARY_AUTO : basico ? PRIMARY_BASICO : PRIMARY)
   const more    = visible(auto ? MORE_AUTO : MORE).filter(i => i.href !== '/automatizaciones' || tieneAuto)
+    .filter(i => !primary.some(x => x.href === i.href))
   // 18-11: «Publicaciones» lleva a su primera pestaña (Stock vs inventario si la tiene); la clave del menú sigue siendo /publicaciones.
   const destino = (href: string) => href === '/publicaciones' ? inicioPublicaciones({ ...u, modulos, country }) : href
   const activo  = (href: string) => enPublicaciones(pathname) ? href === '/publicaciones' : pathname === href ||
