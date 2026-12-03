@@ -1358,7 +1358,7 @@ Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo ✦,
   «Aceptado» solo marca el estado). Sin Vincular: eso es del Modo Completo.
 - **Reportes:** **Ventas en ML** (todas tus ventas de MercadoLibre sin las canceladas: «Este mes», «Mes pasado», 7 o 30
   días o «Elegir fechas»; ventas, unidades y monto contra el período anterior —en Venezuela en $ con el BCV del día y
-  en Bs—, una tarjeta por cuenta que filtra al tocarla, y la lista de a 50 por página con «Anterior / Siguiente»),
+  en Bs—, una tarjeta por cuenta que filtra al tocarla, y la lista de a 50 por página con «Anterior / Siguiente», con la foto de la publicación vendida en cada venta),
   **Agotadas que se vendían** (publicaciones sin stock en ML que vendieron en los últimos 30 días y cuántas
   ventas dejaste de hacer, estimado) y, en Venezuela, **Cobros de envíos ME** (lo que MercadoEnvíos debía cobrarte por las
   guías del mes pasado, según el peso de cada publicación que trae Pagos ME, contra lo que te facturó; si una guía no tiene
@@ -1739,8 +1739,8 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   productos a futuro: las ventas nuevas siguen llegando a pendientes; lo correcto es cargar su inventario. Abajo,
   **Quitadas por sin inventario** muestra quién y cuándo, con **Devolver** (una o todas) a pendientes.
 - **Presupuestos** (Ventas → ícono de hoja junto a las fechas; viene con el Inventario desde el 03-12-2026, con la marca «Nuevo» hasta el 03-01): cotizaciones para un cliente.
-  **+ Nuevo presupuesto:** cliente (cédula/RIF y teléfono opcionales), productos del inventario (el precio se carga
-  solo y se puede cambiar) o **ítems libres** (servicio, envío), moneda (US$, Bs o pesos), descuento % y cuántos días
+  **+ Nuevo presupuesto:** cliente (cédula/RIF y teléfono opcionales), productos del inventario (con su foto al buscarlos y en cada renglón, como referencia: en la hoja del cliente no
+  sale; el precio se carga solo y se puede cambiar) o **ítems libres** (servicio, envío), moneda (US$, Bs o pesos), descuento % y cuántos días
   vale. **Guardar y ver** muestra la hoja con tu logo; **Guardar PDF** abre la impresión (elige «Guardar como PDF»)
   para mandarlo por WhatsApp. **Datos del negocio:** logo, nombre, RIF/dirección/teléfono y condiciones (pago,
   envíos, garantía), salen en todos. Se marca **Enviado** o **Rechazado**; si el cliente acepta, **Aceptado → pasar a

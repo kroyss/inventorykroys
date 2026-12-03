@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AjustesPresupuesto } from '@/lib/presupuestos'
 
 // Presupuestos (08-11): lista, armar/editar, ver la hoja (Guardar PDF), datos del negocio y pasar a venta.
-export interface ProductoPres { id: number; code: string; name: string; stock: number; precio: number }
+export interface ProductoPres { id: number; code: string; name: string; stock: number; precio: number; foto: string | null }
 type Item = { product_id: number | null; descripcion: string; cantidad: string; precio: string }
 interface Fila { id: number; numero: number; cliente: string; total: number; moneda: string; estado: string; validez_dias: number; creado_at: string; venta: string | null; n_items: number; usuario: string | null }
 interface Pres {
@@ -178,6 +178,8 @@ function Editor({ p, setP, productos, deML, guardando, onGuardar, onCancelar }: 
   const bruto = p.items.reduce((a, i) => a + (num(i.cantidad) || 0) * (num(i.precio) || 0), 0)
   const total = bruto * (1 - (num(p.descuento) || 0) / 100)
   const input = 'w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm'
+  // Foto de referencia de cada renglón (no se guarda: sale del producto o de la publicación con ese título).
+  const fotoDe = (i: Item) => (i.product_id != null ? productos.find(x => x.id === i.product_id) : productos.find(x => x.name === i.descripcion))?.foto ?? null
   return (
     <section className="print:hidden bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-4">
       <h2 className="font-semibold text-neutral-900">{p.numero ? `Presupuesto N° ${p.numero}` : 'Nuevo presupuesto'}</h2>
@@ -197,7 +199,7 @@ function Editor({ p, setP, productos, deML, guardando, onGuardar, onCancelar }: 
             <ul className="absolute z-10 mt-1 w-full bg-white border border-neutral-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
               {sugerencias.map(x => (
                 <li key={x.id}><button type="button" onClick={() => { set({ items: [...p.items, { product_id: deML ? null : x.id, descripcion: x.name, cantidad: '1', precio: String(x.precio).replace('.', ',') }] }); setQ('') }}
-                  className="w-full text-left px-3 py-1.5 text-sm hover:bg-neutral-50 flex justify-between gap-2"><span className="truncate">{x.name}</span><span className="text-xs text-neutral-500 num">{x.stock} u. · {x.precio.toLocaleString('de-DE')}</span></button></li>
+                  className="w-full text-left px-3 py-1.5 text-sm hover:bg-neutral-50 flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-2"><Mini src={x.foto} /><span className="truncate">{x.name}</span></span><span className="text-xs text-neutral-500 num">{x.stock} u. · {x.precio.toLocaleString('de-DE')}</span></button></li>
               ))}
             </ul>
           )}
@@ -210,7 +212,7 @@ function Editor({ p, setP, productos, deML, guardando, onGuardar, onCancelar }: 
               <tbody className="divide-y divide-neutral-100">
                 {p.items.map((i, k) => (
                   <tr key={k}>
-                    <td className="py-1 pr-2"><input value={i.descripcion} maxLength={200} onChange={e => item(k, { descripcion: e.target.value })} className="w-full rounded border border-neutral-200 px-2 py-1 text-sm" />
+                    <td className="py-1 pr-2"><div className="flex items-center gap-2">{(i.product_id != null || deML) && <Mini src={fotoDe(i)} />}<input value={i.descripcion} maxLength={200} onChange={e => item(k, { descripcion: e.target.value })} className="w-full min-w-0 rounded border border-neutral-200 px-2 py-1 text-sm" /></div>
                       {!i.product_id && !deML && <span className="text-[10px] text-neutral-400">ítem libre</span>}</td>
                     <td className="pl-1"><input inputMode="decimal" value={i.cantidad} onChange={e => item(k, { cantidad: e.target.value })} className="w-full rounded border border-neutral-200 px-2 py-1 text-sm text-right num" /></td>
                     <td className="pl-1"><input inputMode="decimal" value={i.precio} onChange={e => item(k, { precio: e.target.value })} className="w-full rounded border border-neutral-200 px-2 py-1 text-sm text-right num" /></td>
@@ -316,4 +318,11 @@ function AjustesModal({ aj, onCerrar, onGuardado }: { aj: AjustesPresupuesto; on
       </div>
     </div>
   )
+}
+
+/** Miniatura del producto (referencia en pantalla; no sale en la hoja del cliente). */
+function Mini({ src }: { src: string | null }) {
+  return src
+    ? <img src={src} alt="" loading="lazy" className="h-8 w-8 shrink-0 rounded border border-neutral-200 bg-white object-contain" />
+    : <span className="h-8 w-8 shrink-0 rounded border border-neutral-200 bg-neutral-100" aria-hidden />
 }

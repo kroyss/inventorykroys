@@ -103,7 +103,7 @@ export async function enviosNegocio(db: Pool, mes: string) {
  *  del mismo largo, el desglose por cuenta y la lista paginada (`porPagina` por hoja). VE: montos en $ con el BCV del día
  *  (como el Inicio) y también en Bs; CO: en pesos. */
 export const VENTAS_POR_PAGINA = 50
-export interface VentaML { id: string; numero: string; fecha: string; cuenta: string; comprador: string | null; productos: string; unidades: number; monto: number; usd: number | null; moneda: string }
+export interface VentaML { id: string; numero: string; fecha: string; cuenta: string; comprador: string | null; productos: string; unidades: number; monto: number; usd: number | null; moneda: string; foto: string | null }
 export async function ventasML(db: Pool, desde: string, hasta: string, pagina: number, cuenta: string | null) {
   const largo = Math.round((Date.parse(hasta) - Date.parse(desde)) / 864e5) + 1
   const antesHasta = new Date(Date.parse(desde) - 864e5).toISOString().slice(0, 10)
@@ -131,7 +131,9 @@ export async function ventasML(db: Pool, desde: string, hasta: string, pagina: n
     db.query(
       `SELECT m.id::text, COALESCE(m.pack_id, m.id)::text AS numero, to_char(m.fecha, 'YYYY-MM-DD"T"HH24:MI') AS fecha,
               k.nickname AS cuenta, m.comprador, m.productos, ${UNIDADES}::int AS unidades, m.total::float AS monto,
-              CASE WHEN m.moneda = 'VES' THEN (${USD})::float END AS usd, m.moneda
+              CASE WHEN m.moneda = 'VES' THEN (${USD})::float END AS usd, m.moneda,
+              (SELECT c.thumbnail FROM ml_catalogo c WHERE c.item_id = (SELECT i FROM unnest(m.items) i WHERE i NOT LIKE '%:%' LIMIT 1)
+                 AND c.thumbnail IS NOT NULL LIMIT 1) AS foto
        FROM ml_ordenes m JOIN ml_conexiones k ON k.id = m.conexion_id ${TASA}
        WHERE ${VALIDA} AND ($3::text IS NULL OR k.nickname = $3) AND ${ENTRE('m.fecha', 1, 2)}
        ORDER BY m.fecha DESC, m.id DESC LIMIT ${VENTAS_POR_PAGINA} OFFSET ${Math.max(0, pagina - 1) * VENTAS_POR_PAGINA}`,

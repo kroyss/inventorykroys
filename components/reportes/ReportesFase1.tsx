@@ -251,8 +251,9 @@ export function VentasML({ inicial }: { inicial?: { desde: string; hasta: string
             <ul className="divide-y divide-neutral-100 sm:hidden">
               {d.ventas.map(v => (
                 <li key={v.id} className="px-3 py-2.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="line-clamp-2 min-w-0 text-sm text-neutral-900">{v.productos}</p>
+                  <div className="flex items-start gap-3">
+                    <Miniatura src={v.foto} />
+                    <p className="line-clamp-2 min-w-0 flex-1 text-sm text-neutral-900">{v.productos}</p>
                     <span className="num shrink-0 text-sm font-semibold text-neutral-900">{fmtMonto(v.monto, v.usd)}</span>
                   </div>
                   <p className="num mt-0.5 flex flex-wrap gap-x-2 text-[11px] text-neutral-500">
@@ -273,7 +274,7 @@ export function VentasML({ inicial }: { inicial?: { desde: string; hasta: string
                     <tr key={v.id} className="align-top">
                       <td className="num whitespace-nowrap px-4 py-2 text-neutral-700">{diaCorto(v.fecha)} <span className="text-neutral-400">{hora(v.fecha)}</span></td>
                       <td className="px-3 py-2"><span className="num block text-xs text-neutral-700">{v.numero}</span><span className="block text-[11px] text-neutral-500">{v.cuenta}{v.comprador ? ` · ${v.comprador}` : ''}</span></td>
-                      <td className="max-w-md px-3 py-2 text-neutral-900"><span className="line-clamp-2" title={v.productos}>{v.productos}</span></td>
+                      <td className="max-w-md px-3 py-2 text-neutral-900"><div className="flex items-start gap-2.5"><Miniatura src={v.foto} /><span className="line-clamp-2 min-w-0" title={v.productos}>{v.productos}</span></div></td>
                       <td className="num px-3 py-2 text-right text-neutral-700">{n(v.unidades)}</td>
                       <td className="num whitespace-nowrap px-4 py-2 text-right font-medium text-neutral-900">{fmtMonto(v.monto, v.usd)}
                         {v.usd != null && <span className="block text-[11px] font-normal text-neutral-500">Bs {n(Math.round(v.monto))}</span>}</td>
@@ -313,4 +314,11 @@ export default function ReportesFase1({ pais, inicial }: { pais: string; inicial
       {tab === 'ventas' ? <VentasML inicial={pedida ? fechasIniciales : undefined} /> : tab === 'agotadas' ? <Agotadas /> : <CobrosEnvios />}
     </div>
   )
+}
+
+/** Foto de la publicación vendida (ml_catalogo); sin foto, un cuadro gris del mismo tamaño para no correr la lista. */
+function Miniatura({ src }: { src: string | null }) {
+  return src
+    ? <img src={src} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md border border-neutral-200 bg-white object-contain" />
+    : <span className="h-10 w-10 shrink-0 rounded-md border border-neutral-200 bg-neutral-100" aria-hidden />
 }

@@ -27,7 +27,8 @@ export default async function PresupuestosBasicoPage() {
     db.query(`
       SELECT ROW_NUMBER() OVER (ORDER BY c.titulo)::int AS id, c.item_id AS code, c.titulo AS name,
              COALESCE(c.disponible, 0)::int AS stock,
-             COALESCE(ROUND((CASE WHEN c.moneda = 'VES' THEN c.precio / NULLIF(t.bcv, 0) ELSE c.precio END)::numeric, 2), 0)::float AS precio
+             COALESCE(ROUND((CASE WHEN c.moneda = 'VES' THEN c.precio / NULLIF(t.bcv, 0) ELSE c.precio END)::numeric, 2), 0)::float AS precio,
+             c.thumbnail AS foto
       FROM ml_catalogo c
       LEFT JOIN LATERAL (SELECT r.official_rate::float AS bcv FROM venezuela_exchange_rates r
                          ORDER BY r.rate_date DESC, r.created_at DESC LIMIT 1) t ON c.moneda = 'VES'
