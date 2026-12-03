@@ -10,11 +10,12 @@ export const metadata = { title: 'Inventario Completo' }
 // 03-12 (el dueño): en el Inventario Básico, qué gana el cliente si activa el Inventario Completo y qué tiene que cargar
 // y usar para que valga la pena. Es opcional y a pedido (soporte por Telegram). Lo prometido = lo que hoy trae el
 // inventario de un cliente (como SHOPIT_VE); lo exclusivo del equipo del dueño (importaciones, etiquetas, presupuestos,
-// facturas, finanzas, bonos) NO se ofrece. Texto aprobado por el dueño el 03-12.
+// facturas, finanzas, bonos) NO se ofrece. Texto aprobado por el dueño el 03-12; Presupuestos sí (03-12, el dueño: «es una opción sencilla dentro de Ventas»).
 const GANAS: [string, string][] = [
   ['Ganancia real por venta', 'lo que te queda después de la comisión, el envío y el costo del producto.'],
   ['Rentabilidad de cada producto', 'en colores, cuáles te dejan buena ganancia, cuáles quedan justos y cuáles pierden.'],
   ['Ventas fuera de MercadoLibre', 'registra las ventas en tienda, por WhatsApp o en redes. Descuentan del mismo stock y entran en tus reportes.'],
+  ['Presupuestos', 'cotizaciones con tu logo para mandar al cliente; si lo acepta, se pasa a venta con un clic.'],
   ['Stock real sincronizado con ML', 'el sistema lleva tu stock físico y desde ahí actualiza tus publicaciones. Si vendes por fuera, ML se entera.'],
   ['Kits y combos', 'una publicación con varios productos. La venta descuenta cada uno y ML muestra lo que realmente puedes armar.'],
   ['Análisis de ventas, compras y stock de tu negocio completo', 'con tus movimientos de cada día, no solo con lo que vendiste en ML.'],
