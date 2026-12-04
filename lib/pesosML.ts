@@ -9,16 +9,19 @@ import { sinEnteraVieja } from '@/lib/vinculoEntero'
 
 // 04-12: las publicaciones que ya no vienen en la lista del portal (pausadas o terminadas) quedan con su último peso,
 // marcadas 'no_activa'. Para el producto mandan las ACTIVAS (si el dueño cambia el peso en el portal, se refleja en la
-// siguiente traída aunque una pausada tenga el viejo); las no activas cuentan solo si el producto no tiene ninguna activa.
+// siguiente traída aunque una pausada tenga el viejo). Las no activas cuentan solo si el producto no tiene ninguna activa
+// Y todavía no tiene peso: llenan lo que falta, nunca cambian un peso que ya está (puesto a mano o traído antes).
 export const PESOS_VINCULADOS = `
   SELECT product_id, MIN(peso_kg) AS mn, MAX(peso_kg) AS mx,
          array_agg(DISTINCT peso_kg::float ORDER BY peso_kg::float) AS todos
   FROM (SELECT pm.product_id, mp.peso_kg, COALESCE(mp.estado = 'no_activa', false) AS inactiva,
-               bool_and(COALESCE(mp.estado = 'no_activa', false)) OVER (PARTITION BY pm.product_id) AS todas_inactivas
+               bool_and(COALESCE(mp.estado = 'no_activa', false)) OVER (PARTITION BY pm.product_id) AS todas_inactivas,
+               pd.weight_kg IS NULL OR pd.weight_kg <= 0 AS sin_peso
         FROM product_ml_codes pm
+        JOIN products pd ON pd.id = pm.product_id
         JOIN me_productos mp ON mp.publicacion = 'MLV' || split_part(pm.ml_code, ':', 1)
         WHERE pm.is_active AND pm.unidades = 1 AND mp.peso_kg > 0 AND ${sinEnteraVieja('pm')}) v
-  WHERE NOT inactiva OR todas_inactivas
+  WHERE NOT inactiva OR (todas_inactivas AND sin_peso)
   GROUP BY product_id`
 
 /** Pasa a los productos el peso del portal (después de cada traída de pesos). Devuelve cuántos cambiaron. */

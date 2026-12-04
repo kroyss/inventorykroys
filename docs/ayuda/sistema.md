@@ -1388,7 +1388,8 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   publicación (Inventario). Las publicaciones pausadas o terminadas **conservan su último peso** (el portal solo lista las
   activas, pero una pausada no pierde su peso en MercadoEnvíos): sus guías de meses pasados no quedan «sin peso». Si se
   cambia un peso en el portal, entra con la siguiente traída de pesos (la primera del día de Pagos ME o «Actualizar
-  pesos»); para el peso de los productos mandan las publicaciones activas. Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
+  pesos»); para el peso de los productos mandan las publicaciones activas, y una pausada solo llena un producto que todavía
+  no tiene peso (nunca cambia uno puesto a mano o traído antes). Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
   envíos del mes; cobro a destino no), la suma en bolívares a la tasa BCV de cada día, cierra el mes el último día (por la
   fecha de cada venta) y cobra el total como «Cargo especial» hacia el día 6 o 7 del mes siguiente. **Aquí se calcula igual** (04-12-2026): cada guía en
   bolívares a la tasa BCV del día de su venta («Debía cobrar» muestra $ y Bs) y se compara con lo facturado en bolívares; en
