@@ -8,7 +8,6 @@ import { Combobox } from '@/components/ui/Combobox'
 import { parseLocalDate } from '@/lib/tz'
 import { usePersistedTab } from '@/lib/usePersistedTab'
 import { DateField, MonthField } from '@/components/ui/DateField'
-import CostosML from '@/components/finanzas/CostosML'
 import { EncabezadoInfo } from '@/components/ui/Info'
 
 const CURRENCIES = ['USD', 'COP', 'VES'] as const
@@ -47,13 +46,13 @@ interface Capital {
   totalCost: number; totalSale: number
 }
 
-type Tab = 'movimientos' | 'cierre' | 'capital' | 'cuentas' | 'costos_ml'
+// 04-12 (el dueño): «Costos ML» se mudó a Reportes → Cobros de envíos ME (un solo cálculo, no dos versiones).
+type Tab = 'movimientos' | 'cierre' | 'capital' | 'cuentas'
 const TAB_LABELS: Record<Tab, string> = {
   movimientos: 'Movimientos',
   cierre:      'Cierre mensual',
   capital:     'Capital / Liquidez',
   cuentas:     'Cuentas',
-  costos_ml:   'Costos ML',
 }
 
 /** 12-11 (rapidez): la primera carga viene en el HTML (los mismos GET de la API). Movimientos y cierre solo
@@ -62,7 +61,10 @@ export type FinanzasInicial = { month: string; accounts: unknown; categories: un
 
 export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasInicial | null }) {
   const confirm = useConfirm()
-  const [tab, setTab] = usePersistedTab<Tab>('tab:finanzas', 'movimientos')
+  const [tabGuardada, setTab] = usePersistedTab<Tab>('tab:finanzas', 'movimientos')
+  // Quien la tenía guardada en «Costos ML» (ya no existe) vuelve a Movimientos, con el aviso de dónde quedó.
+  const tab: Tab = tabGuardada in TAB_LABELS ? tabGuardada : 'movimientos'
+  const venia = !(tabGuardada in TAB_LABELS)
 
   const [accounts,   setAccounts]   = useState<FinanceAccount[]>([])
   const [categories, setCategories] = useState<FinanceCategory[]>([])
@@ -138,15 +140,19 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
   return (
     <div className="space-y-4">
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
-      <EncabezadoInfo info={<><li>De toda la organización: Venezuela y Colombia juntas, en dólares.</li><li><b className="font-medium text-neutral-800">Movimientos</b>: ingresos y gastos del mes, por país. <b className="font-medium text-neutral-800">Cierre mensual</b>: cómo terminó cada mes.</li><li><b className="font-medium text-neutral-800">Capital / Liquidez</b>: cuánto hay en las cuentas, aparte las reservas. <b className="font-medium text-neutral-800">Costos ML</b>: los envíos de ML contra lo facturado.</li></>} title="Finanzas" subtitle="De toda la organización: Venezuela y Colombia juntas, en USD" />
+      <EncabezadoInfo info={<><li>De toda la organización: Venezuela y Colombia juntas, en dólares.</li><li><b className="font-medium text-neutral-800">Movimientos</b>: ingresos y gastos del mes, por país. <b className="font-medium text-neutral-800">Cierre mensual</b>: cómo terminó cada mes.</li><li><b className="font-medium text-neutral-800">Capital / Liquidez</b>: cuánto hay en las cuentas, aparte las reservas. Los envíos de ML contra lo facturado están en <b className="font-medium text-neutral-800">Reportes → Cobros de envíos ME</b>.</li></>} title="Finanzas" subtitle="De toda la organización: Venezuela y Colombia juntas, en USD" />
 
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">{error}</div>}
+      {venia && (
+        <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
+          «Costos ML» ahora está en <a href="/reportes?tab=envios" className="font-medium underline">Reportes → Cobros de envíos ME</a>, con la lista de guías y la tabla.
+        </div>
+      )}
 
       {/* Tabs */}
       <Tabs value={tab} onChange={setTab}
-        items={(['movimientos', 'cierre', 'capital', 'cuentas', 'costos_ml'] as Tab[]).map(t => ({ value: t, label: TAB_LABELS[t] }))} />
+        items={(['movimientos', 'cierre', 'capital', 'cuentas'] as Tab[]).map(t => ({ value: t, label: TAB_LABELS[t] }))} />
 
-      {tab === 'costos_ml' && <CostosML />}
 
       {/* ════════ MOVIMIENTOS ════════ */}
       {tab === 'movimientos' && (

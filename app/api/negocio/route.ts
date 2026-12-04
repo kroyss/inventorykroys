@@ -32,7 +32,8 @@ export async function GET(req: NextRequest) {
       const actual = currentDate(tz).slice(0, 7)
       const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(envios) ? envios : moverFecha(actual + '-01', -1).slice(0, 7)
       if (mes > actual) return NextResponse.json({ error: 'Ese mes todavía no empezó' }, { status: 400 })
-      return NextResponse.json(await enviosNegocio(db, mes, mes === actual))
+      // 04-12: quien puede configurar los costos ML también puede editar la tabla de MercadoEnvíos (antes, en Finanzas).
+      return NextResponse.json({ ...(await enviosNegocio(db, mes, mes === actual)), editarTabla: puede(u, 'costos_ml_config') })
     }
     if (q.get('envios_meses') !== null) {
       // 04-12: los meses con guías en Despachos, para el selector de año y mes de «Cobros de envíos ME».

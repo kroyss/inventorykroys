@@ -15,6 +15,8 @@ interface DatosEnvios {
   mes: string; enCurso: boolean; bcv: number | null; bcvFecha: string | null; cuentas: EnviosCuenta[]
   pesos: { publicaciones: number; al: string | null; extension: boolean }
   tabla: TramoCosto[]
+  /** 04-12: puede editar la tabla de MercadoEnvíos (permiso costos_ml_config). */
+  editarTabla?: boolean
 }
 
 const n = (x: number) => x.toLocaleString('de-DE')
@@ -126,6 +128,8 @@ export function CobrosEnvios() {
   const [error, setError] = useState<string | null>(null)
   /** Cuentas con el mes incompleto en Pagos ME a las que se les pidió ver las cifras igual. */
   const [verIgual, setVerIgual] = useState<Set<string>>(new Set())
+  /** Sube al guardar la tabla de MercadoEnvíos: vuelve a calcular el mes. */
+  const [recarga, setRecarga] = useState(0)
 
   useEffect(() => {
     let vivo = true
@@ -149,7 +153,7 @@ export function CobrosEnvios() {
       .catch(e => { console.error('[reportes fase 1] envíos', e); if (vivo) { setD(null); setError(`No se pudieron consultar los cobros de ${nombreMes(mes)}: ${e.message}`) } })
       .finally(() => { if (vivo) setCargando(false) })
     return () => { vivo = false }
-  }, [mes])
+  }, [mes, recarga])
 
   const anios = meses ? [...new Set(meses.map(m => m.slice(0, 4)))] : []
   const anio = mes?.slice(0, 4) ?? anios[0] ?? ''
@@ -249,7 +253,9 @@ export function CobrosEnvios() {
                   )}
                   {c.error && <p className="mt-1 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}</p>}
                   {c.otros.length > 0 && <OtrosCargos c={c} mes={d.mes} />}
-                  <TablaEnvios tabla={d.tabla} columna={c.columna} cuenta={c.cuenta} mes={d.mes} />
+                  {c.miPaginaBs > 0 && <p className="mt-2 text-xs text-neutral-600">Mi página (aparte de los envíos): {bsTxt(c.miPaginaBs)}{c.miPaginaUsd != null && ` (≈ ${usd(c.miPaginaUsd, 2)})`}</p>}
+                  {c.guias.length > 0 && <GuiasCuenta c={c} />}
+                  <TablaEnvios tabla={d.tabla} columna={c.columna} cuenta={c.cuenta} mes={d.mes} editar={!!d.editarTabla} onGuardada={() => setRecarga(x => x + 1)} />
                 </div>
               )
             })}
@@ -281,8 +287,9 @@ const RANGO_COL = { c1: '3–50', c2: '51–150', c3: '+150' } as const
 
 /** 04-12 (el dueño: «la tabla con la que hacemos los cálculos, a manera informativa»). Cerrada; resalta la columna que le
  *  toca a la cuenta por sus envíos del mes. Es la de Ajustes (si la empresa la cambió) o la publicada por ML. */
-function TablaEnvios({ tabla, columna, cuenta, mes }: { tabla: TramoCosto[]; columna: 'c1' | 'c2' | 'c3' | null; cuenta: string; mes: string }) {
+function TablaEnvios({ tabla, columna, cuenta, mes, editar, onGuardada }: { tabla: TramoCosto[]; columna: 'c1' | 'c2' | 'c3' | null; cuenta: string; mes: string; editar: boolean; onGuardada: () => void }) {
   const [abierta, setAbierta] = useState(false)
+  const [editando, setEditando] = useState(false)
   const kg = (v: number) => v.toLocaleString('de-DE', { maximumFractionDigits: 1 })
   const cel = (k: 'c1' | 'c2' | 'c3') => `px-1.5 py-1 text-right tabular-nums ${k === columna ? 'bg-sky-50 font-medium text-sky-800' : ''}`
   return (
@@ -312,8 +319,104 @@ function TablaEnvios({ tabla, columna, cuenta, mes }: { tabla: TramoCosto[]; col
             {columna ? `Resaltada: la columna de ${cuenta} en ${MESES[Number(mes.slice(5, 7)) - 1]} (${RANGO_COL[columna]} envíos). ` : 'Con menos de 3 envíos en el mes la tabla de ML no indica costo. '}
             Precios en dólares por guía; MercadoLibre los pasa a bolívares con la tasa BCV del día de cada venta.
           </p>
+          {editar && !editando && <button type="button" onClick={() => setEditando(true)} className="mt-1.5 text-xs font-medium text-sky-700 underline">Editar la tabla</button>}
+          {editando && <EditarTabla tabla={tabla} onCerrar={() => setEditando(false)} onGuardada={() => { setEditando(false); onGuardada() }} />}
         </div>
       )}
+    </div>
+  )
+}
+
+/** 04-12 (el dueño: «llévalo a Reportes y sácalo de Finanzas»): la lista de guías de la cuenta que tenía Finanzas → Costos ML,
+ *  con de dónde salió cada una (Pagos ME si no pasó por Despachos) y su peso. */
+function GuiasCuenta({ c }: { c: EnviosCuenta }) {
+  const [abierta, setAbierta] = useState(false)
+  const [soloRevisar, setSoloRevisar] = useState(false)
+  const lista = soloRevisar ? c.guias.filter(g => g.sinPeso || g.soloPagos) : c.guias
+  const revisar = c.guias.filter(g => g.sinPeso || g.soloPagos).length
+  return (
+    <div className="mt-3 border-t border-neutral-100 pt-2">
+      <button type="button" onClick={() => setAbierta(a => !a)} aria-expanded={abierta} className="text-xs font-medium text-sky-700 hover:text-sky-900">
+        {abierta ? 'Ocultar las guías' : `Ver las ${n(c.guias.length)} guías`}
+      </button>
+      {abierta && (
+        <div className="mt-2 space-y-1.5">
+          {revisar > 0 && (
+            <label className="flex items-center gap-1.5 text-xs text-neutral-600">
+              <input type="checkbox" checked={soloRevisar} onChange={e => setSoloRevisar(e.target.checked)} />
+              Solo las que conviene revisar ({n(revisar)}: sin peso o fuera de Despachos)
+            </label>
+          )}
+          <div className="max-h-96 overflow-auto rounded-lg border border-neutral-200">
+            <table className="w-full text-xs">
+              <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
+                <tr><th className="p-2 text-left font-normal">Día</th><th className="p-2 text-left font-normal">Guía</th><th className="p-2 text-left font-normal">Productos</th><th className="p-2 text-right font-normal">Peso</th><th className="p-2 text-right font-normal">Costo</th></tr>
+              </thead>
+              <tbody>
+                {lista.map(g => (
+                  <tr key={g.guia} className="border-t border-neutral-100 align-top">
+                    <td className="whitespace-nowrap p-2">{ddmm(g.dia)}</td>
+                    <td className="whitespace-nowrap p-2">{g.guia}
+                      <span className="block text-neutral-400">{[g.carrier, g.venta].filter(Boolean).join(' · ')}</span>
+                      {g.soloPagos && <span className="mt-0.5 inline-block rounded bg-sky-50 px-1 text-[10px] text-sky-800">Pagos ME · no está en Despachos</span>}
+                    </td>
+                    <td className="p-2 text-neutral-600">{g.productos ?? '—'}</td>
+                    <td className="whitespace-nowrap p-2 text-right tabular-nums">{g.peso != null ? `${g.peso.toLocaleString('de-DE', { maximumFractionDigits: 3 })} kg` : <span className="text-amber-700">sin peso</span>}</td>
+                    <td className="whitespace-nowrap p-2 text-right tabular-nums">{usd(g.usd, 2)}{g.estimado && <span className="text-neutral-400" title="Estimada con el promedio"> ~</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {c.sinPeso > 0 && <p className="text-[11px] text-neutral-500">«~» = sin peso, estimada con el promedio. El peso sale del producto de la venta o, si no tiene, del de la publicación en MercadoEnvíos. <a href="/productos/mercadoenvios" className="underline">Cargar pesos</a></p>}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Editor de la tabla de MercadoEnvíos (antes en Finanzas → Costos ML). Cámbiala solo si ML publica una nueva. */
+function EditarTabla({ tabla, onCerrar, onGuardada }: { tabla: TramoCosto[]; onCerrar: () => void; onGuardada: () => void }) {
+  const [filas, setFilas] = useState(tabla.map(t => ({ maxKg: String(t.maxKg), c1: String(t.c1), c2: String(t.c2), c3: String(t.c3) })))
+  const [msg, setMsg] = useState<string | null>(null)
+  const [guardando, setGuardando] = useState(false)
+  const num = (v: string) => Number(v.replace(',', '.'))
+  const guardar = async () => {
+    const t = filas.filter(f => f.maxKg.trim()).map(f => ({ maxKg: num(f.maxKg), c1: num(f.c1), c2: num(f.c2), c3: num(f.c3) }))
+    if (!t.length || t.some(x => [x.maxKg, x.c1, x.c2, x.c3].some(v => !Number.isFinite(v) || v < 0) || x.maxKg <= 0)) { setMsg('Revisa los números: cada fila necesita peso y los 3 precios.'); return }
+    setGuardando(true); setMsg(null)
+    try {
+      const r = await fetch('/api/negocio/tabla-envios', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tabla: t }) })
+      const j = await r.json().catch(() => ({}))
+      if (!r.ok) { console.error('[cobros envíos] guardar tabla', j); setMsg(j.error ?? 'No se pudo guardar la tabla'); return }
+      onGuardada()
+    } catch (e) { console.error('[cobros envíos] guardar tabla', e); setMsg('No se pudo guardar la tabla: revisa tu conexión') }
+    finally { setGuardando(false) }
+  }
+  const campo = (i: number, k: 'maxKg' | 'c1' | 'c2' | 'c3') => (
+    <input value={filas[i][k]} inputMode="decimal" aria-label={k === 'maxKg' ? 'Hasta kg' : `Precio ${RANGO_COL[k]}`}
+      onChange={e => setFilas(fs => fs.map((f, j) => j === i ? { ...f, [k]: e.target.value } : f))}
+      className="w-full rounded border border-neutral-300 px-1.5 py-1 text-right text-xs" />
+  )
+  return (
+    <div className="mt-2 rounded-lg border border-neutral-200 bg-neutral-50 p-2.5">
+      <p className="text-[11px] text-neutral-500">Cada fila es «hasta X kg», con el precio en dólares por guía. Cámbiala solo si MercadoLibre publica una nueva: recalcula todos los meses.</p>
+      <table className="mt-1.5 w-full table-fixed text-[11px]">
+        <thead className="text-neutral-500"><tr><th className="p-0.5 text-left font-normal">Hasta kg</th><th className="p-0.5 font-normal">3–50</th><th className="p-0.5 font-normal">51–150</th><th className="p-0.5 font-normal">+150</th><th className="w-6" /></tr></thead>
+        <tbody>
+          {filas.map((_, i) => (
+            <tr key={i}><td className="p-0.5">{campo(i, 'maxKg')}</td><td className="p-0.5">{campo(i, 'c1')}</td><td className="p-0.5">{campo(i, 'c2')}</td><td className="p-0.5">{campo(i, 'c3')}</td>
+              <td className="p-0.5 text-center"><button type="button" aria-label="Quitar fila" onClick={() => setFilas(fs => fs.filter((_, j) => j !== i))} className="text-neutral-400 hover:text-red-600">✕</button></td></tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => setFilas(fs => [...fs, { maxKg: '', c1: '', c2: '', c3: '' }])} className="text-xs text-sky-700">+ Agregar fila</button>
+        <span className="flex-1" />
+        <button type="button" onClick={onCerrar} disabled={guardando} className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs">Cancelar</button>
+        <button type="button" onClick={guardar} disabled={guardando} className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-60">{guardando ? 'Guardando…' : 'Guardar tabla'}</button>
+      </div>
+      {msg && <p className="mt-1.5 text-xs text-red-600">{msg}</p>}
     </div>
   )
 }

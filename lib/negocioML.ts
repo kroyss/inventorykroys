@@ -4,7 +4,7 @@
 import type { Pool } from 'pg'
 import { SQL_NO_PRACTICA_DEMO } from '@/lib/demo'
 import { DIAS_VENDIDAS, SQL_VENDIDA } from '@/lib/alertasStock'
-import { columna, costosEnviosML } from '@/lib/costosEnviosML'
+import { columna, costosEnviosML, type GuiaCosto } from '@/lib/costosEnviosML'
 import type { RangoInicio } from '@/lib/rangoInicio'
 
 export const ENTRE = (col: string, a: number, b: number) => `${col} >= $${a}::date AND ${col} < $${b}::date + 1`
@@ -83,6 +83,9 @@ export interface EnviosCuenta {
   /** 04-12 (el dueño: «los excesos»): los demás «Cargo especial» del período (no son de la tabla de envíos; suelen ser
    *  excesos de peso). La API no dice qué son ni de qué guía: se muestran aparte y no entran en la diferencia. */
   otros: { fecha: string; bs: number; usd: number | null }[]
+  /** 04-12 (el dueño: «llévalo a Reportes y sácalo de Finanzas»): lo que tenía Finanzas → Costos ML. */
+  miPaginaBs: number; miPaginaUsd: number | null
+  guias: GuiaCosto[]
   facturadoBs: number | null; facturadoUsd: number | null; error: string | null
   /** ML todavía no emitió los cargos de envíos de ese mes (sin cargos de envíos en la factura). */
   sinFacturar: boolean
@@ -169,6 +172,11 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
       columna: columna(c.envios),
       otros: (c.facturado?.cargos ?? []).filter(x => x.tipo === 'otro')
         .map(x => ({ fecha: x.fecha, bs: x.bs, usd: d.bcv ? Math.round((x.bs / d.bcv) * 100) / 100 : null })),
+      ...(() => {
+        const mp = (c.facturado?.cargos ?? []).filter(x => x.tipo === 'mi_pagina').reduce((a, x) => a + x.bs, 0)
+        return { miPaginaBs: mp, miPaginaUsd: mp && d.bcv ? Math.round((mp / d.bcv) * 100) / 100 : null }
+      })(),
+      guias: c.guias,
       facturadoBs: fact, facturadoUsd: fact != null && tasaPromedio ? Math.round((fact / tasaPromedio) * 100) / 100 : null,
       error: c.facturado?.error ?? null, sinFacturar: leida && !hay,
       ...((): Pick<EnviosCuenta, 'cobertura' | 'faltan'> => {

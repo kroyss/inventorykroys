@@ -20,6 +20,7 @@ export default async function ReportesPage({ searchParams }: { searchParams: Pro
   return <ReportesClient analisisStock={tieneModulo(session.user, 'analisis_stock')} conteos={conConteos(session.user)} importaciones={tieneModulo(session.user, 'importaciones')}
     despachaVE={session.user.country === 'VE' && tieneModulo(session.user, 'despachos')}
     desdeML={{ agotadas: tieneModulo(session.user, 'preguntas'),
-      envios: session.user.country === 'VE' && tieneModulo(session.user, 'preguntas') && !tieneModulo(session.user, 'finanzas') }}
+      // 04-12 (el dueño): también con Finanzas (Costos ML se mudó aquí).
+      envios: session.user.country === 'VE' && tieneModulo(session.user, 'preguntas') }}
   />
 }

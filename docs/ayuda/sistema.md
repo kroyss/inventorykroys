@@ -1403,7 +1403,13 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   semana) → sin cifras, dice qué días faltan y que trayendo los pagos al menos una vez por semana el mes siguiente sale
   completo; con «Ver lo que hay igual» muestra las cifras con el aviso de los días que faltan; (3) **mes completo** → «✓
   Están todas tus ventas» y la comparación; si hay guías que trajo Pagos ME y no se subieron a Despachos, dice cuántas
-  («N guías no pasaron por Despachos»): se cuentan igual. Finanzas → Costos ML no cambia (solo Despachos).
+  («N guías no pasaron por Despachos»): se cuentan igual. Desde el 04-12-2026 es la **única** pantalla de este cálculo:
+  «Costos ML» salió de Finanzas y se mudó aquí (también para las empresas con Finanzas). En cada cuenta, además,
+  **Mi página** (el cargo aparte) y **«Ver las N guías»**: día, guía, transportista y venta, productos, peso y costo
+  (con «~» las estimadas por falta de peso; marcadas «Pagos ME · no está en Despachos» las que no se subieron) y un filtro
+  «Solo las que conviene revisar». El peso de una venta registrada es el de su producto y, si el producto no tiene, el de
+  la publicación de esa venta en MercadoEnvíos. Quien tiene el permiso **Configurar costos ML** ve **«Editar la tabla»**
+  dentro de «Ver la tabla con la que se calcula» (solo si MercadoLibre publica una nueva: recalcula todos los meses).
   Si con el mes completo la diferencia es de hasta ±2 %, la tarjeta sale en verde con «✓ Diferencia normal (X %):
   ya se calcula como MercadoLibre, con la tasa BCV del día de cada venta; lo que queda suele venir de algún peso distinto o
   de las guías estimadas». Solo sale en las cuentas que caen en ese margen.
@@ -2045,11 +2051,12 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   varios productos distintos juntos (cada venta descuenta todos; ML muestra los kits que alcanzan con todos).
 - **Reportes:** el detalle con Excel: por fechas (Ventas, Compras) y cómo estás hoy (Inventario, En tránsito, Conteos).
 - **Reportes (Inventario Básico):** Ventas en ML (fechas, top de productos por unidades y por monto, páginas de 50), Tendencias (sube, baja, nuevas, dejaron de venderse, con stock y «Reponer»), Agotadas que se vendían y, en Venezuela, Cobros de envíos ME; se llena solo desde MercadoLibre. Ventas fuera de ML, compras y stock llegan con el Modo Completo.
-- **Reportes (Inventario Completo), grupo «Desde MercadoLibre»:** Ventas en ML y Tendencias (iguales que en el Básico: todas las ventas de ML aunque no estén registradas), Agotadas que se vendían y, en Venezuela, Cobros de envíos ME (este último no sale si la empresa tiene Finanzas: está en Finanzas → Costos ML).
+- **Reportes (Inventario Completo), grupo «Desde MercadoLibre»:** Ventas en ML y Tendencias (iguales que en el Básico: todas las ventas de ML aunque no estén registradas), Agotadas que se vendían y, en Venezuela, Cobros de envíos ME (también con Finanzas: Costos ML se mudó aquí el 04-12-2026).
   Ventas → Por producto = el top y cuánto subió o bajó. La ganancia, solo con permiso de costos. El resumen está en el
   Inicio; qué comprar, en Inventario → Reponer.
 - **Finanzas:** de toda la organización (Venezuela y Colombia, en dólares): Movimientos, Cierre mensual, Capital /
-  Liquidez (aparte las reservas) y Costos ML (envíos contra lo facturado).
+  Liquidez (aparte las reservas) y Cuentas. Los envíos de ML contra lo facturado están en Reportes → Cobros de envíos
+  ME (antes «Costos ML» de Finanzas; quien la tenía abierta ve un aviso con el enlace).
 - **Preguntas:** abre una para ver la publicación y lo que ese comprador preguntó antes; responde escribiendo, con
   respuesta rápida o **Proponer con IA** (no sale sin que lo revises; con confianza baja te dice qué revisar).
   Historial = lo respondido; Configuración (administrador): Mi IA, datos de productos, respuestas rápidas.

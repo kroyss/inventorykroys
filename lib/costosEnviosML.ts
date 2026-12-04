@@ -1,4 +1,4 @@
-// Finanzas → Costos ML (07-11-2026): lo que MercadoLibre Venezuela cobra por los envíos gratis, por cuenta y por MES
+// Reportes → Cobros de envíos ME (antes Finanzas → Costos ML, 07-11-2026; se mudó el 04-12): lo que MercadoLibre Venezuela cobra por los envíos gratis, por cuenta y por MES
 // CALENDARIO, calculado desde las guías cargadas en Despachos, para compararlo con lo que ML factura.
 //
 // Regla de ML (tabla vigente oct-2026): a fin de mes cuentan los envíos de la cuenta y suman el costo unitario de cada
@@ -143,7 +143,8 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
   if (opciones.pesoDesdeML) {
     // Por orden (o paquete): una sola publicación → peso × unidades; varias → suma de sus pesos (aproximado).
     // Si a alguna publicación le falta el peso (del portal y del producto vinculado), la guía queda «sin peso» (se estima con el promedio).
-    const nums = [...new Set(rows.filter(r => r.sid == null && r.venta && /^[0-9]{1,18}$/.test(r.venta)).map(r => r.venta as string))]
+    // 04-12 (el dueño): también las ventas registradas cuyo producto no tiene peso: toman el de su publicación.
+    const nums = [...new Set(rows.filter(r => (r.sid == null || r.sin_peso) && r.venta && /^[0-9]{1,18}$/.test(r.venta)).map(r => r.venta as string))]
     const { rows: pm } = nums.length ? await db.query(
       `WITH v AS (SELECT unnest($1::text[]) AS venta),
        o AS (SELECT v.venta, (SELECT array_agg(x) FROM unnest(o.items) x WHERE x NOT LIKE '%:%') AS base,
@@ -159,10 +160,11 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
        FROM o GROUP BY o.venta`, [nums]) : { rows: [] }
     const deML = new Map(pm.map(x => [x.venta as string, x]))
     for (const r of rows) {
-      if (r.sid != null) continue
+      if (r.sid != null && !r.sin_peso) continue
       const x = deML.get(r.venta)
       if (!x) continue
-      r.peso = x.peso ?? null; r.sin_peso = !!x.sin_peso || !(x.peso > 0); r.productos = x.productos ?? null
+      if (r.sid != null && (x.sin_peso || !(x.peso > 0))) continue   // la publicación tampoco tiene: queda como estaba
+      r.peso = x.peso ?? null; r.sin_peso = !!x.sin_peso || !(x.peso > 0); r.productos = r.productos ?? x.productos ?? null
     }
   }
 

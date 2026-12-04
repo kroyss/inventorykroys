@@ -18,7 +18,7 @@ type Tab = 'resumen' | 'ventas' | 'compras' | 'inventario' | 'stock' | 'top' | '
 
 // Valores aceptados en los deep-links ?tab= y ?sub= (en mayúsculas: el hook
 // normaliza, para que el link funcione escrito de cualquier forma).
-const REPORT_TABS = ['RESUMEN', 'VENTAS', 'COMPRAS', 'INVENTARIO', 'STOCK', 'TOP', 'TRANSITO', 'CONTEOS', 'ATENCION'] as const
+const REPORT_TABS = ['RESUMEN', 'VENTAS', 'COMPRAS', 'INVENTARIO', 'STOCK', 'TOP', 'TRANSITO', 'CONTEOS', 'ATENCION', 'ENVIOS'] as const
 const STOCK_SUBS  = ['REPOSICION', 'REMATE', 'NUEVOS', 'DECLIVE'] as const
 
 const PERIOD_TABS: { key: Tab; label: string }[] = [
@@ -38,7 +38,7 @@ const STATE_TABS: { key: Tab; label: string }[] = [
 // período que el gráfico); «Top productos» es Ventas → «Por producto». Links viejos: ?tab=resumen y ?tab=atencion
 // van al Inicio; ?tab=top abre Ventas → Por producto; una pestaña recordada que ya no existe cae en Ventas.
 // 03-12 (el dueño: pasar del Inventario Básico al Completo sin perder nada): «Desde MercadoLibre» trae los dos reportes
-// del Básico. agotadas: con cuentas de ML. envios: VE con Pagos/cuentas y sin Finanzas (tu equipo lo ve en Finanzas → Costos ML).
+// del Básico. agotadas: con cuentas de ML. envios: VE con cuentas de ML (04-12: también con Finanzas; Costos ML se mudó aquí).
 export default function ReportesClient({ analisisStock, conteos = false, importaciones, despachaVE = false, desdeML = { agotadas: false, envios: false } }: { analisisStock: boolean; conteos?: boolean; importaciones: boolean; despachaVE?: boolean; desdeML?: { agotadas: boolean; envios: boolean } }) {
   const router = useRouter()
   const sp = useSearchParams()
