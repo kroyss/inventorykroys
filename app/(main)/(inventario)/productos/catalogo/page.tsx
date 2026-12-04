@@ -7,6 +7,7 @@ import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import PublicacionesMLTabs from '@/components/productos/PublicacionesMLTabs'
 import { puede } from '@/lib/permisos'
 import { PageHeader } from '@/components/ui'
+import { leerLogo } from '@/lib/logoNegocio'
 import CatalogoClient, { type ProductoCatalogo, type AjustesCatalogo } from '@/components/productos/CatalogoClient'
 
 export const metadata = { title: 'Catálogo PDF' }
@@ -58,6 +59,9 @@ export default async function CatalogoPage() {
   ])
   let ajustes: AjustesCatalogo | null = null
   try { ajustes = aj ? JSON.parse(aj.value) : null } catch { ajustes = null }
+  // 04-12: el logo es el del negocio (lib/logoNegocio.ts), compartido con Presupuestos.
+  const logo = await leerLogo(db)
+  ajustes = { ...(ajustes ?? {}), logo } as AjustesCatalogo
   const productos: ProductoCatalogo[] = rows.map(r => ({ ...r, foto: r.foto ? String(r.foto).replace(/^http:/, 'https:').replace(/-I\.(jpg|webp)$/, '-O.$1') : null }))
   return (
     <div>

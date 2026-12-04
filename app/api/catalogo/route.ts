@@ -4,6 +4,7 @@ import { getSessionDb, unauthorized, forbidden } from '@/lib/session'
 import { apiError } from '@/lib/apiError'
 import { tieneModulo } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
+import { guardarLogo } from '@/lib/logoNegocio'
 
 // Catálogo PDF (mig 152): lo que se recuerda de un catálogo a otro (logo, nombre, pie, opciones). app_settings 'catalogo'.
 const Ajustes = z.object({
@@ -24,9 +25,12 @@ export async function PUT(req: NextRequest) {
   if (!p.success) return NextResponse.json({ error: p.error.message }, { status: 400 })
   if (p.data.precio === 'base' && !puede(session.user, 'costos')) p.data.precio = 'final'
   try {
+    // 04-12: el logo va al logo del negocio (compartido con Presupuestos, lib/logoNegocio.ts); acá el resto.
+    const { logo, ...resto } = p.data
+    await guardarLogo(db, logo)
     await db.query(
       `INSERT INTO app_settings (key, value, updated_at) VALUES ('catalogo', $1, NOW())
-       ON CONFLICT (empresa_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`, [JSON.stringify(p.data)])
+       ON CONFLICT (empresa_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`, [JSON.stringify({ ...resto, logo: null })])
     return NextResponse.json({ ok: true })
   } catch (err) { return apiError(err) }
 }

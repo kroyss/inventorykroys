@@ -50,6 +50,8 @@ export async function sesionPresupuestos() {
   return { session, db } as const
 }
 
+import { leerLogo } from '@/lib/logoNegocio'
+
 /** Datos del negocio para la hoja (los del Catálogo PDF si todavía no se guardaron los propios). */
 export async function ajustesPresupuesto(db: { query: (q: string, v?: unknown[]) => Promise<{ rows: { value: string }[] }> }, nombre: string) {
   const [{ rows: [aj] }, { rows: [cat] }] = await Promise.all([
@@ -61,5 +63,6 @@ export async function ajustesPresupuesto(db: { query: (q: string, v?: unknown[])
     if (aj) ajustes = { ...ajustes, ...JSON.parse(aj.value) }
     else if (cat) { const c = JSON.parse(cat.value); ajustes = { ...ajustes, logo: c.logo ?? null, nombre: c.nombre || ajustes.nombre } }
   } catch (e) { console.error('[presupuestos] ajustes ilegibles, quedan los de fábrica', e) }
-  return ajustes
+  // 04-12: el logo es el del negocio (compartido con el Catálogo PDF).
+  return { ...ajustes, logo: await leerLogo(db) }
 }

@@ -1639,6 +1639,8 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   (contacto, condiciones), **con o sin precio** y cuántos por fila. **Guardar PDF** abre la impresión: elige «Guardar
   como PDF» y lo mandas por WhatsApp. La foto sale de la publicación de ML vinculada al producto. «Recordar estos
   datos» los deja para la próxima vez.
+  **El logo se guarda solo** apenas lo subes (o lo quitas), sin tocar «Recordar» (04-12-2026), y es **uno solo para
+  tu negocio**: el mismo sale en el Catálogo PDF y en tus Presupuestos; si lo cambias en uno, cambia en el otro.
 - **Publicaciones** (menú propio, con pestañas Mis publicaciones · Promociones (Venezuela) · Stock vs inventario · Precio vs sistema (solo SolucionesMC), y a la derecha el reloj de Historial de tareas (con texto en pantallas anchas); Vincular y Pesos se abren desde Mis publicaciones; ver [Publicaciones](#7b-publicaciones-inventario--publicaciones)):
 - **Vincular** (Publicaciones → Mis publicaciones → Vincular): une cada publicación (o cada variante) con su producto, para que las ventas de ML descuenten el
   producto correcto. Todo es manual: el sistema sugiere y tú confirmas con un clic.
@@ -1759,7 +1761,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   sale; el precio se carga solo y se puede cambiar) o **ítems libres** (servicio, envío), moneda (US$, Bs o pesos), descuento % y cuántos días
   vale. **Guardar y ver** muestra la hoja con tu logo; **Guardar PDF** abre la impresión (elige «Guardar como PDF»)
   para mandarlo por WhatsApp. **Datos del negocio:** logo, nombre, RIF/dirección/teléfono y condiciones (pago,
-  envíos, garantía), salen en todos. Se marca **Enviado** o **Rechazado**; si el cliente acepta, **Aceptado → pasar a
+  envíos, garantía), salen en todos. El logo es el mismo del Catálogo PDF (uno por negocio). Se marca **Enviado** o **Rechazado**; si el cliente acepta, **Aceptado → pasar a
   venta** crea una venta LOCAL en Borrador con esos productos (los ítems libres van en la nota) y sigue como cualquier
   venta. Uno pasado a venta ya no se edita ni se borra.- **Prender o apagar el Inventario:** no se pierde nada (pagos, guías, despachos y calificaciones siguen igual). Al
   prenderlo, Por confirmar solo pide registrar las ventas **desde ese momento**; las anteriores quedan como estaban en

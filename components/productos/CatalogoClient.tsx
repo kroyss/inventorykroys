@@ -51,12 +51,20 @@ export default function CatalogoClient({ productos, ajustes, pais, verBase }: { 
 
   const guardarAjustes = async (nuevo: AjustesCatalogo) => {
     const r = await fetch('/api/catalogo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(nuevo) })
-    setGuardado(r.ok ? 'Guardado: la próxima vez sale igual.' : 'No se pudo guardar')
+    setGuardado(r.ok ? 'Guardado: la próxima vez sale igual.' : `No se pudo guardar: ${(await r.json().catch(() => null))?.error ?? `error ${r.status}`}`)
   }
   const subirLogo = async (f: File | undefined) => {
     if (!f) return
-    try { const logo = await achicar(f); setA(x => ({ ...x, logo })) } catch { setGuardado('No se pudo leer el logo') }
+    try { const logo = await achicar(f); setA(x => ({ ...x, logo })); await guardarLogo(logo) } catch { setGuardado('No se pudo leer el logo') }
     if (logoInput.current) logoInput.current.value = ''
+  }
+  // 04-12: el logo se guarda apenas se sube o se quita (es el del negocio: sale también en Presupuestos).
+  const guardarLogo = async (logo: string | null) => {
+    try {
+      const r = await fetch('/api/logo-negocio', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ logo }) })
+      const j = await r.json().catch(() => null)
+      setGuardado(r.ok ? (logo ? 'Logo guardado: sale también en tus presupuestos.' : 'Logo quitado.') : `No se pudo guardar el logo: ${j?.error ?? `error ${r.status}`}`)
+    } catch (e) { console.error('[catálogo] logo', e); setGuardado('No se pudo guardar el logo: revisa tu conexión.') }
   }
   const cambiar = (x: Partial<AjustesCatalogo>) => { setA(v => ({ ...v, ...x })); setGuardado(null) }
   const cols = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' }[a.columnas] ?? 'grid-cols-3'
@@ -80,7 +88,7 @@ export default function CatalogoClient({ productos, ajustes, pais, verBase }: { 
             </div>
             <div className="flex flex-col gap-1 text-xs">
               <button type="button" onClick={() => logoInput.current?.click()} className="px-2 py-1 rounded border border-neutral-300">{a.logo ? 'Cambiar logo' : 'Subir logo'}</button>
-              {a.logo && <button type="button" onClick={() => cambiar({ logo: null })} className="text-red-600">Quitar</button>}
+              {a.logo && <button type="button" onClick={() => { cambiar({ logo: null }); guardarLogo(null) }} className="text-red-600">Quitar</button>}
             </div>
             <input ref={logoInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e => subirLogo(e.target.files?.[0])} />
           </div>
