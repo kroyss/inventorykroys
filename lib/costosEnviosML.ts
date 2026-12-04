@@ -57,11 +57,15 @@ export function tramo(pesoKg: number, tabla: TramoCosto[]) {
 export interface GuiaCosto {
   guia: string; venta: string | null; fecha: string; carrier: string; productos: string | null
   peso: number | null; sinPeso: boolean; rango: string; usd: number; estimado: boolean
+  /** 04-12 (`conPagosME`): la guía no se subió a Despachos, la trajo Pagos ME del portal. */
+  soloPagos?: boolean
 }
 export interface CargoML { fecha: string; tipo: 'envios' | 'mi_pagina' | 'otro'; detalle: string; bs: number }
 export interface CuentaCostos {
   conexionId: number; cuenta: string; envios: number; columna: string
   usd: number; usdEstimado: number; sinPeso: number; guias: GuiaCosto[]
+  /** 04-12 (`conPagosME`): cuántas de esas guías no pasaron por Despachos (las trajo Pagos ME). */
+  soloPagos?: number
   facturado: { cargos: CargoML[]; error?: string; consultado?: string } | null
 }
 
@@ -70,7 +74,9 @@ const finMes = (mes: string) => { const [y, m] = mes.split('-').map(Number); ret
 
 /** `pesoDesdeML` (02-12, «Tu negocio», sin inventario): la guía sin venta registrada toma el peso de la ORDEN de ML con el
  *  peso del portal de MercadoEnvíos (me_productos). Apagado (Finanzas → Costos ML de siempre) no cambia nada. */
-export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean, opciones: { pesoDesdeML?: boolean } = {}) {
+/** `conPagosME` (04-12, el dueño): suma las guías de «Envío Gratis» que trajo Pagos ME del portal y no están en Despachos
+ *  (ML cobra cada guía generada: en nov-2026 SolucionesMC tenía 11 así). Apagado (Finanzas → Costos ML) no cambia nada. */
+export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean, opciones: { pesoDesdeML?: boolean; conPagosME?: boolean } = {}) {
   const desde = `${mes}-01`, hasta = finMes(mes)
   const { rows: [cfg] } = await db.query(`SELECT value FROM app_settings WHERE key = $1`, [CLAVE_TABLA])
   const tabla = leerTabla(cfg?.value)
@@ -99,6 +105,24 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
       -- «Cobro a destino» (lo paga el comprador al retirar): ML no se lo cobra al vendedor (Pagos ME lo sabe).
       AND NOT EXISTS (SELECT 1 FROM cd WHERE cd.guia = g.guia) AND NOT EXISTS (SELECT 1 FROM cd WHERE cd.venta = g.venta)
     ORDER BY g.created_at`, [desde, hasta])
+  if (opciones.conPagosME) {
+    // Por la fecha de la ORDEN (como cierra ML el mes). La misma guía o la misma venta ya subida a Despachos (en cualquier
+    // mes: si allá cayó en otro, no se cuenta dos veces) no se repite.
+    const { rows: extra } = await db.query(
+      `SELECT DISTINCT ON (p.guia) p.guia, p.venta, COALESCE(p.carrier, '') AS carrier, to_char(p.fecha_orden, 'YYYY-MM-DD') AS fecha,
+              COALESCE(o.conexion_id, (SELECT l.conexion_id FROM me_latidos l WHERE l.cuenta = p.cuenta AND l.conexion_id IS NOT NULL LIMIT 1)) AS conexion_id,
+              (SELECT s.id FROM sales s WHERE s.ml_order_number = p.venta LIMIT 1) AS sid, TRUE AS solo_pagos
+       FROM me_pagos p
+       LEFT JOIN LATERAL (SELECT conexion_id FROM ml_ordenes o
+                          WHERE o.id = CASE WHEN p.venta ~ '^[0-9]{1,18}$' THEN p.venta::bigint END
+                             OR o.pack_id = CASE WHEN p.venta ~ '^[0-9]{1,18}$' THEN p.venta::bigint END
+                          ORDER BY o.fecha LIMIT 1) o ON true
+       WHERE p.envio_metodo = 'Envío Gratis' AND p.guia IS NOT NULL AND p.guia <> ''
+         AND p.fecha_orden >= $1::date AND p.fecha_orden < $2::date
+         AND NOT EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.guia = p.guia OR e.venta = p.venta)
+       ORDER BY p.guia, p.fecha_orden`, [desde, hasta])
+    rows.push(...extra)
+  }
   // El peso del paquete (Σ cantidad × peso) en una consulta aparte: unida arriba, Postgres la recalculaba por cada guía.
   const sids = [...new Set(rows.map(r => r.sid).filter((x): x is number => x != null))]
   const { rows: pesos } = sids.length ? await db.query(
@@ -156,7 +180,7 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
         guia: g.guia, venta: g.venta, fecha: g.fecha, carrier: g.carrier, productos: g.productos,
         peso: ok ? Math.round(g.peso * 1000) / 1000 : null, sinPeso: !ok,
         rango: t ? `${prev ? prev.maxKg : 0}–${t.maxKg} kg` : 'Sin peso',
-        usd: t && col ? t[col] : 0, estimado: !ok,
+        usd: t && col ? t[col] : 0, estimado: !ok, ...(g.solo_pagos ? { soloPagos: true } : {}),
       }
     })
     const usd = guias.reduce((s, g) => s + g.usd, 0)
@@ -168,6 +192,7 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
       usd: Math.round(usd * 100) / 100,
       usdEstimado: Math.round(guias.reduce((s, g) => s + g.usd, 0) * 100) / 100,
       sinPeso: gs.length - conPeso.length, guias, facturado: null,
+      ...(opciones.conPagosME ? { soloPagos: gs.filter(g => g.solo_pagos).length } : {}),
     })
   }
   // Cuentas sin guías en el mes igual aparecen (para ver su factura).

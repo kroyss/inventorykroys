@@ -77,6 +77,51 @@ export interface EnviosCuenta {
   facturadoBs: number | null; facturadoUsd: number | null; error: string | null
   /** ML todavía no emitió los cargos de envíos de ese mes (sin cargos de envíos en la factura). */
   sinFacturar: boolean
+  /** 04-12 (el dueño: «validar si las guías del mes pasaron por Despachos»). Si Pagos ME tiene las ventas de TODO el mes
+   *  calendario: 'ok' = sí; 'parcial' = le faltan días (`faltan`: rangos «dd/mm–dd/mm»); 'sin_pagos' = no trae pagos. */
+  cobertura: 'ok' | 'parcial' | 'sin_pagos'
+  faltan: string[]
+  /** Guías que trajo Pagos ME y no se subieron a Despachos (igual se cuentan). */
+  soloPagos: number
+}
+
+/** Pagos ME guarda las órdenes de los últimos ~7 días en cada traída (vencen a los 7 en el portal): un día del mes queda
+ *  cubierto si hubo una traída entre ese día y 7 días después. Devuelve los rangos de días SIN cubrir de cada conexión. */
+async function coberturaPagos(db: Pool, mes: string, enCurso: boolean): Promise<Map<number, string[]>> {
+  const desde = `${mes}-01`
+  const { rows } = await db.query(
+    `WITH c AS (SELECT DISTINCT cuenta, conexion_id FROM me_latidos WHERE conexion_id IS NOT NULL AND cuenta IS NOT NULL),
+     dias AS (SELECT d::date AS dia FROM generate_series($1::date, LEAST(($1::date + INTERVAL '1 month' - INTERVAL '1 day')::date,
+                                                         CASE WHEN $2 THEN CURRENT_DATE - 1 ELSE '9999-12-31'::date END), '1 day') d)
+     SELECT c.conexion_id, to_char(d.dia, 'DD/MM') AS dia,
+            EXISTS (SELECT 1 FROM me_pagos p WHERE p.cuenta = c.cuenta AND p.fecha_orden::date <= d.dia
+                    AND p.creado_at >= d.dia AND p.creado_at < d.dia + 8)
+            -- o una traída buena de un perfil de esa cuenta en esos 7 días (aunque no hubiera ventas nuevas)
+            OR EXISTS (SELECT 1 FROM me_pedidos m, me_latidos l
+                       WHERE l.cuenta = c.cuenta AND m.pedido_at >= d.dia AND m.pedido_at < d.dia + 8
+                         AND m.resultados->l.perfil->>'ok' = 'true'
+                         AND EXISTS (SELECT 1 FROM me_pagos p WHERE p.cuenta = c.cuenta AND p.creado_at <= m.pedido_at + INTERVAL '1 day')) AS cubierto
+     FROM c CROSS JOIN dias d ORDER BY c.conexion_id, d.dia`, [desde, enCurso])
+  // Una conexión puede tener varios perfiles/cuentas del portal: el día cuenta si alguno lo cubre.
+  const porCx = new Map<number, Map<string, boolean>>()
+  for (const r of rows) {
+    const m = porCx.get(r.conexion_id) ?? new Map<string, boolean>()
+    m.set(r.dia, (m.get(r.dia) ?? false) || r.cubierto)
+    porCx.set(r.conexion_id, m)
+  }
+  const res = new Map<number, string[]>()
+  for (const [cx, m] of porCx) {
+    const rangos: string[] = []
+    let ini: string | null = null, ult: string | null = null
+    for (const [dia, ok] of m) {
+      if (!ok) { ini ??= dia; ult = dia }
+      else if (ini) { rangos.push(ini === ult ? ini : `${ini}–${ult}`); ini = null }
+    }
+    if (ini) rangos.push(ini === ult ? ini : `${ini}–${ult}`)
+    // Ningún día cubierto = no trae pagos de esa cuenta en ese mes.
+    res.set(cx, [...m.values()].some(Boolean) ? rangos : ['todo'])
+  }
+  return res
 }
 
 /** Cobros de envíos del mes (cerrado): lo que ML debió cobrar por las guías de Despachos contra lo que facturó.
@@ -84,7 +129,8 @@ export interface EnviosCuenta {
  *  (con caché de 6 h): por eso se pide a mano desde la pantalla, no en cada visita. */
 export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
   // 04-12 (selector de meses): el mes en curso todavía no tiene factura (ML factura hacia el día 7 del siguiente): no se consulta.
-  const d = await costosEnviosML(db, mes, !enCurso, { pesoDesdeML: true })
+  const d = await costosEnviosML(db, mes, !enCurso, { pesoDesdeML: true, conPagosME: true })
+  const cob = await coberturaPagos(db, mes, enCurso)
   const cuentas: EnviosCuenta[] = d.cuentas.filter(c => c.conexionId && (c.envios > 0 || c.facturado?.cargos.length)).map(c => {
     const env = c.facturado?.cargos.filter(x => x.tipo === 'envios').reduce((s, x) => s + x.bs, 0) ?? 0
     const leida = !!c.facturado && !c.facturado.error
@@ -94,6 +140,12 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
       cuenta: c.cuenta, envios: c.envios, calculadoUsd: c.usdEstimado, sinPeso: c.sinPeso,
       facturadoBs: fact, facturadoUsd: fact != null && d.bcv ? Math.round((fact / d.bcv) * 100) / 100 : null,
       error: c.facturado?.error ?? null, sinFacturar: leida && !hay,
+      ...((): Pick<EnviosCuenta, 'cobertura' | 'faltan'> => {
+        const f = cob.get(c.conexionId)
+        if (!f || f[0] === 'todo') return { cobertura: 'sin_pagos', faltan: [] }
+        return f.length ? { cobertura: 'parcial', faltan: f } : { cobertura: 'ok', faltan: [] }
+      })(),
+      soloPagos: c.soloPagos ?? 0,
     }
   })
   // 04-12 (el dueño: «habrá quien no haya configurado Pagos ME o tenga tiempo sin traer»): de dónde salen los pesos, para avisar.
@@ -106,11 +158,13 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
 }
 
 /** 04-12 (el dueño: «un selector de los meses disponibles, por año»): los meses (YYYY-MM, del más nuevo al más viejo) en que
- *  se subieron guías a Despachos, en la hora del país (la conexión ya la trae). Son los únicos donde el reporte tiene algo. */
+ *  se subieron guías a Despachos o las trajo Pagos ME, en la hora del país (la conexión ya la trae). Son los únicos donde el reporte tiene algo. */
 export async function mesesEnvios(db: Pool): Promise<string[]> {
   const { rows } = await db.query(
-    `SELECT DISTINCT to_char(e.created_at, 'YYYY-MM') AS mes FROM despacho_etiquetas e
-     WHERE e.guia IS NOT NULL AND e.guia <> '' ORDER BY 1 DESC`)
+    `SELECT to_char(e.created_at, 'YYYY-MM') AS mes FROM despacho_etiquetas e WHERE e.guia IS NOT NULL AND e.guia <> ''
+     UNION   -- 04-12: también los meses con guías que trajo Pagos ME
+     SELECT to_char(p.fecha_orden, 'YYYY-MM') FROM me_pagos p WHERE p.envio_metodo = 'Envío Gratis' AND p.guia IS NOT NULL AND p.guia <> ''
+     ORDER BY 1 DESC`)
   return rows.map(r => r.mes as string)
 }
 

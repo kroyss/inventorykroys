@@ -1378,7 +1378,7 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   ventas dejaste de hacer, estimado) y, en Venezuela, **Cobros de envíos ME** (lo que MercadoEnvíos debía cobrarte por las
   guías de cada mes, según el peso de cada publicación que trae Pagos ME, contra lo que te facturó; si una guía no tiene
   peso se estima con el promedio, y si ML todavía no factura el mes dice «Aún no lo factura»). Arriba eliges **Año** y
-  **Mes** (04-12-2026): solo salen los meses con guías en Despachos, arranca en el último mes cerrado y consulta sola al
+  **Mes** (04-12-2026): solo salen los meses con guías en Despachos o en Pagos ME, arranca en el último mes cerrado y consulta sola al
   cambiar. El año solo aparece si hay más de uno. El mes en curso muestra lo que llevas («Lleva para cobrar»): ML lo factura
   en los primeros días del mes siguiente. Si no hay tasa BCV de ese mes, lo facturado sale solo en bolívares. Si faltan
   pesos, un aviso dice por qué y qué hacer: sin la extensión de Pagos ME conectada (hay que instalarla y traer los pagos),
@@ -1386,7 +1386,16 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   portal de MercadoEnvíos. Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
   envíos del mes; cobro a destino no), la suma en bolívares a la tasa BCV de cada día, cierra el mes el último día (por la
   fecha de cada venta) y cobra el total como «Cargo especial» hacia el día 6 o 7 del mes siguiente; aquí lo facturado pasa a dólares con la tasa de fin de mes (la
-  diferencia puede correrse unos dólares) y solo cuentan las guías subidas en Despachos.
+  diferencia puede correrse unos dólares); cuentan las guías de Despachos y las de Pagos ME, y hacen falta todas las ventas
+  del mes (del 1 al último día).
+  **Validación por cuenta** (04-12-2026): se comparan las guías de Despachos con las de «Envío Gratis» que trae Pagos ME
+  (por la fecha de la orden; cobro a destino y retiro no cuentan). Tres casos: (1) la cuenta **no trae pagos** con Pagos ME
+  ese mes → sin cifras, con lo que hace falta (Pagos ME + Despachos, todas las ventas del mes calendario); (2) a Pagos ME
+  le **faltan días** del mes (guarda las ventas de los últimos 7 días: un día queda cubierto si hubo una traída en esa
+  semana) → sin cifras, dice qué días faltan y que trayendo los pagos al menos una vez por semana el mes siguiente sale
+  completo; con «Ver lo que hay igual» muestra las cifras con el aviso de los días que faltan; (3) **mes completo** → «✓
+  Están todas tus ventas» y la comparación; si hay guías que trajo Pagos ME y no se subieron a Despachos, dice cuántas
+  («N guías no pasaron por Despachos»): se cuentan igual. Finanzas → Costos ML no cambia (solo Despachos).
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.
 - **Modo ✦** (con la estrella azul; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al

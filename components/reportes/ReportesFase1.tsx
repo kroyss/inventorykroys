@@ -120,6 +120,8 @@ export function CobrosEnvios() {
   const [d, setD] = useState<DatosEnvios | null>(null)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** Cuentas con el mes incompleto en Pagos ME a las que se les pidió ver las cifras igual. */
+  const [verIgual, setVerIgual] = useState<Set<string>>(new Set())
 
   useEffect(() => {
     let vivo = true
@@ -137,7 +139,7 @@ export function CobrosEnvios() {
   useEffect(() => {
     if (!mes) return
     let vivo = true
-    setCargando(true); setError(null)
+    setCargando(true); setError(null); setVerIgual(new Set())
     pedir<DatosEnvios>(`/api/negocio?envios=${mes}`)
       .then(r => { if (vivo) setD(r) })
       .catch(e => { console.error('[reportes fase 1] envíos', e); if (vivo) { setD(null); setError(`No se pudieron consultar los cobros de ${nombreMes(mes)}: ${e.message}`) } })
@@ -161,7 +163,7 @@ export function CobrosEnvios() {
       {meses === null && !error && <Cargando filas={2} />}
       {meses?.length === 0 && (
         <div className="rounded-xl border border-neutral-200 bg-white px-4 py-8 text-center text-sm text-neutral-600 shadow-sm">
-          Todavía no hay guías en Despachos. Este reporte sale de las guías que subes en <b className="font-medium text-neutral-800">Despachos</b>: cuando subas las de un mes, aparece aquí.
+          Todavía no hay guías para comparar. Este reporte sale de tus pagos de <b className="font-medium text-neutral-800">Pagos ME</b> y de las guías que subes en <b className="font-medium text-neutral-800">Despachos</b>: cuando tengas las de un mes, aparece aquí.
         </div>
       )}
       {meses && meses.length > 0 && mes && (
@@ -178,7 +180,7 @@ export function CobrosEnvios() {
                 {delAnio.map(m => <option key={m} value={m}>{mayus(MESES[Number(m.slice(5, 7)) - 1])}{m === actual ? ' (en curso)' : ''}</option>)}
               </select></label>
           </div>
-          <p className="mt-2 text-[11px] text-neutral-500">Solo salen los meses con guías en Despachos.</p>
+          <p className="mt-2 text-[11px] text-neutral-500">Solo salen los meses con guías en Despachos o en Pagos ME.</p>
         </div>
       )}
       {mes && cargando && (
@@ -205,9 +207,17 @@ export function CobrosEnvios() {
             <NotaPesos d={d} />
             {d.cuentas.map(c => {
               const dif = c.facturadoUsd != null ? c.facturadoUsd - c.calculadoUsd : null
+              if (c.cobertura !== 'ok' && !verIgual.has(c.cuenta)) return (
+                <SinCobertura key={c.cuenta} c={c} d={d} onVer={() => setVerIgual(v => new Set(v).add(c.cuenta))} />
+              )
               return (
                 <div key={c.cuenta} className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
                   <div className="text-sm font-semibold text-neutral-800">{c.cuenta}</div>
+                  {c.cobertura === 'ok' ? (
+                    <p className="mt-0.5 text-xs text-emerald-700">✓ Están todas tus ventas {d.enCurso ? 'de lo que va del mes' : `de ${nombreMes(d.mes)}`} (Pagos ME)</p>
+                  ) : (
+                    <p className="mt-0.5 text-xs text-amber-700">Faltan los días {c.faltan.join(', ')}: las guías de esos días que no subiste a Despachos no están contadas.</p>
+                  )}
                   <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
                     <Dato t="Guías" v={n(c.envios)} />
                     <Dato t={d.enCurso ? 'Lleva para cobrar' : 'Debía cobrar'} v={usd(c.calculadoUsd, 2)} />
@@ -217,6 +227,11 @@ export function CobrosEnvios() {
                       cls={dif == null ? 'text-neutral-400' : dif > 1 ? 'text-red-600' : 'text-emerald-700'} />
                   </div>
                   {c.sinPeso > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinPeso} {c.sinPeso === 1 ? 'guía' : 'guías'} sin peso: {c.sinPeso === 1 ? 'se estimó' : 'se estimaron'} con el promedio.</p>}
+                  {c.soloPagos > 0 && (
+                    <p className="mt-2 text-xs text-neutral-600">
+                      <b className="font-medium text-neutral-800">{n(c.soloPagos)} {c.soloPagos === 1 ? 'guía no pasó' : 'guías no pasaron'} por Despachos</b>: {c.soloPagos === 1 ? 'se cuenta' : 'se cuentan'} igual porque {c.soloPagos === 1 ? 'la trajo' : 'las trajo'} Pagos ME. Si despachas por Despachos, revisa {c.soloPagos === 1 ? 'esa venta' : 'esas ventas'}.
+                    </p>
+                  )}
                   {c.error && <p className="mt-1 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}</p>}
                 </div>
               )
@@ -224,6 +239,32 @@ export function CobrosEnvios() {
             <ComoCobraML />
           </div>
         ))}
+    </div>
+  )
+}
+
+/** 04-12 (el dueño: «aclarar que con todas las ventas del mes calendario… que no sea frustrante»). La cuenta no tiene
+ *  en Pagos ME las ventas de todo el mes: sin cifras (saldrían cortas y parecería que ML cobra de más), con qué hacer.
+ *  Si le faltan solo algunos días, puede ver las cifras igual (con el aviso de los días que faltan). */
+function SinCobertura({ c, d, onVer }: { c: EnviosCuenta; d: DatosEnvios; onVer: () => void }) {
+  const [y, m] = d.mes.split('-').map(Number)
+  const ultimo = new Date(y, m, 0).getDate()
+  const ir = (href: string, t: string) => <a href={href} className="font-medium text-sky-700 underline">{t}</a>
+  return (
+    <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-4 shadow-sm">
+      <div className="text-sm font-semibold text-neutral-800">{c.cuenta}</div>
+      {c.cobertura === 'sin_pagos' ? (
+        <p className="mt-1.5 text-sm text-neutral-700">
+          Para comparar lo que te cobra MercadoEnvíos hacen falta <b className="font-medium">todas tus ventas del mes</b> (del 1 al {ultimo} de {MESES[m - 1]}): trae tus pagos con {ir('/pagos-me', 'Pagos ME')} y sube tus guías en {ir('/despachos', 'Despachos')}. Con eso aquí ves, guía por guía, si te cobró lo justo.
+        </p>
+      ) : (
+        <>
+          <p className="mt-1.5 text-sm text-neutral-700">
+            A {MESES[m - 1]} le faltan días en {ir('/pagos-me', 'Pagos ME')} ({c.faltan.join(', ')}), así que la comparación saldría incompleta. Pagos ME guarda las ventas de los últimos 7 días: si traes tus pagos al menos una vez por semana, {d.enCurso ? 'el mes sale' : `${MESES[Number(mesSiguiente(d.mes).slice(5, 7)) - 1]} sale`} completo.
+          </p>
+          <button type="button" onClick={onVer} className="mt-2 text-xs font-medium text-sky-700 underline">Ver lo que hay igual</button>
+        </>
+      )}
     </div>
   )
 }
@@ -238,7 +279,7 @@ function ComoCobraML() {
         <li>Cobra <b className="font-medium text-neutral-700">cada guía</b> que se genera, según su peso y cuántos envíos hiciste en el mes (más envíos, más barato cada uno). Los de cobro a destino no te los cobra.</li>
         <li>Va sumando cada envío <b className="font-medium text-neutral-700">en bolívares, a la tasa BCV del día</b>. El mes se cierra el último día (cuenta la fecha de cada venta) y el total lo cobra como «Cargo especial» hacia el día 6 o 7 del mes siguiente.</li>
         <li>Aquí lo facturado se pasa a dólares con la tasa de fin de mes: la diferencia puede correrse unos dólares aunque todo esté bien.</li>
-        <li>Solo cuentan las guías que subes en <b className="font-medium text-neutral-700">Despachos</b>: si despachas algunas por fuera, ML igual las cobra y aquí no salen.</li>
+        <li>Aquí cuentan las guías que subes en <b className="font-medium text-neutral-700">Despachos</b> y las que trae <b className="font-medium text-neutral-700">Pagos ME</b>. Para que cuadre hacen falta todas las ventas del mes, del 1 al último día.</li>
       </ul>
     </div>
   )
