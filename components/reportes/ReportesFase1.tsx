@@ -5,6 +5,7 @@ import { DateField } from '@/components/ui/DateField'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { usePersistedTab } from '@/lib/usePersistedTab'
 import type { Agotada, EnviosCuenta, VentaML } from '@/lib/negocioML'
+import type { TramoCosto } from '@/lib/costosEnviosML'
 import { TopsML, TendenciasML } from '@/components/reportes/TendenciasML'
 
 // Reportes en la FASE 1 del inventario (02-12, el dueño). La misma pantalla de Reportes, con lo que se llena solo desde
@@ -13,6 +14,7 @@ type Tab = 'ventas' | 'tendencias' | 'agotadas' | 'envios'
 interface DatosEnvios {
   mes: string; enCurso: boolean; bcv: number | null; bcvFecha: string | null; cuentas: EnviosCuenta[]
   pesos: { publicaciones: number; al: string | null; extension: boolean }
+  tabla: TramoCosto[]
 }
 
 const n = (x: number) => x.toLocaleString('de-DE')
@@ -246,12 +248,72 @@ export function CobrosEnvios() {
                     </p>
                   )}
                   {c.error && <p className="mt-1 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}</p>}
+                  {c.otros.length > 0 && <OtrosCargos c={c} mes={d.mes} />}
+                  <TablaEnvios tabla={d.tabla} columna={c.columna} cuenta={c.cuenta} mes={d.mes} />
                 </div>
               )
             })}
             <ComoCobraML />
           </div>
         ))}
+    </div>
+  )
+}
+
+const bsTxt = (v: number) => `Bs ${v.toLocaleString('de-DE', { maximumFractionDigits: 0 })}`
+const ddmm = (f: string) => f.split('-').reverse().slice(0, 2).join('/')
+
+/** 04-12 (el dueño: «agregar en notas cuando hay excesos»). Los demás «Cargo especial» del período: la API de ML no dice
+ *  qué son ni de qué guía (suelen ser excesos de peso); van aparte y no entran en la diferencia. */
+function OtrosCargos({ c, mes }: { c: EnviosCuenta; mes: string }) {
+  return (
+    <div className="mt-3 border-t border-neutral-100 pt-2">
+      <div className="text-xs font-semibold text-amber-800">Otros cargos especiales de {MESES[Number(mes.slice(5, 7)) - 1]}</div>
+      <ul className="mt-0.5 text-xs text-neutral-600">
+        {c.otros.map((x, i) => <li key={i}>{ddmm(x.fecha)} · {bsTxt(x.bs)}{x.usd != null && ` (≈ ${usd(x.usd, 2)})`}</li>)}
+      </ul>
+      <p className="mt-0.5 text-[11px] text-neutral-500">No son de la tabla de envíos (suelen ser excesos de peso) y no entran en la diferencia. El detalle de cada uno está en MercadoEnvíos.</p>
+    </div>
+  )
+}
+
+const RANGO_COL = { c1: '3–50', c2: '51–150', c3: '+150' } as const
+
+/** 04-12 (el dueño: «la tabla con la que hacemos los cálculos, a manera informativa»). Cerrada; resalta la columna que le
+ *  toca a la cuenta por sus envíos del mes. Es la de Ajustes (si la empresa la cambió) o la publicada por ML. */
+function TablaEnvios({ tabla, columna, cuenta, mes }: { tabla: TramoCosto[]; columna: 'c1' | 'c2' | 'c3' | null; cuenta: string; mes: string }) {
+  const [abierta, setAbierta] = useState(false)
+  const kg = (v: number) => v.toLocaleString('de-DE', { maximumFractionDigits: 1 })
+  const cel = (k: 'c1' | 'c2' | 'c3') => `px-1.5 py-1 text-right tabular-nums ${k === columna ? 'bg-sky-50 font-medium text-sky-800' : ''}`
+  return (
+    <div className="mt-3 border-t border-neutral-100 pt-2">
+      <button type="button" onClick={() => setAbierta(a => !a)} aria-expanded={abierta}
+        className="flex items-center gap-1 text-xs font-medium text-neutral-700 hover:text-neutral-900">
+        <svg className={`h-3.5 w-3.5 transition-transform ${abierta ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" /></svg>
+        {abierta ? 'Ocultar la tabla' : 'Ver la tabla con la que se calcula'}
+      </button>
+      {abierta && (
+        <div className="mt-2">
+          <table className="w-full table-fixed text-[11px]">
+            <thead><tr className="text-neutral-500">
+              <th className="w-[34%] py-1 text-left font-normal">Peso</th>
+              {(['c1', 'c2', 'c3'] as const).map(k => <th key={k} className={`${cel(k)} font-normal`}>{RANGO_COL[k]}</th>)}
+            </tr></thead>
+            <tbody className="divide-y divide-neutral-100 text-neutral-700">
+              {tabla.map((t, i) => (
+                <tr key={t.maxKg}>
+                  <td className="py-1">{i === 0 ? `hasta ${kg(t.maxKg)} kg` : `${kg(tabla[i - 1].maxKg)}–${kg(t.maxKg)} kg`}</td>
+                  {(['c1', 'c2', 'c3'] as const).map(k => <td key={k} className={cel(k)}>{usd(t[k], 2)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-1 text-[11px] text-neutral-500">
+            {columna ? `Resaltada: la columna de ${cuenta} en ${MESES[Number(mes.slice(5, 7)) - 1]} (${RANGO_COL[columna]} envíos). ` : 'Con menos de 3 envíos en el mes la tabla de ML no indica costo. '}
+            Precios en dólares por guía; MercadoLibre los pasa a bolívares con la tasa BCV del día de cada venta.
+          </p>
+        </div>
+      )}
     </div>
   )
 }

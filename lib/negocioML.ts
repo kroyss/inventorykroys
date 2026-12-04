@@ -4,7 +4,7 @@
 import type { Pool } from 'pg'
 import { SQL_NO_PRACTICA_DEMO } from '@/lib/demo'
 import { DIAS_VENDIDAS, SQL_VENDIDA } from '@/lib/alertasStock'
-import { costosEnviosML } from '@/lib/costosEnviosML'
+import { columna, costosEnviosML } from '@/lib/costosEnviosML'
 import type { RangoInicio } from '@/lib/rangoInicio'
 
 export const ENTRE = (col: string, a: number, b: number) => `${col} >= $${a}::date AND ${col} < $${b}::date + 1`
@@ -78,6 +78,11 @@ export interface EnviosCuenta {
    *  `tasaPromedio` = calculadoBs ÷ calculadoUsd: con ella se pasa lo facturado a dólares (la diferencia no se mueve
    *  por la conversión). `sinTasa`: guías sin tasa de su día (se usó la de fin de mes). */
   calculadoBs: number | null; tasaPromedio: number | null; sinTasa: number
+  /** 04-12 (el dueño): la columna de la tabla de MercadoEnvíos que le toca por los envíos del mes (se resalta). */
+  columna: 'c1' | 'c2' | 'c3' | null
+  /** 04-12 (el dueño: «los excesos»): los demás «Cargo especial» del período (no son de la tabla de envíos; suelen ser
+   *  excesos de peso). La API no dice qué son ni de qué guía: se muestran aparte y no entran en la diferencia. */
+  otros: { fecha: string; bs: number; usd: number | null }[]
   facturadoBs: number | null; facturadoUsd: number | null; error: string | null
   /** ML todavía no emitió los cargos de envíos de ese mes (sin cargos de envíos en la factura). */
   sinFacturar: boolean
@@ -161,6 +166,9 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
     return {
       cuenta: c.cuenta, envios: c.envios, calculadoUsd: c.usdEstimado, sinPeso: c.sinPeso,
       calculadoBs, tasaPromedio: tasaPromedio ? Math.round(tasaPromedio * 100) / 100 : null, sinTasa,
+      columna: columna(c.envios),
+      otros: (c.facturado?.cargos ?? []).filter(x => x.tipo === 'otro')
+        .map(x => ({ fecha: x.fecha, bs: x.bs, usd: d.bcv ? Math.round((x.bs / d.bcv) * 100) / 100 : null })),
       facturadoBs: fact, facturadoUsd: fact != null && tasaPromedio ? Math.round((fact / tasaPromedio) * 100) / 100 : null,
       error: c.facturado?.error ?? null, sinFacturar: leida && !hay,
       ...((): Pick<EnviosCuenta, 'cobertura' | 'faltan'> => {
@@ -177,7 +185,7 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
             EXISTS (SELECT 1 FROM me_latidos) AS extension
      FROM me_productos`)
   const pesos = { publicaciones: Number(p.publicaciones), al: (p.al as string | null) ?? null, extension: !!p.extension }
-  return { mes, enCurso, bcv: d.bcv, bcvFecha: d.bcvFecha, cuentas, pesos }
+  return { mes, enCurso, bcv: d.bcv, bcvFecha: d.bcvFecha, cuentas, pesos, tabla: d.tabla }
 }
 
 /** 04-12 (el dueño: «un selector de los meses disponibles, por año»): los meses (YYYY-MM, del más nuevo al más viejo) en que

@@ -1401,6 +1401,10 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   Si con el mes completo la diferencia es de hasta ±2 %, la tarjeta sale en verde con «✓ Diferencia normal (X %):
   ya se calcula como MercadoLibre, con la tasa BCV del día de cada venta; lo que queda suele venir de algún peso distinto o
   de las guías estimadas». Solo sale en las cuentas que caen en ese margen.
+  En cada cuenta (04-12-2026): **«Otros cargos especiales»** del mes, con fecha, Bs y ≈ $ (los «Cargo especial» que no
+  son el cobro de envíos; la API de ML no dice qué son ni de qué guía, suelen ser excesos de peso; no entran en la
+  diferencia y el detalle está en MercadoEnvíos), y **«Ver la tabla con la que se calcula»** (cerrada): los rangos de peso
+  con los 3 precios (3–50, 51–150 y más de 150 envíos), con resaltada la columna que le toca a la cuenta ese mes.
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.
 - **Modo ✦** (con la estrella azul; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al
