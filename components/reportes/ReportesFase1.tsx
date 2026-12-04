@@ -226,7 +226,7 @@ export function CobrosEnvios() {
                 <div key={c.cuenta} className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
                   <div className="text-sm font-semibold text-neutral-800">{c.cuenta}</div>
                   {c.cobertura === 'ok' ? (
-                    <p className="mt-0.5 text-xs text-emerald-700">✓ Están todas tus ventas {d.enCurso ? 'de lo que va del mes' : `de ${nombreMes(d.mes)}`} (Pagos ME)</p>
+                    <p className="mt-0.5 text-xs text-emerald-700">✓ Están todas tus ventas {d.enCurso ? 'de lo que va del mes' : `de ${nombreMes(d.mes)}`} (Pagos ME y Despachos)</p>
                   ) : (
                     <p className="mt-0.5 text-xs text-amber-700">Faltan los días {c.faltan.join(', ')}: las guías de esos días que no subiste a Despachos no están contadas.</p>
                   )}
@@ -236,12 +236,12 @@ export function CobrosEnvios() {
                       sub={c.calculadoBs != null ? `Bs ${c.calculadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />
                     <Dato t="Facturó" v={c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : d.enCurso ? 'Mes en curso' : c.sinFacturar ? 'Aún no lo factura' : c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : '—'}
                       sub={c.facturadoUsd != null && c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />
-                    <Dato t="Diferencia" v={dif == null ? '—' : `${dif > 0 ? '+' : ''}${usd(dif, 2)}`}
+                    <Dato t="Diferencia" v={dif == null ? '—' : `${dif > 0 ? '+' : dif < 0 ? '−' : ''}${usd(Math.abs(dif), 2)}`}
                       cls={dif == null ? 'text-neutral-400' : dif > 1 && !enMargen ? 'text-red-600' : 'text-emerald-700'} />
                   </div>
                   {enMargen && (
                     <p className="mt-2 text-xs text-emerald-800">
-                      ✓ Diferencia normal ({pct! > 0 ? '+' : ''}{pct!.toLocaleString('de-DE', { maximumFractionDigits: 1 })} %): ya se calcula como MercadoLibre, con la tasa BCV del día de cada venta; lo que queda suele venir de algún peso distinto o de las guías estimadas.
+                      ✓ Diferencia normal ({pct! > 0 ? '+' : pct! < 0 ? '−' : ''}{Math.abs(pct!).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %): ya se calcula como MercadoLibre, con la tasa BCV del día de cada venta; lo que queda suele venir de algún peso distinto o de las guías estimadas.
                     </p>
                   )}
                   {c.sinTasa > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinTasa} {c.sinTasa === 1 ? 'guía no tiene' : 'guías no tienen'} tasa BCV guardada de su día: se usó la de fin de mes.</p>}

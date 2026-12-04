@@ -99,7 +99,7 @@ export interface EnviosCuenta {
 
 /** Pagos ME guarda las órdenes de los últimos ~7 días en cada traída (vencen a los 7 en el portal): un día del mes queda
  *  cubierto si hubo una traída entre ese día y 7 días después. Devuelve los rangos de días SIN cubrir de cada conexión. */
-async function coberturaPagos(db: Pool, mes: string, enCurso: boolean): Promise<Map<number, string[]>> {
+async function coberturaPagos(db: Pool, mes: string, enCurso: boolean): Promise<Map<number, Map<string, boolean>>> {
   const desde = `${mes}-01`
   const { rows } = await db.query(
     `WITH c AS (SELECT DISTINCT cuenta, conexion_id FROM me_latidos WHERE conexion_id IS NOT NULL AND cuenta IS NOT NULL),
@@ -121,19 +121,21 @@ async function coberturaPagos(db: Pool, mes: string, enCurso: boolean): Promise<
     m.set(r.dia, (m.get(r.dia) ?? false) || r.cubierto)
     porCx.set(r.conexion_id, m)
   }
-  const res = new Map<number, string[]>()
-  for (const [cx, m] of porCx) {
-    const rangos: string[] = []
-    let ini: string | null = null, ult: string | null = null
-    for (const [dia, ok] of m) {
-      if (!ok) { ini ??= dia; ult = dia }
-      else if (ini) { rangos.push(ini === ult ? ini : `${ini}–${ult}`); ini = null }
-    }
-    if (ini) rangos.push(ini === ult ? ini : `${ini}–${ult}`)
-    // Ningún día cubierto = no trae pagos de esa cuenta en ese mes.
-    res.set(cx, [...m.values()].some(Boolean) ? rangos : ['todo'])
+  return porCx
+}
+
+/** Rangos «dd/mm–dd/mm» de los días sin cubrir. 04-12 (el dueño: «mi equipo debería estar bien»): un día que Pagos ME no
+ *  cubre (p. ej. antes de empezar a usarlo) igual cuenta si ese día se subieron guías a Despachos: la cuenta despachaba
+ *  por el sistema. Faltan solo los días sin ninguna de las dos fuentes. */
+function diasSinCubrir(m: Map<string, boolean>, conDespachos: Set<string>): string[] {
+  const rangos: string[] = []
+  let ini: string | null = null, ult: string | null = null
+  for (const [dia, ok] of m) {
+    if (!ok && !conDespachos.has(dia)) { ini ??= dia; ult = dia }
+    else if (ini) { rangos.push(ini === ult ? ini : `${ini}–${ult}`); ini = null }
   }
-  return res
+  if (ini) rangos.push(ini === ult ? ini : `${ini}–${ult}`)
+  return rangos
 }
 
 /** Cobros de envíos del mes (cerrado): lo que ML debió cobrar por las guías de Despachos contra lo que facturó.
@@ -180,8 +182,11 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
       facturadoBs: fact, facturadoUsd: fact != null && tasaPromedio ? Math.round((fact / tasaPromedio) * 100) / 100 : null,
       error: c.facturado?.error ?? null, sinFacturar: leida && !hay,
       ...((): Pick<EnviosCuenta, 'cobertura' | 'faltan'> => {
-        const f = cob.get(c.conexionId)
-        if (!f || f[0] === 'todo') return { cobertura: 'sin_pagos', faltan: [] }
+        const m = cob.get(c.conexionId)
+        // Ningún día cubierto por Pagos ME = no trae pagos de esa cuenta en ese mes (Despachos solo no alcanza para validar).
+        if (!m || ![...m.values()].some(Boolean)) return { cobertura: 'sin_pagos', faltan: [] }
+        const conDespachos = new Set(c.guias.filter(g => !g.soloPagos).map(g => g.dia.split('-').reverse().slice(0, 2).join('/')))
+        const f = diasSinCubrir(m, conDespachos)
         return f.length ? { cobertura: 'parcial', faltan: f } : { cobertura: 'ok', faltan: [] }
       })(),
       soloPagos: c.soloPagos ?? 0,

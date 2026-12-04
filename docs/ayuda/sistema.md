@@ -1400,7 +1400,8 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   (por la fecha de la orden; cobro a destino y retiro no cuentan). Tres casos: (1) la cuenta **no trae pagos** con Pagos ME
   ese mes → sin cifras, con lo que hace falta (Pagos ME + Despachos, todas las ventas del mes calendario); (2) a Pagos ME
   le **faltan días** del mes (guarda las ventas de los últimos 7 días: un día queda cubierto si hubo una traída en esa
-  semana) → sin cifras, dice qué días faltan y que trayendo los pagos al menos una vez por semana el mes siguiente sale
+  semana; un día sin Pagos ME igual cuenta si ese día se subieron guías a Despachos, p. ej. antes de empezar a usar Pagos
+  ME) → sin cifras, dice qué días faltan y que trayendo los pagos al menos una vez por semana el mes siguiente sale
   completo; con «Ver lo que hay igual» muestra las cifras con el aviso de los días que faltan; (3) **mes completo** → «✓
   Están todas tus ventas» y la comparación; si hay guías que trajo Pagos ME y no se subieron a Despachos, dice cuántas
   («N guías no pasaron por Despachos»): se cuentan igual. Desde el 04-12-2026 es la **única** pantalla de este cálculo:
