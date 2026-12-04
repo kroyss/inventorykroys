@@ -1383,7 +1383,12 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   en los primeros días del mes siguiente. Si no hay tasa BCV de ese mes, lo facturado sale solo en bolívares. Si faltan
   pesos, un aviso dice por qué y qué hacer: sin la extensión de Pagos ME conectada (hay que instalarla y traer los pagos),
   con los pesos viejos (llegan solos con la primera traída del día: trae tus pagos) o con publicaciones sin peso en el
-  portal de MercadoEnvíos. Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
+  portal de MercadoEnvíos. **De dónde sale el peso de cada guía** (04-12-2026): venta registrada → el peso del producto;
+  si no, el de la publicación en el portal de MercadoEnvíos y, si el portal no lo tiene, el del producto vinculado a esa
+  publicación (Inventario). Las publicaciones pausadas o terminadas **conservan su último peso** (el portal solo lista las
+  activas, pero una pausada no pierde su peso en MercadoEnvíos): sus guías de meses pasados no quedan «sin peso». Si se
+  cambia un peso en el portal, entra con la siguiente traída de pesos (la primera del día de Pagos ME o «Actualizar
+  pesos»); para el peso de los productos mandan las publicaciones activas. Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
   envíos del mes; cobro a destino no), la suma en bolívares a la tasa BCV de cada día, cierra el mes el último día (por la
   fecha de cada venta) y cobra el total como «Cargo especial» hacia el día 6 o 7 del mes siguiente. **Aquí se calcula igual** (04-12-2026): cada guía en
   bolívares a la tasa BCV del día de su venta («Debía cobrar» muestra $ y Bs) y se compara con lo facturado en bolívares; en

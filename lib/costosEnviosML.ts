@@ -8,6 +8,7 @@
 // "Mi página" (~$13) viene aparte como CESM. Solo cuentas VE.
 import type { Pool } from 'pg'
 import { mlFetch } from '@/lib/ml'
+import { sqlPesoPublicacion } from '@/lib/promocionesSesion'
 
 export interface TramoCosto { maxKg: number; c1: number; c2: number; c3: number }
 
@@ -141,7 +142,7 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
   }
   if (opciones.pesoDesdeML) {
     // Por orden (o paquete): una sola publicación → peso × unidades; varias → suma de sus pesos (aproximado).
-    // Si a alguna publicación le falta el peso del portal, la guía queda «sin peso» (se estima con el promedio, como siempre).
+    // Si a alguna publicación le falta el peso (del portal y del producto vinculado), la guía queda «sin peso» (se estima con el promedio).
     const nums = [...new Set(rows.filter(r => r.sid == null && r.venta && /^[0-9]{1,18}$/.test(r.venta)).map(r => r.venta as string))]
     const { rows: pm } = nums.length ? await db.query(
       `WITH v AS (SELECT unnest($1::text[]) AS venta),
@@ -149,11 +150,11 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
                     (SELECT COALESCE(SUM((d->>'cantidad')::int), 1) FROM jsonb_array_elements(o.detalle) d) AS unidades,
                     o.detalle
              FROM v JOIN ml_ordenes o ON o.id = v.venta::bigint OR o.pack_id = v.venta::bigint)
+       -- 04-12 (el dueño): el peso del portal o, si no está, el del producto vinculado (Inventario), igual que Promociones.
        SELECT o.venta,
-              SUM(CASE WHEN cardinality(o.base) = 1 THEN (SELECT mp.peso_kg FROM me_productos mp WHERE mp.publicacion = o.base[1] AND mp.peso_kg > 0) * o.unidades
-                       ELSE (SELECT SUM(mp.peso_kg) FROM me_productos mp WHERE mp.publicacion = ANY(o.base) AND mp.peso_kg > 0) END)::float AS peso,
-              bool_or(o.base IS NULL OR EXISTS (SELECT 1 FROM unnest(o.base) b WHERE NOT EXISTS (
-                SELECT 1 FROM me_productos mp WHERE mp.publicacion = b AND mp.peso_kg > 0))) AS sin_peso,
+              SUM(CASE WHEN cardinality(o.base) = 1 THEN ${sqlPesoPublicacion('o.base[1]')} * o.unidades
+                       ELSE (SELECT SUM(${sqlPesoPublicacion('b')}) FROM unnest(o.base) b) END)::float AS peso,
+              bool_or(o.base IS NULL OR EXISTS (SELECT 1 FROM unnest(o.base) b WHERE ${sqlPesoPublicacion('b')} IS NULL)) AS sin_peso,
               string_agg((SELECT string_agg((d->>'cantidad') || '× ' || (d->>'titulo'), ' · ') FROM jsonb_array_elements(o.detalle) d), ' · ') AS productos
        FROM o GROUP BY o.venta`, [nums]) : { rows: [] }
     const deML = new Map(pm.map(x => [x.venta as string, x]))

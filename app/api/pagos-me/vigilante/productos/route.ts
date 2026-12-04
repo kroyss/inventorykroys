@@ -40,8 +40,15 @@ export async function POST(req: NextRequest) {
         [b.cuenta, JSON.stringify(filas.map(f => ({ ...f, titulo: f.titulo ?? null, peso: f.peso ?? null, estado: f.estado ?? null })))])
     }
     if (b.completo) {
-      await a.db.query(`DELETE FROM me_productos WHERE cuenta = $1 AND NOT (publicacion = ANY($2::text[]))`,
+      // 04-12 (el dueño: «los pesos no se pierden por solo pausar»): el portal lista solo las ACTIVAS, pero una pausada
+      // conserva su peso en MercadoEnvíos. Antes se borraba y sus guías de meses pasados quedaban «sin peso» en Cobros
+      // de envíos. Ahora queda con su último peso, marcada 'no_activa' (sin tocar actualizado_at: es la fecha de la última
+      // lectura real). Si vuelve a la lista, el INSERT de arriba la pone al día con el peso y el estado que traiga.
+      const { rowCount } = await a.db.query(
+        `UPDATE me_productos SET estado = 'no_activa'
+         WHERE cuenta = $1 AND NOT (publicacion = ANY($2::text[])) AND estado IS DISTINCT FROM 'no_activa'`,
         [b.cuenta, filas.map(f => f.publicacion)])
+      if (rowCount) console.log('[pesos ME] no vinieron en la lista (pausadas o terminadas), quedan con su último peso:', rowCount)
     }
     // 13-11 (mig. 174): el peso del portal pasa a los productos vinculados (un solo peso en todo el sistema).
     const productos = a.modulos.includes('inventario') ? await sincronizarPesos(a.db).catch(e => { console.error('[pesos ML]', e); return 0 }) : 0
