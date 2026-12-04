@@ -10,7 +10,10 @@ import { TopsML, TendenciasML } from '@/components/reportes/TendenciasML'
 // Reportes en la FASE 1 del inventario (02-12, el dueño). La misma pantalla de Reportes, con lo que se llena solo desde
 // MercadoLibre: agotadas que se vendían y los cobros de envíos de MercadoEnvíos (VE). Solo lectura. Datos: /api/negocio.
 type Tab = 'ventas' | 'tendencias' | 'agotadas' | 'envios'
-interface DatosEnvios { mes: string; enCurso: boolean; bcv: number | null; bcvFecha: string | null; cuentas: EnviosCuenta[] }
+interface DatosEnvios {
+  mes: string; enCurso: boolean; bcv: number | null; bcvFecha: string | null; cuentas: EnviosCuenta[]
+  pesos: { publicaciones: number; al: string | null; extension: boolean }
+}
 
 const n = (x: number) => x.toLocaleString('de-DE')
 const usd = (x: number, dec = 0) => '$' + x.toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec })
@@ -84,6 +87,29 @@ function Dato({ t, v, sub, cls = 'text-neutral-900' }: { t: string; v: string; s
 
 const mayus = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 const mesSiguiente = (m: string) => { const [y, mm] = m.split('-').map(Number); return mm === 12 ? `${y + 1}-01` : `${y}-${String(mm + 1).padStart(2, '0')}` }
+
+/** 04-12 (el dueño): los pesos llegan con Pagos ME (la primera traída del día). Si faltan, decir por qué y qué hacer:
+ *  sin la extensión conectada, con los pesos viejos (más de 2 días sin traer) o con publicaciones sin peso en MercadoEnvíos. */
+function NotaPesos({ d }: { d: DatosEnvios }) {
+  const sinPeso = d.cuentas.reduce((a, c) => a + c.sinPeso, 0)
+  const guias = sinPeso === 1 ? '1 guía se estimó' : `${n(sinPeso)} guías se estimaron`
+  const hoy = new Date().toISOString().slice(0, 10)
+  const viejos = !d.pesos.al || (Date.parse(hoy) - Date.parse(d.pesos.al)) / 864e5 > 2
+  if (!sinPeso && d.pesos.publicaciones > 0 && !viejos) return null
+  const fecha = d.pesos.al ? d.pesos.al.split('-').reverse().slice(0, 2).join('/') : null
+  const ir = <a href="/pagos-me" className="font-medium underline">Pagos ME</a>
+  return (
+    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      {!d.pesos.extension ? (
+        <>Para calcular con el <b>peso real</b> de cada envío hace falta la extensión de {ir}: instálala y trae tus pagos, y los pesos de tus publicaciones llegan solos.{sinPeso > 0 && ` Mientras tanto, ${guias} con el promedio: lo real puede ser más.`}</>
+      ) : viejos || d.pesos.publicaciones === 0 ? (
+        <>Los pesos de tus publicaciones {fecha ? `son del ${fecha}` : 'todavía no llegaron'}: llegan solos con la <b>primera traída del día</b> de {ir}. Trae tus pagos para actualizarlos.{sinPeso > 0 && ` Por ahora ${guias} con el promedio.`}</>
+      ) : (
+        <>{mayus(guias)} con el promedio: esas publicaciones no tienen peso en MercadoEnvíos (o ya no están activas). Revisa su peso en el portal de MercadoEnvíos.</>
+      )}
+    </div>
+  )
+}
 
 /** Cobros de envíos ME. 04-12 (el dueño): en vez de solo «el mes pasado», un selector de Año y Mes con los meses que tienen
  *  guías en Despachos (el año en curso primero; el selector de año solo aparece si hay más de uno). Al elegir, consulta sola. */
@@ -176,6 +202,7 @@ export function CobrosEnvios() {
                 No hay tasa BCV guardada de {nombreMes(d.mes)}: lo facturado sale solo en bolívares, sin la diferencia en dólares.
               </p>
             )}
+            <NotaPesos d={d} />
             {d.cuentas.map(c => {
               const dif = c.facturadoUsd != null ? c.facturadoUsd - c.calculadoUsd : null
               return (

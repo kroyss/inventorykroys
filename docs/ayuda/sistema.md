@@ -1380,7 +1380,10 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   peso se estima con el promedio, y si ML todavía no factura el mes dice «Aún no lo factura»). Arriba eliges **Año** y
   **Mes** (04-12-2026): solo salen los meses con guías en Despachos, arranca en el último mes cerrado y consulta sola al
   cambiar. El año solo aparece si hay más de uno. El mes en curso muestra lo que llevas («Lleva para cobrar»): ML lo factura
-  en los primeros días del mes siguiente. Si no hay tasa BCV de ese mes, lo facturado sale solo en bolívares.
+  en los primeros días del mes siguiente. Si no hay tasa BCV de ese mes, lo facturado sale solo en bolívares. Si faltan
+  pesos, un aviso dice por qué y qué hacer: sin la extensión de Pagos ME conectada (hay que instalarla y traer los pagos),
+  con los pesos viejos (llegan solos con la primera traída del día: trae tus pagos) o con publicaciones sin peso en el
+  portal de MercadoEnvíos.
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.
 - **Modo ✦** (con la estrella azul; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al

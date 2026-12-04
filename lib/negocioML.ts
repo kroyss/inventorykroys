@@ -96,7 +96,13 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
       error: c.facturado?.error ?? null, sinFacturar: leida && !hay,
     }
   })
-  return { mes, enCurso, bcv: d.bcv, bcvFecha: d.bcvFecha, cuentas }
+  // 04-12 (el dueño: «habrá quien no haya configurado Pagos ME o tenga tiempo sin traer»): de dónde salen los pesos, para avisar.
+  const { rows: [p] } = await db.query(
+    `SELECT COUNT(*) FILTER (WHERE peso_kg > 0)::int AS publicaciones, to_char(MAX(actualizado_at), 'YYYY-MM-DD') AS al,
+            EXISTS (SELECT 1 FROM me_latidos) AS extension
+     FROM me_productos`)
+  const pesos = { publicaciones: Number(p.publicaciones), al: (p.al as string | null) ?? null, extension: !!p.extension }
+  return { mes, enCurso, bcv: d.bcv, bcvFecha: d.bcvFecha, cuentas, pesos }
 }
 
 /** 04-12 (el dueño: «un selector de los meses disponibles, por año»): los meses (YYYY-MM, del más nuevo al más viejo) en que
