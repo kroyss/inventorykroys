@@ -82,8 +82,9 @@ export interface EnviosCuenta {
 /** Cobros de envíos del mes (cerrado): lo que ML debió cobrar por las guías de Despachos contra lo que facturó.
  *  Reutiliza Finanzas → Costos ML con el peso de la orden de ML (sin inventario). Consulta la facturación de ML
  *  (con caché de 6 h): por eso se pide a mano desde la pantalla, no en cada visita. */
-export async function enviosNegocio(db: Pool, mes: string) {
-  const d = await costosEnviosML(db, mes, true, { pesoDesdeML: true })
+export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
+  // 04-12 (selector de meses): el mes en curso todavía no tiene factura (ML factura hacia el día 7 del siguiente): no se consulta.
+  const d = await costosEnviosML(db, mes, !enCurso, { pesoDesdeML: true })
   const cuentas: EnviosCuenta[] = d.cuentas.filter(c => c.conexionId && (c.envios > 0 || c.facturado?.cargos.length)).map(c => {
     const env = c.facturado?.cargos.filter(x => x.tipo === 'envios').reduce((s, x) => s + x.bs, 0) ?? 0
     const leida = !!c.facturado && !c.facturado.error
@@ -95,7 +96,16 @@ export async function enviosNegocio(db: Pool, mes: string) {
       error: c.facturado?.error ?? null, sinFacturar: leida && !hay,
     }
   })
-  return { mes, bcv: d.bcv, bcvFecha: d.bcvFecha, cuentas }
+  return { mes, enCurso, bcv: d.bcv, bcvFecha: d.bcvFecha, cuentas }
+}
+
+/** 04-12 (el dueño: «un selector de los meses disponibles, por año»): los meses (YYYY-MM, del más nuevo al más viejo) en que
+ *  se subieron guías a Despachos, en la hora del país (la conexión ya la trae). Son los únicos donde el reporte tiene algo. */
+export async function mesesEnvios(db: Pool): Promise<string[]> {
+  const { rows } = await db.query(
+    `SELECT DISTINCT to_char(e.created_at, 'YYYY-MM') AS mes FROM despacho_etiquetas e
+     WHERE e.guia IS NOT NULL AND e.guia <> '' ORDER BY 1 DESC`)
+  return rows.map(r => r.mes as string)
 }
 
 /** Reportes → «Ventas en ML» del Inventario Básico (03-12, el dueño: «un desglose general de ventas»). Todas las ventas

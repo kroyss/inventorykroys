@@ -5,7 +5,7 @@ import { tieneModulo } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
 import { COUNTRY_TZ, currentDate } from '@/lib/tz'
 import { moverFecha } from '@/lib/rangoInicio'
-import { agotadasNegocio, enviosNegocio, ventasML } from '@/lib/negocioML'
+import { agotadasNegocio, enviosNegocio, mesesEnvios, ventasML } from '@/lib/negocioML'
 import { BASES, TOPS, topsML, tendenciasML, type BaseTendencia } from '@/lib/tendenciasML'
 
 // Reportes de la FASE 1 del inventario (02-12, lib/negocioML.ts, components/reportes/ReportesFase1.tsx). Solo lectura.
@@ -13,7 +13,8 @@ import { BASES, TOPS, topsML, tendenciasML, type BaseTendencia } from '@/lib/ten
 // GET /api/negocio?ventas=1&desde=&hasta=&pagina=&cuenta= → 03-12: todas las ventas de ML (resumen, por cuenta y lista de a 50).
 // GET /api/negocio?tops=1&desde=&hasta=&cuenta=&n=10|20|50|100 → 03-12: top por unidades y por monto (lib/tendenciasML.ts).
 // GET /api/negocio?tendencias=1&mes=YYYY-MM&base=prom3|mes|anio&cuenta=&n= → 03-12: qué sube, baja, es nuevo o dejó de venderse.
-// GET /api/negocio?envios=YYYY-MM → cobros de envíos de ese mes (consulta la facturación de ML: se pide a mano). Solo VE.
+// GET /api/negocio?envios=YYYY-MM → cobros de envíos de ese mes (consulta la facturación de ML, salvo el mes en curso). Solo VE.
+// GET /api/negocio?envios_meses=1 → 04-12: meses con guías en Despachos (selector de año y mes). Solo VE.
 // Módulo negocio_ml + cuentas de ML + permiso «Reportes» (en Inventario Básico lo marca el admin en Usuarios; muestra montos).
 export async function GET(req: NextRequest) {
   const { session, db } = await getSessionDb()
@@ -28,8 +29,15 @@ export async function GET(req: NextRequest) {
     if (envios !== null) {
       // Por defecto el último mes cerrado (ML factura los envíos del mes en los primeros días del siguiente).
       if (u.country !== 'VE') return NextResponse.json({ error: 'Los cobros de envíos son de MercadoEnvíos Venezuela' }, { status: 400 })
-      const mes = /^\d{4}-\d{2}$/.test(envios) ? envios : moverFecha(currentDate(tz).slice(0, 8) + '01', -1).slice(0, 7)
-      return NextResponse.json(await enviosNegocio(db, mes))
+      const actual = currentDate(tz).slice(0, 7)
+      const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(envios) ? envios : moverFecha(actual + '-01', -1).slice(0, 7)
+      if (mes > actual) return NextResponse.json({ error: 'Ese mes todavía no empezó' }, { status: 400 })
+      return NextResponse.json(await enviosNegocio(db, mes, mes === actual))
+    }
+    if (q.get('envios_meses') !== null) {
+      // 04-12: los meses con guías en Despachos, para el selector de año y mes de «Cobros de envíos ME».
+      if (u.country !== 'VE') return NextResponse.json({ error: 'Los cobros de envíos son de MercadoEnvíos Venezuela' }, { status: 400 })
+      return NextResponse.json({ meses: await mesesEnvios(db), actual: currentDate(tz).slice(0, 7) })
     }
     const nTop = TOPS.includes(Number(q.get('n')) as typeof TOPS[number]) ? Number(q.get('n')) : 10
     if (q.get('tops') !== null) {

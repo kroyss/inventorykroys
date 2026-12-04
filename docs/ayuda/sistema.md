@@ -1376,8 +1376,11 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   sale como dos publicaciones.
   **Agotadas que se vendían** (publicaciones sin stock en ML que vendieron en los últimos 30 días y cuántas
   ventas dejaste de hacer, estimado) y, en Venezuela, **Cobros de envíos ME** (lo que MercadoEnvíos debía cobrarte por las
-  guías del mes pasado, según el peso de cada publicación que trae Pagos ME, contra lo que te facturó; si una guía no tiene
-  peso se estima con el promedio, y si ML todavía no factura el mes dice «Aún no lo factura»).
+  guías de cada mes, según el peso de cada publicación que trae Pagos ME, contra lo que te facturó; si una guía no tiene
+  peso se estima con el promedio, y si ML todavía no factura el mes dice «Aún no lo factura»). Arriba eliges **Año** y
+  **Mes** (04-12-2026): solo salen los meses con guías en Despachos, arranca en el último mes cerrado y consulta sola al
+  cambiar. El año solo aparece si hay más de uno. El mes en curso muestra lo que llevas («Lleva para cobrar»): ML lo factura
+  en los primeros días del mes siguiente. Si no hay tasa BCV de ese mes, lo facturado sale solo en bolívares.
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.
 - **Modo ✦** (con la estrella azul; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al

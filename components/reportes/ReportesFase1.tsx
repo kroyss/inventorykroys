@@ -10,7 +10,7 @@ import { TopsML, TendenciasML } from '@/components/reportes/TendenciasML'
 // Reportes en la FASE 1 del inventario (02-12, el dueño). La misma pantalla de Reportes, con lo que se llena solo desde
 // MercadoLibre: agotadas que se vendían y los cobros de envíos de MercadoEnvíos (VE). Solo lectura. Datos: /api/negocio.
 type Tab = 'ventas' | 'tendencias' | 'agotadas' | 'envios'
-interface DatosEnvios { mes: string; bcv: number | null; bcvFecha: string | null; cuentas: EnviosCuenta[] }
+interface DatosEnvios { mes: string; enCurso: boolean; bcv: number | null; bcvFecha: string | null; cuentas: EnviosCuenta[] }
 
 const n = (x: number) => x.toLocaleString('de-DE')
 const usd = (x: number, dec = 0) => '$' + x.toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec })
@@ -82,30 +82,100 @@ function Dato({ t, v, sub, cls = 'text-neutral-900' }: { t: string; v: string; s
   )
 }
 
+const mayus = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+const mesSiguiente = (m: string) => { const [y, mm] = m.split('-').map(Number); return mm === 12 ? `${y + 1}-01` : `${y}-${String(mm + 1).padStart(2, '0')}` }
+
+/** Cobros de envíos ME. 04-12 (el dueño): en vez de solo «el mes pasado», un selector de Año y Mes con los meses que tienen
+ *  guías en Despachos (el año en curso primero; el selector de año solo aparece si hay más de uno). Al elegir, consulta sola. */
 export function CobrosEnvios() {
+  const [meses, setMeses] = useState<string[] | null>(null)
+  const [actual, setActual] = useState('')
+  const [mes, setMes] = useState<string | null>(null)
   const [d, setD] = useState<DatosEnvios | null>(null)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  async function ver() {
+
+  useEffect(() => {
+    let vivo = true
+    pedir<{ meses: string[]; actual: string }>('/api/negocio?envios_meses=1')
+      .then(r => {
+        if (!vivo) return
+        setMeses(r.meses); setActual(r.actual)
+        // Por defecto el último mes CERRADO (el que ML ya factura); si solo hay el mes en curso, ese.
+        setMes(r.meses.find(m => m < r.actual) ?? r.meses[0] ?? null)
+      })
+      .catch(e => { console.error('[reportes fase 1] meses de envíos', e); if (vivo) setError(`No se pudieron cargar los meses: ${e.message}`) })
+    return () => { vivo = false }
+  }, [])
+
+  useEffect(() => {
+    if (!mes) return
+    let vivo = true
     setCargando(true); setError(null)
-    try { setD(await pedir<DatosEnvios>('/api/negocio?envios=')) }
-    catch (e) { console.error('[reportes fase 1] envíos', e); setError(`No se pudieron consultar los cobros de envíos: ${e instanceof Error ? e.message : 'error'}`) }
-    finally { setCargando(false) }
+    pedir<DatosEnvios>(`/api/negocio?envios=${mes}`)
+      .then(r => { if (vivo) setD(r) })
+      .catch(e => { console.error('[reportes fase 1] envíos', e); if (vivo) { setD(null); setError(`No se pudieron consultar los cobros de ${nombreMes(mes)}: ${e.message}`) } })
+      .finally(() => { if (vivo) setCargando(false) })
+    return () => { vivo = false }
+  }, [mes])
+
+  const anios = meses ? [...new Set(meses.map(m => m.slice(0, 4)))] : []
+  const anio = mes?.slice(0, 4) ?? anios[0] ?? ''
+  const delAnio = (meses ?? []).filter(m => m.startsWith(anio))
+  const elegirAnio = (a: string) => {
+    const deEse = (meses ?? []).filter(m => m.startsWith(a))
+    setMes(deEse.find(m => m < actual) ?? deEse[0] ?? null)
   }
+  const sel = 'mt-1 w-full rounded-lg border border-neutral-300 bg-white px-2 py-2 text-sm disabled:opacity-60'
+
   return (
     <div className="space-y-3">
-      <p className="text-sm text-neutral-500">Lo que MercadoEnvíos debía cobrarte por tus guías del mes pasado (por el peso de cada publicación) contra lo que te facturó.</p>
-      {!d && (
-        <button type="button" onClick={ver} disabled={cargando} className="btn-secondary text-sm disabled:opacity-60">
-          {cargando ? 'Consultando a MercadoLibre…' : 'Ver cobros del mes pasado'}
-        </button>
-      )}
+      <p className="text-sm text-neutral-500">Lo que MercadoEnvíos debía cobrarte por tus guías de cada mes (por el peso de cada publicación) contra lo que te facturó. ML factura los envíos de un mes en los primeros días del siguiente.</p>
       {error && <Aviso>{error}</Aviso>}
-      {d && (d.cuentas.length === 0
+      {meses === null && !error && <Cargando filas={2} />}
+      {meses?.length === 0 && (
+        <div className="rounded-xl border border-neutral-200 bg-white px-4 py-8 text-center text-sm text-neutral-600 shadow-sm">
+          Todavía no hay guías en Despachos. Este reporte sale de las guías que subes en <b className="font-medium text-neutral-800">Despachos</b>: cuando subas las de un mes, aparece aquí.
+        </div>
+      )}
+      {meses && meses.length > 0 && mes && (
+        <div className="rounded-xl border border-neutral-200 bg-white p-3 shadow-sm">
+          <div className={`grid gap-2 ${anios.length > 1 ? 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:max-w-md' : 'sm:max-w-xs'}`}>
+            {anios.length > 1 && (
+              <label className="block"><span className="block text-xs text-neutral-500">Año</span>
+                <select value={anio} onChange={e => elegirAnio(e.target.value)} disabled={cargando} className={sel}>
+                  {anios.map(a => <option key={a} value={a}>{a}{a === actual.slice(0, 4) ? ' (este año)' : ''}</option>)}
+                </select></label>
+            )}
+            <label className="block"><span className="block text-xs text-neutral-500">Mes</span>
+              <select value={mes} onChange={e => setMes(e.target.value)} disabled={cargando} className={sel}>
+                {delAnio.map(m => <option key={m} value={m}>{mayus(MESES[Number(m.slice(5, 7)) - 1])}{m === actual ? ' (en curso)' : ''}</option>)}
+              </select></label>
+          </div>
+          <p className="mt-2 text-[11px] text-neutral-500">Solo salen los meses con guías en Despachos.</p>
+        </div>
+      )}
+      {mes && cargando && (
+        <div className="space-y-1.5">
+          <p className="text-xs text-neutral-500">Consultando {nombreMes(mes)} a MercadoLibre…</p>
+          <Cargando filas={3} />
+        </div>
+      )}
+      {d && !cargando && (d.cuentas.length === 0
         ? <div className="rounded-xl border border-neutral-200 bg-white px-4 py-8 text-center text-sm text-neutral-600 shadow-sm">Sin guías ni cobros de envíos en {nombreMes(d.mes)}.</div>
         : (
           <div className="space-y-3">
-            <p className="text-xs text-neutral-500">{nombreMes(d.mes)}{d.bcv ? ` · BCV ${d.bcv.toLocaleString('de-DE')}` : ''}</p>
+            <p className="text-xs text-neutral-500">{mayus(nombreMes(d.mes))}{d.enCurso ? ' · en curso' : ''}{d.bcv ? ` · BCV ${d.bcv.toLocaleString('de-DE')}` : ''}</p>
+            {d.enCurso && (
+              <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
+                El mes todavía no termina: aquí va lo que llevas. MercadoLibre lo factura en los primeros días de {nombreMes(mesSiguiente(d.mes))}.
+              </p>
+            )}
+            {!d.enCurso && !d.bcv && (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                No hay tasa BCV guardada de {nombreMes(d.mes)}: lo facturado sale solo en bolívares, sin la diferencia en dólares.
+              </p>
+            )}
             {d.cuentas.map(c => {
               const dif = c.facturadoUsd != null ? c.facturadoUsd - c.calculadoUsd : null
               return (
@@ -113,9 +183,9 @@ export function CobrosEnvios() {
                   <div className="text-sm font-semibold text-neutral-800">{c.cuenta}</div>
                   <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
                     <Dato t="Guías" v={n(c.envios)} />
-                    <Dato t="Debía cobrar" v={usd(c.calculadoUsd, 2)} />
-                    <Dato t="Facturó" v={c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : c.sinFacturar ? 'Aún no lo factura' : '—'}
-                      sub={c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />
+                    <Dato t={d.enCurso ? 'Lleva para cobrar' : 'Debía cobrar'} v={usd(c.calculadoUsd, 2)} />
+                    <Dato t="Facturó" v={c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : d.enCurso ? 'Mes en curso' : c.sinFacturar ? 'Aún no lo factura' : c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : '—'}
+                      sub={c.facturadoUsd != null && c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />
                     <Dato t="Diferencia" v={dif == null ? '—' : `${dif > 0 ? '+' : ''}${usd(dif, 2)}`}
                       cls={dif == null ? 'text-neutral-400' : dif > 1 ? 'text-red-600' : 'text-emerald-700'} />
                   </div>
@@ -314,7 +384,7 @@ export default function ReportesFase1({ pais, inicial }: { pais: string; inicial
         info={<><li><b className="font-medium text-neutral-800">Ventas en ML</b>: todas tus ventas de MercadoLibre (sin las canceladas) en las fechas que elijas: el top de productos por unidades y por monto, por cuenta y una por una.</li>
           <li><b className="font-medium text-neutral-800">Tendencias</b>: qué productos van subiendo, bajando, son nuevos o dejaron de venderse contra meses anteriores, con su stock de hoy: para saber qué comprar.</li>
           <li><b className="font-medium text-neutral-800">Agotadas que se vendían</b>: publicaciones sin stock en ML que venían vendiendo y cuánto dejaste de vender (estimado).</li>
-          {pais === 'VE' && <li><b className="font-medium text-neutral-800">Cobros de envíos ME</b>: lo que MercadoEnvíos debía cobrarte por tus guías del mes pasado contra lo que te facturó.</li>}
+          {pais === 'VE' && <li><b className="font-medium text-neutral-800">Cobros de envíos ME</b>: lo que MercadoEnvíos debía cobrarte por tus guías de cada mes (eliges año y mes) contra lo que te facturó.</li>}
           <li>Estás en el <b className="font-medium text-neutral-800">Inventario Básico</b>: se llena solo desde MercadoLibre. Las ventas fuera de ML, las compras y el stock real llegan con el Modo Completo.</li></>} />
       <Tabs value={tab} onChange={t => { setUsoPedida(false); setTab(t) }} items={items} />
       {tab === 'ventas' ? <VentasML inicial={pedida ? fechasIniciales : undefined} /> : tab === 'tendencias' ? <TendenciasML /> : tab === 'agotadas' ? <Agotadas /> : <CobrosEnvios />}
