@@ -1396,6 +1396,9 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   completo; con «Ver lo que hay igual» muestra las cifras con el aviso de los días que faltan; (3) **mes completo** → «✓
   Están todas tus ventas» y la comparación; si hay guías que trajo Pagos ME y no se subieron a Despachos, dice cuántas
   («N guías no pasaron por Despachos»): se cuentan igual. Finanzas → Costos ML no cambia (solo Despachos).
+  Si con el mes completo la diferencia es de hasta ±2 %, la tarjeta sale en verde con «✓ Diferencia normal (X %):
+  probablemente viene de la tasa» (ML suma cada envío en bolívares a la tasa BCV de su día y aquí se pasa a dólares con la
+  de fin de mes). Solo sale en las cuentas que caen en ese margen.
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.
 - **Modo ✦** (con la estrella azul; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al

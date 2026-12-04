@@ -85,6 +85,8 @@ function Dato({ t, v, sub, cls = 'text-neutral-900' }: { t: string; v: string; s
   )
 }
 
+/** Diferencia (en %) entre lo facturado y lo calculado que se considera normal por las tasas de cambio. */
+const MARGEN_NORMAL_PCT = 2
 const mayus = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 const mesSiguiente = (m: string) => { const [y, mm] = m.split('-').map(Number); return mm === 12 ? `${y + 1}-01` : `${y}-${String(mm + 1).padStart(2, '0')}` }
 
@@ -207,6 +209,10 @@ export function CobrosEnvios() {
             <NotaPesos d={d} />
             {d.cuentas.map(c => {
               const dif = c.facturadoUsd != null ? c.facturadoUsd - c.calculadoUsd : null
+              // 04-12 (el dueño: «solo a quienes les sale en el margen se les dice, y por qué»): con el mes completo, una
+              // diferencia de hasta el 2 % es normal (PIKEKE 0,1 %, SOLUCIONES_MC 0,7 %, SHOPIT_VE ~1 % en octubre).
+              const pct = dif != null && c.calculadoUsd > 0 ? (dif / c.calculadoUsd) * 100 : null
+              const enMargen = c.cobertura === 'ok' && pct != null && Math.abs(pct) <= MARGEN_NORMAL_PCT && Math.abs(dif!) >= 0.01
               if (c.cobertura !== 'ok' && !verIgual.has(c.cuenta)) return (
                 <SinCobertura key={c.cuenta} c={c} d={d} onVer={() => setVerIgual(v => new Set(v).add(c.cuenta))} />
               )
@@ -224,8 +230,13 @@ export function CobrosEnvios() {
                     <Dato t="Facturó" v={c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : d.enCurso ? 'Mes en curso' : c.sinFacturar ? 'Aún no lo factura' : c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : '—'}
                       sub={c.facturadoUsd != null && c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />
                     <Dato t="Diferencia" v={dif == null ? '—' : `${dif > 0 ? '+' : ''}${usd(dif, 2)}`}
-                      cls={dif == null ? 'text-neutral-400' : dif > 1 ? 'text-red-600' : 'text-emerald-700'} />
+                      cls={dif == null ? 'text-neutral-400' : dif > 1 && !enMargen ? 'text-red-600' : 'text-emerald-700'} />
                   </div>
+                  {enMargen && (
+                    <p className="mt-2 text-xs text-emerald-800">
+                      ✓ Diferencia normal ({pct! > 0 ? '+' : ''}{pct!.toLocaleString('de-DE', { maximumFractionDigits: 1 })} %): probablemente viene de la tasa. MercadoLibre suma cada envío en bolívares a la tasa BCV de su día, y aquí lo facturado se pasa a dólares con la de fin de mes.
+                    </p>
+                  )}
                   {c.sinPeso > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinPeso} {c.sinPeso === 1 ? 'guía' : 'guías'} sin peso: {c.sinPeso === 1 ? 'se estimó' : 'se estimaron'} con el promedio.</p>}
                   {c.soloPagos > 0 && (
                     <p className="mt-2 text-xs text-neutral-600">
