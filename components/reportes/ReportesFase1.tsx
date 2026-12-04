@@ -236,7 +236,7 @@ function ComoCobraML() {
       <div className="font-semibold text-neutral-700">Cómo cobra MercadoLibre los envíos</div>
       <ul className="mt-1 list-disc space-y-0.5 pl-4">
         <li>Cobra <b className="font-medium text-neutral-700">cada guía</b> que se genera, según su peso y cuántos envíos hiciste en el mes (más envíos, más barato cada uno). Los de cobro a destino no te los cobra.</li>
-        <li>Va sumando cada envío <b className="font-medium text-neutral-700">en bolívares, a la tasa BCV del día</b>, y cobra el total del mes como «Cargo especial» hacia el día 6 o 7 del mes siguiente.</li>
+        <li>Va sumando cada envío <b className="font-medium text-neutral-700">en bolívares, a la tasa BCV del día</b>. El mes se cierra el último día (cuenta la fecha de cada venta) y el total lo cobra como «Cargo especial» hacia el día 6 o 7 del mes siguiente.</li>
         <li>Aquí lo facturado se pasa a dólares con la tasa de fin de mes: la diferencia puede correrse unos dólares aunque todo esté bien.</li>
         <li>Solo cuentan las guías que subes en <b className="font-medium text-neutral-700">Despachos</b>: si despachas algunas por fuera, ML igual las cobra y aquí no salen.</li>
       </ul>
