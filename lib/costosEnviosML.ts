@@ -59,6 +59,8 @@ export interface GuiaCosto {
   peso: number | null; sinPeso: boolean; rango: string; usd: number; estimado: boolean
   /** 04-12 (`conPagosME`): la guía no se subió a Despachos, la trajo Pagos ME del portal. */
   soloPagos?: boolean
+  /** 04-12: fecha de la ORDEN (YYYY-MM-DD, la que usa ML para la tasa BCV y el cierre del mes); sin orden, la de la guía. */
+  dia: string
 }
 export interface CargoML { fecha: string; tipo: 'envios' | 'mi_pagina' | 'otro'; detalle: string; bs: number }
 export interface CuentaCostos {
@@ -98,7 +100,8 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
     g2 AS (SELECT g.*, coalesce(g.sale_id, (SELECT s.id FROM sales s WHERE s.ml_order_number = g.venta LIMIT 1)) AS sid FROM g),
     -- 22-11 (rapidez, 6,3 s → 0,1 s): los cobros a destino se leen UNA vez (antes se recorrían los ~2.400 pagos por guía).
     cd AS MATERIALIZED (SELECT guia, venta FROM me_pagos WHERE envio_metodo = 'Cobro a destino')
-    SELECT g.guia, g.venta, g.carrier, to_char(g.created_at, 'YYYY-MM-DD') AS fecha, o.conexion_id, g.sid
+    SELECT g.guia, g.venta, g.carrier, to_char(g.created_at, 'YYYY-MM-DD') AS fecha, o.conexion_id, g.sid,
+           to_char(COALESCE(o.fecha, g.created_at), 'YYYY-MM-DD') AS dia
     FROM g2 g
     LEFT JOIN LATERAL (SELECT conexion_id, fecha FROM ml_ordenes o WHERE o.id = g.venta_num OR o.pack_id = g.venta_num ORDER BY fecha LIMIT 1) o ON true
     WHERE COALESCE(o.fecha, g.created_at) >= $1::date AND COALESCE(o.fecha, g.created_at) < $2::date
@@ -110,6 +113,7 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
     // mes: si allá cayó en otro, no se cuenta dos veces) no se repite.
     const { rows: extra } = await db.query(
       `SELECT DISTINCT ON (p.guia) p.guia, p.venta, COALESCE(p.carrier, '') AS carrier, to_char(p.fecha_orden, 'YYYY-MM-DD') AS fecha,
+              to_char(p.fecha_orden, 'YYYY-MM-DD') AS dia,
               COALESCE(o.conexion_id, (SELECT l.conexion_id FROM me_latidos l WHERE l.cuenta = p.cuenta AND l.conexion_id IS NOT NULL LIMIT 1)) AS conexion_id,
               (SELECT s.id FROM sales s WHERE s.ml_order_number = p.venta LIMIT 1) AS sid, TRUE AS solo_pagos
        FROM me_pagos p
@@ -177,7 +181,7 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
       const t = ok ? tramo(g.peso, tabla) : null
       const prev = t ? tabla[tabla.indexOf(t) - 1] : null
       return {
-        guia: g.guia, venta: g.venta, fecha: g.fecha, carrier: g.carrier, productos: g.productos,
+        guia: g.guia, venta: g.venta, fecha: g.fecha, dia: g.dia, carrier: g.carrier, productos: g.productos,
         peso: ok ? Math.round(g.peso * 1000) / 1000 : null, sinPeso: !ok,
         rango: t ? `${prev ? prev.maxKg : 0}–${t.maxKg} kg` : 'Sin peso',
         usd: t && col ? t[col] : 0, estimado: !ok, ...(g.solo_pagos ? { soloPagos: true } : {}),

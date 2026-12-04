@@ -195,7 +195,7 @@ export function CobrosEnvios() {
         ? <div className="rounded-xl border border-neutral-200 bg-white px-4 py-8 text-center text-sm text-neutral-600 shadow-sm">Sin guías ni cobros de envíos en {nombreMes(d.mes)}.</div>
         : (
           <div className="space-y-3">
-            <p className="text-xs text-neutral-500">{mayus(nombreMes(d.mes))}{d.enCurso ? ' · en curso' : ''}{d.bcv ? ` · BCV ${d.bcv.toLocaleString('de-DE')}` : ''}</p>
+            <p className="text-xs text-neutral-500">{mayus(nombreMes(d.mes))}{d.enCurso ? ' · en curso' : ''}{d.bcv ? ' · con la tasa BCV de cada día' : ''}</p>
             {d.enCurso && (
               <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
                 El mes todavía no termina: aquí va lo que llevas. MercadoLibre lo factura en los primeros días de {nombreMes(mesSiguiente(d.mes))}.
@@ -226,7 +226,8 @@ export function CobrosEnvios() {
                   )}
                   <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
                     <Dato t="Guías" v={n(c.envios)} />
-                    <Dato t={d.enCurso ? 'Lleva para cobrar' : 'Debía cobrar'} v={usd(c.calculadoUsd, 2)} />
+                    <Dato t={d.enCurso ? 'Lleva para cobrar' : 'Debía cobrar'} v={usd(c.calculadoUsd, 2)}
+                      sub={c.calculadoBs != null ? `Bs ${c.calculadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />
                     <Dato t="Facturó" v={c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : d.enCurso ? 'Mes en curso' : c.sinFacturar ? 'Aún no lo factura' : c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : '—'}
                       sub={c.facturadoUsd != null && c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />
                     <Dato t="Diferencia" v={dif == null ? '—' : `${dif > 0 ? '+' : ''}${usd(dif, 2)}`}
@@ -234,9 +235,10 @@ export function CobrosEnvios() {
                   </div>
                   {enMargen && (
                     <p className="mt-2 text-xs text-emerald-800">
-                      ✓ Diferencia normal ({pct! > 0 ? '+' : ''}{pct!.toLocaleString('de-DE', { maximumFractionDigits: 1 })} %): probablemente viene de la tasa. MercadoLibre suma cada envío en bolívares a la tasa BCV de su día, y aquí lo facturado se pasa a dólares con la de fin de mes.
+                      ✓ Diferencia normal ({pct! > 0 ? '+' : ''}{pct!.toLocaleString('de-DE', { maximumFractionDigits: 1 })} %): ya se calcula como MercadoLibre, con la tasa BCV del día de cada venta; lo que queda suele venir de algún peso distinto o de las guías estimadas.
                     </p>
                   )}
+                  {c.sinTasa > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinTasa} {c.sinTasa === 1 ? 'guía no tiene' : 'guías no tienen'} tasa BCV guardada de su día: se usó la de fin de mes.</p>}
                   {c.sinPeso > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinPeso} {c.sinPeso === 1 ? 'guía' : 'guías'} sin peso: {c.sinPeso === 1 ? 'se estimó' : 'se estimaron'} con el promedio.</p>}
                   {c.soloPagos > 0 && (
                     <p className="mt-2 text-xs text-neutral-600">
@@ -289,7 +291,7 @@ function ComoCobraML() {
       <ul className="mt-1 list-disc space-y-0.5 pl-4">
         <li>Cobra <b className="font-medium text-neutral-700">cada guía</b> que se genera, según su peso y cuántos envíos hiciste en el mes (más envíos, más barato cada uno). Los de cobro a destino no te los cobra.</li>
         <li>Va sumando cada envío <b className="font-medium text-neutral-700">en bolívares, a la tasa BCV del día</b>. El mes se cierra el último día (cuenta la fecha de cada venta) y el total lo cobra como «Cargo especial» hacia el día 6 o 7 del mes siguiente.</li>
-        <li>Aquí lo facturado se pasa a dólares con la tasa de fin de mes: la diferencia puede correrse unos dólares aunque todo esté bien.</li>
+        <li>Aquí se calcula igual: cada guía en bolívares a la tasa BCV del día de su venta, y se compara con lo facturado en bolívares. En dólares se muestra con la tasa promedio de tus envíos del mes.</li>
         <li>Aquí cuentan las guías que subes en <b className="font-medium text-neutral-700">Despachos</b> y las que trae <b className="font-medium text-neutral-700">Pagos ME</b>. Para que cuadre hacen falta todas las ventas del mes, del 1 al último día.</li>
       </ul>
     </div>

@@ -74,6 +74,10 @@ export async function agotadasNegocio(db: Pool): Promise<Agotada[]> {
 
 export interface EnviosCuenta {
   cuenta: string; envios: number; calculadoUsd: number; sinPeso: number
+  /** 04-12 (el dueño: «calcular a diario»): como ML, cada guía en bolívares a la tasa BCV del día de su venta.
+   *  `tasaPromedio` = calculadoBs ÷ calculadoUsd: con ella se pasa lo facturado a dólares (la diferencia no se mueve
+   *  por la conversión). `sinTasa`: guías sin tasa de su día (se usó la de fin de mes). */
+  calculadoBs: number | null; tasaPromedio: number | null; sinTasa: number
   facturadoBs: number | null; facturadoUsd: number | null; error: string | null
   /** ML todavía no emitió los cargos de envíos de ese mes (sin cargos de envíos en la factura). */
   sinFacturar: boolean
@@ -131,14 +135,33 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
   // 04-12 (selector de meses): el mes en curso todavía no tiene factura (ML factura hacia el día 7 del siguiente): no se consulta.
   const d = await costosEnviosML(db, mes, !enCurso, { pesoDesdeML: true, conPagosME: true })
   const cob = await coberturaPagos(db, mes, enCurso)
+  // Tasas BCV del mes (y unos días antes: un sábado o domingo usa la del último día con tasa).
+  const { rows: tasas } = await db.query(
+    `SELECT DISTINCT ON (rate_date) to_char(rate_date, 'YYYY-MM-DD') AS dia, official_rate::float AS bcv
+     FROM venezuela_exchange_rates WHERE rate_date >= $1::date - 10 AND rate_date < ($1::date + INTERVAL '1 month')
+     ORDER BY rate_date, id DESC`, [`${mes}-01`])
+  const tasaDel = (dia: string): number | null => {
+    let t: number | null = null
+    for (const x of tasas) { if (x.dia <= dia) t = x.bcv; else break }
+    return t
+  }
   const cuentas: EnviosCuenta[] = d.cuentas.filter(c => c.conexionId && (c.envios > 0 || c.facturado?.cargos.length)).map(c => {
     const env = c.facturado?.cargos.filter(x => x.tipo === 'envios').reduce((s, x) => s + x.bs, 0) ?? 0
     const leida = !!c.facturado && !c.facturado.error
     const hay = !!c.facturado?.cargos.some(x => x.tipo === 'envios')
     const fact = leida && hay ? env : null
+    let bs = 0, sinTasa = 0
+    for (const g of c.guias) {
+      const t = tasaDel(g.dia) ?? d.bcv
+      if (tasaDel(g.dia) == null) sinTasa++
+      if (t) bs += g.usd * t
+    }
+    const calculadoBs = c.guias.length && (bs > 0) ? Math.round(bs) : null
+    const tasaPromedio = calculadoBs && c.usdEstimado > 0 ? calculadoBs / c.usdEstimado : d.bcv
     return {
       cuenta: c.cuenta, envios: c.envios, calculadoUsd: c.usdEstimado, sinPeso: c.sinPeso,
-      facturadoBs: fact, facturadoUsd: fact != null && d.bcv ? Math.round((fact / d.bcv) * 100) / 100 : null,
+      calculadoBs, tasaPromedio: tasaPromedio ? Math.round(tasaPromedio * 100) / 100 : null, sinTasa,
+      facturadoBs: fact, facturadoUsd: fact != null && tasaPromedio ? Math.round((fact / tasaPromedio) * 100) / 100 : null,
       error: c.facturado?.error ?? null, sinFacturar: leida && !hay,
       ...((): Pick<EnviosCuenta, 'cobertura' | 'faltan'> => {
         const f = cob.get(c.conexionId)

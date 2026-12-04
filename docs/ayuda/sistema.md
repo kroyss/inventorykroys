@@ -1385,8 +1385,10 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   con los pesos viejos (llegan solos con la primera traída del día: trae tus pagos) o con publicaciones sin peso en el
   portal de MercadoEnvíos. Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
   envíos del mes; cobro a destino no), la suma en bolívares a la tasa BCV de cada día, cierra el mes el último día (por la
-  fecha de cada venta) y cobra el total como «Cargo especial» hacia el día 6 o 7 del mes siguiente; aquí lo facturado pasa a dólares con la tasa de fin de mes (la
-  diferencia puede correrse unos dólares); cuentan las guías de Despachos y las de Pagos ME, y hacen falta todas las ventas
+  fecha de cada venta) y cobra el total como «Cargo especial» hacia el día 6 o 7 del mes siguiente. **Aquí se calcula igual** (04-12-2026): cada guía en
+  bolívares a la tasa BCV del día de su venta («Debía cobrar» muestra $ y Bs) y se compara con lo facturado en bolívares; en
+  dólares, lo facturado se pasa con la tasa promedio de los envíos del mes (así la diferencia no se mueve por la conversión).
+  Si una guía no tiene tasa guardada de su día, se usa la de fin de mes y la tarjeta lo dice. Cuentan las guías de Despachos y las de Pagos ME, y hacen falta todas las ventas
   del mes (del 1 al último día).
   **Validación por cuenta** (04-12-2026): se comparan las guías de Despachos con las de «Envío Gratis» que trae Pagos ME
   (por la fecha de la orden; cobro a destino y retiro no cuentan). Tres casos: (1) la cuenta **no trae pagos** con Pagos ME
@@ -1397,8 +1399,8 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   Están todas tus ventas» y la comparación; si hay guías que trajo Pagos ME y no se subieron a Despachos, dice cuántas
   («N guías no pasaron por Despachos»): se cuentan igual. Finanzas → Costos ML no cambia (solo Despachos).
   Si con el mes completo la diferencia es de hasta ±2 %, la tarjeta sale en verde con «✓ Diferencia normal (X %):
-  probablemente viene de la tasa» (ML suma cada envío en bolívares a la tasa BCV de su día y aquí se pasa a dólares con la
-  de fin de mes). Solo sale en las cuentas que caen en ese margen.
+  ya se calcula como MercadoLibre, con la tasa BCV del día de cada venta; lo que queda suele venir de algún peso distinto o
+  de las guías estimadas». Solo sale en las cuentas que caen en ese margen.
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.
 - **Modo ✦** (con la estrella azul; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al
