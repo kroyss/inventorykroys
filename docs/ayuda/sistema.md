@@ -1383,7 +1383,10 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   en los primeros días del mes siguiente. Si no hay tasa BCV de ese mes, lo facturado sale solo en bolívares. Si faltan
   pesos, un aviso dice por qué y qué hacer: sin la extensión de Pagos ME conectada (hay que instalarla y traer los pagos),
   con los pesos viejos (llegan solos con la primera traída del día: trae tus pagos) o con publicaciones sin peso en el
-  portal de MercadoEnvíos.
+  portal de MercadoEnvíos. Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
+  envíos del mes; cobro a destino no), la suma en bolívares a la tasa BCV de cada día y cobra el total como «Cargo
+  especial» hacia el día 6 o 7 del mes siguiente; aquí lo facturado pasa a dólares con la tasa de fin de mes (la
+  diferencia puede correrse unos dólares) y solo cuentan las guías subidas en Despachos.
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.
 - **Modo ✦** (con la estrella azul; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al
