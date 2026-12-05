@@ -1297,7 +1297,9 @@ export function VentasML({ inicial }: { inicial?: { desde: string; hasta: string
 
 export default function ReportesFase1({ pais, inicial }: { pais: string; inicial?: { tab: string; desde?: string; hasta?: string } }) {
   const [guardada, setTab] = usePersistedTab<Tab>('tab:reportes-fase1', 'ventas')
-  const pedida = inicial?.tab === 'ventas' ? 'ventas' : null
+  // 05-12: el enlace ?tab= abre cualquier pestaña (antes solo «ventas»; la Novedad de Cobros de envíos caía en Ventas).
+  const pedida: Tab | null = inicial?.tab === 'ventas' || inicial?.tab === 'tendencias' || inicial?.tab === 'agotadas'
+    || (inicial?.tab === 'envios' && pais === 'VE') ? inicial.tab : null
   const [usoPedida, setUsoPedida] = useState(!!pedida)
   const tab: Tab = usoPedida && pedida ? pedida : (guardada === 'envios' && pais !== 'VE') ? 'ventas' : guardada
   const items = [
@@ -1317,7 +1319,7 @@ export default function ReportesFase1({ pais, inicial }: { pais: string; inicial
           {pais === 'VE' && <li><b className="font-medium text-neutral-800">Cobros de envíos ME</b>: lo que MercadoEnvíos debía cobrarte por tus guías de cada mes (eliges año y mes) contra lo que te facturó.</li>}
           <li>Estás en el <b className="font-medium text-neutral-800">Inventario Básico</b>: se llena solo desde MercadoLibre. Las ventas fuera de ML, las compras y el stock real llegan con el Modo Completo.</li></>} />
       <Tabs value={tab} onChange={t => { setUsoPedida(false); setTab(t) }} items={items} />
-      {tab === 'ventas' ? <VentasML inicial={pedida ? fechasIniciales : undefined} /> : tab === 'tendencias' ? <TendenciasML /> : tab === 'agotadas' ? <Agotadas /> : <CobrosEnvios />}
+      {tab === 'ventas' ? <VentasML inicial={pedida === 'ventas' ? fechasIniciales : undefined} /> : tab === 'tendencias' ? <TendenciasML /> : tab === 'agotadas' ? <Agotadas /> : <CobrosEnvios />}
     </div>
   )
 }
