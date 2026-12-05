@@ -1342,7 +1342,7 @@ una está en [Notas ⓘ de cada pantalla](#20-notas--de-cada-pantalla).
 - **Qué es el Inventario Básico:** el mismo espacio Inventario, pero **se llena solo con lo que ya está en tu MercadoLibre**: no
   cargas productos, no registras ventas ni llevas stock. Arriba, en el selector de espacios, sale **Inventario** como
   siempre (con un punto verde hasta que entras la primera vez). Viene con
-  Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo Completo, al Inicio del Inventario). En el
+  Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo Completo, al Inicio del Inventario); si abres una pantalla que es solo del Completo (Ventas, Productos, Compras…), también te lleva a Automatiza. En el
   celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y ✦** (Modo Completo, solo el símbolo) (lo demás en **Más**).
 
 Trae:
