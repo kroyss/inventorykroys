@@ -61,7 +61,7 @@ function TarjetaManual({ href, titulo, texto, color, nuevo }: { href: string; ti
   )
 }
 
-function Manuales({ inventario, automatizaciones }: { inventario: boolean; automatizaciones: boolean }) {
+function Manuales({ inventario, automatizaciones, basico = false }: { inventario: boolean; automatizaciones: boolean; basico?: boolean }) {
   if (!inventario && !automatizaciones) return null
   return (
     <section aria-label="Manuales" className="space-y-2">
@@ -69,14 +69,15 @@ function Manuales({ inventario, automatizaciones }: { inventario: boolean; autom
       <div className={`grid gap-3 ${inventario && automatizaciones ? 'lg:grid-cols-2' : ''}`}>
         {automatizaciones && <TarjetaManual href="/aprendizaje/manual/automatizaciones" titulo="Manual de Automatizaciones" color="bg-sky-100 text-sky-800" nuevo="manual_automatizaciones"
           texto="Cuentas de MercadoLibre, Preguntas, Mensajes, Calificaciones, Stock, Pagos ME, Despachos y Reportador, con videos de apoyo y buscador" />}
-        {inventario && <TarjetaManual href="/aprendizaje/manual/inventario" titulo="Manual de Inventario" color="bg-lime-100 text-lime-800"
-          texto="Primeros pasos, Inicio, Productos, Publicaciones, Ventas, Compras y Reportes, con capturas y buscador" />}
+        {inventario && <TarjetaManual href="/aprendizaje/manual/inventario" titulo={basico ? 'Manual del Inventario Básico' : 'Manual de Inventario'} color="bg-lime-100 text-lime-800"
+          texto={basico ? 'Inicio, Publicaciones y Reportes llenados solo desde MercadoLibre, y qué suma el Modo Completo ✦, con capturas y buscador'
+            : 'Primeros pasos, Inicio, Productos, Publicaciones, Ventas, Compras y Reportes, con capturas y buscador'} />}
       </div>
     </section>
   )
 }
 
-export default function AprendizajeClient({ manualInventario = false, manualAutomatizaciones = false }: { manualInventario?: boolean; manualAutomatizaciones?: boolean }) {
+export default function AprendizajeClient({ manualInventario = false, manualAutomatizaciones = false, inventarioBasico = false }: { manualInventario?: boolean; manualAutomatizaciones?: boolean; inventarioBasico?: boolean }) {
   // 19-11 (el dueño): Aprendizaje queda solo con los Manuales; los videos viven dentro de su capítulo del manual.
   const [d, setD] = useState<{ agendar: string | null; conectar: boolean; inventario: boolean; ayudaFlotante: boolean } | null>(null)
 
@@ -98,7 +99,7 @@ export default function AprendizajeClient({ manualInventario = false, manualAuto
   return (
     <div className="space-y-5">
       <PageHeader title="Aprendizaje" subtitle="Manuales para sacarle todo el provecho al sistema: cada pantalla explicada, con capturas, buscador y videos de apoyo" />
-      <Manuales inventario={manualInventario} automatizaciones={manualAutomatizaciones} />
+      <Manuales inventario={manualInventario} automatizaciones={manualAutomatizaciones} basico={inventarioBasico} />
       {/* 27-11 (el dueño): ya no hay «Ayuda en todo el sistema»: el botón de Ayuda está siempre en la barra de arriba. */}
 
       {d?.conectar && <PrimerosPasos agendar={d.agendar} manual={manualAutomatizaciones} />}

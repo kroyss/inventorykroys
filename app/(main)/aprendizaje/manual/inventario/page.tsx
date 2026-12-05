@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { existsSync, statSync } from 'fs'
 import path from 'path'
 import { authOptions } from '@/lib/auth'
-import { tieneModulo } from '@/lib/modulos'
+import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
 import { manualInventario } from '@/lib/manual'
 import ManualVista from '@/components/aprendizaje/ManualVista'
@@ -16,13 +16,16 @@ export const dynamic = 'force-dynamic'
 export default async function ManualInventarioPage() {
   const session = await getServerSession(authOptions)
   if (!session) redirect('/login')
-  if (!tieneModulo(session.user, 'inventario')) redirect('/aprendizaje')
-  const capitulos = await manualInventario()
+  // 05-12: con el Inventario Básico, su propio manual (Inicio, Publicaciones, Reportes, Modo Completo ✦).
+  const basico = inventarioFase1(session.user)
+  if (!basico && !tieneModulo(session.user, 'inventario')) redirect('/aprendizaje')
+  const capitulos = await manualInventario(basico ? 'basico' : 'completo')
+  const carpeta = basico ? 'inventario-basico' : 'inventario'
   const capturas: Record<string, number> = {}
   for (const c of capitulos) {
-    const f = path.join(process.cwd(), 'public', 'manual', 'inventario', `${c.id}.png`)
+    const f = path.join(process.cwd(), 'public', 'manual', carpeta, `${c.id}.png`)
     if (existsSync(f)) capturas[c.id] = Math.round(statSync(f).mtimeMs)   // versión: cambia al recapturar (sin caché vieja)
   }
-  return <ManualVista titulo="Manual de Inventario" capitulos={capitulos} capturas={capturas} base="/manual/inventario"
-    reabrirGuia={puede(session.user, 'ver_productos')} />
+  return <ManualVista titulo={basico ? 'Manual del Inventario Básico' : 'Manual de Inventario'} capitulos={capitulos} capturas={capturas} base={`/manual/${carpeta}`}
+    reabrirGuia={!basico && puede(session.user, 'ver_productos')} />
 }

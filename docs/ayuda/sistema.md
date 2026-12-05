@@ -1339,11 +1339,13 @@ una está en [Notas ⓘ de cada pantalla](#20-notas--de-cada-pantalla).
 
 *Cómo lo pregunta la gente:* inventario básico, inventario sencillo, inventario completo, modo completo, probar inventario, por qué no veo Ventas ni Compras, qué trae el inventario.
 
-El **Inventario Básico** es el mismo espacio Inventario, pero **se llena solo con lo que ya está en tu MercadoLibre**: no
-cargas productos, no registras ventas ni llevas stock. Arriba, en el selector de espacios, sale **Inventario** como
-siempre (con un punto verde hasta que entras la primera vez). Viene con
-Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo Completo, al Inicio del Inventario). En el
-celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y ✦** (Modo Completo, solo el símbolo) (lo demás en **Más**). Trae:
+- **Qué es el Inventario Básico:** el mismo espacio Inventario, pero **se llena solo con lo que ya está en tu MercadoLibre**: no
+  cargas productos, no registras ventas ni llevas stock. Arriba, en el selector de espacios, sale **Inventario** como
+  siempre (con un punto verde hasta que entras la primera vez). Viene con
+  Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo Completo, al Inicio del Inventario). En el
+  celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y ✦** (Modo Completo, solo el símbolo) (lo demás en **Más**).
+
+Trae:
 
 - **Inicio:** **Vendiste en MercadoLibre** (monto en dólares; las ventas en bolívares se pasan con el BCV del día de la
   venta), **Ventas en ML**, unidades y ticket promedio contra el período anterior, el gráfico acumulado de ventas, tus
@@ -1484,6 +1486,8 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   costos en el Completo: ahí el admin marca los del Completo. Si el Completo se termina (fin de la prueba o cambio de
   plan), vuelves solo al Básico con todo como estaba.
 
+### 15b. Modo Completo (el inventario completo)
+
 **En el celular** (20-11-2026): Inventario, Productos, Compras, Importaciones, Márgenes, MercadoEnvíos (con el peso
 editable en la tarjeta) y Promociones (con su casilla para marcar) muestran cada producto, publicación u orden como una
 **tarjeta** (en vez de la tabla ancha), con lo importante a la vista: en Inventario el stock grande, el estado, el precio y
@@ -1492,7 +1496,7 @@ Importaciones la orden, el proveedor, el estado, lo recibido y el total. En Prod
 marcar y aplicar el **recargo en lote** también desde el celular. Los paneles de detalle se desplazan completos, la
 ventana **Recibir mercancía** deja siempre a la vista **Cancelar** y **Confirmar** aunque la orden tenga muchos productos,
 y al cargar una compra o importación cada producto va en dos líneas (nombre arriba; cantidad, costo y total abajo). Las
-barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan encima del menú inferior. En Inicio, Automatizaciones (Preguntas, Mensajes, Stock, Calificaciones), Mi cuenta, Mi IA, Mi plan y Pagos ME ninguna tarjeta se corre de costado con un nombre largo, y el historial de tasas de Ajustes muestra cada cifra en una sola línea. También en el celular: Finanzas (montos uno debajo del otro), Bonos de Ajustes, Despachos, Conteos de Reportes, Configuración de Calificaciones y los enlaces largos en Preguntas y Mensajes ya no se salen de la pantalla. Mi cuenta → Mi equipo muestra una fila por persona que se despliega con todo lo suyo.
+barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan encima del menú inferior. En Inicio, Automatizaciones (Preguntas, Mensajes, Stock, Calificaciones), Mi cuenta, Mi IA, Mi plan y Pagos ME ninguna tarjeta se corre de costado con un nombre largo, y el historial de tasas de Ajustes muestra cada cifra en una sola línea. También en el celular: Finanzas (montos uno debajo del otro), Bonos de Ajustes, Despachos, Configuración de Calificaciones y los enlaces largos en Preguntas y Mensajes ya no se salen de la pantalla. Mi cuenta → Mi equipo muestra una fila por persona que se despliega con todo lo suyo.
 
 - **Inicio:** cómo va tu negocio (rehecho el 19-11-2026; gráfico acumulado el 20-11-2026). Sin título. Arriba, **lo de hoy** (desde el 20-11-2026, **igual para el
   admin y el empleado**: sale lo que tu usuario puede hacer según los módulos de la empresa y sus permisos, no según el
