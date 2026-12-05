@@ -123,7 +123,11 @@ export interface Conciliacion {
   distintasUsd: number; distintasN: number
   /** Cobradas por ML que no tenemos (suman). */
   faltanUsd: number; faltanN: number
-  /** Cargos por envíos del portal (cabecera) y la suma de su detalle guía por guía. */
+  /** Guías nuestras que ML no puso en Cargos por envíos sino solo en Cargos especiales (restan aquí: su cobro va con los especiales). */
+  enEspecialesUsd: number; enEspecialesN: number
+  enEspeciales: { guia: string; orden: string | null; fecha: string | null; nuestroUsd: number; mlEspecialUsd: number | null }[]
+  /** Cargos por envíos del portal (cabecera) y la suma de su detalle guía por guía (la cadena cierra contra el detalle;
+   *  la diferencia con la cabecera es el redondeo del portal y va como su propia línea). */
   portalEnviosUsd: number; portalDetalleUsd: number
   sinExplicar: number
   especiales: number; portalTotal: number
@@ -144,7 +148,7 @@ export interface PortalFila {
   /** igual · peso (pesos distintos) · monto (mismo peso, otro monto) · estimada (nuestra sin peso) · falta (no la tenemos) */
   estado: 'igual' | 'peso' | 'monto' | 'estimada' | 'falta'
   /** 05-12: lo nuestro para esa guía aunque sea estimada (para la conciliación). */
-  usdNuestro?: number | null; pesoNuestro?: number | null
+  usdNuestro?: number | null; pesoNuestro?: number | null; nuestraGuia?: string | null
 }
 export interface PortalCargos {
   envios: number | null; cargos: number | null; especiales: number | null; total: number | null; leidoAt: string
@@ -248,7 +252,7 @@ function compararPortal(p: CabeceraPortal | undefined, guias: GuiaCosto[]): Port
       tipo: f.tipo, guia: f.guia, orden: f.orden, fecha: f.fecha, titulo: f.titulo, carrier: f.carrier,
       pesoOrden: f.peso_orden, pesoFinal: f.peso_final, monto: f.monto, umbral: f.umbral,
       nuestroPeso: g && !g.estimado ? g.peso : null, nuestroUsd: g && !g.estimado ? g.usd : null,
-      usdNuestro: g ? g.usd : null, pesoNuestro: g ? g.peso : null,
+      usdNuestro: g ? g.usd : null, pesoNuestro: g ? g.peso : null, nuestraGuia: g ? g.guia : null,
     }
     if (f.tipo === 'overweight') return { ...base, estado: g ? 'igual' as const : 'falta' as const }
     if (!g) return { ...base, estado: 'falta' as const }
@@ -281,15 +285,23 @@ function conciliar(nuestroUsd: number, nuestroN: number, pt: PortalCargos | null
   const faltan = charges.filter(f => f.estado === 'falta').map(f => ({ guia: f.guia, orden: f.orden, fecha: f.fecha, mlUsd: f.monto ?? 0 }))
   const faltanUsd = faltan.reduce((a, f) => a + f.mlUsd, 0)
   const noCobradasUsd = pt.noCobradas.reduce((a, g) => a + g.usd, 0)
+  // Guías que solo aparecen en Cargos especiales (sobrepeso) y no en Cargos por envíos.
+  const enCharge = new Set(charges.map(f => f.nuestraGuia).filter(Boolean))
+  const vistas = new Set<string>()
+  const enEspeciales = pt.filas.filter(f => f.tipo === 'overweight' && f.nuestraGuia && !enCharge.has(f.nuestraGuia))
+    .filter(f => { if (vistas.has(f.nuestraGuia!)) return false; vistas.add(f.nuestraGuia!); return true })
+    .map(f => ({ guia: f.nuestraGuia!, orden: f.orden, fecha: f.fecha, nuestroUsd: f.usdNuestro ?? 0, mlEspecialUsd: f.monto }))
+  const enEspecialesUsd = enEspeciales.reduce((a, g) => a + g.nuestroUsd, 0)
   const portalDetalleUsd = charges.reduce((a, f) => a + (f.monto ?? 0), 0)
   const portalEnviosUsd = pt.cargos
-  const sinExplicar = r2(portalEnviosUsd - (nuestroUsd - noCobradasUsd + distintasUsd + faltanUsd))
+  const sinExplicar = r2(portalDetalleUsd - (nuestroUsd - noCobradasUsd - enEspecialesUsd + distintasUsd + faltanUsd))
   const esperadoBs = tasa ? Math.round(portalEnviosUsd * tasa) : null
   return {
     nuestroUsd: r2(nuestroUsd), nuestroN,
     noCobradasUsd: r2(noCobradasUsd), noCobradasN: pt.noCobradas.length,
     distintasUsd: r2(distintasUsd), distintasN: distintas.length,
     faltanUsd: r2(faltanUsd), faltanN: faltan.length,
+    enEspecialesUsd: r2(enEspecialesUsd), enEspecialesN: enEspeciales.length, enEspeciales,
     portalEnviosUsd: r2(portalEnviosUsd), portalDetalleUsd: r2(portalDetalleUsd),
     sinExplicar: Object.is(sinExplicar, -0) ? 0 : sinExplicar,
     especiales: r2(pt.especiales ?? 0), portalTotal: r2(pt.total ?? portalEnviosUsd + (pt.especiales ?? 0)),

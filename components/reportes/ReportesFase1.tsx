@@ -340,6 +340,7 @@ function estadoFactura(f: NonNullable<Conciliacion['factura']>): 'ok' | 'tasa' |
   return 'mal'
 }
 
+const r2c = (v: number) => Math.round(v * 100) / 100
 /** Las líneas de la conciliación (lo que se muestra, lo que se congela y lo que va al Excel). */
 function lineasConcilia(k: Conciliacion) {
   return [
@@ -347,7 +348,10 @@ function lineasConcilia(k: Conciliacion) {
     { id: 'nocobradas', t: `− ${n(k.noCobradasN)} ${k.noCobradasN === 1 ? 'guía tuya que ML no cobró' : 'guías tuyas que ML no cobró'}`, v: -k.noCobradasUsd, total: false, oculta: k.noCobradasN === 0 },
     { id: 'distintas', t: `± ${n(k.distintasN)} ${k.distintasN === 1 ? 'guía que ML cobró con otro peso o monto' : 'guías que ML cobró con otro peso o monto'} (ML − lo tuyo)`, v: k.distintasUsd, total: false, oculta: k.distintasN === 0 && Math.abs(k.distintasUsd) < 0.005 },
     { id: 'faltan', t: `+ ${n(k.faltanN)} ${k.faltanN === 1 ? 'cobrada por ML que no está en Despachos ni Pagos ME' : 'cobradas por ML que no están en Despachos ni Pagos ME'}`, v: k.faltanUsd, total: false, oculta: k.faltanN === 0 },
-    { id: 'portal', t: 'Cargos por envíos de MercadoEnvíos', v: k.portalEnviosUsd, total: true },
+    { id: 'especiales', t: `− ${n(k.enEspecialesN ?? 0)} ${k.enEspecialesN === 1 ? 'guía que ML cobró en Cargos especiales y no en Cargos por envíos' : 'guías que ML cobró en Cargos especiales y no en Cargos por envíos'}`, v: -(k.enEspecialesUsd ?? 0), total: false, oculta: !k.enEspecialesN },
+    { id: 'detalle', t: 'Cargos por envíos de MercadoEnvíos, guía por guía', v: k.portalDetalleUsd, total: true },
+    { id: 'redondeo', t: 'Redondeo del portal (su total contra la suma de sus guías)', v: r2c(k.portalEnviosUsd - k.portalDetalleUsd), total: false, oculta: Math.abs(k.portalEnviosUsd - k.portalDetalleUsd) < 0.005 },
+    { id: 'portal', t: 'Cargos por envíos de MercadoEnvíos (total del portal)', v: k.portalEnviosUsd, total: true, oculta: Math.abs(k.portalEnviosUsd - k.portalDetalleUsd) < 0.005 },
     { id: 'sin', t: 'Sin explicar', v: k.sinExplicar, total: true },
   ].filter(l => !l.oculta)
 }
@@ -416,7 +420,7 @@ function ConciliacionCuenta({ c, mes, editar, onCambio }: { c: EnviosCuenta; mes
           <table className="w-full text-xs">
             <tbody>
               {lineasConcilia(k).map(l => {
-                const tieneDetalle = (l.id === 'nocobradas' && k.noCobradas.length) || (l.id === 'distintas' && k.distintas.length) || (l.id === 'faltan' && k.faltan.length)
+                const tieneDetalle = (l.id === 'nocobradas' && k.noCobradas.length) || (l.id === 'distintas' && k.distintas.length) || (l.id === 'faltan' && k.faltan.length) || (l.id === 'especiales' && k.enEspeciales?.length)
                 return (
                   <tr key={l.id} className={l.total ? 'border-t border-neutral-300 font-semibold' : ''}>
                     <td className="py-1 pr-2 text-neutral-800">
@@ -424,7 +428,7 @@ function ConciliacionCuenta({ c, mes, editar, onCambio }: { c: EnviosCuenta; mes
                       {tieneDetalle ? <button type="button" onClick={() => setDetalle(x => x === l.id ? null : l.id)} className="ml-1.5 text-sky-700 hover:underline">{detalle === l.id ? 'ocultar' : 'ver guías'}</button> : null}
                     </td>
                     <td className={`num py-1 text-right ${l.id === 'sin' ? (cuadra ? 'text-emerald-700' : 'text-red-700') : 'text-neutral-900'}`}>
-                      {l.id === 'nuestro' || l.id === 'portal' ? usd(l.v, 2) : signo(l.v)}{l.id === 'sin' && cuadra ? ' ✓' : ''}
+                      {l.id === 'nuestro' || l.id === 'portal' || l.id === 'detalle' ? usd(l.v, 2) : signo(l.v)}{l.id === 'sin' && cuadra ? ' ✓' : ''}
                     </td>
                   </tr>
                 )
@@ -434,8 +438,13 @@ function ConciliacionCuenta({ c, mes, editar, onCambio }: { c: EnviosCuenta; mes
               )}
             </tbody>
           </table>
-          {Math.abs(k.portalEnviosUsd - k.portalDetalleUsd) >= 0.005 && (
-            <p className="text-[11px] font-medium text-red-700">El total de Cargos por envíos del portal ({usd(k.portalEnviosUsd, 2)}) no es igual a la suma de su detalle guía por guía ({usd(k.portalDetalleUsd, 2)}).</p>
+          {Math.abs(k.portalEnviosUsd - k.portalDetalleUsd) >= 0.05 && (
+            <p className="text-[11px] font-medium text-red-700">El total de Cargos por envíos del portal ({usd(k.portalEnviosUsd, 2)}) se separa más que un redondeo de la suma de su detalle guía por guía ({usd(k.portalDetalleUsd, 2)}).</p>
+          )}
+          {detalle === 'especiales' && (
+            <DetalleTabla cab={['Día', 'Guía', 'Orden', 'Tuyo', 'Cargo especial de ML']}
+              filas={(k.enEspeciales ?? []).map(g => [g.fecha ? ddmm(g.fecha) : '—', g.guia, g.orden ?? '—', usd(g.nuestroUsd, 2), g.mlEspecialUsd != null ? usd(g.mlEspecialUsd, 2) : '—'])}
+              nota="ML no la puso en Cargos por envíos: su cobro está en los cargos especiales (aparte, otra línea de la factura)." />
           )}
           {detalle === 'nocobradas' && (
             <DetalleTabla cab={['Día', 'Guía', 'Venta', 'Fecha de la venta', 'Método en el portal', 'Tuyo']}
@@ -515,6 +524,7 @@ async function excelConciliacion(c: EnviosCuenta, k: Conciliacion, mes: string) 
   hoja(k.noCobradas.map(g => ({ Día: g.fecha, Guía: g.guia, Venta: g.venta, 'Fecha de la venta': g.ventaFecha, 'Método en el portal': g.metodo, 'Tuyo ($)': g.usd })), 'No cobradas por ML', 'Ninguna')
   hoja(k.distintas.map(g => ({ Día: g.fecha, Guía: g.guia, Orden: g.orden, 'Peso tuyo (kg)': g.pesoNuestro, 'Peso ML (kg)': g.pesoML, 'Tuyo ($)': g.nuestroUsd, 'ML ($)': g.mlUsd, 'Diferencia ($)': g.dif })), 'Otro peso o monto', 'Ninguna')
   hoja(k.faltan.map(g => ({ Día: g.fecha, Guía: g.guia, Orden: g.orden, 'ML ($)': g.mlUsd })), 'Cobradas que no están', 'Ninguna')
+  hoja((k.enEspeciales ?? []).map(g => ({ Día: g.fecha, Guía: g.guia, Orden: g.orden, 'Tuyo ($)': g.nuestroUsd, 'Cargo especial ML ($)': g.mlEspecialUsd })), 'En cargos especiales', 'Ninguna')
   XLSX.writeFile(libro, `conciliacion-envios-${c.cuenta.replace(/[^A-Za-z0-9_-]+/g, '_')}-${mes}.xlsx`)
 }
 const ddmm = (f: string) => f.split('-').reverse().slice(0, 2).join('/')

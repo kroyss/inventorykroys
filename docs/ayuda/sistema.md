@@ -1454,7 +1454,8 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   los Bs del resto del sistema siguen con la redondeada). Si ML usó una tasa con otros decimales, lo dice: «✓ (ML usó W:
   ±Bs N por la tasa)». La tarjeta del portal muestra solo los **Cargos por envíos**; los especiales van aparte (son otra
   línea de la factura). **«Ver conciliación»** abre las líneas: Debía cobrar (tus guías) − guías que ML no cobró ±
-  guías con otro peso o monto (lo de ML − lo tuyo) + cobradas que no están = Cargos por envíos del portal, y **Sin
+  guías con otro peso o monto (lo de ML − lo tuyo) + cobradas que no están − guías que ML puso solo en Cargos
+  especiales = Cargos por envíos del portal guía por guía (± el redondeo del portal contra su total), y **Sin
   explicar** (lo que no cierra; tiene que dar $0,00). Cada línea calculada por su lado, con **«ver guías»**: las no
   cobradas con la fecha de la venta y el método del portal (una «Envío Gratis» con venta del mes anterior probablemente
   la cobró ML en ese mes), las de otro peso o monto guía por guía, y las cobradas que no están. Si el total del portal
