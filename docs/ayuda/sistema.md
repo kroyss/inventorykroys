@@ -1939,8 +1939,8 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
 
 *Cómo lo pregunta la gente:* videos, tutoriales, cómo se usa, qué hay de nuevo.
 
-- **Aprendizaje** (el libro en la barra de arriba; en el celular, un ícono redondo junto a Actualizar, Ayuda y Novedades, con
-  punto verde mientras te falte algo o haya un video nuevo): son los **Manuales**. Los videos cortos ya no van en una lista aparte: cada uno está
+- **Aprendizaje** (desde el 05-12-2026 está dentro del **botón de Ayuda**, arriba: pestaña **Aprendizaje** → botón con el
+  libro **Aprendizaje**; antes era un ícono propio en la barra): son los **Manuales**. Los videos cortos ya no van en una lista aparte: cada uno está
   dentro de su capítulo del manual (guarda por dónde vas y marca ✓). Los videos nuevos o con versión nueva muestran «Nuevo» durante 14 días.
 - **Manuales** (arriba en Aprendizaje): el **Manual de Inventario** (para empresas con Inventario) explica cada pantalla
   —Para empezar, Inicio, Productos, Publicaciones, Ventas, Inventario, Compras, Reportes y Ajustes— con capturas (se
@@ -1990,9 +1990,12 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
 
 *Cómo lo pregunta la gente:* hablar con alguien, ayuda, soporte, contacto, horario, Telegram del soporte, la burbuja, el botón de ayuda, mis casos.
 
-**Botón de Ayuda**: un globo de mensaje en la **barra de arriba**, entre Aprendizaje y Novedades (también en el
-celular), siempre a la vista para todos. Abre en **Soporte** (y al lado, **Preguntar**). Un **punto** en el botón avisa:
-**rojo** = Soporte te respondió; **verde** = tienes un caso esperando respuesta:
+**Botón de Ayuda**: un globo de mensaje en la **barra de arriba**, junto a Novedades (también en el
+celular), siempre a la vista para todos. Tiene tres pestañas: **Soporte** (abre ahí), **Preguntar** y **Aprendizaje**. Un
+**punto** en el botón avisa: **rojo** = Soporte te respondió; **verde** = tienes un caso esperando respuesta o hay un video
+nuevo en Aprendizaje:
+- **Aprendizaje** (05-12-2026): **Para esta pantalla**, el capítulo del manual de donde estás (lo abre completo), cuántos
+  primeros pasos llevas, si hay video nuevo, y el botón **Aprendizaje** (con el libro), que abre la sección completa.
 - **Preguntar:** preguntas frecuentes de la pantalla donde estás (con su respuesta, al instante) y una caja para
   preguntar lo que quieras: responde un asistente con este manual y, si hay un video que lo explica, te deja el
   enlace. **No gasta tus créditos de IA.** Puede equivocarse: con 👍 / 👎 nos dices si te sirvió. Hay un máximo de

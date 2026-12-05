@@ -121,7 +121,7 @@ export default function BottomNav({ role, permisos, country, modulos }: { role: 
     return () => { vivo = false }
   }, [pathname])
 
-  // 03-12: Aprendizaje salió de «Más»: en el celular es un ícono arriba (AprendizajeNav), con su punto verde.
+  // 03-12: Aprendizaje salió de «Más». 05-12: está dentro de Ayuda (pestaña Aprendizaje), arriba.
 
   const visible = (items: NavItem[]) =>
     items.filter(i => rutaPermitida(i.href, u) && i.countries.includes(country) && rutaHabilitada(i.href, modulos)

@@ -8,6 +8,8 @@ import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { avisarAyuda, EVENTO_ABRIR_AYUDA } from './AyudaNav'
 import dynamic from 'next/dynamic'
 import TicketsClientes, { borrarVolverTicket, leerVolverTicket } from './TicketsClientes'
+import Link from '@/components/ui/Link'
+import { capituloDePantalla } from '@/lib/manualRutas'
 
 // Burbuja "¿En qué te ayudo?" (30-10-2026), en todas las pantallas del Sistema:
 //   · Preguntar: sugerencias de la pantalla con su respuesta ya escrita (gratis) y pregunta libre que responde la IA
@@ -23,6 +25,9 @@ import TicketsClientes, { borrarVolverTicket, leerVolverTicket } from './Tickets
 // oculta: si ya hay respuesta pregunta «¿Quedó resuelto?» (Sí = cierra el ticket; No = solo oculta). Vuelve a salir
 // cuando el caso se mueve (respuesta nueva o el cliente escribe: cambia updated_at). Al dueño de la plataforma le
 // muestra los casos de clientes sin responder (→ Plataforma → Soporte). Lo oculto se recuerda en este navegador.
+// 05-12 (el dueño): Aprendizaje entra aquí como TERCERA pestaña (Soporte · Preguntar · Aprendizaje) y sale su ícono de la
+// barra. Corta y según la pantalla: el capítulo del manual de donde está y el botón «Aprendizaje» (libro) que cierra el
+// panel y abre /aprendizaje en la misma pestaña (los manuales en una ventana chica se leen mal).
 // Pagos por aprobar del dueño (27-11): la misma tarjeta de Plataforma → Cobros, cargada solo cuando hace falta.
 const CobrosPanel = dynamic(() => import('@/components/plataforma/CobrosPanel'), { ssr: false })
 // Pago reportado del cliente (27-11): «en revisión» → «aprobado» / «no aprobado» en la cajita; lo ocultado se recuerda
@@ -70,11 +75,50 @@ function Texto({ t }: { t: string }) {
 
 const hora = (s: string) => new Date(s).toLocaleString('es-VE', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Caracas' })
 
+/** Pestaña Aprendizaje: corta y según la pantalla; lo completo se lee en /aprendizaje (misma pestaña). */
+function PestanaAprendizaje({ ruta, datos, cerrar }: {
+  ruta: string; datos: { hechos: number; total: number; nuevos: number; exento: boolean } | null; cerrar: () => void
+}) {
+  const cap = capituloDePantalla(ruta)
+  const libro = (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 shrink-0">
+      <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" /><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />
+    </svg>
+  )
+  const pendientes = datos && !datos.exento && datos.total > 0 && datos.hechos < datos.total
+  return (
+    <div className="space-y-3">
+      {cap ? (
+        <div className="rounded-xl border border-neutral-200 p-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Para esta pantalla</p>
+          <Link href={cap.href} onClick={cerrar} className="mt-1 flex items-center justify-between gap-2 font-semibold text-neutral-900 hover:underline">
+            <span>{cap.titulo}</span><span aria-hidden className="text-neutral-400">→</span>
+          </Link>
+          <p className="text-xs text-neutral-500">{cap.manual}: cómo se usa esta pantalla, paso a paso.</p>
+        </div>
+      ) : (
+        <p className="text-neutral-600">Los manuales del sistema, con capturas y videos cortos, están en Aprendizaje.</p>
+      )}
+      {pendientes && (
+        <p className="text-xs text-neutral-600">Primeros pasos: <b className="num">{datos!.hechos} de {datos!.total}</b> hechos.</p>
+      )}
+      {datos && !datos.exento && datos.nuevos > 0 && (
+        <p className="text-xs text-lime-800">Hay {datos.nuevos === 1 ? 'un video nuevo' : `${datos.nuevos} videos nuevos`} en Aprendizaje.</p>
+      )}
+      <Link href="/aprendizaje" onClick={cerrar}
+        className="flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 py-3 text-sm font-semibold text-white hover:bg-neutral-800">
+        {libro} Aprendizaje
+      </Link>
+    </div>
+  )
+}
+
 export default function BurbujaAyuda() {
   const ruta = usePathname()
   const params = useSearchParams()
   const [abierta, setAbierta] = useState(false)
-  const [pestana, setPestana] = useState<'preguntar' | 'soporte'>('soporte')
+  const [pestana, setPestana] = useState<'preguntar' | 'soporte' | 'aprendizaje'>('soporte')
+  const [aprendizaje, setAprendizaje] = useState<{ hechos: number; total: number; nuevos: number; exento: boolean } | null>(null)
   const [turnos, setTurnos] = useState<Turno[]>([])
   const [pregunta, setPregunta] = useState('')
   const [pensando, setPensando] = useState(false)
@@ -124,6 +168,17 @@ export default function BurbujaAyuda() {
     return () => window.removeEventListener(EVENTO_ABRIR_AYUDA, f)
   }, [])
   const fin = useRef<HTMLDivElement>(null)
+  // Aprendizaje: avance y videos nuevos (lo mismo que mostraba el ícono de la barra), al abrir el panel.
+  useEffect(() => {
+    if (!abierta) return
+    let vivo = true
+    comun<{ videos: { completado: boolean; nuevo: boolean }[]; exento: boolean }>('aprendizaje').then(d => {
+      if (!vivo || !d) return
+      setAprendizaje({ hechos: d.videos.filter(v => v.completado).length, total: d.videos.length, exento: !!d.exento,
+        nuevos: d.videos.filter(v => v.nuevo && !v.completado).length })
+    }).catch(() => {})
+    return () => { vivo = false }
+  }, [abierta, ruta])
 
   const cargarCasos = useCallback(async (fresco = true) => {
     const d = await comun<{ casos: typeof casos; nuevos: typeof nuevos; dueno?: typeof dueno; pago?: Pago | null }>('soporte', { fresco }).catch(() => null)
@@ -322,18 +377,20 @@ export default function BurbujaAyuda() {
               <button onClick={() => setAbierta(false)} className="text-neutral-400 hover:text-white text-lg leading-none" aria-label="Cerrar">✕</button>
             </div>
             <div className="mt-2 flex gap-1">
-              {([['soporte', 'Soporte'], ['preguntar', 'Preguntar']] as const).map(([k, t]) => (
+              {([['soporte', 'Soporte'], ['preguntar', 'Preguntar'], ['aprendizaje', 'Aprendizaje']] as const).map(([k, t]) => (
                 <button key={k} onClick={() => { setPestana(k); setError(null) }}
                   className={`px-3 py-1.5 text-sm border-b-2 ${pestana === k ? 'border-lime-400 text-white font-semibold' : 'border-transparent text-neutral-400 hover:text-neutral-200'}`}>
                   {k === 'soporte' && dueno ? `Tickets${pendDueno ? ` (${pendDueno})` : ''}` : t}
                   {k === 'soporte' && (nuevos > 0 || (dueno && pendDueno > 0)) && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-red-500 align-middle" />}
+                  {k === 'aprendizaje' && aprendizaje && !aprendizaje.exento && aprendizaje.nuevos > 0 && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-lime-400 align-middle" />}
                 </button>
               ))}
             </div>
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 text-sm">
-            {pestana === 'preguntar' ? <>
+            {pestana === 'aprendizaje' ? <PestanaAprendizaje ruta={ruta} datos={aprendizaje} cerrar={() => setAbierta(false)} />
+            : pestana === 'preguntar' ? <>
               {turnos.length === 0 && (
                 <p className="text-neutral-600">Pregúntame cómo se hace algo en el sistema. Te respondo con el manual y, si hay un video que lo explica, te lo dejo.</p>
               )}

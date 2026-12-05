@@ -4,7 +4,6 @@ import UserMenu from './UserMenu'
 import { puede, veInventarioBasico } from '@/lib/permisos'
 import CountrySwitcher from './CountrySwitcher'
 import NavLinks from './NavLinks'
-import AprendizajeNav from './AprendizajeNav'
 import NovedadesNav from './NovedadesNav'
 import AyudaNav from './AyudaNav'
 import ActualizarCentral from './ActualizarCentral'
@@ -66,7 +65,6 @@ export default async function Navbar() {
         <div className="flex items-center gap-2 xl:gap-3 shrink-0 ml-auto">
           {/* 18-11: central de actualización (también en el teléfono): reemplaza los botones de traer de cada pantalla. */}
           <ActualizarCentral grupos={gruposDe(session?.user)} />
-          <AprendizajeNav />
           <AyudaNav />
           <NovedadesNav />
           {session?.user.empresaId && !session.user.soporte && (

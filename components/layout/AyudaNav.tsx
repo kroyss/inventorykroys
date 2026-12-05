@@ -1,5 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { comun } from '@/lib/comun'
 
 // 27-11 (el dueño): el botón de Ayuda vive en la barra de arriba (entre Aprendizaje y Novedades), siempre, en web y en
 // el celular. Lo abre BurbujaAyuda (el panel y la cajita del ticket). El punto: rojo = respuesta nueva de Soporte o
@@ -15,8 +17,18 @@ export function avisarAyuda(punto: PuntoAyuda, estaAbierta: boolean) {
   window.dispatchEvent(new CustomEvent(EVENTO_PUNTO))
 }
 
+// 05-12 (el dueño): Aprendizaje vive dentro de Ayuda; su aviso de «video nuevo» pasa a este botón (punto verde) cuando
+// no hay uno de Soporte.
 export default function AyudaNav() {
   const [, refrescar] = useState(0)
+  const pathname = usePathname()
+  const [videoNuevo, setVideoNuevo] = useState(false)
+  useEffect(() => {
+    let vivo = true
+    comun<{ videos: { completado: boolean; nuevo: boolean }[]; exento: boolean }>('aprendizaje')
+      .then(d => { if (vivo && d) setVideoNuevo(!d.exento && d.videos.some(v => v.nuevo && !v.completado)) }).catch(() => {})
+    return () => { vivo = false }
+  }, [pathname])
   useEffect(() => {
     const f = () => refrescar(n => n + 1)
     window.addEventListener(EVENTO_PUNTO, f)
@@ -24,12 +36,12 @@ export default function AyudaNav() {
   }, [])
   return (
     <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(EVENTO_ABRIR_AYUDA))}
-      title="Ayuda y Soporte" aria-label="Ayuda y Soporte" aria-expanded={abierta}
+      title="Ayuda, Soporte y Aprendizaje" aria-label="Ayuda, Soporte y Aprendizaje" aria-expanded={abierta}
       className={`relative inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${abierta ? 'bg-neutral-900 text-lime-400' : 'text-neutral-600 hover:bg-neutral-100'}`}>
       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
       </svg>
-      {ultimo && <span className={`absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${ultimo === 'rojo' ? 'bg-red-500' : 'bg-lime-500'}`} />}
+      {(ultimo || videoNuevo) && <span className={`absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${ultimo === 'rojo' ? 'bg-red-500' : 'bg-lime-500'}`} />}
     </button>
   )
 }
