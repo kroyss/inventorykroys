@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Tabs, Cargando, chipCls, Pagination } from '@/components/ui'
 import { DateField } from '@/components/ui/DateField'
 import { EncabezadoInfo } from '@/components/ui/Info'
@@ -96,7 +96,8 @@ const mesSiguiente = (m: string) => { const [y, mm] = m.split('-').map(Number); 
 
 /** 04-12 (el dueño): los pesos llegan con Pagos ME (la primera traída del día). Si faltan, decir por qué y qué hacer:
  *  sin la extensión conectada, con los pesos viejos (más de 2 días sin traer) o con publicaciones sin peso en MercadoEnvíos. */
-function NotaPesos({ d }: { d: DatosEnvios }) {
+function NotaPesos({ d, onRecargar }: { d: DatosEnvios; onRecargar: () => void }) {
+  const [ver, setVer] = useState(false)
   const sinPeso = d.cuentas.reduce((a, c) => a + c.sinPeso, 0)
   const guias = sinPeso === 1 ? '1 guía se estimó' : `${n(sinPeso)} guías se estimaron`
   const hoy = new Date().toISOString().slice(0, 10)
@@ -104,25 +105,115 @@ function NotaPesos({ d }: { d: DatosEnvios }) {
   if (!sinPeso && d.pesos.publicaciones > 0 && !viejos) return null
   const fecha = d.pesos.al ? d.pesos.al.split('-').reverse().slice(0, 2).join('/') : null
   const ir = <a href="/pagos-me" className="font-medium underline">Pagos ME</a>
+  // 05-12 (el dueño: «no veo nada de lo que dice»): las guías sin peso se listan aquí mismo (el detalle de la cuenta puede
+  // estar oculto, p. ej. con el mes incompleto en Pagos ME).
+  const lista = d.cuentas.flatMap(c => c.guias.filter(g => g.sinPeso).map(g => ({ ...g, cuenta: c.cuenta })))
   return (
     <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
       {!d.pesos.extension ? (
         <>Para calcular con el <b>peso real</b> de cada envío hace falta la extensión de {ir}: instálala y trae tus pagos, y los pesos de tus publicaciones llegan solos.{sinPeso > 0 && ` Mientras tanto, ${guias} con el promedio: lo real puede ser más.`}</>
       ) : viejos || d.pesos.publicaciones === 0 ? (
-        <>Los pesos de tus publicaciones {fecha ? `son del ${fecha}` : 'todavía no llegaron'}: llegan solos con la <b>primera traída del día</b> de {ir}. Trae tus pagos para actualizarlos.{sinPeso > 0 && ` Por ahora ${guias} con el promedio.`}</>
+        <>
+          Los pesos de tus publicaciones {fecha ? `son del ${fecha}` : 'todavía no llegaron'}: llegan con la traída de {ir}.{sinPeso > 0 && ` Por ahora ${guias} con el promedio.`}
+          <div className="mt-1.5"><TraerAhora onListo={onRecargar} /></div>
+        </>
       ) : (
         <>
           <b>{mayus(guias)} con el promedio</b> porque no tenemos el peso de esas publicaciones.
-          <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+          <ol className="mt-1 list-decimal space-y-1 pl-5">
             <li>Verifica que tu extensión sea la <b>1.4.3</b> (en Chrome → Extensiones; si no, cierra y abre Chrome).</li>
-            <li>Toca <b>Traer pagos y guías</b> en {ir}: trae el peso de tus publicaciones, también las pausadas.</li>
-            <li>Si después siguen aquí, a esas publicaciones les falta el peso en el portal de MercadoEnvíos (las ves con «~» en el detalle de cada cuenta).</li>
+            <li>Trae tus pagos: trae el peso de tus publicaciones, también las pausadas. <TraerAhora onListo={onRecargar} /></li>
+            <li>Si después siguen aquí, a esas publicaciones les falta el peso en el portal de MercadoEnvíos: cárgalo allá.{' '}
+              <button type="button" onClick={() => setVer(v => !v)} className="font-medium underline">{ver ? 'Ocultar' : 'Ver cuáles'}</button></li>
           </ol>
         </>
+      )}
+      {ver && lista.length > 0 && (
+        <div className="mt-2 overflow-x-auto rounded-lg border border-amber-200 bg-white text-xs text-neutral-700">
+          <table className="w-full">
+            <thead className="bg-neutral-50 text-left text-[11px] text-neutral-500">
+              <tr><th className="px-2 py-1 font-medium">Día</th><th className="px-2 py-1 font-medium">Cuenta</th><th className="px-2 py-1 font-medium">Producto</th><th className="px-2 py-1 font-medium">Venta</th><th className="px-2 py-1 font-medium">Guía</th></tr>
+            </thead>
+            <tbody>
+              {lista.map(g => (
+                <tr key={`${g.cuenta}-${g.guia}`} className="border-t border-neutral-100">
+                  <td className="whitespace-nowrap px-2 py-1">{g.dia.split('-').reverse().slice(0, 2).join('/')}</td>
+                  <td className="px-2 py-1">{g.cuenta}</td>
+                  <td className="px-2 py-1">{g.productos ?? <span className="text-neutral-400">sin título</span>}</td>
+                  <td className="whitespace-nowrap px-2 py-1">{g.venta ?? '—'}</td>
+                  <td className="whitespace-nowrap px-2 py-1">{g.guia}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )
 }
+
+/** 05-12 (el dueño: «un ícono directo para que dé clic y traiga pagos»): el mismo pedido que «Traer pagos y guías» de
+ *  Pagos ME (si ya hay una traída corriendo, usa esa). Sigue la traída y, al terminar, recalcula el reporte. Si la PC no
+ *  la toma o una cuenta falla, lo dice (nada falla en silencio). */
+function TraerAhora({ onListo }: { onListo: () => void }) {
+  const [estado, setEstado] = useState<'listo' | 'pidiendo' | 'esperando' | 'hecho'>('listo')
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [pedido, setPedido] = useState<number | null>(null)
+  useEffect(() => {
+    if (estado !== 'esperando' || pedido == null) return
+    const inicio = Date.now()
+    let vivo = true
+    const t = setInterval(async () => {
+      const r = await fetch('/api/pagos-me/traida', { cache: 'no-store' }).catch(() => null)
+      const j = await r?.json().catch(() => null) as { traida: EstadoTraidaMin | null } | null
+      if (!vivo) return
+      const e = j?.traida
+      const min = (Date.now() - inicio) / 60000
+      if (e && e.id === pedido && !e.en_curso && !e.esperando_pc && e.terminada_at) {
+        clearInterval(t)
+        const mal = e.cuentas.filter(c => c.hecho && !c.ok)
+        if (mal.length) {
+          setAviso(`Terminó con problemas en ${mal.map(c => c.nombre).join(', ')}: ${mal.map(c => c.error).filter(Boolean).join(' · ') || 'revisa Pagos ME'}.`)
+          console.warn('[cobros envíos] traída con error', e.id, mal)
+          setEstado('hecho'); return   // sin recalcular: el aviso del error queda a la vista
+        }
+        setEstado('hecho'); onListo()
+      } else if (e && e.id === pedido && (e.cuentas.some(c => c.sin_senal) || (e.esperando_pc && min > 3))) {
+        clearInterval(t); setEstado('listo')
+        setAviso('Tu extensión no respondió: abre Chrome en la computadora donde la tienes (o ciérralo y ábrelo) y vuelve a tocar.')
+        console.warn('[cobros envíos] traída sin respuesta de la PC', pedido)
+      } else if (min > 10) {
+        clearInterval(t); setEstado('listo')
+        setAviso('La traída está tardando demasiado: mírala en Pagos ME.')
+        console.warn('[cobros envíos] traída sin terminar a los 10 min', pedido)
+      }
+    }, 5000)
+    return () => { vivo = false; clearInterval(t) }
+  }, [estado, pedido, onListo])
+  const traer = async () => {
+    setAviso(null); setEstado('pidiendo')
+    const r = await fetch('/api/pagos-me/traer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pesos: true }) }).catch(() => null)
+    const j = await r?.json().catch(() => null)
+    if (r?.ok && j?.pedido) { setPedido(Number(j.pedido)); setEstado('esperando'); return }
+    setEstado('listo')
+    setAviso(r?.status === 403 ? 'No tienes Pagos ME en esta cuenta: pídeselo al administrador.' : `No se pudo pedir la traída${j?.error ? `: ${j.error}` : ''}.`)
+    console.error('[cobros envíos] pedir traída', r?.status, j)
+  }
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <button type="button" onClick={traer} disabled={estado === 'pidiendo' || estado === 'esperando'}
+        className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-0.5 text-xs font-medium text-amber-900 hover:bg-amber-100 disabled:opacity-60">
+        <span className={estado === 'esperando' || estado === 'pidiendo' ? 'inline-block animate-spin' : ''}>⟳</span>
+        {estado === 'pidiendo' ? 'Pidiendo…' : estado === 'esperando' ? 'Trayendo pagos y pesos…' : estado === 'hecho' ? 'Traer otra vez' : 'Traer ahora'}
+      </button>
+      {estado === 'esperando' && <span className="text-xs text-amber-800">tu computadora lo toma en un minuto; al terminar se recalcula solo</span>}
+      {estado === 'hecho' && !aviso && <span className="text-xs text-emerald-700">✓ Listo, recalculado</span>}
+      {aviso && <span className="text-xs text-red-700">{aviso}</span>}
+    </span>
+  )
+}
+type EstadoTraidaMin = { id: number; en_curso: boolean; esperando_pc: boolean; terminada_at: string | null
+  cuentas: { nombre: string; hecho: boolean; ok: boolean; error: string | null; sin_senal?: boolean }[] }
 
 /** Cobros de envíos ME. 04-12 (el dueño): en vez de solo «el mes pasado», un selector de Año y Mes con los meses que tienen
  *  guías en Despachos (el año en curso primero; el selector de año solo aparece si hay más de uno). Al elegir, consulta sola. */
@@ -137,6 +228,7 @@ export function CobrosEnvios() {
   const [verIgual, setVerIgual] = useState<Set<string>>(new Set())
   /** Sube al guardar la tabla de MercadoEnvíos: vuelve a calcular el mes. */
   const [recarga, setRecarga] = useState(0)
+  const recargar = useCallback(() => setRecarga(x => x + 1), [])
 
   useEffect(() => {
     let vivo = true
@@ -219,7 +311,7 @@ export function CobrosEnvios() {
                 No hay tasa BCV guardada de {nombreMes(d.mes)}: lo facturado sale solo en bolívares, sin la diferencia en dólares.
               </p>
             )}
-            <NotaPesos d={d} />
+            <NotaPesos d={d} onRecargar={recargar} />
             {d.cuentas.map(c => {
               // 04-12 (el dueño: «como lo vemos allá»): con los Cargos del portal, se compara contra lo que cobra
               // MercadoEnvíos (en dólares, guía por guía); la factura de ML queda como dato.
