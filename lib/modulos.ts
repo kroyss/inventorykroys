@@ -125,11 +125,7 @@ export function moduloPrendido(user: { modulos?: string[] } | null | undefined, 
   return !!user?.modulos?.includes(modulo)
 }
 
-/** Conteos físicos (Reportes → Conteos): todavía solo para quien tiene «analisis_stock» prendido DE VERDAD (SolucionesMC),
- *  no por venir con el Inventario (14-11, el dueño). */
-export function conConteos(user: { modulos?: string[] } | null | undefined) {
-  return !!user?.modulos?.includes('analisis_stock')
-}
+// 05-12 (el dueño): Reportes → Conteos se eliminó (fue algo eventual, ya no se usa). La hoja de inventario sigue.
 
 export function tieneModulo(user: { modulos?: string[] } | null | undefined, modulo: Modulo) {
   const m = user?.modulos

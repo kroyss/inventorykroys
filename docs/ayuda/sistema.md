@@ -1474,11 +1474,7 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   Llegan con el **Modo Completo**, que es opcional.
 - **✦** (desde el 05-12 solo la estrella azul, sin la palabra «Modo»; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al
   Modo Completo») explica qué ganas con el Modo Completo (el inventario completo)
-  (ganancia real por venta, rentabilidad de cada producto, ventas fuera de MercadoLibre, en Venezuela con Pagos ME: Pagos ME
-  pasa a «Por confirmar» dentro de Ventas y cada pago confirmado registra la venta y descuenta el stock, presupuestos completos (también lo que no está en ML, y lo aceptado pasa a venta), stock real sincronizado con ML,
-  kits y combos, análisis y reposición sobre tu stock real, compras, conteos, «Para hoy» y reportes con Excel) y qué
-  tienes que cargar y usar (una vez: productos, costos y vínculos; cada día: confirmar y registrar ventas; al llegar
-  mercancía: la compra; una vez al mes: un conteo). **Probar 15 días gratis** (solo el admin; un empleado ve «Pídeselo
+  (05-12: la MISMA lista corta que el plan Completo de /precios y Mi plan, el inicio y Cómo funciona — `lib/modoCompleto.ts`: stock real sincronizado con MercadoLibre, ventas dentro y fuera de ML, ganancia y rentabilidad real, compras y reposición, kits, combos y presupuestos, reportes con Excel; en Venezuela con Pagos ME además «Pagos ME dentro de Ventas») y qué tienes que cargar y usar (una vez: productos, costos y vínculos; cada día: confirmar y registrar ventas; al llegar mercancía: la compra). **Probar 15 días gratis** (solo el admin; un empleado ve «Pídeselo
   al administrador de tu cuenta») abre una ventana con hasta cuándo va y esos pasos del día a día; hay que marcar
   «Entiendo…» y tocar **Activar 15 días gratis**. Se activa al instante (una sola prueba por cuenta) y lleva a traer los
   productos desde MercadoLibre. Si la prueba ya se usó, el botón es **Escríbenos para activarlo** (Telegram).
@@ -1588,7 +1584,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   para el paso 2 (no hace falta importarlos desde ML).
 - **Fotos de los productos:** cada producto muestra su foto en Productos, Inventario (lista y panel del producto),
   Compras e Importaciones (lista de órdenes, detalle y al cargar la orden), Ventas (lista y al cargar la venta),
-  Reportes (Inventario, En tránsito, Conteos, Stock), Completar costos, Márgenes y MercadoEnvíos (al tocarla se ve grande).
+  Reportes (Inventario, En tránsito, Stock), Completar costos, Márgenes y MercadoEnvíos (al tocarla se ve grande).
   Si la carga de fotos falla, se reintenta sola a los pocos segundos. Sale sola de la publicación de ML vinculada (si es una variante, la foto de ese color o
   modelo; si está en varias publicaciones, la activa con más stock). En la ficha del producto: **Cambiar foto** (o
   **Subir foto**) pone una tuya, y **Usar la de MercadoLibre** vuelve a la de ML. Sin foto: cuadro gris «Sin foto».
@@ -1900,7 +1896,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   (10% por defecto, lo subes tú). Las demás campañas de ML no traen sugerido (ML solo da el precio mínimo que acepta):
   ahí se usa tu %. Si pones menos de lo que pide ML, salen marcadas «ML pide al menos X%» y no se mandan.
 - **Reportes:** el detalle con Excel. Dos grupos de pestañas: **por fechas** (Ventas, Compras) y **cómo estás hoy**
-  (Inventario, En tránsito, Conteos). **Stock se mudó a Inventario → Reponer** (18-11: termina en una compra, no es
+  (Inventario, En tránsito; **Conteos se eliminó el 05-12**: fue algo eventual y ya no se usa — la hoja de inventario y el ajuste de stock siguen). **Stock se mudó a Inventario → Reponer** (18-11: termina en una compra, no es
   un reporte; los enlaces viejos llevan ahí). El resumen del negocio ya no está aquí: está en el **Inicio**. Ya no
   existen las pestañas Resumen, Top productos ni Atención ML (un enlace viejo lleva al Inicio o a Por producto).
 - **Reportes → Ventas** tiene dos vistas: **Por venta** (cada venta con total, costo, comisión y ganancia; arriba la ganancia total con su rentabilidad) y **Por
@@ -2106,7 +2102,7 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
 - **Vincular:** une cada publicación (o color/modelo) con su producto, para que cada venta descuente el correcto y Stock
   vs inventario pueda comparar. Lo que falta sale en el botón Vincular de Mis publicaciones y en cada fila. «Es un kit…»:
   varios productos distintos juntos (cada venta descuenta todos; ML muestra los kits que alcanzan con todos).
-- **Reportes:** el detalle con Excel: por fechas (Ventas, Compras) y cómo estás hoy (Inventario, En tránsito, Conteos).
+- **Reportes:** el detalle con Excel: por fechas (Ventas, Compras) y cómo estás hoy (Inventario, En tránsito).
 - **Reportes (Inventario Básico):** Ventas en ML (fechas, top de productos por unidades y por monto, páginas de 50), Tendencias (sube, baja, nuevas, dejaron de venderse, con stock y «Reponer»), Agotadas que se vendían y, en Venezuela, Cobros de envíos ME; se llena solo desde MercadoLibre. Ventas fuera de ML, compras y stock llegan con el Modo Completo.
 - **Reportes (Inventario Completo), grupo «Desde MercadoLibre»:** Ventas en ML y Tendencias (iguales que en el Básico: todas las ventas de ML aunque no estén registradas), Agotadas que se vendían y, en Venezuela, Cobros de envíos ME (también con Finanzas: Costos ML se mudó aquí el 04-12-2026).
   Ventas → Por producto = el top y cuánto subió o bajó. La ganancia, solo con permiso de costos. El resumen está en el

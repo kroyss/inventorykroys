@@ -14,7 +14,7 @@ import { matchFuzzy } from '@/lib/search'
 import { useDeepLinkParam } from '@/lib/useDeepLinkParam'
 import { EncabezadoInfo } from '@/components/ui/Info'
 
-type Tab = 'resumen' | 'ventas' | 'compras' | 'inventario' | 'stock' | 'top' | 'transito' | 'conteos' | 'atencion' | 'agotadas' | 'envios' | 'ventasml' | 'tendencias'
+type Tab = 'resumen' | 'ventas' | 'compras' | 'inventario' | 'stock' | 'top' | 'transito' | 'atencion' | 'agotadas' | 'envios' | 'ventasml' | 'tendencias'
 
 // Valores aceptados en los deep-links ?tab= y ?sub= (en mayúsculas: el hook
 // normaliza, para que el link funcione escrito de cualquier forma).
@@ -28,28 +28,27 @@ const PERIOD_TABS: { key: Tab; label: string }[] = [
 const STATE_TABS: { key: Tab; label: string }[] = [
   { key: 'inventario', label: 'Inventario' },
   { key: 'transito',   label: 'En tránsito' },
-  { key: 'conteos',    label: 'Conteos' },
 ]
 
 // analisisStock: módulo. Sin él no están Stock (reposición/declive/remate, calibrado a importaciones)
-// ni Conteos (conteos físicos).
+// (05-12, el dueño: Conteos se eliminó: fue algo eventual y ya no se usa).
 // importaciones: módulo. Sin él no se ofrece el filtro Local/Importación (solo hay compras locales).
 // 14-11 (el dueño: "cada pantalla, una pregunta"): Reportes = detalle y Excel. El Resumen se unió al Inicio (mismo
 // período que el gráfico); «Top productos» es Ventas → «Por producto». Links viejos: ?tab=resumen y ?tab=atencion
 // van al Inicio; ?tab=top abre Ventas → Por producto; una pestaña recordada que ya no existe cae en Ventas.
 // 03-12 (el dueño: pasar del Inventario Básico al Completo sin perder nada): «Desde MercadoLibre» trae los dos reportes
 // del Básico. agotadas: con cuentas de ML. envios: VE con cuentas de ML (04-12: también con Finanzas; Costos ML se mudó aquí).
-export default function ReportesClient({ analisisStock, conteos = false, importaciones, despachaVE = false, desdeML = { agotadas: false, envios: false } }: { analisisStock: boolean; conteos?: boolean; importaciones: boolean; despachaVE?: boolean; desdeML?: { agotadas: boolean; envios: boolean } }) {
+export default function ReportesClient({ analisisStock, importaciones, despachaVE = false, desdeML = { agotadas: false, envios: false } }: { analisisStock: boolean; importaciones: boolean; despachaVE?: boolean; desdeML?: { agotadas: boolean; envios: boolean } }) {
   const router = useRouter()
   const sp = useSearchParams()
   const [tabGuardada, setTab]    = usePersistedTab<Tab>('tab:reportes', 'ventas')
   // 18-11: Stock (Reponer) se mudó a Inventario → Reponer; una pestaña recordada «stock» cae en Ventas.
   const tab: Tab = tabGuardada === 'resumen' || tabGuardada === 'atencion' || tabGuardada === 'top'
-    || tabGuardada === 'stock' || (!conteos && tabGuardada === 'conteos')
+    || tabGuardada === 'stock' || (tabGuardada as string) === 'conteos'
     || (!desdeML.agotadas && (tabGuardada === 'agotadas' || tabGuardada === 'ventasml' || tabGuardada === 'tendencias')) || (!desdeML.envios && tabGuardada === 'envios') ? 'ventas' : tabGuardada
   // Ventas: «Por venta» (la lista) o «Por producto» (el top, con las mismas fechas).
   const [vista, setVista] = useState<'venta' | 'producto'>(sp.get('vista') === 'producto' || sp.get('tab')?.toLowerCase() === 'top' ? 'producto' : 'venta')
-  const stateTabs = STATE_TABS.filter(t => (analisisStock || t.key !== 'stock') && (conteos || t.key !== 'conteos'))
+  const stateTabs = STATE_TABS.filter(t => analisisStock || t.key !== 'stock')
   // ?desde=&hasta= (los manda el Inicio en «Ver todos los productos»): ese mismo período.
   const fechasUrl = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('desde') ?? '') && /^\d{4}-\d{2}-\d{2}$/.test(sp.get('hasta') ?? '') && sp.get('desde')! <= sp.get('hasta')!
   const [preset,   setPreset]   = useState<DatePreset>(fechasUrl ? 'custom' : 'last90')
@@ -97,7 +96,6 @@ export default function ReportesClient({ analisisStock, conteos = false, importa
     if (tab === 'compras')     url = `/api/reports/purchases?date_from=${dateFrom}&date_to=${dateTo}`
     if (tab === 'inventario')  url = `/api/reports/inventory`
     if (tab === 'transito')    url = `/api/reports/in-transit`
-    if (tab === 'conteos')     url = `/api/reports/counts`
     if (!url) { setLoading(false); return }       // Ventas → Por producto carga solo (PorProducto)
     try {
       const res = await fetch(url)
@@ -116,7 +114,7 @@ export default function ReportesClient({ analisisStock, conteos = false, importa
   return (
     <div className="space-y-4">
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
-      <EncabezadoInfo info={<><li>El detalle con Excel. <b className="font-medium text-neutral-800">Por fechas</b>: Ventas y Compras. <b className="font-medium text-neutral-800">Cómo estás hoy</b>: Inventario, En tránsito y Conteos.</li><li><b className="font-medium text-neutral-800">Ventas → Por producto</b>: el top de lo vendido y cuánto subió o bajó cada uno contra los días anteriores.</li><li>La ganancia se ve solo con permiso de costos.</li>{(desdeML.agotadas || desdeML.envios) && <li><b className="font-medium text-neutral-800">Desde MercadoLibre</b>: {desdeML.agotadas ? 'todas tus ventas de ML con el top de productos, las tendencias (qué sube, baja o dejó de venderse, para comprar) y las publicaciones agotadas que venían vendiendo' : ''}{desdeML.agotadas && desdeML.envios ? ' y ' : ''}{desdeML.envios ? 'lo que MercadoEnvíos debía cobrarte contra lo que te facturó' : ''}.</li>}<li>El resumen del negocio está en el <b className="font-medium text-neutral-800">Inicio</b>; qué comprar, en <b className="font-medium text-neutral-800">Inventario → Reponer</b>.</li></>} title="Reportes" subtitle="El detalle con Excel: ventas y compras por fechas, y cómo está tu inventario hoy. El resumen del negocio está en el Inicio." />
+      <EncabezadoInfo info={<><li>El detalle con Excel. <b className="font-medium text-neutral-800">Por fechas</b>: Ventas y Compras. <b className="font-medium text-neutral-800">Cómo estás hoy</b>: Inventario y En tránsito.</li><li><b className="font-medium text-neutral-800">Ventas → Por producto</b>: el top de lo vendido y cuánto subió o bajó cada uno contra los días anteriores.</li><li>La ganancia se ve solo con permiso de costos.</li>{(desdeML.agotadas || desdeML.envios) && <li><b className="font-medium text-neutral-800">Desde MercadoLibre</b>: {desdeML.agotadas ? 'todas tus ventas de ML con el top de productos, las tendencias (qué sube, baja o dejó de venderse, para comprar) y las publicaciones agotadas que venían vendiendo' : ''}{desdeML.agotadas && desdeML.envios ? ' y ' : ''}{desdeML.envios ? 'lo que MercadoEnvíos debía cobrarte contra lo que te facturó' : ''}.</li>}<li>El resumen del negocio está en el <b className="font-medium text-neutral-800">Inicio</b>; qué comprar, en <b className="font-medium text-neutral-800">Inventario → Reponer</b>.</li></>} title="Reportes" subtitle="El detalle con Excel: ventas y compras por fechas, y cómo está tu inventario hoy. El resumen del negocio está en el Inicio." />
       {/* pestañas en dos grupos: por período | estado actual */}
       <Tabs value={tab} onChange={t => { setData(null); setTab(t) }} items={[
         ...PERIOD_TABS.map(t => ({ value: t.key, label: t.label, group: 'periodo' })),
@@ -166,9 +164,6 @@ export default function ReportesClient({ analisisStock, conteos = false, importa
       )}
       {!loading && data && tab === 'transito' && Array.isArray(data) && (
         <InTransitReport rows={data} tipo={importaciones ? transTipo : ''} setTipo={setTransTipo} importaciones={importaciones} />
-      )}
-      {!loading && data && tab === 'conteos'  && data.items && (
-        <CountsReport data={data} search={search} setSearch={setSearch} />
       )}
     </div>
   )
@@ -308,87 +303,6 @@ function InventoryReport({ data, search, setSearch }: any) {
         </button>
       </div>
       <DataTable columns={cols} rows={rows} exportName="inventario" />
-    </div>
-  )
-}
-
-// ───── conteos físicos ─────
-// Solo lista productos con diferencia: los que coincidieron no generan ajuste,
-// y esa ausencia ya dice que el producto viene sano.
-function CountsReport({ data, search, setSearch }: any) {
-  const conteos: any[] = data.conteos
-  const [ref,   setRef]   = useState<string>(conteos[0]?.reference ?? '')
-  const [soloReinc, setSoloReinc] = useState(false)
-
-  const resumen = conteos.find(c => c.reference === ref)
-
-  const rows = useMemo(() => {
-    let r = (data.items as any[]).filter(x => x.reference === ref)
-    if (soloReinc) r = r.filter(x => x.veces >= 2)
-    if (search) r = r.filter(x => matchFuzzy(search, x.code, x.name))
-    return r
-  }, [data.items, ref, soloReinc, search])
-
-  const cols: Column<any>[] = [
-    { key: 'code', label: 'Código', render: p => <span className="font-mono text-xs whitespace-nowrap">{p.code}</span>, sortValue: p => p.code },
-    { key: 'name', label: 'Producto', render: p => <span className="flex min-w-[10rem] items-center gap-2.5"><FotoProducto id={p.id} nombre={p.name} tam="xs" /><span>{p.name}</span></span>, sortValue: p => p.name },
-    { key: 'delta', label: 'Diferencia', align: 'right', sortValue: p => p.delta,
-      render: p => <span className={p.delta < 0 ? 'text-red-600 font-semibold' : 'text-green-600 font-semibold'}>{p.delta > 0 ? '+' : ''}{p.delta}</span>,
-      total: rs => rs.reduce((a, x) => a + x.delta, 0) },
-    { key: 'stock_actual', label: 'Stock actual', align: 'right', sortValue: p => p.stock_actual },
-    { key: 'veces', label: 'Conteos con diferencia', align: 'center', sortValue: p => p.veces,
-      render: p => (
-        <span className={`px-2 py-0.5 rounded text-xs ${p.veces >= 2 ? 'bg-red-100 text-red-700 font-semibold' : 'bg-neutral-100 text-neutral-600'}`}>
-          {p.veces}
-        </span>
-      ) },
-    { key: 'notes', label: 'Nota', render: p => <span className="text-xs text-neutral-500">{p.notes ?? '—'}</span>, sortValue: p => p.notes ?? '' },
-  ]
-
-  if (conteos.length === 0) {
-    return (
-      <div className="bg-white rounded-xl border border-neutral-200 shadow-sm p-6 text-sm text-neutral-500">
-        Todavía no hay conteos registrados. Un conteo aparece acá cuando sus ajustes de stock
-        se guardan con una referencia que empieza con <b>CONTEO</b> (ej. <code>CONTEO-2026-11</code>).
-      </div>
-    )
-  }
-
-  const reincidentes = (data.items as any[]).filter(x => x.reference === ref && x.veces >= 2).length
-
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <KPICard compact label="Productos con diferencia" value={resumen?.productos ?? 0} />
-        <KPICard compact label="Unidades faltantes" value={resumen?.faltantes ?? 0} tone={(resumen?.faltantes ?? 0) > 0 ? 'problema' : 'neutro'} />
-        <KPICard compact label="Unidades sobrantes" value={resumen?.sobrantes ?? 0} />
-        <KPICard compact label="Reincidentes" value={reincidentes} tone={reincidentes > 0 ? 'atencion' : 'neutro'} />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <select value={ref} onChange={e => setRef(e.target.value)}
-          className="w-full min-w-0 max-w-full border border-neutral-300 rounded-lg px-3 py-1.5 text-sm sm:w-auto">
-          {conteos.map(c => (
-            <option key={c.reference} value={c.reference}>
-              {c.reference} · {c.fecha} · {c.productos} productos
-            </option>
-          ))}
-        </select>
-        <SearchBar value={search} onChange={setSearch} placeholder="Buscar código o producto…" />
-        <label className="flex items-center gap-1.5 text-sm text-neutral-600">
-          <input type="checkbox" checked={soloReinc} onChange={e => setSoloReinc(e.target.checked)} />
-          Solo reincidentes
-        </label>
-      </div>
-
-      {reincidentes > 0 && (
-        <div className="text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2">
-          <b>{reincidentes}</b> {reincidentes === 1 ? 'producto dio' : 'productos dieron'} diferencia en 2 o más conteos.
-          A esa altura ya no es error de conteo: es consumo sin registrar, variantes que se confunden al vender o pérdida real.
-        </div>
-      )}
-
-      <DataTable columns={cols} rows={rows} exportName={`conteo_${ref}`} />
     </div>
   )
 }

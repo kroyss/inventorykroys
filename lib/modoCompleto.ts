@@ -1,0 +1,19 @@
+// 05-12-2026 (el dueño: «que no haya inconsistencias en ningún lugar, lo más preciso y resumido posible»): lo que se
+// ofrece del Modo Completo (Inventario), UNA sola lista. La usan la página Modo Completo (/inventario-completo), el plan
+// Completo de /precios y Mi plan (lib/planes.ts), el inicio público (/inicio) y Cómo funciona (/como-funciona).
+// Sale de la lista aprobada el 03-12, resumida; sin Conteos (05-12: eliminado, ya no se usa).
+// Cada punto: [título, detalle]. Donde hay poco espacio se muestra solo el título.
+export const MODO_COMPLETO: readonly (readonly [string, string])[] = [
+  ['Stock real sincronizado con MercadoLibre', 'si vendes por fuera, ML se entera.'],
+  ['Ventas dentro y fuera de ML', 'tienda, WhatsApp y redes descuentan del mismo stock.'],
+  ['Ganancia y rentabilidad real', 'de cada venta y cada producto, después de comisión, envío y costo.'],
+  ['Compras y reposición', 'qué reponer y cuánto, con aviso antes de agotarte.'],
+  ['Kits, combos y presupuestos', 'el presupuesto aceptado pasa a venta con un clic.'],
+  ['Reportes con Excel', 'ventas, compras, mercancía en tránsito e inventario valorizado.'],
+]
+
+/** Solo VE con Pagos ME (página Modo Completo): cómo cambia Pagos ME al tener inventario. */
+export const MODO_COMPLETO_PAGOS_ME = ['Pagos ME dentro de Ventas', 'cada pago confirmado registra la venta y descuenta el stock.'] as const
+
+/** Solo los títulos (tarjetas y listas cortas). */
+export const TITULOS_MODO_COMPLETO = MODO_COMPLETO.map(([t]) => t)

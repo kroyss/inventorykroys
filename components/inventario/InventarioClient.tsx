@@ -93,7 +93,7 @@ function AdjustFields({ form, setForm, currentQty }: {
         </div>
         {isAdjust && (
           <div>
-            <label className="block text-xs font-medium text-neutral-500 mb-1" title="Agrupa los ajustes de un mismo conteo. Con el prefijo CONTEO entran al reporte de conteos.">
+            <label className="block text-xs font-medium text-neutral-500 mb-1" title="Agrupa los ajustes de un mismo conteo (aparece en los movimientos).">
               Referencia
             </label>
             <input

@@ -4,6 +4,8 @@
 // Reglas internas (no van en la página): escalón exacto, mes a mes, por las ventas del último mes cerrado (25-11:
 // sin margen ni regla de 2 meses); créditos de IA = UN saldo que no vence (09-11, mig. 156: prueba 500, primer plan según escalón una sola vez, recargas); la cuenta se pausa al día siguiente del vencimiento (aviso 3 días antes; no se pausa si reportó su pago en Mi plan antes de vencer, mig. 141) y los datos se guardan 60 días.
 
+import { TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
+
 export interface Plan { id: 'esencial' | 'automatizaciones' | 'completo'; nombre: string; resumen: string; base?: string; incluye: string[]; destacado?: boolean }
 
 export const PLANES: Plan[] = [
@@ -36,11 +38,9 @@ export const PLANES: Plan[] = [
     resumen: 'Todo, más inventario, promociones y tus publicaciones vinculadas.',
     base: 'Todo lo de Automatizaciones, más:',
     incluye: [
-      'Inventario: stock, ventas y compras',
-      'Publicaciones de MercadoLibre vinculadas a tus productos',
-      'Pesos y precios: envío gratis y rentabilidad real después de comisión y envío',
+      // 05-12 (el dueño): la misma lista del Modo Completo en todo el sistema (lib/modoCompleto.ts).
+      ...TITULOS_MODO_COMPLETO,
       'Promociones en lote sin perder el envío gratis',
-      'Reportes: top de vendidos, stock con aviso de reposición y sugerencias de compra',
     ],
   },
 ]

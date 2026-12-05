@@ -1,5 +1,6 @@
 import { CREDITOS_PRUEBA, CUENTAS_INCLUIDAS } from '@/lib/planes'
 import { metaPublica, JsonLd, ldMigas, ldPreguntas, APP, TELEGRAM, REDES } from '@/lib/seo'
+import { TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
 
 // «Cómo funciona» (02-12-2026, posicionamiento web; pedido del dueño: UNA sola página que explique el sistema, en vez
 // de una por servicio). Mismo estilo que /inicio y /precios. Textos sacados del manual (docs/ayuda/sistema.md) y de
@@ -102,13 +103,7 @@ const MODULOS: Modulo[] = [
     img: '/manual/automatizaciones/stock.png' },
   { id: 'inventario', t: 'Inventario', i: I.caja, plan: 'Plan Completo',
     d: 'Tu stock, tus ventas y tus ganancias al día, sin cuaderno ni Excel.',
-    x: [
-      'Ventas, compras y stock con aviso de reposición',
-      'Tus publicaciones de MercadoLibre vinculadas a tus productos',
-      'Rentabilidad real después de comisión, envío y cambio',
-      'Promociones en lote sin perder el envío gratis',
-      'Top de vendidos y sugerencias de compra',
-    ],
+    x: [...TITULOS_MODO_COMPLETO],   // 05-12: la lista única del Modo Completo (lib/modoCompleto.ts)
     img: '/manual/inventario/inventario.png' },
   { id: 'radar', t: 'Radar de Oportunidades', i: I.radar, plan: 'Gratis en Automatizaciones y Completo · o aparte',
     d: 'Qué se vende en MercadoLibre Venezuela, a qué precio real y qué está creciendo.',

@@ -6,6 +6,7 @@ import { infoInventario, puedeActivar, hastaSiActiva } from '@/lib/pruebaInventa
 import ActivarModoCompleto from '@/components/inventario/ActivarModoCompleto'
 import { PageHeader } from '@/components/ui'
 import { TELEGRAM_SOPORTE } from '@/lib/cuenta'
+import { MODO_COMPLETO, MODO_COMPLETO_PAGOS_ME } from '@/lib/modoCompleto'
 
 export const metadata = { title: 'Modo Completo' }
 
@@ -13,20 +14,8 @@ export const metadata = { title: 'Modo Completo' }
 // y usar para que valga la pena. Es opcional y a pedido (soporte por Telegram). Lo prometido = lo que hoy trae el
 // inventario de un cliente (como SHOPIT_VE); lo exclusivo del equipo del dueño (importaciones, etiquetas, presupuestos,
 // facturas, finanzas, bonos) NO se ofrece. Texto aprobado por el dueño el 03-12; Presupuestos sí (03-12, el dueño: «es una opción sencilla dentro de Ventas»).
-const GANAS: [string, string][] = [
-  ['Ganancia real por venta', 'lo que te queda después de la comisión, el envío y el costo del producto.'],
-  ['Rentabilidad de cada producto', 'en colores, cuáles te dejan buena ganancia, cuáles quedan justos y cuáles pierden.'],
-  ['Ventas fuera de MercadoLibre', 'registra las ventas en tienda, por WhatsApp o en redes. Descuentan del mismo stock y entran en tus reportes.'],
-  ['Presupuestos completos', 'cotiza también lo que no vendes en MercadoLibre; si el cliente acepta, pasa a venta con un clic y descuenta del stock.'],
-  ['Stock real sincronizado con ML', 'el sistema lleva tu stock físico y desde ahí actualiza tus publicaciones. Si vendes por fuera, ML se entera.'],
-  ['Kits y combos', 'una publicación con varios productos. La venta descuenta cada uno y ML muestra lo que realmente puedes armar.'],
-  ['Análisis de ventas, compras y stock de tu negocio completo', 'con tus movimientos de cada día, no solo con lo que vendiste en ML.'],
-  ['Reposición sobre tu stock real', 'qué reponer y cuánto, según lo que tienes en el depósito y lo que vendes en todos tus canales, con alertas antes de agotarte.'],
-  ['Compras', 'lo que pediste y lo que llegó, con sus costos. Al recibir mercancía te avisa qué publicaciones agotadas puedes reactivar.'],
-  ['Conteos físicos', 'la hoja de conteo y el ajuste de diferencias. Te marca los productos que fallan una y otra vez.'],
-  ['«Para hoy»', 'ventas por despachar, compras por recibir y productos por reponer, en una sola tarjeta.'],
-  ['Reportes con Excel', 'ventas con ganancia, compras, mercancía en tránsito, inventario valorizado y conteos.'],
-]
+// 05-12 (el dueño): una sola lista en todo el sistema (lib/modoCompleto.ts), corta y sin Conteos.
+const GANAS = MODO_COMPLETO
 
 export default async function InventarioCompletoPage() {
   const session = await getServerSession(authOptions)
@@ -37,7 +26,6 @@ export default async function InventarioCompletoPage() {
     ['Una vez', 'traer tus productos desde MercadoLibre (se importan solos), ponerle el costo a cada uno y unir cada publicación con su producto.'],
     ['Cada día', `confirmar las ventas de ML (un clic cada una${ve ? '; con Pagos ME el pago ya viene verificado' : ''}) y registrar las que hagas por fuera.`],
     ['Cuando llega mercancía', 'cargar la compra.'],
-    ['Una vez al mes', 'un conteo rápido para que el stock no se descuadre.'],
   ]
   const enlace = `${TELEGRAM_SOPORTE}?text=${encodeURIComponent('Hola, quiero activar el Modo Completo en mi cuenta.')}`
   // 03-12: el admin lo prueba solo 15 días (una vez por cuenta). Si ya la usó, por Telegram.
@@ -46,9 +34,9 @@ export default async function InventarioCompletoPage() {
   const hastaIso = info ? hastaSiActiva(info) : null
   const hasta = hastaIso ? hastaIso.split('-').reverse().slice(0, 2).join('/') : null
   // Pagos ME (VE): en el Modo Completo pasa a «Por confirmar» dentro de Ventas.
-  const ganas: [string, string][] = ve && tieneModulo(u, 'pagos_me')
-    ? [...GANAS.slice(0, 3), ['Pagos ME dentro de Ventas', 'pasa a «Por confirmar»: funciona igual, pero cada pago confirmado registra la venta de MercadoLibre directo en tu inventario y descuenta el stock.'], ...GANAS.slice(3)]
-    : GANAS
+  const ganas: (readonly [string, string])[] = ve && tieneModulo(u, 'pagos_me')
+    ? [...GANAS.slice(0, 2), MODO_COMPLETO_PAGOS_ME, ...GANAS.slice(2)]
+    : [...GANAS]
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <PageHeader title={<span className="inline-flex items-center gap-2">Modo Completo<span className="text-blue-600" aria-hidden>✦</span></span>}
