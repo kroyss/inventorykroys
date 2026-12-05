@@ -1448,7 +1448,14 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   lento o da error para y sigue en la próxima; cada venta se pregunta una sola vez. Las de «Cobro a destino» salen de
   Cobros de envíos (ML no las cobra), igual que las que trae Pagos ME. Solo lee. Primero pregunta por las guías que ML no
   cobró en un mes del que ya están los cargos del portal (las sospechosas de cobro a destino) y después por las demás.
-  **Conciliación** (05-12-2026, con los cargos del portal): la cuarta tarjeta es **«Sin explicar»** y debajo una línea
+  **Tarjeta simple** (05-12-2026): cada cuenta muestra tres números grandes (**Debías pagar**, **Te cobraron** —envíos
+  más cargos especiales, con la fecha de la factura— y **Diferencia** con el % y «normal» o «revisar»), un estado
+  arriba (Todo en orden, Revisar, A tu favor, Aún no factura), **«Por qué»** en pocas líneas que suman exacto la
+  diferencia (sobrepeso, guías que no te cobró, cobradas que no están en tus ventas, pesos o montos distintos; cada una
+  abre sus guías) y una frase: «No vale la pena revisar» (hasta 2 % o menos de $1) o «Revisa: ML te cobró $X de más en
+  N guías · Ver cuáles». Abajo, discretos: **Ver detalle** (todo lo de abajo), **Descargar** (los Excel) y **Cerrar
+  mes**.
+  **Conciliación** (05-12-2026, con los cargos del portal, dentro de Ver detalle): la cuarta tarjeta es **«Sin explicar»** y debajo una línea
   dice **«✓ Cuadra al centavo»** (o «No cuadra: $X sin explicar», en rojo) y la factura: «Factura ML Bs X = portal $Y ×
   BCV Z ✓ al bolívar». La tasa es la **BCV con sus decimales** del día en que factura (se guarda aparte; los precios y
   los Bs del resto del sistema siguen con la redondeada). Si ML usó una tasa con otros decimales, lo dice: «✓ (ML usó W:

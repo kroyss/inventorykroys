@@ -217,77 +217,224 @@ export function CobrosEnvios() {
               // 04-12 (el dueño: «como lo vemos allá»): con los Cargos del portal, se compara contra lo que cobra
               // MercadoEnvíos (en dólares, guía por guía); la factura de ML queda como dato.
               const pt = c.portal
-              const dif = pt?.total != null ? pt.total - c.calculadoUsd : c.facturadoUsd != null ? c.facturadoUsd - c.calculadoUsd : null
-              // 04-12 (el dueño: «solo a quienes les sale en el margen se les dice, y por qué»): con el mes completo, una
-              // diferencia de hasta el 2 % es normal (PIKEKE 0,1 %, SOLUCIONES_MC 0,7 %, SHOPIT_VE ~1 % en octubre).
-              const pct = dif != null && c.calculadoUsd > 0 ? (dif / c.calculadoUsd) * 100 : null
-              const enMargen = c.cobertura === 'ok' && pct != null && Math.abs(pct) <= MARGEN_NORMAL_PCT && Math.abs(dif!) >= 0.01
               if (!pt && c.cobertura !== 'ok' && !verIgual.has(c.cuenta)) return (
                 <SinCobertura key={c.cuenta} c={c} d={d} onVer={() => setVerIgual(v => new Set(v).add(c.cuenta))} />
               )
-              return (
-                <div key={c.cuenta} className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
-                  <div className="text-sm font-semibold text-neutral-800">{c.cuenta}</div>
-                  {c.cobertura === 'ok' ? (
-                    <p className="mt-0.5 text-xs text-emerald-700">✓ Están todas tus ventas {d.enCurso ? 'de lo que va del mes' : `de ${nombreMes(d.mes)}`} (Pagos ME y Despachos)</p>
-                  ) : (
-                    <p className="mt-0.5 text-xs text-amber-700">Faltan los días {c.faltan.join(', ')}: las guías de esos días que no subiste a Despachos no están contadas.</p>
-                  )}
-                  <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
-                    <Dato t="Guías" v={n(c.envios)} />
-                    <Dato t={d.enCurso ? 'Lleva para cobrar' : 'Debía cobrar'} v={usd(c.calculadoUsd, 2)}
-                      sub={c.calculadoBs != null ? `Bs ${c.calculadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}${c.tasaFactura ? ` a ${tasaTxt(c.tasaFactura)}` : ''}` : undefined} />
-                    {pt && c.concilia ? (
-                      <Dato t="Cargos por envíos ME" v={usd(c.concilia.portalEnviosUsd, 2)}
-                        sub={`${pt.envios != null ? `${n(pt.envios)} envíos` : ''}${c.concilia.especiales >= 0.01 ? ` · + ${usd(c.concilia.especiales, 2)} especiales aparte` : ''}`} />
-                    ) : pt ? (
-                      <Dato t="MercadoEnvíos cobra" v={pt.total != null ? usd(pt.total, 2) : '—'}
-                        sub={`${pt.envios != null ? `${n(pt.envios)} envíos · ` : ''}${usd(pt.cargos ?? 0, 2)} + ${usd(pt.especiales ?? 0, 2)} especiales`} />
-                    ) : <Dato t="Facturó" v={c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : d.enCurso ? 'Mes en curso' : c.sinFacturar ? 'Aún no lo factura' : c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : '—'}
-                      sub={c.facturadoUsd != null && c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />}
-                    {c.concilia ? (
-                      <Dato t="Sin explicar" v={`${usd(Math.abs((c.cierre?.datos ?? c.concilia).sinExplicar), 2)}${Math.abs((c.cierre?.datos ?? c.concilia).sinExplicar) < 0.005 ? ' ✓' : ''}`}
-                        sub={Math.abs((c.cierre?.datos ?? c.concilia).sinExplicar) < 0.005 ? 'cuadra al centavo' : 'no cierra: revisar'}
-                        cls={Math.abs((c.cierre?.datos ?? c.concilia).sinExplicar) < 0.005 ? 'text-emerald-700' : 'text-red-600'} />
-                    ) : (
-                      <Dato t="Diferencia" v={dif == null ? '—' : `${dif > 0 ? '+' : dif < 0 ? '−' : ''}${usd(Math.abs(dif), 2)}`}
-                        cls={dif == null ? 'text-neutral-400' : dif > 1 && !enMargen ? 'text-red-600' : 'text-emerald-700'} />
-                    )}
-                  </div>
-                  {pt && <ResumenPortal pt={pt} c={c} />}
-                  {c.concilia && <ConciliacionCuenta c={c} mes={d.mes} editar={!!d.editarTabla} onCambio={() => setRecarga(x => x + 1)} />}
-                  {pt && !c.concilia && c.explica && dif != null && Math.abs(dif) >= 0.01 && <ExplicaDiferencia e={c.explica} />}
-                  {enMargen && !pt && (
-                    <p className="mt-2 text-xs text-emerald-800">
-                      ✓ Diferencia normal ({pct! > 0 ? '+' : pct! < 0 ? '−' : ''}{Math.abs(pct!).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %): lo que queda suele venir de algún peso distinto, de las guías estimadas o de guías con cobro a destino que Pagos ME no conoció (MercadoLibre no las cobra).
-                    </p>
-                  )}
-                  {c.sinTasa > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinTasa} {c.sinTasa === 1 ? 'guía no tiene' : 'guías no tienen'} tasa BCV guardada de su día: se usó la de fin de mes.</p>}
-                  {c.sinPeso > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinPeso} {c.sinPeso === 1 ? 'guía' : 'guías'} sin peso: {c.sinPeso === 1 ? 'se estimó' : 'se estimaron'} con el promedio.</p>}
-                  {c.soloPagos > 0 && (
-                    <p className="mt-2 text-xs text-neutral-600">
-                      <b className="font-medium text-neutral-800">{n(c.soloPagos)} {c.soloPagos === 1 ? 'guía no pasó' : 'guías no pasaron'} por Despachos</b>: {c.soloPagos === 1 ? 'se cuenta' : 'se cuentan'} igual porque {c.soloPagos === 1 ? 'la trajo' : 'las trajo'} Pagos ME. Si despachas por Despachos, revisa {c.soloPagos === 1 ? 'esa venta' : 'esas ventas'}.
-                    </p>
-                  )}
-                  {c.error && <p className="mt-1 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}</p>}
-                  {pt && c.facturadoBs != null && !c.concilia?.factura && (
-                    <FacturaVsPortal c={c} pt={pt} />
-                  )}
-                  {!pt && c.otros.length > 0 && <OtrosCargos c={c} mes={d.mes} />}
-                  {c.miPaginaBs > 0 && <p className="mt-2 text-xs text-neutral-600">Mi página (aparte de los envíos): {bsTxt(c.miPaginaBs)}{c.miPaginaUsd != null && ` (≈ ${usd(c.miPaginaUsd, 2)})`}</p>}
-                  {pt ? <CargosPortal pt={pt} /> : !d.enCurso && (
-                    <p className="mt-2 text-[11px] text-neutral-500">Con la extensión de <a href="/pagos-me" className="underline">Pagos ME</a> 1.4.2 o más nueva, aquí ves los cargos de MercadoEnvíos de este mes guía por guía (llegan solos con la primera traída del día, cuando ML los publica hacia el día 6).</p>
-                  )}
-                  {c.guias.length > 0 && <GuiasCuenta c={c} />}
-                  <Descargas c={c} mes={d.mes} />
-                  <TablaEnvios tabla={d.tabla} columna={c.columna} cuenta={c.cuenta} mes={d.mes} editar={!!d.editarTabla} onGuardada={() => setRecarga(x => x + 1)} />
-                </div>
-              )
+              return <TarjetaCuenta key={c.cuenta} c={c} d={d} onCambio={() => setRecarga(x => x + 1)} />
             })}
             <ComoCobraML />
           </div>
         ))}
     </div>
+  )
+}
+
+/** 05-12 (el dueño: «la gente quiere ver cuánto debían cobrarme, cuánto me cobraron, por qué, y si vale la pena revisar»):
+ *  la tarjeta de cada cuenta. Tres números, el porqué en pocas líneas (suman exacto la diferencia), una frase que decide
+ *  y, discretos abajo, Ver detalle (todo lo de antes: conciliación para el contador, cargos, guías, tabla), Descargar y
+ *  Cerrar mes. */
+type Motivo = { id: string; t: string; v: number; rojo?: boolean }
+function motivosDe(k: Conciliacion, especialesN: number): Motivo[] {
+  const m: Motivo[] = []
+  const sob = r2c(k.especiales - (k.enEspecialesUsd ?? 0))
+  if (Math.abs(sob) >= 0.005) m.push({ id: 'sobrepeso', v: sob, t: especialesN === 1 ? '1 guía con sobrepeso (ML la cobró aparte)' : `${especialesN > 0 ? n(especialesN) : 'Cargos'} ${especialesN > 0 ? 'guías ' : ''}con sobrepeso (cobro aparte)` })
+  if (k.noCobradasN > 0) m.push({ id: 'nocobradas', v: -k.noCobradasUsd, t: k.noCobradasN === 1 ? '1 guía que no te cobró' : `${n(k.noCobradasN)} guías que no te cobró` })
+  if (k.faltanN > 0) m.push({ id: 'faltan', v: k.faltanUsd, t: k.faltanN === 1 ? '1 guía que te cobró y no está en tus ventas' : `${n(k.faltanN)} guías que te cobró y no están en tus ventas` })
+  const pesos = r2c(k.distintasUsd + (k.portalEnviosUsd - k.portalDetalleUsd))
+  if (Math.abs(pesos) >= 0.005) m.push({ id: 'distintas', v: pesos, t: k.distintasN > 0 ? `${n(k.distintasN)} ${k.distintasN === 1 ? 'guía' : 'guías'} con peso o monto distinto` : 'Redondeos del portal' })
+  if (Math.abs(k.sinExplicar) >= 0.005) m.push({ id: 'sin', v: k.sinExplicar, t: 'Sin explicar', rojo: true })
+  return m.sort((a, b) => (a.rojo ? 1 : 0) - (b.rojo ? 1 : 0) || Math.abs(b.v) - Math.abs(a.v))
+}
+
+function Numero({ t, v, sub, cls = 'text-neutral-900' }: { t: string; v: string; sub?: string; cls?: string }) {
+  return (
+    <div className="min-w-0 rounded-lg bg-neutral-50 px-2.5 py-2 sm:px-3 sm:py-2.5">
+      <div className="truncate text-[11px] text-neutral-500 sm:text-xs">{t}</div>
+      <div className={`num truncate text-base font-semibold sm:text-2xl ${cls}`}>{v}</div>
+      {sub && <div className="truncate text-[11px] text-neutral-500">{sub}</div>}
+    </div>
+  )
+}
+
+function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; onCambio: () => void }) {
+  const [detalle, setDetalle] = useState(false)
+  const [descargar, setDescargar] = useState(false)
+  const [lista, setLista] = useState<string | null>(null)
+  const pt = c.portal
+  const k = c.concilia ? (c.cierre?.datos ?? c.concilia) : null
+  const debia = c.calculadoUsd
+  const cobro = k ? k.portalTotal : pt?.total ?? c.facturadoUsd
+  const dif = cobro != null ? r2c(cobro - debia) : null
+  const pct = dif != null && debia > 0 ? (dif / debia) * 100 : null
+  const especialesN = pt?.filas.filter(f => f.tipo === 'overweight').length ?? 0
+  const motivos = k ? motivosDe(k, especialesN) : []
+  const deMas = k ? k.distintas.filter(g => g.dif > 0) : []
+  const deMasUsd = r2c(deMas.reduce((a, g) => a + g.dif, 0) + (k?.faltanUsd ?? 0))
+  const deMasN = deMas.length + (k?.faltanN ?? 0)
+  const sinExpl = k != null && Math.abs(k.sinExplicar) >= 0.005
+  const normal = dif != null && (Math.abs(dif) < 1 || (pct != null && Math.abs(pct) <= MARGEN_NORMAL_PCT))
+  const estado: { t: string; cls: string } = dif == null
+    ? { t: d.enCurso ? 'En curso' : 'Aún no factura', cls: 'bg-neutral-100 text-neutral-700' }
+    : sinExpl ? { t: 'Revisar', cls: 'bg-red-50 text-red-700' }
+    : normal ? { t: '✓ Todo en orden', cls: 'bg-emerald-50 text-emerald-800' }
+    : dif > 0 ? { t: 'Revisar', cls: 'bg-amber-50 text-amber-800' }
+    : { t: 'A tu favor', cls: 'bg-emerald-50 text-emerald-800' }
+  const fechaFact = k?.factura?.fecha ?? c.fechaFactura
+  const verLista = (id: string) => setLista(x => x === id ? null : id)
+  const link = 'inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:underline'
+  return (
+    <div className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 text-sm font-semibold text-neutral-800">{c.cuenta} <span className="font-normal text-neutral-500">· {nombreMes(d.mes).split(' ')[0]}</span></div>
+        <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-medium ${estado.cls}`}>{estado.t}</span>
+      </div>
+      {c.cobertura !== 'ok' && (
+        <p className="mt-1 text-xs text-amber-700">Faltan los días {c.faltan.join(', ')}: las guías de esos días que no subiste a Despachos no están contadas.</p>
+      )}
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        <Numero t={d.enCurso ? 'Llevas para pagar' : 'Debías pagar'} v={usd(debia, 2)} sub={`${n(c.envios)} ${c.envios === 1 ? 'guía' : 'guías'}`} />
+        <Numero t="Te cobraron" v={cobro != null ? usd(cobro, 2) : '—'}
+          sub={cobro == null ? (d.enCurso ? 'Mes en curso' : 'Aún no factura') : fechaFact ? `Factura del ${ddmm(fechaFact)}` : pt ? 'Según MercadoEnvíos' : undefined} />
+        <Numero t="Diferencia" v={dif == null ? '—' : signo(dif)}
+          sub={pct == null ? undefined : `${Math.abs(pct).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % · ${normal ? 'normal' : 'revisar'}`}
+          cls={dif == null ? 'text-neutral-400' : sinExpl || (!normal && dif > 0) ? 'text-red-600' : 'text-neutral-900'} />
+      </div>
+      {motivos.length > 0 && dif != null && Math.abs(dif) >= 0.005 && (
+        <div className="mt-3">
+          <div className="text-xs text-neutral-500">Por qué</div>
+          <ul className="mt-1 divide-y divide-neutral-100 text-sm">
+            {motivos.map(m => (
+              <li key={m.id}>
+                <button type="button" onClick={() => verLista(m.id)} disabled={m.id === 'sin'} aria-expanded={lista === m.id}
+                  className="flex w-full items-center justify-between gap-3 py-1.5 text-left hover:bg-neutral-50 disabled:hover:bg-transparent">
+                  <span className={`min-w-0 ${m.rojo ? 'font-medium text-red-700' : 'text-neutral-800'}`}>
+                    {m.t}{m.id !== 'sin' && <span className="ml-1.5 text-xs text-sky-700">{lista === m.id ? 'ocultar' : 'ver'}</span>}
+                  </span>
+                  <span className={`num shrink-0 ${m.rojo ? 'font-medium text-red-700' : 'text-neutral-900'}`}>{signo(m.v)}</span>
+                </button>
+                {lista === m.id && k && <ListaMotivo id={m.id} k={k} pt={pt} />}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {dif != null && (
+        <p className={`mt-2 text-xs ${sinExpl ? 'text-red-700' : normal || dif < 0 ? 'text-emerald-800' : 'text-amber-800'}`}>
+          {sinExpl ? `Hay ${usd(Math.abs(k!.sinExplicar), 2)} que no se explican: mira el detalle.`
+            : normal ? (Math.abs(dif) < 0.005 ? '✓ Te cobraron exacto lo que debías.' : `✓ No vale la pena revisar: la diferencia es ${Math.abs(dif) < 1 ? 'de menos de $1' : 'menor al 2 %'}.`)
+            : dif > 0 ? (k && deMasN > 0
+              ? <>Revisa: ML te cobró {usd(deMasUsd, 2)} de más en {n(deMasN)} {deMasN === 1 ? 'guía' : 'guías'}. <button type="button" onClick={() => verLista(deMas.length ? 'demas' : 'faltan')} className="font-medium underline">Ver cuáles</button></>
+              : `ML te cobró ${usd(dif, 2)} más de lo calculado.`)
+            : `ML te cobró ${usd(Math.abs(dif), 2)} menos de lo calculado.`}
+        </p>
+      )}
+      {lista === 'demas' && k && <ListaMotivo id="demas" k={k} pt={pt} />}
+      {dif != null && !k && <p className="mt-1 text-[11px] text-neutral-500">Con la extensión de <a href="/pagos-me" className="underline">Pagos ME</a> 1.4.2 o más nueva ves el porqué guía por guía.</p>}
+      {dif == null && !d.enCurso && <p className="mt-2 text-xs text-neutral-600">MercadoLibre factura los envíos en los primeros días de {nombreMes(mesSiguiente(d.mes))}.</p>}
+      {c.error && <p className="mt-1 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}</p>}
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-neutral-100 pt-2.5">
+        <button type="button" onClick={() => setDetalle(v => !v)} aria-expanded={detalle} className={link}>
+          <svg className={`h-3.5 w-3.5 transition-transform ${detalle ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M5.22 8.22a.75.75 0 011.06 0L10 11.94l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 9.28a.75.75 0 010-1.06z" clipRule="evenodd" /></svg>
+          {detalle ? 'Ocultar detalle' : 'Ver detalle'}
+        </button>
+        {(pt || c.guias.length > 0) && (
+          <button type="button" onClick={() => setDescargar(v => !v)} aria-expanded={descargar} className={link}>
+            <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.69L6.28 8.47a.75.75 0 00-1.06 1.06l4.25 4.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 10-1.06-1.06l-2.97 2.97V2.75z" /><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" /></svg>
+            Descargar
+          </button>
+        )}
+        <CierreMes c={c} mes={d.mes} editar={!!d.editarTabla} onCambio={onCambio} />
+      </div>
+      {descargar && <Descargas c={c} mes={d.mes} conciliacion={k} />}
+      {detalle && (
+        <div className="mt-2 space-y-1 border-t border-neutral-100 pt-2">
+          {c.cobertura === 'ok' && <p className="text-xs text-emerald-700">✓ Están todas tus ventas {d.enCurso ? 'de lo que va del mes' : `de ${nombreMes(d.mes)}`} (Pagos ME y Despachos)</p>}
+          <p className="text-xs text-neutral-600">
+            Debías pagar: {usd(debia, 2)}{c.calculadoBs != null && ` (${bsTxt(c.calculadoBs)}${c.tasaFactura ? ` a ${tasaTxt(c.tasaFactura)}` : ''})`}
+            {pt && <> · MercadoEnvíos: {usd(pt.cargos ?? 0, 2)} de envíos{(pt.especiales ?? 0) > 0 && <> + {usd(pt.especiales!, 2)} de cargos especiales</>}{pt.envios != null && ` (${n(pt.envios)} envíos)`}</>}
+          </p>
+          {pt && <ResumenPortal pt={pt} c={c} />}
+          {c.concilia && <ConciliacionCuenta c={c} />}
+          {pt && !c.concilia && c.explica && dif != null && Math.abs(dif) >= 0.01 && <ExplicaDiferencia e={c.explica} />}
+          {c.sinTasa > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinTasa} {c.sinTasa === 1 ? 'guía no tiene' : 'guías no tienen'} tasa BCV guardada de su día: se usó la de fin de mes.</p>}
+          {c.sinPeso > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinPeso} {c.sinPeso === 1 ? 'guía' : 'guías'} sin peso: {c.sinPeso === 1 ? 'se estimó' : 'se estimaron'} con el promedio.</p>}
+          {c.soloPagos > 0 && (
+            <p className="mt-2 text-xs text-neutral-600">
+              <b className="font-medium text-neutral-800">{n(c.soloPagos)} {c.soloPagos === 1 ? 'guía no pasó' : 'guías no pasaron'} por Despachos</b>: {c.soloPagos === 1 ? 'se cuenta' : 'se cuentan'} igual porque {c.soloPagos === 1 ? 'la trajo' : 'las trajo'} Pagos ME. Si despachas por Despachos, revisa {c.soloPagos === 1 ? 'esa venta' : 'esas ventas'}.
+            </p>
+          )}
+          {pt && c.facturadoBs != null && !c.concilia?.factura && <FacturaVsPortal c={c} pt={pt} />}
+          {!pt && c.otros.length > 0 && <OtrosCargos c={c} mes={d.mes} />}
+          {c.miPaginaBs > 0 && <p className="mt-2 text-xs text-neutral-600">Mi página (aparte de los envíos): {bsTxt(c.miPaginaBs)}{c.miPaginaUsd != null && ` (≈ ${usd(c.miPaginaUsd, 2)})`}</p>}
+          {pt ? <CargosPortal pt={pt} /> : !d.enCurso && (
+            <p className="mt-2 text-[11px] text-neutral-500">Con la extensión de <a href="/pagos-me" className="underline">Pagos ME</a> 1.4.2 o más nueva, aquí ves los cargos de MercadoEnvíos de este mes guía por guía (llegan solos con la primera traída del día, cuando ML los publica hacia el día 6).</p>
+          )}
+          {c.guias.length > 0 && <GuiasCuenta c={c} />}
+          <TablaEnvios tabla={d.tabla} columna={c.columna} cuenta={c.cuenta} mes={d.mes} editar={!!d.editarTabla} onGuardada={onCambio} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Las guías de cada motivo del «Por qué». */
+function ListaMotivo({ id, k, pt }: { id: string; k: Conciliacion; pt: PortalCargos | null }) {
+  if (id === 'sobrepeso') {
+    const esp = pt?.filas.filter(f => f.tipo === 'overweight') ?? []
+    return <div className="pb-2"><DetalleTabla cab={['Día', 'Guía', 'Peso de la orden', 'Peso final', 'Cobró']}
+      filas={esp.map(f => [f.fecha ? ddmm(f.fecha) : '—', f.guia ?? f.orden ?? '—', kgTxt(f.pesoOrden), kgTxt(f.pesoFinal), f.monto != null ? usd(f.monto, 2) : '—'])}
+      nota={(k.enEspecialesN ?? 0) > 0 ? `ML la cobró solo como cargo especial: en vez de ${usd(k.enEspecialesUsd ?? 0, 2)} (lo que costaba según la tabla) cobró ${usd(k.especiales, 2)}.` : 'Se cobra aparte de los envíos (otra línea de la factura).'} /></div>
+  }
+  if (id === 'nocobradas') return <div className="pb-2"><DetalleTabla cab={['Día', 'Guía', 'Venta', 'Método', 'Costaba']}
+    filas={k.noCobradas.map(g => [ddmm(g.fecha), g.guia, g.venta ?? '—', g.metodo ?? '—', usd(g.usd, 2)])}
+    nota="Si es de una venta del mes anterior, lo más probable es que ML la haya cobrado en ese mes." /></div>
+  if (id === 'faltan') return <div className="pb-2"><DetalleTabla cab={['Día', 'Guía', 'Orden', 'Cobró']}
+    filas={k.faltan.map(g => [g.fecha ? ddmm(g.fecha) : '—', g.guia ?? '—', g.orden ?? '—', usd(g.mlUsd, 2)])}
+    nota="No están en Despachos ni en Pagos ME: revisa si son ventas tuyas." /></div>
+  const filas = (id === 'demas' ? k.distintas.filter(g => g.dif > 0) : k.distintas).slice().sort((a, b) => b.dif - a.dif)
+  return <div className="pb-2"><DetalleTabla cab={['Día', 'Guía', 'Peso tuyo', 'Peso ML', 'Debía', 'Cobró', 'Diferencia']}
+    filas={filas.map(g => [g.fecha ? ddmm(g.fecha) : '—', g.guia ?? g.orden ?? '—', kgTxt(g.pesoNuestro), kgTxt(g.pesoML), usd(g.nuestroUsd, 2), usd(g.mlUsd, 2), signo(g.dif)])}
+    nota={id === 'demas' ? 'ML las pesó o cobró más que tu peso registrado: revisa el peso en el portal de MercadoEnvíos.' : 'Lo que cobró ML menos lo que debía según tu peso registrado.'} /></div>
+}
+
+/** Cerrar / reabrir el mes, discreto en el pie de la tarjeta (permiso Configurar costos ML; solo con factura y cargos). */
+function CierreMes({ c, mes, editar, onCambio }: { c: EnviosCuenta; mes: string; editar: boolean; onCambio: () => void }) {
+  const [confirmar, setConfirmar] = useState(false)
+  const [guardando, setGuardando] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const que: 'cerrar' | 'reabrir' = c.cierre ? 'reabrir' : 'cerrar'
+  const puedeCerrar = !!c.concilia?.factura
+  const ejecutar = async () => {
+    setGuardando(true); setMsg(null)
+    try {
+      const r = await fetch('/api/negocio/cierre-envios', { method: que === 'cerrar' ? 'POST' : 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mes, cuenta: c.cuenta }) })
+      const j = await r.json().catch(() => null)
+      if (!r.ok) throw new Error(j?.error || `Error ${r.status}`)
+      setConfirmar(false); onCambio()
+    } catch (e) {
+      console.error('[cierre envíos]', e)
+      setMsg(`No se pudo ${que} el mes: ${(e as Error).message}`)
+    } finally { setGuardando(false) }
+  }
+  if (!c.cierre && (!editar || !puedeCerrar)) return null
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+      {c.cierre && <span title={`Cerrado el ${fechaHora(c.cierre.cerradoAt)}${c.cierre.cerradoPor ? ` por ${c.cierre.cerradoPor}` : ''}: los números quedan fijos`}>🔒 Cerrado el {ddmm(c.cierre.cerradoAt.slice(0, 10))}</span>}
+      {editar && !confirmar && (
+        <button type="button" onClick={() => setConfirmar(true)} className="font-medium text-neutral-600 hover:underline">{c.cierre ? 'Reabrir' : 'Cerrar mes'}</button>
+      )}
+      {confirmar && (
+        <>
+          <span className="text-neutral-700">{que === 'cerrar' ? 'Los números quedan fijos aunque vuelvas a traer.' : 'El cierre queda en el historial.'}</span>
+          <button type="button" onClick={ejecutar} disabled={guardando} className="rounded-md bg-neutral-900 px-2.5 py-1 font-medium text-white hover:bg-neutral-700 disabled:opacity-60">
+            {guardando ? 'Guardando…' : que === 'cerrar' ? 'Sí, cerrar' : 'Sí, reabrir'}
+          </button>
+          <button type="button" onClick={() => setConfirmar(false)} disabled={guardando} className="hover:underline">Cancelar</button>
+        </>
+      )}
+      {msg && <span className="basis-full text-red-600">{msg}</span>}
+    </span>
   )
 }
 
@@ -359,32 +506,15 @@ function lineasConcilia(k: Conciliacion) {
 /** 05-12 (el dueño: «los números deben cuadrar, nivel contador y auditor»): la conciliación de la cuenta. Arriba una línea
  *  (✓ cuadra), y al abrir: cada línea con sus guías, la factura contra el portal × BCV y el cierre del mes. Si el mes está
  *  cerrado se muestra lo congelado y, si lo de ahora cambió, cada diferencia como «cambió después del cierre». */
-function ConciliacionCuenta({ c, mes, editar, onCambio }: { c: EnviosCuenta; mes: string; editar: boolean; onCambio: () => void }) {
+function ConciliacionCuenta({ c }: { c: EnviosCuenta }) {
   const vivo = c.concilia!
   const k = c.cierre?.datos ?? vivo
-  const [abierta, setAbierta] = useState(false)
   const [detalle, setDetalle] = useState<string | null>(null)
-  const [accion, setAccion] = useState<'cerrar' | 'reabrir' | null>(null)
-  const [confirmar, setConfirmar] = useState<'cerrar' | 'reabrir' | null>(null)
-  const [msg, setMsg] = useState<string | null>(null)
   const f = k.factura
   const ef = f ? estadoFactura(f) : 'sin'
   const cuadra = Math.abs(k.sinExplicar) < 0.005
   const cambios = c.cierre ? lineasConcilia(vivo).map(l => ({ l, antes: lineasConcilia(k).find(x => x.id === l.id)?.v ?? 0 }))
     .filter(x => Math.abs(x.l.v - x.antes) >= 0.005) : []
-  const ejecutar = async (que: 'cerrar' | 'reabrir') => {
-    setAccion(que); setMsg(null); setConfirmar(null)
-    try {
-      const r = await fetch('/api/negocio/cierre-envios', { method: que === 'cerrar' ? 'POST' : 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mes, cuenta: c.cuenta }) })
-      const j = await r.json().catch(() => null)
-      if (!r.ok) throw new Error(j?.error || `Error ${r.status}`)
-      onCambio()
-    } catch (e) {
-      console.error('[cierre envíos]', e)
-      setMsg(`No se pudo ${que === 'cerrar' ? 'cerrar' : 'reabrir'} el mes: ${(e as Error).message}`)
-    } finally { setAccion(null) }
-  }
-  const btn = 'rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-60'
   return (
     <div className={`mt-2 rounded-lg border px-3 py-2 ${cuadra && ef !== 'mal' ? 'border-emerald-200 bg-emerald-50/60' : 'border-red-200 bg-red-50'}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -403,9 +533,7 @@ function ConciliacionCuenta({ c, mes, editar, onCambio }: { c: EnviosCuenta; mes
           {f && !f.exacta && <span className="block text-[11px] text-amber-800">No hay tasa BCV con decimales de ese día: se usó la redondeada ({tasa4(f.tasaBcv ?? 0)}).</span>}
           {!f && <span className="block text-[11px] text-neutral-600">MercadoLibre todavía no facturó este mes: falta comparar la factura.</span>}
         </div>
-        <button type="button" onClick={() => setAbierta(v => !v)} className="shrink-0 text-xs font-medium text-sky-700 hover:underline" aria-expanded={abierta}>
-          {abierta ? 'Ocultar conciliación' : 'Ver conciliación'}
-        </button>
+        <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-neutral-500">Para el contador</span>
       </div>
       {c.cierre && (
         <p className="mt-1 text-[11px] text-neutral-600">Mes cerrado el {fechaHora(c.cierre.cerradoAt)}{c.cierre.cerradoPor ? ` por ${c.cierre.cerradoPor}` : ''}: estos números quedan fijos aunque se vuelva a traer.</p>
@@ -415,7 +543,7 @@ function ConciliacionCuenta({ c, mes, editar, onCambio }: { c: EnviosCuenta; mes
           Cambió después del cierre: {cambios.map(x => `${x.l.t.replace(/^[−±+] /, '')} ${signo(x.l.v - x.antes)}`).join(' · ')}. Si corresponde, reabre el mes y vuelve a cerrarlo.
         </p>
       )}
-      {abierta && (
+      {(
         <div className="mt-2 space-y-2">
           <table className="w-full text-xs">
             <tbody>
@@ -459,26 +587,6 @@ function ConciliacionCuenta({ c, mes, editar, onCambio }: { c: EnviosCuenta; mes
             <DetalleTabla cab={['Día', 'Guía', 'Orden', 'ML']}
               filas={k.faltan.map(g => [g.fecha ? ddmm(g.fecha) : '—', g.guia ?? '—', g.orden ?? '—', usd(g.mlUsd, 2)])} />
           )}
-          <div className="flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-2">
-            <button type="button" onClick={() => excelConciliacion(c, k, mes).catch(e => { console.error('[conciliación] excel', e); setMsg('No se pudo armar el Excel. Intenta de nuevo.') })} className={btn}>Conciliación (Excel)</button>
-            {editar && !c.cierre && f && confirmar !== 'cerrar' && (
-              <button type="button" onClick={() => setConfirmar('cerrar')} disabled={!!accion} className={btn}>Cerrar el mes</button>
-            )}
-            {editar && c.cierre && confirmar !== 'reabrir' && (
-              <button type="button" onClick={() => setConfirmar('reabrir')} disabled={!!accion} className={btn}>Reabrir el mes</button>
-            )}
-            {confirmar && (
-              <span className="flex flex-wrap items-center gap-2 text-xs text-neutral-700">
-                {confirmar === 'cerrar' ? 'Se congelan estos números (no cambian aunque vuelvas a traer). ¿Cerrar?' : 'El cierre queda en el historial y los números vuelven a calcularse. ¿Reabrir?'}
-                <button type="button" onClick={() => ejecutar(confirmar)} disabled={!!accion} className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-700 disabled:opacity-60">
-                  {accion ? 'Guardando…' : confirmar === 'cerrar' ? 'Sí, cerrar' : 'Sí, reabrir'}
-                </button>
-                <button type="button" onClick={() => setConfirmar(null)} disabled={!!accion} className="text-xs text-neutral-600 hover:underline">Cancelar</button>
-              </span>
-            )}
-          </div>
-          {!f && editar && !c.cierre && <p className="text-[11px] text-neutral-500">El mes se puede cerrar cuando MercadoLibre lo facture.</p>}
-          {msg && <p className="text-xs text-red-600">{msg}</p>}
         </div>
       )}
     </div>
@@ -653,7 +761,7 @@ function CargosPortal({ pt }: { pt: PortalCargos }) {
 }
 
 /** 04-12 (el dueño: «descargar el reporte de MercadoEnvíos y el nuestro por separado, un botón sencillo»). Excel. */
-function Descargas({ c, mes }: { c: EnviosCuenta; mes: string }) {
+function Descargas({ c, mes, conciliacion }: { c: EnviosCuenta; mes: string; conciliacion?: Conciliacion | null }) {
   const [bajando, setBajando] = useState<'me' | 'nuestro' | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const pt = c.portal
@@ -693,10 +801,11 @@ function Descargas({ c, mes }: { c: EnviosCuenta; mes: string }) {
   const icono = <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.69L6.28 8.47a.75.75 0 00-1.06 1.06l4.25 4.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 10-1.06-1.06l-2.97 2.97V2.75z" /><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" /></svg>
   if (!pt && !c.guias.length) return null
   return (
-    <div className="mt-3 border-t border-neutral-100 pt-2">
+    <div className="mt-2">
       <div className="flex flex-wrap gap-2">
         {pt && <button type="button" onClick={() => bajar('me')} disabled={!!bajando} className={btn}>{icono}{bajando === 'me' ? 'Armando…' : 'Reporte de MercadoEnvíos'}</button>}
         {c.guias.length > 0 && <button type="button" onClick={() => bajar('nuestro')} disabled={!!bajando} className={btn}>{icono}{bajando === 'nuestro' ? 'Armando…' : 'Nuestro reporte'}</button>}
+        {conciliacion && <button type="button" onClick={() => excelConciliacion(c, conciliacion, mes).catch(e => { console.error('[conciliación] excel', e); setMsg('No se pudo armar el Excel. Intenta de nuevo.') })} disabled={!!bajando} className={btn}>{icono}Conciliación para el contador</button>}
       </div>
       {msg && <p className="mt-1 text-xs text-red-600">{msg}</p>}
     </div>
