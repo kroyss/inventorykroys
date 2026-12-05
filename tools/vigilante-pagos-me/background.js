@@ -217,6 +217,7 @@ async function procesar(cfg, pedido, pesos = false, mio = turno, plan = null) {
           // igual las activas y queda anotado.
           let pausadas = []
           try {
+            avance()   // cada paso tiene su tope de 3 min: el vigía (8 min sin avance) no debe soltar la traída
             const pa = await ejecutar(tabId, leerProductos, [PAGINA_MS, 'paused'])
             if (pa?.ok) pausadas = pa.items
             else await anotar(`No se pudieron leer los pesos de las pausadas: ${pa?.error ?? 'sin respuesta'}`)
@@ -231,6 +232,7 @@ async function procesar(cfg, pedido, pesos = false, mio = turno, plan = null) {
       try {
         for (const periodo of mesesCargos()) {
           if (!vigente()) break
+          avance()
           const cg = await ejecutar(tabId, leerCargos, [periodo, PAGINA_MS])
           if (!cg?.ok) { await anotar(`No se pudieron leer los cargos de ${periodo}: ${cg?.error ?? 'sin respuesta'}`); continue }
           if (!cg.filas.length && !(cg.totales.total > 0)) continue
