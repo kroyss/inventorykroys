@@ -1385,8 +1385,9 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   con los pesos viejos (llegan solos con la primera traída del día: trae tus pagos) o con publicaciones sin peso en el
   portal de MercadoEnvíos. **De dónde sale el peso de cada guía** (04-12-2026): venta registrada → el peso del producto;
   si no, el de la publicación en el portal de MercadoEnvíos y, si el portal no lo tiene, el del producto vinculado a esa
-  publicación (Inventario). Las publicaciones pausadas o terminadas **conservan su último peso** (el portal solo lista las
-  activas, pero una pausada no pierde su peso en MercadoEnvíos): sus guías de meses pasados no quedan «sin peso». Si se
+  publicación (Inventario). Las publicaciones pausadas o terminadas **conservan su último peso**: sus guías de meses pasados no
+  quedan «sin peso». Desde la extensión 1.4.2 de Pagos ME (04-12-2026) se traen también las **pausadas con su peso**, solas,
+  aunque nunca hayan estado activas mientras se leía el portal; con una versión anterior solo llegan las activas. Si se
   cambia un peso en el portal, entra con la siguiente traída de pesos (la primera del día de Pagos ME o «Actualizar
   pesos»); para el peso de los productos mandan las publicaciones activas, y una pausada solo llena un producto que todavía
   no tiene peso (nunca cambia uno puesto a mano o traído antes). Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
@@ -1418,6 +1419,18 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   son el cobro de envíos; la API de ML no dice qué son ni de qué guía, suelen ser excesos de peso; no entran en la
   diferencia y el detalle está en MercadoEnvíos), y **«Ver la tabla con la que se calcula»** (cerrada): los rangos de peso
   con los 3 precios (3–50, 51–150 y más de 150 envíos), con resaltada la columna que le toca a la cuenta ese mes.
+  **Cargos de MercadoEnvíos guía por guía** (04-12-2026, extensión de Pagos ME 1.4.2 o más nueva): la extensión lee
+  sola, en la primera traída del día, la pantalla **Cargos Especiales** del portal de MercadoEnvíos del mes anterior y el de
+  antes (ML publica el mes cerrado hacia el día 6). Con eso la tarjeta compara contra **«MercadoEnvíos cobra»** (el total
+  por pagar del portal, en dólares, con los envíos confirmados, los cargos por envíos y los especiales) en vez de la
+  factura, que queda como dato debajo. Una línea dice cuántas guías coinciden, cuántas tienen otro peso o monto, cuántas
+  cobró ML y no están en Despachos ni en Pagos ME, y cuántas tuyas no cobró ML. **«Ver los cargos de MercadoEnvíos»**
+  abre las mismas listas del portal: **Cargos por envíos** (fecha, orden, producto, tracking, empresa, peso real y monto,
+  con lo de aquí al lado y una marca: Igual, Otro peso, Otro monto, Sin peso aquí, No está aquí; filtro «Solo las que no
+  coinciden»), **Cargos especiales** (sobrepeso: peso de la orden, peso final y monto) y **Que ML no cobró** (tus guías
+  que no están en los cargos: suelen ser cobro a destino de días que Pagos ME no leyó, otra cuenta o anuladas), con
+  **Descargar Excel** (las tres hojas). Con los cargos del portal no se ocultan las cifras aunque falten días en Pagos ME.
+  Sin la extensión al día sigue el cálculo de antes con la factura, y un aviso dice que con la 1.4.2 se ven los cargos.
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.
 - **Modo ✦** (con la estrella azul; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al

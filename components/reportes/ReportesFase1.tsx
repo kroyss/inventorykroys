@@ -4,7 +4,7 @@ import { Tabs, Cargando, chipCls, Pagination } from '@/components/ui'
 import { DateField } from '@/components/ui/DateField'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { usePersistedTab } from '@/lib/usePersistedTab'
-import type { Agotada, EnviosCuenta, VentaML } from '@/lib/negocioML'
+import type { Agotada, EnviosCuenta, PortalCargos, PortalFila, VentaML } from '@/lib/negocioML'
 import type { TramoCosto } from '@/lib/costosEnviosML'
 import { TopsML, TendenciasML } from '@/components/reportes/TendenciasML'
 
@@ -111,7 +111,7 @@ function NotaPesos({ d }: { d: DatosEnvios }) {
       ) : viejos || d.pesos.publicaciones === 0 ? (
         <>Los pesos de tus publicaciones {fecha ? `son del ${fecha}` : 'todavía no llegaron'}: llegan solos con la <b>primera traída del día</b> de {ir}. Trae tus pagos para actualizarlos.{sinPeso > 0 && ` Por ahora ${guias} con el promedio.`}</>
       ) : (
-        <>{mayus(guias)} con el promedio: esas publicaciones no tienen peso en MercadoEnvíos (o ya no están activas). Revisa su peso en el portal de MercadoEnvíos.</>
+        <>{mayus(guias)} con el promedio: esas publicaciones no tienen peso en MercadoEnvíos (o están pausadas y tu extensión de Pagos ME es anterior a la 1.4.2). Revisa su peso en el portal de MercadoEnvíos.</>
       )}
     </div>
   )
@@ -214,12 +214,15 @@ export function CobrosEnvios() {
             )}
             <NotaPesos d={d} />
             {d.cuentas.map(c => {
-              const dif = c.facturadoUsd != null ? c.facturadoUsd - c.calculadoUsd : null
+              // 04-12 (el dueño: «como lo vemos allá»): con los Cargos del portal, se compara contra lo que cobra
+              // MercadoEnvíos (en dólares, guía por guía); la factura de ML queda como dato.
+              const pt = c.portal
+              const dif = pt?.total != null ? pt.total - c.calculadoUsd : c.facturadoUsd != null ? c.facturadoUsd - c.calculadoUsd : null
               // 04-12 (el dueño: «solo a quienes les sale en el margen se les dice, y por qué»): con el mes completo, una
               // diferencia de hasta el 2 % es normal (PIKEKE 0,1 %, SOLUCIONES_MC 0,7 %, SHOPIT_VE ~1 % en octubre).
               const pct = dif != null && c.calculadoUsd > 0 ? (dif / c.calculadoUsd) * 100 : null
               const enMargen = c.cobertura === 'ok' && pct != null && Math.abs(pct) <= MARGEN_NORMAL_PCT && Math.abs(dif!) >= 0.01
-              if (c.cobertura !== 'ok' && !verIgual.has(c.cuenta)) return (
+              if (!pt && c.cobertura !== 'ok' && !verIgual.has(c.cuenta)) return (
                 <SinCobertura key={c.cuenta} c={c} d={d} onVer={() => setVerIgual(v => new Set(v).add(c.cuenta))} />
               )
               return (
@@ -234,12 +237,16 @@ export function CobrosEnvios() {
                     <Dato t="Guías" v={n(c.envios)} />
                     <Dato t={d.enCurso ? 'Lleva para cobrar' : 'Debía cobrar'} v={usd(c.calculadoUsd, 2)}
                       sub={c.calculadoBs != null ? `Bs ${c.calculadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />
-                    <Dato t="Facturó" v={c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : d.enCurso ? 'Mes en curso' : c.sinFacturar ? 'Aún no lo factura' : c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : '—'}
-                      sub={c.facturadoUsd != null && c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />
+                    {pt ? (
+                      <Dato t="MercadoEnvíos cobra" v={pt.total != null ? usd(pt.total, 2) : '—'}
+                        sub={`${pt.envios != null ? `${n(pt.envios)} envíos · ` : ''}${usd(pt.cargos ?? 0, 2)} + ${usd(pt.especiales ?? 0, 2)} especiales`} />
+                    ) : <Dato t="Facturó" v={c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : d.enCurso ? 'Mes en curso' : c.sinFacturar ? 'Aún no lo factura' : c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : '—'}
+                      sub={c.facturadoUsd != null && c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />}
                     <Dato t="Diferencia" v={dif == null ? '—' : `${dif > 0 ? '+' : dif < 0 ? '−' : ''}${usd(Math.abs(dif), 2)}`}
                       cls={dif == null ? 'text-neutral-400' : dif > 1 && !enMargen ? 'text-red-600' : 'text-emerald-700'} />
                   </div>
-                  {enMargen && (
+                  {pt && <ResumenPortal pt={pt} c={c} />}
+                  {enMargen && !pt && (
                     <p className="mt-2 text-xs text-emerald-800">
                       ✓ Diferencia normal ({pct! > 0 ? '+' : pct! < 0 ? '−' : ''}{Math.abs(pct!).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %): ya se calcula como MercadoLibre, con la tasa BCV del día de cada venta; lo que queda suele venir de algún peso distinto o de las guías estimadas.
                     </p>
@@ -252,8 +259,14 @@ export function CobrosEnvios() {
                     </p>
                   )}
                   {c.error && <p className="mt-1 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}</p>}
-                  {c.otros.length > 0 && <OtrosCargos c={c} mes={d.mes} />}
+                  {pt && c.facturadoBs != null && (
+                    <p className="mt-2 text-xs text-neutral-600">Factura de MercadoLibre (Cargo especial de envíos): {bsTxt(c.facturadoBs)}{c.facturadoUsd != null && ` (≈ ${usd(c.facturadoUsd, 2)} con la tasa BCV de cada día)`}.</p>
+                  )}
+                  {!pt && c.otros.length > 0 && <OtrosCargos c={c} mes={d.mes} />}
                   {c.miPaginaBs > 0 && <p className="mt-2 text-xs text-neutral-600">Mi página (aparte de los envíos): {bsTxt(c.miPaginaBs)}{c.miPaginaUsd != null && ` (≈ ${usd(c.miPaginaUsd, 2)})`}</p>}
+                  {pt ? <CargosPortal pt={pt} cuenta={c.cuenta} mes={d.mes} /> : !d.enCurso && (
+                    <p className="mt-2 text-[11px] text-neutral-500">Con la extensión de <a href="/pagos-me" className="underline">Pagos ME</a> 1.4.2 o más nueva, aquí ves los cargos de MercadoEnvíos de este mes guía por guía (llegan solos con la primera traída del día, cuando ML los publica hacia el día 6).</p>
+                  )}
                   {c.guias.length > 0 && <GuiasCuenta c={c} />}
                   <TablaEnvios tabla={d.tabla} columna={c.columna} cuenta={c.cuenta} mes={d.mes} editar={!!d.editarTabla} onGuardada={() => setRecarga(x => x + 1)} />
                 </div>
@@ -268,6 +281,156 @@ export function CobrosEnvios() {
 
 const bsTxt = (v: number) => `Bs ${v.toLocaleString('de-DE', { maximumFractionDigits: 0 })}`
 const ddmm = (f: string) => f.split('-').reverse().slice(0, 2).join('/')
+
+const kgTxt = (v: number | null) => v == null ? '—' : `${v.toLocaleString('de-DE', { maximumFractionDigits: 3 })} kg`
+const ESTADO_TXT: Record<PortalFila['estado'], string> = {
+  igual: 'Igual', peso: 'Otro peso', monto: 'Otro monto', estimada: 'Sin peso aquí', falta: 'No está aquí',
+}
+const ESTADO_CLS: Record<PortalFila['estado'], string> = {
+  igual: 'bg-emerald-50 text-emerald-800', peso: 'bg-amber-50 text-amber-800', monto: 'bg-amber-50 text-amber-800',
+  estimada: 'bg-neutral-100 text-neutral-700', falta: 'bg-red-50 text-red-700',
+}
+
+/** 04-12: en una línea, cuánto coincide lo nuestro con los Cargos del portal y qué conviene revisar. */
+function ResumenPortal({ pt, c }: { pt: PortalCargos; c: EnviosCuenta }) {
+  const car = pt.filas.filter(f => f.tipo === 'charge')
+  const cuenta = (e: PortalFila['estado']) => car.filter(f => f.estado === e).length
+  const iguales = cuenta('igual'), distintas = cuenta('peso') + cuenta('monto'), faltan = cuenta('falta'), est = cuenta('estimada')
+  const todo = !distintas && !faltan && !est && !pt.noCobradas.length
+  return (
+    <p className={`mt-2 text-xs ${todo ? 'text-emerald-800' : 'text-neutral-700'}`}>
+      {todo ? '✓ Todas las guías coinciden con lo que cobra MercadoEnvíos.' : (
+        <>Comparado con MercadoEnvíos, guía por guía: <b className="font-medium">{n(iguales)} iguales</b>
+          {distintas > 0 && <> · <b className="font-medium text-amber-800">{n(distintas)} con otro peso o monto</b></>}
+          {est > 0 && <> · {n(est)} sin peso aquí</>}
+          {faltan > 0 && <> · <b className="font-medium text-red-700">{n(faltan)} {faltan === 1 ? 'cobrada que no está' : 'cobradas que no están'} en Despachos ni Pagos ME</b></>}
+          {pt.noCobradas.length > 0 && <> · <b className="font-medium text-red-700">{n(pt.noCobradas.length)} de las tuyas que ML no cobró</b></>}.
+          {c.cobertura !== 'ok' && ' Faltan días en Pagos ME: por eso algunas ventas no están aquí.'}</>
+      )}
+      <span className="block text-[11px] text-neutral-500">Cargos leídos del portal de MercadoEnvíos el {pt.leidoAt.slice(8, 10)}/{pt.leidoAt.slice(5, 7)} a las {pt.leidoAt.slice(11)}.</span>
+    </p>
+  )
+}
+
+/** 04-12 (el dueño: «que la info sea como la vemos allá»): las dos listas del portal (Cargos por envíos y Cargos
+ *  especiales) con lo nuestro al lado, más las guías nuestras que ML no cobró, y la descarga en Excel. */
+function CargosPortal({ pt, cuenta, mes }: { pt: PortalCargos; cuenta: string; mes: string }) {
+  const [abierta, setAbierta] = useState(false)
+  const [vista, setVista] = useState<'charge' | 'overweight' | 'nocobradas'>('charge')
+  const [soloDistintas, setSoloDistintas] = useState(false)
+  const [bajando, setBajando] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const car = pt.filas.filter(f => f.tipo === 'charge')
+  const esp = pt.filas.filter(f => f.tipo === 'overweight')
+  const distintas = car.filter(f => f.estado !== 'igual')
+  const lista = vista === 'charge' ? (soloDistintas ? distintas : car) : esp
+  const bajar = async () => {
+    setBajando(true); setMsg(null)
+    try {
+      const XLSX = await import('xlsx')
+      const libro = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet(car.map(f => ({
+        Fecha: f.fecha, Orden: f.orden, Producto: f.titulo, Tracking: f.guia, 'Empresa de envío': f.carrier,
+        'Peso real (ME)': f.pesoFinal, 'Monto (ME)': f.monto, 'Peso aquí': f.nuestroPeso, 'Monto aquí': f.nuestroUsd, Comparación: ESTADO_TXT[f.estado],
+      }))), 'Cargos por envíos')
+      XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet(esp.map(f => ({
+        Fecha: f.fecha, Orden: f.orden, Producto: f.titulo, Tracking: f.guia, 'Empresa de envío': f.carrier,
+        'Peso de orden': f.pesoOrden, 'Peso final': f.pesoFinal, Sobrepeso: f.monto,
+      }))), 'Cargos especiales')
+      XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet(pt.noCobradas.map(g => ({
+        Fecha: g.fecha, Guía: g.guia, Venta: g.venta, Productos: g.productos, 'Costo según la tabla': g.usd,
+      }))), 'No cobradas por ML')
+      XLSX.writeFile(libro, `cargos-mercadoenvios-${cuenta.replace(/[^A-Za-z0-9_-]+/g, '_')}-${mes}.xlsx`)
+    } catch (e) { console.error('[cobros envíos] excel', e); setMsg('No se pudo armar el Excel. Intenta de nuevo.') }
+    finally { setBajando(false) }
+  }
+  const pesta = (k: typeof vista, t: string) => (
+    <button type="button" onClick={() => setVista(k)} aria-pressed={vista === k}
+      className={`border-b-2 px-2 py-1.5 text-xs ${vista === k ? 'border-sky-600 font-medium text-sky-700' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>{t}</button>
+  )
+  return (
+    <div className="mt-3 border-t border-neutral-100 pt-2">
+      <button type="button" onClick={() => setAbierta(a => !a)} aria-expanded={abierta} className="text-xs font-medium text-sky-700 hover:text-sky-900">
+        {abierta ? 'Ocultar los cargos de MercadoEnvíos' : `Ver los cargos de MercadoEnvíos (${n(car.length)}${esp.length ? ` + ${n(esp.length)} especiales` : ''})`}
+      </button>
+      {abierta && (
+        <div className="mt-2 space-y-2">
+          <div className="flex flex-wrap items-end gap-x-1 border-b border-neutral-200">
+            {pesta('charge', `Cargos por envíos (${n(car.length)})`)}
+            {pesta('overweight', `Cargos especiales (${n(esp.length)})`)}
+            {pesta('nocobradas', `Que ML no cobró (${n(pt.noCobradas.length)})`)}
+            <span className="flex-1" />
+            <button type="button" onClick={bajar} disabled={bajando}
+              className="mb-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-60">
+              {bajando ? 'Armando…' : 'Descargar Excel'}</button>
+          </div>
+          {msg && <p className="text-xs text-red-600">{msg}</p>}
+          {vista === 'charge' && distintas.length > 0 && (
+            <label className="flex items-center gap-1.5 text-xs text-neutral-600">
+              <input type="checkbox" checked={soloDistintas} onChange={e => setSoloDistintas(e.target.checked)} />
+              Solo las que no coinciden ({n(distintas.length)})
+            </label>
+          )}
+          {vista === 'nocobradas' ? (
+            pt.noCobradas.length === 0 ? <p className="text-xs text-neutral-500">MercadoEnvíos cobró todas tus guías de este mes.</p> : (
+              <>
+                <p className="text-[11px] text-neutral-500">Guías tuyas del mes (Despachos o Pagos ME) que no están en los cargos de MercadoEnvíos: suelen ser «cobro a destino» de días que Pagos ME no leyó, ventas de otra cuenta o guías anuladas.</p>
+                <div className="max-h-96 overflow-auto rounded-lg border border-neutral-200">
+                  <table className="w-full text-xs">
+                    <thead className="sticky top-0 bg-neutral-50 text-neutral-500"><tr>
+                      <th className="p-2 text-left font-normal">Día</th><th className="p-2 text-left font-normal">Guía</th><th className="p-2 text-left font-normal">Productos</th><th className="p-2 text-right font-normal">Según la tabla</th>
+                    </tr></thead>
+                    <tbody>{pt.noCobradas.map(g => (
+                      <tr key={g.guia} className="border-t border-neutral-100 align-top">
+                        <td className="whitespace-nowrap p-2">{ddmm(g.fecha)}</td>
+                        <td className="whitespace-nowrap p-2">{g.guia}<span className="block text-neutral-400">{g.venta}</span></td>
+                        <td className="p-2 text-neutral-600">{g.productos ?? '—'}</td>
+                        <td className="whitespace-nowrap p-2 text-right tabular-nums">{usd(g.usd, 2)}</td>
+                      </tr>))}</tbody>
+                  </table>
+                </div>
+              </>
+            )
+          ) : lista.length === 0 ? <p className="text-xs text-neutral-500">{vista === 'overweight' ? 'Sin cargos especiales este mes.' : 'Sin cargos.'}</p> : (
+            <div className="max-h-96 overflow-auto rounded-lg border border-neutral-200">
+              <table className="w-full text-xs">
+                <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
+                  {vista === 'charge' ? (
+                    <tr><th className="p-2 text-left font-normal">Fecha</th><th className="p-2 text-left font-normal">Orden · producto</th><th className="p-2 text-left font-normal">Tracking</th>
+                      <th className="p-2 text-right font-normal">Peso real</th><th className="p-2 text-right font-normal">Monto</th><th className="p-2 text-left font-normal">Aquí</th></tr>
+                  ) : (
+                    <tr><th className="p-2 text-left font-normal">Fecha</th><th className="p-2 text-left font-normal">Orden · producto</th><th className="p-2 text-left font-normal">Tracking</th>
+                      <th className="p-2 text-right font-normal">Peso de orden</th><th className="p-2 text-right font-normal">Peso final</th><th className="p-2 text-right font-normal">Sobrepeso</th></tr>
+                  )}
+                </thead>
+                <tbody>
+                  {lista.map((f, i) => (
+                    <tr key={`${f.guia}-${i}`} className="border-t border-neutral-100 align-top">
+                      <td className="whitespace-nowrap p-2">{f.fecha ? ddmm(f.fecha) : '—'}</td>
+                      <td className="p-2"><span className="block text-neutral-400">{f.orden}</span><span className="text-neutral-700">{f.titulo ?? '—'}</span></td>
+                      <td className="whitespace-nowrap p-2">{f.guia}<span className="block text-neutral-400">{f.carrier}</span></td>
+                      {vista === 'charge' ? (<>
+                        <td className="whitespace-nowrap p-2 text-right tabular-nums">{kgTxt(f.pesoFinal)}{f.estado === 'peso' && <span className="block text-amber-700">aquí {kgTxt(f.nuestroPeso)}</span>}</td>
+                        <td className="whitespace-nowrap p-2 text-right tabular-nums">{f.monto != null ? usd(f.monto, 2) : '—'}{(f.estado === 'peso' || f.estado === 'monto') && f.nuestroUsd != null && <span className="block text-amber-700">aquí {usd(f.nuestroUsd, 2)}</span>}</td>
+                        <td className="whitespace-nowrap p-2"><span className={`rounded px-1.5 py-0.5 text-[10px] ${ESTADO_CLS[f.estado]}`}>{ESTADO_TXT[f.estado]}</span></td>
+                      </>) : (<>
+                        <td className="whitespace-nowrap p-2 text-right tabular-nums">{kgTxt(f.pesoOrden)}</td>
+                        <td className="whitespace-nowrap p-2 text-right tabular-nums">{kgTxt(f.pesoFinal)}</td>
+                        <td className="whitespace-nowrap p-2 text-right tabular-nums font-medium">{f.monto != null ? usd(f.monto, 2) : '—'}</td>
+                      </>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {vista === 'charge' && <p className="text-[11px] text-neutral-500">«Aquí» = lo que dicen tus guías de Despachos o Pagos ME con la tabla de MercadoEnvíos. «Otro peso»: revisa el peso de esa publicación en el portal o el del producto en Inventario. «No está aquí»: ML la cobró y no está en Despachos ni en Pagos ME.</p>}
+          {vista === 'overweight' && <p className="text-[11px] text-neutral-500">Sobrepeso: el paquete pesó más de lo declarado en la publicación. Corrige el peso en el portal de MercadoEnvíos para que no se repita.</p>}
+        </div>
+      )}
+    </div>
+  )
+}
 
 /** 04-12 (el dueño: «agregar en notas cuando hay excesos»). Los demás «Cargo especial» del período: la API de ML no dice
  *  qué son ni de qué guía (suelen ser excesos de peso); van aparte y no entran en la diferencia. */

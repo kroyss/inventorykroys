@@ -11,11 +11,13 @@ import { sinEnteraVieja } from '@/lib/vinculoEntero'
 // marcadas 'no_activa'. Para el producto mandan las ACTIVAS (si el dueño cambia el peso en el portal, se refleja en la
 // siguiente traída aunque una pausada tenga el viejo). Las no activas cuentan solo si el producto no tiene ninguna activa
 // Y todavía no tiene peso: llenan lo que falta, nunca cambian un peso que ya está (puesto a mano o traído antes).
+// 04-12 (extensión 1.4.2, el dueño: «quiero automático»): la extensión trae también las PAUSADAS con su peso
+// (estado 'paused'). Cuentan igual que las no activas: inactiva = todo estado que no sea 'active'.
 export const PESOS_VINCULADOS = `
   SELECT product_id, MIN(peso_kg) AS mn, MAX(peso_kg) AS mx,
          array_agg(DISTINCT peso_kg::float ORDER BY peso_kg::float) AS todos
-  FROM (SELECT pm.product_id, mp.peso_kg, COALESCE(mp.estado = 'no_activa', false) AS inactiva,
-               bool_and(COALESCE(mp.estado = 'no_activa', false)) OVER (PARTITION BY pm.product_id) AS todas_inactivas,
+  FROM (SELECT pm.product_id, mp.peso_kg, COALESCE(mp.estado, 'active') <> 'active' AS inactiva,
+               bool_and(COALESCE(mp.estado, 'active') <> 'active') OVER (PARTITION BY pm.product_id) AS todas_inactivas,
                pd.weight_kg IS NULL OR pd.weight_kg <= 0 AS sin_peso
         FROM product_ml_codes pm
         JOIN products pd ON pd.id = pm.product_id

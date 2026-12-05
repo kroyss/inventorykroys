@@ -95,6 +95,25 @@ export interface EnviosCuenta {
   faltan: string[]
   /** Guías que trajo Pagos ME y no se subieron a Despachos (igual se cuentan). */
   soloPagos: number
+  /** 04-12 (el dueño: «que la info sea como la vemos allá»): los Cargos del portal de MercadoEnvíos (extensión 1.4.2),
+   *  guía por guía y en dólares, comparados con lo nuestro. null = la extensión todavía no los trajo para ese mes. */
+  portal: PortalCargos | null
+}
+
+export interface PortalFila {
+  tipo: 'charge' | 'overweight'
+  guia: string | null; orden: string | null; fecha: string | null; titulo: string | null; carrier: string | null
+  pesoOrden: number | null; pesoFinal: number | null; monto: number | null; umbral: string | null
+  /** Lo nuestro para esa guía (Despachos / Pagos ME con la tabla): null si no la tenemos o se estimó. */
+  nuestroPeso: number | null; nuestroUsd: number | null
+  /** igual · peso (pesos distintos) · monto (mismo peso, otro monto) · estimada (nuestra sin peso) · falta (no la tenemos) */
+  estado: 'igual' | 'peso' | 'monto' | 'estimada' | 'falta'
+}
+export interface PortalCargos {
+  envios: number | null; cargos: number | null; especiales: number | null; total: number | null; leidoAt: string
+  filas: PortalFila[]
+  /** Guías nuestras del mes que MercadoEnvíos no cobró (cobro a destino no detectado, otra cuenta, anulada…). */
+  noCobradas: { guia: string; venta: string | null; fecha: string; productos: string | null; usd: number }[]
 }
 
 /** Pagos ME guarda las órdenes de los últimos ~7 días en cada traída (vencen a los 7 en el portal): un día del mes queda
@@ -138,6 +157,67 @@ function diasSinCubrir(m: Map<string, boolean>, conDespachos: Set<string>): stri
   return rangos
 }
 
+type FilaPortalDb = {
+  tipo: 'charge' | 'overweight'; guia: string | null; orden: string | null; fecha: string | null; titulo: string | null
+  carrier: string | null; peso_orden: number | null; peso_final: number | null; monto: number | null; umbral: string | null
+}
+type CabeceraPortal = { envios: number | null; cargos: number | null; especiales: number | null; total: number | null; leido_at: string; filas: FilaPortalDb[] }
+
+/** 04-12: los Cargos del portal de MercadoEnvíos del mes, por conexión de ML. La cuenta del portal se ata a la conexión por
+ *  el usuario de ML (seller_id = ml_user_id) y, si no vino, por el nombre de la cuenta en los latidos de Pagos ME. Si una
+ *  conexión tiene varias cuentas del portal (no debería), se suman. */
+async function cargosPortal(db: Pool, mes: string): Promise<Map<number, CabeceraPortal>> {
+  const { rows: cab } = await db.query(
+    `SELECT t.cuenta, t.envios, t.cargos::float AS cargos, t.especiales::float AS especiales, t.total::float AS total,
+            to_char(t.leido_at, 'YYYY-MM-DD HH24:MI') AS leido_at,
+            COALESCE((SELECT c.id FROM ml_conexiones c WHERE c.ml_user_id = t.seller_id LIMIT 1),
+                     (SELECT l.conexion_id FROM me_latidos l WHERE l.cuenta = t.cuenta AND l.conexion_id IS NOT NULL LIMIT 1)) AS conexion_id
+     FROM me_cargos_totales t WHERE t.periodo = $1`, [mes])
+  const porCx = new Map<number, CabeceraPortal>()
+  if (!cab.length) return porCx
+  const { rows: filas } = await db.query(
+    `SELECT cuenta, tipo, guia, orden, to_char(fecha, 'YYYY-MM-DD') AS fecha, titulo, carrier,
+            peso_orden::float AS peso_orden, peso_final::float AS peso_final, monto::float AS monto, umbral
+     FROM me_cargos WHERE periodo = $1 ORDER BY fecha, id`, [mes])
+  for (const c of cab) {
+    if (!c.conexion_id) { console.warn('[cargos ME] cuenta del portal sin conexión de ML:', c.cuenta, mes); continue }
+    const suyas = filas.filter(f => f.cuenta === c.cuenta) as FilaPortalDb[]
+    const prev = porCx.get(c.conexion_id)
+    const suma = (a: number | null | undefined, b: number | null) => (a == null && b == null ? null : (a ?? 0) + (b ?? 0))
+    porCx.set(c.conexion_id, prev
+      ? { envios: suma(prev.envios, c.envios), cargos: suma(prev.cargos, c.cargos), especiales: suma(prev.especiales, c.especiales),
+          total: suma(prev.total, c.total), leido_at: prev.leido_at > c.leido_at ? prev.leido_at : c.leido_at, filas: [...prev.filas, ...suyas] }
+      : { envios: c.envios, cargos: c.cargos, especiales: c.especiales, total: c.total, leido_at: c.leido_at, filas: suyas })
+  }
+  return porCx
+}
+
+/** Cruza los Cargos del portal con nuestras guías del mes (por guía y, si no, por número de venta). */
+function compararPortal(p: CabeceraPortal | undefined, guias: GuiaCosto[]): PortalCargos | null {
+  if (!p) return null
+  const porGuia = new Map(guias.map(g => [g.guia, g]))
+  const porVenta = new Map(guias.filter(g => g.venta).map(g => [g.venta as string, g]))
+  const usadas = new Set<string>()
+  const filas: PortalFila[] = p.filas.map(f => {
+    const g = (f.guia && porGuia.get(f.guia)) || (f.orden && porVenta.get(f.orden)) || null
+    if (g) usadas.add(g.guia)
+    const base = {
+      tipo: f.tipo, guia: f.guia, orden: f.orden, fecha: f.fecha, titulo: f.titulo, carrier: f.carrier,
+      pesoOrden: f.peso_orden, pesoFinal: f.peso_final, monto: f.monto, umbral: f.umbral,
+      nuestroPeso: g && !g.estimado ? g.peso : null, nuestroUsd: g && !g.estimado ? g.usd : null,
+    }
+    if (f.tipo === 'overweight') return { ...base, estado: g ? 'igual' as const : 'falta' as const }
+    if (!g) return { ...base, estado: 'falta' as const }
+    if (g.estimado) return { ...base, estado: 'estimada' as const }
+    if (f.peso_final != null && g.peso != null && Math.abs(f.peso_final - g.peso) > 0.005) return { ...base, estado: 'peso' as const }
+    if (f.monto != null && Math.abs(f.monto - g.usd) > 0.005) return { ...base, estado: 'monto' as const }
+    return { ...base, estado: 'igual' as const }
+  })
+  const noCobradas = guias.filter(g => !usadas.has(g.guia))
+    .map(g => ({ guia: g.guia, venta: g.venta, fecha: g.dia, productos: g.productos ?? null, usd: g.usd }))
+  return { envios: p.envios, cargos: p.cargos, especiales: p.especiales, total: p.total, leidoAt: p.leido_at, filas, noCobradas }
+}
+
 /** Cobros de envíos del mes (cerrado): lo que ML debió cobrar por las guías de Despachos contra lo que facturó.
  *  Reutiliza Finanzas → Costos ML con el peso de la orden de ML (sin inventario). Consulta la facturación de ML
  *  (con caché de 6 h): por eso se pide a mano desde la pantalla, no en cada visita. */
@@ -155,6 +235,7 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
     for (const x of tasas) { if (x.dia <= dia) t = x.bcv; else break }
     return t
   }
+  const portal = await cargosPortal(db, mes)
   const cuentas: EnviosCuenta[] = d.cuentas.filter(c => c.conexionId && (c.envios > 0 || c.facturado?.cargos.length)).map(c => {
     const env = c.facturado?.cargos.filter(x => x.tipo === 'envios').reduce((s, x) => s + x.bs, 0) ?? 0
     const leida = !!c.facturado && !c.facturado.error
@@ -190,6 +271,7 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
         return f.length ? { cobertura: 'parcial', faltan: f } : { cobertura: 'ok', faltan: [] }
       })(),
       soloPagos: c.soloPagos ?? 0,
+      portal: compararPortal(portal.get(c.conexionId), c.guias),
     }
   })
   // 04-12 (el dueño: «habrá quien no haya configurado Pagos ME o tenga tiempo sin traer»): de dónde salen los pesos, para avisar.

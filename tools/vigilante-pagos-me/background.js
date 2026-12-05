@@ -212,8 +212,31 @@ async function procesar(cfg, pedido, pesos = false, mio = turno, plan = null) {
       aviso('pesos', 0, null, null, true)
       try {
         const prod = await ejecutar(tabId, leerProductos, [PAGINA_MS])
-        if (prod?.ok) await api(cfg, 'productos', { cuenta: leido.cuenta || cfg.perfil, completo: prod.completo, items: prod.items })
+        if (prod?.ok) {
+          // 1.4.2: también las PAUSADAS (conservan su peso en MercadoEnvíos; sus guías lo necesitan). Si falla, van
+          // igual las activas y queda anotado.
+          let pausadas = []
+          try {
+            const pa = await ejecutar(tabId, leerProductos, [PAGINA_MS, 'paused'])
+            if (pa?.ok) pausadas = pa.items
+            else await anotar(`No se pudieron leer los pesos de las pausadas: ${pa?.error ?? 'sin respuesta'}`)
+          } catch (e) { await anotar(`No se pudieron leer los pesos de las pausadas: ${e.message}`) }
+          const vistas = new Set(prod.items.map(x => x.publicacion))
+          const items = [...prod.items, ...pausadas.filter(x => !vistas.has(x.publicacion))]
+          await api(cfg, 'productos', { cuenta: leido.cuenta || cfg.perfil, completo: prod.completo, items })
+        }
       } catch (e) { await anotar(`No se pudieron leer los pesos: ${e.message}`) }
+      // 1.4.2: los Cargos del portal (vendedor/cargos-especiales) del mes anterior y el de antes, guía por guía. ML
+      // publica el mes cerrado hacia el día 6; un mes sin cargos todavía no se manda. Si falla, la traída igual vale.
+      try {
+        for (const periodo of mesesCargos()) {
+          if (!vigente()) break
+          const cg = await ejecutar(tabId, leerCargos, [periodo, PAGINA_MS])
+          if (!cg?.ok) { await anotar(`No se pudieron leer los cargos de ${periodo}: ${cg?.error ?? 'sin respuesta'}`); continue }
+          if (!cg.filas.length && !(cg.totales.total > 0)) continue
+          await api(cfg, 'cargos', { cuenta: leido.cuenta || cfg.perfil, periodo, seller_id: cg.seller_id, completo: cg.completo, totales: cg.totales, filas: cg.filas })
+        }
+      } catch (e) { await anotar(`No se pudieron leer los cargos: ${e.message}`) }
     }
     // 1.3.7: notas del portal. Si falla (p. ej. el sistema todavía no tiene la ruta), la traída igual se da por buena.
     if (vigente() && leido.notas?.length) {
@@ -783,8 +806,76 @@ async function leerAvisos(desdeMs, paginaMs = 45000, intentos = 3, maxPaginas = 
   }
 }
 
-// Publicaciones activas del portal con su peso y transportistas (pantalla Productos del portal).
-async function leerProductos(paginaMs = 45000) {
+// 1.4.2: meses de Cargos a leer: el anterior y el de antes (hora de Venezuela).
+function mesesCargos() {
+  const [y, m] = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Caracas', year: 'numeric', month: '2-digit' })
+    .format(new Date()).split('-').map(Number)
+  const mes = k => { const d = new Date(Date.UTC(y, m - 1 - k, 1)); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}` }
+  return [mes(1), mes(2)]
+}
+
+// 1.4.2: Cargos del portal de un mes (pantalla Cargos Especiales): la cabecera (totals) y las dos listas, «Cargos por
+// envíos» (charge) y «Cargos especiales» (overweight), de a 100 (el portal no da más por página).
+async function leerCargos(periodo, paginaMs = 45000) {
+  const pedir = async url => {
+    const c = new AbortController()
+    const t = setTimeout(() => c.abort(), paginaMs)
+    try {
+      const r = await fetch(url, { credentials: 'include', signal: c.signal })
+      if (!r.ok) throw new Error(`El portal respondió ${r.status}`)
+      return (await r.json())?.data ?? {}
+    } catch (e) { throw new Error(e.name === 'AbortError' ? 'El portal no respondió' : e.message) }
+    finally { clearTimeout(t) }
+  }
+  const num = v => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v))
+  const txt = (v, n) => (v == null ? null : String(v).slice(0, n))
+  try {
+    const tot = await pedir(`/api/v1/seller/bills/totals/?period=${periodo}`)
+    const filas = []
+    let completo = true
+    const inicio = Date.now()
+    for (const tipo of ['charge', 'overweight']) {
+      let total = null, leidas = 0
+      for (let off = 0; off < 20000; off += 100) {
+        if (Date.now() - inicio > 180000) { completo = false; break }
+        const d = await pedir(`/api/v1/seller/bills/?period=${periodo}&type=${tipo}&limit=100&offset=${off}`)
+        const rs = d.seller_bills ?? []
+        total = Number(d.total ?? 0)
+        for (const b of rs) {
+          leidas++
+          filas.push({
+            tipo,
+            guia: txt(b.SHP_TRACKING_NUMBER_ID, 60),
+            orden: txt(b.ORD_ORDER_ID, 40),
+            publicacion: txt(b.ITE_ITEM_ID, 30),
+            titulo: txt(b.ITE_ITEM_TITLE, 300),
+            carrier: txt(b.SHP_CARRIER_DESC, 60),
+            fecha: /^\d{4}-\d{2}-\d{2}/.test(String(b.ORD_CLOSED_DT ?? '')) ? String(b.ORD_CLOSED_DT).slice(0, 10) : null,
+            peso_orden: num(b.SHP_ORD_WEIGHT_AMT),
+            peso_final: num(b.SHIP_FINAL_WEGHT),
+            monto: tipo === 'overweight' ? num(b.SHP_OVERWEIGTH_AMT) : num(b.SHP_THRESHOLD_FF),
+            umbral: txt(b.SHP_THRESHOLD_DESC, 60),
+            venta_usd: num(b.ORDERS_GMV_GROSS_USD),
+            unidades: Number.isInteger(Number(b.ORDERS_SI_GROSS)) ? Number(b.ORDERS_SI_GROSS) : null,
+          })
+        }
+        if (rs.length < 100 || leidas >= total) break
+      }
+      if (total != null && leidas < total) completo = false
+    }
+    return {
+      ok: true, completo, filas, seller_id: Number.isInteger(Number(tot.seller_id)) ? Number(tot.seller_id) : null,
+      totales: { envios: num(tot.confirmed_shipments), cargos: num(tot.charge_total), especiales: num(tot.overweight_total), total: num(tot.total) },
+    }
+  } catch (e) {
+    return { ok: false, error: e.message }
+  }
+}
+
+// Publicaciones del portal con su peso y transportistas (pantalla Productos del portal). estado: 'active' (las que
+// mandan y dicen si la lista está completa) o 'paused' (1.4.2). Se queda solo con las del estado pedido aunque el
+// portal no filtre: una activa nunca viaja como pausada ni al revés.
+async function leerProductos(paginaMs = 45000, estado = 'active') {
   try {
     const items = []
     let total = 0
@@ -795,7 +886,7 @@ async function leerProductos(paginaMs = 45000) {
       const c = new AbortController()
       const t = setTimeout(() => c.abort(), paginaMs)
       let r
-      try { r = await fetch(`/api/v1/seller/products/search/?limit=50&offset=${off}&order_by=date_created&direction=desc&status=active`, { credentials: 'include', signal: c.signal }) }
+      try { r = await fetch(`/api/v1/seller/products/search/?limit=50&offset=${off}&order_by=date_created&direction=desc&status=${estado}`, { credentials: 'include', signal: c.signal }) }
       catch (e) { throw new Error(e.name === 'AbortError' ? 'El portal no respondió' : e.message) }
       finally { clearTimeout(t) }
       if (!r.ok) throw new Error(`El portal respondió ${r.status}`)
@@ -804,11 +895,12 @@ async function leerProductos(paginaMs = 45000) {
       total = Number(d.paging?.total ?? 0)
       for (const p of rs) {
         if (!/^MLV\d+$/.test(String(p._id))) continue
+        if (estado !== 'active' && String(p.status ?? '') === 'active') continue
         items.push({
           publicacion: String(p._id),
           titulo: p.title ? String(p.title).slice(0, 300) : null,
           peso: Number.isFinite(Number(p.weight)) ? Number(p.weight) : null,
-          estado: p.status ? String(p.status).slice(0, 30) : null,
+          estado: p.status ? String(p.status).slice(0, 30) : (estado === 'active' ? null : estado),
           agencias: (p.shipping_agencies || []).map(a => String(a.name ?? a._id).slice(0, 40)).slice(0, 10),
         })
       }

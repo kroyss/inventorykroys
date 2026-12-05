@@ -6,7 +6,7 @@ import { sincronizarPesos } from '@/lib/pesosML'
 
 const Body = z.object({
   cuenta: z.string().trim().min(1).max(80),
-  completo: z.boolean(),                       // true = es la lista entera de publicaciones activas de la cuenta
+  completo: z.boolean(),                       // true = vinieron TODAS las activas de la cuenta (1.4.2: más las pausadas)
   items: z.array(z.object({
     publicacion: z.string().regex(/^MLV\d{6,15}$/),
     titulo: z.string().max(300).nullish(),
@@ -19,7 +19,8 @@ const Body = z.object({
 /**
  * POST /api/pagos-me/vigilante/productos → publicaciones del portal de MercadoEnvíos con su PESO (el que
  * manda para el envío gratis), para Promociones (migración 094). Las manda la extensión en la primera
- * traída del día o al pedir "Actualizar pesos". Con `completo`, lo que ya no vino de esa cuenta se borra.
+ * traída del día o al pedir "Actualizar pesos". Con `completo`, lo que ya no vino de esa cuenta queda 'no_activa'.
+ * 1.4.2 (04-12): la extensión manda también las pausadas (estado 'paused', con su peso). Las anteriores solo activas.
  */
 export async function POST(req: NextRequest) {
   const a = await autenticarVigilante(req)
