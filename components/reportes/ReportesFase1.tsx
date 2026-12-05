@@ -4,8 +4,9 @@ import { Tabs, Cargando, chipCls, Pagination } from '@/components/ui'
 import { DateField } from '@/components/ui/DateField'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { usePersistedTab } from '@/lib/usePersistedTab'
+import { COUNTRY_TZ, currentDate } from '@/lib/tz'
 import type { Agotada, Conciliacion, EnviosCuenta, PortalCargos, PortalFila, VentaML } from '@/lib/negocioML'
-import type { TramoCosto } from '@/lib/costosEnviosML'
+import type { GuiaCosto, TramoCosto } from '@/lib/costosEnviosML'
 import { TopsML, TendenciasML } from '@/components/reportes/TendenciasML'
 
 // Reportes en la FASE 1 del inventario (02-12, el dueño). La misma pantalla de Reportes, con lo que se llena solo desde
@@ -128,26 +129,7 @@ function NotaPesos({ d, onRecargar }: { d: DatosEnvios; onRecargar: () => void }
           </ol>
         </>
       )}
-      {ver && lista.length > 0 && (
-        <div className="mt-2 overflow-x-auto rounded-lg border border-amber-200 bg-white text-xs text-neutral-700">
-          <table className="w-full">
-            <thead className="bg-neutral-50 text-left text-[11px] text-neutral-500">
-              <tr><th className="px-2 py-1 font-medium">Día</th><th className="px-2 py-1 font-medium">Cuenta</th><th className="px-2 py-1 font-medium">Producto</th><th className="px-2 py-1 font-medium">Venta</th><th className="px-2 py-1 font-medium">Guía</th></tr>
-            </thead>
-            <tbody>
-              {lista.map(g => (
-                <tr key={`${g.cuenta}-${g.guia}`} className="border-t border-neutral-100">
-                  <td className="whitespace-nowrap px-2 py-1">{g.dia.split('-').reverse().slice(0, 2).join('/')}</td>
-                  <td className="px-2 py-1">{g.cuenta}</td>
-                  <td className="px-2 py-1">{g.productos ?? <span className="text-neutral-400">sin título</span>}</td>
-                  <td className="whitespace-nowrap px-2 py-1">{g.venta ?? '—'}</td>
-                  <td className="whitespace-nowrap px-2 py-1">{g.guia}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {ver && lista.length > 0 && <TablaSinPeso lista={lista} />}
     </div>
   )
 }
@@ -212,6 +194,31 @@ function TraerAhora({ onListo }: { onListo: () => void }) {
     </span>
   )
 }
+/** Las guías estimadas con el promedio (sin peso): día, cuenta, producto, venta, guía. */
+function TablaSinPeso({ lista }: { lista: (GuiaCosto & { cuenta?: string })[] }) {
+  const conCuenta = lista.some(g => g.cuenta)
+  return (
+    <div className="mt-2 overflow-x-auto rounded-lg border border-amber-200 bg-white text-xs text-neutral-700">
+      <table className="w-full">
+        <thead className="bg-neutral-50 text-left text-[11px] text-neutral-500">
+          <tr><th className="px-2 py-1 font-medium">Día</th>{conCuenta && <th className="px-2 py-1 font-medium">Cuenta</th>}<th className="px-2 py-1 font-medium">Producto</th><th className="px-2 py-1 font-medium">Venta</th><th className="px-2 py-1 font-medium">Guía</th></tr>
+        </thead>
+        <tbody>
+          {lista.map(g => (
+            <tr key={`${g.cuenta ?? ''}-${g.guia}`} className="border-t border-neutral-100">
+              <td className="whitespace-nowrap px-2 py-1">{g.dia.split('-').reverse().slice(0, 2).join('/')}</td>
+              {conCuenta && <td className="px-2 py-1">{g.cuenta}</td>}
+              <td className="px-2 py-1">{g.productos ?? <span className="text-neutral-400">sin título</span>}</td>
+              <td className="whitespace-nowrap px-2 py-1">{g.venta ?? '—'}</td>
+              <td className="whitespace-nowrap px-2 py-1">{g.guia}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 type EstadoTraidaMin = { id: number; en_curso: boolean; esperando_pc: boolean; terminada_at: string | null
   cuentas: { nombre: string; hecho: boolean; ok: boolean; error: string | null; sin_senal?: boolean }[] }
 
@@ -359,6 +366,7 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
   const [detalle, setDetalle] = useState(false)
   const [descargar, setDescargar] = useState(false)
   const [lista, setLista] = useState<string | null>(null)
+  const [verSinPeso, setVerSinPeso] = useState(false)
   const pt = c.portal
   const k = c.concilia ? (c.cierre?.datos ?? c.concilia) : null
   const debia = c.calculadoUsd
@@ -428,7 +436,6 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
         </p>
       )}
       {lista === 'demas' && k && <ListaMotivo id="demas" k={k} pt={pt} />}
-      {dif != null && !k && <p className="mt-1 text-[11px] text-neutral-500">Con la extensión de <a href="/pagos-me" className="underline">Pagos ME</a> 1.4.2 o más nueva ves el porqué guía por guía.</p>}
       {dif == null && !d.enCurso && <p className="mt-2 text-xs text-neutral-600">MercadoLibre factura los envíos en los primeros días de {nombreMes(mesSiguiente(d.mes))}.</p>}
       {c.error && <p className="mt-1 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}</p>}
 
@@ -450,14 +457,15 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
         <div className="mt-2 space-y-1 border-t border-neutral-100 pt-2">
           {c.cobertura === 'ok' && <p className="text-xs text-emerald-700">✓ Están todas tus ventas {d.enCurso ? 'de lo que va del mes' : `de ${nombreMes(d.mes)}`} (Pagos ME y Despachos)</p>}
           <p className="text-xs text-neutral-600">
-            Debías pagar: {usd(debia, 2)}{c.calculadoBs != null && ` (${bsTxt(c.calculadoBs)}${c.tasaFactura ? ` a ${tasaTxt(c.tasaFactura)}` : ''})`}
+            <b className="font-medium text-neutral-800">Debías pagar: {usd(debia, 2)}</b>{c.calculadoBs != null && ` (${bsTxt(c.calculadoBs)}${c.tasaFactura ? ` a ${tasaTxt(c.tasaFactura)}` : ''})`}
+            {c.sinPeso > 0 && <> · <span className="text-amber-700">{c.sinPeso === 1 ? '1 guía estimada' : `${n(c.sinPeso)} guías estimadas`} con el promedio</span> — <button type="button" onClick={() => setVerSinPeso(v => !v)} className="font-medium text-amber-800 underline">{verSinPeso ? 'Ocultar' : 'Ver cuáles'}</button></>}
             {pt && <> · MercadoEnvíos: {usd(pt.cargos ?? 0, 2)} de envíos{(pt.especiales ?? 0) > 0 && <> + {usd(pt.especiales!, 2)} de cargos especiales</>}{pt.envios != null && ` (${n(pt.envios)} envíos)`}</>}
           </p>
+          {verSinPeso && <TablaSinPeso lista={c.guias.filter(g => g.sinPeso)} />}
           {pt && <ResumenPortal pt={pt} c={c} />}
           {c.concilia && <ConciliacionCuenta c={c} />}
           {pt && !c.concilia && c.explica && dif != null && Math.abs(dif) >= 0.01 && <ExplicaDiferencia e={c.explica} />}
           {c.sinTasa > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinTasa} {c.sinTasa === 1 ? 'guía no tiene' : 'guías no tienen'} tasa BCV guardada de su día: se usó la de fin de mes.</p>}
-          {c.sinPeso > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinPeso} {c.sinPeso === 1 ? 'guía' : 'guías'} sin peso: {c.sinPeso === 1 ? 'se estimó' : 'se estimaron'} con el promedio.</p>}
           {c.soloPagos > 0 && (
             <p className="mt-2 text-xs text-neutral-600">
               <b className="font-medium text-neutral-800">{n(c.soloPagos)} {c.soloPagos === 1 ? 'guía no pasó' : 'guías no pasaron'} por Despachos</b>: {c.soloPagos === 1 ? 'se cuenta' : 'se cuentan'} igual porque {c.soloPagos === 1 ? 'la trajo' : 'las trajo'} Pagos ME. Si despachas por Despachos, revisa {c.soloPagos === 1 ? 'esa venta' : 'esas ventas'}.
@@ -466,9 +474,7 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
           {pt && c.facturadoBs != null && !c.concilia?.factura && <FacturaVsPortal c={c} pt={pt} />}
           {!pt && c.otros.length > 0 && <OtrosCargos c={c} mes={d.mes} />}
           {c.miPaginaBs > 0 && <p className="mt-2 text-xs text-neutral-600">Mi página (aparte de los envíos): {bsTxt(c.miPaginaBs)}{c.miPaginaUsd != null && ` (≈ ${usd(c.miPaginaUsd, 2)})`}</p>}
-          {pt ? <CargosPortal pt={pt} /> : !d.enCurso && (
-            <p className="mt-2 text-[11px] text-neutral-500">Con la extensión de <a href="/pagos-me" className="underline">Pagos ME</a> 1.4.2 o más nueva, aquí ves los cargos de MercadoEnvíos de este mes guía por guía (llegan solos con la primera traída del día, cuando ML los publica hacia el día 6).</p>
-          )}
+          {pt ? <CargosPortal pt={pt} /> : !d.enCurso && <CargosPendientes mes={d.mes} onListo={onCambio} />}
           {c.guias.length > 0 && <GuiasCuenta c={c} />}
           <TablaEnvios tabla={d.tabla} columna={c.columna} cuenta={c.cuenta} mes={d.mes} editar={!!d.editarTabla} onGuardada={onCambio} />
         </div>
@@ -1097,17 +1103,31 @@ function SinCobertura({ c, d, onVer }: { c: EnviosCuenta; d: DatosEnvios; onVer:
  *  octubre 2026): la factura = Cargos por envíos del portal × la tasa BCV del día en que factura (896,14 el 06-11), no la de
  *  cada venta (antes parecía cuadrar porque los dos errores se compensaban). */
 function ComoCobraML() {
+  // 05-12 (el dueño: «está bien estructurado?… se ve más extenso»): corta; lo técnico (tasa del día de la factura, estimado
+  // mientras no factura) ya lo dicen la tarjeta y Ver detalle.
+  const b = 'font-medium text-neutral-700'
   return (
     <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-xs text-neutral-600">
       <div className="font-semibold text-neutral-700">Cómo cobra MercadoLibre los envíos</div>
       <ul className="mt-1 list-disc space-y-0.5 pl-4">
-        <li>Cobra <b className="font-medium text-neutral-700">cada guía</b> que se genera, según su peso y cuántos envíos hiciste en el mes (más envíos, más barato cada uno). Los de cobro a destino no te los cobra.</li>
-        <li>Suma los envíos del mes <b className="font-medium text-neutral-700">en dólares</b> (como en el portal de MercadoEnvíos). El mes se cierra el último día (cuenta la fecha de cada venta) y el total lo cobra como «Cargo especial» hacia el día 6 o 7 del mes siguiente, <b className="font-medium text-neutral-700">en bolívares a la tasa BCV de ese día</b>. Los cargos especiales (sobrepeso) vienen en otra línea.</li>
-        <li>Aquí se calcula igual: cada guía en dólares con la tabla, y la factura se pasa a dólares con la tasa del día en que se emitió. Mientras ML no factura, los bolívares son un estimado con la tasa de cada día.</li>
-        <li>Aquí cuentan las guías que subes en <b className="font-medium text-neutral-700">Despachos</b> y las que trae <b className="font-medium text-neutral-700">Pagos ME</b>. Para que cuadre hacen falta todas las ventas del mes, del 1 al último día.</li>
+        <li><b className={b}>Cada guía según su peso</b>; más envíos en el mes, más barato cada uno. Cobro a destino no se cobra.</li>
+        <li>Suma las guías del mes y te cobra el total <b className={b}>hacia el día 6 del mes siguiente</b>, en bolívares a la tasa BCV de ese día.</li>
+        <li>El sobrepeso viene aparte, en otra línea.</li>
       </ul>
+      <p className="mt-1.5"><b className={b}>Aquí</b> se calcula igual, guía por guía en dólares, con las guías de Despachos y Pagos ME. Para que cuadre hacen falta todas las ventas del mes.</p>
     </div>
   )
+}
+
+/** 05-12 (el dueño: «ese mensaje se desactualiza»): sin los cargos del portal de un mes ya cerrado, dice lo que pasa HOY:
+ *  antes del día 6 del mes siguiente, cuándo llegan; después, que ya debieron llegar y el botón para traerlos. */
+function CargosPendientes({ mes, onListo }: { mes: string; onListo: () => void }) {
+  const sig = mesSiguiente(mes)
+  const hoy = currentDate(COUNTRY_TZ.VE)
+  const nom = MESES[Number(mes.slice(5, 7)) - 1], nomSig = MESES[Number(sig.slice(5, 7)) - 1]
+  return hoy < `${sig}-06`
+    ? <p className="mt-2 text-xs text-neutral-600">⏳ MercadoEnvíos publica los cargos de {nom} hacia el 6 de {nomSig}: ese día aparecen aquí guía por guía.</p>
+    : <div className="mt-2 text-xs text-neutral-600">MercadoEnvíos ya debió publicar los cargos de {nom}. Tráelos ahora: <TraerAhora onListo={onListo} /></div>
 }
 
 // ── Ventas en ML (03-12, el dueño: «un desglose general de ventas», sobre todo para el Básico) ─────────────────────────

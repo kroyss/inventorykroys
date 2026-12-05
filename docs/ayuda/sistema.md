@@ -1391,7 +1391,7 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   cambia un peso en el portal, entra con la siguiente traída de pesos (la primera del día de Pagos ME o «Actualizar
   pesos»); para el peso de los productos mandan las publicaciones activas, y una pausada solo llena un producto que todavía
   no tiene peso (nunca cambia uno puesto a mano o traído antes). Si las publicaciones de un producto pesan **distinto**, no se elige un peso solo (ni
-  promedio ni el mayor): casi siempre es un kit o pack vinculado como 1 unidad; se corrige el vínculo (ver «Pesos distintos en ML»). Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
+  promedio ni el mayor): casi siempre es un kit o pack vinculado como 1 unidad; se corrige el vínculo (ver «Pesos distintos en ML»). Abajo, la nota **«Cómo cobra MercadoLibre los envíos»** (05-12: acortada a 3 puntos + «Aquí se calcula igual»). En Ver detalle (05-12): «Debías pagar» lleva en la misma línea las guías estimadas con el promedio y su «Ver cuáles»; sin los cargos del portal de un mes cerrado, antes del día 6 del mes siguiente dice cuándo llegan y después «ya debieron publicarse» con **⟳ Traer ahora** (sin mencionar versiones de la extensión). Texto anterior de la nota: cobra cada guía (por peso y por cuántos
   envíos del mes; cobro a destino no), suma el mes en dólares (como el portal de MercadoEnvíos), cierra el mes el último día
   (por la fecha de cada venta) y cobra el total como «Cargo especial» hacia el día 6 o 7 del mes siguiente, **en bolívares a
   la tasa BCV del día en que factura** (una sola tasa, no la de cada venta; los cargos especiales vienen en otra línea).
