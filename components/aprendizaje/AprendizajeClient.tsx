@@ -112,19 +112,8 @@ export default function AprendizajeClient({ manualInventario = false, manualAuto
       {d?.conectar && <PrimerosPasos agendar={d.agendar} manual={manualAutomatizaciones} />}
       {!d?.conectar && !manualInventario && !manualAutomatizaciones && d && <PrimerosPasos agendar={d.agendar} manual={false} />}
 
-      {/* Inventario es OPCIONAL: las automatizaciones trabajan solas con MercadoLibre; a quien no lo tiene se le ofrece. */}
-      {d && !d.inventario && !d.conectar && manualAutomatizaciones && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-5 py-4 shadow-sm">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-neutral-900">Siguiente paso (opcional): Inventario</p>
-            <p className="text-sm text-neutral-600">
-              Si además quieres llevar tu stock, compras, costos y ganancias en el sistema, escríbenos y te lo activamos.
-              No es obligatorio: las automatizaciones funcionan sin él.
-            </p>
-          </div>
-          {d.agendar && <a href={d.agendar} target="_blank" rel="noreferrer" className="btn-secondary text-sm">Quiero Inventario</a>}
-        </div>
-      )}
+      {/* 05-12 (el dueño): fuera «Siguiente paso (opcional): Inventario» (todos tienen el Inventario Básico; el Completo se
+          activa desde Inventario → Modo Completo ✦). */}
     </div>
   )
 }
