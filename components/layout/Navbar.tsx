@@ -76,7 +76,7 @@ export default async function Navbar() {
               ajustes={role === 'admin' && modulos.includes('inventario')} usuarios={role === 'admin'}
               plataforma={esDuenoPlataforma(session.user)} demo={demo}
               miPlan={miPlan} planQuedan={planQuedan}
-              miIA={modulos.includes('mi_ia') && modulos.includes('preguntas') && puede(session.user, 'automatizaciones_config')} radar={conRadar} />
+              miIA={modulos.includes('mi_ia') && modulos.includes('preguntas') && puede(session.user, 'automatizaciones_config')} />
           )}
         </div>
 

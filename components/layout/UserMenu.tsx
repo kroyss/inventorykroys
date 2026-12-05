@@ -18,13 +18,11 @@ interface Props {
   /** Días que le quedan al plan o a la prueba (null = no vence); con 5 o menos, Mi plan avisa. */
   planQuedan?: number | null
   miIA?: boolean
-  /** 12-11: la cuenta tiene Radar → «Radar ↗» entra directo, sin volver a escribir la clave (/api/radar/entrar). */
-  radar?: boolean
 }
 
 // Menú de la cuenta (arriba a la derecha): lo que se toca poco (Ajustes, Usuarios,
 // Plataforma) y Cerrar sesión, para que la barra quede solo con el trabajo del día.
-export default function UserMenu({ nombre, rol, empresa, ajustes, plataforma, demo, miPlan = false, planQuedan = null, miIA = false, radar = false }: Props) {
+export default function UserMenu({ nombre, rol, empresa, ajustes, plataforma, demo, miPlan = false, planQuedan = null, miIA = false }: Props) {
   const pathname = usePathname()
   const [abierto, setAbierto] = useState(false)
   const caja = useRef<HTMLDivElement>(null)
@@ -87,14 +85,7 @@ export default function UserMenu({ nombre, rol, empresa, ajustes, plataforma, de
               {l.aviso && <span className={`ml-2 rounded-full px-1.5 py-px text-[11px] font-semibold ${l.aviso.rojo ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>{l.aviso.t}</span>}
             </Link>
           ))}
-          {radar && (
-            <a href="/api/radar/entrar" target="_blank" rel="noopener" role="menuitem" onClick={() => setAbierto(false)}
-              title="Abre el Radar en otra pestaña, ya con tu sesión" className={`${fila} flex items-center justify-between text-neutral-700 hover:bg-neutral-50`}>
-              Radar
-              <svg viewBox="0 0 24 24" className="w-4 h-4 text-neutral-400" fill="none" stroke="currentColor" strokeWidth={2}
-                strokeLinecap="round" strokeLinejoin="round" aria-label="Abre otra aplicación"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
-            </a>
-          )}
+          {/* 05-12 (el dueño): sin «Radar ↗» aquí: el Radar tiene su ícono junto a Inventario y Automatiza (EspacioSwitcher). */}
           <div className="my-1 border-t border-neutral-100" />
           <button type="button" role="menuitem" onClick={() => signOut({ callbackUrl: '/login' })}
             className={`${fila} w-full text-left text-neutral-700 hover:bg-neutral-50`}>

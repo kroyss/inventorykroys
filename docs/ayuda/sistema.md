@@ -40,8 +40,8 @@ MercadoLibre; se abre en otra pestaña, ya con tu sesión, si tienes el Radar po
 que muestra su nombre es donde estás (en el celular, solo los íconos: el marcado es donde estás). **Punto rojo** en
 Automatiza = algo urgente (preguntas, mensajes o calificaciones negativas; al pasar el mouse dice qué: «Automatiza: 2
 preguntas, 1 mensaje»); lo que puede esperar (guías, despachos, por calificar) tiene su número adentro. **Punto verde**
-en Inventario o Radar = es nuevo para ti (se quita al primer clic). El Radar también está en el menú de tu cuenta
-(arriba a la derecha): **Radar ↗**.
+en Inventario o Radar = es nuevo para ti (se quita al primer clic). El Radar se abre solo desde su ícono (desde el 05-12-2026
+ya no está en el menú de tu cuenta).
 
 **Inicio de Automatizaciones** (el primer botón del menú de Automatizaciones):
 - **Primeros pasos** (20-11-2026; arriba, solo para quien conecta las cuentas de ML): una lista corta que se marca sola.
@@ -203,7 +203,7 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
   y cabina). **Radar PRO** (sellos, filtros, productos nuevos del mes, Competencia, Tendencias) es **todos los días** (desde el 05-12-2026; antes solo sábado y domingo) por **+$6 al mes**; el primer mes de PRO va de regalo **solo una vez, en tu primer plan**
   (si renuevas, o suspendes y vuelves, ya no). Los demás meses se pagan ($6 cada uno, sin descuento): al pagar el plan
   marca **«Agregar Radar PRO»** (en el trimestral con regalo, los meses 2 y 3: +$12), o después, con el plan activo, en
-  **Mi plan → Agregar Radar PRO** (1 mes, cada uno a continuación del que ya tengas). Desde el Radar, **Agregar PRO** abre Mi plan con esa opción ya elegida. Quien tiene el Radar (prueba o plan) ve su **ícono** junto a Inventario y Automatiza, arriba a la izquierda (con un **punto verde** hasta el primer clic): abre el Radar en otra pestaña, ya con su sesión. El ícono (y «Radar» en tu menú) entra directo, sin volver a
+  **Mi plan → Agregar Radar PRO** (1 mes, cada uno a continuación del que ya tengas). Desde el Radar, **Agregar PRO** abre Mi plan con esa opción ya elegida. Quien tiene el Radar (prueba o plan) ve su **ícono** junto a Inventario y Automatiza, arriba a la izquierda (con un **punto verde** hasta el primer clic): abre el Radar en otra pestaña, ya con su sesión. El ícono entra directo, sin volver a
   escribir la clave. Sin plan, el Radar queda en
   solo lectura (ve lo que guardó).
 - **Vencimiento del plan:** el plan queda pagado hasta una fecha. Los últimos 5 días aparece un aviso arriba de

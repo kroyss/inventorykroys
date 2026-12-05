@@ -24,7 +24,7 @@ const NOMBRES = { inventario: 'Inventario', automatizaciones: 'Automatiza' } as 
 // 21-11 (el dueño: «más intuitivo un botón de cambio rápido que un selector»): interruptor de dos partes junto al logo.
 // El espacio donde estás va marcado con ícono + nombre; el otro, solo con su ícono (el nombre al pasar el mouse). Un clic cambia, se ve siempre que existe el otro y ocupa casi lo mismo que el menú de antes.
 // 05-12 (el dueño): el Radar también va aquí, solo con su ícono, para quien lo tiene (prueba o plan): abre el Radar en otra
-// pestaña ya con su sesión (/api/radar/entrar). Sigue también en el menú de la cuenta («Radar ↗»).
+// pestaña ya con su sesión (/api/radar/entrar). 05-12: ya no está en el menú de la cuenta.
 // Aparece si hay al menos dos lugares a los que ir.
 export default function EspacioSwitcher({ automatizaciones, inventario, modulos, radar = false }: { automatizaciones: boolean; inventario: boolean; modulos: string[]; radar?: boolean }) {
   const pathname = usePathname()
