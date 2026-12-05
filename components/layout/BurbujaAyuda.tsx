@@ -64,11 +64,27 @@ interface Mensaje { id: number; autor: 'cliente' | 'soporte'; texto: string; adj
 interface Caso { id: number; estado: 'abierto' | 'respondido' | 'resuelto'; created_at: string; updated_at: string; nuevo: boolean; mensajes: Mensaje[] }
 interface Video { id: number; titulo: string }
 
-/** **negrita**, listas y saltos de línea (lo único que escribe la IA y las sugerencias). */
+// 05-12 (el dueño): las respuestas pueden mostrar los íconos de arriba a la izquierda con [[inventario]], [[automatiza]] y
+// [[radar]] (los mismos trazos que EspacioSwitcher), para decir «este ícono» en vez de describirlo.
+const ICONOS_TEXTO: Record<string, ReactNode> = {
+  inventario: <><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3" /><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" /></>,
+  automatiza: <><rect x="4" y="8" width="16" height="12" rx="2" /><path d="M12 4v4M9 13v1M15 13v1M10 17h4" /></>,
+  radar: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4" /><path d="M12 12l5.5-5.5" /></>,
+}
+function IconoTexto({ de }: { de: string }) {
+  return (
+    <span className="mx-0.5 inline-grid h-5 w-5 place-items-center rounded-md bg-white align-[-4px] text-neutral-700 ring-1 ring-neutral-200">
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONOS_TEXTO[de]}</svg>
+    </span>
+  )
+}
+
+/** **negrita**, listas, saltos de línea e íconos [[…]] (lo único que escriben la IA y las sugerencias). */
 function Texto({ t }: { t: string }) {
   return <>{t.split('\n').map((linea, i) => {
-    const partes: ReactNode[] = linea.split(/(\*\*[^*]+\*\*)/g).map((p, j) =>
-      p.startsWith('**') && p.endsWith('**') ? <b key={j}>{p.slice(2, -2)}</b> : p)
+    const partes: ReactNode[] = linea.split(/(\*\*[^*]+\*\*|\[\[[a-z]+\]\])/g).map((p, j) =>
+      p.startsWith('**') && p.endsWith('**') ? <b key={j}>{p.slice(2, -2)}</b>
+        : /^\[\[[a-z]+\]\]$/.test(p) && ICONOS_TEXTO[p.slice(2, -2)] ? <IconoTexto key={j} de={p.slice(2, -2)} /> : p)
     return linea.trim() ? <p key={i} className={/^\s*(\d+\.|-)\s/.test(linea) ? 'pl-3' : ''}>{partes}</p> : <div key={i} className="h-1.5" />
   })}</>
 }

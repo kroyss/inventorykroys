@@ -5,7 +5,7 @@ export interface Sugerencia { pregunta: string; respuesta: string; video?: strin
 
 const S: Record<string, Sugerencia[]> = {
   '/automatizaciones': [
-    { pregunta: '¿Cómo paso a Inventario?', respuesta: 'Con el interruptor junto al logo: **Inventario | Automatiza**. El espacio donde estás lleva su nombre; el otro, su ícono (con un **punto rojo** si en Automatiza hay preguntas, mensajes o negativas sin atender). Un clic y cambias. Si tienes el **Radar**, a su lado está su ícono: abre el Radar en otra pestaña (también en el menú de tu cuenta, arriba a la derecha).' },
+    { pregunta: '¿Cómo paso a Inventario?', respuesta: 'Arriba a la izquierda tienes hasta **3 íconos**; tocas uno y cambias:\n- [[inventario]] **Inventario**: tus ventas, publicaciones y reportes.\n- [[automatiza]] **Automatiza**: preguntas, mensajes, stock, despachos y más.\n- [[radar]] **Radar**: lo que más se vende en MercadoLibre (se abre en otra pestaña).\nEl que muestra su nombre es donde estás. Un **punto rojo** en Automatiza: hay preguntas, mensajes o negativas por atender; un **punto verde**: algo nuevo.' },
     { pregunta: '¿Por dónde empiezo?', video: 'Así trabajas desde hoy',
       respuesta: 'Sigue los **Primeros pasos** de arriba en este Inicio: lo único necesario es **conectar tu cuenta de MercadoLibre**; Mi IA, las respuestas automáticas y Telegram son opcionales. Después empieza por **Preguntas** y **Mensajes**: ahí entra lo de todas tus cuentas. Cada paso trae su 📖 con la parte del manual.' },
     { pregunta: '¿Cómo conecto mi cuenta de MercadoLibre?', video: 'Conectar tu cuenta de MercadoLibre',

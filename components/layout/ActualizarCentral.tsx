@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { GRUPOS, EVENTO_ACTUALIZADO, EVENTO_ABRIR, type Grupo } from '@/lib/actualizarGrupos'
 import type { EstadoGrupo } from '@/lib/actualizarCentral'
-import { Nuevo, vistoNuevo } from '@/components/ui/Nuevo'
+import { vistoNuevo } from '@/components/ui/Nuevo'
 
 const def = (g: Grupo) => GRUPOS.find(x => x.id === g)!
 const edadMin = (at: string | null) => at ? (Date.now() - new Date(at).getTime()) / 60_000 : Infinity
@@ -149,7 +149,7 @@ export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
         {!algunoCorre && <span className={`absolute top-1 right-1 h-2 w-2 rounded-full ring-2 ring-white ${atrasado ? 'bg-amber-400' : 'bg-emerald-500'}`} />}
         <span className="sr-only">Actualizar</span>
       </button>
-      <Nuevo clave="actualizar" className="!ml-0.5 hidden md:inline-block" />
+      {/* 05-12 (el dueño): sin la pastilla «Nuevo» (ya tiene su punto de estado: verde al día, ámbar con datos viejos). */}
       {abierto && (
         <div role="dialog" aria-label="Actualizar"
           className="fixed inset-x-3 top-16 z-30 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg md:absolute md:inset-x-auto md:right-0 md:top-full md:mt-1.5 md:w-[24rem]">

@@ -75,7 +75,7 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
             {activo && <span className="hidden sm:inline">{NOMBRES[o.id]}</span>}
             {!activo && urgente && <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-neutral-100" />}
             {!activo && o.id === 'inventario' && basicoNuevo && (
-              <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-neutral-100" />
+              <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-lime-500 ring-2 ring-neutral-100" />
             )}
             {!activo && (
               <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -90,8 +90,8 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
           aria-label={`Radar de Oportunidades${radarNuevo ? ' (nuevo)' : ''} (abre en otra pestaña)`}
           className="group relative flex h-8 items-center rounded-md px-2 text-neutral-500 transition-colors hover:bg-white/70 hover:text-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60">
           <Icono de="radar" />
-          {/* 05-12 (el dueño): el mismo punto verde que Inventario (antes una pastilla «Nuevo»). */}
-          {radarNuevo && <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-neutral-100" />}
+          {/* 05-12 (el dueño): el mismo punto verde que Inventario y Novedades (lime-500, el de «nuevo» del sistema). */}
+          {radarNuevo && <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-lime-500 ring-2 ring-neutral-100" />}
           <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-focus-visible:opacity-100">
             Radar ↗{radarNuevo ? ' (nuevo)' : ''} (abre en otra pestaña)
           </span>
