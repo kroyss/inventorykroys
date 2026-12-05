@@ -78,7 +78,8 @@ export default function NavLinks({ role, permisos, country, modulos }: Props) {
     <>
       {ES_INICIO(l.href) ? <><Casita /><span className="sr-only">{l.label}</span></>
         : l.href === '/compras' && !puede(u, 'compras_editar') ? 'Recepciones'
-        : l.href === '/inventario-completo' ? <>{l.label}<span className="ml-0.5 text-blue-600" aria-hidden>✦</span></> : l.label}
+        // 05-12 (el dueño): solo el símbolo; adentro se explica qué es
+        : l.href === '/inventario-completo' ? <span title="Modo Completo"><span className="text-blue-600" aria-hidden>✦</span><span className="sr-only">Modo Completo</span></span> : l.label}
       {l.href === '/mensajes' && conMiIA && <Nuevo clave="modo_total_menu" />}
       {l.href === '/calificaciones' ? <NumerosCalificaciones avisos={avisos} />
         : AVISO_DE_RUTA[l.href] && <Numerito n={avisos[AVISO_DE_RUTA[l.href].clave]} urgente={AVISO_DE_RUTA[l.href].urgente} />}

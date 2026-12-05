@@ -143,7 +143,7 @@ export default function BottomNav({ role, permisos, country, modulos }: { role: 
   const avisosMas = more.reduce((a, i) => a + (AVISO_DE_RUTA[i.href] ? avisos[AVISO_DE_RUTA[i.href].clave] : 0)
     + (i.href === '/calificaciones' ? avisos.negativas : 0), 0)
   const etiqueta = (i: NavItem) => i.href === '/compras' && !puede(u, 'compras_editar') ? 'Recepciones'
-    : i.href === '/inventario-completo' ? <>{i.label} <span className="text-blue-600" aria-hidden>✦</span></> : i.label
+    : i.href === '/inventario-completo' ? <><span className="text-blue-600" aria-hidden>✦</span><span className="sr-only">Modo Completo</span></> : i.label   // 05-12: solo el símbolo
 
   const boton = (i: NavItem) => {
     const on = activo(i.href)
