@@ -31,7 +31,7 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
   const actual = espacioActual(pathname, modulos)
   const avisos = useAvisos()
   // 03-12: punto verde en Inventario para quien recibió el Inventario Básico (se quita al entrar la primera vez).
-  const nuevo = useNuevo('espacio_inventario')
+  const nuevo = useNuevo('espacio_inventario2')
   const basicoNuevo = nuevo && inventarioFase1({ modulos })
   const radarNuevo = useNuevo('espacio_radar')
   // 05-12 (el dueño): se quita SOLO al tocar el ícono de Inventario (como el Radar). Antes bastaba con estar en una pantalla
@@ -66,7 +66,7 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
         const urgente = o.id === 'automatizaciones' && urgentesAuto > 0
         const ayuda = `${NOMBRES[o.id]}${urgente ? `: ${partes.join(', ')}` : ''}${o.id === 'inventario' && basicoNuevo ? ' (nuevo: se llena solo con tus ventas de MercadoLibre)' : ''}`
         return (
-          <Link key={o.id} href={o.href} onClick={o.id === 'inventario' && basicoNuevo ? () => vistoNuevo('espacio_inventario') : undefined} aria-current={activo ? 'page' : undefined} aria-label={activo ? undefined : ayuda}
+          <Link key={o.id} href={o.href} onClick={o.id === 'inventario' && basicoNuevo ? () => vistoNuevo('espacio_inventario2') : undefined} aria-current={activo ? 'page' : undefined} aria-label={activo ? undefined : ayuda}
             className={`group relative flex h-8 items-center gap-1.5 rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
               activo ? 'bg-white px-2.5 text-neutral-900 shadow-sm' : 'px-2 text-neutral-500 hover:bg-white/70 hover:text-neutral-800'}`}>
             <Icono de={o.id} />

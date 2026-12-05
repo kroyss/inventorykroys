@@ -12,7 +12,6 @@ import { GET as grafico } from '@/app/api/reports/chart-data/route'
 import type { Summary, ChartData } from '@/components/dashboard/DashboardAdmin'
 import type { AccionesInicioConfig } from '@/components/dashboard/AccionesInicio'
 import PrimerosPasos from '@/components/dashboard/PrimerosPasos'
-import { VistoNuevo } from '@/components/ui/Nuevo'
 
 export const metadata = { title: 'Inicio' }
 
@@ -29,8 +28,8 @@ export default async function DashboardPage() {
       low_stock_alerts: 0, no_stock: 0, pending_sales: 0, in_transit: 0, remate_count: 0, reposicion_count: 0, last_month_sales_amount: 0, last_month_profit_amount: 0 }
     const sinAcciones: AccionesInicioConfig = { country, ventas: false, porConfirmar: false, despachos: false, verificarPagos: false, compras: false,
       comprasEtapas: false, comprasEditar: false, importaciones: false, inventario: false, reponer: false, tasa: null }
-    return <><VistoNuevo clave="espacio_inventario" />
-      <DashboardAdmin inicial={{ summary: vacio, chart }} country={country} bonos={false} reportes={puede(session!.user, 'ver_reportes')} acciones={sinAcciones} faseUno /></>
+    // 05-12: el punto verde de Inventario ya no se quita aquí (solo al tocar el ícono, EspacioSwitcher).
+    return <DashboardAdmin inicial={{ summary: vacio, chart }} country={country} bonos={false} reportes={puede(session!.user, 'ver_reportes')} acciones={sinAcciones} faseUno />
   }
 
   // 14-11: el bono se ve con el módulo Y el permiso «Ver el bono» (cada empleado por separado; el admin siempre).

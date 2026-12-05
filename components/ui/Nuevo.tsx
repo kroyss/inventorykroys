@@ -30,7 +30,8 @@ export const NUEVOS = {
   // 05-12: punto verde en los íconos de Inventario (Básico) y Radar del selector de espacios; se quita al primer clic.
   // Claves nuevas (antes inventario_basico / radar_menu): en los navegadores donde ya se había entrado no volvía a salir
   // aunque la cuenta recién recibiera el Básico (el 05-12 se prendió a todos los de Automatizaciones).
-  espacio_inventario: '2027-01-05',
+  // espacio_inventario2: renombrada el 05-12 a la tarde para que vuelva a salir a quien la perdió sin tocar el ícono.
+  espacio_inventario2: '2027-01-05',
   espacio_radar: '2027-01-05',
   // 28-11: Modo Total en Mensajes abierto a todos. Tres marcas en cadena (pedido del dueño): el menú «Mensajes» se
   // quita al entrar a Mensajes, «Configuración» al abrirla y «Mi IA» al tocarla. Solo quien puede usar Mi IA.

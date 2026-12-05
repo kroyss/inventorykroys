@@ -45,7 +45,7 @@ const PANTALLAS = MANUAL === 'automatizaciones' ? PANTALLAS_AUTO : MANUAL === 'b
   await ctx.addInitScript(() => { try { sessionStorage.setItem('bienvenida_pospuesta', '1') } catch {} })
   // Sin las marcas «Nuevo» (se van solas en unas semanas; en la captura quedarían para siempre)
   await ctx.addInitScript(() => { try { ['actualizar', 'manual_automatizaciones', 'mis_publicaciones', 'preparar', 'reponer', 'mi_ia', 'seguimiento', 'config_mensajes',
-      'precio_vs_ml', 'calificar_mensajes', 'catalogo_pdf', 'presupuestos', 'espacio_inventario', 'espacio_radar', 'modo_total_menu',
+      'precio_vs_ml', 'calificar_mensajes', 'catalogo_pdf', 'presupuestos', 'espacio_inventario2', 'espacio_radar', 'modo_total_menu',
       'modo_total_config', 'modo_total_mi_ia']
     .forEach(c => localStorage.setItem('nuevo:' + c, '1')) } catch {} })
   const page = await ctx.newPage()
