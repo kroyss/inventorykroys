@@ -55,9 +55,10 @@ export async function avisoInventario(organizacionId: number, esAdmin: boolean):
   }
 
   // Terminó sin Completo: mientras se guardan los datos, un recordatorio discreto que se cierra por la semana.
-  // 05-12 (el dueño): con el Inventario Básico NO sale (vuelve al Básico; los 60 días ya se avisaron 3 días antes del fin).
+  // 05-12 (el dueño): sale solo para las pruebas activadas desde el cambio a «Básico para todos»; a las 3 viejas se les
+  // borró inventario_prueba_hasta (pueden volver a activarla), así que no tienen este aviso.
   const guarda = datosHasta(i.hasta)
-  if (i.conInventario || i.basico || guarda < hoy) return null
+  if (i.conInventario || guarda < hoy) return null
   const cerrar = `fin-inventario:${semana}`
   return { id: 'inventario-fin', nivel: 'gris', orden: 74, cerrar, nodo: (
     <AvisoCerrable llave={cerrar} clase="bg-neutral-50 border-neutral-200 text-neutral-600 text-xs py-1.5">

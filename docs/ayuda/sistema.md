@@ -127,7 +127,7 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   Con tu plan elegido, abajo sale la invitación al plan siguiente (**¿Pasas a…?**, con lo que suma y **Ver <plan>**);
   los planes «Próximamente» no se ofrecen. **Mejorar mi plan** también muestra lo que ganas.
 - **Prueba de Inventario 15 días** (Modo Completo): se activa desde **Inventario → Modo Completo ✦** (solo el
-  administrador, una sola vez, siempre 15 días). Desde el 05-12-2026 ya **no se ofrece en los avisos de arriba** (antes
+  administrador, una sola vez, siempre 15 días; las pruebas de antes del 05-12-2026 no cuentan: quien la tuvo puede volver a activarla). Desde el 05-12-2026 ya **no se ofrece en los avisos de arriba** (antes
   salían «Prueba Inventario 15 días gratis» y «📦 Activa Prueba Inventario Gratis»): todas las cuentas con Automatizaciones
   tienen el Inventario Básico y desde ahí la activan si quieren. Mientras corre, arriba una línea gris con los días que
   quedan (y en Mi plan); **3 días antes** el aviso pasa a ámbar con el monto para pasar a Completo, y llega una línea en
