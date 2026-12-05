@@ -124,7 +124,10 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
                           ORDER BY o.fecha LIMIT 1) o ON true
        WHERE p.envio_metodo = 'Envío Gratis' AND p.guia IS NOT NULL AND p.guia <> ''
          AND p.fecha_orden >= $1::date AND p.fecha_orden < $2::date
-         AND NOT EXISTS (SELECT 1 FROM despacho_etiquetas e WHERE e.guia = p.guia OR e.venta = p.venta)
+         -- 04-12 (rapidez, 4,3 s → 25 ms en SolucionesMC): NOT IN con las guías y ventas leídas UNA vez (hashed). El NOT EXISTS
+         -- con «guía OR venta» recorría todas las etiquetas por cada pago (no hay índice por guía y el plan esperaba 1 pago).
+         AND p.guia NOT IN (SELECT e.guia FROM despacho_etiquetas e WHERE e.guia IS NOT NULL)
+         AND (p.venta IS NULL OR p.venta NOT IN (SELECT e.venta FROM despacho_etiquetas e WHERE e.venta IS NOT NULL))
        ORDER BY p.guia, p.fecha_orden`, [desde, hasta])
     rows.push(...extra)
   }

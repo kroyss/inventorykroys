@@ -22,6 +22,8 @@ export default async function PromocionesPage({ searchParams }: { searchParams: 
   if (session.user.country !== 'VE' || !tieneModulo(session.user, 'promociones') || !puede(session.user, 'promociones')) redirect('/productos')
 
   const db = dbDeSesion(session)
+  // 04-12 (rapidez): la tasa y los Ajustes van por su propia conexión: arrancan junto con las consultas, no al final.
+  const tasaP = tasaYAjustes()
   const [{ rows: fotos }, { rows: portal }, { rows: vinculados }, { rows: acciones }, { rows: miniaturas }] = await Promise.all([
     db.query(`SELECT c.conexion_id, x.nickname, c.datos, c.error, c.actualizado_at
               FROM ml_promociones_cache c JOIN ml_conexiones x ON x.id = c.conexion_id
@@ -126,7 +128,7 @@ export default async function PromocionesPage({ searchParams }: { searchParams: 
     <PublicacionesMLTabs user={session.user} actual="promociones" />
     <PromocionesClient
       conProductos={!inventarioFase1(session.user)}
-      inicialTasa={await tasaYAjustes()}
+      inicialTasa={await tasaP}
       pausas={pausas}
       filas={filas}
       campanas={[...campanas.values()]}
