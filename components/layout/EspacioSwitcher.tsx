@@ -32,11 +32,11 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
   const actual = espacioActual(pathname, modulos)
   const avisos = useAvisos()
   // 03-12: punto verde en Inventario para quien recibió el Inventario Básico (se quita al entrar la primera vez).
-  const nuevo = useNuevo('inventario_basico')
+  const nuevo = useNuevo('espacio_inventario')
   const basicoNuevo = nuevo && inventarioFase1({ modulos })
-  const radarNuevo = useNuevo('radar_menu')
+  const radarNuevo = useNuevo('espacio_radar')
   // Cualquier pantalla del espacio Inventario cuenta como «ya entró» (un empleado sin el Inicio cae en Reportes o Publicaciones).
-  useEffect(() => { if (basicoNuevo && actual === 'inventario') vistoNuevo('inventario_basico') }, [basicoNuevo, actual])
+  useEffect(() => { if (basicoNuevo && actual === 'inventario') vistoNuevo('espacio_inventario') }, [basicoNuevo, actual])
   const urgentesAuto = avisos.preguntas + avisos.mensajes + avisos.negativas
   // 21-11 (el dueño: un «3» gris por guías y calificaciones se leía como urgente): en el interruptor solo un PUNTO ROJO
   // si hay algo urgente (preguntas, mensajes, negativas) y nada en los demás casos (guías, despachos y por calificar
@@ -86,15 +86,14 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
         )
       })}
       {radar && (
-        <a href="/api/radar/entrar" target="_blank" rel="noopener" onClick={() => vistoNuevo('radar_menu')}
+        <a href="/api/radar/entrar" target="_blank" rel="noopener" onClick={() => vistoNuevo('espacio_radar')}
           aria-label={`Radar de Oportunidades${radarNuevo ? ' (nuevo)' : ''} (abre en otra pestaña)`}
           className="group relative flex h-8 items-center rounded-md px-2 text-neutral-500 transition-colors hover:bg-white/70 hover:text-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60">
           <Icono de="radar" />
-          {radarNuevo && (
-            <span aria-hidden className="absolute -right-1.5 -top-1.5 rounded-full bg-lime-100 px-1 text-[9px] font-semibold uppercase leading-[14px] text-lime-800 ring-2 ring-neutral-100">Nuevo</span>
-          )}
+          {/* 05-12 (el dueño): el mismo punto verde que Inventario (antes una pastilla «Nuevo»). */}
+          {radarNuevo && <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-neutral-100" />}
           <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-focus-visible:opacity-100">
-            Radar ↗ (abre en otra pestaña)
+            Radar ↗{radarNuevo ? ' (nuevo)' : ''} (abre en otra pestaña)
           </span>
         </a>
       )}

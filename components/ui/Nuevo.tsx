@@ -27,10 +27,11 @@ export const NUEVOS = {
   catalogo_pdf: '2026-12-24',
   // 03-12: Presupuestos para todos los que llevan Inventario (antes solo SolucionesMC) y en el Inventario Básico.
   presupuestos: '2027-01-03',
-  // 03-12: Inventario Básico (el espacio Inventario llenado solo con MercadoLibre) para todos los de Automatizaciones.
-  inventario_basico: '2027-01-03',
-  // 05-12: ícono del Radar en el selector de espacios (se quita al primer clic).
-  radar_menu: '2027-01-05',
+  // 05-12: punto verde en los íconos de Inventario (Básico) y Radar del selector de espacios; se quita al primer clic.
+  // Claves nuevas (antes inventario_basico / radar_menu): en los navegadores donde ya se había entrado no volvía a salir
+  // aunque la cuenta recién recibiera el Básico (el 05-12 se prendió a todos los de Automatizaciones).
+  espacio_inventario: '2027-01-05',
+  espacio_radar: '2027-01-05',
   // 28-11: Modo Total en Mensajes abierto a todos. Tres marcas en cadena (pedido del dueño): el menú «Mensajes» se
   // quita al entrar a Mensajes, «Configuración» al abrirla y «Mi IA» al tocarla. Solo quien puede usar Mi IA.
   modo_total_menu: '2026-12-01',

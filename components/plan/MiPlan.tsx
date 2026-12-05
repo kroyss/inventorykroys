@@ -3,7 +3,7 @@
 // Mi plan (02-11-2026, migración 141): el cliente ve su estado y lo que paga según sus ventas, paga por Pago Móvil o
 // Binance, adjunta la captura y la referencia, y sigue el estado de su pago. El dueño lo aprueba en Plataforma → Cobros.
 // `acceso`: entra desde /renovar (cuenta vencida, sin sesión) con el acceso firmado de /api/mi-plan/entrar.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CobroFila, SituacionPlan } from '@/lib/cobros'
 import { RECARGAS_IA, pierdeAlBajar, ganaAlSubir, planSiguiente } from '@/lib/planes'
 import QueEsRadar from './QueEsRadar'
@@ -61,7 +61,9 @@ function Lista({ items, cls }: { items: string[]; cls: string }) {
   )
 }
 
-export default function MiPlan({ acceso }: { acceso?: string }) {
+// 05-12 (el dueño): desde el Radar («Agregar PRO») llega con ?compra=radar_pro: con plan activo abre «Agregar Radar PRO»;
+// en prueba (todavía sin plan) deja marcado el Radar PRO junto al plan.
+export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: 'radar_pro' }) {
   const [s, setS] = useState<SituacionPlan | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [plan, setPlan] = useState<string>('automatizaciones')
@@ -78,6 +80,7 @@ export default function MiPlan({ acceso }: { acceso?: string }) {
   const [archivo, setArchivo] = useState<File | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [cambiarPlan, setCambiarPlan] = useState(false)
+  const pedidoAplicado = useRef(false)
   const headers = useMemo((): Record<string, string> => (acceso ? { 'x-renovar': acceso } : {}), [acceso])
 
   const cargar = useCallback(async () => {
@@ -85,7 +88,12 @@ export default function MiPlan({ acceso }: { acceso?: string }) {
     if (!r?.ok) { setError(r ? ((await r.json().catch(() => ({}))).error ?? 'No se pudo cargar tu plan') : 'Sin conexión'); return }
     const d = await r.json() as SituacionPlan
     setS(d); setPlan(d.planSugerido); setMejora(d.mejoras[0]?.plan ?? '')
-  }, [headers])
+    if (pedido === 'radar_pro' && !pedidoAplicado.current) {
+      pedidoAplicado.current = true
+      if (d.radarProCompra) setCompra('radar_pro')
+      else if (!d.soloRadar) setConPro(true)
+    }
+  }, [headers, pedido])
   useEffect(() => { cargar() }, [cargar])
 
   // Captura: botón, arrastrar o pegar (Ctrl+V), con vista previa antes de enviar (12-11).

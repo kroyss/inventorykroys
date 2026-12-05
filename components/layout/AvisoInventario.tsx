@@ -1,15 +1,12 @@
 import Link from '@/components/ui/Link'
 import { currentDate } from '@/lib/tz'
-import { PLANES } from '@/lib/planes'
 import {
-  AVISAR_INVENTARIO_DESDE, DIAS_DATOS_INVENTARIO, DIAS_PRUEBA_INVENTARIO, datosHasta, fmtUsd, hastaSiActiva, infoInventario, ofertaPorPrueba, pasarACompleto, puedeActivar,
+  AVISAR_INVENTARIO_DESDE, DIAS_DATOS_INVENTARIO, datosHasta, fmtUsd, infoInventario, ofertaPorPrueba, pasarACompleto,
 } from '@/lib/pruebaInventario'
-import AvisoInventarioOferta from './AvisoInventarioOferta'
 import AvisoCerrable from './AvisoCerrable'
 import type { ItemAviso } from './AvisosLista'
 
 // Prueba de Inventario (21-11-2026, mig. 193) en «Avisos de tu cuenta» (AvisosArriba). Solo al admin de la organización:
-//  · oferta (Plataforma → «Ofrecer Inventario»): rota con las otras ofertas (Radar PRO); ✕ la cierra por la semana;
 //  · prueba corriendo: línea gris con los días que quedan; desde 3 días antes, ámbar con el monto para pasar a Completo;
 //  · pago de Completo en revisión: verde;
 //  · prueba terminada sin Completo: hasta cuándo se guardan los datos (se cierra por la semana).
@@ -30,19 +27,8 @@ export async function avisoInventario(organizacionId: number, esAdmin: boolean):
   // Y con la prueba de Inventario corriendo, el aviso de la prueba de la cuenta ya dice cuándo vence todo (mismo día).
   if (i.estado === 'prueba' && i.hasta && i.quedan != null && i.quedan >= 0) return null
 
-  // 03-12: el Básico puede activarla desde Modo Completo (/inventario-completo); el aviso de arriba sigue solo con la oferta.
-  if (i.oferta && puedeActivar(i)) {
-    const hasta = hastaSiActiva(i, hoy)
-    // Lo que pagaría al terminar la prueba (si su plan sigue después de ella).
-    const m = pasarACompleto({ ...i, hasta }, hoy)
-    const incluye = PLANES.find(p => p.id === 'completo')?.incluye ?? []
-    const cerrar = `oferta-inventario:${semana}`
-    return { id: 'oferta-inventario', nivel: 'info', orden: 78, oferta: true, cerrar, nodo: (
-      <AvisoInventarioOferta llave={cerrar} hasta={ddmm(hasta)} incluye={incluye} dias={DIAS_PRUEBA_INVENTARIO} diasDatos={DIAS_DATOS_INVENTARIO}
-        monto={m ? fmtUsd(m.monto) : null} planHasta={i.planHasta ? ddmm(i.planHasta) : null} />
-    ) }
-  }
-
+  // 05-12 (el dueño): sin la franja «Prueba Inventario 15 días gratis»: todos tienen el Inventario Básico y la prueba se
+  // activa desde Inventario → Modo Completo (/inventario-completo).
   if (!i.hasta || i.quedan == null || i.plan === 'completo') return null
 
   if (i.quedan >= 0) {

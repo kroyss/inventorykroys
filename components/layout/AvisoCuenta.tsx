@@ -5,9 +5,6 @@ import { corteQueLeToca } from '@/lib/fundadoresCorte'
 import { textoCorte } from '@/lib/fundadoresCortes'
 import AvisoCorte from './AvisoCorte'
 import ContactoDudas from './ContactoDudas'
-import ProbarInventario from './ProbarInventario'
-import { PLANES } from '@/lib/planes'
-import { OFERTA_PRUEBA_DESDE, OFERTA_PRUEBA_HASTA } from '@/lib/pruebaInventario'
 import type { ItemAviso } from './AvisosLista'
 
 // Aviso arriba de todas las pantallas sobre la cuenta de la organización (lib/cuenta.ts):
@@ -21,8 +18,8 @@ import type { ItemAviso } from './AvisosLista'
 // 25-11 (el dueño): los avisos de la PRUEBA llevan «¿Dudas? Escríbenos aquí · Telegram · Instagram» (ContactoDudas);
 // 25-11 también el de vencimiento del PLAN pagado (texto corto «¿Dudas?» para no saturar).
 // 30-11 (el dueño): el ámbar se acorta (fecha + Pagar + ¿Dudas?); «si no pagas se pausa…» queda para el rojo (mañana/hoy).
-// Y en los últimos 7 a 2 días de la PRUEBA, el admin sin Inventario ve «📦 Activa Prueba Inventario Gratis →»
-// (ProbarInventario, lib/pruebaInventario.ts): va dentro de este aviso porque arriba se ve una sola franja.
+// 05-12 (el dueño): ya NO se ofrece la prueba de Inventario en los avisos (antes «📦 Activa Prueba Inventario Gratis →»
+// en los últimos días de la prueba): todos tienen el Inventario Básico y la activan desde Inventario → Modo Completo.
 // 05-12 (el dueño): en la MISMA línea del vencimiento va el Radar: «Tu prueba gratis y la del Radar vencen…», «Tu plan y tu
 // Radar PRO vencen…» o, si el PRO pagado sigue después, «…; Radar PRO hasta el …». Si solo vence el Radar PRO (plan lejos),
 // una línea compacta propia (AvisoRadarPro). Solo si la cuenta tiene el Radar (módulo 'radar').
@@ -33,8 +30,8 @@ function diaSiguiente(f: string) {
   const d = new Date(`${f}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10)
 }
 
-function AvisoVence({ que, hasta, quedan, esAdmin, inventario, radar = false, radarPro = null }: {
-  que: 'prueba' | 'plan'; hasta: string; quedan: number; esAdmin: boolean; inventario?: string[] | null
+function AvisoVence({ que, hasta, quedan, esAdmin, radar = false, radarPro = null }: {
+  que: 'prueba' | 'plan'; hasta: string; quedan: number; esAdmin: boolean
   radar?: boolean; radarPro?: string | null
 }) {
   const rojo = quedan <= 1
@@ -49,8 +46,6 @@ function AvisoVence({ que, hasta, quedan, esAdmin, inventario, radar = false, ra
       {sujeto} {cuando}{proDespues && <>; Radar PRO hasta el <b>{ddmm(radarPro!)}</b></>}.
       {rojo && <> Si no pagas, el {ddmm(diaSiguiente(hasta))} la cuenta se pausa; tus datos se conservan.</>}{' '}
       {esAdmin ? <Link href="/mi-plan" className="underline font-semibold whitespace-nowrap">Pagar mi plan →</Link> : '(El pago lo hace el administrador de la cuenta.)'}
-      {inventario && <> <span className="whitespace-nowrap">·</span> <ProbarInventario hasta={ddmm(hasta)} incluye={inventario}
-        claseBoton="font-semibold text-sky-800 underline underline-offset-2 hover:text-sky-950" /></>}
       {' '}<span className="whitespace-nowrap">·</span> <ContactoDudas />
     </div>
   )
@@ -89,9 +84,6 @@ export async function avisoCuenta(organizacionId: number, esAdmin: boolean): Pro
             EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = organizaciones.id AND 'radar' = ANY(e.modulos)) AS con_radar,
             CASE WHEN radar_pro_hasta >= (NOW() AT TIME ZONE 'America/Caracas')::date THEN to_char(radar_pro_hasta, 'YYYY-MM-DD') END AS radar_pro,
             radar_pro_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date AS radar_pro_quedan,
-            -- 30-11: ¿le toca la oferta de Inventario de las cuentas en prueba? (nunca lo probó y no lo tiene)
-            (inventario_prueba_hasta IS NULL AND NOT EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = organizaciones.id
-               AND 'inventario' = ANY(e.modulos))) AS sin_inventario
      FROM organizaciones WHERE id = $1`, [organizacionId]).catch(() => ({ rows: [] }))
   if (o?.interna) return null   // cuenta interna (mig. 172): no vence
   // Plan pagado (mig 138): aviso desde AVISAR_DESDE días antes; al día siguiente del vencimiento se pausa sola.
@@ -122,8 +114,6 @@ export async function avisoCuenta(organizacionId: number, esAdmin: boolean): Pro
     ) }
   }
   if (quedan < 0) return null
-  const inventario = esAdmin && o.sin_inventario && quedan >= OFERTA_PRUEBA_HASTA && quedan <= OFERTA_PRUEBA_DESDE
-    ? PLANES.find(p => p.id === 'completo')?.incluye ?? [] : null
   if (quedan > AVISAR_DESDE) {
     const total = o.fundador ? DIAS_PRUEBA.fundador : DIAS_PRUEBA.normal
     // Recién empezados (hoy o ayer): confirmación en verde.
@@ -138,12 +128,10 @@ export async function avisoCuenta(organizacionId: number, esAdmin: boolean): Pro
     return { id: 'prueba', nivel: 'gris', orden: 70, nodo: (
       <div className="bg-neutral-50 border-b border-neutral-200 text-neutral-600 text-center text-xs py-1.5 px-4">
         {o.fundador ? 'Prueba gratis de Fundador' : 'Prueba gratis'}: quedan <b className="num">{quedan} días</b> (hasta el {ddmm(o.hasta)}).{' '}
-        {inventario && <><ProbarInventario hasta={ddmm(o.hasta)} incluye={inventario}
-          claseBoton="font-semibold text-sky-800 underline underline-offset-2 hover:text-sky-950" />{' '}<span className="whitespace-nowrap">·</span>{' '}</>}
         <ContactoDudas />
       </div>
     ) }
   }
   if (o.en_revision) return { id: 'revision', nivel: 'verde', orden: 45, nodo: <AvisoPagoEnRevision /> }
-  return { id: 'vence', nivel: quedan <= 1 ? 'rojo' : 'ambar', orden: quedan <= 1 ? 15 : 40, nodo: <AvisoVence que="prueba" hasta={o.hasta} quedan={quedan} esAdmin={esAdmin} inventario={inventario} radar={o.con_radar} /> }
+  return { id: 'vence', nivel: quedan <= 1 ? 'rojo' : 'ambar', orden: quedan <= 1 ? 15 : 40, nodo: <AvisoVence que="prueba" hasta={o.hasta} quedan={quedan} esAdmin={esAdmin} radar={o.con_radar} /> }
 }

@@ -487,8 +487,10 @@ salen ordenados por los que más venden.
 plan. Al contratar el plan, el **primer mes de PRO va de regalo**. Con PRO tienes todo: los **sellos**, el **techo de
 ganancia**, los filtros que arman la lista corta (Candidatos fuertes, Sostenido, En alza, Demanda, Bajó de precio,
 ventas, reordenar), los **productos nuevos del mes** (los que trajo la barrida de este mes), los precios del panel de
-**Competencia** y la página de **Tendencias**. Arriba del catálogo se ve hasta cuándo lo tienes. Para contratarlo se
-escribe por Telegram (t.me/elcomerciantedigital).
+**Competencia** y la página de **Tendencias**. Arriba del catálogo se ve hasta cuándo lo tienes. **Para contratarlo:**
+en Radar Gratis, el aviso de arriba (**Agregar PRO →**, o **Renovar PRO →** si ya venció) y el recuadro **Señales PRO**
+junto a los filtros (**Agregar PRO**) llevan a **Mi plan** del sistema con **Agregar Radar PRO** ya elegido; en la prueba
+de la cuenta, el PRO queda marcado para pagarlo junto con el plan (05-12-2026; antes se escribía por Telegram).
 
 | | Gratis (todos los días) | PRO (todos los días) |
 |---|---|---|

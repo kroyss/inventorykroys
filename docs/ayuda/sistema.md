@@ -38,7 +38,7 @@ empresa tiene los dos). El espacio donde estás va marcado con su nombre; el otr
 algo **urgente** (preguntas, mensajes o calificaciones negativas) lleva un **punto rojo**; lo que puede esperar (guías,
 despachos, por calificar) no se marca aquí: tiene su número adentro, en cada menú. Un clic cambia; al pasar el mouse
 dice cuál es y, si hay algo urgente, qué («Automatiza: 2 preguntas, 1 mensaje»). En el celular se ven solo los dos íconos (el
-marcado es donde estás). Si tienes el **Radar** (prueba o plan), a su lado está su **ícono** (con la marca «Nuevo» hasta el primer clic): lo abre en otra pestaña, ya con tu sesión. También está en el menú de tu cuenta (arriba a la derecha): **Radar ↗**.
+marcado es donde estás). Si tienes el **Radar** (prueba o plan), a su lado está su **ícono** (con un **punto verde** hasta el primer clic): lo abre en otra pestaña, ya con tu sesión. También está en el menú de tu cuenta (arriba a la derecha): **Radar ↗**.
 
 **Inicio de Automatizaciones** (el primer botón del menú de Automatizaciones):
 - **Primeros pasos** (20-11-2026; arriba, solo para quien conecta las cuentas de ML): una lista corta que se marca sola.
@@ -126,28 +126,20 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   mayor. Si eliges uno mayor, en verde **«Con <plan> ganas:»** y cuánto más al mes (con tu escalón, ciclo y descuento).
   Con tu plan elegido, abajo sale la invitación al plan siguiente (**¿Pasas a…?**, con lo que suma y **Ver <plan>**);
   los planes «Próximamente» no se ofrecen. **Mejorar mi plan** también muestra lo que ganas.
-- **Prueba de Inventario 15 días** (21-11-2026; por ahora solo para algunas cuentas que ya pagan, se la damos nosotros): arriba sale
-  **«Nuevo · Prueba Inventario 15 días gratis»** con **Probar gratis** (solo al administrador). Se abre una ventana con
-  lo que incluye, hasta cuándo es gratis y cuánto pagarías si sigues; **Activar prueba gratis** la prende al instante
-  y te lleva a Inicio de Inventario, con **Primeros pasos** (importar tus productos desde ML, costos, stock). Todo lo
-  demás sigue igual (Pagos ME queda en Automatiza y además en Ventas → Por confirmar). Es **una sola vez** y **siempre
-  15 días**. Mientras corre, arriba una línea gris con los días que quedan (y en Mi plan); **3 días antes** el aviso
-  pasa a ámbar con el monto para pasar a Completo, y llega una línea en tu resumen diario de Telegram. **Para seguir:**
-  Mi plan → **Mejorar mi plan** → Completo: pagas la diferencia entre tu plan y Completo **solo por los días que le
-  quedan a tu plan, contados desde que termina la prueba** (pagar antes no te quita días gratis), con tu descuento
-  (Fundador −30 %, que no se suma con el trimestral; o trimestral −10 %). En tu próxima renovación pagas Completo.
-  **Si no sigues**, al día siguiente del fin se apaga solo y vuelves a Automatiza como antes; tus datos (productos,
-  movimientos) se guardan 60 días: si pasas a Completo en ese tiempo, vuelve todo. **Si tu plan vence durante la
-  prueba** y no lo renuevas, se pausa toda la cuenta como siempre (datos guardados); si lo renuevas, la prueba sigue
-  hasta su fecha, o renuévalo directamente en Completo para quedarte con Inventario.
-- **Inventario en tu prueba gratis** (30-11-2026): en los **últimos 7 días** de tu prueba gratis (no el último día),
-  el administrador ve en el aviso de arriba **«📦 Activa Prueba Inventario Gratis →»** (si todavía no tiene
-  Inventario). La ventana dice qué incluye, que es gratis **hasta el mismo día que vence tu prueba** y cuánto cuesta
-  **Completo** al mes en tu escalón. **Activar prueba gratis** lo prende al instante y te lleva a **Importar desde ML**
-  (marcas tus publicaciones, pones su costo y ves cuánto te queda de cada venta). Es una sola vez. **Al pagar:** con
-  Inventario prendido, **Mi plan te sugiere Completo**; si eliges Automatizaciones o Esencial ves «dejas de tener…» y
-  Inventario se apaga al día siguiente del fin de la prueba, sin días extra (tus datos se guardan 60 días). Si no
-  pagas, se pausa toda la cuenta como siempre.
+- **Prueba de Inventario 15 días** (Modo Completo): se activa desde **Inventario → Modo Completo ✦** (solo el
+  administrador, una sola vez, siempre 15 días). Desde el 05-12-2026 ya **no se ofrece en los avisos de arriba** (antes
+  salían «Prueba Inventario 15 días gratis» y «📦 Activa Prueba Inventario Gratis»): todas las cuentas con Automatizaciones
+  tienen el Inventario Básico y desde ahí la activan si quieren. Mientras corre, arriba una línea gris con los días que
+  quedan (y en Mi plan); **3 días antes** el aviso pasa a ámbar con el monto para pasar a Completo, y llega una línea en
+  tu resumen diario de Telegram. **Para seguir:** Mi plan → **Mejorar mi plan** → Completo: pagas la diferencia entre tu
+  plan y Completo **solo por los días que le quedan a tu plan, contados desde que termina la prueba** (pagar antes no te
+  quita días gratis), con tu descuento (Fundador −30 %, que no se suma con el trimestral; o trimestral −10 %). En tu
+  próxima renovación pagas Completo. **Si no sigues**, al día siguiente del fin se apaga solo y vuelves al Inventario
+  Básico; tus datos (productos, movimientos) se guardan 60 días: si pasas a Completo en ese tiempo, vuelve todo. **Si tu
+  plan vence durante la prueba** y no lo renuevas, se pausa toda la cuenta como siempre (datos guardados); si lo
+  renuevas, la prueba sigue hasta su fecha, o renuévalo directamente en Completo para quedarte con Inventario. **En tu
+  prueba gratis de la cuenta**, la de Inventario va gratis hasta el mismo día que vence tu prueba; al pagar con
+  Inventario prendido, Mi plan te sugiere Completo.
 - **Cuenta solo del Radar:** si te registraste desde radar.elcomerciantedigital.com, tu cuenta entra solo al
   Radar; si intentas entrar al Sistema te lo indica. Para usar el Sistema, escríbenos.
 - **Radar mensual (solo Radar):** el registro del Radar está siempre abierto. Desde el 18-11-2026 el registro invita a **probarlo
@@ -207,7 +199,7 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
   y cabina). **Radar PRO** (sellos, filtros, productos nuevos del mes, Competencia, Tendencias) es **todos los días** (desde el 05-12-2026; antes solo sábado y domingo) por **+$6 al mes**; el primer mes de PRO va de regalo **solo una vez, en tu primer plan**
   (si renuevas, o suspendes y vuelves, ya no). Los demás meses se pagan ($6 cada uno, sin descuento): al pagar el plan
   marca **«Agregar Radar PRO»** (en el trimestral con regalo, los meses 2 y 3: +$12), o después, con el plan activo, en
-  **Mi plan → Agregar Radar PRO** (1 mes, cada uno a continuación del que ya tengas). Quien tiene el Radar (prueba o plan) ve su **ícono** junto a Inventario y Automatiza, arriba a la izquierda (con la marca **«Nuevo»** hasta el primer clic): abre el Radar en otra pestaña, ya con su sesión. El ícono (y «Radar» en tu menú) entra directo, sin volver a
+  **Mi plan → Agregar Radar PRO** (1 mes, cada uno a continuación del que ya tengas). Desde el Radar, **Agregar PRO** abre Mi plan con esa opción ya elegida. Quien tiene el Radar (prueba o plan) ve su **ícono** junto a Inventario y Automatiza, arriba a la izquierda (con un **punto verde** hasta el primer clic): abre el Radar en otra pestaña, ya con su sesión. El ícono (y «Radar» en tu menú) entra directo, sin volver a
   escribir la clave. Sin plan, el Radar queda en
   solo lectura (ve lo que guardó).
 - **Vencimiento del plan:** el plan queda pagado hasta una fecha. Los últimos 5 días aparece un aviso arriba de
@@ -1341,7 +1333,7 @@ una está en [Notas ⓘ de cada pantalla](#20-notas--de-cada-pantalla).
 
 - **Qué es el Inventario Básico:** el mismo espacio Inventario, pero **se llena solo con lo que ya está en tu MercadoLibre**: no
   cargas productos, no registras ventas ni llevas stock. Arriba, en el selector de espacios, sale **Inventario** como
-  siempre (con un punto verde hasta que entras la primera vez). Viene con
+  siempre (con un **punto verde** hasta que entras la primera vez). Viene con
   Automatizaciones. Al entrar al sistema llegas a **Automatiza** (con el Modo Completo, al Inicio del Inventario); si abres una pantalla que es solo del Completo (Ventas, Productos, Compras…), también te lleva a Automatiza. En el
   celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y ✦** (Modo Completo, solo el símbolo) (lo demás en **Más**).
 
