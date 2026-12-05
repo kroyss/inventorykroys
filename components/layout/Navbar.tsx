@@ -20,14 +20,26 @@ export default async function Navbar() {
   const role    = session?.user.role    ?? 'user'
   const country = session?.user.country ?? 'VE'
   const empresas = session?.user.id ? await empresasDeUsuario(session.user.id) : []
-  // Espacios: Automatizaciones si la empresa tiene alguno de sus módulos; Radar si la
-  // cuenta tiene ese producto (users.productos).
+  // Espacios: Automatizaciones si la empresa tiene alguno de sus módulos; Radar (ícono y «Radar ↗») con la MISMA regla
+  // con que el Radar deja entrar (cuenta_para_login, mig. 186): el producto en users.productos, o una empresa suya con el
+  // módulo radar, siendo admin o con permiso ver_radar, y la organización activa/propietaria o en prueba vigente.
+  // 05-12: antes miraba solo users.productos y no le salía a nadie.
   const modulos = session?.user.modulos ?? []
   const conAutomatizaciones = MODULOS_AUTOMATIZACIONES.some(m => modulos.includes(m))
   const { rows: [cuenta] } = session?.user.id
-    ? await dbGlobal().query(`SELECT productos FROM users WHERE id = $1`, [session.user.id])
-    : { rows: [] as { productos: string[] }[] }
-  const conRadar = !!cuenta?.productos?.includes('radar')
+    ? await dbGlobal().query(
+      `SELECT 'radar' = ANY (u.productos) OR EXISTS (
+                SELECT 1 FROM usuario_empresas ue
+                JOIN empresas e ON e.id = ue.empresa_id
+                JOIN organizaciones o ON o.id = e.organizacion_id
+                WHERE ue.user_id = u.id AND e.is_active AND 'radar' = ANY (e.modulos)
+                  AND (ue.role = 'admin' OR 'ver_radar' = ANY (COALESCE(ue.permisos, '{}')))
+                  AND (o.estado IN ('propietario', 'activo')
+                       OR (o.estado = 'prueba' AND (o.prueba_hasta IS NULL OR o.prueba_hasta >= (NOW() AT TIME ZONE 'America/Caracas')::date)))
+              ) AS con_radar
+       FROM users u WHERE u.id = $1`, [session.user.id])
+    : { rows: [] as { con_radar: boolean }[] }
+  const conRadar = !!cuenta?.con_radar
   // Empresa de demostración: el menú de la cuenta lleva a /demo (restaurar cada sección).
   const demo = session?.user.empresaId ? await esDemoEmpresa(session.user.empresaId, session.user.country) : false
   // 28-11 (el dueño: cobrar): Mi plan va primero en el menú de la cuenta y avisa cuando al plan o a la prueba le quedan
