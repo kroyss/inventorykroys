@@ -55,8 +55,8 @@ marcado es donde estás). El **Radar** se abre desde el menú de tu cuenta (arri
   instante; ↓ verde si fue más rápido que la semana anterior, ↑ ámbar si más lento) y qué % respondió la IA sola. Si no hubo preguntas, no sale.
 
 **Avisos de tu cuenta** (20-11-2026, arriba de todas las pantallas; 30-11: el ámbar de «vence el …» es corto, fecha +
-**Pagar mi plan**; lo de «si no pagas, la cuenta se pausa» sale en el rojo, mañana y hoy): el vencimiento de la prueba o del plan, el pago en
-revisión, una cuenta de ML desconectada, los créditos de IA bajos o agotados y Radar PRO salen **juntos en un solo
+**Pagar mi plan**; lo de «si no pagas, la cuenta se pausa» sale en el rojo, mañana y hoy; desde el 05-12, si tienes el Radar va en la misma línea: «Tu prueba gratis y la del Radar vencen…», «Tu plan y tu Radar PRO vencen…» o «…; tu Radar PRO va hasta el …»): el vencimiento de la prueba o del plan, el pago en
+revisión, una cuenta de ML desconectada y los créditos de IA bajos o agotados salen **juntos en un solo
 recuadro**: se ve el más importante con su botón y debajo **«Ver N avisos más»** despliega el resto. Los **rojos**
 (cuenta vencida o cortada, ML desconectada, créditos agotados, vence hoy o mañana) **siempre se ven**. Cada aviso sale
 en las mismas condiciones de siempre. Las **ofertas** (la prueba de Inventario, Radar PRO) comparten un mismo lugar y
@@ -152,7 +152,7 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   Radar; si intentas entrar al Sistema te lo indica. Para usar el Sistema, escríbenos.
 - **Radar mensual (solo Radar):** el registro del Radar está siempre abierto. Desde el 18-11-2026 el registro invita a **probarlo
   gratis** («¡Pruébalo gratis!», también en la página de inicio y en los precios del Radar). Después se paga el mes:
-  **$20 al mes** (en noviembre 2026, **$14**, −30%), y ese mes tienes el **Radar PRO todos los días**. Mientras no
+  **$20 al mes** (hasta el 31 de enero de 2027, **$14**, −30%), y ese mes tienes el **Radar PRO todos los días**. Mientras no
   pagas, al entrar al Radar ves 5 productos de ejemplo y el botón **Pagar y activar**, que te lleva a **Mi plan**
   (app.elcomerciantedigital.com/renovar) con tu mismo usuario y contraseña; pagas por Pago Móvil o Binance y, cuando
   lo confirmamos, se abre el Radar completo. Al vencer el mes vuelve la pantalla de pago; si pagas antes, el mes nuevo

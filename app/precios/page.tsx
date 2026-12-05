@@ -52,7 +52,7 @@ const PREGUNTAS = [
 const RADAR_PRECIOS = 'https://radar.elcomerciantedigital.com/precios'
 
 export default async function PreciosPage() {
-  await connection()   // 12-11: el precio del Radar mensual cambia con la fecha (promo de noviembre)
+  await connection()   // 12-11: el precio del Radar mensual cambia con la fecha (promo −30% hasta el 31-01-2027)
   const radarMes = precioRadarMes(currentDate('America/Caracas'))
   const anio = new Date().getFullYear()
   // 02-12: el producto con su rango de precios (de lib/planes.ts) para buscadores y asistentes de IA.

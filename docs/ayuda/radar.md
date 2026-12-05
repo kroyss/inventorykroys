@@ -2,7 +2,7 @@
 
 <!-- INTERNO (se quita antes de mandarlo a la IA, lib/ayuda.ts): fuente del asistente de ayuda del Radar.
 Sale de la pestaña Ayuda del Radar (AnalisisMercadoML/web/app/ayuda/page.tsx): si cambia esa página, actualizar este
-archivo en el mismo cambio. Última revisión: 14-11-2026. -->
+archivo en el mismo cambio. Última revisión: 05-12-2026. -->
 
 **Qué es:** el Radar muestra los productos que más se venden en MercadoLibre Venezuela, categoría por categoría,
 con el **precio real** (pasado a dólar paralelo) y señales de demanda, para decidir qué importar o revender. Se
@@ -474,7 +474,7 @@ Solo lo que ya investigaste, de mejor a peor.
 Elige la categoría en el panel izquierdo y pon **Demanda: Con tendencia**.
 Dentro de ese rubro, lo que la gente busca.
 
-## 11. Planes: Gratis, PRO de fin de semana y solo lectura
+## 11. Planes: Gratis, PRO y solo lectura
 
 El Radar viene con los planes **Automatizaciones** y **Completo** de **El Comerciante Digital** (Esencial no lo trae). La diferencia cabe en una frase: **en Gratis buscas tú;
 en PRO el Radar busca por ti.**
@@ -483,14 +483,14 @@ en PRO el Radar busca por ti.**
 paralelo, el **buscador**, las **categorías**, el filtro de precio y tu **cabina completa**, sin límite. Los productos
 salen ordenados por los que más venden.
 
-**Radar PRO es los sábados y los domingos** (de 00:00 a 23:59, hora de Venezuela) y cuesta **$6 al mes** aparte del
-plan. Al contratar el plan, el **primer mes de PRO va de regalo**. Ese día tienes todo: los **sellos**, el **techo de
+**Radar PRO es todos los días** (desde el 05-12-2026; antes solo sábado y domingo) y cuesta **$6 al mes** aparte del
+plan. Al contratar el plan, el **primer mes de PRO va de regalo**. Con PRO tienes todo: los **sellos**, el **techo de
 ganancia**, los filtros que arman la lista corta (Candidatos fuertes, Sostenido, En alza, Demanda, Bajó de precio,
 ventas, reordenar), los **productos nuevos del mes** (los que trajo la barrida de este mes), los precios del panel de
 **Competencia** y la página de **Tendencias**. Arriba del catálogo se ve hasta cuándo lo tienes. Para contratarlo se
 escribe por Telegram (t.me/elcomerciantedigital).
 
-| | Gratis (todos los días) | PRO (sábado y domingo) |
+| | Gratis (todos los días) | PRO (todos los días) |
 |---|---|---|
 | Catálogo con precio real | Sin los nuevos de este mes | Todo |
 | Buscador, categorías y filtro de precio | Sí | Sí |
@@ -504,11 +504,11 @@ escribe por Telegram (t.me/elcomerciantedigital).
 | Competencia: a cuánto vende cada uno y tu margen | — | Sí |
 | Página de Tendencias | — | Sí |
 
-> **Tu trabajo nunca se toca.** Lo que guardas en la cabina es tuyo para siempre, sin límite. Lo que guardaste un
-sábado lo sigues viendo entre semana, aunque sea un producto nuevo del mes.
+> **Tu trabajo nunca se toca.** Lo que guardas en la cabina es tuyo para siempre, sin límite. Lo que guardaste con
+PRO lo sigues viendo si vuelves a Gratis, aunque sea un producto nuevo del mes.
 
 > **Entrar sin escribir la clave:** desde El Comerciante Digital, en el menú (arriba a la derecha) toca **Radar**, o el
-botón **Entrar al Radar** del aviso de los sábados y domingos: entras directo con tu sesión, con el mismo acceso que
+**ícono del Radar** arriba a la izquierda (junto a Inventario y Automatiza): entras directo con tu sesión, con el mismo acceso que
 tendrías al iniciar sesión en el Radar.
 
 > **Sin plan (prueba terminada o plan vencido) el Radar queda en solo lectura:** entras y ves los productos que
@@ -517,7 +517,7 @@ botón **Renovar mi plan**. Al activar o renovar el plan vuelve todo; si no se v
 entrar.
 
 > **Radar mensual (solo el Radar):** quien se registró en el Radar y no tiene plan del Sistema paga **$20 al mes**
-(en noviembre 2026, **$14**, −30%) y ese mes tiene el **Radar PRO todos los días**. Desde el 18-11-2026 el registro
+(hasta el 31 de enero de 2027, **$14**, −30%) y ese mes tiene el **Radar PRO todos los días**. Desde el 18-11-2026 el registro
 invita a **probarlo gratis** («¡Pruébalo gratis!», ver Prueba del Radar abajo). Mientras no paga (y sin prueba) ve 5 productos de
 ejemplo y el botón **Pagar y activar**: lleva a **Mi plan** (app.elcomerciantedigital.com/renovar), donde entra con su
 mismo usuario y contraseña y paga por Pago Móvil o Binance. Cuando lo confirmamos se abre todo (salir y volver a
