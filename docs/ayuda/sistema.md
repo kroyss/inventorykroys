@@ -1410,7 +1410,7 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   le **faltan días** del mes (guarda las ventas de los últimos 7 días: un día queda cubierto si hubo una traída en esa
   semana; un día sin Pagos ME igual cuenta si ese día se subieron guías a Despachos, p. ej. antes de empezar a usar Pagos
   ME) → sin cifras, dice qué días faltan y que trayendo los pagos al menos una vez por semana el mes siguiente sale
-  completo; con «Ver lo que hay igual» muestra las cifras con el aviso de los días que faltan; (3) **mes completo** → «✓
+  completo (05-12: si la cuenta **empezó a traer pagos dentro de ese mes** y faltan los primeros días, dice en cambio que esas ventas ya no se pueden traer —el portal guarda 7 días— y que ese mes no se compara completo, el siguiente sí); con «Ver lo que hay igual» muestra las cifras con el aviso de los días que faltan. **Guías sin peso** (05-12): el aviso da los pasos en orden — verificar que la extensión sea la 1.4.3, tocar «Traer pagos y guías» en Pagos ME (trae el peso de las publicaciones, también pausadas) y, si siguen, cargar el peso en el portal de MercadoEnvíos (salen con «~» en el detalle); (3) **mes completo** → «✓
   Están todas tus ventas» y la comparación; si hay guías que trajo Pagos ME y no se subieron a Despachos, dice cuántas
   («N guías no pasaron por Despachos»): se cuentan igual. Desde el 04-12-2026 es la **única** pantalla de este cálculo:
   «Costos ML» salió de Finanzas y se mudó aquí (también para las empresas con Finanzas). En cada cuenta, además,

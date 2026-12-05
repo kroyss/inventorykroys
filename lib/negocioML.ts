@@ -108,6 +108,9 @@ export interface EnviosCuenta {
    *  calendario: 'ok' = sí; 'parcial' = le faltan días (`faltan`: rangos «dd/mm–dd/mm»); 'sin_pagos' = no trae pagos. */
   cobertura: 'ok' | 'parcial' | 'sin_pagos'
   faltan: string[]
+  /** 05-12 (el dueño): la cuenta empezó a traer pagos DENTRO de este mes (los días de antes no se pueden recuperar:
+   *  el portal guarda solo 7 días). Para no decirle «trae cada semana» cuando no hay nada que hacer. */
+  empezoEnElMes: boolean
   /** Guías que trajo Pagos ME y no se subieron a Despachos (igual se cuentan). */
   soloPagos: number
   /** 04-12 (el dueño: «que la info sea como la vemos allá»): los Cargos del portal de MercadoEnvíos (extensión 1.4.2),
@@ -323,6 +326,12 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
   // 04-12 (selector de meses): el mes en curso todavía no tiene factura (ML factura hacia el día 7 del siguiente): no se consulta.
   const d = await costosEnviosML(db, mes, !enCurso, { pesoDesdeML: true, conPagosME: true })
   const cob = await coberturaPagos(db, mes, enCurso)
+  // 05-12: primer pago traído de cada conexión (para «empezaste a usar Pagos ME a mitad de mes»).
+  const { rows: inicios } = await db.query(
+    `SELECT l.conexion_id, to_char(MIN(p.creado_at), 'YYYY-MM') AS mes FROM me_pagos p
+       JOIN (SELECT DISTINCT cuenta, conexion_id FROM me_latidos WHERE conexion_id IS NOT NULL AND cuenta IS NOT NULL) l ON l.cuenta = p.cuenta
+      GROUP BY l.conexion_id`)
+  const inicioCx = new Map<number, string>(inicios.map((r: { conexion_id: number; mes: string }) => [r.conexion_id, r.mes]))
   // Tasas BCV del mes (y unos días antes: un sábado o domingo usa la del último día con tasa) y del mes siguiente hasta el
   // 25, donde cae la factura (ML convierte con la tasa del día en que factura).
   const { rows: tasas } = await db.query(
@@ -383,6 +392,7 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
       guias: c.guias,
       facturadoBs: fact, facturadoUsd: fact != null && tasaPromedio ? Math.round((fact / tasaPromedio) * 100) / 100 : null,
       error: c.facturado?.error ?? null, sinFacturar: leida && !hay,
+      empezoEnElMes: inicioCx.get(c.conexionId) === mes,
       ...((): Pick<EnviosCuenta, 'cobertura' | 'faltan'> => {
         const m = cob.get(c.conexionId)
         // Ningún día cubierto por Pagos ME = no trae pagos de esa cuenta en ese mes (Despachos solo no alcanza para validar).

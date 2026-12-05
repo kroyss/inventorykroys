@@ -111,7 +111,14 @@ function NotaPesos({ d }: { d: DatosEnvios }) {
       ) : viejos || d.pesos.publicaciones === 0 ? (
         <>Los pesos de tus publicaciones {fecha ? `son del ${fecha}` : 'todavía no llegaron'}: llegan solos con la <b>primera traída del día</b> de {ir}. Trae tus pagos para actualizarlos.{sinPeso > 0 && ` Por ahora ${guias} con el promedio.`}</>
       ) : (
-        <>{mayus(guias)} con el promedio: esas publicaciones no tienen peso en MercadoEnvíos (o están pausadas y tu extensión de Pagos ME es anterior a la 1.4.2). Revisa su peso en el portal de MercadoEnvíos.</>
+        <>
+          <b>{mayus(guias)} con el promedio</b> porque no tenemos el peso de esas publicaciones.
+          <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+            <li>Verifica que tu extensión sea la <b>1.4.3</b> (en Chrome → Extensiones; si no, cierra y abre Chrome).</li>
+            <li>Toca <b>Traer pagos y guías</b> en {ir}: trae el peso de tus publicaciones, también las pausadas.</li>
+            <li>Si después siguen aquí, a esas publicaciones les falta el peso en el portal de MercadoEnvíos (las ves con «~» en el detalle de cada cuenta).</li>
+          </ol>
+        </>
       )}
     </div>
   )
@@ -981,7 +988,11 @@ function SinCobertura({ c, d, onVer }: { c: EnviosCuenta; d: DatosEnvios; onVer:
       ) : (
         <>
           <p className="mt-1.5 text-sm text-neutral-700">
+            {c.empezoEnElMes && c.faltan[0]?.startsWith('01/') ? <>
+              Empezaste a usar {ir('/pagos-me', 'Pagos ME')} a mitad de {MESES[m - 1]}: las ventas de antes ({c.faltan.join(', ')}) ya no se pueden traer, porque el portal de MercadoEnvíos guarda solo los últimos 7 días. {MESES[m - 1]} no se puede comparar completo; {d.enCurso ? 'el mes que viene' : MESES[Number(mesSiguiente(d.mes).slice(5, 7)) - 1]} sí, si traes tus pagos al menos una vez por semana.
+            </> : <>
             A {MESES[m - 1]} le faltan días en {ir('/pagos-me', 'Pagos ME')} ({c.faltan.join(', ')}), así que la comparación saldría incompleta. Pagos ME guarda las ventas de los últimos 7 días: si traes tus pagos al menos una vez por semana, {d.enCurso ? 'el mes sale' : `${MESES[Number(mesSiguiente(d.mes).slice(5, 7)) - 1]} sale`} completo.
+            </>}
           </p>
           <button type="button" onClick={onVer} className="mt-2 text-xs font-medium text-sky-700 underline">Ver lo que hay igual</button>
         </>
