@@ -46,10 +46,10 @@ export async function GET(_: NextRequest) {
     const { rows: [row] } = await db.query(`
       INSERT INTO venezuela_exchange_rates
         (rate_date, official_rate, parallel_rate, spread_percentage,
-         recommended_discount, excess_percentage, source, created_by)
-      VALUES (CURRENT_DATE, $1, $2, $3, $4, $5, 'api', $6)
+         recommended_discount, excess_percentage, source, created_by, official_exacta)
+      VALUES (CURRENT_DATE, $1, $2, $3, $4, $5, 'api', $6, $7)
       RETURNING id
-    `, [official_rate, parallel_rate, spread, recommended_discount, excess, userId])
+    `, [official_rate, parallel_rate, spread, recommended_discount, excess, userId, Math.round(official_rate * 10000) / 10000])
 
     // 03-12: ya NO se poda a 30 días: el BCV de cada día pasa las ventas de ML en Bs a $ (Inicio, Reportes → Ventas en ML y
     // su top por monto); sin la tasa de ese día la venta no sumaba en $. Es una fila por día: no pesa.

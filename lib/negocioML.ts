@@ -86,6 +86,13 @@ export interface EnviosCuenta {
    *  faltan* = cobradas por ML que no tenemos; pesos = lo que mueven los pesos o montos distintos en las que coinciden. */
   explica: { noCobradasUsd: number; noCobradasN: number; sinPagosN: number; especiales: number;
              faltanUsd: number; faltanN: number; pesos: number } | null
+  /** 05-12 (el dueño: «los números deben cuadrar, nivel contador y auditor»): la conciliación línea por línea, con cada
+   *  línea calculada por separado y «sin explicar» = lo que no cierra (debe dar 0). null = sin cargos del portal. */
+  concilia: Conciliacion | null
+  /** `tasaFactura` es la BCV con decimales (official_exacta, mig 210); false = solo la redondeada de ese día. */
+  tasaExacta: boolean
+  /** Cierre congelado del mes (me_cierres, mig 210), si lo hay. */
+  cierre: { datos: Conciliacion; cerradoAt: string; cerradoPor: string | null } | null
   /** 04-12 (el dueño): la columna de la tabla de MercadoEnvíos que le toca por los envíos del mes (se resalta). */
   columna: 'c1' | 'c2' | 'c3' | null
   /** 04-12 (el dueño: «los excesos»): los demás «Cargo especial» del período (no son de la tabla de envíos; suelen ser
@@ -108,6 +115,26 @@ export interface EnviosCuenta {
   portal: PortalCargos | null
 }
 
+export interface Conciliacion {
+  nuestroUsd: number; nuestroN: number
+  /** Guías nuestras que ML no cobró (montos positivos; restan). */
+  noCobradasUsd: number; noCobradasN: number
+  /** En las que están en los dos lados: lo que cobró ML − lo nuestro (neto) y cuántas difieren. */
+  distintasUsd: number; distintasN: number
+  /** Cobradas por ML que no tenemos (suman). */
+  faltanUsd: number; faltanN: number
+  /** Cargos por envíos del portal (cabecera) y la suma de su detalle guía por guía. */
+  portalEnviosUsd: number; portalDetalleUsd: number
+  sinExplicar: number
+  especiales: number; portalTotal: number
+  /** Factura de ML (Bs) contra Cargos del portal × BCV del día en que factura. */
+  factura: { bs: number; fecha: string | null; tasaBcv: number | null; exacta: boolean; esperadoBs: number | null; difBs: number | null; tasaML: number | null } | null
+  noCobradas: { guia: string; venta: string | null; fecha: string; ventaFecha: string | null; metodo: string | null; usd: number }[]
+  distintas: { guia: string | null; orden: string | null; fecha: string | null; pesoNuestro: number | null; pesoML: number | null; nuestroUsd: number; mlUsd: number; dif: number }[]
+  faltan: { guia: string | null; orden: string | null; fecha: string | null; mlUsd: number }[]
+  generado: string
+}
+
 export interface PortalFila {
   tipo: 'charge' | 'overweight'
   guia: string | null; orden: string | null; fecha: string | null; titulo: string | null; carrier: string | null
@@ -116,6 +143,8 @@ export interface PortalFila {
   nuestroPeso: number | null; nuestroUsd: number | null
   /** igual · peso (pesos distintos) · monto (mismo peso, otro monto) · estimada (nuestra sin peso) · falta (no la tenemos) */
   estado: 'igual' | 'peso' | 'monto' | 'estimada' | 'falta'
+  /** 05-12: lo nuestro para esa guía aunque sea estimada (para la conciliación). */
+  usdNuestro?: number | null; pesoNuestro?: number | null
 }
 export interface PortalCargos {
   envios: number | null; cargos: number | null; especiales: number | null; total: number | null; leidoAt: string
@@ -219,6 +248,7 @@ function compararPortal(p: CabeceraPortal | undefined, guias: GuiaCosto[]): Port
       tipo: f.tipo, guia: f.guia, orden: f.orden, fecha: f.fecha, titulo: f.titulo, carrier: f.carrier,
       pesoOrden: f.peso_orden, pesoFinal: f.peso_final, monto: f.monto, umbral: f.umbral,
       nuestroPeso: g && !g.estimado ? g.peso : null, nuestroUsd: g && !g.estimado ? g.usd : null,
+      usdNuestro: g ? g.usd : null, pesoNuestro: g ? g.peso : null,
     }
     if (f.tipo === 'overweight') return { ...base, estado: g ? 'igual' as const : 'falta' as const }
     if (!g) return { ...base, estado: 'falta' as const }
@@ -232,6 +262,48 @@ function compararPortal(p: CabeceraPortal | undefined, guias: GuiaCosto[]): Port
   return { envios: p.envios, cargos: p.cargos, especiales: p.especiales, total: p.total, leidoAt: p.leido_at, filas, noCobradas }
 }
 
+const r2 = (v: number) => Math.round(v * 100) / 100
+
+/** 05-12 (el dueño: «nivel contador y auditor»): conciliación de lo nuestro contra los Cargos del portal. Cada línea se
+ *  calcula por su lado (no por diferencia) y «sin explicar» es lo que no cierra: si la cuenta está bien, da 0.
+ *  nuestro − no cobradas + (ML − nuestro en las que difieren) + cobradas que no tenemos = Cargos por envíos del portal. */
+function conciliar(nuestroUsd: number, nuestroN: number, pt: PortalCargos | null, facturaBs: number | null, fechaFactura: string | null,
+                   tasa: number | null, exacta: boolean): Conciliacion | null {
+  if (!pt || pt.cargos == null) return null
+  const charges = pt.filas.filter(f => f.tipo === 'charge')
+  const distintas = charges.filter(f => f.estado !== 'falta' && f.usdNuestro != null && f.monto != null)
+    .map(f => ({ guia: f.guia, orden: f.orden, fecha: f.fecha, pesoNuestro: f.pesoNuestro ?? null, pesoML: f.pesoFinal,
+                 nuestroUsd: f.usdNuestro as number, mlUsd: f.monto as number, dif: r2((f.monto as number) - (f.usdNuestro as number)) }))
+    .filter(x => Math.abs(x.dif) >= 0.005)
+  // Las que coinciden también restan su monto nuestro y suman el de ML (iguales): se incluyen en el neto vía suma completa.
+  const matched = charges.filter(f => f.estado !== 'falta' && f.usdNuestro != null)
+  const distintasUsd = matched.reduce((a, f) => a + ((f.monto ?? 0) - (f.usdNuestro as number)), 0)
+  const faltan = charges.filter(f => f.estado === 'falta').map(f => ({ guia: f.guia, orden: f.orden, fecha: f.fecha, mlUsd: f.monto ?? 0 }))
+  const faltanUsd = faltan.reduce((a, f) => a + f.mlUsd, 0)
+  const noCobradasUsd = pt.noCobradas.reduce((a, g) => a + g.usd, 0)
+  const portalDetalleUsd = charges.reduce((a, f) => a + (f.monto ?? 0), 0)
+  const portalEnviosUsd = pt.cargos
+  const sinExplicar = r2(portalEnviosUsd - (nuestroUsd - noCobradasUsd + distintasUsd + faltanUsd))
+  const esperadoBs = tasa ? Math.round(portalEnviosUsd * tasa) : null
+  return {
+    nuestroUsd: r2(nuestroUsd), nuestroN,
+    noCobradasUsd: r2(noCobradasUsd), noCobradasN: pt.noCobradas.length,
+    distintasUsd: r2(distintasUsd), distintasN: distintas.length,
+    faltanUsd: r2(faltanUsd), faltanN: faltan.length,
+    portalEnviosUsd: r2(portalEnviosUsd), portalDetalleUsd: r2(portalDetalleUsd),
+    sinExplicar: Object.is(sinExplicar, -0) ? 0 : sinExplicar,
+    especiales: r2(pt.especiales ?? 0), portalTotal: r2(pt.total ?? portalEnviosUsd + (pt.especiales ?? 0)),
+    factura: facturaBs == null ? null : {
+      bs: facturaBs, fecha: fechaFactura, tasaBcv: tasa, exacta, esperadoBs,
+      difBs: esperadoBs == null ? null : Math.round(facturaBs - esperadoBs),
+      tasaML: portalEnviosUsd > 0 ? Math.round((facturaBs / portalEnviosUsd) * 10000) / 10000 : null,
+    },
+    noCobradas: pt.noCobradas.map(g => ({ guia: g.guia, venta: g.venta, fecha: g.fecha, ventaFecha: null, metodo: null, usd: g.usd })),
+    distintas, faltan,
+    generado: new Date().toISOString(),
+  }
+}
+
 /** Cobros de envíos del mes (cerrado): lo que ML debió cobrar por las guías de Despachos contra lo que facturó.
  *  Reutiliza Finanzas → Costos ML con el peso de la orden de ML (sin inventario). Consulta la facturación de ML
  *  (con caché de 6 h): por eso se pide a mano desde la pantalla, no en cada visita. */
@@ -242,7 +314,8 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
   // Tasas BCV del mes (y unos días antes: un sábado o domingo usa la del último día con tasa) y del mes siguiente hasta el
   // 25, donde cae la factura (ML convierte con la tasa del día en que factura).
   const { rows: tasas } = await db.query(
-    `SELECT DISTINCT ON (rate_date) to_char(rate_date, 'YYYY-MM-DD') AS dia, official_rate::float AS bcv
+    `SELECT DISTINCT ON (rate_date) to_char(rate_date, 'YYYY-MM-DD') AS dia, official_rate::float AS bcv,
+            official_exacta::float AS exacta
      FROM venezuela_exchange_rates WHERE rate_date >= $1::date - 10 AND rate_date < ($1::date + INTERVAL '1 month' + INTERVAL '25 days')
      ORDER BY rate_date, id DESC`, [`${mes}-01`])
   const tasaDel = (dia: string): number | null => {
@@ -250,14 +323,26 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
     for (const x of tasas) { if (x.dia <= dia) t = x.bcv; else break }
     return t
   }
+  // 05-12 (mig 210): la BCV con decimales para la factura (la redondeada deja centavos sueltos: 896 en vez de 896,1225).
+  const exactaDel = (dia: string): number | null => {
+    let t: number | null = null
+    for (const x of tasas) { if (x.dia <= dia) { if (x.exacta != null) t = x.exacta } else break }
+    return t
+  }
   const portal = await cargosPortal(db, mes)
+  const { rows: cierresRows } = await db.query(
+    `SELECT c.cuenta, c.datos, to_char(c.cerrado_at, 'YYYY-MM-DD HH24:MI') AS at, u.full_name AS por
+     FROM me_cierres c LEFT JOIN users u ON u.id = c.cerrado_por
+     WHERE c.periodo = $1 AND c.anulado_at IS NULL`, [mes])
+  const cierres = new Map(cierresRows.map(r => [r.cuenta as string, { datos: r.datos as Conciliacion, cerradoAt: r.at as string, cerradoPor: (r.por as string | null) ?? null }]))
   const cuentas: EnviosCuenta[] = d.cuentas.filter(c => c.conexionId && (c.envios > 0 || c.facturado?.cargos.length)).map(c => {
     const env = c.facturado?.cargos.filter(x => x.tipo === 'envios').reduce((s, x) => s + x.bs, 0) ?? 0
     const leida = !!c.facturado && !c.facturado.error
     const hay = !!c.facturado?.cargos.some(x => x.tipo === 'envios')
     const fact = leida && hay ? env : null
     const fechaFactura = fact != null ? c.facturado!.cargos.find(x => x.tipo === 'envios')?.fecha ?? null : null
-    const tasaFactura = fechaFactura ? tasaDel(fechaFactura) : null
+    const exacta = fechaFactura ? exactaDel(fechaFactura) : null
+    const tasaFactura = exacta ?? (fechaFactura ? tasaDel(fechaFactura) : null)
     let bs = 0, sinTasa = 0
     if (tasaFactura) bs = c.usdEstimado * tasaFactura
     else for (const g of c.guias) {
@@ -271,7 +356,7 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
     const portalC = compararPortal(portal.get(c.conexionId), c.guias)
     return {
       cuenta: c.cuenta, envios: c.envios, calculadoUsd: c.usdEstimado, sinPeso: c.sinPeso,
-      calculadoBs, tasaPromedio: tasaPromedio ? Math.round(tasaPromedio * 100) / 100 : null, sinTasa,
+      calculadoBs, tasaPromedio: tasaPromedio ? Math.round(tasaPromedio * 10000) / 10000 : null, sinTasa,
       columna: columna(c.envios),
       otros: (c.facturado?.cargos ?? []).filter(x => x.tipo === 'otro')
         .map(x => { const t = tasaDe(x.fecha); return { fecha: x.fecha, bs: x.bs, usd: t ? Math.round((x.bs / t) * 100) / 100 : null } }),
@@ -281,7 +366,8 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
         const mpUsd = mps.reduce<number | null>((a, x) => { const t = tasaDe(x.fecha); return a == null || !t ? null : a + x.bs / t }, 0)
         return { miPaginaBs: mp, miPaginaUsd: mp && mpUsd != null ? Math.round(mpUsd * 100) / 100 : null }
       })(),
-      tasaFactura: tasaFactura ?? null, fechaFactura,
+      tasaFactura: tasaFactura ?? null, fechaFactura, tasaExacta: exacta != null,
+      cierre: cierres.get(c.cuenta) ?? null,
       guias: c.guias,
       facturadoBs: fact, facturadoUsd: fact != null && tasaPromedio ? Math.round((fact / tasaPromedio) * 100) / 100 : null,
       error: c.facturado?.error ?? null, sinFacturar: leida && !hay,
@@ -295,6 +381,7 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
       })(),
       soloPagos: c.soloPagos ?? 0,
       portal: portalC,
+      concilia: conciliar(c.usdEstimado, c.guias.length, portalC, fact, fechaFactura, tasaFactura, exacta != null),
       explica: (() => {
         if (!portalC || portalC.total == null) return null
         const m = cob.get(c.conexionId)
@@ -314,6 +401,22 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
       })(),
     }
   })
+  // 05-12: de las guías que ML no cobró, la fecha de la venta y el método de envío del portal (evidencia para el auditor).
+  const ventasNC = [...new Set(cuentas.flatMap(c => c.concilia?.noCobradas.map(g => g.venta) ?? []).filter((v): v is string => !!v && /^\d{10,18}$/.test(v)))]
+  if (ventasNC.length) {
+    const { rows: ev } = await db.query(
+      `SELECT v.venta,
+              to_char(COALESCE((SELECT o.fecha FROM ml_ordenes o WHERE o.id = v.venta::bigint),
+                               (SELECT min(o.fecha) FROM ml_ordenes o WHERE o.pack_id = v.venta::bigint)), 'YYYY-MM-DD') AS fecha,
+              COALESCE((SELECT t.metodo FROM me_metodos t WHERE t.venta = v.venta),
+                       (SELECT m.envio_metodo FROM me_pagos m WHERE m.venta = v.venta LIMIT 1)) AS metodo
+       FROM unnest($1::text[]) AS v(venta)`, [ventasNC])
+    const porVenta = new Map(ev.map(r => [r.venta as string, r]))
+    for (const c of cuentas) for (const g of c.concilia?.noCobradas ?? []) {
+      const r = g.venta ? porVenta.get(g.venta) : null
+      if (r) { g.ventaFecha = r.fecha ?? null; g.metodo = r.metodo ?? null }
+    }
+  }
   // 04-12 (el dueño: «habrá quien no haya configurado Pagos ME o tenga tiempo sin traer»): de dónde salen los pesos, para avisar.
   const { rows: [p] } = await db.query(
     `SELECT COUNT(*) FILTER (WHERE peso_kg > 0)::int AS publicaciones, to_char(MAX(actualizado_at), 'YYYY-MM-DD') AS al,

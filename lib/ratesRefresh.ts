@@ -31,6 +31,8 @@ export async function refreshVERate() {
     fetchVEParallelRate(),
   ])
   const official_rate = Math.round(officialRaw)
+  // 05-12 (mig 210): la BCV con sus decimales, solo para conciliar la factura de ML (Reportes → Cobros de envíos ME).
+  const exacta = Number.isFinite(officialRaw) && officialRaw > 0 ? Math.round(officialRaw * 10000) / 10000 : null
   const parallel_rate = Math.round(parallelResult.rate)
   if (!(official_rate > 0) || !(parallel_rate > 0)) {
     throw new Error('API VE retornó valores inválidos')
@@ -54,18 +56,18 @@ export async function refreshVERate() {
     await db.query(`
       UPDATE venezuela_exchange_rates
       SET official_rate = $1, parallel_rate = $2, spread_percentage = $3,
-          recommended_discount = $4, excess_percentage = $5, created_at = NOW()
+          recommended_discount = $4, excess_percentage = $5, created_at = NOW(), official_exacta = $7
       WHERE id = $6
-    `, [official_rate, parallel_rate, spread, recommended_discount, excess, existing.id])
+    `, [official_rate, parallel_rate, spread, recommended_discount, excess, existing.id, exacta])
     id = existing.id; action = 'updated'
   } else {
     const { rows: [row] } = await db.query(`
       INSERT INTO venezuela_exchange_rates
         (rate_date, official_rate, parallel_rate, spread_percentage,
-         recommended_discount, excess_percentage, source, created_by)
-      VALUES (CURRENT_DATE, $1, $2, $3, $4, $5, 'api', $6)
+         recommended_discount, excess_percentage, source, created_by, official_exacta)
+      VALUES (CURRENT_DATE, $1, $2, $3, $4, $5, 'api', $6, $7)
       RETURNING id
-    `, [official_rate, parallel_rate, spread, recommended_discount, excess, await adminId(db)])
+    `, [official_rate, parallel_rate, spread, recommended_discount, excess, await adminId(db), exacta])
     id = row.id; action = 'inserted'
   }
 

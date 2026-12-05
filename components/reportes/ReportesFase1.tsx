@@ -4,7 +4,7 @@ import { Tabs, Cargando, chipCls, Pagination } from '@/components/ui'
 import { DateField } from '@/components/ui/DateField'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { usePersistedTab } from '@/lib/usePersistedTab'
-import type { Agotada, EnviosCuenta, PortalCargos, PortalFila, VentaML } from '@/lib/negocioML'
+import type { Agotada, Conciliacion, EnviosCuenta, PortalCargos, PortalFila, VentaML } from '@/lib/negocioML'
 import type { TramoCosto } from '@/lib/costosEnviosML'
 import { TopsML, TendenciasML } from '@/components/reportes/TendenciasML'
 
@@ -237,16 +237,26 @@ export function CobrosEnvios() {
                     <Dato t="Guías" v={n(c.envios)} />
                     <Dato t={d.enCurso ? 'Lleva para cobrar' : 'Debía cobrar'} v={usd(c.calculadoUsd, 2)}
                       sub={c.calculadoBs != null ? `Bs ${c.calculadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}${c.tasaFactura ? ` a ${tasaTxt(c.tasaFactura)}` : ''}` : undefined} />
-                    {pt ? (
+                    {pt && c.concilia ? (
+                      <Dato t="Cargos por envíos ME" v={usd(c.concilia.portalEnviosUsd, 2)}
+                        sub={`${pt.envios != null ? `${n(pt.envios)} envíos` : ''}${c.concilia.especiales >= 0.01 ? ` · + ${usd(c.concilia.especiales, 2)} especiales aparte` : ''}`} />
+                    ) : pt ? (
                       <Dato t="MercadoEnvíos cobra" v={pt.total != null ? usd(pt.total, 2) : '—'}
                         sub={`${pt.envios != null ? `${n(pt.envios)} envíos · ` : ''}${usd(pt.cargos ?? 0, 2)} + ${usd(pt.especiales ?? 0, 2)} especiales`} />
                     ) : <Dato t="Facturó" v={c.facturadoUsd != null ? usd(c.facturadoUsd, 2) : d.enCurso ? 'Mes en curso' : c.sinFacturar ? 'Aún no lo factura' : c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : '—'}
                       sub={c.facturadoUsd != null && c.facturadoBs != null ? `Bs ${c.facturadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />}
-                    <Dato t="Diferencia" v={dif == null ? '—' : `${dif > 0 ? '+' : dif < 0 ? '−' : ''}${usd(Math.abs(dif), 2)}`}
-                      cls={dif == null ? 'text-neutral-400' : dif > 1 && !enMargen ? 'text-red-600' : 'text-emerald-700'} />
+                    {c.concilia ? (
+                      <Dato t="Sin explicar" v={`${usd(Math.abs((c.cierre?.datos ?? c.concilia).sinExplicar), 2)}${Math.abs((c.cierre?.datos ?? c.concilia).sinExplicar) < 0.005 ? ' ✓' : ''}`}
+                        sub={Math.abs((c.cierre?.datos ?? c.concilia).sinExplicar) < 0.005 ? 'cuadra al centavo' : 'no cierra: revisar'}
+                        cls={Math.abs((c.cierre?.datos ?? c.concilia).sinExplicar) < 0.005 ? 'text-emerald-700' : 'text-red-600'} />
+                    ) : (
+                      <Dato t="Diferencia" v={dif == null ? '—' : `${dif > 0 ? '+' : dif < 0 ? '−' : ''}${usd(Math.abs(dif), 2)}`}
+                        cls={dif == null ? 'text-neutral-400' : dif > 1 && !enMargen ? 'text-red-600' : 'text-emerald-700'} />
+                    )}
                   </div>
                   {pt && <ResumenPortal pt={pt} c={c} />}
-                  {pt && c.explica && dif != null && Math.abs(dif) >= 0.01 && <ExplicaDiferencia e={c.explica} />}
+                  {c.concilia && <ConciliacionCuenta c={c} mes={d.mes} editar={!!d.editarTabla} onCambio={() => setRecarga(x => x + 1)} />}
+                  {pt && !c.concilia && c.explica && dif != null && Math.abs(dif) >= 0.01 && <ExplicaDiferencia e={c.explica} />}
                   {enMargen && !pt && (
                     <p className="mt-2 text-xs text-emerald-800">
                       ✓ Diferencia normal ({pct! > 0 ? '+' : pct! < 0 ? '−' : ''}{Math.abs(pct!).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %): lo que queda suele venir de algún peso distinto, de las guías estimadas o de guías con cobro a destino que Pagos ME no conoció (MercadoLibre no las cobra).
@@ -260,7 +270,7 @@ export function CobrosEnvios() {
                     </p>
                   )}
                   {c.error && <p className="mt-1 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}</p>}
-                  {pt && c.facturadoBs != null && (
+                  {pt && c.facturadoBs != null && !c.concilia?.factura && (
                     <FacturaVsPortal c={c} pt={pt} />
                   )}
                   {!pt && c.otros.length > 0 && <OtrosCargos c={c} mes={d.mes} />}
@@ -318,6 +328,195 @@ function ExplicaDiferencia({ e }: { e: NonNullable<EnviosCuenta['explica']> }) {
 }
 
 const bsTxt = (v: number) => `Bs ${v.toLocaleString('de-DE', { maximumFractionDigits: 0 })}`
+const tasa4 = (v: number) => v.toLocaleString('de-DE', { maximumFractionDigits: 4 })
+const fechaHora = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)} ${f.slice(11, 16)}`
+
+/** 05-12: cómo queda la factura contra los Cargos del portal × BCV. ok = al bolívar; tasa = solo la tasa difiere un
+ *  poco (ML usa la BCV con otros decimales: queda explicada con la tasa que usó); mal = no cierra. */
+function estadoFactura(f: NonNullable<Conciliacion['factura']>): 'ok' | 'tasa' | 'mal' | 'sin' {
+  if (f.difBs == null || f.tasaBcv == null) return 'sin'
+  if (Math.abs(f.difBs) <= 1) return 'ok'
+  if (f.tasaML != null && Math.abs(f.tasaML - f.tasaBcv) / f.tasaBcv <= 0.0005) return 'tasa'
+  return 'mal'
+}
+
+/** Las líneas de la conciliación (lo que se muestra, lo que se congela y lo que va al Excel). */
+function lineasConcilia(k: Conciliacion) {
+  return [
+    { id: 'nuestro', t: `Debía cobrar (tus ${n(k.nuestroN)} guías, con la tabla de MercadoEnvíos)`, v: k.nuestroUsd, total: false },
+    { id: 'nocobradas', t: `− ${n(k.noCobradasN)} ${k.noCobradasN === 1 ? 'guía tuya que ML no cobró' : 'guías tuyas que ML no cobró'}`, v: -k.noCobradasUsd, total: false, oculta: k.noCobradasN === 0 },
+    { id: 'distintas', t: `± ${n(k.distintasN)} ${k.distintasN === 1 ? 'guía que ML cobró con otro peso o monto' : 'guías que ML cobró con otro peso o monto'} (ML − lo tuyo)`, v: k.distintasUsd, total: false, oculta: k.distintasN === 0 && Math.abs(k.distintasUsd) < 0.005 },
+    { id: 'faltan', t: `+ ${n(k.faltanN)} ${k.faltanN === 1 ? 'cobrada por ML que no está en Despachos ni Pagos ME' : 'cobradas por ML que no están en Despachos ni Pagos ME'}`, v: k.faltanUsd, total: false, oculta: k.faltanN === 0 },
+    { id: 'portal', t: 'Cargos por envíos de MercadoEnvíos', v: k.portalEnviosUsd, total: true },
+    { id: 'sin', t: 'Sin explicar', v: k.sinExplicar, total: true },
+  ].filter(l => !l.oculta)
+}
+
+/** 05-12 (el dueño: «los números deben cuadrar, nivel contador y auditor»): la conciliación de la cuenta. Arriba una línea
+ *  (✓ cuadra), y al abrir: cada línea con sus guías, la factura contra el portal × BCV y el cierre del mes. Si el mes está
+ *  cerrado se muestra lo congelado y, si lo de ahora cambió, cada diferencia como «cambió después del cierre». */
+function ConciliacionCuenta({ c, mes, editar, onCambio }: { c: EnviosCuenta; mes: string; editar: boolean; onCambio: () => void }) {
+  const vivo = c.concilia!
+  const k = c.cierre?.datos ?? vivo
+  const [abierta, setAbierta] = useState(false)
+  const [detalle, setDetalle] = useState<string | null>(null)
+  const [accion, setAccion] = useState<'cerrar' | 'reabrir' | null>(null)
+  const [confirmar, setConfirmar] = useState<'cerrar' | 'reabrir' | null>(null)
+  const [msg, setMsg] = useState<string | null>(null)
+  const f = k.factura
+  const ef = f ? estadoFactura(f) : 'sin'
+  const cuadra = Math.abs(k.sinExplicar) < 0.005
+  const cambios = c.cierre ? lineasConcilia(vivo).map(l => ({ l, antes: lineasConcilia(k).find(x => x.id === l.id)?.v ?? 0 }))
+    .filter(x => Math.abs(x.l.v - x.antes) >= 0.005) : []
+  const ejecutar = async (que: 'cerrar' | 'reabrir') => {
+    setAccion(que); setMsg(null); setConfirmar(null)
+    try {
+      const r = await fetch('/api/negocio/cierre-envios', { method: que === 'cerrar' ? 'POST' : 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mes, cuenta: c.cuenta }) })
+      const j = await r.json().catch(() => null)
+      if (!r.ok) throw new Error(j?.error || `Error ${r.status}`)
+      onCambio()
+    } catch (e) {
+      console.error('[cierre envíos]', e)
+      setMsg(`No se pudo ${que === 'cerrar' ? 'cerrar' : 'reabrir'} el mes: ${(e as Error).message}`)
+    } finally { setAccion(null) }
+  }
+  const btn = 'rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-60'
+  return (
+    <div className={`mt-2 rounded-lg border px-3 py-2 ${cuadra && ef !== 'mal' ? 'border-emerald-200 bg-emerald-50/60' : 'border-red-200 bg-red-50'}`}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 text-xs text-neutral-800">
+          {c.cierre && <span className="mr-1.5 inline-block rounded bg-neutral-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Cerrado</span>}
+          {cuadra
+            ? <b className="font-semibold text-emerald-800">✓ Cuadra al centavo</b>
+            : <b className="font-semibold text-red-700">No cuadra: {signo(k.sinExplicar)} sin explicar</b>}
+          {f && f.tasaBcv != null && f.esperadoBs != null && (
+            <span className="block sm:inline"> · Factura ML {bsTxt(f.bs)} = portal {usd(k.portalEnviosUsd, 2)} × BCV {tasa4(f.tasaBcv)}
+              {ef === 'ok' && <span className="text-emerald-800"> ✓ al bolívar</span>}
+              {ef === 'tasa' && <span className="text-emerald-800"> ✓ (ML usó {tasa4(f.tasaML!)}: {f.difBs! > 0 ? '+' : '−'}{bsTxt(Math.abs(f.difBs!))} por la tasa)</span>}
+              {ef === 'mal' && <span className="font-semibold text-red-700"> · no cierra: {f.difBs! > 0 ? '+' : '−'}{bsTxt(Math.abs(f.difBs!))}</span>}
+            </span>
+          )}
+          {f && !f.exacta && <span className="block text-[11px] text-amber-800">No hay tasa BCV con decimales de ese día: se usó la redondeada ({tasa4(f.tasaBcv ?? 0)}).</span>}
+          {!f && <span className="block text-[11px] text-neutral-600">MercadoLibre todavía no facturó este mes: falta comparar la factura.</span>}
+        </div>
+        <button type="button" onClick={() => setAbierta(v => !v)} className="shrink-0 text-xs font-medium text-sky-700 hover:underline" aria-expanded={abierta}>
+          {abierta ? 'Ocultar conciliación' : 'Ver conciliación'}
+        </button>
+      </div>
+      {c.cierre && (
+        <p className="mt-1 text-[11px] text-neutral-600">Mes cerrado el {fechaHora(c.cierre.cerradoAt)}{c.cierre.cerradoPor ? ` por ${c.cierre.cerradoPor}` : ''}: estos números quedan fijos aunque se vuelva a traer.</p>
+      )}
+      {cambios.length > 0 && (
+        <p className="mt-1 text-[11px] font-medium text-amber-800">
+          Cambió después del cierre: {cambios.map(x => `${x.l.t.replace(/^[−±+] /, '')} ${signo(x.l.v - x.antes)}`).join(' · ')}. Si corresponde, reabre el mes y vuelve a cerrarlo.
+        </p>
+      )}
+      {abierta && (
+        <div className="mt-2 space-y-2">
+          <table className="w-full text-xs">
+            <tbody>
+              {lineasConcilia(k).map(l => {
+                const tieneDetalle = (l.id === 'nocobradas' && k.noCobradas.length) || (l.id === 'distintas' && k.distintas.length) || (l.id === 'faltan' && k.faltan.length)
+                return (
+                  <tr key={l.id} className={l.total ? 'border-t border-neutral-300 font-semibold' : ''}>
+                    <td className="py-1 pr-2 text-neutral-800">
+                      {l.t}
+                      {tieneDetalle ? <button type="button" onClick={() => setDetalle(x => x === l.id ? null : l.id)} className="ml-1.5 text-sky-700 hover:underline">{detalle === l.id ? 'ocultar' : 'ver guías'}</button> : null}
+                    </td>
+                    <td className={`num py-1 text-right ${l.id === 'sin' ? (cuadra ? 'text-emerald-700' : 'text-red-700') : 'text-neutral-900'}`}>
+                      {l.id === 'nuestro' || l.id === 'portal' ? usd(l.v, 2) : signo(l.v)}{l.id === 'sin' && cuadra ? ' ✓' : ''}
+                    </td>
+                  </tr>
+                )
+              })}
+              {k.especiales >= 0.01 && (
+                <tr className="text-neutral-500"><td className="py-1 pr-2">Aparte: cargos especiales (otra línea de la factura)</td><td className="num py-1 text-right">{usd(k.especiales, 2)}</td></tr>
+              )}
+            </tbody>
+          </table>
+          {Math.abs(k.portalEnviosUsd - k.portalDetalleUsd) >= 0.005 && (
+            <p className="text-[11px] font-medium text-red-700">El total de Cargos por envíos del portal ({usd(k.portalEnviosUsd, 2)}) no es igual a la suma de su detalle guía por guía ({usd(k.portalDetalleUsd, 2)}).</p>
+          )}
+          {detalle === 'nocobradas' && (
+            <DetalleTabla cab={['Día', 'Guía', 'Venta', 'Fecha de la venta', 'Método en el portal', 'Tuyo']}
+              filas={k.noCobradas.map(g => [ddmm(g.fecha), g.guia, g.venta ?? '—', g.ventaFecha ? ddmm(g.ventaFecha) + '/' + g.ventaFecha.slice(0, 4) : '—', g.metodo ?? 'sin consultar', usd(g.usd, 2)])}
+              nota="Con método «Envío Gratis» y venta del mes anterior, lo más probable es que ML la haya cobrado en ese mes (no hay cargos de ese mes para comprobarlo)." />
+          )}
+          {detalle === 'distintas' && (
+            <DetalleTabla cab={['Día', 'Guía', 'Peso tuyo', 'Peso ML', 'Tuyo', 'ML', 'Diferencia']}
+              filas={k.distintas.map(g => [g.fecha ? ddmm(g.fecha) : '—', g.guia ?? g.orden ?? '—', kgTxt(g.pesoNuestro), kgTxt(g.pesoML), usd(g.nuestroUsd, 2), usd(g.mlUsd, 2), signo(g.dif)])} />
+          )}
+          {detalle === 'faltan' && (
+            <DetalleTabla cab={['Día', 'Guía', 'Orden', 'ML']}
+              filas={k.faltan.map(g => [g.fecha ? ddmm(g.fecha) : '—', g.guia ?? '—', g.orden ?? '—', usd(g.mlUsd, 2)])} />
+          )}
+          <div className="flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-2">
+            <button type="button" onClick={() => excelConciliacion(c, k, mes).catch(e => { console.error('[conciliación] excel', e); setMsg('No se pudo armar el Excel. Intenta de nuevo.') })} className={btn}>Conciliación (Excel)</button>
+            {editar && !c.cierre && f && confirmar !== 'cerrar' && (
+              <button type="button" onClick={() => setConfirmar('cerrar')} disabled={!!accion} className={btn}>Cerrar el mes</button>
+            )}
+            {editar && c.cierre && confirmar !== 'reabrir' && (
+              <button type="button" onClick={() => setConfirmar('reabrir')} disabled={!!accion} className={btn}>Reabrir el mes</button>
+            )}
+            {confirmar && (
+              <span className="flex flex-wrap items-center gap-2 text-xs text-neutral-700">
+                {confirmar === 'cerrar' ? 'Se congelan estos números (no cambian aunque vuelvas a traer). ¿Cerrar?' : 'El cierre queda en el historial y los números vuelven a calcularse. ¿Reabrir?'}
+                <button type="button" onClick={() => ejecutar(confirmar)} disabled={!!accion} className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-700 disabled:opacity-60">
+                  {accion ? 'Guardando…' : confirmar === 'cerrar' ? 'Sí, cerrar' : 'Sí, reabrir'}
+                </button>
+                <button type="button" onClick={() => setConfirmar(null)} disabled={!!accion} className="text-xs text-neutral-600 hover:underline">Cancelar</button>
+              </span>
+            )}
+          </div>
+          {!f && editar && !c.cierre && <p className="text-[11px] text-neutral-500">El mes se puede cerrar cuando MercadoLibre lo facture.</p>}
+          {msg && <p className="text-xs text-red-600">{msg}</p>}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function DetalleTabla({ cab, filas, nota }: { cab: string[]; filas: (string | number)[][]; nota?: string }) {
+  return (
+    <div className="max-h-72 overflow-auto rounded-lg border border-neutral-200 bg-white">
+      <table className="w-full text-xs">
+        <thead className="sticky top-0 bg-neutral-50 text-left text-neutral-500"><tr>{cab.map(h => <th key={h} className="px-2 py-1.5 font-medium">{h}</th>)}</tr></thead>
+        <tbody className="divide-y divide-neutral-100">
+          {filas.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className="num whitespace-nowrap px-2 py-1 text-neutral-800">{v}</td>)}</tr>)}
+        </tbody>
+      </table>
+      {nota && <p className="border-t border-neutral-100 px-2 py-1.5 text-[11px] text-neutral-500">{nota}</p>}
+    </div>
+  )
+}
+
+/** 05-12: la conciliación para el contador (lo congelado si el mes está cerrado). */
+async function excelConciliacion(c: EnviosCuenta, k: Conciliacion, mes: string) {
+  const XLSX = await import('xlsx')
+  const libro = XLSX.utils.book_new()
+  const hoja = (filas: Record<string, unknown>[], titulo: string, vacio: string) =>
+    XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet(filas.length ? filas : [{ [titulo]: vacio }]), titulo)
+  const f = k.factura
+  hoja([
+    ...lineasConcilia(k).map(l => ({ Concepto: l.t, 'Monto ($)': l.v })),
+    ...(k.especiales >= 0.01 ? [{ Concepto: 'Aparte: cargos especiales (otra línea de la factura)', 'Monto ($)': k.especiales }] : []),
+    { Concepto: '', 'Monto ($)': null },
+    { Concepto: `Cuenta: ${c.cuenta} · Mes: ${nombreMes(mes)}`, 'Monto ($)': null },
+    { Concepto: c.cierre ? `Mes cerrado el ${fechaHora(c.cierre.cerradoAt)}${c.cierre.cerradoPor ? ` por ${c.cierre.cerradoPor}` : ''}` : `Sin cerrar (calculado el ${fechaHora(new Date().toISOString())} UTC)`, 'Monto ($)': null },
+  ], 'Conciliación', '')
+  hoja(f ? [
+    { Concepto: `Factura de MercadoLibre (Cargo especial de envíos${f.fecha ? `, ${f.fecha}` : ''}) (Bs)`, Valor: f.bs },
+    { Concepto: 'Cargos por envíos del portal de MercadoEnvíos ($)', Valor: k.portalEnviosUsd },
+    { Concepto: `Tasa BCV del día de la factura${f.exacta ? '' : ' (redondeada: no hay con decimales)'}`, Valor: f.tasaBcv },
+    { Concepto: 'Portal × BCV (Bs)', Valor: f.esperadoBs },
+    { Concepto: 'Diferencia factura − portal × BCV (Bs)', Valor: f.difBs },
+    { Concepto: 'Tasa que usó ML (factura ÷ portal)', Valor: f.tasaML },
+  ] : [], 'Factura', 'MercadoLibre todavía no facturó este mes')
+  hoja(k.noCobradas.map(g => ({ Día: g.fecha, Guía: g.guia, Venta: g.venta, 'Fecha de la venta': g.ventaFecha, 'Método en el portal': g.metodo, 'Tuyo ($)': g.usd })), 'No cobradas por ML', 'Ninguna')
+  hoja(k.distintas.map(g => ({ Día: g.fecha, Guía: g.guia, Orden: g.orden, 'Peso tuyo (kg)': g.pesoNuestro, 'Peso ML (kg)': g.pesoML, 'Tuyo ($)': g.nuestroUsd, 'ML ($)': g.mlUsd, 'Diferencia ($)': g.dif })), 'Otro peso o monto', 'Ninguna')
+  hoja(k.faltan.map(g => ({ Día: g.fecha, Guía: g.guia, Orden: g.orden, 'ML ($)': g.mlUsd })), 'Cobradas que no están', 'Ninguna')
+  XLSX.writeFile(libro, `conciliacion-envios-${c.cuenta.replace(/[^A-Za-z0-9_-]+/g, '_')}-${mes}.xlsx`)
+}
 const ddmm = (f: string) => f.split('-').reverse().slice(0, 2).join('/')
 
 const kgTxt = (v: number | null) => v == null ? '—' : `${v.toLocaleString('de-DE', { maximumFractionDigits: 3 })} kg`

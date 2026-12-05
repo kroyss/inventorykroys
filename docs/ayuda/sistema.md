@@ -1446,7 +1446,22 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   con guía en Despachos de los últimos 90 días que Pagos ME nunca leyó (de antes de empezar a usarlo), la extensión le
   pregunta al portal solo su método de envío: hasta 50 por traída, al final (nunca la frena), de a 5, y si el portal está
   lento o da error para y sigue en la próxima; cada venta se pregunta una sola vez. Las de «Cobro a destino» salen de
-  Cobros de envíos (ML no las cobra), igual que las que trae Pagos ME. Solo lee.
+  Cobros de envíos (ML no las cobra), igual que las que trae Pagos ME. Solo lee. Primero pregunta por las guías que ML no
+  cobró en un mes del que ya están los cargos del portal (las sospechosas de cobro a destino) y después por las demás.
+  **Conciliación** (05-12-2026, con los cargos del portal): la cuarta tarjeta es **«Sin explicar»** y debajo una línea
+  dice **«✓ Cuadra al centavo»** (o «No cuadra: $X sin explicar», en rojo) y la factura: «Factura ML Bs X = portal $Y ×
+  BCV Z ✓ al bolívar». La tasa es la **BCV con sus decimales** del día en que factura (se guarda aparte; los precios y
+  los Bs del resto del sistema siguen con la redondeada). Si ML usó una tasa con otros decimales, lo dice: «✓ (ML usó W:
+  ±Bs N por la tasa)». La tarjeta del portal muestra solo los **Cargos por envíos**; los especiales van aparte (son otra
+  línea de la factura). **«Ver conciliación»** abre las líneas: Debía cobrar (tus guías) − guías que ML no cobró ±
+  guías con otro peso o monto (lo de ML − lo tuyo) + cobradas que no están = Cargos por envíos del portal, y **Sin
+  explicar** (lo que no cierra; tiene que dar $0,00). Cada línea calculada por su lado, con **«ver guías»**: las no
+  cobradas con la fecha de la venta y el método del portal (una «Envío Gratis» con venta del mes anterior probablemente
+  la cobró ML en ese mes), las de otro peso o monto guía por guía, y las cobradas que no están. Si el total del portal
+  no es la suma de su detalle, lo avisa. **Conciliación (Excel)**: hojas Conciliación, Factura, No cobradas, Otro peso
+  o monto y Cobradas que no están, para el contador. **Cerrar el mes** (permiso Configurar costos ML, cuando ML ya
+  facturó): congela los números («Cerrado», fecha y quién); una traída posterior no los cambia, y si lo de ahora se
+  mueve sale «Cambió después del cierre: …». **Reabrir el mes** no borra el cierre: queda en el historial.
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.
 - **Modo ✦** (con la estrella azul; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al
