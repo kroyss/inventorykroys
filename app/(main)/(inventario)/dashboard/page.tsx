@@ -58,6 +58,7 @@ export default async function DashboardPage() {
     importaciones,
     inventario: puede(u, 'ver_inventario'),
     reponer: analisisStock,
+    pesosDistintos: country === 'VE' && tieneModulo(u, 'inventario') && puede(u, 'ver_productos'),
     tasa: country === 'VE' ? {
       puedeActualizar: esDuenoPlataforma(u),
       descuento: tieneModulo(u, 'descuento_ml') && puede(u, 'costos'),

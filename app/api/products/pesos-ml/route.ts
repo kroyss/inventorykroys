@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server'
+import { inventarioFase1 } from '@/lib/modulos'
 import { apiError } from '@/lib/apiError'
 import { getSessionDb, unauthorized, forbidden } from '@/lib/session'
 import { puede } from '@/lib/permisos'
 import { tieneModulo } from '@/lib/modulos'
-import { sincronizarPesos } from '@/lib/pesosML'
+import { sincronizarPesos, PESOS_VINCULADOS, SQL_PESOS_DISTINTOS } from '@/lib/pesosML'
 import { estadoTraida, ocupada } from '@/lib/meTraida'
 
 // POST /api/products/pesos-ml (14-11-2026, el dueño) → Productos → MercadoEnvíos → «Traer pesos de ML». El peso es SOLO
@@ -32,3 +33,21 @@ export async function POST() {
     return apiError(err)
   }
 }
+
+// GET /api/products/pesos-ml (04-12-2026, el dueño: «a los que tienen inventario completo les haces la advertencia para que
+// corrijan pesos») → cuántos productos activos tienen publicaciones con pesos distintos en el portal de MercadoEnvíos (casi
+// siempre un kit o pack vinculado como 1 unidad). Lo muestra el Inicio → Para hoy → Inventario. Solo VE con Inventario
+// completo (el Básico no usa el peso del producto: toma el de cada publicación).
+export async function GET() {
+  const { session, db } = await getSessionDb()
+  if (!session || !db) return unauthorized()
+  if (session.user.country !== 'VE' || !tieneModulo(session.user, 'inventario') || inventarioFase1(session.user)
+      || !puede(session.user, 'ver_productos')) return NextResponse.json({ distintos: 0 })
+  try {
+    const { rows: [r] } = await db.query(
+      `SELECT COUNT(*)::int AS n FROM products p JOIN (${PESOS_VINCULADOS}) pv ON pv.product_id = p.id
+       WHERE p.is_active AND (${SQL_PESOS_DISTINTOS}) IS NOT NULL`)
+    return NextResponse.json({ distintos: r?.n ?? 0 })
+  } catch (err) { return apiError(err) }
+}
+

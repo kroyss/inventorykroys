@@ -22,7 +22,7 @@ const STATUS_META: Record<ShipStatus, { label: string; chip: string }> = {
 
 type Filter = 'all' | 'unregistered' | 'sin_peso_ml' | 'capped' | 'aggregate' | 'impossible' | 'distintos'
 
-export default function MercadoEnviosClient({ initialProducts, inicialTasa = null, pagosME = false, descuento = true, inicialFiltro }: { initialProducts: Product[]; inicialTasa?: import('@/lib/inicial').TasaYAjustes | null; pagosME?: boolean; descuento?: boolean; inicialFiltro?: 'sin_peso_ml' }) {
+export default function MercadoEnviosClient({ initialProducts, inicialTasa = null, pagosME = false, descuento = true, inicialFiltro }: { initialProducts: Product[]; inicialTasa?: import('@/lib/inicial').TasaYAjustes | null; pagosME?: boolean; descuento?: boolean; inicialFiltro?: 'sin_peso_ml' | 'distintos' }) {
   const router = useRouter()
   const [products, setProducts] = useState<Product[]>(initialProducts)
   // 18-11: «Traer pesos de ML» pasó a la central de actualización (botón de arriba, línea Pagos, guías y pesos).

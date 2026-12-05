@@ -43,6 +43,6 @@ export default async function MercadoEnviosPage({ searchParams }: { searchParams
   return <>
     <PublicacionesMLTabs user={session.user} actual="envios" />
     <MercadoEnviosClient initialProducts={productsRes.rows as Product[]} inicialTasa={await tasaYAjustes()} pagosME={tieneModulo(session.user, 'pagos_me')} descuento={tieneModulo(session.user, 'descuento_ml')}
-      inicialFiltro={(await searchParams).filtro === 'sin_peso_ml' ? 'sin_peso_ml' : undefined} />
+      inicialFiltro={(f => f === 'sin_peso_ml' || f === 'distintos' ? f : undefined)((await searchParams).filtro)} />
   </>
 }

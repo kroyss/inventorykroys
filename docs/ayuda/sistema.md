@@ -1479,7 +1479,11 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
     en camino con sus cajas (punto gris = dato, no tarea). Con **compras básicas** la compra nace finalizada, así que no
     hay pendientes: la columna dice **Al día** y el **+** es **Entró mercancía**. El **+** sale con permiso de crear
     compras; con importaciones abre el menú Compra local (o Entró mercancía) / Importación.
-  - **Inventario:** Sin stock · Por reponer (sin Reponer: Stock bajo), con punto gris porque es el estado del stock.
+  - **Inventario:** Sin stock · Por reponer (sin Reponer: Stock bajo), con punto gris porque es el estado del stock. En
+    Venezuela (04-12-2026), **Pesos distintos en ML** con punto naranja (tarea): productos cuyas publicaciones pesan
+    distinto en MercadoEnvíos, casi siempre un kit o pack vinculado como 1 unidad; lleva a Productos → MercadoEnvíos con
+    ese filtro, y se corrige en Vincular («Es un kit…» o «trae N u.») o eligiendo el peso con un clic. El sistema no
+    elige el peso solo.
     En caída y Remate están en Inventario → Reponer.
   - Si una columna no tiene nada: **✓ Al día**.
   - En el encabezado de la tarjeta (VE), la tasa en **una píldora**: **Bs/$ 919 · 1.066 · 16%** (BCV · paralelo · diferencial). Al pasar el

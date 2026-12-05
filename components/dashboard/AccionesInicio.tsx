@@ -25,6 +25,7 @@ export interface AccionesInicioConfig {
   importaciones: boolean
   inventario: boolean        // ver_inventario: línea gris
   reponer: boolean           // módulo analisis_stock: «por reponer» y el enlace a Reponer
+  pesosDistintos?: boolean   // 04-12: VE + Inventario completo + ver_productos: «Pesos distintos en ML» (corregir vínculos)
   tasa: { puedeActualizar: boolean; descuento: boolean; exceso: boolean; ajustes: boolean } | null   // solo VE
 }
 interface Stock { no_stock: number; reposicion_count?: number; low_stock_alerts: number }
@@ -37,6 +38,7 @@ export default function AccionesInicio({ cfg, stock }: { cfg: AccionesInicioConf
   const [ventas, setVentas] = useState<{ borrador: number; procesada: number } | null>(null)
   const [recv, setRecv] = useState<{ local: number; imports: number; imports_boxes: number; por_finalizar: number } | null>(null)
   const [compraMenu, setCompraMenu] = useState(false)
+  const [distintos, setDistintos] = useState<number | null>(null)
 
   useEffect(() => {
     if (!cfg.ventas) return
@@ -55,6 +57,17 @@ export default function AccionesInicio({ cfg, stock }: { cfg: AccionesInicioConf
     }).catch(() => { if (vivo) setRecv({ local: 0, imports: 0, imports_boxes: 0, por_finalizar: 0 }) })
     return () => { vivo = false }
   }, [cfg.compras, cfg.comprasEtapas])
+
+  // 04-12 (el dueño): productos cuyas publicaciones pesan distinto en MercadoEnvíos (kit o pack vinculado como 1 unidad):
+  // el sistema no elige el peso solo, avisa para que se corrija el vínculo.
+  useEffect(() => {
+    if (!cfg.pesosDistintos) return
+    let vivo = true
+    fetch('/api/products/pesos-ml').then(r => r.ok ? r.json() : Promise.reject()).then(j => {
+      if (vivo) setDistintos(typeof j?.distintos === 'number' ? j.distintos : 0)
+    }).catch(() => { if (vivo) setDistintos(0) })
+    return () => { vivo = false }
+  }, [cfg.pesosDistintos])
 
   // Lo procesado sigue en Despachos (ahí se generan las guías); sin Despachos, en Ventas.
   const nombreProcesadas = cfg.despachos || (cfg.country === 'VE' && cfg.verificarPagos) ? 'Por despachar' : !cfg.verificarPagos ? 'Procesadas' : 'Por descargar'
@@ -76,6 +89,8 @@ export default function AccionesInicio({ cfg, stock }: { cfg: AccionesInicioConf
     ...(cfg.reponer
       ? [{ k: 'rep', label: 'Por reponer', n: stock.reposicion_count ?? 0, href: '/inventario/reponer?sub=reposicion', ayuda: 'Lo que tienes no alcanza para lo que tarda en llegar', info: true }]
       : [{ k: 'baj', label: 'Stock bajo', n: stock.low_stock_alerts, href: '/inventario?estado=BAJO', ayuda: 'Por debajo del mínimo', info: true }]),
+    ...(cfg.pesosDistintos ? [{ k: 'pes', label: 'Pesos distintos en ML', n: distintos, href: '/productos/mercadoenvios?filtro=distintos',
+      ayuda: 'Sus publicaciones pesan distinto en MercadoEnvíos: casi siempre un kit o pack vinculado como 1 unidad. Corrígelo en Vincular («Es un kit…» o «trae N u.»)' }] : []),
   ] : [{ k: 'sin', label: 'Sin stock', n: null, href: '', ayuda: '' }]
 
   // Sin etapas, crear una compra es registrar lo que ya llegó: el botón lo dice así, como en Compras.
