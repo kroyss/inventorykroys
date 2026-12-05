@@ -10,6 +10,8 @@ const MAX_REVISAR = 200
 const MARGEN_CORTE_MIN = 30
 /** 1.4.1: margen hacia atrás del último aviso leído (avisos publicados mientras se leía). */
 const MARGEN_AVISOS_MIN = 10
+/** 1.4.3: ventas viejas por traída a las que se les pregunta el método de envío (liviano: ~10 KB cada una). */
+const MAX_METODOS = 50
 
 /**
  * POST /api/pagos-me/vigilante/latido (clave del vigilante + x-perfil) → cada ~1 min desde la extensión.
@@ -119,7 +121,31 @@ export async function POST(req: NextRequest) {
         `UPDATE me_seguimiento SET enviada_pedido = $2 WHERE cuenta = $1 AND orden = ANY($3::text[])`,
         [cuenta, p.id, revisar])
     }
-    return NextResponse.json({ pedido: p ? Number(p.id) : null, pesos, corte, revisar, avisos, barrido })
+    // 04-12 (extensión 1.4.3, mig. 209; el dueño: «si son cobro a destino y ML no las cobra, ¿por qué el sistema las toma?»):
+    // ventas con guía en Despachos de los últimos 90 días (y de hace más de 8: las recientes las trae Pagos ME) que Pagos ME
+    // nunca leyó, de la cuenta de este perfil. La extensión le pregunta al portal solo su método de envío, de a 50 por
+    // traída y al final (Cobros de envíos ME saca las de cobro a destino). Solo con Cobros de envíos (Tu negocio o Inventario).
+    let metodos: string[] = []
+    if (p && versionAlMenos(versionExtension(req), [1, 4, 3])
+        && (a.modulos.includes('negocio_ml') || a.modulos.includes('inventario'))) {
+      try {
+        const { rows } = await a.db.query(
+          `WITH cand AS MATERIALIZED (
+             SELECT e.venta, max(e.created_at) AS at FROM despacho_etiquetas e
+             WHERE e.created_at >= NOW() - INTERVAL '90 days' AND e.created_at < NOW() - INTERVAL '8 days'
+               AND e.venta ~ '^[0-9]{10,18}$' AND e.guia IS NOT NULL AND e.guia <> ''
+               AND e.venta NOT IN (SELECT m.venta FROM me_pagos m WHERE m.venta IS NOT NULL)
+               AND e.venta NOT IN (SELECT t.venta FROM me_metodos t)
+             GROUP BY e.venta)
+           SELECT c.venta FROM cand c, (SELECT conexion_id FROM me_latidos WHERE perfil = $1) l
+           WHERE l.conexion_id IS NOT NULL
+             AND COALESCE((SELECT o.conexion_id FROM ml_ordenes o WHERE o.id = c.venta::bigint),
+                          (SELECT o.conexion_id FROM ml_ordenes o WHERE o.pack_id = c.venta::bigint LIMIT 1)) = l.conexion_id
+           ORDER BY c.at DESC LIMIT $2`, [a.perfil, MAX_METODOS])
+        metodos = rows.map(r => String(r.venta))
+      } catch (e) { console.error('[metodos ME] no se pudo armar la lista:', e) }
+    }
+    return NextResponse.json({ pedido: p ? Number(p.id) : null, pesos, corte, revisar, avisos, barrido, metodos })
   } catch (err) {
     return apiError(err)
   }

@@ -1441,6 +1441,12 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   costo según la tabla, de dónde salió y si la cobró MercadoEnvíos; está aunque la cuenta no tenga los cargos del portal).
   Con los cargos del portal no se ocultan las cifras aunque falten días en Pagos ME.
   Sin la extensión al día sigue el cálculo de antes con la factura, y un aviso dice que con la 1.4.2 se ven los cargos.
+  **Cobro a destino de ventas viejas** (04-12-2026, extensión 1.4.3): la etiqueta no dice si una guía es de cobro a
+  destino; lo dice el portal («Método de envío») y Pagos ME lo guarda, pero solo lee los últimos 7 días. Para las ventas
+  con guía en Despachos de los últimos 90 días que Pagos ME nunca leyó (de antes de empezar a usarlo), la extensión le
+  pregunta al portal solo su método de envío: hasta 50 por traída, al final (nunca la frena), de a 5, y si el portal está
+  lento o da error para y sigue en la próxima; cada venta se pregunta una sola vez. Las de «Cobro a destino» salen de
+  Cobros de envíos (ML no las cobra), igual que las que trae Pagos ME. Solo lee.
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.
 - **Modo ✦** (con la estrella azul; en el menú y en la barra del celular): la pantalla **Modo Completo ✦** («Cámbiate al

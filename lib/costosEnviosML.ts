@@ -100,7 +100,9 @@ export async function costosEnviosML(db: Pool, mes: string, conFactura: boolean,
       ORDER BY e.guia, e.created_at),
     g2 AS (SELECT g.*, coalesce(g.sale_id, (SELECT s.id FROM sales s WHERE s.ml_order_number = g.venta LIMIT 1)) AS sid FROM g),
     -- 22-11 (rapidez, 6,3 s → 0,1 s): los cobros a destino se leen UNA vez (antes se recorrían los ~2.400 pagos por guía).
-    cd AS MATERIALIZED (SELECT guia, venta FROM me_pagos WHERE envio_metodo = 'Cobro a destino')
+    -- 04-12 (mig. 209, extensión 1.4.3): también las ventas viejas cuyo método preguntó la extensión al portal.
+    cd AS MATERIALIZED (SELECT guia, venta FROM me_pagos WHERE envio_metodo = 'Cobro a destino'
+                        UNION ALL SELECT NULL, venta FROM me_metodos WHERE metodo = 'Cobro a destino')
     SELECT g.guia, g.venta, g.carrier, to_char(g.created_at, 'YYYY-MM-DD') AS fecha, o.conexion_id, g.sid,
            to_char(COALESCE(o.fecha, g.created_at), 'YYYY-MM-DD') AS dia
     FROM g2 g

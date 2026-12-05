@@ -24,6 +24,7 @@ let trabajando = false
 const SIN_AVANCE_MS = 8 * 60 * 1000
 /** 1.3.8 (19-11, el portal tardaba 5–30 s por página con cuentas grandes y a veces no contestaba nunca): topes que se
  *  pasan a las funciones que corren DENTRO de la página (no ven estas constantes). */
+const MAX_METODOS = 50                // 1.4.3: ventas viejas por traída (el sistema manda hasta 50)
 const PAGINA_MS = 45 * 1000          // una consulta al portal que no contesta en esto se corta y se reintenta
 const INTENTOS_PAGINA = 3            // por consulta
 const LECTURA_MAX_MS = 5 * 60 * 1000 // lectura de órdenes: pasado esto se sube lo leído (las más nuevas primero)
@@ -85,7 +86,9 @@ async function latido() {
     // (corta, o completa sin corte) y además anota hasta qué aviso hay leído para la próxima.
     const plan = d.avisos?.desde ? { avisos: d.avisos, revisar: d.revisar ?? [] }
       : d.corte || d.barrido ? { corte: d.corte ?? null, revisar: d.revisar ?? [], barrido: !!d.barrido } : null
-    if (d.pedido && !trabajando) procesarConVigia(cfg, d.pedido, !!d.pesos, plan)
+    // 1.4.3: `metodos` = ventas viejas (que Pagos ME nunca leyó) a las que preguntarle al portal solo el método de envío.
+    const metodos = Array.isArray(d.metodos) ? d.metodos.map(String).filter(v => /^\d{10,20}$/.test(v)).slice(0, MAX_METODOS) : []
+    if (d.pedido && !trabajando) procesarConVigia(cfg, d.pedido, !!d.pesos, plan, metodos)
     // Abierto por el despertador pero ya no hay nada que hacer aquí (otro lo hizo, venció): se cierra.
     if (!d.pedido && !trabajando) for (const t of await tabsDelDespertador()) cerrarVentana(t)
     const texto = d.pedido ? `Conectado: trayendo pagos y guías (pedido ${d.pedido})…` : 'Conectado ✓ (esperando pedidos)'
@@ -99,7 +102,7 @@ async function latido() {
 
 /** Corre la traída con un vigía de avance: si se cuelga, la suelta y reporta el error (el turno viejo, si algún día
  *  termina, ya no toca nada). */
-async function procesarConVigia(cfg, pedido, pesos, plan = null) {
+async function procesarConVigia(cfg, pedido, pesos, plan = null, metodos = []) {
   const mio = ++turno
   trabajando = true
   avance()
@@ -107,7 +110,7 @@ async function procesarConVigia(cfg, pedido, pesos, plan = null) {
   const colgada = new Promise(resolve => {
     vigia = setInterval(() => { if (Date.now() - ultimoAvance > SIN_AVANCE_MS) resolve('colgada') }, 10000)
   })
-  const r = await Promise.race([procesar(cfg, pedido, pesos, mio, plan).then(() => 'ok'), colgada])
+  const r = await Promise.race([procesar(cfg, pedido, pesos, mio, plan, metodos).then(() => 'ok'), colgada])
   clearInterval(vigia)
   if (r === 'colgada' && turno === mio) {
     turno++   // el procesar colgado queda huérfano
@@ -118,7 +121,7 @@ async function procesarConVigia(cfg, pedido, pesos, plan = null) {
   }
 }
 
-async function procesar(cfg, pedido, pesos = false, mio = turno, plan = null) {
+async function procesar(cfg, pedido, pesos = false, mio = turno, plan = null, metodos = []) {
   const t0 = Date.now()
   const vigente = () => turno === mio
   let tabId = null
@@ -249,6 +252,17 @@ async function procesar(cfg, pedido, pesos = false, mio = turno, plan = null) {
     await api(cfg, 'fin', { pedido, ok: true, cuenta: leido.cuenta || cfg.perfil, vistas, nuevas, saltadas: (leido.saltadas ?? []).slice(0, 500),
       modo: leido.parcial ? 'parcial' : leido.modo, segundos: Math.round((Date.now() - t0) / 1000),
       avisos_hasta: leido.parcial ? null : (leido.avisos_hasta ?? avisosHasta) })
+    // 1.4.3: DESPUÉS de dar la traída por buena (nunca la frena): el método de envío de ventas viejas que pidió el
+    // sistema (de a 5, con tope de tiempo; si el portal se pone lento o da error, para y sigue en la próxima). Solo lee.
+    if (vigente() && metodos.length) {
+      try {
+        avance()
+        const mt = await ejecutar(tabId, leerMetodos, [metodos, 20000, 60000])
+        avance()
+        if (mt?.items?.length && vigente()) await api(cfg, 'metodos', { cuenta: leido.cuenta || cfg.perfil, items: mt.items })
+        if (mt?.error) await anotar(`Métodos de envío de ventas viejas: ${mt.error} (sigue en la próxima traída)`)
+      } catch (e) { await anotar(`No se pudieron leer los métodos de envío de ventas viejas: ${e.message}`) }
+    }
     const nSalt = leido.saltadas?.length ?? 0
     await anotar(`Listo${leido.modo === 'avisos' ? ' (avisos de pago desde la última traída y las pendientes)' : leido.modo === 'corta' ? ' (lo nuevo desde la última traída y las pendientes)' : ''}: ${vistas} órdenes pagadas vistas, ${nuevas} subidas.${nSalt ? ` ${nSalt} sin pago o sin guía todavía.` : ''}`
       + (leido.parcial ? ' El portal estaba lento: se leyeron solo las más recientes.' : ''))
@@ -818,6 +832,50 @@ function mesesCargos() {
 
 // 1.4.2: Cargos del portal de un mes (pantalla Cargos Especiales): la cabecera (totals) y las dos listas, «Cargos por
 // envíos» (charge) y «Cargos especiales» (overweight), de a 100 (el portal no da más por página).
+/** 1.4.3 (se ejecuta en la página del portal): el método de envío de esas ventas, de a 5 a la vez (~10 KB cada una).
+ *  Frenos: tope por consulta (`paginaMs`) y total (`maxMs`); si una tanda tarda más de 8 s o hay 2 errores, para y devuelve
+ *  lo leído (el resto, en la próxima traída). 404 = el portal no la tiene (se anota para no volver a pedirla). Solo lee. */
+async function leerMetodos(ids, paginaMs = 20000, maxMs = 60000) {
+  const inicio = Date.now()
+  const nombre = x => (x == null ? null : typeof x === 'object' ? (x.name ?? x.nombre ?? null) : String(x))
+  const items = []
+  let errores = 0, error = null
+  const una = async id => {
+    const c = new AbortController()
+    const t = setTimeout(() => c.abort(), paginaMs)
+    try {
+      const r = await fetch(`/api/v1/seller/orders/${encodeURIComponent(id)}/`, { credentials: 'include', signal: c.signal })
+      if (r.status === 401 || r.status === 403) throw new Error('sin_sesion')
+      if (r.status === 404) { items.push({ venta: id, metodo: null, carrier: null, encontrado: false }); return }
+      if (!r.ok) throw new Error(`El portal respondió ${r.status}`)
+      const j = await r.json()
+      const o = j?.data ?? j
+      const p = o?.payment || {}
+      const ag = p.shipping_agency
+      let met = p.shipping_method
+      if (met != null && typeof met !== 'object' && ag?.methods) met = ag.methods.find(x => String(x._id) === String(met))?.name ?? met
+      if (o?._id == null) { items.push({ venta: id, metodo: null, carrier: null, encontrado: false }); return }
+      items.push({ venta: id, metodo: nombre(met)?.slice(0, 60) ?? null, carrier: ag?.name ? String(ag.name).slice(0, 40) : null, encontrado: true })
+    } catch (e) {
+      if (e.message === 'sin_sesion') throw e
+      errores++
+      error = e.name === 'AbortError' ? 'el portal no respondió a tiempo' : e.message
+    } finally { clearTimeout(t) }
+  }
+  try {
+    for (let i = 0; i < ids.length; i += 5) {
+      if (Date.now() - inicio > maxMs) { error = error ?? 'se alcanzó el tope de tiempo'; break }
+      const t0 = Date.now()
+      await Promise.all(ids.slice(i, i + 5).map(una))
+      if (errores >= 2) break
+      if (Date.now() - t0 > 8000) { error = error ?? 'el portal está lento'; break }
+    }
+  } catch (e) {
+    return { items, error: e.message === 'sin_sesion' ? 'la sesión de MercadoEnvíos se cerró' : e.message }
+  }
+  return { items, error: errores >= 2 || error ? error : null }
+}
+
 async function leerCargos(periodo, paginaMs = 45000) {
   const pedir = async url => {
     const c = new AbortController()
