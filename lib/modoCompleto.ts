@@ -7,7 +7,9 @@ export const MODO_COMPLETO: readonly (readonly [string, string])[] = [
   ['Stock real sincronizado con MercadoLibre', 'si vendes por fuera, ML se entera.'],
   ['Ventas dentro y fuera de ML', 'tienda, WhatsApp y redes descuentan del mismo stock.'],
   ['Ganancia y rentabilidad real', 'de cada venta y cada producto, después de comisión, envío y costo.'],
-  ['Compras y reposición', 'qué reponer y cuánto, con aviso antes de agotarte.'],
+  // 05-12 (el dueño): la reposición, punto propio y con su nombre
+  ['Análisis de reposición para que no te quedes sin stock', 'qué reponer y cuánto, según lo que vendes en todos tus canales y lo que tarda en llegar, con aviso antes de agotarte.'],
+  ['Compras', 'lo que pediste y lo que llegó, con sus costos; al recibir te avisa qué publicaciones puedes reactivar.'],
   ['Kits, combos y presupuestos', 'el presupuesto aceptado pasa a venta con un clic.'],
   ['Reportes con Excel', 'ventas, compras, mercancía en tránsito e inventario valorizado.'],
   // 05-12 (el dueño: «que no se pierda nada de lo que vende»)
