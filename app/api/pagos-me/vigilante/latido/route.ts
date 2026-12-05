@@ -131,7 +131,13 @@ export async function POST(req: NextRequest) {
       try {
         const { rows } = await a.db.query(
           `WITH cand AS MATERIALIZED (
-             SELECT e.venta, max(e.created_at) AS at FROM despacho_etiquetas e
+             -- sospechosa = ML no la cobró en un mes del que ya tenemos los cargos del portal (posible cobro a destino):
+             -- van primero; las demás siguen después, en las traídas siguientes (solo cambia el orden, no se deja nada)
+             SELECT e.venta, max(e.created_at) AS at,
+                    bool_and(e.guia NOT IN (SELECT c.guia FROM me_cargos c WHERE c.guia IS NOT NULL)
+                             AND e.venta NOT IN (SELECT c.orden FROM me_cargos c WHERE c.orden IS NOT NULL)
+                             AND to_char(e.created_at, 'YYYY-MM') IN (SELECT periodo FROM me_cargos_totales)) AS sospechosa
+             FROM despacho_etiquetas e
              WHERE e.created_at >= NOW() - INTERVAL '90 days' AND e.created_at < NOW() - INTERVAL '8 days'
                AND e.venta ~ '^[0-9]{10,18}$' AND e.guia IS NOT NULL AND e.guia <> ''
                AND e.venta NOT IN (SELECT m.venta FROM me_pagos m WHERE m.venta IS NOT NULL)
@@ -141,7 +147,7 @@ export async function POST(req: NextRequest) {
            WHERE l.conexion_id IS NOT NULL
              AND COALESCE((SELECT o.conexion_id FROM ml_ordenes o WHERE o.id = c.venta::bigint),
                           (SELECT o.conexion_id FROM ml_ordenes o WHERE o.pack_id = c.venta::bigint LIMIT 1)) = l.conexion_id
-           ORDER BY c.at DESC LIMIT $2`, [a.perfil, MAX_METODOS])
+           ORDER BY c.sospechosa DESC, c.at DESC LIMIT $2`, [a.perfil, MAX_METODOS])
         metodos = rows.map(r => String(r.venta))
       } catch (e) { console.error('[metodos ME] no se pudo armar la lista:', e) }
     }
