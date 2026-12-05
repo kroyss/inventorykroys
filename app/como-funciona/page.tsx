@@ -1,6 +1,6 @@
 import { CREDITOS_PRUEBA, CUENTAS_INCLUIDAS } from '@/lib/planes'
 import { metaPublica, JsonLd, ldMigas, ldPreguntas, APP, TELEGRAM, REDES } from '@/lib/seo'
-import { TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
+import { ETIQUETA_INVENTARIO, INVENTARIO_BASICO, TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
 
 // «Cómo funciona» (02-12-2026, posicionamiento web; pedido del dueño: UNA sola página que explique el sistema, en vez
 // de una por servicio). Mismo estilo que /inicio y /precios. Textos sacados del manual (docs/ayuda/sistema.md) y de
@@ -101,9 +101,10 @@ const MODULOS: Modulo[] = [
       'Avisos en tu Telegram: pregunta sin responder, cuenta desconectada y más; cada persona del equipo elige los suyos',
     ],
     img: '/manual/automatizaciones/stock.png' },
-  { id: 'inventario', t: 'Inventario', i: I.caja, plan: 'Plan Completo',
+  { id: 'inventario', t: 'Inventario', i: I.caja, plan: ETIQUETA_INVENTARIO,
     d: 'Tu stock, tus ventas y tus ganancias al día, sin cuaderno ni Excel.',
     x: [...TITULOS_MODO_COMPLETO],   // 05-12: la lista única del Modo Completo (lib/modoCompleto.ts)
+    nota: `Con Automatizaciones ya tienes el Inventario Básico: ${INVENTARIO_BASICO.split(': ')[1]}. Lo de arriba es el Completo.`,
     img: '/manual/inventario/inventario.png' },
   { id: 'radar', t: 'Radar de Oportunidades', i: I.radar, plan: 'Gratis en Automatizaciones y Completo · o aparte',
     d: 'Qué se vende en MercadoLibre Venezuela, a qué precio real y qué está creciendo.',

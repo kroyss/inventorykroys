@@ -43,7 +43,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if ('basico' in b) {
       const { session } = await soloDueno()
       const n = await ponerBasico(v.id, b.basico, session ? Number(session.user.id) : null)
-      if (!n) return NextResponse.json({ error: b.basico ? 'No hay empresas con Automatizaciones (o ya lo tenían)' : 'No lo tenía' }, { status: 400 })
+      if (!n) return NextResponse.json({ error: b.basico ? 'No hay empresas con Automatizaciones o Completo (Esencial no lo trae), o ya lo tenían' : 'No lo tenía' }, { status: 400 })
       return NextResponse.json({ ok: true })
     }
     const { rowCount } = await dbGlobal().query(`UPDATE organizaciones SET inventario_oferta = $2 WHERE id = $1`, [v.id, b.oferta])

@@ -4,7 +4,7 @@
 // Reglas internas (no van en la página): escalón exacto, mes a mes, por las ventas del último mes cerrado (25-11:
 // sin margen ni regla de 2 meses); créditos de IA = UN saldo que no vence (09-11, mig. 156: prueba 500, primer plan según escalón una sola vez, recargas); la cuenta se pausa al día siguiente del vencimiento (aviso 3 días antes; no se pausa si reportó su pago en Mi plan antes de vencer, mig. 141) y los datos se guardan 60 días.
 
-import { TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
+import { INVENTARIO_BASICO, TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
 
 export interface Plan { id: 'esencial' | 'automatizaciones' | 'completo'; nombre: string; resumen: string; base?: string; incluye: string[]; destacado?: boolean }
 
@@ -23,7 +23,7 @@ export const PLANES: Plan[] = [
   },
   {
     id: 'automatizaciones', nombre: 'Automatizaciones', destacado: true,
-    resumen: 'Lo de Esencial, más la IA respondiendo sola y tus pagos de MercadoEnvíos resueltos solos.',
+    resumen: 'Lo de Esencial, más la IA respondiendo sola, tus pagos de MercadoEnvíos resueltos solos y el Inventario Básico.',
     base: 'Todo lo de Esencial, más:',
     incluye: [
       'Respuestas automáticas con IA en preguntas y mensajes (las activas tú; usan tus créditos de IA)',
@@ -31,16 +31,17 @@ export const PLANES: Plan[] = [
       'Comprobación con el estado de cuenta de tu banco',
       'Las guías pasan directo a despachos',
       'Radar de Oportunidades Gratis todos los días (PRO los fines de semana, +$6)',
+      // 05-12 (el dueño): el Básico viene con Automatizaciones (y Completo), no con Esencial (lib/inventarioBasico.ts).
+      INVENTARIO_BASICO,
     ],
   },
   {
     id: 'completo', nombre: 'Completo',
-    resumen: 'Todo, más inventario, promociones y tus publicaciones vinculadas.',
+    resumen: 'Todo, más el inventario completo: tu stock real, tus compras y la ganancia de cada venta.',
     base: 'Todo lo de Automatizaciones, más:',
     incluye: [
       // 05-12 (el dueño): la misma lista del Modo Completo en todo el sistema (lib/modoCompleto.ts).
-      ...TITULOS_MODO_COMPLETO,
-      'Promociones en lote sin perder el envío gratis',
+      ...TITULOS_MODO_COMPLETO,   // (las promociones en lote ya vienen con el Básico de Automatizaciones)
     ],
   },
 ]

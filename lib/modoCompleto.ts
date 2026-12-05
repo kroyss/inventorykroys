@@ -17,5 +17,10 @@ export const MODO_COMPLETO: readonly (readonly [string, string])[] = [
 /** Solo VE con Pagos ME (página Modo Completo): cómo cambia Pagos ME al tener inventario. */
 export const MODO_COMPLETO_PAGOS_ME = ['Pagos ME dentro de Ventas', 'cada pago confirmado registra la venta y descuenta el stock.'] as const
 
+/** 05-12 (el dueño): el Inventario Básico viene con Automatizaciones (y Completo), no con Esencial. Una sola frase para
+ *  el plan Automatizaciones (/precios, Mi plan) y las etiquetas de Inventario del inicio y Cómo funciona. */
+export const INVENTARIO_BASICO = 'Inventario Básico: tus ventas de MercadoLibre, publicaciones, promociones y reportes al día, sin cargar nada'
+export const ETIQUETA_INVENTARIO = 'Básico con Automatizaciones · Completo'
+
 /** Solo los títulos (tarjetas y listas cortas). */
 export const TITULOS_MODO_COMPLETO = MODO_COMPLETO.map(([t]) => t)

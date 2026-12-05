@@ -8,13 +8,15 @@
 // Los permisos de los empleados son aparte (basico_* en lib/permisos.ts): pasar no les da costos.
 import { dbGlobal } from '@/lib/db'
 
-/** Organizaciones que pueden tener el Básico: los clientes (no la dueña de la plataforma) con Automatizaciones. */
+/** Organizaciones que pueden tener el Básico: los clientes (no la dueña de la plataforma) con Automatizaciones o Completo.
+ *  05-12 (el dueño): Esencial NO (antes entraba porque también tiene Preguntas): se reconoce por Pagos ME, que traen
+ *  Automatizaciones, Completo y la prueba gratis, y Esencial no. */
 const SQL_CLIENTES = `
   SELECT o.id, o.nombre,
          bool_and('negocio_ml' = ANY(e.modulos)) AS basico,
          bool_or('inventario' = ANY(e.modulos)) AS completo
   FROM organizaciones o JOIN empresas e ON e.organizacion_id = o.id
-  WHERE o.estado <> 'propietario' AND e.is_active AND 'preguntas' = ANY(e.modulos)
+  WHERE o.estado <> 'propietario' AND e.is_active AND 'preguntas' = ANY(e.modulos) AND 'pagos_me' = ANY(e.modulos)
   GROUP BY o.id, o.nombre`
 
 export interface ResumenBasico { total: number; conBasico: number; conCompleto: number; faltan: { id: number; nombre: string; completo: boolean }[] }
@@ -34,7 +36,7 @@ export async function ponerBasico(organizacionId: number, prender: boolean, por:
   const { rowCount } = await dbGlobal().query(
     prender
       ? `UPDATE empresas SET modulos = ARRAY(SELECT DISTINCT unnest(modulos || ARRAY['negocio_ml']::text[]))
-         WHERE organizacion_id = $1 AND is_active AND 'preguntas' = ANY(modulos) AND NOT 'negocio_ml' = ANY(modulos)`
+         WHERE organizacion_id = $1 AND is_active AND 'preguntas' = ANY(modulos) AND 'pagos_me' = ANY(modulos) AND NOT 'negocio_ml' = ANY(modulos)`
       : `UPDATE empresas SET modulos = array_remove(modulos, 'negocio_ml') WHERE organizacion_id = $1 AND 'negocio_ml' = ANY(modulos)`,
     [organizacionId])
   if (rowCount) await dbGlobal().query(

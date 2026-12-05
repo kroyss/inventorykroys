@@ -57,8 +57,8 @@ export async function crearCuenta(client: PoolClient, d: DatosAlta) {
   const { rows: [emp] } = await client.query(
     // 09-11 (mig. 156): créditos = saldo que no vence desde hoy (ia_saldo_desde). ia_limite_mes no NULL = usa saldo.
     `INSERT INTO empresas (organizacion_id, nombre, country, modulos, ia_limite_mes, ia_saldo_desde) VALUES ($1, $2, $3, $4, $5, NOW()) RETURNING id`,
-    // 03-12 (el dueño): el Inventario Básico (negocio_ml) viene con Automatizaciones (todo el que tiene Preguntas).
-    [org.id, d.nombre, d.country, conBasico(demo ? ['despachos', 'reportador', 'preguntas', 'alertas_stock'] : d.modulos),
+    // 03-12 (el dueño): el Inventario Básico (negocio_ml) viene con Automatizaciones y Completo (05-12: no con Esencial).
+    [org.id, d.nombre, d.country, conBasico(demo ? ['despachos', 'reportador', 'preguntas', 'alertas_stock'] : d.modulos, demo),
      d.alta === 'radar' ? 0 : 100])
   // Prueba gratis (y altas manuales, Fundador, Demo): 500 créditos una sola vez. Solo Radar: nada.
   if (d.alta !== 'radar') await client.query(
@@ -114,4 +114,6 @@ export async function crearCuenta(client: PoolClient, d: DatosAlta) {
 }
 
 /** 03-12: con Automatizaciones (Preguntas) viene el Inventario Básico. */
-export const conBasico = (modulos: string[]) => modulos.includes('preguntas') && !modulos.includes('negocio_ml') ? [...modulos, 'negocio_ml'] : modulos
+// 05-12 (el dueño): «Esencial no debe recibir el Inventario Básico». Viene con Automatizaciones y Completo (los que traen
+// Pagos ME; la prueba gratis es nivel Automatizaciones). `forzar`: la Demo (módulos de Esencial, pero lo muestra en videos).
+export const conBasico = (modulos: string[], forzar = false) => (forzar || modulos.includes('pagos_me')) && !modulos.includes('negocio_ml') ? [...modulos, 'negocio_ml'] : modulos

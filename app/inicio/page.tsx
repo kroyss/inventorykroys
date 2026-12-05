@@ -4,7 +4,7 @@ import { CREDITOS_PRUEBA, ESCALONES, PLANES, PRECIO_DESDE, RADAR_PRO, precioRada
 import { currentDate } from '@/lib/tz'
 import { dbGlobal } from '@/lib/db'
 import { metaPublica, JsonLd, ldOrganizacion } from '@/lib/seo'
-import { TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
+import { ETIQUETA_INVENTARIO, TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
 
 const TITULO = 'El Comerciante Digital · MercadoLibre Venezuela'
 const DESCRIPCION = 'Herramientas y acompañamiento para vender en MercadoLibre Venezuela: automatizaciones, pagos de '
@@ -55,7 +55,7 @@ const HACEMOS: { t: string; i: string; d: string; x: string[]; etiqueta?: string
         'Reportador: cada comprador recibe su guía en segundos', 'Avisos de stock y de todo por Telegram'] },
   { t: 'Pagos MercadoEnvíos', i: I.pago, a: 'pagos-me', etiqueta: 'Nuevo', d: 'Los pagos y las guías del portal llegan solos, listos para verificar.',
     x: ['Pagos y comprobantes traídos solos', 'Comprobación con tu estado de cuenta del banco', 'Las guías pasan directo a despachos'] },
-  { t: 'Inventario', i: I.caja, a: 'inventario', etiqueta: 'Plan Completo', d: 'Tu stock, tus ventas y tus ganancias al día, sin cuaderno ni Excel.',
+  { t: 'Inventario', i: I.caja, a: 'inventario', etiqueta: ETIQUETA_INVENTARIO, d: 'Tu stock, tus ventas y tus ganancias al día, sin cuaderno ni Excel.',
     x: [...TITULOS_MODO_COMPLETO] },   // 05-12: la lista única del Modo Completo (lib/modoCompleto.ts)
   { t: 'Radar de Oportunidades', i: I.radar, a: 'radar', d: 'Qué se vende en MercadoLibre Venezuela, a qué precio real y qué está creciendo.',
     x: ['Lo más vendido, categoría por categoría', 'Tendencias validadas con Google Trends', 'Competencia y señales de demanda'] },
