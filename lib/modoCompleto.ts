@@ -5,7 +5,8 @@
 // Cada punto: [título, detalle]. Donde hay poco espacio se muestra solo el título.
 export const MODO_COMPLETO: readonly (readonly [string, string])[] = [
   ['Stock real sincronizado con MercadoLibre', 'si vendes por fuera, ML se entera.'],
-  ['Ventas dentro y fuera de ML', 'tienda, WhatsApp y redes descuentan del mismo stock.'],
+  // 05-12 (el dueño): las ventas de ML entran con un clic (Por confirmar), para el control real
+  ['Ventas de MercadoLibre con un clic y ventas por fuera', 'cada venta de ML entra a tu inventario con un clic, para el control real; las de tienda, WhatsApp y redes descuentan del mismo stock.'],
   ['Ganancia y rentabilidad real', 'de cada venta y cada producto, después de comisión, envío y costo.'],
   // 05-12 (el dueño): la reposición, punto propio y con su nombre
   ['Análisis de reposición para que no te quedes sin stock', 'qué reponer y cuánto, según lo que vendes en todos tus canales y lo que tarda en llegar, con aviso antes de agotarte.'],
