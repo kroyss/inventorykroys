@@ -76,3 +76,26 @@ export function cambio(ahora: number, antes: number) {
   if (!antes) return null
   return Math.round((ahora - antes) / antes * 100)
 }
+
+/** 05-12 (el dueño): lo mismo para Mensajes en la tarjeta del Inicio de Automatizaciones. Un «turno» = el primer mensaje del
+ *  comprador después de uno tuyo (o el primero de la conversación); respondido = hay un mensaje tuyo después, en el mismo
+ *  pack. Mediana en minutos. Los últimos `dias` contra los `dias` anteriores (ml_mensajes, ya guardados por el sistema). */
+export interface CifrasMensajes { respondidas: number; mediana: number | null }
+export async function mensajesSemana(db: Pool, dias: number): Promise<{ actual: CifrasMensajes; anterior: CifrasMensajes }> {
+  const { rows } = await db.query(
+    `WITH m AS (
+       SELECT propio, fecha, LAG(propio) OVER w AS previo,
+              MIN(fecha) FILTER (WHERE propio) OVER (PARTITION BY pack_id ORDER BY fecha ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING) AS resp
+       FROM ml_mensajes WHERE fecha >= NOW() - make_interval(days => $1 * 3)
+       WINDOW w AS (PARTITION BY pack_id ORDER BY fecha)),
+     t AS (SELECT fecha >= NOW() - make_interval(days => $1) AS actual, fecha, resp FROM m
+           WHERE NOT propio AND (previo IS NULL OR previo) AND fecha >= NOW() - make_interval(days => $1 * 2))
+     SELECT actual, COUNT(resp)::int AS respondidas,
+            percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM resp - fecha) / 60) FILTER (WHERE resp IS NOT NULL) AS mediana
+     FROM t GROUP BY actual`, [dias])
+  const de = (a: boolean): CifrasMensajes => {
+    const r = rows.find(x => x.actual === a)
+    return { respondidas: r?.respondidas ?? 0, mediana: r?.mediana == null ? null : Math.round(Number(r.mediana)) }
+  }
+  return { actual: de(true), anterior: de(false) }
+}

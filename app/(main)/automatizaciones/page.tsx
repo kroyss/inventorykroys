@@ -30,7 +30,7 @@ export default async function AutomatizacionesPage() {
     {
       titulo: 'Antes y durante la venta', texto: 'Atender a los compradores de todas tus cuentas en un solo lugar.',
       items: [
-        { href: '/preguntas', titulo: 'Preguntas con IA', icono: 'preguntas', activa: ml, aviso: 'preguntas', urgente: true,
+        { href: '/preguntas', titulo: 'Preguntas', icono: 'preguntas', activa: ml, aviso: 'preguntas', urgente: true,
           pendiente: 'sin responder',
           texto: 'Todas tus cuentas en una bandeja; la IA responde con tu publicación y tu stock.' },
         { href: '/alertas-stock', titulo: 'Stock', icono: 'stock', activa: stock, aviso: 'alertas',

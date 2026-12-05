@@ -53,9 +53,10 @@ en Inventario o Radar = es nuevo para ti (se quita al primer clic). El Radar tam
   parte del manual. **Comprendo, ocultar** la quita para toda la
   empresa y no vuelve a salir (sin ML conectado no se puede ocultar). Con todo hecho, se va sola.
 - **Pendiente ahora**: lo que espera hoy (preguntas sin responder, mensajes sin leer, etc.) y abajo todas las
-  herramientas agrupadas. En la tarjeta **Preguntas con IA** sale una línea chica con **cómo te fue en 7 días**:
+  herramientas agrupadas. En la tarjeta **Preguntas** sale una línea chica con **cómo te fue en 7 días**:
   cuántas respondiste, el tiempo **típico** de respuesta (la mitad se respondió en menos de eso; «< 1 min» si fue casi al
-  instante; ↓ verde si fue más rápido que la semana anterior, ↑ ámbar si más lento) y qué % respondió la IA sola. Si no hubo preguntas, no sale.
+  instante; ↓ verde si fue más rápido que la semana anterior, ↑ ámbar si más lento) y qué % respondió la IA sola. Si no hubo preguntas, no sale. En **Mensajes**, la misma línea
+  (05-12-2026): cuántos mensajes de compradores respondiste en 7 días y el tiempo **típico**, sin el % de IA.
 
 **Avisos de tu cuenta** (20-11-2026, arriba de todas las pantallas; 30-11: el ámbar de «vence el …» es corto, fecha +
 **Pagar mi plan**; lo de «si no pagas, la cuenta se pausa» sale en el rojo, mañana y hoy; desde el 05-12, si tienes el Radar va en la misma línea: «Tu prueba gratis y la del Radar vencen…», «Tu plan y tu Radar PRO vencen…» o «…; Radar PRO hasta el …»; si solo se termina el Radar PRO, una línea corta «Tu Radar PRO vence el … · Agregar un mes →»): el vencimiento de la prueba o del plan, el pago en

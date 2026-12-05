@@ -6,8 +6,9 @@ import { useEffect, useState } from 'react'
 import { textoMinutos } from '@/lib/resumenAtencion'
 
 // 20-11 (el dueño): una línea chica en la tarjeta Preguntas con cómo te fue en 7 días (/api/automatizaciones/semana).
-type Semana = { respondidas: number; mediana: number | null; porIA: number }
-function LineaSemana({ s }: { s: { actual: Semana; anterior: Semana } }) {
+// 05-12 (el dueño): también en Mensajes (/api/automatizaciones/semana-mensajes), sin el % de IA.
+type Semana = { respondidas: number; mediana: number | null; porIA?: number }
+function LineaSemana({ s, que = 'preguntas' }: { s: { actual: Semana; anterior: Semana }; que?: 'preguntas' | 'mensajes' }) {
   const { actual: a, anterior: b } = s
   if (!a.respondidas) return null
   const flecha = a.mediana != null && b.mediana != null && a.mediana !== b.mediana
@@ -15,9 +16,9 @@ function LineaSemana({ s }: { s: { actual: Semana; anterior: Semana } }) {
       ? <span className="text-emerald-600" title={`Más rápido que la semana anterior (${textoMinutos(b.mediana)})`}> ↓</span>
       : <span className="text-amber-600" title={`Más lento que la semana anterior (${textoMinutos(b.mediana)})`}> ↑</span>)
     : null
-  const pctIA = Math.round(a.porIA / a.respondidas * 100)
+  const pctIA = a.porIA ? Math.round(a.porIA / a.respondidas * 100) : 0
   return (
-    <p className="mt-1 truncate text-xs text-neutral-500 num" title="Últimos 7 días: preguntas respondidas · tiempo típico de respuesta (la mitad se respondió en menos de eso) · cuántas respondió la IA sola.">
+    <p className="mt-1 truncate text-xs text-neutral-500 num" title={que === 'mensajes' ? 'Últimos 7 días: mensajes de compradores respondidos · tiempo típico de respuesta (la mitad se respondió en menos de eso).' : 'Últimos 7 días: preguntas respondidas · tiempo típico de respuesta (la mitad se respondió en menos de eso) · cuántas respondió la IA sola.'}>
       7 días: {a.respondidas.toLocaleString('es-VE')} respondidas
       {a.mediana != null && <> · típico {a.mediana < 1 ? '< 1 min' : textoMinutos(a.mediana)}{flecha}</>}
       {pctIA > 0 && <> · {pctIA} % IA</>}
@@ -63,6 +64,15 @@ export default function InicioAutomatizaciones({ grupos, sinCuentas = false, esA
   const avisos = useAvisos()
   const conPreguntas = !sinCuentas && grupos.some(g => g.items.some(h => h.href === '/preguntas' && h.activa))
   const [semana, setSemana] = useState<{ actual: Semana; anterior: Semana } | null>(null)
+  const conMensajes = !sinCuentas && grupos.some(g => g.items.some(h => h.href === '/mensajes' && h.activa))
+  const [semanaMsj, setSemanaMsj] = useState<{ actual: Semana; anterior: Semana } | null>(null)
+  useEffect(() => {
+    if (!conMensajes) return
+    let vivo = true
+    fetch('/api/automatizaciones/semana-mensajes', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+      .then(j => { if (vivo && j?.actual) setSemanaMsj(j) }).catch(() => {})
+    return () => { vivo = false }
+  }, [conMensajes])
   useEffect(() => {
     if (!conPreguntas) return
     let vivo = true
@@ -139,6 +149,7 @@ export default function InicioAutomatizaciones({ grupos, sinCuentas = false, esA
                     </div>
                     <p className={`text-sm mt-1 ${h.activa ? 'text-neutral-600' : 'text-neutral-400'}`}>{h.texto}</p>
                     {h.activa && h.href === '/preguntas' && semana && <LineaSemana s={semana} />}
+                    {h.activa && h.href === '/mensajes' && semanaMsj && <LineaSemana s={semanaMsj} que="mensajes" />}
                   </div>
                 </div>
               )

@@ -3,7 +3,6 @@ import Link from '@/components/ui/Link'
 import { usePathname } from 'next/navigation'
 import { espacioActual } from '@/lib/espacios'
 import { useAvisos } from './Avisos'
-import { useEffect } from 'react'
 import { useNuevo, vistoNuevo } from '@/components/ui/Nuevo'
 import { inventarioFase1 } from '@/lib/modulos'
 
@@ -35,8 +34,8 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
   const nuevo = useNuevo('espacio_inventario')
   const basicoNuevo = nuevo && inventarioFase1({ modulos })
   const radarNuevo = useNuevo('espacio_radar')
-  // Cualquier pantalla del espacio Inventario cuenta como «ya entró» (un empleado sin el Inicio cae en Reportes o Publicaciones).
-  useEffect(() => { if (basicoNuevo && actual === 'inventario') vistoNuevo('espacio_inventario') }, [basicoNuevo, actual])
+  // 05-12 (el dueño): se quita SOLO al tocar el ícono de Inventario (como el Radar). Antes bastaba con estar en una pantalla
+  // del Inventario, y quien venía del Completo (SHOPIT_VE, CONTAORIENTE91) con una pestaña vieja abierta lo perdía sin verlo.
   const urgentesAuto = avisos.preguntas + avisos.mensajes + avisos.negativas
   // 21-11 (el dueño: un «3» gris por guías y calificaciones se leía como urgente): en el interruptor solo un PUNTO ROJO
   // si hay algo urgente (preguntas, mensajes, negativas) y nada en los demás casos (guías, despachos y por calificar
@@ -67,7 +66,7 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
         const urgente = o.id === 'automatizaciones' && urgentesAuto > 0
         const ayuda = `${NOMBRES[o.id]}${urgente ? `: ${partes.join(', ')}` : ''}${o.id === 'inventario' && basicoNuevo ? ' (nuevo: se llena solo con tus ventas de MercadoLibre)' : ''}`
         return (
-          <Link key={o.id} href={o.href} aria-current={activo ? 'page' : undefined} aria-label={activo ? undefined : ayuda}
+          <Link key={o.id} href={o.href} onClick={o.id === 'inventario' && basicoNuevo ? () => vistoNuevo('espacio_inventario') : undefined} aria-current={activo ? 'page' : undefined} aria-label={activo ? undefined : ayuda}
             className={`group relative flex h-8 items-center gap-1.5 rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
               activo ? 'bg-white px-2.5 text-neutral-900 shadow-sm' : 'px-2 text-neutral-500 hover:bg-white/70 hover:text-neutral-800'}`}>
             <Icono de={o.id} />
