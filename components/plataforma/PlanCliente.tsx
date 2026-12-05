@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { ESCALONES, PLANES, RADAR_PRO, RECARGA_IA, RECARGAS_IA, montoPlan, planConRadar, precioRadarMes, sumarMeses, type Plan } from '@/lib/planes'
 
 // Plataforma → ficha del cliente → Plan y pagos (01-11-2026, migración 138): activar o renovar el plan (módulos y
-// créditos del escalón salen solos), recargar créditos de IA, Radar PRO de fin de semana y el historial de pagos.
+// créditos del escalón salen solos), recargar créditos de IA, Radar PRO y el historial de pagos.
 
 export interface DatosPlan {
   organizacion_id: number; fundador: boolean; estado: string
@@ -67,9 +67,9 @@ export default function PlanCliente({ d, hoy, onCambio, onError }: { d: DatosPla
           {d.plan_hasta && <div className={quedan !== null && quedan < 0 ? 'text-red-700' : quedan !== null && quedan <= 3 ? 'text-amber-700' : 'text-neutral-600'}>
             Pagado hasta el <b>{ddmmaa(d.plan_hasta)}</b>{quedan !== null && (quedan < 0 ? ' · vencido' : quedan === 0 ? ' · vence hoy' : ` · quedan ${quedan} días`)}
           </div>}
-          <div className="text-neutral-600">{planConRadar(d.plan) ? <>Radar: Gratis{radarVigente ? <> · <b>PRO fines de semana</b> hasta el {ddmmaa(d.radar_pro_hasta!)}</> : ''}</> : 'Sin Radar (Esencial)'}</div>
+          <div className="text-neutral-600">{planConRadar(d.plan) ? <>Radar: Gratis{radarVigente ? <> · <b>PRO todos los días</b> hasta el {ddmmaa(d.radar_pro_hasta!)}</> : ''}</> : 'Sin Radar (Esencial)'}</div>
         </div>
-      ) : <p className="text-xs text-neutral-500">Sin plan todavía. Al activarlo pasa a «Pagando», se prenden los módulos del plan y los créditos de su escalón. Automatizaciones y Completo traen el Radar Gratis y 1 mes de Radar PRO de fin de semana de regalo; Esencial no trae Radar.</p>}
+      ) : <p className="text-xs text-neutral-500">Sin plan todavía. Al activarlo pasa a «Pagando», se prenden los módulos del plan y los créditos de su escalón. Automatizaciones y Completo traen el Radar Gratis y 1 mes de Radar PRO (todos los días) de regalo; Esencial no trae Radar.</p>}
 
       <div className="flex flex-wrap gap-1.5">
         {d.estado !== 'propietario' && <button onClick={() => setAbierto(abierto === 'plan' ? null : 'plan')} className="btn-primary text-xs">{d.plan ? 'Registrar pago / renovar' : 'Activar plan'}</button>}
@@ -159,7 +159,7 @@ export default function PlanCliente({ d, hoy, onCambio, onError }: { d: DatosPla
 
       {abierto === 'radar' && (
         <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs space-y-2">
-          <p className="text-neutral-600">Radar PRO solo sábados y domingos ({usd(RADAR_PRO.precio)}/mes). Entre semana sigue en Radar Gratis.</p>
+          <p className="text-neutral-600">Radar PRO todos los días ({usd(RADAR_PRO.precio)}/mes) hasta la fecha que pongas; después vuelve a Radar Gratis.</p>
           <div className="flex flex-wrap gap-3">
             <label className="block">Hasta
               <input type="date" min={hoy} value={radar.hasta || sumarMeses(radarVigente ? d.radar_pro_hasta! : hoy, 1)} onChange={e => setRadar({ ...radar, hasta: e.target.value })} className="mt-0.5 block border border-neutral-300 rounded px-2 py-1" />

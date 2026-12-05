@@ -841,8 +841,8 @@ async function avisoRadarPro(rows: FilaAviso[]) {
      FROM (SELECT NOW() AT TIME ZONE 'America/Caracas' AS t) x`)
   if (!h.toca) return 0
   const { rows: orgs } = await dbGlobal().query(
-    `SELECT id FROM organizaciones WHERE radar_pro_hasta >= (NOW() AT TIME ZONE 'America/Caracas')::date`)
-  const conPro = new Set(orgs.map(o => Number(o.id)))
+    `SELECT id, to_char(radar_pro_hasta, 'DD/MM') AS hasta FROM organizaciones WHERE radar_pro_hasta >= (NOW() AT TIME ZONE 'America/Caracas')::date`)
+  const conPro = new Map(orgs.map(o => [Number(o.id), String(o.hasta)]))
   const vistos = new Set<number>()
   let k = 0
   for (const r of rows) {
@@ -850,7 +850,8 @@ async function avisoRadarPro(rows: FilaAviso[]) {
     vistos.add(r.user_id)
     const e: EmpresaAvisos = { id: r.empresa_id, nombre: r.empresa, country: r.country, modulos: r.modulos, organizacion_id: r.organizacion_id }
     if (await mandar(r, e, 'radar_pro', [h.hoy],
-      '🟢 <b>Radar PRO activo este fin de semana</b> (sábado y domingo): sellos, filtros, Competencia y Tendencias. Aprovecha para buscar productos ganadores.',
+      // 05-12 (el dueño): el PRO es todos los días; el recordatorio sigue saliendo el sábado.
+      `🟢 <b>Tienes Radar PRO todos los días</b> hasta el ${conPro.get(Number(r.organizacion_id))}: sellos, filtros, Competencia y Tendencias. Aprovecha para buscar productos ganadores.`,
       [[{ texto: 'Entrar al Radar', url: urlSistema('/api/radar/entrar') }]])) k++
   }
   return k

@@ -340,7 +340,7 @@ export async function reportarCobro(orgId: number, userId: number, r: Reporte) {
     const c = s.radarProCompra
     if (!c) throw new ErrorCobro('Radar PRO se agrega con un plan activo que incluya Radar.')
     f = { plan: s.plan!, escalon: s.escalon!, ciclo: cicloPlan, radar: true, extras: 0, usd: c.precio,
-      detalle: { lineas: [{ texto: 'Radar PRO los fines de semana · 1 mes (sin descuento)', usd: c.precio }], desde: c.desde, hasta: c.hasta } }
+      detalle: { lineas: [{ texto: 'Radar PRO todos los días · 1 mes (sin descuento)', usd: c.precio }], desde: c.desde, hasta: c.hasta } }
   } else if (r.tipo === 'upgrade') {
     const u = s.mejoras.find(x => x.plan === r.plan)
     if (!u) throw new ErrorCobro('Ese cambio de plan no está disponible ahora.')

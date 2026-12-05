@@ -30,7 +30,7 @@ export const PLANES: Plan[] = [
       'Pagos MercadoEnvíos: pagos y comprobantes llegan solos, listos para verificar',
       'Comprobación con el estado de cuenta de tu banco',
       'Las guías pasan directo a despachos',
-      'Radar de Oportunidades Gratis todos los días (PRO los fines de semana, +$6)',
+      'Radar de Oportunidades Gratis todos los días (PRO todos los días, +$6)',
       // 05-12 (el dueño): el Básico viene con Automatizaciones (y Completo), no con Esencial (lib/inventarioBasico.ts).
       INVENTARIO_BASICO,
     ],
@@ -117,7 +117,7 @@ export const MODULOS_PLAN: Record<Plan['id'], readonly string[]> = {
 /** ¿El plan trae el Radar? */
 export const planConRadar = (plan: string | null | undefined) => !!plan && (MODULOS_PLAN[plan as Plan['id']] ?? []).includes('radar')
 export const DESCUENTO_FUNDADOR = 30
-export const RADAR_PRO = { precio: 6 }        // Radar PRO los fines de semana, por mes (1er mes gratis al contratar)
+export const RADAR_PRO = { precio: 6 }        // Radar PRO, por mes (1er mes gratis al contratar). 05-12: todos los días (antes solo fin de semana)
 /** Radar mensual (09-11, mig. 159): para quien quiere SOLO el Radar. PRO todos los días del mes pagado. Solo mensual.
  *  Promoción: −50% para los pagos reportados hasta el 30-11-2026 (hora de Venezuela). */
 export const RADAR_MES = { precio: 20, promo: { precio: 14, hasta: '2026-11-30', texto: '−30% solo en noviembre' } }   // 18-11 (el dueño): −30% (antes −40%, $12)

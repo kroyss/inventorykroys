@@ -42,7 +42,7 @@ const PREGUNTAS = [
   { p: '¿Qué son los créditos de IA?',
     r: `Cada respuesta de la IA (una pregunta o un mensaje) usa un crédito. Las respuestas rápidas y las parecidas no gastan. La prueba gratis trae ${CREDITOS_PRUEBA}, y tu primer plan te regala más según tus ventas, una sola vez. Los créditos no vencen: se suman y los usas cuando quieras. Si se te acaban, recargas desde ${RECARGA_IA.creditos} por $${RECARGA_IA.precio}.` },
   { p: '¿Qué trae el Radar?',
-    r: `Con los planes Automatizaciones y Completo tienes el Radar de Oportunidades Gratis todos los días: los productos que más se venden en MercadoLibre con su precio real, buscador y tu lista de productos investigados. Radar PRO (sellos, filtros, productos nuevos del mes, competencia y tendencias) es los sábados y domingos por $${RADAR_PRO.precio} al mes, y el primer mes va de regalo solo en tu primer plan: después se agrega al renovar a precio completo, sin descuento.` },
+    r: `Con los planes Automatizaciones y Completo tienes el Radar de Oportunidades Gratis todos los días: los productos que más se venden en MercadoLibre con su precio real, buscador y tu lista de productos investigados. Radar PRO (sellos, filtros, productos nuevos del mes, competencia y tendencias) es todos los días por $${RADAR_PRO.precio} al mes, y el primer mes va de regalo solo en tu primer plan: después se agrega al renovar a precio completo, sin descuento.` },
   { p: '¿Cómo pago?',
     r: 'En bolívares a tasa BCV del día. Sin permanencia: si un mes no sigues, no pagas el siguiente.' },
   { p: '¿Qué incluye la prueba gratis?',
@@ -199,7 +199,7 @@ export default async function PreciosPage() {
             <p className="font-semibold text-neutral-900">Extras</p>
             <ul className="mt-3 space-y-2 text-sm text-neutral-700">
               <li className="flex justify-between gap-4"><span>Cuenta de MercadoLibre adicional</span><b className="whitespace-nowrap text-neutral-900">+${CUENTA_EXTRA}/mes</b></li>
-              <li className="flex justify-between gap-4"><span>Radar PRO los sábados y domingos, con Automatizaciones o Completo (1.<sup>er</sup> mes de regalo solo en tu primer plan, luego sin descuento)</span><b className="whitespace-nowrap text-neutral-900">+${RADAR_PRO.precio}/mes</b></li>
+              <li className="flex justify-between gap-4"><span>Radar PRO todos los días, con Automatizaciones o Completo (1.<sup>er</sup> mes de regalo solo en tu primer plan, luego sin descuento)</span><b className="whitespace-nowrap text-neutral-900">+${RADAR_PRO.precio}/mes</b></li>
               <li className="flex justify-between gap-4"><span>Pago trimestral</span><b className="whitespace-nowrap text-lime-700">−{DESCUENTO_TRIMESTRAL}%</b></li>
             </ul>
           </div>
@@ -216,7 +216,7 @@ export default async function PreciosPage() {
               <p className="mt-1 text-sm text-neutral-400">El Radar incluido todos los días.</p>
             </li>
             <li className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-xs font-semibold text-neutral-400">Radar PRO los fines de semana</p>
+              <p className="text-xs font-semibold text-neutral-400">Radar PRO todos los días</p>
               <p className="mt-1 text-2xl font-semibold">+${RADAR_PRO.precio}<span className="text-sm font-normal text-neutral-400">/mes</span></p>
               <p className="mt-1 text-sm text-neutral-400">Sobre tu plan. El 1.<sup>er</sup> mes, de regalo.</p>
             </li>

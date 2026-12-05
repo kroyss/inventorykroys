@@ -63,7 +63,7 @@ export default function ProgramasPanel({ hoy, visitas }: { hoy: string; visitas:
             valor={radar.promo ? <>{usd(radar.precio)} <s className="text-sm font-normal text-neutral-400">{usd(radar.lista)}</s></> : usd(radar.precio)}
             detalle={radar.promo ? `Promo ${radar.promo.texto}, hasta el ${ddmm(radar.promo.hasta)} · PRO todos los días` : 'PRO todos los días del mes pagado'}
             resaltar={!!radar.promo} />
-          <Tarjeta titulo="Radar PRO fines de semana" valor={`+${usd(RADAR_PRO.precio)}/mes`} detalle="Con Automatizaciones o Completo (1er mes gratis)" />
+          <Tarjeta titulo="Radar PRO todos los días" valor={`+${usd(RADAR_PRO.precio)}/mes`} detalle="Con Automatizaciones o Completo (1er mes gratis)" />
           <Tarjeta titulo="Recargas de créditos IA" valor={RECARGAS_IA.map(r => usd(r.precio)).join(' · ')}
             detalle={RECARGAS_IA.map(r => `${r.creditos.toLocaleString('de-DE')}`).join(' · ') + ' créditos · no vencen'} />
         </div>

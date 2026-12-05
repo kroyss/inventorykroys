@@ -257,7 +257,7 @@ export default async function InicioPage() {
           {/* 12-11 (el dueño): la acotación de precios del Radar, con su página propia. */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
             <p className="text-sm text-neutral-300">
-              <b className="text-white">Gratis</b> con Automatizaciones o Completo · Radar PRO los fines de semana <b className="text-white">+${RADAR_PRO.precio}/mes</b> ·
+              <b className="text-white">Gratis</b> con Automatizaciones o Completo · Radar PRO todos los días <b className="text-white">+${RADAR_PRO.precio}/mes</b> ·
               Solo el Radar {radarMes.promo && <s className="text-neutral-500">${radarMes.lista}</s>} <b className="text-lime-400">${radarMes.precio}/mes</b>
             </p>
             <span className="flex flex-wrap items-center gap-3">

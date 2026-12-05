@@ -204,14 +204,12 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
     de responder (también la automática) hasta que recargues; las respuestas rápidas y parecidas siguen.
   - Mi plan → Créditos de IA muestra cuántos te quedan.
 - **Radar de Oportunidades:** los planes **Automatizaciones y Completo** traen el **Radar Gratis todos los días** (Esencial no) (catálogo con precio real, buscador
-  y cabina). **Radar PRO** (sellos, filtros, productos nuevos del mes, Competencia, Tendencias) es los **sábados y
-  domingos** por **+$6 al mes**; el primer mes de PRO va de regalo **solo una vez, en tu primer plan**
+  y cabina). **Radar PRO** (sellos, filtros, productos nuevos del mes, Competencia, Tendencias) es **todos los días** (desde el 05-12-2026; antes solo sábado y domingo) por **+$6 al mes**; el primer mes de PRO va de regalo **solo una vez, en tu primer plan**
   (si renuevas, o suspendes y vuelves, ya no). Los demás meses se pagan ($6 cada uno, sin descuento): al pagar el plan
   marca **«Agregar Radar PRO»** (en el trimestral con regalo, los meses 2 y 3: +$12), o después, con el plan activo, en
-  **Mi plan → Agregar Radar PRO** (1 mes, cada uno a continuación del que ya tengas). Los sábados y domingos, con Radar PRO
-  vigente, arriba de todas las pantallas sale **«Radar PRO activo hoy»** con el botón **Entrar al Radar** (la ✕ lo cierra
-  hasta el próximo fin de semana). Con los avisos por Telegram conectados, el sábado a las 9:00 llega
-  también un mensaje con el mismo botón. **Entrar al Radar** (y «Radar» en tu menú) entra directo, sin volver a
+  **Mi plan → Agregar Radar PRO** (1 mes, cada uno a continuación del que ya tengas). Con Radar PRO vigente, arriba de todas las pantallas sale **«Tienes Radar PRO todos los días hasta el …»** con el botón **Entrar al Radar** (la ✕ lo cierra
+  hasta la semana siguiente). Con los avisos por Telegram conectados, el sábado a las 9:00 llega
+  también un recordatorio con el mismo botón. Quien tiene el Radar (prueba o plan) ve además su **ícono** junto a Inventario y Automatiza, arriba a la izquierda: abre el Radar en otra pestaña, ya con su sesión. **Entrar al Radar** (y «Radar» en tu menú) entra directo, sin volver a
   escribir la clave. Sin plan, el Radar queda en
   solo lectura (ve lo que guardó).
 - **Vencimiento del plan:** el plan queda pagado hasta una fecha. Los últimos 5 días aparece un aviso arriba de

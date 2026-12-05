@@ -150,7 +150,7 @@ export default function MiPlan({ acceso }: { acceso?: string }) {
   const lineas: { t: string; usd: number }[] =
     tipo === 'radar_mes' ? [{ t: 'Radar PRO todos los días · 1 mes', usd: s.radarMes.precio }]
     : tipo === 'recarga' ? [{ t: `${pq.creditos.toLocaleString('de-DE')} créditos de IA`, usd: pq.precio }]
-    : tipo === 'radar_pro' ? [{ t: 'Radar PRO fines de semana · 1 mes', usd: s.radarProCompra!.precio }]
+    : tipo === 'radar_pro' ? [{ t: 'Radar PRO todos los días · 1 mes', usd: s.radarProCompra!.precio }]
     : tipo === 'upgrade' ? [{ t: `Cambio a ${mej!.nombre} hasta el ${ddmm(s.vence)}`, usd: mej!.monto }]
     : [
         // Las mismas líneas que se guardan en Plataforma → Cobros (desglosePlan): lista, descuento (solo el plan), cuentas extra.
@@ -286,7 +286,7 @@ export default function MiPlan({ acceso }: { acceso?: string }) {
             )}
             {tipo === 'radar_pro' && s.radarProCompra && (
               <div className="rounded-lg border border-lime-200 bg-lime-50 px-3 py-2 text-sm text-neutral-800 space-y-1">
-                <p><b>Radar PRO los fines de semana · 1 mes · {fmtUsd(s.radarProCompra.precio)}</b></p>
+                <p><b>Radar PRO todos los días · 1 mes · {fmtUsd(s.radarProCompra.precio)}</b></p>
                 <p className="text-xs text-neutral-600">Sellos, filtros, productos nuevos, competencia y tendencias. Precio completo, sin descuento.</p>
                 <p className="text-xs text-neutral-600">Cubre del {ddmm(s.radarProCompra.desde)} al {ddmm(s.radarProCompra.hasta)}{s.radarProHasta && s.radarProHasta >= s.radarProCompra.desde && s.radarProHasta === s.radarProCompra.desde ? ' (a continuación del que ya tienes)' : ''}. Puedes agregar otro mes cuando quieras.</p>
               </div>
@@ -425,7 +425,7 @@ export default function MiPlan({ acceso }: { acceso?: string }) {
                     <li className="flex gap-1.5"><span className="text-emerald-600">✓</span><span><b className="num">{s.creditosPrimerPlan.toLocaleString('de-DE')} créditos de IA</b> · no vencen y se suman a los que tengas</span></li>
                   )}
                   {op.radar && s.radarPro.regalo && (
-                    <li className="flex gap-1.5"><span className="text-emerald-600">✓</span><span><b>1 mes de Radar PRO</b> los fines de semana · <QueEsRadar /></span></li>
+                    <li className="flex gap-1.5"><span className="text-emerald-600">✓</span><span><b>1 mes de Radar PRO</b> todos los días · <QueEsRadar /></span></li>
                   )}
                 </ul>
                 {op.radar && s.radarPro.regalo && (
@@ -441,7 +441,7 @@ export default function MiPlan({ acceso }: { acceso?: string }) {
                     <span>Sumar <b>Radar PRO</b> {s.radarPro.regalo ? (mesesPro === 2 ? 'los meses 2 y 3' : '') : mesesPro === 1 ? 'este mes' : `los ${mesesPro} meses`}</span>
                     <b className="num">+{fmtUsd(s.radarPro.precio * mesesPro)}</b>
                   </span>
-                  <span className="block text-xs text-neutral-500">{s.radarPro.regalo ? 'El mes 1 es de regalo. ' : ''}{fmtUsd(s.radarPro.precio)} por mes, sin descuento: Radar PRO los fines de semana. <QueEsRadar /></span>
+                  <span className="block text-xs text-neutral-500">{s.radarPro.regalo ? 'El mes 1 es de regalo. ' : ''}{fmtUsd(s.radarPro.precio)} por mes, sin descuento: Radar PRO todos los días. <QueEsRadar /></span>
                 </span>
               </label>
             )}

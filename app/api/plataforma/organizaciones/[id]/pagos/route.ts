@@ -10,10 +10,10 @@ import { currentDate } from '@/lib/tz'
 
 // Plataforma → ficha del cliente → Plan y pagos (01-11-2026, migración 138).
 //   POST { tipo: 'plan' }: activa o renueva el plan (estado activo, pagado hasta, módulos del plan y créditos del escalón;
-//        Automatizaciones y Completo traen el Radar Gratis y, el PRIMER plan con Radar, 1 mes de PRO de fin de semana
+//        Automatizaciones y Completo traen el Radar Gratis y, el PRIMER plan con Radar, 1 mes de PRO (todos los días desde el 05-12)
 //        de regalo; Esencial no trae Radar).
 //   POST { tipo: 'recarga' }: créditos de IA que no vencen (se suman al saldo, ia_creditos, mig. 156; monto 0 = regalo).
-//   POST { tipo: 'radar_pro' }: Radar PRO de fin de semana pagado ($6/mes) hasta una fecha.
+//   POST { tipo: 'radar_pro' }: Radar PRO pagado ($6/mes, todos los días desde el 05-12) hasta una fecha.
 //   POST { tipo: 'radar_mes' } (09-11, mig. 159): Radar mensual (solo Radar, PRO todos los días) hasta una fecha.
 //   GET: el historial de pagos.
 const Fecha = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida')
@@ -82,7 +82,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       await db.query(
         `INSERT INTO organizacion_pagos (organizacion_id, tipo, monto, desde, hasta, nota, por) VALUES ($1, 'radar_pro', $2, $3, $4, $5, $6)`,
         [org, b.monto, desde, b.hasta, b.nota || null, por])
-      return NextResponse.json({ ok: true, mensaje: `Radar PRO de fin de semana hasta el ${b.hasta.split('-').reverse().join('/')}.` })
+      return NextResponse.json({ ok: true, mensaje: `Radar PRO hasta el ${b.hasta.split('-').reverse().join('/')}.` })
     }
 
     // Plan: desde el día siguiente al pagado (si sigue vigente) o desde hoy. Misma función que aprueba los pagos
@@ -99,7 +99,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       throw e
     } finally { client.release() }
     return NextResponse.json({ ok: true, mensaje: `Plan activo hasta el ${b.hasta.split('-').reverse().join('/')}.`
-      + (bienvenida ? ` Incluye Radar PRO de fin de semana hasta el ${sumarMeses(hoy, 1).split('-').reverse().join('/')} (bienvenida).` : '') })
+      + (bienvenida ? ` Incluye Radar PRO hasta el ${sumarMeses(hoy, 1).split('-').reverse().join('/')} (bienvenida).` : '') })
   } catch (err) {
     if (err instanceof z.ZodError) return NextResponse.json({ error: err.issues[0]?.message }, { status: 400 })
     return apiError(err)

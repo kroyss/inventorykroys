@@ -54,7 +54,7 @@ export default function QueEsRadar({ className = '' }: { className?: string }) {
             </ul>
             <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-xs text-neutral-700 space-y-1">
               <p><b>Con Automatizaciones o Completo:</b> Radar Gratis todos los días (el catálogo del mes anterior).</p>
-              <p><b>Con Radar PRO</b> ($6/mes, el primer mes de regalo): los sábados y domingos, lo de este mes, sellos, filtros, Competencia y Tendencias.</p>
+              <p><b>Con Radar PRO</b> ($6/mes, el primer mes de regalo): todos los días, lo de este mes, sellos, filtros, Competencia y Tendencias.</p>
             </div>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setAbierto(false)} className="btn-secondary text-sm">Cerrar</button>
