@@ -74,10 +74,18 @@ export async function agotadasNegocio(db: Pool): Promise<Agotada[]> {
 
 export interface EnviosCuenta {
   cuenta: string; envios: number; calculadoUsd: number; sinPeso: number
-  /** 04-12 (el dueño: «calcular a diario»): como ML, cada guía en bolívares a la tasa BCV del día de su venta.
-   *  `tasaPromedio` = calculadoBs ÷ calculadoUsd: con ella se pasa lo facturado a dólares (la diferencia no se mueve
-   *  por la conversión). `sinTasa`: guías sin tasa de su día (se usó la de fin de mes). */
+  /** 04-12 noche (comprobado con los Cargos del portal: Bs 436.313 = $486,88 × 896,14 en PIKEKE y Bs 403.730 = $450,52 ×
+   *  896,14 en SOLUCIONES_MC): ML pasa el mes a bolívares con UNA tasa, la BCV del día en que factura (el «Cargo especial»
+   *  de envíos, hacia el 6 del mes siguiente), no la de cada venta. Con factura: `tasaFactura` (y `fechaFactura`) y
+   *  calculadoBs = calculadoUsd × esa tasa. Sin factura todavía (mes en curso o sin leer): estimado con la tasa de cada día.
+   *  `tasaPromedio` = la que se usó para pasar a dólares. `sinTasa`: guías sin tasa de su día (solo en el estimado). */
   calculadoBs: number | null; tasaPromedio: number | null; sinTasa: number
+  tasaFactura: number | null; fechaFactura: string | null
+  /** 04-12 noche (el dueño: «los montos cuadran menos»): de dónde sale la diferencia con lo que cobra MercadoEnvíos.
+   *  noCobradas* = guías nuestras que ML no cobró (sinPagos = de días que Pagos ME no cubría: casi siempre cobro a destino);
+   *  faltan* = cobradas por ML que no tenemos; pesos = lo que mueven los pesos o montos distintos en las que coinciden. */
+  explica: { noCobradasUsd: number; noCobradasN: number; sinPagosN: number; especiales: number;
+             faltanUsd: number; faltanN: number; pesos: number } | null
   /** 04-12 (el dueño): la columna de la tabla de MercadoEnvíos que le toca por los envíos del mes (se resalta). */
   columna: 'c1' | 'c2' | 'c3' | null
   /** 04-12 (el dueño: «los excesos»): los demás «Cargo especial» del período (no son de la tabla de envíos; suelen ser
@@ -231,10 +239,11 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
   // 04-12 (selector de meses): el mes en curso todavía no tiene factura (ML factura hacia el día 7 del siguiente): no se consulta.
   const d = await costosEnviosML(db, mes, !enCurso, { pesoDesdeML: true, conPagosME: true })
   const cob = await coberturaPagos(db, mes, enCurso)
-  // Tasas BCV del mes (y unos días antes: un sábado o domingo usa la del último día con tasa).
+  // Tasas BCV del mes (y unos días antes: un sábado o domingo usa la del último día con tasa) y del mes siguiente hasta el
+  // 25, donde cae la factura (ML convierte con la tasa del día en que factura).
   const { rows: tasas } = await db.query(
     `SELECT DISTINCT ON (rate_date) to_char(rate_date, 'YYYY-MM-DD') AS dia, official_rate::float AS bcv
-     FROM venezuela_exchange_rates WHERE rate_date >= $1::date - 10 AND rate_date < ($1::date + INTERVAL '1 month')
+     FROM venezuela_exchange_rates WHERE rate_date >= $1::date - 10 AND rate_date < ($1::date + INTERVAL '1 month' + INTERVAL '25 days')
      ORDER BY rate_date, id DESC`, [`${mes}-01`])
   const tasaDel = (dia: string): number | null => {
     let t: number | null = null
@@ -247,24 +256,32 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
     const leida = !!c.facturado && !c.facturado.error
     const hay = !!c.facturado?.cargos.some(x => x.tipo === 'envios')
     const fact = leida && hay ? env : null
+    const fechaFactura = fact != null ? c.facturado!.cargos.find(x => x.tipo === 'envios')?.fecha ?? null : null
+    const tasaFactura = fechaFactura ? tasaDel(fechaFactura) : null
     let bs = 0, sinTasa = 0
-    for (const g of c.guias) {
+    if (tasaFactura) bs = c.usdEstimado * tasaFactura
+    else for (const g of c.guias) {
       const t = tasaDel(g.dia) ?? d.bcv
       if (tasaDel(g.dia) == null) sinTasa++
       if (t) bs += g.usd * t
     }
     const calculadoBs = c.guias.length && (bs > 0) ? Math.round(bs) : null
-    const tasaPromedio = calculadoBs && c.usdEstimado > 0 ? calculadoBs / c.usdEstimado : d.bcv
+    const tasaPromedio = tasaFactura ?? (calculadoBs && c.usdEstimado > 0 ? calculadoBs / c.usdEstimado : d.bcv)
+    const tasaDe = (fecha: string) => tasaDel(fecha) ?? d.bcv
+    const portalC = compararPortal(portal.get(c.conexionId), c.guias)
     return {
       cuenta: c.cuenta, envios: c.envios, calculadoUsd: c.usdEstimado, sinPeso: c.sinPeso,
       calculadoBs, tasaPromedio: tasaPromedio ? Math.round(tasaPromedio * 100) / 100 : null, sinTasa,
       columna: columna(c.envios),
       otros: (c.facturado?.cargos ?? []).filter(x => x.tipo === 'otro')
-        .map(x => ({ fecha: x.fecha, bs: x.bs, usd: d.bcv ? Math.round((x.bs / d.bcv) * 100) / 100 : null })),
+        .map(x => { const t = tasaDe(x.fecha); return { fecha: x.fecha, bs: x.bs, usd: t ? Math.round((x.bs / t) * 100) / 100 : null } }),
       ...(() => {
-        const mp = (c.facturado?.cargos ?? []).filter(x => x.tipo === 'mi_pagina').reduce((a, x) => a + x.bs, 0)
-        return { miPaginaBs: mp, miPaginaUsd: mp && d.bcv ? Math.round((mp / d.bcv) * 100) / 100 : null }
+        const mps = (c.facturado?.cargos ?? []).filter(x => x.tipo === 'mi_pagina')
+        const mp = mps.reduce((a, x) => a + x.bs, 0)
+        const mpUsd = mps.reduce<number | null>((a, x) => { const t = tasaDe(x.fecha); return a == null || !t ? null : a + x.bs / t }, 0)
+        return { miPaginaBs: mp, miPaginaUsd: mp && mpUsd != null ? Math.round(mpUsd * 100) / 100 : null }
       })(),
+      tasaFactura: tasaFactura ?? null, fechaFactura,
       guias: c.guias,
       facturadoBs: fact, facturadoUsd: fact != null && tasaPromedio ? Math.round((fact / tasaPromedio) * 100) / 100 : null,
       error: c.facturado?.error ?? null, sinFacturar: leida && !hay,
@@ -277,7 +294,24 @@ export async function enviosNegocio(db: Pool, mes: string, enCurso = false) {
         return f.length ? { cobertura: 'parcial', faltan: f } : { cobertura: 'ok', faltan: [] }
       })(),
       soloPagos: c.soloPagos ?? 0,
-      portal: compararPortal(portal.get(c.conexionId), c.guias),
+      portal: portalC,
+      explica: (() => {
+        if (!portalC || portalC.total == null) return null
+        const m = cob.get(c.conexionId)
+        const ddmm = (f: string) => f.split('-').reverse().slice(0, 2).join('/')
+        const noCobradasUsd = portalC.noCobradas.reduce((a, g) => a + g.usd, 0)
+        const faltan = portalC.filas.filter(f => f.tipo === 'charge' && f.estado === 'falta')
+        const faltanUsd = faltan.reduce((a, f) => a + (f.monto ?? 0), 0)
+        const especiales = portalC.especiales ?? 0
+        const r2 = (v: number) => Math.round(v * 100) / 100
+        return {
+          noCobradasUsd: r2(noCobradasUsd), noCobradasN: portalC.noCobradas.length,
+          sinPagosN: portalC.noCobradas.filter(g => !m?.get(ddmm(g.fecha))).length,
+          especiales: r2(especiales), faltanUsd: r2(faltanUsd), faltanN: faltan.length,
+          // Lo que queda: pesos o montos distintos en las guías que están en los dos lados.
+          pesos: r2(portalC.total - c.usdEstimado + noCobradasUsd - especiales - faltanUsd),
+        }
+      })(),
     }
   })
   // 04-12 (el dueño: «habrá quien no haya configurado Pagos ME o tenga tiempo sin traer»): de dónde salen los pesos, para avisar.

@@ -1392,11 +1392,17 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   pesos»); para el peso de los productos mandan las publicaciones activas, y una pausada solo llena un producto que todavía
   no tiene peso (nunca cambia uno puesto a mano o traído antes). Si las publicaciones de un producto pesan **distinto**, no se elige un peso solo (ni
   promedio ni el mayor): casi siempre es un kit o pack vinculado como 1 unidad; se corrige el vínculo (ver «Pesos distintos en ML»). Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
-  envíos del mes; cobro a destino no), la suma en bolívares a la tasa BCV de cada día, cierra el mes el último día (por la
-  fecha de cada venta) y cobra el total como «Cargo especial» hacia el día 6 o 7 del mes siguiente. **Aquí se calcula igual** (04-12-2026): cada guía en
-  bolívares a la tasa BCV del día de su venta («Debía cobrar» muestra $ y Bs) y se compara con lo facturado en bolívares; en
-  dólares, lo facturado se pasa con la tasa promedio de los envíos del mes (así la diferencia no se mueve por la conversión).
-  Si una guía no tiene tasa guardada de su día, se usa la de fin de mes y la tarjeta lo dice. Cuentan las guías de Despachos y las de Pagos ME, y hacen falta todas las ventas
+  envíos del mes; cobro a destino no), suma el mes en dólares (como el portal de MercadoEnvíos), cierra el mes el último día
+  (por la fecha de cada venta) y cobra el total como «Cargo especial» hacia el día 6 o 7 del mes siguiente, **en bolívares a
+  la tasa BCV del día en que factura** (una sola tasa, no la de cada venta; los cargos especiales vienen en otra línea).
+  Comprobado el 04-12-2026 con los cargos del portal: factura = Cargos por envíos × BCV del día de la factura. **Aquí se
+  calcula igual**: cada guía en dólares con la tabla; con la factura ya emitida, «Debía cobrar» en Bs usa esa misma tasa y
+  la factura se pasa a dólares con ella («Factura … = $X a la tasa BCV del día en que facturó · ✓ coincide con los Cargos por
+  envíos de MercadoEnvíos» o «no coincide», con la diferencia). Mientras ML no factura (mes en curso), los bolívares son un
+  estimado con la tasa de cada día; si una guía no tiene tasa guardada de su día, se usa la de fin de mes y la tarjeta lo dice.
+  Con los cargos del portal, debajo de la comparación sale **«De dónde sale la diferencia»**: guías tuyas que ML no cobró
+  (si son de días en que Pagos ME todavía no traía los pagos, casi siempre son con cobro a destino, que paga el comprador),
+  cargos especiales, cobradas que no están aquí y lo que mueven los pesos o montos distintos en las que sí cobró. Cuentan las guías de Despachos y las de Pagos ME, y hacen falta todas las ventas
   del mes (del 1 al último día).
   **Validación por cuenta** (04-12-2026): se comparan las guías de Despachos con las de «Envío Gratis» que trae Pagos ME
   (por la fecha de la orden; cobro a destino y retiro no cuentan). Tres casos: (1) la cuenta **no trae pagos** con Pagos ME
@@ -1414,8 +1420,8 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   la publicación de esa venta en MercadoEnvíos. Quien tiene el permiso **Configurar costos ML** ve **«Editar la tabla»**
   dentro de «Ver la tabla con la que se calcula» (solo si MercadoLibre publica una nueva: recalcula todos los meses).
   Si con el mes completo la diferencia es de hasta ±2 %, la tarjeta sale en verde con «✓ Diferencia normal (X %):
-  ya se calcula como MercadoLibre, con la tasa BCV del día de cada venta; lo que queda suele venir de algún peso distinto o
-  de las guías estimadas». Solo sale en las cuentas que caen en ese margen.
+  lo que queda suele venir de algún peso distinto, de las guías estimadas o de guías con cobro a destino que Pagos ME no
+  conoció (MercadoLibre no las cobra)». Solo sale en las cuentas que caen en ese margen.
   En cada cuenta (04-12-2026): **«Otros cargos especiales»** del mes, con fecha, Bs y ≈ $ (los «Cargo especial» que no
   son el cobro de envíos; la API de ML no dice qué son ni de qué guía, suelen ser excesos de peso; no entran en la
   diferencia y el detalle está en MercadoEnvíos), y **«Ver la tabla con la que se calcula»** (cerrada): los rangos de peso

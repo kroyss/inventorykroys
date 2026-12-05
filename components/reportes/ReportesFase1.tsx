@@ -201,7 +201,7 @@ export function CobrosEnvios() {
         ? <div className="rounded-xl border border-neutral-200 bg-white px-4 py-8 text-center text-sm text-neutral-600 shadow-sm">Sin guías ni cobros de envíos en {nombreMes(d.mes)}.</div>
         : (
           <div className="space-y-3">
-            <p className="text-xs text-neutral-500">{mayus(nombreMes(d.mes))}{d.enCurso ? ' · en curso' : ''}{d.bcv ? ' · con la tasa BCV de cada día' : ''}</p>
+            <p className="text-xs text-neutral-500">{mayus(nombreMes(d.mes))}{d.enCurso ? ' · en curso' : ''}{d.bcv ? (d.cuentas.some(c => c.tasaFactura) ? ' · en bolívares, a la tasa BCV del día en que facturó MercadoLibre' : ' · en bolívares, estimado con la tasa BCV de cada día (MercadoLibre usa la del día en que factura)') : ''}</p>
             {d.enCurso && (
               <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
                 El mes todavía no termina: aquí va lo que llevas. MercadoLibre lo factura en los primeros días de {nombreMes(mesSiguiente(d.mes))}.
@@ -236,7 +236,7 @@ export function CobrosEnvios() {
                   <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-4">
                     <Dato t="Guías" v={n(c.envios)} />
                     <Dato t={d.enCurso ? 'Lleva para cobrar' : 'Debía cobrar'} v={usd(c.calculadoUsd, 2)}
-                      sub={c.calculadoBs != null ? `Bs ${c.calculadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}` : undefined} />
+                      sub={c.calculadoBs != null ? `Bs ${c.calculadoBs.toLocaleString('de-DE', { maximumFractionDigits: 0 })}${c.tasaFactura ? ` a ${tasaTxt(c.tasaFactura)}` : ''}` : undefined} />
                     {pt ? (
                       <Dato t="MercadoEnvíos cobra" v={pt.total != null ? usd(pt.total, 2) : '—'}
                         sub={`${pt.envios != null ? `${n(pt.envios)} envíos · ` : ''}${usd(pt.cargos ?? 0, 2)} + ${usd(pt.especiales ?? 0, 2)} especiales`} />
@@ -246,9 +246,10 @@ export function CobrosEnvios() {
                       cls={dif == null ? 'text-neutral-400' : dif > 1 && !enMargen ? 'text-red-600' : 'text-emerald-700'} />
                   </div>
                   {pt && <ResumenPortal pt={pt} c={c} />}
+                  {pt && c.explica && dif != null && Math.abs(dif) >= 0.01 && <ExplicaDiferencia e={c.explica} />}
                   {enMargen && !pt && (
                     <p className="mt-2 text-xs text-emerald-800">
-                      ✓ Diferencia normal ({pct! > 0 ? '+' : pct! < 0 ? '−' : ''}{Math.abs(pct!).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %): ya se calcula como MercadoLibre, con la tasa BCV del día de cada venta; lo que queda suele venir de algún peso distinto o de las guías estimadas.
+                      ✓ Diferencia normal ({pct! > 0 ? '+' : pct! < 0 ? '−' : ''}{Math.abs(pct!).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %): lo que queda suele venir de algún peso distinto, de las guías estimadas o de guías con cobro a destino que Pagos ME no conoció (MercadoLibre no las cobra).
                     </p>
                   )}
                   {c.sinTasa > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinTasa} {c.sinTasa === 1 ? 'guía no tiene' : 'guías no tienen'} tasa BCV guardada de su día: se usó la de fin de mes.</p>}
@@ -260,7 +261,7 @@ export function CobrosEnvios() {
                   )}
                   {c.error && <p className="mt-1 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}</p>}
                   {pt && c.facturadoBs != null && (
-                    <p className="mt-2 text-xs text-neutral-600">Factura de MercadoLibre (Cargo especial de envíos): {bsTxt(c.facturadoBs)}{c.facturadoUsd != null && ` (≈ ${usd(c.facturadoUsd, 2)} con la tasa BCV de cada día)`}.</p>
+                    <FacturaVsPortal c={c} pt={pt} />
                   )}
                   {!pt && c.otros.length > 0 && <OtrosCargos c={c} mes={d.mes} />}
                   {c.miPaginaBs > 0 && <p className="mt-2 text-xs text-neutral-600">Mi página (aparte de los envíos): {bsTxt(c.miPaginaBs)}{c.miPaginaUsd != null && ` (≈ ${usd(c.miPaginaUsd, 2)})`}</p>}
@@ -277,6 +278,42 @@ export function CobrosEnvios() {
           </div>
         ))}
     </div>
+  )
+}
+
+const tasaTxt = (v: number) => v.toLocaleString('de-DE', { maximumFractionDigits: 2 })
+const signo = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${usd(Math.abs(v), 2)}`
+
+/** 04-12 noche (comprobado con PIKEKE y SOLUCIONES_MC, octubre): el «Cargo especial» de envíos de la factura = los Cargos
+ *  por envíos del portal × la tasa BCV del día en que factura (los especiales van en otra línea). */
+function FacturaVsPortal({ c, pt }: { c: EnviosCuenta; pt: PortalCargos }) {
+  const coincide = c.facturadoUsd != null && pt.cargos != null && Math.abs(c.facturadoUsd - pt.cargos) <= Math.max(0.5, pt.cargos * 0.002)
+  return (
+    <p className="mt-2 text-xs text-neutral-600">
+      Factura de MercadoLibre (Cargo especial de envíos{c.fechaFactura ? `, ${ddmm(c.fechaFactura)}` : ''}): {bsTxt(c.facturadoBs!)}
+      {c.facturadoUsd != null && c.tasaFactura != null && <> = {usd(c.facturadoUsd, 2)} a la tasa BCV del día en que facturó ({tasaTxt(c.tasaFactura)})</>}
+      {c.facturadoUsd != null && pt.cargos != null && (coincide
+        ? <span className="text-emerald-700"> · ✓ coincide con los Cargos por envíos de MercadoEnvíos ({usd(pt.cargos, 2)})</span>
+        : <span className="text-amber-700"> · no coincide con los Cargos por envíos de MercadoEnvíos ({usd(pt.cargos, 2)}, diferencia {signo(c.facturadoUsd - pt.cargos)})</span>)}.
+      {(pt.especiales ?? 0) > 0 && <span className="block text-[11px] text-neutral-500">Los cargos especiales ({usd(pt.especiales!, 2)}) vienen en otra línea de la factura.</span>}
+    </p>
+  )
+}
+
+/** 04-12 noche (el dueño: «los montos cuadran menos»): de dónde sale la diferencia con MercadoEnvíos, en una línea. */
+function ExplicaDiferencia({ e }: { e: NonNullable<EnviosCuenta['explica']> }) {
+  const partes: React.ReactNode[] = []
+  if (e.noCobradasN > 0) partes.push(<span key="nc"><b className="font-medium">{signo(-e.noCobradasUsd)}</b> por {n(e.noCobradasN)} {e.noCobradasN === 1 ? 'guía tuya que ML no cobró' : 'guías tuyas que ML no cobró'}
+    {e.sinPagosN === e.noCobradasN ? ' (de días en que Pagos ME todavía no traía los pagos: casi siempre son con cobro a destino, que paga el comprador)'
+      : e.sinPagosN > 0 ? ` (${n(e.sinPagosN)} de días sin Pagos ME: casi siempre cobro a destino)` : ''}</span>)
+  if (e.especiales >= 0.01) partes.push(<span key="es"><b className="font-medium">{signo(e.especiales)}</b> de cargos especiales</span>)
+  if (e.faltanN > 0) partes.push(<span key="fa"><b className="font-medium">{signo(e.faltanUsd)}</b> por {n(e.faltanN)} {e.faltanN === 1 ? 'cobrada que no está aquí' : 'cobradas que no están aquí'}</span>)
+  if (Math.abs(e.pesos) >= 0.01) partes.push(<span key="pe"><b className="font-medium">{signo(e.pesos)}</b> por pesos o montos distintos en las que sí cobró</span>)
+  if (!partes.length) return null
+  return (
+    <p className="mt-1 text-xs text-neutral-700">
+      De dónde sale la diferencia: {partes.map((p, i) => <span key={i}>{i > 0 && ' · '}{p}</span>)}.
+    </p>
   )
 }
 
@@ -505,7 +542,7 @@ function TablaEnvios({ tabla, columna, cuenta, mes, editar, onGuardada }: { tabl
           </table>
           <p className="mt-1 text-[11px] text-neutral-500">
             {columna ? `Resaltada: la columna de ${cuenta} en ${MESES[Number(mes.slice(5, 7)) - 1]} (${RANGO_COL[columna]} envíos). ` : 'Con menos de 3 envíos en el mes la tabla de ML no indica costo. '}
-            Precios en dólares por guía; MercadoLibre los pasa a bolívares con la tasa BCV del día de cada venta.
+            Precios en dólares por guía; MercadoLibre pasa el total del mes a bolívares con la tasa BCV del día en que factura.
           </p>
           {editar && !editando && <button type="button" onClick={() => setEditando(true)} className="mt-1.5 text-xs font-medium text-sky-700 underline">Editar la tabla</button>}
           {editando && <EditarTabla tabla={tabla} onCerrar={() => setEditando(false)} onGuardada={() => { setEditando(false); onGuardada() }} />}
@@ -635,16 +672,17 @@ function SinCobertura({ c, d, onVer }: { c: EnviosCuenta; d: DatosEnvios; onVer:
   )
 }
 
-/** 04-12 (el dueño: «una nota para que todos sepan cómo cobra ML»). Comprobado con SolucionesMC, octubre 2026: las guías de
- *  Despachos × la tabla, cada una a la tasa BCV de su día, dieron lo facturado con 0,1 % y 0,7 % de diferencia. */
+/** 04-12 (el dueño: «una nota para que todos sepan cómo cobra ML»). 04-12 noche, con los Cargos del portal (SolucionesMC,
+ *  octubre 2026): la factura = Cargos por envíos del portal × la tasa BCV del día en que factura (896,14 el 06-11), no la de
+ *  cada venta (antes parecía cuadrar porque los dos errores se compensaban). */
 function ComoCobraML() {
   return (
     <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-xs text-neutral-600">
       <div className="font-semibold text-neutral-700">Cómo cobra MercadoLibre los envíos</div>
       <ul className="mt-1 list-disc space-y-0.5 pl-4">
         <li>Cobra <b className="font-medium text-neutral-700">cada guía</b> que se genera, según su peso y cuántos envíos hiciste en el mes (más envíos, más barato cada uno). Los de cobro a destino no te los cobra.</li>
-        <li>Va sumando cada envío <b className="font-medium text-neutral-700">en bolívares, a la tasa BCV del día</b>. El mes se cierra el último día (cuenta la fecha de cada venta) y el total lo cobra como «Cargo especial» hacia el día 6 o 7 del mes siguiente.</li>
-        <li>Aquí se calcula igual: cada guía en bolívares a la tasa BCV del día de su venta, y se compara con lo facturado en bolívares. En dólares se muestra con la tasa promedio de tus envíos del mes.</li>
+        <li>Suma los envíos del mes <b className="font-medium text-neutral-700">en dólares</b> (como en el portal de MercadoEnvíos). El mes se cierra el último día (cuenta la fecha de cada venta) y el total lo cobra como «Cargo especial» hacia el día 6 o 7 del mes siguiente, <b className="font-medium text-neutral-700">en bolívares a la tasa BCV de ese día</b>. Los cargos especiales (sobrepeso) vienen en otra línea.</li>
+        <li>Aquí se calcula igual: cada guía en dólares con la tabla, y la factura se pasa a dólares con la tasa del día en que se emitió. Mientras ML no factura, los bolívares son un estimado con la tasa de cada día.</li>
         <li>Aquí cuentan las guías que subes en <b className="font-medium text-neutral-700">Despachos</b> y las que trae <b className="font-medium text-neutral-700">Pagos ME</b>. Para que cuadre hacen falta todas las ventas del mes, del 1 al último día.</li>
       </ul>
     </div>
