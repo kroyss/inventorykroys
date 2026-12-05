@@ -258,7 +258,7 @@ export default async function InicioPage() {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
             <p className="text-sm text-neutral-300">
               <b className="text-white">Gratis</b> con Automatizaciones o Completo · Radar PRO todos los días <b className="text-white">+${RADAR_PRO.precio}/mes</b> ·
-              Solo el Radar {radarMes.promo && <s className="text-neutral-500">${radarMes.lista}</s>} <b className="text-lime-400">${radarMes.precio}/mes</b>
+              Solo el Radar {radarMes.promo && <s className="text-neutral-500">${radarMes.lista}</s>} <b className="text-lime-400">${radarMes.precio}/mes</b>{radarMes.promo && <span className="text-lime-300"> ({radarMes.promo.texto})</span>}
             </p>
             <span className="flex flex-wrap items-center gap-3">
               {/* 18-11 (el dueño): las cuentas nuevas prueban el Radar gratis (Radar mig 036), sin decir cuántas búsquedas. */}
