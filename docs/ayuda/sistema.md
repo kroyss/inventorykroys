@@ -207,9 +207,7 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
   y cabina). **Radar PRO** (sellos, filtros, productos nuevos del mes, Competencia, Tendencias) es **todos los días** (desde el 05-12-2026; antes solo sábado y domingo) por **+$6 al mes**; el primer mes de PRO va de regalo **solo una vez, en tu primer plan**
   (si renuevas, o suspendes y vuelves, ya no). Los demás meses se pagan ($6 cada uno, sin descuento): al pagar el plan
   marca **«Agregar Radar PRO»** (en el trimestral con regalo, los meses 2 y 3: +$12), o después, con el plan activo, en
-  **Mi plan → Agregar Radar PRO** (1 mes, cada uno a continuación del que ya tengas). Con Radar PRO vigente, arriba de todas las pantallas sale **«Tienes Radar PRO todos los días hasta el …»** con el botón **Entrar al Radar** (la ✕ lo cierra
-  hasta la semana siguiente). Con los avisos por Telegram conectados, el sábado a las 9:00 llega
-  también un recordatorio con el mismo botón. Quien tiene el Radar (prueba o plan) ve además su **ícono** junto a Inventario y Automatiza, arriba a la izquierda: abre el Radar en otra pestaña, ya con su sesión. **Entrar al Radar** (y «Radar» en tu menú) entra directo, sin volver a
+  **Mi plan → Agregar Radar PRO** (1 mes, cada uno a continuación del que ya tengas). Quien tiene el Radar (prueba o plan) ve su **ícono** junto a Inventario y Automatiza, arriba a la izquierda (con la marca **«Nuevo»** hasta el primer clic): abre el Radar en otra pestaña, ya con su sesión. El ícono (y «Radar» en tu menú) entra directo, sin volver a
   escribir la clave. Sin plan, el Radar queda en
   solo lectura (ve lo que guardó).
 - **Vencimiento del plan:** el plan queda pagado hasta una fecha. Los últimos 5 días aparece un aviso arriba de

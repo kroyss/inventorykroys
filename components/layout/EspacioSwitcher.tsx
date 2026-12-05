@@ -34,6 +34,7 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
   // 03-12: punto verde en Inventario para quien recibió el Inventario Básico (se quita al entrar la primera vez).
   const nuevo = useNuevo('inventario_basico')
   const basicoNuevo = nuevo && inventarioFase1({ modulos })
+  const radarNuevo = useNuevo('radar_menu')
   // Cualquier pantalla del espacio Inventario cuenta como «ya entró» (un empleado sin el Inicio cae en Reportes o Publicaciones).
   useEffect(() => { if (basicoNuevo && actual === 'inventario') vistoNuevo('inventario_basico') }, [basicoNuevo, actual])
   const urgentesAuto = avisos.preguntas + avisos.mensajes + avisos.negativas
@@ -85,9 +86,13 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
         )
       })}
       {radar && (
-        <a href="/api/radar/entrar" target="_blank" rel="noopener" aria-label="Radar de Oportunidades (abre en otra pestaña)"
+        <a href="/api/radar/entrar" target="_blank" rel="noopener" onClick={() => vistoNuevo('radar_menu')}
+          aria-label={`Radar de Oportunidades${radarNuevo ? ' (nuevo)' : ''} (abre en otra pestaña)`}
           className="group relative flex h-8 items-center rounded-md px-2 text-neutral-500 transition-colors hover:bg-white/70 hover:text-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60">
           <Icono de="radar" />
+          {radarNuevo && (
+            <span aria-hidden className="absolute -right-1.5 -top-1.5 rounded-full bg-lime-100 px-1 text-[9px] font-semibold uppercase leading-[14px] text-lime-800 ring-2 ring-neutral-100">Nuevo</span>
+          )}
           <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-focus-visible:opacity-100">
             Radar ↗ (abre en otra pestaña)
           </span>

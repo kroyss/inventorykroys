@@ -29,6 +29,8 @@ export const NUEVOS = {
   presupuestos: '2027-01-03',
   // 03-12: Inventario Básico (el espacio Inventario llenado solo con MercadoLibre) para todos los de Automatizaciones.
   inventario_basico: '2027-01-03',
+  // 05-12: ícono del Radar en el selector de espacios (se quita al primer clic).
+  radar_menu: '2027-01-05',
   // 28-11: Modo Total en Mensajes abierto a todos. Tres marcas en cadena (pedido del dueño): el menú «Mensajes» se
   // quita al entrar a Mensajes, «Configuración» al abrirla y «Mi IA» al tocarla. Solo quien puede usar Mi IA.
   modo_total_menu: '2026-12-01',
