@@ -10,6 +10,8 @@ export const MODO_COMPLETO: readonly (readonly [string, string])[] = [
   ['Compras y reposición', 'qué reponer y cuánto, con aviso antes de agotarte.'],
   ['Kits, combos y presupuestos', 'el presupuesto aceptado pasa a venta con un clic.'],
   ['Reportes con Excel', 'ventas, compras, mercancía en tránsito e inventario valorizado.'],
+  // 05-12 (el dueño: «que no se pierda nada de lo que vende»)
+  ['«Para hoy» y análisis de tu negocio', 'ventas por despachar, compras por recibir y productos por reponer, con tus números reales de cada día.'],
 ]
 
 /** Solo VE con Pagos ME (página Modo Completo): cómo cambia Pagos ME al tener inventario. */
