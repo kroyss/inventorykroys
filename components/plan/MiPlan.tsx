@@ -62,8 +62,9 @@ function Lista({ items, cls }: { items: string[]; cls: string }) {
 }
 
 // 05-12 (el dueño): desde el Radar («Agregar PRO») llega con ?compra=radar_pro: con plan activo abre «Agregar Radar PRO»;
-// en prueba (todavía sin plan) deja marcado el Radar PRO junto al plan.
-export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: 'radar_pro' }) {
+// en prueba (todavía sin plan) deja marcado el Radar PRO junto al plan. Desde Modo Completo (ya usó la prueba) llega con
+// ?compra=completo: con plan activo abre «Mejorar mi plan» → Completo; sin plan deja elegido el plan Completo.
+export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: 'radar_pro' | 'completo' }) {
   const [s, setS] = useState<SituacionPlan | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [plan, setPlan] = useState<string>('automatizaciones')
@@ -88,10 +89,13 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
     if (!r?.ok) { setError(r ? ((await r.json().catch(() => ({}))).error ?? 'No se pudo cargar tu plan') : 'Sin conexión'); return }
     const d = await r.json() as SituacionPlan
     setS(d); setPlan(d.planSugerido); setMejora(d.mejoras[0]?.plan ?? '')
-    if (pedido === 'radar_pro' && !pedidoAplicado.current) {
+    if (pedido && !pedidoAplicado.current) {
       pedidoAplicado.current = true
-      if (d.radarProCompra) setCompra('radar_pro')
-      else if (!d.soloRadar) setConPro(true)
+      if (pedido === 'radar_pro') {
+        if (d.radarProCompra) setCompra('radar_pro')
+        else if (!d.soloRadar) setConPro(true)
+      } else if (d.mejoras.some(m => m.plan === 'completo')) { setCompra('upgrade'); setMejora('completo') }
+      else if (!d.soloRadar) setPlan('completo')
     }
   }, [headers, pedido])
   useEffect(() => { cargar() }, [cargar])

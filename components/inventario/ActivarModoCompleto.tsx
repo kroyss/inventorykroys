@@ -2,15 +2,17 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Ventana } from '@/components/ui/Ventana'
+import Link from '@/components/ui/Link'
 
 // Modo Completo (03-12, el dueño): desde el Inventario Básico el admin lo activa solo, 15 días gratis. Antes del último
 // clic una ventana le dice hasta cuándo va y qué tiene que hacer en su día a día para que funcione bien. Al activarlo le
 // llega un Telegram al dueño de la plataforma (lib/pruebaInventario.ts activarPruebaInventario).
-export default function ActivarModoCompleto({ hasta, hacer, disponible, telegram }: {
+export default function ActivarModoCompleto({ hasta, hacer, disponible, telegram, contratar = false }: {
   hasta: string | null          // dd/mm del último día si la activa hoy
   hacer: [string, string][]
   disponible: boolean           // false = ya usó su prueba (u otra razón): se pide por Telegram
   telegram: string
+  contratar?: boolean           // 05-12: ya usó su prueba → a Mi plan con el Completo elegido
 }) {
   const router = useRouter()
   const [abierta, setAbierta] = useState(false)
@@ -19,6 +21,12 @@ export default function ActivarModoCompleto({ hasta, hacer, disponible, telegram
   const [error, setError] = useState<string | null>(null)
   const [listo, setListo] = useState<{ hasta: string; destino: string } | null>(null)
 
+  if (!disponible && contratar) return (
+    <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-end">
+      <Link href="/mi-plan?compra=completo" className="btn-primary justify-center text-sm">Contratar el Modo Completo</Link>
+      <a href={telegram} target="_blank" rel="noopener noreferrer" className="text-center text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-800">¿Dudas? Escríbenos</a>
+    </div>
+  )
   if (!disponible) return (
     <a href={telegram} target="_blank" rel="noopener noreferrer" className="btn-primary shrink-0 justify-center text-sm">Escríbenos para activarlo</a>
   )

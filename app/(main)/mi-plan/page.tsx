@@ -6,6 +6,9 @@ import MiPlan from '@/components/plan/MiPlan'
 
 export const metadata = { title: 'Mi plan' }
 
+// 05-12: ?compra=radar_pro (desde el Radar) o ?compra=completo (desde Modo Completo, con la prueba ya usada).
+const pedidoDe = (c?: string) => c === 'radar_pro' || c === 'completo' ? c : undefined
+
 // Menú de la cuenta → Mi plan (mig. 141): solo el admin de una organización cliente (la propietaria no paga plan).
 export default async function MiPlanPage({ searchParams }: { searchParams: Promise<{ compra?: string }> }) {
   const session = await getServerSession(authOptions)
@@ -14,7 +17,7 @@ export default async function MiPlanPage({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold text-neutral-900">Mi plan</h1>
-      <MiPlan pedido={(await searchParams).compra === 'radar_pro' ? 'radar_pro' : undefined} />
+      <MiPlan pedido={pedidoDe((await searchParams).compra)} />
     </div>
   )
 }

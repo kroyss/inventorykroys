@@ -31,6 +31,8 @@ export default async function InventarioCompletoPage() {
   // 03-12: el admin lo prueba solo 15 días (una vez por cuenta). Si ya la usó, por Telegram.
   const info = u.role === 'admin' && u.organizacionId ? await infoInventario(u.organizacionId) : null
   const disponible = !!info && puedeActivar(info) && !u.verComo && !u.soporte
+  // 05-12 (el dueño): si ya usó su prueba, a contratar: Mi plan con el Completo ya elegido (antes «Escríbenos» por Telegram).
+  const contratar = !disponible && !!info?.hasta && (info.estado === 'activo' || info.estado === 'prueba') && !u.verComo && !u.soporte
   const hastaIso = info ? hastaSiActiva(info) : null
   const hasta = hastaIso ? hastaIso.split('-').reverse().slice(0, 2).join('/') : null
   // Pagos ME (VE): en el Modo Completo pasa a «Por confirmar» dentro de Ventas.
@@ -40,7 +42,7 @@ export default async function InventarioCompletoPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <PageHeader title={<span className="inline-flex items-center gap-2">Modo Completo<span className="text-blue-600" aria-hidden>✦</span></span>}
-        subtitle="Cámbiate al Modo Completo: pruébalo 15 días gratis" />
+        subtitle={contratar ? 'Pásate al Modo Completo' : 'Cámbiate al Modo Completo: pruébalo 15 días gratis'} />
 
       <section className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-4 sm:px-5">
         <p className="text-sm leading-relaxed text-sky-900">
@@ -78,8 +80,8 @@ export default async function InventarioCompletoPage() {
           Sirve si lo usas todos los días: mientras más movimientos cargas, más reales son tus números. Si no, el Inventario Básico ya trabaja solo.
         </p>
         {u.role === 'admin'
-          ? <ActivarModoCompleto hasta={hasta} hacer={hacer} disponible={disponible} telegram={enlace} />
-          : <p className="shrink-0 text-sm font-medium text-neutral-700">Pídeselo al administrador de tu cuenta.</p>}
+          ? <ActivarModoCompleto hasta={hasta} hacer={hacer} disponible={disponible} telegram={enlace} contratar={contratar} />
+          : <p className="shrink-0 text-sm font-medium text-neutral-700">Lo activa el administrador de la cuenta.</p>}
       </section>
     </div>
   )
