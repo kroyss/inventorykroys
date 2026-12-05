@@ -55,7 +55,7 @@ marcado es donde estás). El **Radar** se abre desde el menú de tu cuenta (arri
   instante; ↓ verde si fue más rápido que la semana anterior, ↑ ámbar si más lento) y qué % respondió la IA sola. Si no hubo preguntas, no sale.
 
 **Avisos de tu cuenta** (20-11-2026, arriba de todas las pantallas; 30-11: el ámbar de «vence el …» es corto, fecha +
-**Pagar mi plan**; lo de «si no pagas, la cuenta se pausa» sale en el rojo, mañana y hoy; desde el 05-12, si tienes el Radar va en la misma línea: «Tu prueba gratis y la del Radar vencen…», «Tu plan y tu Radar PRO vencen…» o «…; tu Radar PRO va hasta el …»): el vencimiento de la prueba o del plan, el pago en
+**Pagar mi plan**; lo de «si no pagas, la cuenta se pausa» sale en el rojo, mañana y hoy; desde el 05-12, si tienes el Radar va en la misma línea: «Tu prueba gratis y la del Radar vencen…», «Tu plan y tu Radar PRO vencen…» o «…; Radar PRO hasta el …»; si solo se termina el Radar PRO, una línea corta «Tu Radar PRO vence el … · Agregar un mes →»): el vencimiento de la prueba o del plan, el pago en
 revisión, una cuenta de ML desconectada y los créditos de IA bajos o agotados salen **juntos en un solo
 recuadro**: se ve el más importante con su botón y debajo **«Ver N avisos más»** despliega el resto. Los **rojos**
 (cuenta vencida o cortada, ML desconectada, créditos agotados, vence hoy o mañana) **siempre se ven**. Cada aviso sale
