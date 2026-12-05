@@ -1390,7 +1390,11 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   aunque nunca hayan estado activas mientras se leía el portal; con una versión anterior solo llegan las activas. Si se
   cambia un peso en el portal, entra con la siguiente traída de pesos (la primera del día de Pagos ME o «Actualizar
   pesos»); para el peso de los productos mandan las publicaciones activas, y una pausada solo llena un producto que todavía
-  no tiene peso (nunca cambia uno puesto a mano o traído antes). Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
+  no tiene peso (nunca cambia uno puesto a mano o traído antes). **Pesos distintos en el mismo rango** (04-12-2026): si
+  las publicaciones de un producto pesan distinto (p. ej. la misma Copa en dos cuentas, 0,04 y 0,06 kg) pero todas caen en
+  el mismo rango de las tablas de MercadoEnvíos (la de costos y las de envío gratis Tealca y ZOOM), el producto toma el
+  **mayor** (cuestan igual y nunca queda corto) y no se marca como «pesos distintos»; solo si no tenía peso o el que tenía
+  vino del portal. En rangos distintos (un pack o un combo) no se toca y queda para revisar. Abajo, la nota **«Cómo cobra MercadoLibre los envíos»**: cobra cada guía (por peso y por cuántos
   envíos del mes; cobro a destino no), la suma en bolívares a la tasa BCV de cada día, cierra el mes el último día (por la
   fecha de cada venta) y cobra el total como «Cargo especial» hacia el día 6 o 7 del mes siguiente. **Aquí se calcula igual** (04-12-2026): cada guía en
   bolívares a la tasa BCV del día de su venta («Debía cobrar» muestra $ y Bs) y se compara con lo facturado en bolívares; en
@@ -1429,7 +1433,10 @@ celular, la barra de abajo del Básico tiene **Inicio, Publicaciones, Reportes y
   con lo de aquí al lado y una marca: Igual, Otro peso, Otro monto, Sin peso aquí, No está aquí; filtro «Solo las que no
   coinciden»), **Cargos especiales** (sobrepeso: peso de la orden, peso final y monto) y **Que ML no cobró** (tus guías
   que no están en los cargos: suelen ser cobro a destino de días que Pagos ME no leyó, otra cuenta o anuladas), con
-  **Descargar Excel** (las tres hojas). Con los cargos del portal no se ocultan las cifras aunque falten días en Pagos ME.
+  dos botones de descarga en Excel, por separado: **Reporte de MercadoEnvíos** (resumen, Cargos por envíos y Cargos
+  especiales, con las columnas del portal) y **Nuestro reporte** (las guías de Despachos y Pagos ME con peso, rango,
+  costo según la tabla, de dónde salió y si la cobró MercadoEnvíos; está aunque la cuenta no tenga los cargos del portal).
+  Con los cargos del portal no se ocultan las cifras aunque falten días en Pagos ME.
   Sin la extensión al día sigue el cálculo de antes con la factura, y un aviso dice que con la 1.4.2 se ven los cargos.
 - Ventas, Inventario, Compras, Productos, Finanzas y Ajustes no están: si entras a esas direcciones vuelves al Inicio.
   Llegan con el **Modo Completo**, que es opcional.

@@ -6,6 +6,8 @@
 import type { Pool } from 'pg'
 import { estadoTraida, ocupada } from '@/lib/meTraida'
 import { sinEnteraVieja } from '@/lib/vinculoEntero'
+import { TABLA_COSTOS_DEFAULT } from '@/lib/costosEnviosML'
+import { TABLA_TEALCA, TABLA_ZOOM } from '@/lib/mlShipping'
 
 // 04-12: las publicaciones que ya no vienen en la lista del portal (pausadas o terminadas) quedan con su último peso,
 // marcadas 'no_activa'. Para el producto mandan las ACTIVAS (si el dueño cambia el peso en el portal, se refleja en la
@@ -13,9 +15,20 @@ import { sinEnteraVieja } from '@/lib/vinculoEntero'
 // Y todavía no tiene peso: llenan lo que falta, nunca cambian un peso que ya está (puesto a mano o traído antes).
 // 04-12 (extensión 1.4.2, el dueño: «quiero automático»): la extensión trae también las PAUSADAS con su peso
 // (estado 'paused'). Cuentan igual que las no activas: inactiva = todo estado que no sea 'active'.
+// 04-12 (el dueño: «un promedio y solventamos sin trabarnos»): si los pesos son distintos (p. ej. la misma Copa en dos
+// cuentas, 0,04 y 0,06 kg) pero TODOS caen en el mismo rango de la tabla de MercadoEnvíos, cuestan igual: el producto
+// toma el MAYOR (nunca deja el costo corto) y no se marca como «pesos distintos». En rangos distintos (un pack o un
+// combo vinculado como 1 unidad) no se toca y queda para revisar. «Mismo rango» = en TODAS las tablas por peso de ML: la
+// de costos de envío y las de envío gratis (Tealca y ZOOM, que deciden el tope de descuento), para que tomar el mayor
+// no cambie ni el costo ni el envío gratis.
+const LIMITES_RANGO = `ARRAY[${[...new Set([...TABLA_COSTOS_DEFAULT, ...TABLA_TEALCA, ...TABLA_ZOOM].map(t => t.maxKg))]
+  .sort((a, b) => a - b).join(',')}]::float[]`
+const RANGO = (w: string) => `(SELECT count(*) FROM unnest(${LIMITES_RANGO}) l WHERE l < ${w})`
+
 export const PESOS_VINCULADOS = `
   SELECT product_id, MIN(peso_kg) AS mn, MAX(peso_kg) AS mx,
-         array_agg(DISTINCT peso_kg::float ORDER BY peso_kg::float) AS todos
+         array_agg(DISTINCT peso_kg::float ORDER BY peso_kg::float) AS todos,
+         MIN(${RANGO('peso_kg::float')}) = MAX(${RANGO('peso_kg::float')}) AS mismo_rango
   FROM (SELECT pm.product_id, mp.peso_kg, COALESCE(mp.estado, 'active') <> 'active' AS inactiva,
                bool_and(COALESCE(mp.estado, 'active') <> 'active') OVER (PARTITION BY pm.product_id) AS todas_inactivas,
                pd.weight_kg IS NULL OR pd.weight_kg <= 0 AS sin_peso
@@ -30,14 +43,19 @@ export const PESOS_VINCULADOS = `
 export async function sincronizarPesos(db: Pick<Pool, 'query'>): Promise<number> {
   const { rowCount } = await db.query(`
     WITH pesos AS (${PESOS_VINCULADOS})
-    UPDATE products p SET weight_kg = x.mn, peso_origen = 'ml'
+    UPDATE products p SET weight_kg = x.mx, peso_origen = 'ml'
     FROM pesos x
-    WHERE x.product_id = p.id AND x.mn = x.mx AND (p.weight_kg IS DISTINCT FROM x.mn OR p.peso_origen IS DISTINCT FROM 'ml')`)
+    WHERE x.product_id = p.id
+      AND (x.mn = x.mx
+           -- distintos en el mismo rango: el mayor, solo si el producto no tiene peso o el que tiene vino del portal
+           OR (x.mismo_rango AND (p.weight_kg IS NULL OR p.weight_kg <= 0 OR p.peso_origen = 'ml')))
+      AND (p.weight_kg IS DISTINCT FROM x.mx OR p.peso_origen IS DISTINCT FROM 'ml')`)
   return rowCount ?? 0
 }
 
-/** Para un LEFT JOIN (alias pv): los pesos distintos del portal cuando NO coinciden (float[]); NULL si coinciden o no hay. */
-export const SQL_PESOS_DISTINTOS = `CASE WHEN pv.mn <> pv.mx THEN pv.todos END`
+/** Para un LEFT JOIN (alias pv): los pesos distintos del portal cuando NO coinciden y caen en rangos distintos (float[]);
+ *  NULL si coinciden, si caen en el mismo rango (04-12: el producto toma el mayor) o si no hay. */
+export const SQL_PESOS_DISTINTOS = `CASE WHEN pv.mn <> pv.mx AND NOT pv.mismo_rango THEN pv.todos END`
 
 /** 14-11 (el dueño): el peso es SOLO el del portal de MercadoEnvíos (nunca el que declara la publicación). Se pasa a los
  *  productos al crear, importar o vincular, al leer el catálogo y con «Traer pesos de ML»; con `pedirME` además se

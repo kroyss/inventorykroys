@@ -264,10 +264,11 @@ export function CobrosEnvios() {
                   )}
                   {!pt && c.otros.length > 0 && <OtrosCargos c={c} mes={d.mes} />}
                   {c.miPaginaBs > 0 && <p className="mt-2 text-xs text-neutral-600">Mi página (aparte de los envíos): {bsTxt(c.miPaginaBs)}{c.miPaginaUsd != null && ` (≈ ${usd(c.miPaginaUsd, 2)})`}</p>}
-                  {pt ? <CargosPortal pt={pt} cuenta={c.cuenta} mes={d.mes} /> : !d.enCurso && (
+                  {pt ? <CargosPortal pt={pt} /> : !d.enCurso && (
                     <p className="mt-2 text-[11px] text-neutral-500">Con la extensión de <a href="/pagos-me" className="underline">Pagos ME</a> 1.4.2 o más nueva, aquí ves los cargos de MercadoEnvíos de este mes guía por guía (llegan solos con la primera traída del día, cuando ML los publica hacia el día 6).</p>
                   )}
                   {c.guias.length > 0 && <GuiasCuenta c={c} />}
+                  <Descargas c={c} mes={d.mes} />
                   <TablaEnvios tabla={d.tabla} columna={c.columna} cuenta={c.cuenta} mes={d.mes} editar={!!d.editarTabla} onGuardada={() => setRecarga(x => x + 1)} />
                 </div>
               )
@@ -313,37 +314,15 @@ function ResumenPortal({ pt, c }: { pt: PortalCargos; c: EnviosCuenta }) {
 }
 
 /** 04-12 (el dueño: «que la info sea como la vemos allá»): las dos listas del portal (Cargos por envíos y Cargos
- *  especiales) con lo nuestro al lado, más las guías nuestras que ML no cobró, y la descarga en Excel. */
-function CargosPortal({ pt, cuenta, mes }: { pt: PortalCargos; cuenta: string; mes: string }) {
+ *  especiales) con lo nuestro al lado y las guías nuestras que ML no cobró. Las descargas van aparte (Descargas). */
+function CargosPortal({ pt }: { pt: PortalCargos }) {
   const [abierta, setAbierta] = useState(false)
   const [vista, setVista] = useState<'charge' | 'overweight' | 'nocobradas'>('charge')
   const [soloDistintas, setSoloDistintas] = useState(false)
-  const [bajando, setBajando] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
   const car = pt.filas.filter(f => f.tipo === 'charge')
   const esp = pt.filas.filter(f => f.tipo === 'overweight')
   const distintas = car.filter(f => f.estado !== 'igual')
   const lista = vista === 'charge' ? (soloDistintas ? distintas : car) : esp
-  const bajar = async () => {
-    setBajando(true); setMsg(null)
-    try {
-      const XLSX = await import('xlsx')
-      const libro = XLSX.utils.book_new()
-      XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet(car.map(f => ({
-        Fecha: f.fecha, Orden: f.orden, Producto: f.titulo, Tracking: f.guia, 'Empresa de envío': f.carrier,
-        'Peso real (ME)': f.pesoFinal, 'Monto (ME)': f.monto, 'Peso aquí': f.nuestroPeso, 'Monto aquí': f.nuestroUsd, Comparación: ESTADO_TXT[f.estado],
-      }))), 'Cargos por envíos')
-      XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet(esp.map(f => ({
-        Fecha: f.fecha, Orden: f.orden, Producto: f.titulo, Tracking: f.guia, 'Empresa de envío': f.carrier,
-        'Peso de orden': f.pesoOrden, 'Peso final': f.pesoFinal, Sobrepeso: f.monto,
-      }))), 'Cargos especiales')
-      XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet(pt.noCobradas.map(g => ({
-        Fecha: g.fecha, Guía: g.guia, Venta: g.venta, Productos: g.productos, 'Costo según la tabla': g.usd,
-      }))), 'No cobradas por ML')
-      XLSX.writeFile(libro, `cargos-mercadoenvios-${cuenta.replace(/[^A-Za-z0-9_-]+/g, '_')}-${mes}.xlsx`)
-    } catch (e) { console.error('[cobros envíos] excel', e); setMsg('No se pudo armar el Excel. Intenta de nuevo.') }
-    finally { setBajando(false) }
-  }
   const pesta = (k: typeof vista, t: string) => (
     <button type="button" onClick={() => setVista(k)} aria-pressed={vista === k}
       className={`border-b-2 px-2 py-1.5 text-xs ${vista === k ? 'border-sky-600 font-medium text-sky-700' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>{t}</button>
@@ -359,12 +338,7 @@ function CargosPortal({ pt, cuenta, mes }: { pt: PortalCargos; cuenta: string; m
             {pesta('charge', `Cargos por envíos (${n(car.length)})`)}
             {pesta('overweight', `Cargos especiales (${n(esp.length)})`)}
             {pesta('nocobradas', `Que ML no cobró (${n(pt.noCobradas.length)})`)}
-            <span className="flex-1" />
-            <button type="button" onClick={bajar} disabled={bajando}
-              className="mb-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-60">
-              {bajando ? 'Armando…' : 'Descargar Excel'}</button>
           </div>
-          {msg && <p className="text-xs text-red-600">{msg}</p>}
           {vista === 'charge' && distintas.length > 0 && (
             <label className="flex items-center gap-1.5 text-xs text-neutral-600">
               <input type="checkbox" checked={soloDistintas} onChange={e => setSoloDistintas(e.target.checked)} />
@@ -428,6 +402,57 @@ function CargosPortal({ pt, cuenta, mes }: { pt: PortalCargos; cuenta: string; m
           {vista === 'overweight' && <p className="text-[11px] text-neutral-500">Sobrepeso: el paquete pesó más de lo declarado en la publicación. Corrige el peso en el portal de MercadoEnvíos para que no se repita.</p>}
         </div>
       )}
+    </div>
+  )
+}
+
+/** 04-12 (el dueño: «descargar el reporte de MercadoEnvíos y el nuestro por separado, un botón sencillo»). Excel. */
+function Descargas({ c, mes }: { c: EnviosCuenta; mes: string }) {
+  const [bajando, setBajando] = useState<'me' | 'nuestro' | null>(null)
+  const [msg, setMsg] = useState<string | null>(null)
+  const pt = c.portal
+  const nombre = (t: string) => `${t}-${c.cuenta.replace(/[^A-Za-z0-9_-]+/g, '_')}-${mes}.xlsx`
+  const bajar = async (cual: 'me' | 'nuestro') => {
+    setBajando(cual); setMsg(null)
+    try {
+      const XLSX = await import('xlsx')
+      const libro = XLSX.utils.book_new()
+      const hoja = (filas: Record<string, unknown>[], titulo: string, vacio: string) =>
+        XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet(filas.length ? filas : [{ [titulo]: vacio }]), titulo)
+      if (cual === 'me' && pt) {
+        hoja([{ Cuenta: c.cuenta, Mes: nombreMes(mes), 'Envíos confirmados': pt.envios, 'Cargos por envíos': pt.cargos, 'Cargos especiales': pt.especiales, 'Total por pagar': pt.total }], 'Resumen', '')
+        hoja(pt.filas.filter(f => f.tipo === 'charge').map(f => ({
+          Fecha: f.fecha, 'ID de orden': f.orden, Producto: f.titulo, Tracking: f.guia, 'Empresa de envío': f.carrier,
+          'Tipo de cargo': 'Cobro Envío', 'Peso real (kg)': f.pesoFinal, 'Monto ($)': f.monto,
+        })), 'Cargos por envíos', 'Sin cargos')
+        hoja(pt.filas.filter(f => f.tipo === 'overweight').map(f => ({
+          Fecha: f.fecha, Orden: f.orden, Producto: f.titulo, Tracking: f.guia, 'Empresa de envío': f.carrier,
+          'Tipo de cargo': 'Sobrepeso', 'Peso de orden (kg)': f.pesoOrden, 'Peso final (kg)': f.pesoFinal, 'Sobrepeso ($)': f.monto,
+        })), 'Cargos especiales', 'Sin cargos especiales')
+        XLSX.writeFile(libro, nombre('mercadoenvios'))
+      } else {
+        const cobradas = pt ? new Set(pt.filas.map(f => f.guia)) : null
+        hoja(c.guias.map(g => ({
+          Día: g.dia, Guía: g.guia, Venta: g.venta, 'Empresa de envío': g.carrier, Productos: g.productos,
+          'Peso (kg)': g.peso, Rango: g.rango, 'Costo según la tabla ($)': g.usd, Estimada: g.estimado ? 'Sí (sin peso, promedio)' : '',
+          Origen: g.soloPagos ? 'Pagos ME (no está en Despachos)' : 'Despachos',
+          ...(cobradas ? { 'La cobró MercadoEnvíos': cobradas.has(g.guia) ? 'Sí' : 'No' } : {}),
+        })), 'Guías', 'Sin guías')
+        XLSX.writeFile(libro, nombre('cobros-envios'))
+      }
+    } catch (e) { console.error('[cobros envíos] excel', e); setMsg('No se pudo armar el Excel. Intenta de nuevo.') }
+    finally { setBajando(null) }
+  }
+  const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-60'
+  const icono = <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.69L6.28 8.47a.75.75 0 00-1.06 1.06l4.25 4.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 10-1.06-1.06l-2.97 2.97V2.75z" /><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" /></svg>
+  if (!pt && !c.guias.length) return null
+  return (
+    <div className="mt-3 border-t border-neutral-100 pt-2">
+      <div className="flex flex-wrap gap-2">
+        {pt && <button type="button" onClick={() => bajar('me')} disabled={!!bajando} className={btn}>{icono}{bajando === 'me' ? 'Armando…' : 'Reporte de MercadoEnvíos'}</button>}
+        {c.guias.length > 0 && <button type="button" onClick={() => bajar('nuestro')} disabled={!!bajando} className={btn}>{icono}{bajando === 'nuestro' ? 'Armando…' : 'Nuestro reporte'}</button>}
+      </div>
+      {msg && <p className="mt-1 text-xs text-red-600">{msg}</p>}
     </div>
   )
 }
