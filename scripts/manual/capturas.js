@@ -20,7 +20,7 @@ const SALIDA = path.join(__dirname, '..', '..', 'public', 'manual', MANUAL === '
 const EMPRESA_DEMO = Number(process.env.CAPTURAS_EMPRESA || 10)
 // Mismo listado que CAPTURAS_AUTOMATIZACIONES de lib/manual.ts
 const PANTALLAS_AUTO = [
-  { id: 'cuentas', ruta: '/cuentas-ml' }, { id: 'preguntas', ruta: '/preguntas' }, { id: 'mensajes', ruta: '/mensajes' },
+  { id: 'cuentas', ruta: '/cuentas-ml' }, { id: 'mi-ia', ruta: '/mi-ia' }, { id: 'preguntas', ruta: '/preguntas' }, { id: 'mensajes', ruta: '/mensajes' },
   { id: 'calificaciones', ruta: '/calificaciones' }, { id: 'stock', ruta: '/alertas-stock' }, { id: 'pagosme', ruta: '/pagos-me' },
   { id: 'despachos', ruta: '/despachos' }, { id: 'reportador', ruta: '/reportador' },
 ]
@@ -35,7 +35,9 @@ const PANTALLAS_BASICO = [
   { id: 'tendencias', ruta: '/reportes?tab=tendencias' }, { id: 'agotadas', ruta: '/reportes?tab=agotadas' },
   { id: 'envios', ruta: '/reportes?tab=envios' }, { id: 'completo', ruta: '/inventario-completo' },
 ]
-const PANTALLAS = MANUAL === 'automatizaciones' ? PANTALLAS_AUTO : MANUAL === 'basico' ? PANTALLAS_BASICO : PANTALLAS_INV
+const SOLO = (process.env.CAPTURAS_SOLO || '').split(',').filter(Boolean)   // ej. CAPTURAS_SOLO=mi-ia: solo esas capturas
+const PANTALLAS = (MANUAL === 'automatizaciones' ? PANTALLAS_AUTO : MANUAL === 'basico' ? PANTALLAS_BASICO : PANTALLAS_INV)
+  .filter(p => !SOLO.length || SOLO.includes(p.id))
 
 ;(async () => {
   const clave = fs.readFileSync(process.argv[2], 'utf8').trim()

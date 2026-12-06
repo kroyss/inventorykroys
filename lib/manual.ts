@@ -89,6 +89,8 @@ export interface CapituloAuto { id: string; titulo: string; secciones: string[];
 export const CAPITULOS_AUTOMATIZACIONES: CapituloAuto[] = [
   { id: 'empezar', titulo: 'Para empezar', secciones: ['1', '1b'], videos: ['asi trabajas', 'bienvenid'] },
   { id: 'cuentas', titulo: 'Cuentas de MercadoLibre', secciones: ['4'], ruta: '/cuentas-ml', modulo: 'preguntas', videos: ['conectar tu cuenta', 'cuenta de mercadolibre'] },
+  // 06-12 (el dueño): Mi IA con capítulo propio, antes de Preguntas y Mensajes (la gente no encontraba cómo configurarla).
+  { id: 'mi-ia', titulo: 'Mi IA', secciones: ['5a'], ruta: '/mi-ia', modulo: 'mi_ia', videos: ['con ia'] },
   { id: 'preguntas', titulo: 'Preguntas', secciones: ['5'], ruta: '/preguntas', modulo: 'preguntas', videos: ['pregunta'] },
   { id: 'mensajes', titulo: 'Mensajes', secciones: ['6'], ruta: '/mensajes', modulo: 'preguntas', videos: ['mensaje'] },
   { id: 'calificaciones', titulo: 'Calificaciones y reputación', secciones: ['11', '12'], ruta: '/calificaciones', modulo: 'preguntas', videos: ['calificacion'] },

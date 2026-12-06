@@ -17,6 +17,7 @@ const INVENTARIO: [string, string, string][] = [
 const AUTOMATIZACIONES: [string, string, string][] = [
   ['/automatizaciones', 'empezar', 'Para empezar'],
   ['/cuentas-ml', 'cuentas', 'Cuentas de MercadoLibre'],
+  ['/mi-ia', 'mi-ia', 'Mi IA'],
   ['/preguntas', 'preguntas', 'Preguntas'],
   ['/mensajes', 'mensajes', 'Mensajes'],
   ['/calificaciones', 'calificaciones', 'Calificaciones y reputación'],

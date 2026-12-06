@@ -300,6 +300,58 @@ Todas las preguntas sin responder de todas tus cuentas, en una sola lista. La **
    sale con **confianza baja** y te dice qué revisar.
 4. Envía. La respuesta sale en MercadoLibre a tu nombre.
 
+**Respuestas automáticas con IA:** se encienden, se configuran y se prueban en **Mi IA** (capítulo «Mi IA», antes
+de este).
+
+**Para que la IA responda mejor:**
+- **Mi IA:** lo general de tu negocio (horarios, envíos, formas de pago, garantía, retiro en persona…), tema por
+  tema. Se llena una vez y la IA lo usa en todas las respuestas. (La vieja pestaña «Políticas para la IA» ya no existe:
+  la reemplazó Mi IA.)
+- **Anotar dato del producto:** cuando respondes algo que la IA no sabía (ej. «sí trae cargador»), guárdalo como
+  dato de ese producto y la próxima vez lo usa sin gastar créditos de más. **No hace falta hacerlo siempre:** si la IA
+  avisó «No encontré: …» y tú publicas tu propia respuesta, la IA saca de ella el dato fijo del producto (material,
+  medida, qué incluye…) y lo anota sola en Datos del producto como «aprendido de tu respuesta» (sin descontar
+  créditos). También aprende cuando **corriges** lo que propuso la IA con un dato fijo (ej. «sirve para cualquier
+  vehículo», «envío gratis solo por TEALCA»). Lo anotado vale también para las otras publicaciones vinculadas al mismo
+  producto de tu inventario. Precios, stock o tiempos no se anotan. Si anotó algo mal, bórralo o corrígelo ahí mismo.
+- **Lo aprendido de cada producto:** el sistema aprende con tus respuestas qué publicaciones tienen envío gratis y
+  cuáles no, para no sugerir la respuesta rápida de envío gratis donde no aplica (gratis). Si tu empresa tiene los
+  pesos de MercadoEnvíos cargados (Promociones), esto lo calcula solo con el peso y el precio de hoy (también si es
+  solo TEALCA) y la pestaña se llama **Datos de productos** (ahí quedan los datos anotados).
+
+**Respuesta sugerida:** cuando una pregunta se parece mucho a otra que ya respondiste, la respuesta aparece ya
+escrita; la revisas y la envías (también varias juntas con «Enviar las sugeridas»). La respuesta sugerida **no se
+envía sola**: siempre la envía una persona (lo que sale solo es la respuesta automática con IA, si la encendiste).
+- Solo aparece si el sistema entiende **toda** la pregunta. Si trae otra cosa («¿disponible? ¿son rojos?», «¿me lo
+  envías hoy?»), no aparece ya escrita y queda para que la respondas tú.
+- Antes de mostrarla, el sistema revisa que conteste **cada parte** de la pregunta. Si falta una parte y el dato está
+  en la publicación (color, material, qué incluye), puede agregar una frase: sale marcada «+ frase agregada por la IA ·
+  revísala», no entra en «Enviar las sugeridas» y conviene leerla antes de enviar.
+- Esta revisión no gasta tus créditos de IA.
+- **Tallas y colores:** si la publicación tiene variantes y preguntan «¿tienes en talla M?» o «¿hay en rojo?», el
+  sistema revisa el stock de ESA variante en MercadoLibre (y en tu inventario, si la variante está vinculada). Solo la
+  confirma si alcanza para lo que piden; si no hay, no alcanza o no se entiende cuál piden, queda para que respondas tú.
+- La IA también tiene en cuenta lo que ese mismo comprador preguntó antes (si te pregunta «¿cuánto tarda?» y después
+  «sería a Valencia», entiende que es lo mismo).
+- **ZOOM o TEALCA:** en Preguntas y en Mensajes la IA responde según el envío gratis de ESE producto (lo que ves al
+  lado: «Gratis ZOOM y TEALCA», «⚠ SOLO TEALCA» = gratis solo por Tealca, o sin envío gratis), no según tus políticas generales. Si es solo
+  TEALCA y preguntan por ZOOM, dice que el envío gratis es por TEALCA y por ZOOM sería cobro a destino. Sin peso
+  cargado, no lo afirma y queda para que respondas tú.
+
+**Otras acciones:** reponer stock desde la pregunta («¿tienes disponible?» con la publicación agotada) y eliminar
+preguntas (spam, ofensivas).
+
+**Problemas comunes:**
+- *No me aparecen preguntas:* revisa que la cuenta esté conectada (Cuentas de MercadoLibre).
+- *«No tienes créditos»:* se acabaron los de la prueba o los de tu plan; puedes responder a mano o con respuestas rápidas (gratis), o
+  recargar.
+
+**Video:** «Preguntas con IA».
+
+---
+
+## 5a. Mi IA y respuestas automáticas (Automatizaciones → Preguntas o Mensajes → Mi IA)
+
 **Respuestas automáticas con IA (planes Automatizaciones y Completo, y la prueba gratis)**
 
 *Cómo lo pregunta la gente:* que la IA responda sola, activar respuestas automáticas, encender la IA, responder de
@@ -468,51 +520,6 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
 - Si preguntan por un medio de pago que no aceptas (ej. Cashea), dice que no trabajas con ese y nombra los tuyos.
 - Si el comprador no pregunta nada («ok, quedo atento», «gracias»), contesta corto y cordial.
 
-**Para que la IA responda mejor:**
-- **Mi IA:** lo general de tu negocio (horarios, envíos, formas de pago, garantía, retiro en persona…), tema por
-  tema. Se llena una vez y la IA lo usa en todas las respuestas. (La vieja pestaña «Políticas para la IA» ya no existe:
-  la reemplazó Mi IA.)
-- **Anotar dato del producto:** cuando respondes algo que la IA no sabía (ej. «sí trae cargador»), guárdalo como
-  dato de ese producto y la próxima vez lo usa sin gastar créditos de más. **No hace falta hacerlo siempre:** si la IA
-  avisó «No encontré: …» y tú publicas tu propia respuesta, la IA saca de ella el dato fijo del producto (material,
-  medida, qué incluye…) y lo anota sola en Datos del producto como «aprendido de tu respuesta» (sin descontar
-  créditos). También aprende cuando **corriges** lo que propuso la IA con un dato fijo (ej. «sirve para cualquier
-  vehículo», «envío gratis solo por TEALCA»). Lo anotado vale también para las otras publicaciones vinculadas al mismo
-  producto de tu inventario. Precios, stock o tiempos no se anotan. Si anotó algo mal, bórralo o corrígelo ahí mismo.
-- **Lo aprendido de cada producto:** el sistema aprende con tus respuestas qué publicaciones tienen envío gratis y
-  cuáles no, para no sugerir la respuesta rápida de envío gratis donde no aplica (gratis). Si tu empresa tiene los
-  pesos de MercadoEnvíos cargados (Promociones), esto lo calcula solo con el peso y el precio de hoy (también si es
-  solo TEALCA) y la pestaña se llama **Datos de productos** (ahí quedan los datos anotados).
-
-**Respuesta sugerida:** cuando una pregunta se parece mucho a otra que ya respondiste, la respuesta aparece ya
-escrita; la revisas y la envías (también varias juntas con «Enviar las sugeridas»). La respuesta sugerida **no se
-envía sola**: siempre la envía una persona (lo que sale solo es la respuesta automática con IA, si la encendiste).
-- Solo aparece si el sistema entiende **toda** la pregunta. Si trae otra cosa («¿disponible? ¿son rojos?», «¿me lo
-  envías hoy?»), no aparece ya escrita y queda para que la respondas tú.
-- Antes de mostrarla, el sistema revisa que conteste **cada parte** de la pregunta. Si falta una parte y el dato está
-  en la publicación (color, material, qué incluye), puede agregar una frase: sale marcada «+ frase agregada por la IA ·
-  revísala», no entra en «Enviar las sugeridas» y conviene leerla antes de enviar.
-- Esta revisión no gasta tus créditos de IA.
-- **Tallas y colores:** si la publicación tiene variantes y preguntan «¿tienes en talla M?» o «¿hay en rojo?», el
-  sistema revisa el stock de ESA variante en MercadoLibre (y en tu inventario, si la variante está vinculada). Solo la
-  confirma si alcanza para lo que piden; si no hay, no alcanza o no se entiende cuál piden, queda para que respondas tú.
-- La IA también tiene en cuenta lo que ese mismo comprador preguntó antes (si te pregunta «¿cuánto tarda?» y después
-  «sería a Valencia», entiende que es lo mismo).
-- **ZOOM o TEALCA:** en Preguntas y en Mensajes la IA responde según el envío gratis de ESE producto (lo que ves al
-  lado: «Gratis ZOOM y TEALCA», «⚠ SOLO TEALCA» = gratis solo por Tealca, o sin envío gratis), no según tus políticas generales. Si es solo
-  TEALCA y preguntan por ZOOM, dice que el envío gratis es por TEALCA y por ZOOM sería cobro a destino. Sin peso
-  cargado, no lo afirma y queda para que respondas tú.
-
-**Otras acciones:** reponer stock desde la pregunta («¿tienes disponible?» con la publicación agotada) y eliminar
-preguntas (spam, ofensivas).
-
-**Problemas comunes:**
-- *No me aparecen preguntas:* revisa que la cuenta esté conectada (Cuentas de MercadoLibre).
-- *«No tienes créditos»:* se acabaron los de la prueba o los de tu plan; puedes responder a mano o con respuestas rápidas (gratis), o
-  recargar.
-
-**Video:** «Preguntas con IA».
-
 ---
 
 ## 6. Mensajes (Automatizaciones → Mensajes)
@@ -563,8 +570,8 @@ Los mensajes de tus ventas en MercadoLibre (posventa), de todas tus cuentas, par
   `{precio_bs}` (precio × tasa BCV del día) y `{tasa_bcv}`. Si falta un dato (ej. la venta tiene varios productos),
   queda escrito entre llaves y no se puede enviar hasta que lo escribas a mano.
   Si no tienes ninguna, el sistema ofrece unos ejemplos para empezar.
-- **Respuestas automáticas con IA:** se encienden y se prueban en **Mi IA** (ver «Respuestas automáticas con IA» en
-  Preguntas). Con la automática encendida, los mensajes que la IA no manda sola quedan con su respuesta escrita en la
+- **Respuestas automáticas con IA:** se encienden y se prueban en **Mi IA** (ver el capítulo
+  «Mi IA»). Con la automática encendida, los mensajes que la IA no manda sola quedan con su respuesta escrita en la
   conversación: tocas **Usar**, la revisas y la envías.
 - **Proponer con IA:** lee la conversación, la nota y la venta y propone una respuesta (no envía nada). Si la guía
   no salió de Despachos, usa la de MercadoEnvíos. Si preguntan algo que depende de tu equipo (cuándo sale el paquete,
