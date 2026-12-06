@@ -1351,7 +1351,8 @@ Trae:
   publicaciones: título, foto, precio y disponible) y **Presupuestos** (cotizaciones con tu logo armadas con tus
   publicaciones —precio en dólares, lo publicado en bolívares pasa con el BCV— más ítems libres; como no hay Ventas,
   «Aceptado» solo marca el estado). Sin Vincular: eso es del Modo Completo.
-- **Reportes:** **Ventas en ML** (todas tus ventas de MercadoLibre sin las canceladas: «Este mes», «Mes pasado», 7 o 30
+- **Reportes → Ventas en ML:** Reportes tiene cuatro pestañas: Ventas en ML, Tendencias, Agotadas que se vendían y, en
+  Venezuela, Cobros de envíos ME. **Ventas en ML** (todas tus ventas de MercadoLibre sin las canceladas: «Este mes», «Mes pasado», 7 o 30
   días o «Elegir fechas»; ventas, unidades y monto contra el período anterior —en Venezuela en $ con el BCV del día y
   en Bs—, una tarjeta por cuenta que filtra al tocarla, y la lista de a 50 por página con «Anterior / Siguiente», con la foto de la publicación vendida en cada venta).
   Arriba de la lista, el **Top de productos** en esas mismas fechas: **más vendidos en unidades** y **más vendidos en monto**
@@ -1359,7 +1360,7 @@ Trae:
   anterior. **Top 10** por defecto; se cambia a 20, 50 o 100 y se recuerda en ese navegador. En una venta con varios
   productos el monto se reparte por unidades. En Venezuela, si una venta no tiene tasa BCV guardada para su día, no suma
   en $ y se avisa (las tasas se guardan desde el 03-11-2026).
-  **Tendencias** (para comprar): eliges el **mes** (por defecto el último completo; el mes en curso se compara al mismo
+- **Reportes → Tendencias:** para decidir qué comprar: eliges el **mes** (por defecto el último completo; el mes en curso se compara al mismo
   ritmo, llevando lo de antes a los días que van) y **contra qué** compararlo: **promedio de los 3 meses anteriores** (por
   defecto), **mes anterior** o **mismo mes del año pasado**; y la cuenta si tienes varias. Cuatro listas con cuántos hay en
   cada una: **Subiendo**, **Bajando**, **Nuevas que venden** y **Dejaron de venderse**. Cada producto: foto, unidades
@@ -1368,10 +1369,11 @@ Trae:
   dos lados. Cada producto es una **publicación** (su número MLV/MCO) con su variante: aunque cambies el título (o ML lo
   sugiera) sigue siendo el mismo, y se muestra con el título de hoy y la cuenta. La misma mercancía en dos cuentas
   sale como dos publicaciones.
-  **Agotadas que se vendían** (publicaciones sin stock en ML que vendieron en los últimos 30 días y cuántas
-  ventas dejaste de hacer, estimado) y, en Venezuela, **Cobros de envíos ME** (lo que MercadoEnvíos debía cobrarte por las
+- **Reportes → Agotadas que se vendían:** publicaciones sin stock en ML que vendieron en los últimos 30 días y cuántas
+  ventas dejaste de hacer, estimado: lo primero que conviene reponer.
+- **Reportes → Cobros de envíos ME (Venezuela):** lo que MercadoEnvíos debía cobrarte por las
   guías de cada mes, según el peso de cada publicación que trae Pagos ME, contra lo que te facturó; si una guía no tiene
-  peso se estima con el promedio, y si ML todavía no factura el mes dice «Aún no lo factura»). Arriba eliges **Año** y
+  peso se estima con el promedio, y si ML todavía no factura el mes dice «Aún no lo factura». Arriba eliges **Año** y
   **Mes** (04-12-2026): solo salen los meses con guías en Despachos o en Pagos ME, arranca en el último mes cerrado y consulta sola al
   cambiar. El año solo aparece si hay más de uno. El mes en curso muestra lo que llevas («Lleva para cobrar»): ML lo factura
   en los primeros días del mes siguiente. Si no hay tasa BCV de ese mes, lo facturado sale solo en bolívares. Si faltan

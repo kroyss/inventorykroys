@@ -28,7 +28,11 @@ const CAPITULOS_BASICO: { id: string; titulo: string; ruta?: string; empieza: st
   { id: 'empezar', titulo: 'Para empezar', empieza: ['Qué es el Inventario Básico'] },
   { id: 'inicio', titulo: 'Inicio', ruta: '/dashboard', empieza: ['Inicio'] },
   { id: 'publicaciones', titulo: 'Publicaciones', ruta: '/publicaciones', empieza: ['Publicaciones'] },
-  { id: 'reportes', titulo: 'Reportes', ruta: '/reportes', empieza: ['Reportes'] },
+  // 05-12 (el dueño): Reportes en cuatro capítulos, uno por pestaña, cada uno con su captura.
+  { id: 'reportes', titulo: 'Reportes · Ventas en ML', ruta: '/reportes?tab=ventas', empieza: ['Reportes'] },
+  { id: 'tendencias', titulo: 'Reportes · Tendencias', ruta: '/reportes?tab=tendencias', empieza: ['Reportes → Tendencias'] },
+  { id: 'agotadas', titulo: 'Reportes · Agotadas que se vendían', ruta: '/reportes?tab=agotadas', empieza: ['Reportes → Agotadas'] },
+  { id: 'envios', titulo: 'Reportes · Cobros de envíos ME', ruta: '/reportes?tab=envios', empieza: ['Reportes → Cobros de envíos'] },
   { id: 'completo', titulo: 'Modo Completo ✦', ruta: '/inventario-completo', empieza: ['✦', 'Pasar al Modo Completo'] },
   { id: 'empleados', titulo: 'Tu equipo', empieza: ['Empleados'] },
 ]

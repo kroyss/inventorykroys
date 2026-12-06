@@ -31,8 +31,9 @@ const PANTALLAS_INV = [
 ]
 // Mismo listado que CAPTURAS_BASICO de lib/manual.ts
 const PANTALLAS_BASICO = [
-  { id: 'inicio', ruta: '/dashboard' }, { id: 'publicaciones', ruta: '/publicaciones' }, { id: 'reportes', ruta: '/reportes' },
-  { id: 'completo', ruta: '/inventario-completo' },
+  { id: 'inicio', ruta: '/dashboard' }, { id: 'publicaciones', ruta: '/publicaciones' }, { id: 'reportes', ruta: '/reportes?tab=ventas' },
+  { id: 'tendencias', ruta: '/reportes?tab=tendencias' }, { id: 'agotadas', ruta: '/reportes?tab=agotadas' },
+  { id: 'envios', ruta: '/reportes?tab=envios' }, { id: 'completo', ruta: '/inventario-completo' },
 ]
 const PANTALLAS = MANUAL === 'automatizaciones' ? PANTALLAS_AUTO : MANUAL === 'basico' ? PANTALLAS_BASICO : PANTALLAS_INV
 
