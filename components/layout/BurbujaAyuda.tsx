@@ -10,6 +10,7 @@ import dynamic from 'next/dynamic'
 import TicketsClientes, { borrarVolverTicket, leerVolverTicket } from './TicketsClientes'
 import Link from '@/components/ui/Link'
 import { capituloDePantalla } from '@/lib/manualRutas'
+import { anotarUso } from '@/lib/usoCliente'
 
 // Burbuja "¿En qué te ayudo?" (30-10-2026), en todas las pantallas del Sistema:
 //   · Preguntar: sugerencias de la pantalla con su respuesta ya escrita (gratis) y pregunta libre que responde la IA
@@ -134,6 +135,8 @@ export default function BurbujaAyuda() {
   const params = useSearchParams()
   const [abierta, setAbierta] = useState(false)
   const [pestana, setPestana] = useState<'preguntar' | 'soporte' | 'aprendizaje'>('soporte')
+  // 06-12: Quién usa qué (Plataforma): qué pestaña de Ayuda se abre.
+  useEffect(() => { if (abierta) anotarUso(`ayuda_${pestana}`) }, [abierta, pestana])
   const [aprendizaje, setAprendizaje] = useState<{ hechos: number; total: number; nuevos: number; exento: boolean } | null>(null)
   const [turnos, setTurnos] = useState<Turno[]>([])
   const [pregunta, setPregunta] = useState('')

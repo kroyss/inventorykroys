@@ -12,6 +12,7 @@ import IaClientesPanel from './IaClientesPanel'
 import NovedadesCard from './NovedadesCard'
 import AprendizajePanel from './AprendizajePanel'
 import AdopcionPanel, { UsoFicha, type BaseCliente, type FiltroUso } from './AdopcionPanel'
+import { PantallasFicha } from './QuienUsaQue'
 import PlanCliente from './PlanCliente'
 import InventarioCliente from './InventarioCliente'
 import SoportePanel from './SoportePanel'
@@ -659,6 +660,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
               </div>)}
               {sec('uso', 'Cómo lo usa', 'repetir', r.uso, null, <>
                 <UsoFicha key={sel.id} empresaId={sel.id} />
+                <div className="mt-3"><PantallasFicha key={`p${sel.id}`} empresaId={sel.id} /></div>
               </>)}
               {sec('contacto', 'Contacto', 'whatsapp', r.contacto, null, <>
                 <ContactoEmpresa key={sel.id} empresaId={sel.id} registro={sel.registro} origen={sel.origen} creada={sel.creada}

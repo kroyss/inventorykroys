@@ -1,5 +1,6 @@
 'use client'
 import { useMemo, useRef, useState } from 'react'
+import { anotarUso } from '@/lib/usoCliente'
 import { useVistoNuevo } from '@/components/ui/Nuevo'
 
 // Catálogo PDF (08-11): arma una hoja A4 con logo, nombre, fotos y precios (o sin precios) de los productos elegidos.
@@ -113,7 +114,7 @@ export default function CatalogoClient({ productos, ajustes, pais, verBase }: { 
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={a.codigo} onChange={e => cambiar({ codigo: e.target.checked })} /> Mostrar el código del producto</label>
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" onClick={() => window.print()} disabled={!enHoja.length} className="btn-primary text-sm">Guardar PDF ({enHoja.length})</button>
+            <button type="button" onClick={() => { anotarUso('catalogo_pdf'); window.print() }} disabled={!enHoja.length} className="btn-primary text-sm">Guardar PDF ({enHoja.length})</button>
             <button type="button" onClick={() => guardarAjustes(a)} className="px-3 py-1.5 rounded-lg border border-neutral-300 text-sm">Recordar estos datos</button>
           </div>
           <p className="text-[11px] text-neutral-500">Al tocar «Guardar PDF» elige <b>Guardar como PDF</b> en «Destino». Si no salen las fotos, marca «Gráficos de fondo» en Más opciones.</p>

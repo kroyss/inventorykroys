@@ -2,6 +2,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Icono, type NombreIcono } from './Iconos'
 import InternoPanel from './InternoPanel'
+import { QuienUsaQue } from './QuienUsaQue'
 
 // Plataforma → Negocio (28-11, el dueño, Fase 3): los números para decidir, este mes contra el anterior. A propósito sin
 // filtros ni selectores: cuatro bloques que se leen de un vistazo. Cómo se cuenta cada uno: app/api/plataforma/negocio.
@@ -77,6 +78,12 @@ export default function NegocioPanel({ onPagos }: { onPagos: () => void }) {
           </p>
         </Bloque>
       </div>
+
+      {/* 06-12 (el dueño): qué pantallas y momentos clave usan los clientes (mig. 211). */}
+      <section id="quien-usa-que" className="scroll-mt-4 space-y-3 pt-4">
+        <h2 className="text-base font-semibold text-neutral-900">Quién usa qué</h2>
+        <QuienUsaQue />
+      </section>
 
       <section id="gasto-ia" className="scroll-mt-4 space-y-3 pt-4">
         <h2 className="text-base font-semibold text-neutral-900">Gasto de IA en detalle</h2>

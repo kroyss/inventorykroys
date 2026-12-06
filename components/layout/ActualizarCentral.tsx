@@ -3,6 +3,7 @@
 // teléfono). Abre un panel con cada grupo y su antigüedad; «Actualizar todo» trae solo lo viejo y cada línea tiene su ↻
 // cuando hace falta. Reemplaza los botones sueltos de traer (lib/actualizarGrupos.ts, lib/actualizarCentral.ts).
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { anotarUso } from '@/lib/usoCliente'
 import { useRouter } from 'next/navigation'
 import { GRUPOS, EVENTO_ACTUALIZADO, EVENTO_ABRIR, type Grupo } from '@/lib/actualizarGrupos'
 import type { EstadoGrupo } from '@/lib/actualizarCentral'
@@ -104,6 +105,7 @@ export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
   useEffect(() => { if (meOcupado) seguirME() }, [meOcupado, seguirME])
 
   const correr = useCallback(async (g: Grupo) => {
+    anotarUso('actualizar_ml')
     setLineas(l => ({ ...l, [g]: { estado: 'corriendo' } }))
     const r = await fetch('/api/actualizar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ grupo: g }) })
       .catch(() => null)
