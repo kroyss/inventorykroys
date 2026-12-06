@@ -23,8 +23,9 @@ export const CAMBIO_HAIKU55 = '2026-11-06T10:40:00Z'
 export const MODELO_ECO55 = process.env.PREGUNTAS_MODELO_ECO55 ?? 'claude-haiku-5-5'
 export const iaConfigurada = () => !!process.env.ANTHROPIC_API_KEY
 
-// USD por millón de tokens (página oficial, 06-11-2026). lectura = multiplicador de la entrada leída de la caché
-// (Sonnet 5.5: 0,05×; el resto 0,1×). Sonnet 5.5 estaba cargado a $3/$15: los gastos mostrados salían 50% de más.
+// USD por millón de tokens (página oficial, 06-11-2026). Sonnet 5.5 estaba cargado a $3/$15: los gastos salían 50% de más.
+// OJO: `lectura` NO es un precio, es el MULTIPLICADOR de `entrada` para lo leído de la caché (costoDe hace
+// lectura × entrada). Haiku 5.5: 0,1 × $0,10 = $0,01 por millón (correcto). Sonnet 5.5: 0,05×. No cambiarlo a 0,01.
 const PRECIOS: Record<string, { entrada: number; salida: number; lectura: number }> = {
   'claude-haiku-4-5-20251001': { entrada: 1, salida: 5, lectura: 0.1 },
   'claude-haiku-5-5': { entrada: 0.1, salida: 0.5, lectura: 0.1 },
