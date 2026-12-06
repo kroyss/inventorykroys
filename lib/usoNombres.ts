@@ -25,9 +25,23 @@ const PANTALLAS: [string, string][] = [
   ['/hoja-inventario', 'Hoja de inventario'],
 ]
 
+// Radar (mig. 212): pantallas y filtros que usa cada cuenta (los anota el Radar con radar_uso_anotar).
+const RADAR_PANTALLAS: Record<string, string> = { '/': 'Catálogo', '/tendencias': 'Tendencias', '/ayuda': 'Ayuda', '/precios': 'Precios' }
+const RADAR_FILTROS: Record<string, string> = {
+  q: 'buscar', categoria: 'categoría', estado: 'estado', orden: 'ordenar por', minVentas: 'ventas', maxVentas: 'escalón exacto',
+  minPrecio: 'precio desde', maxPrecio: 'precio hasta', techoMin: 'ganancia posible', demanda: 'demanda', minPreguntas: 'preguntas al mes',
+  minVisitas: 'visitas', estrellas: 'estrellas', soloSostenido: 'sostenido', soloBajoPrecio: 'bajó de precio', soloVigente: 'solo vigentes',
+  soloMomentum: 'en alza', soloFuerte: 'candidatos fuertes', soloSubiendo: 'subiendo', soloConfirmado: 'demanda confirmada',
+  soloMalCalificados: 'mal calificados', conAlibaba: 'con Alibaba', conTendencia: 'con tendencia', tendencia: 'tendencia', pagina: 'página siguiente',
+}
+
 /** «/reportes?tab=envios» → «Reportes · envios»; un momento clave → su frase. */
 export function nombreUso(tipo: string, clave: string): string {
   if (tipo === 'accion') return ACCIONES_USO[clave] ?? clave
+  if (tipo === 'radar') {
+    if (clave.startsWith('filtro:')) { const k = clave.slice(7); return `Radar · filtro ${RADAR_FILTROS[k] ?? k}` }
+    return `Radar · ${RADAR_PANTALLAS[clave] ?? clave}`
+  }
   const [ruta, q] = clave.split('?')
   const p = PANTALLAS.find(([r]) => ruta === r || ruta.startsWith(r + '/'))
   const base = p ? (p[0] === ruta ? p[1] : `${p[1]} ${ruta.slice(p[0].length)}`) : ruta

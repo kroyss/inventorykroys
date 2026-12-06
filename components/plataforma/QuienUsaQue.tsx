@@ -37,7 +37,7 @@ function useDatos<T>(url: string) {
 /** Todas las pantallas: cuántas empresas y personas las usan (sin tus empresas ni las internas). */
 export function QuienUsaQue() {
   const [dias, setDias] = useState(30)
-  const [ver, setVer] = useState<'vista' | 'accion'>('vista')
+  const [ver, setVer] = useState<'vista' | 'accion' | 'radar'>('vista')
   const d = useDatos<{ filas: FilaGlobal[]; empresas: number }>(`/api/plataforma/uso-pantallas?dias=${dias}`)
   const filas = (d?.filas ?? []).filter(f => f.tipo === ver)
   const max = Math.max(1, ...filas.map(f => f.empresas))
@@ -46,7 +46,7 @@ export function QuienUsaQue() {
       <div className="flex flex-wrap items-center gap-2">
         <Periodo dias={dias} onDias={setDias} opciones={[7, 30, 90]} />
         <div className="inline-flex rounded-lg bg-neutral-100 p-0.5">
-          {([['vista', 'Pantallas'], ['accion', 'Momentos clave']] as const).map(([k, t]) => (
+          {([['vista', 'Pantallas'], ['accion', 'Momentos clave'], ['radar', 'Radar']] as const).map(([k, t]) => (
             <button key={k} type="button" onClick={() => setVer(k)}
               className={`rounded-md px-2.5 py-0.5 text-xs transition-colors ${ver === k ? 'bg-white font-medium text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}>{t}</button>
           ))}
@@ -60,7 +60,7 @@ export function QuienUsaQue() {
           <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
             <table className="w-full text-sm">
               <thead className="bg-neutral-50 text-left text-xs text-neutral-500">
-                <tr><th className="px-3 py-2 font-medium">{ver === 'vista' ? 'Pantalla' : 'Momento'}</th><th className="px-3 py-2 font-medium">Empresas</th>
+                <tr><th className="px-3 py-2 font-medium">{ver === 'accion' ? 'Momento' : 'Pantalla o filtro'}</th><th className="px-3 py-2 font-medium">Empresas</th>
                   <th className="px-3 py-2 text-right font-medium">Personas</th><th className="px-3 py-2 text-right font-medium">Veces</th>
                   <th className="px-3 py-2 font-medium">Última</th></tr>
               </thead>
@@ -105,7 +105,7 @@ export function PantallasFicha({ empresaId }: { empresaId: number }) {
           <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white text-xs">
             {filas.map(f => (
               <li key={f.tipo + f.clave} className="flex items-baseline gap-2 px-2.5 py-1.5" title={f.personas}>
-                <span className={`min-w-0 flex-1 truncate ${f.tipo === 'accion' ? 'text-lime-800' : 'text-neutral-800'}`}>{f.tipo === 'accion' ? '★ ' : ''}{nombreUso(f.tipo, f.clave)}</span>
+                <span className={`min-w-0 flex-1 truncate ${f.tipo === 'accion' ? 'text-lime-800' : f.tipo === 'radar' ? 'text-sky-800' : 'text-neutral-800'}`}>{f.tipo === 'accion' ? '★ ' : ''}{nombreUso(f.tipo, f.clave)}</span>
                 <span className="shrink-0 tabular-nums text-neutral-500">{f.dias} {f.dias === 1 ? 'día' : 'días'} · {f.veces}×</span>
                 <span className="shrink-0 whitespace-nowrap text-neutral-400">{fecha(f.ultima)}</span>
               </li>
