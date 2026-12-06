@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
+import { enviarUso } from '@/lib/usoCliente'
 
 // Recuerda la pestaña activa para que un F5 (recarga) no devuelva siempre a la
 // primera. Usa sessionStorage: sobrevive al refresh y a navegar dentro de la
@@ -22,6 +23,8 @@ export function usePersistedTab<T extends string>(
   const set = useCallback((v: T) => {
     setValue(v)
     try { window.sessionStorage.setItem(key, v) } catch { /* ignora */ }
+    // 06-12: Quién usa qué (Plataforma): la pestaña que se toca cuenta como pantalla («/reportes?tab=agotadas»).
+    enviarUso({ t: 'vista', p: window.location.pathname, q: `?tab=${v}` })
   }, [key])
 
   return [value, set]
