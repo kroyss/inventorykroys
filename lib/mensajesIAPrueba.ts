@@ -7,7 +7,7 @@
 // CLIENTES (09-11, mig. 158): solo con el automático ENCENDIDO (Mi IA) y cada respuesta usa 1 crédito ('mensajes');
 // sin créditos no procesa. Los que no salen solos quedan escritos en la conversación para el equipo.
 import type { Pool } from 'pg'
-import { borradorMensaje, FORM_TRABADO, OTRA_COMPRA, type OpcionesMensaje, type TemaPendiente } from '@/lib/mensajesIA'
+import { borradorMensaje, FORM_TRABADO, OTRA_COMPRA, type Intencion, type OpcionesMensaje, type TemaPendiente } from '@/lib/mensajesIA'
 import { verificarMensaje } from '@/lib/verificadorIA'
 import type { LlamadaIA } from '@/lib/ia'
 import { textoPlano } from '@/lib/mensajesML'
@@ -15,7 +15,7 @@ import { costoDe, cupoIA, registrarUso, iaConfigurada } from '@/lib/ia'
 import { problemasDelTexto } from '@/lib/preguntasTexto'
 import { leerMiIA, MI_IA_KEY } from '@/lib/miIA'
 import { leerHilo, responderHilo, marcarPendienteIA } from '@/lib/mensajesML'
-import { leerFrenos, motivosFrenos, fraseEscapeMensajes } from '@/lib/iaFrenos'
+import { leerFrenos, motivosFrenos, fraseEscapeMensajes, MOTIVO_TOPE } from '@/lib/iaFrenos'
 import { borrarNota, copiarNotas, crearNota, editarNota, leerNotas, unirNotas, LARGO_NOTA } from '@/lib/notasML'
 
 // AUTOMÁTICO (07-11, mig 149, pedido del dueño: las de confianza alta venían bien): con 'mensajes_ia_auto' = {"modo":"real"}
@@ -45,7 +45,32 @@ const POR_PASADA = 3
 // Siempre los ve una persona (lo que escribió el COMPRADOR).
 const RECLAMO = /reclam|devol|reembols|cancel|anul|garant[ií]a|defect|da[ñn]ad|rot[oa]\b|no (me )?(lleg|funciona|sirve|enciende|carga|prende)|no (es|era) (lo que|el que|la que)|equivocad|incomplet|mal estado|estafa|denunci|queja|molest|no quiero nada|ya no (lo |la |los |las )?quiero|no (lo |la )?voy a (querer|comprar|recibir)|desist|me arrepent/i
 // 21-11 (medición): «No quiero nada» = quería cancelar y la IA contestó «con gusto». Ahora también lo ve una persona.
-const PAGO = /comprobante|capture|captura|referencia|ya (pagu|transfer|hice el pago|deposit)|pagu[eé]|transfer[ií]|pago m[oó]vil|zelle|binance|no (me )?(aparece|refleja)|cobr(o|aron) (de m[aá]s|doble)/i
+// 06-12 (el dueño: «que sea efectivo para todos», casos reales del 4 al 6-12): las palabras se separan en CLARAS (frenan
+// siempre, como antes) y DUDOSAS (solo frenan si la IA también entendió pago o reclamo en `intenciones`; si la IA no lo
+// dijo, frenan como antes). «Datos para cancelar» (en VE y CO cancelar = pagar), «la capturadora», «no me aparece el
+// envío gratis» o «necesito el pago móvil» ya no frenan solos. Además la IA frena si entendió un pago o una cancelación
+// que las palabras no vieron.
+const RECLAMO_DUDOSO = /cancel|anul/i
+const PAGO_DUDOSO = /\bcaptur[ae]s?\b|\breferencia\b|\bpague\b|transferir|pago m[oó]vil|zelle|binance|no (me )?(aparece|refleja)/i
+const PAGO_CLARO = /comprobante|(mand\w*|env[ií]\w*|adjunt\w*|aqu[ií]|ah[ií]|pas[oé])\b[^.\n]{0,15}\bcaptur[ae]s?\b|ya (le )?realic[eé]|ya (le )?(pagu|transfer|hice el pago|deposit)|pagué(?![a-záéíóúñ])|transfer[ií](?![a-záéíóúñ])|cobr(o|aron) (de m[aá]s|doble)/i
+/** Reclamo y pago según palabras + lo que entendió la IA. */
+export function frenosDeIntencion(comprador: string, paraReclamo: string, ints: Intencion[] | null | undefined) {
+  const dice = (...x: Intencion[]) => !ints || x.some(i => ints.includes(i))
+  // «Disculpe la molestia» es cortesía, no una queja (medición 06-12: dos despedidas frenadas como reclamo).
+  paraReclamo = paraReclamo.replace(/(disculp\w*|perd[oó]n\w*|sin)\s+(por\s+)?(la|las|tanta|tantas)?\s*molestias?/gi, ' ')
+  const reclamoClaro = RECLAMO.test(paraReclamo.replace(/cancel\w*|anul\w*/gi, ' '))
+  const reclamo = reclamoClaro || (RECLAMO_DUDOSO.test(paraReclamo) && dice('reclamo', 'cancelar_compra'))
+    || !!ints?.includes('cancelar_compra')
+  const sinEmbalaje = !/embalaje|adicional/i.test(comprador)
+  const pago = sinEmbalaje && (PAGO_CLARO.test(comprador) || (PAGO_DUDOSO.test(comprador) && dice('avisa_pago', 'reclamo')) || !!ints?.includes('avisa_pago'))
+  return { reclamo, pago }
+}
+/** 06-12 (el dueño): una despedida corta («perfecto, quedo a su orden») no la frena el tope por comprador: el tope es para
+ *  no conversar de más, y despedirse no abre nada. Solo si la IA entendió SOLO despedida, sin montos ni otro freno. */
+export const despedidaSimple = (b: { respuesta: string; intenciones?: Intencion[] | null }, otros: string[]) =>
+  !otros.length && !!b.respuesta && b.respuesta.length <= 160 && !/\d/.test(b.respuesta)
+  && b.intenciones?.length === 1 && b.intenciones[0] === 'despedida'
+const sinTope = (frenos: string[]) => frenos.filter(t => !t.startsWith(MOTIVO_TOPE))
 const DATOS = /\b\d{7,}\b|\bc\.?\s?i\.?\b|c[eé]dula|direcci[oó]n|\bcalle\b|\bav(enida|\.)|\burb(anizaci[oó]n|\.)|\bsector\b|\bedificio\b|\bapto\b|tel[eé]fono/i
 const sinCancelar = (c: string) => OTRA_COMPRA.test(c) ? c.replace(/cancel\w*|anul\w*/gi, ' ') : c
 const URL_EN_TEXTO = /https?:\/\/[^\s)>\]]+/gi
@@ -151,14 +176,15 @@ async function notaVerificar(db: Pool, conexionId: number, pack: string, nuevas:
 const DEJA_PENDIENTE = /\b(lo|la|los|las) (verificamos|revisamos|coordinamos|consultamos|chequeamos)\b|\b(le|te) (confirmamos|avisamos|respondemos|informamos)\b|con el equipo/i
 
 /** Por qué NO saldría sola (vacío = saldría sola). */
-export function motivosMensaje(b: { respuesta: string; confianza: string; falta_dato: string | null; pedido_especial?: string | null; reclamo?: string | null }, comprador: string, persona: string[] = [], vendedor = ''): string[] {
+export function motivosMensaje(b: { respuesta: string; confianza: string; falta_dato: string | null; pedido_especial?: string | null; reclamo?: string | null; intenciones?: Intencion[] | null }, comprador: string, persona: string[] = [], vendedor = ''): string[] {
   const m: string[] = []
   if (b.pedido_especial) m.push(`${PEDIDO_ESPECIAL}: ${b.pedido_especial}`)
   // 23-11: sin «cancelar» si dice que ya hizo otra compra; sin «no me carga» si es el formulario que no avanza.
   const paraReclamo = sinCancelar(FORM_TRABADO.test(comprador) ? comprador.replace(new RegExp(FORM_TRABADO.source, 'gi'), ' ') : comprador)
-  if (b.reclamo && !RECLAMO.test(paraReclamo)) m.push(`Reclamo: ${b.reclamo}`)
-  if (RECLAMO.test(paraReclamo)) m.push('Reclamo, cancelación o devolución: lo ve una persona')
-  if (PAGO.test(comprador) && !/embalaje|adicional/i.test(comprador)) m.push('Habla de un pago o comprobante: lo verifica una persona')
+  const f = frenosDeIntencion(comprador, paraReclamo, b.intenciones)
+  if (b.reclamo && !f.reclamo) m.push(`Reclamo: ${b.reclamo}`)
+  if (f.reclamo) m.push('Reclamo, cancelación o devolución: lo ve una persona')
+  if (f.pago) m.push('Habla de un pago o comprobante: lo verifica una persona')
   // 23-11: «en la dirección no me deja avanzar» nombra un campo, no manda datos.
   if (DATOS.test(comprador) && !(FORM_TRABADO.test(comprador) && !/\d{7,}/.test(comprador))) m.push('Manda datos personales o de envío: lo ve una persona')
   const tema = persona.find(t => t.length >= 4 && comprador.toLowerCase().includes(t.toLowerCase().split(' ')[0]))
@@ -219,7 +245,8 @@ export async function procesarMensajesIA(db: Pool, country: string, conInventari
         let frena = false
         if (frenos) {
           const { rows: [cv] } = await db.query(`SELECT comprador_id::text FROM ml_conversaciones WHERE pack_id = $1`, [r.pack_id])
-          frena = (await motivosFrenos(db, frenos, country, 'mensajes', cv?.comprador_id ?? null)).length > 0
+          // 06-12: la cortesía fija («¡Con gusto! Quedamos a su orden.») solo la frena el horario, no el tope por comprador.
+          frena = sinTope(await motivosFrenos(db, frenos, country, 'mensajes', cv?.comprador_id ?? null)).length > 0
         }
         const k = frena ? null : await cortesiaFija(db, r, tono)
         if (k) { enviadas += k.enviada; listos++; continue }
@@ -256,6 +283,7 @@ export async function procesarMensajesIA(db: Pool, country: string, conInventari
       if (frenos) {
         const { rows: [cv] } = await db.query(`SELECT comprador_id::text FROM ml_conversaciones WHERE pack_id = $1`, [r.pack_id])
         topeOHorario = await motivosFrenos(db, frenos, country, 'mensajes', cv?.comprador_id ?? null)
+        if (despedidaSimple(b, motivos)) topeOHorario = sinTope(topeOHorario)
         motivos.push(...topeOHorario)
       }
       // 27-11 (el dueño): en Modo Total la posventa (reclamo, garantía, devolución, pedido distinto a lo publicado) NO la
@@ -536,6 +564,7 @@ async function procesarV2(db: Pool, r: FilaMensaje, country: string, conInventar
   if (frenos) {
     const { rows: [cv] } = await db.query(`SELECT comprador_id::text FROM ml_conversaciones WHERE pack_id = $1`, [r.pack_id])
     topeOHorario = await motivosFrenos(db, frenos, country, 'mensajes', cv?.comprador_id ?? null)
+    if (despedidaSimple(b, motivos)) topeOHorario = sinTope(topeOHorario)
     motivos.push(...topeOHorario)
   }
   // 27-11 (el dueño): en Modo Total la posventa (reclamo, garantía, devolución, pedido distinto a lo publicado) NO la
@@ -635,7 +664,9 @@ export async function evaluarMensajeV2(db: Pool, a: { conexionId: number; seller
     let m = motivosMensaje(b, a.comprador, a.persona, `${a.vendedor}\n${montosOk}`)
     // 21-11: pedir los datos para pagar no es «hablar de un pago» si Mi IA los tiene cargados: la IA los da (y el
     // verificador comprueba que estén copiados exactos).
-    if (PIDE_DATOS.test(a.comprador) && /Datos para pagar \(cópialos EXACTOS/.test(b.contexto)) m = m.filter(x => !x.startsWith('Habla de un pago'))
+    // 06-12: o la IA entendió que pide los datos («necesito el pago móvil para concretar») y no que ya pagó.
+    const pideDatos = PIDE_DATOS.test(a.comprador) || (!!b.intenciones?.includes('pide_datos_pago') && !b.intenciones.includes('avisa_pago'))
+    if (pideDatos && /Datos para pagar \(cópialos EXACTOS/.test(b.contexto)) m = m.filter(x => !x.startsWith('Habla de un pago'))
     // Nunca dar un pago aparte por recibido o confirmado (eso lo hace una persona viendo la cuenta).
     // 23-11: el comprobante que no pudo subir a MercadoEnvíos (la IA le manda la guía del vendedor) y el «ya pagué 3» de una
     // compra por debajo del mínimo (la IA le dice que vuelva a ofertar) los contesta la IA; el pago queda anotado en la venta.

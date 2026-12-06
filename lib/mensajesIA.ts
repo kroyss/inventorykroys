@@ -89,6 +89,7 @@ Cómo responder:
 
 Siempre termina llamando a la herramienta proponer_respuesta.`
 
+export const INTENCIONES = ['avisa_pago', 'pide_datos_pago', 'reclamo', 'cancelar_compra', 'despedida', 'consulta', 'otro'] as const
 const HERRAMIENTA = {
   name: 'proponer_respuesta',
   description: 'Entrega el borrador de respuesta (máximo 350 caracteres) para que el vendedor lo revise.',
@@ -102,15 +103,26 @@ const HERRAMIENTA = {
       reclamo: { type: ['string', 'null'], description: 'Si es devolución, garantía, reemplazo, reembolso, producto dañado/defectuoso, incompleto o envío equivocado: resumen corto. Si no, null.' },
       pendiente: { type: ['string', 'null'], description: 'Si la respuesta deja algo pendiente para el equipo: lo que pidió el comprador con sus datos exactos (máx. 160 caracteres). Si no, null.' },
       pendiente_tema: { type: ['string', 'null'], enum: ['FACTURA', 'CAMBIO', 'PAGO', 'DATOS', 'ENVIO', 'OTRO', null], description: 'Tema del pendiente, o null.' },
+      // 06-12 (el dueño: «que la IA entienda qué quiso decir»): con esto los frenos de palabras dudosas («cancelar»,
+      // «captura», «no me aparece») solo frenan si la IA también entendió pago o reclamo (lib/mensajesIAPrueba.ts).
+      intenciones: { type: 'array', items: { type: 'string', enum: [...INTENCIONES] },
+        description: 'Qué hace el comprador en lo que escribió AHORA (una o varias): avisa_pago = dice que YA pagó o transfirió, o manda comprobante/capture/referencia; pide_datos_pago = pide los datos o cómo pagar (en Venezuela y Colombia «cancelar» también es PAGAR: «datos para cancelar», «cómo cancelo» = pide_datos_pago); reclamo = algo llegó mal, no funciona, falta algo, pide devolución, garantía o reembolso, o le cobraron de más; cancelar_compra = quiere anular la compra o ya no la quiere; despedida = solo agradece, confirma o se despide («ok», «perfecto», «gracias»); consulta = pregunta o pide algo; otro = lo demás.' },
     },
-    required: ['respuesta', 'confianza', 'falta_dato', 'pedido_especial', 'reclamo', 'pendiente', 'pendiente_tema'],
+    required: ['respuesta', 'confianza', 'falta_dato', 'pedido_especial', 'reclamo', 'pendiente', 'pendiente_tema', 'intenciones'],
   },
 }
 
 export type TemaPendiente = 'FACTURA' | 'CAMBIO' | 'PAGO' | 'DATOS' | 'ENVIO' | 'OTRO'
+export type Intencion = typeof INTENCIONES[number]
+export function leerIntenciones(v: unknown): Intencion[] | null {
+  const l = Array.isArray(v) ? [...new Set(v.filter((x): x is Intencion => (INTENCIONES as readonly string[]).includes(x)))] : []
+  return l.length ? l : null
+}
 export interface BorradorMensaje { respuesta: string; confianza: 'alta' | 'media' | 'baja'; falta_dato: string | null; pedido_especial?: string | null; reclamo?: string | null
   /** 22-11: lo que la respuesta deja pendiente para el equipo (va a la nota de la venta). */
-  pendiente?: string | null; pendiente_tema?: TemaPendiente | null }
+  pendiente?: string | null; pendiente_tema?: TemaPendiente | null
+  /** 06-12: qué hace el comprador según la IA (null = no lo dijo: los frenos de palabras dudosas frenan como antes). */
+  intenciones?: Intencion[] | null }
 
 // conInventario = false: la empresa trabaja "todo desde MercadoLibre" (sin ventas cargadas): el
 // estado sale de la venta en ML y NO se le dice a la IA que "no está cargada" (sería falso).
@@ -300,6 +312,7 @@ export async function borradorMensaje(db: Pool, conexionId: number, sellerId: nu
     reclamo: typeof b.reclamo === 'string' && b.reclamo.trim() ? b.reclamo.trim().slice(0, 200) : null,
     pendiente: typeof b.pendiente === 'string' && b.pendiente.trim() ? b.pendiente.trim().slice(0, 200) : null,
     pendiente_tema: (['FACTURA', 'CAMBIO', 'PAGO', 'DATOS', 'ENVIO', 'OTRO'] as const).find(t => t === b.pendiente_tema) ?? null,
+    intenciones: leerIntenciones(b.intenciones),
     uso, modelo, ejemplos: ejemplos.sugerencias.length,
     contexto: L.slice(0, correccion ? L.length - 1 : L.length).join('\n'),
   }

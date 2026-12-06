@@ -9,6 +9,7 @@ import ContactoEmpresa, { type Registro } from './ContactoEmpresa'
 import ProgramasPanel from './ProgramasPanel'
 import AvisosTelegramCard from './AvisosTelegramCard'
 import IaClientesPanel from './IaClientesPanel'
+import FrenosMensajesPanel from './FrenosMensajesPanel'
 import NovedadesCard from './NovedadesCard'
 import AprendizajePanel from './AprendizajePanel'
 import AdopcionPanel, { UsoFicha, type BaseCliente, type FiltroUso } from './AdopcionPanel'
@@ -233,10 +234,11 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   const [vista, setVista]       = useState<Vista>('uso')
   // 28-11 (uso real 14-28/11): el gasto de IA, que se mira casi a diario, pasó a Negocio; aquí queda lo ocasional.
   // 30-11: secciones plegables (antes subpestañas); entra con la IA abierta, como antes.
-  const [interno, setInterno]   = useState<Set<'auto' | 'telegram'>>(() => new Set(['auto']))
-  const alternarInterno = (k: 'auto' | 'telegram') => setInterno(a => { const s = new Set(a); if (s.has(k)) s.delete(k); else s.add(k); return s })
-  const [resumenInterno, setResumenInterno] = useState<{ ia?: string; telegram?: string }>({})
+  const [interno, setInterno]   = useState<Set<'auto' | 'telegram' | 'frenos'>>(() => new Set(['auto']))
+  const alternarInterno = (k: 'auto' | 'telegram' | 'frenos') => setInterno(a => { const s = new Set(a); if (s.has(k)) s.delete(k); else s.add(k); return s })
+  const [resumenInterno, setResumenInterno] = useState<{ ia?: string; telegram?: string; frenos?: string }>({})
   const onResumenIA = useCallback((t: string) => setResumenInterno(r => ({ ...r, ia: t })), [])
+  const onResumenFrenos = useCallback((t: string) => setResumenInterno(r => ({ ...r, frenos: t })), [])
   const onResumenTelegram = useCallback((t: string) => setResumenInterno(r => ({ ...r, telegram: t })), [])
   const [novedadesSub, setNovedadesSub] = useState<'novedades' | 'curso' | 'alumnos'>('novedades')
   // 13-11 (el dueño, un solo panel por cliente): «Clientes» junta Uso y Cuentas y cobros. Los pagos por revisar se abren
@@ -493,6 +495,12 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
               resumen={resumenInterno.ia ?? 'Quién la tiene encendida y cuánto respondió sola (30 días)'}
               abierta={interno.has('auto')} onAlternar={() => alternarInterno('auto')}>
               <IaClientesPanel embebido onResumen={onResumenIA} />
+            </SeccionPlegable>
+            {/* 06-12 (el dueño): qué frenos de la IA de Mensajes sobran, comparando con lo que mandó el equipo después. */}
+            <SeccionPlegable id="interno-frenos" titulo="Frenos de la IA de Mensajes" icono={<Icono n="cohete" className="h-4 w-4" />}
+              resumen={resumenInterno.frenos ?? 'Qué frenos sobran: lo que mandó el equipo contra lo que había escrito la IA'}
+              abierta={interno.has('frenos')} onAlternar={() => alternarInterno('frenos')}>
+              <FrenosMensajesPanel onResumen={onResumenFrenos} />
             </SeccionPlegable>
             <SeccionPlegable id="interno-telegram" titulo="Avisos por Telegram" icono={<Icono n="megafono" className="h-4 w-4" />} siempreMontada
               resumen={resumenInterno.telegram ?? 'Abrirlos a todas las empresas o solo a tu organización'}

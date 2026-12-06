@@ -470,6 +470,11 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
   esa publicación. Y si la IA corrige sola una respuesta que recomendaba otra publicación y en la corrección se pierde
   ese link, queda para revisar (esto es en Modo Seguro; en Modo Total salen todas). En Mensajes esos quedan con la respuesta de la IA ya escrita en la conversación
   («Borrador de la IA · Usar»); en Preguntas, en «Sin responder» con la respuesta escrita.
+- **En Mensajes la IA entiende qué quiso decir el comprador** (06-12), no solo palabras sueltas. Lo claro frena siempre
+  («ya pagué», «le mando el comprobante», «llegó dañado», «quiero cancelar la compra»). Lo que puede querer decir otra
+  cosa frena solo si la IA también entendió un pago o un reclamo: «¿me da los datos para cancelar?» (cancelar = pagar),
+  «necesito el pago móvil para concretar», «la capturadora» o «no me aparece el envío gratis» ya no frenan y la IA
+  contesta sola (con los datos para pagar de Mi IA, si los pide). «Disculpe la molestia» tampoco cuenta como queja.
 - Al encenderla quedan unos **frenos de fábrica** (los cambias en Mi IA → Frenos): máximo 3 respuestas automáticas por
   comprador en 24 horas, sin horario (responde a cualquier hora) y, en Mensajes, una frase corta («¡Hola! Recibimos tu
   mensaje, en breve te respondemos por aquí.») cuando el mensaje queda para una persona.
@@ -489,7 +494,8 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
   - **Horario:** días y horas en que la IA responde sola (ej. de 19:00 a 08:00). Fuera de ese horario deja la
     respuesta escrita para una persona. Sin horario responde a cualquier hora.
   - **Máximo por comprador:** cuántas respuestas automáticas recibe un mismo comprador en 24 horas (de fábrica 3);
-    la siguiente queda para una persona.
+    la siguiente queda para una persona. En Mensajes, una despedida corta sin datos ni montos («Perfecto, quedo a su
+    orden») sale igual aunque se haya llegado al máximo (06-12).
   - **Frase de escape de Mensajes** (en la tarjeta de Mensajes, **solo en Modo Total**; puede llevar teléfono o web):
     en garantías, reclamos, devoluciones o pedidos distintos la IA no responde y manda esta frase para que el comprador
     no quede sin contestar. El campo muestra de fondo el texto de ejemplo; si lo dejas vacío se usa ese, y si escribes

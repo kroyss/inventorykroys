@@ -235,7 +235,7 @@ export async function verificarMensaje(datos: string, comprador: string, borrado
   })
   if (!esLista(r.afirmaciones)) return { ok: false, motivo: 'El verificador no respondió bien: lo revisa una persona', llamada: { modelo, uso } }
   const sinRespaldo = lista(r.afirmaciones).filter(a => (!a.respaldada || /^ninguna/i.test(a.donde ?? '')) && RIESGO_MENSAJE.includes(a.tipo ?? 'producto'))
-  const noEncaja = typeof r.no_encaja === 'string' && r.no_encaja.trim() && !/^(null|ninguno|encaja)\b/i.test(r.no_encaja.trim()) ? r.no_encaja.trim() : null
+  const noEncaja = typeof r.no_encaja === 'string' && r.no_encaja.trim() && !/^(null|ninguno|ninguna|encaja|s[ií],? encaja)\b/i.test(r.no_encaja.trim()) ? r.no_encaja.trim() : null
   const motivo = sinRespaldo.length ? `No está en los datos: ${sinRespaldo.map(a => a.afirmacion).join('; ')}`
     : r.principal_sin_contestar ? `Falta contestar: ${r.que_falta || 'lo principal del mensaje'}`
     : noEncaja ? `No encaja con la conversación: ${noEncaja}` : null

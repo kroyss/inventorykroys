@@ -134,7 +134,7 @@ export function FrenosCompartidos({ fr }: { fr: FrenosEstado }) {
         <input inputMode="numeric" value={f.tope} onChange={e => fr.setF({ ...f, tope: Math.max(0, Math.round(Number(e.target.value) || 0)) })}
           onBlur={() => guardar({ ...f, tope: Math.max(1, f.tope) })} className="w-14 rounded border border-neutral-300 px-2 py-1" />
         respuestas automáticas por comprador en 24 horas
-        <span className="w-full text-xs text-neutral-500">La siguiente queda para una persona.</span>
+        <span className="w-full text-xs text-neutral-500">La siguiente queda para una persona. En Mensajes, una despedida corta («Perfecto, quedo a su orden») sale igual.</span>
       </div>
       <Estado fr={fr} />
     </section>
