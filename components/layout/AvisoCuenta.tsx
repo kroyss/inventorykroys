@@ -83,8 +83,10 @@ export async function avisoCuenta(organizacionId: number, esAdmin: boolean): Pro
             -- 05-12: el Radar va en la misma línea del vencimiento (PRO vigente = hasta cuándo).
             EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = organizaciones.id AND 'radar' = ANY(e.modulos)) AS con_radar,
             CASE WHEN radar_pro_hasta >= (NOW() AT TIME ZONE 'America/Caracas')::date THEN to_char(radar_pro_hasta, 'YYYY-MM-DD') END AS radar_pro,
-            radar_pro_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date AS radar_pro_quedan,
-     FROM organizaciones WHERE id = $1`, [organizacionId]).catch(() => ({ rows: [] }))
+            radar_pro_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date AS radar_pro_quedan
+     FROM organizaciones WHERE id = $1`, [organizacionId])
+    // 07-12: el 05-12 quedó una coma de más y el aviso dejó de salir a todos sin que nadie se enterara: si falla, queda en el log.
+    .catch((e: unknown) => { console.error('[AVISO CUENTA] no se pudo leer la cuenta', organizacionId, e instanceof Error ? e.message : e); return { rows: [] } })
   if (o?.interna) return null   // cuenta interna (mig. 172): no vence
   // Plan pagado (mig 138): aviso desde AVISAR_DESDE días antes; al día siguiente del vencimiento se pausa sola.
   if (o?.estado === 'activo' && o.plan_hasta) {
