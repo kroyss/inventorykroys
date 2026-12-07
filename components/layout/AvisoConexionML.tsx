@@ -1,3 +1,4 @@
+import ContactoDudas from './ContactoDudas'
 import Link from '@/components/ui/Link'
 import { conEmpresa } from '@/lib/db'
 import type { Country } from '@/lib/types'
@@ -24,9 +25,11 @@ export async function avisosConexionML({ empresaId, country, puedeReconectar, es
   const avisoCreditos = creditos && (
     <div className={`border-b text-center text-sm py-2 px-4 ${creditos.nivel === 'agotado' ? 'bg-red-50 border-red-200 text-red-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
       {creditos.nivel === 'agotado'
-        ? <><b>Se acabaron tus créditos de IA:</b> la IA ya no propone ni responde sola (las respuestas rápidas y parecidas siguen).</>
-        : <>Te quedan <b>{creditos.quedan.toLocaleString('de-DE')} créditos de IA</b>. Cuando se acaben, la IA deja de responder.</>}{' '}
-      {esAdmin ? <Link href="/mi-plan?compra=recarga" className="underline font-semibold whitespace-nowrap">Recargar →</Link> : '(La recarga la hace el administrador de la cuenta.)'}
+        ? <><b>Sin créditos de IA:</b> la IA dejó de responder sola.</>
+        : <>Te quedan <b>{creditos.quedan.toLocaleString('de-DE')} créditos de IA</b>.</>}{' '}
+      {esAdmin ? <Link href="/mi-plan?compra=recarga" className="underline font-semibold whitespace-nowrap">Recargar →</Link> : '(La recarga la hace el administrador.)'}
+      {/* 07-12 (el dueño): más corto y con «¿Dudas?» (chat interno con ticket o Telegram), como los avisos de la prueba. */}
+      {' '}<span className="whitespace-nowrap">·</span> <ContactoDudas />
     </div>
   )
   const items: ItemAviso[] = avisoCreditos && creditos

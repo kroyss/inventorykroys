@@ -197,7 +197,8 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
     igual que se paga el plan (Pago Móvil o Binance + captura); al confirmar el pago se suman al saldo y llega aviso.
   - El contador (en Preguntas y Mensajes) dice cuántos te quedan. Cuando queda el **10%** y cuando **se acaban** sale un
     aviso arriba en el sistema y le llega un Telegram al administrador (con el botón Recargar, que abre Mi plan directo en **Créditos de IA**; si la cuenta está vencida abre en Plan,
-    porque primero hay que pagar el plan). Si se acaban, la IA deja
+    porque primero hay que pagar el plan). El aviso es corto («Sin créditos de IA: la IA dejó de responder sola» o «Te
+    quedan X créditos de IA») y al final trae **¿Dudas?** (chat de Soporte o Telegram). Si se acaban, la IA deja
     de responder (también la automática) hasta que recargues; las respuestas rápidas y parecidas siguen.
   - Mi plan → Créditos de IA muestra cuántos te quedan.
 - **Radar de Oportunidades:** los planes **Automatizaciones y Completo** traen el **Radar Gratis todos los días** (Esencial no) (catálogo con precio real, buscador
@@ -2028,8 +2029,8 @@ nuevo en Aprendizaje:
   el botón avisa que te respondimos) y, si conectaste tu Telegram en **Mis avisos**, también te llega por Telegram.
 - **Durante la prueba gratis**, el aviso de arriba (los días que quedan, «ya empezó» y el de vencimiento) trae
   **«¿Dudas?»** con tres íconos: el **globo verde** («Escríbenos aquí») abre este mismo Soporte con el mensaje listo
-  para escribir, y los logos de **Telegram** e **Instagram** (@comerciantedigital.ve) por si prefieres escribirnos por
-  ahí (al pasar el mouse sale el nombre de cada uno). El aviso de que **tu plan está por vencer** trae lo mismo.
+  para escribir, y el logo de **Telegram** por si prefieres escribirnos por ahí (al pasar el mouse sale el nombre de
+  cada uno). El aviso de que **tu plan está por vencer** y el de **créditos de IA** traen lo mismo.
   Puedes seguir escribiendo en el mismo caso (la caja para responder queda fija abajo, también en el celular);
   cuando se arregle, toca **✓ Ya se resolvió** (arriba del caso, al lado de «← Mis casos»).
 - **Casos abiertos siempre a la vista:** mientras tengas un caso sin resolver, abajo a la derecha sale una cajita con su
