@@ -25,6 +25,7 @@ export default async function Navbar() {
   // 05-12: antes miraba solo users.productos y no le salía a nadie.
   const modulos = session?.user.modulos ?? []
   const conAutomatizaciones = MODULOS_AUTOMATIZACIONES.some(m => modulos.includes(m))
+  // 07-12 (el dueño): «viendo como» / soporte → el Radar del usuario que se está mirando (antes el del dueño: le salía a Esencial).
   const { rows: [cuenta] } = session?.user.id
     ? await dbGlobal().query(
       `SELECT 'radar' = ANY (u.productos) OR EXISTS (
@@ -36,7 +37,7 @@ export default async function Navbar() {
                   AND (o.estado IN ('propietario', 'activo')
                        OR (o.estado = 'prueba' AND (o.prueba_hasta IS NULL OR o.prueba_hasta >= (NOW() AT TIME ZONE 'America/Caracas')::date)))
               ) AS con_radar
-       FROM users u WHERE u.id = $1`, [session.user.id])
+       FROM users u WHERE u.id = $1`, [session.user.soporte?.usuarioId ?? session.user.verComo?.id ?? session.user.id])
     : { rows: [] as { con_radar: boolean }[] }
   const conRadar = !!cuenta?.con_radar
   // Empresa de demostración: el menú de la cuenta lleva a /demo (restaurar cada sección).
