@@ -182,6 +182,13 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
 - **Automatizaciones** (recomendado): lo de Esencial + respuestas automáticas con IA en Preguntas y Mensajes (las activa
   el cliente; cada respuesta usa 1 crédito) + Pagos MercadoEnvíos (programa en la PC y cruce con el banco)
   + Radar de Oportunidades.
+- **Prueba de Automatizaciones (cuentas en Esencial, 07-12-2026):** cuando tu plan Esencial está por vencer (los últimos
+  5 días), el aviso de vencimiento trae **🎁 Prueba Automatizaciones gratis →** (solo el administrador). Con un clic tienes
+  todo lo de Automatizaciones (Pagos ME, respuestas con IA, Radar e Inventario Básico) **hasta el día que vence tu plan**,
+  con **100 créditos de IA** para probar la IA. Al vencer decides: si pagas **Esencial** todo vuelve como estaba y los
+  créditos de la prueba que no usaste no se guardan; si pagas **Automatizaciones** (o Completo) te quedas con todo y con
+  los créditos. Se ofrece cada vez que tu plan Esencial está por vencer, aunque ya la hayas probado; cada prueba trae sus
+  100 créditos (no se suman a los que sobraron de la anterior). Mientras la tienes, Mi plan te sugiere Automatizaciones.
 - **Completo:** lo anterior + Inventario, vincular publicaciones de ML, pesos y precios (rentabilidad real), Promociones y reportes (top de vendidos, stock con aviso de reposición y sugerencias de compra).
 - Incluye 2 cuentas de MercadoLibre; cada cuenta extra +$3. Usuarios ilimitados. Pago trimestral −10%
   (Fundadores: −30% mensual o trimestral, no se suman). El descuento es solo del plan: cuentas extra,

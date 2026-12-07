@@ -5,6 +5,7 @@ import { corteQueLeToca } from '@/lib/fundadoresCorte'
 import { textoCorte } from '@/lib/fundadoresCortes'
 import AvisoCorte from './AvisoCorte'
 import ContactoDudas from './ContactoDudas'
+import OfertaAutomatizaciones from './OfertaAutomatizaciones'
 import type { ItemAviso } from './AvisosLista'
 
 // Aviso arriba de todas las pantallas sobre la cuenta de la organización (lib/cuenta.ts):
@@ -30,9 +31,11 @@ function diaSiguiente(f: string) {
   const d = new Date(`${f}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10)
 }
 
-function AvisoVence({ que, hasta, quedan, esAdmin, radar = false, radarPro = null }: {
+function AvisoVence({ que, hasta, quedan, esAdmin, radar = false, radarPro = null, autom = null }: {
   que: 'prueba' | 'plan'; hasta: string; quedan: number; esAdmin: boolean
   radar?: boolean; radarPro?: string | null
+  /** 07-12 (mig. 213): cuenta en Esencial → 'ofrecer' la prueba de Automatizaciones (solo el admin) o 'activa' (en curso). */
+  autom?: 'ofrecer' | 'activa' | null
 }) {
   const rojo = quedan <= 1
   // El Radar se corta con la prueba o el plan; el PRO pagado que sigue después se nombra aparte.
@@ -43,7 +46,8 @@ function AvisoVence({ que, hasta, quedan, esAdmin, radar = false, radarPro = nul
   const cuando = quedan === 0 ? <b>{v} HOY</b> : quedan === 1 ? <b>{v} mañana</b> : <>{v} el <b>{ddmm(hasta)}</b> (quedan {quedan} días)</>
   return (
     <div className={`border-b text-center text-sm py-2 px-4 ${rojo ? 'bg-red-50 border-red-200 text-red-900' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
-      {sujeto} {cuando}{proDespues && <>; Radar PRO hasta el <b>{ddmm(radarPro!)}</b></>}.
+      {sujeto} {cuando}{proDespues && <>; Radar PRO hasta el <b>{ddmm(radarPro!)}</b></>}{autom === 'activa' && <>; tienes Automatizaciones gratis hasta ese día</>}.
+      {autom === 'ofrecer' && <>{' '}<OfertaAutomatizaciones hasta={hasta} /> <span className="whitespace-nowrap">·</span></>}
       {rojo && <> Si no pagas, el {ddmm(diaSiguiente(hasta))} la cuenta se pausa; tus datos se conservan.</>}{' '}
       {esAdmin ? <Link href="/mi-plan" className="underline font-semibold whitespace-nowrap">Pagar mi plan →</Link> : '(El pago lo hace el administrador de la cuenta.)'}
       {' '}<span className="whitespace-nowrap">·</span> <ContactoDudas />
@@ -83,7 +87,8 @@ export async function avisoCuenta(organizacionId: number, esAdmin: boolean): Pro
             -- 05-12: el Radar va en la misma línea del vencimiento (PRO vigente = hasta cuándo).
             EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = organizaciones.id AND 'radar' = ANY(e.modulos)) AS con_radar,
             CASE WHEN radar_pro_hasta >= (NOW() AT TIME ZONE 'America/Caracas')::date THEN to_char(radar_pro_hasta, 'YYYY-MM-DD') END AS radar_pro,
-            radar_pro_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date AS radar_pro_quedan
+            radar_pro_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date AS radar_pro_quedan,
+            plan, autom_prueba_hasta IS NOT NULL AS autom_prueba
      FROM organizaciones WHERE id = $1`, [organizacionId])
     // 07-12: el 05-12 quedó una coma de más y el aviso dejó de salir a todos sin que nadie se enterara: si falla, queda en el log.
     .catch((e: unknown) => { console.error('[AVISO CUENTA] no se pudo leer la cuenta', organizacionId, e instanceof Error ? e.message : e); return { rows: [] } })
@@ -100,7 +105,9 @@ export async function avisoCuenta(organizacionId: number, esAdmin: boolean): Pro
     }
     if (q < 0) return null
     if (o.en_revision) return { id: 'revision', nivel: 'verde', orden: 45, nodo: <AvisoPagoEnRevision /> }
-    return { id: 'vence', nivel: q <= 1 ? 'rojo' : 'ambar', orden: q <= 1 ? 15 : 40, nodo: <AvisoVence que="plan" hasta={o.plan_hasta} quedan={q} esAdmin={esAdmin} radar={o.con_radar} radarPro={o.radar_pro} /> }
+    // 07-12 (el dueño, mig. 213): en Esencial, la prueba de Automatizaciones hasta el vencimiento (siempre, cada mes).
+    const autom = o.plan !== 'esencial' ? null : o.autom_prueba ? 'activa' as const : esAdmin ? 'ofrecer' as const : null
+    return { id: 'vence', nivel: q <= 1 ? 'rojo' : 'ambar', orden: q <= 1 ? 15 : 40, nodo: <AvisoVence que="plan" hasta={o.plan_hasta} quedan={q} esAdmin={esAdmin} radar={o.con_radar} radarPro={o.radar_pro} autom={autom} /> }
   }
   if (!o || o.estado !== 'prueba' || !o.hasta) return null
   const quedan = Number(o.quedan)

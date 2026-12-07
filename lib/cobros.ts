@@ -28,6 +28,7 @@ import { chatsDuenoPlataforma } from '@/lib/registro'
 import { enviarFotoTelegram, enviarTelegram, enviarTelegramId, ENTORNO, esc, telegramConfigurado, urlSistema } from '@/lib/telegram'
 import type { Country } from '@/lib/types'
 import { cupoIA } from '@/lib/ia'
+import { prenderModulosPrueba } from '@/lib/pruebaAutomatizaciones'
 
 export const COBROS_DIR = path.join(UPLOAD_DIR, 'cobros')
 export const MAX_MB_COMPROBANTE = 5
@@ -221,6 +222,7 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
             to_char(prueba_hasta, 'YYYY-MM-DD') AS prueba_hasta, to_char(radar_pro_hasta, 'YYYY-MM-DD') AS radar_pro_hasta,
             to_char(radar_mes_hasta, 'YYYY-MM-DD') AS radar_mes_hasta,
             inventario_oferta, to_char(inventario_prueba_hasta, 'YYYY-MM-DD') AS inventario_prueba_hasta,
+            autom_prueba_hasta IS NOT NULL AS autom_prueba,
             (SELECT bool_and(modulos <@ ARRAY['radar', 'radar_dia']::text[] AND cardinality(modulos) > 0) FROM empresas WHERE organizacion_id = organizaciones.id) AS solo_radar,
             EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = organizaciones.id AND 'inventario' = ANY(e.modulos)) AS con_inventario
      FROM organizaciones WHERE id = $1`, [orgId])
@@ -251,7 +253,9 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
   const disponibles = PLANES.map(p => p.id).filter(id => !PLANES_PROXIMAMENTE.includes(id) || (id === 'completo' && conCompleto))
   // 30-11 (el dueño): sin plan (en prueba) y usando Inventario (su prueba de Inventario o dado a mano) → se le sugiere
   // Completo, que es lo que tiene prendido; si no, Automatizaciones como siempre.
-  const planSugerido = (conPlan && disponibles.includes(o.plan) ? o.plan
+  // 07-12 (mig. 213): en Esencial con la prueba de Automatizaciones en curso → se le sugiere Automatizaciones.
+  const planSugerido = (o.autom_prueba && o.plan === 'esencial' ? 'automatizaciones'
+    : conPlan && disponibles.includes(o.plan) ? o.plan
     : !conPlan && o.con_inventario && disponibles.includes('completo') ? 'completo' : 'automatizaciones') as Plan['id']
   const activo = estado === 'activo' && conPlan && !!o.plan_hasta && o.plan_hasta >= hoy
   const proDesde = o.radar_pro_hasta && o.radar_pro_hasta >= hoy ? o.radar_pro_hasta : hoy
@@ -458,6 +462,12 @@ async function modulosDelPlan(client: PoolClient, org: number, plan: Plan['id'])
      WHERE organizacion_id = $1 AND 'preguntas' = ANY(modulos) AND NOT 'negocio_ml' = ANY(modulos)`, [org])
   else await client.query(
     `UPDATE empresas SET modulos = array_remove(modulos, 'negocio_ml') WHERE organizacion_id = $1 AND 'negocio_ml' = ANY(modulos)`, [org])
+  // 07-12 (mig. 213): pagó Esencial con la prueba de Automatizaciones en curso → la prueba sigue hasta su fecha (la cierra el cron).
+  if (plan === 'esencial') {
+    const { rows: [p] } = await client.query(
+      `SELECT 1 FROM organizaciones WHERE id = $1 AND autom_prueba_hasta >= (NOW() AT TIME ZONE 'America/Caracas')::date`, [org])
+    if (p) await prenderModulosPrueba(client, org)
+  }
   // 21-11 (mig. 193): Completo trae Inventario. No se agrega a MODULOS_CONTROLADOS (bajar de plan no lo quita aquí: lo
   // apaga lib/pruebaInventario.ts solo en las cuentas que lo tuvieron por la prueba; la propia y las internas no se tocan).
   if (plan === 'completo') await client.query(

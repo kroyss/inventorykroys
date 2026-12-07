@@ -12,6 +12,7 @@ import { responderAlInstante } from '@/lib/automaticasAhora'
 import { procesarMensajesIA } from '@/lib/mensajesIAPrueba'
 import { vencerPlanes } from '@/lib/planesCuenta'
 import { vencerPruebasInventario } from '@/lib/pruebaInventario'
+import { cerrarPruebasAutomatizaciones } from '@/lib/pruebaAutomatizaciones'
 import { actualizarCatalogo, importarHistorial } from '@/lib/catalogoML'
 import { generarFichasPendientes } from '@/lib/fichasIA'
 import { iaConfigurada } from '@/lib/ia'
@@ -121,6 +122,13 @@ export async function GET(req: NextRequest) {
       if (r) console.log('[prueba inventario vencida]', r)
     } catch (err) {
       console.error('[prueba inventario vencida]', err instanceof Error ? err.message : err)
+    }
+    // Prueba de Automatizaciones (mig. 213): el día después del fin, sin contratar, vuelve a Esencial y se quitan los créditos que sobraron.
+    try {
+      const r = await cerrarPruebasAutomatizaciones()
+      if (r) console.log('[prueba automatizaciones cerrada]', r)
+    } catch (err) {
+      console.error('[prueba automatizaciones cerrada]', err instanceof Error ? err.message : err)
     }
     for (const e of sincronizadas.filter(x => x.stock)) {
       try {
