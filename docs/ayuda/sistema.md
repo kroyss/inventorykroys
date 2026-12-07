@@ -1537,12 +1537,13 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   desde/hasta y **Aplicar**; elegidas, el botón muestra el rango, p. ej. «1–20 nov»), que **mandan
   sobre todo lo de abajo** (no sobre los pendientes), siempre contra el período anterior (Hoy = ayer a esta hora; Mes =
   el mes pasado hasta el mismo día; Año = el año pasado hasta el mismo día; fechas = los mismos días justo antes): la
-  cifra grande **Te quedó** (ganancia, con su ▲▼, «vendiste − costos» —mercancía + comisión ML— y la **rentabilidad**
-  sobre el costo de la mercancía), y al lado **Ventas registradas** (las procesadas en Ventas de este sistema; las de
+  dos cifras grandes, **Vendiste** (punto azul) y **Te quedó** (ganancia, punto verde), cada una con su ▲▼; debajo,
+  «Te quedó = vendiste − costos» —mercancía + comisión ML— y la **rentabilidad** sobre el costo de la mercancía (07-12),
+  y al lado **Ventas registradas** (las procesadas en Ventas de este sistema; las de
   MercadoLibre, registradas o no, están abajo por cuenta), **Unidades vendidas** y **Ticket promedio**, cada una con su
   ▲▼ contra el período anterior; si antes había poco (menos de 5, o el cambio pasa del 100 %) dice **«▲ antes 1»** en vez
   de un % engañoso. El gráfico es **acumulado**: cuánto llevas desde el inicio del período, día a día (los días sin ventas
-  la línea queda plana), con dos pestañas, **Ventas** (línea azul) y **Ganancia** (línea naranja), y la **línea gris** =
+  la línea queda plana), con dos pestañas, **Ventas** (línea azul) y **Ganancia** (línea verde), y la **línea gris** =
   cuánto llevabas el período anterior a la misma altura (Mes = mes pasado a la fecha; Hoy = ayer, por hora; Año = año
   pasado, por mes). Con Hoy / Mes / Año el eje llega al **fin del período** (23 h, último día del mes, diciembre): tu
   línea termina en hoy y la gris sigue hasta el final con su monto en gris (en cuánto terminó el período anterior: tu meta;
@@ -2069,7 +2070,7 @@ Junto al título de cada sección hay una **ⓘ**: al tocarla se abre (o se cier
 pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuario ese permiso. Lo que dice cada una:
 
 - **Inicio:** arriba, la tarjeta **Para hoy**: columnas **Ventas ›**, **Compras ›** e **Inventario ›** (el título lleva a la sección) con solo las tareas que tienen algo y el botón **+** para crear; la tasa = **Bs/$ BCV · paralelo · diferencial** (tócala para el detalle). Es igual para todos: sale lo que tu usuario puede hacer. El período (Hoy/Mes/Trim./Año/fechas) cambia
-  todo lo de abajo, contra el período anterior (**Fechas…** abre desde/hasta). **Te quedó** = ganancia; gráfico
+  todo lo de abajo, contra el período anterior (**Fechas…** abre desde/hasta). Arriba, en grande, **Vendiste** y **Te quedó** (= ganancia); gráfico
   **acumulado** con pestañas Ventas | Ganancia: color = lo que llevas, gris = lo que llevabas el período anterior a la
   misma fecha; el monto al final de la gris = en cuánto terminó el período anterior. **Pendientes** = tareas del día
   (Ventas: Por confirmar, Por despachar, Borradores; Compras: Por finalizar, en camino; Inventario: sin stock, por reponer). **Ventas registradas** = las procesadas en Ventas (las de ML van abajo por cuenta). «antes N» = cuánto

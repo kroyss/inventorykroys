@@ -54,7 +54,8 @@ type Period = 'today' | 'month' | 'quarter' | 'year'
 // serie: el puntito de color al lado es el que dice cuál es.
 // 20-11 (el dueño, comparando con Mercasist): el gráfico pasa a ACUMULADO contra el período anterior a la misma
 // fecha, una métrica a la vez (pestañas Ventas | Ganancia): línea de color = este período, gris = el anterior.
-const AZUL = '#2a78d6', NARANJA = '#eb6834', GRIS = '#b5b5b0'
+// 07-12 (el dueño): la ganancia en verde (el naranja junto a la cifra parecía algo negativo).
+const AZUL = '#2a78d6', VERDE = '#1f9d63', GRIS = '#b5b5b0'
 const LAVADO: Record<Metrica, [string, string]> = { ventas: ['rgba(42,120,214,0.16)', 'rgba(42,120,214,0)'], ganancia: ['rgba(235,104,52,0.16)', 'rgba(235,104,52,0)'] }
 
 const money = (n: number) =>
@@ -246,7 +247,7 @@ export default function DashboardAdmin({ country, bonos, reportes = false, accio
   // 20-11 (el dueño): si el período anterior no tuvo ventas (empresa nueva), la línea gris pegada a $0, su «$0» y
   // «Mes pasado a la fecha $0 · cerró $0» no dicen nada: queda solo la línea de este período.
   const sinAnterior = (chart?.chart_data ?? []).every(p => !(p.anterior ?? 0))
-  const color = metrica === 'ventas' ? AZUL : NARANJA
+  const color = metrica === 'ventas' ? AZUL : VERDE
 
   const datosGrafico = useMemo<ChartJsData<'line'> | null>(() => {
     if (!serie.length || !hayDatos) return null
@@ -377,23 +378,32 @@ export default function DashboardAdmin({ country, bonos, reportes = false, accio
             </> : <div className="mt-2 h-12 w-48 animate-pulse rounded-lg bg-neutral-100" />}
           </div>
           ) : (
+          // 07-12 (el dueño): lo vendido también en grande, al lado de lo que quedó (antes solo en letra chica).
           <div>
-            <div className="flex items-center gap-1.5 text-sm font-medium text-neutral-600">
-              <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: NARANJA }} />Te quedó
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {([['Vendiste', AZUL, s?.ventas, ant?.ventas], ['Te quedó', VERDE, s?.ganancia, ant?.ganancia]] as const).map(([t, c, v, a]) => (
+                <div key={t} className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-sm font-medium text-neutral-600">
+                    <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />{t}
+                  </div>
+                  {s ? <>
+                    <div className="num mt-1 truncate text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl">${money0(v ?? 0)}</div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+                      <Delta ahora={v ?? 0} antes={ant?.cantidad ? a : undefined} fmt={fmtMonto} chica={(ant?.cantidad ?? 0) < 5 ? Infinity : 0} />
+                      {ant && (a ?? 0) > 0 && <span className="text-neutral-500">{contra}</span>}
+                    </div>
+                  </> : <div className="mt-2 h-10 w-40 animate-pulse rounded-lg bg-neutral-100" />}
+                </div>
+              ))}
             </div>
-            {s ? <>
-              <div className="num mt-1 text-4xl font-semibold tracking-tight text-neutral-900 sm:text-5xl">${money0(s.ganancia)}</div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
-                <Delta ahora={s.ganancia} antes={ant?.cantidad ? ant.ganancia : undefined} fmt={fmtMonto} chica={(ant?.cantidad ?? 0) < 5 ? Infinity : 0} />
-                {ant && ant.ganancia > 0 && <span className="text-neutral-500">{contra}</span>}
-              </div>
-              <p className="mt-1 text-xs text-neutral-500">
-                Vendiste ${money0(s.ventas)} − costos ${money0(s.costos)}
+            {s && (
+              <p className="mt-2 text-xs text-neutral-500">
+                Te quedó = vendiste − costos ${money0(s.costos)}
                 {s.rentabilidad_pct != null && <> · <span className="cursor-help font-medium text-neutral-700"
                   title={`Rentabilidad sobre costo: ganancia ÷ lo que te costó la mercancía vendida. Ganaste $${s.rentabilidad_pct.toLocaleString('de-DE')} por cada $100 en mercancía. Es la misma cuenta que ves en cada producto. No descuenta gastos del mes ni, en VE, la diferencia oficial/paralelo.`}>
                   rentabilidad {s.rentabilidad_pct.toLocaleString('de-DE')}%</span></>}
               </p>
-            </> : <div className="mt-2 h-12 w-48 animate-pulse rounded-lg bg-neutral-100" />}
+            )}
           </div>
           )}
           <div className="grid grid-cols-3 gap-2.5">
