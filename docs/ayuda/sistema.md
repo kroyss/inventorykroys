@@ -495,7 +495,8 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
     respuesta escrita para una persona. Sin horario responde a cualquier hora.
   - **Máximo por comprador:** cuántas respuestas automáticas recibe un mismo comprador en 24 horas (de fábrica 3);
     la siguiente queda para una persona. En Mensajes, una despedida corta sin datos ni montos («Perfecto, quedo a su
-    orden») sale igual aunque se haya llegado al máximo (06-12).
+    orden») sale igual aunque se haya llegado al máximo (06-12). Cuando frena por el máximo, la frase de escape tampoco
+    se manda: ese comprador ya recibió sus respuestas automáticas.
   - **Frase de escape de Mensajes** (en la tarjeta de Mensajes, **solo en Modo Total**; puede llevar teléfono o web):
     en garantías, reclamos, devoluciones o pedidos distintos la IA no responde y manda esta frase para que el comprador
     no quede sin contestar. El campo muestra de fondo el texto de ejemplo; si lo dejas vacío se usa ese, y si escribes
