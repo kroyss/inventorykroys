@@ -64,7 +64,7 @@ function Lista({ items, cls }: { items: string[]; cls: string }) {
 // 05-12 (el dueño): desde el Radar («Agregar PRO») llega con ?compra=radar_pro: con plan activo abre «Agregar Radar PRO»;
 // en prueba (todavía sin plan) deja marcado el Radar PRO junto al plan. Desde Modo Completo (ya usó la prueba) llega con
 // ?compra=completo: con plan activo abre «Mejorar mi plan» → Completo; sin plan deja elegido el plan Completo.
-export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: 'radar_pro' | 'completo' }) {
+export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: 'radar_pro' | 'completo' | 'recarga' }) {
   const [s, setS] = useState<SituacionPlan | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [plan, setPlan] = useState<string>('automatizaciones')
@@ -91,7 +91,9 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
     setS(d); setPlan(d.planSugerido); setMejora(d.mejoras[0]?.plan ?? '')
     if (pedido && !pedidoAplicado.current) {
       pedidoAplicado.current = true
-      if (pedido === 'radar_pro') {
+      // 07-12: desde el aviso de créditos → Créditos de IA (vencida no puede recargar: se queda en Plan, que es lo que toca pagar).
+      if (pedido === 'recarga') { if (d.estado !== 'vencido') setCompra('recarga') }
+      else if (pedido === 'radar_pro') {
         if (d.radarProCompra) setCompra('radar_pro')
         else if (!d.soloRadar) setConPro(true)
       } else if (d.mejoras.some(m => m.plan === 'completo')) { setCompra('upgrade'); setMejora('completo') }

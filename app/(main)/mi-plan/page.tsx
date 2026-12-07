@@ -7,7 +7,8 @@ import MiPlan from '@/components/plan/MiPlan'
 export const metadata = { title: 'Mi plan' }
 
 // 05-12: ?compra=radar_pro (desde el Radar) o ?compra=completo (desde Modo Completo, con la prueba ya usada).
-const pedidoDe = (c?: string) => c === 'radar_pro' || c === 'completo' ? c : undefined
+// 07-12: ?compra=recarga (desde el aviso de créditos de IA y su Telegram) abre en Créditos de IA.
+const pedidoDe = (c?: string) => c === 'radar_pro' || c === 'completo' || c === 'recarga' ? c : undefined
 
 // Menú de la cuenta → Mi plan (mig. 141): solo el admin de una organización cliente (la propietaria no paga plan).
 export default async function MiPlanPage({ searchParams }: { searchParams: Promise<{ compra?: string }> }) {

@@ -26,7 +26,7 @@ export async function avisosConexionML({ empresaId, country, puedeReconectar, es
       {creditos.nivel === 'agotado'
         ? <><b>Se acabaron tus créditos de IA:</b> la IA ya no propone ni responde sola (las respuestas rápidas y parecidas siguen).</>
         : <>Te quedan <b>{creditos.quedan.toLocaleString('de-DE')} créditos de IA</b>. Cuando se acaben, la IA deja de responder.</>}{' '}
-      {esAdmin ? <Link href="/mi-plan" className="underline font-semibold whitespace-nowrap">Recargar →</Link> : '(La recarga la hace el administrador de la cuenta.)'}
+      {esAdmin ? <Link href="/mi-plan?compra=recarga" className="underline font-semibold whitespace-nowrap">Recargar →</Link> : '(La recarga la hace el administrador de la cuenta.)'}
     </div>
   )
   const items: ItemAviso[] = avisoCreditos && creditos

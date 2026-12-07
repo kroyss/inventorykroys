@@ -268,7 +268,7 @@ async function avisosDe(db: Pool, e: EmpresaAvisos, d: Destinatario, multi: bool
         nivel === 'agotado'
           ? `${cab}🔴 <b>Se acabaron tus créditos de IA</b>\n\nLa IA ya no propone respuestas ni responde sola. Las respuestas rápidas y las parecidas siguen funcionando. Recarga en Mi plan (no vencen).`
           : `${cab}🟠 <b>Te quedan ${n(c.quedan ?? 0)} créditos de IA</b>\n\nEs el 10% de lo que tenías. Cuando se acaben, la IA deja de responder. Puedes recargar en Mi plan (no vencen).`,
-        [[{ texto: '💳 Recargar créditos', url: urlSistema('/mi-plan') }]])) enviados++
+        [[{ texto: '💳 Recargar créditos', url: urlSistema('/mi-plan?compra=recarga') }]])) enviados++
     }
   }
 
