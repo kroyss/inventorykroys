@@ -102,3 +102,42 @@ Todos los términos comparados contra el mismo punto fijo: **«qué vender» = 1
 **No hacer páginas para:** «revender/reventa» (se dice «al mayor»), «ganar dinero» y «emprender» (juegos y Emprender Juntos), «productos más vendidos/virales», «vender por internet», marcas (alibaba, temu, shein, amazon: la gente va directo al sitio).
 
 **Para videos y redes** (Google casi no lo trae, pero es el lenguaje del comerciante): 1688 en español, Shein para revender, catálogo por WhatsApp Business, casillero paso a paso, ropa al mayor.
+
+## 7. Segunda tanda (08-12): pagos, apps, comunidades, administración
+
+| Término | Volumen («qué vender» = 100) | Tendencia | Lo que escribe la gente / lectura |
+|---|---|---|---|
+| Mercantil / Banesco | ~8.000 / ~6.400 | −14 / −36 % | Bancos: no |
+| **SENIAT** | ~5.250 | +17 % | Trámites |
+| TikTok / Instagram | ~3.500 / ~3.100 | | Redes: la gente va directo |
+| **RIF** | ~1.900 | +16 % | Trámite fiscal |
+| **Cashea** | **~1.220** | **+160 %** | **cashea merchant, merchant web cashea (+850 %)**, qué es Cashea, Daka Cashea → comercios que quieren vender con Cashea |
+| tienda | 970 | +46 % | |
+| **excel** | 791 | −5 % | |
+| paypal / zinli / zelle / wally | 64–477 | caen | Pagos: no |
+| **factura / facturación** | 238 / 33 | +28 / **+103 %** | |
+| contabilidad | 198 | +21 % | |
+| delivery | 181 | +16 % | |
+| Yummy | 137 | +87 % | Yummy rides / delivery / food: consumidores, no vendedores |
+| punto de venta | 134 | +23 % | |
+| **inventario** | 113 | +16 % | Lo más buscado dentro: **«control de inventario en excel»** |
+| Ridery | 88 | +43 % | Transporte: no |
+| **cómo vender** | 74 | +26 % | Cómo vender en Binance/USDT, **en Amazon (desde Venezuela, +150 %)**, **en MercadoLibre**, productos digitales |
+| grupos de telegram / whatsapp | 60 / 48 | −20 / −13 % | Genérico |
+| vendedor / vendedores | 53 / 15 | +37 / +26 % | Sin consultas relacionadas claras |
+| emprendedores | 46 | +33 % | «registro de emprendedores», banco de Venezuela: trámites del gobierno |
+| facebook marketplace | 38 | 0 % | |
+| cómo emprender | 14 | +100 % | Casi todo Emprender Juntos |
+| emprendedores venezuela | 7 | +105 % | |
+| sistema de inventario / control de inventario | 4 / 2 | | |
+| grupo de vendedores, comunidad de emprendedores, cómo vender más, cómo vender en Instagram/WhatsApp/Facebook, TikTok Shop, tienda en Instagram, grupo de facebook, franquicia, PedidosYa | 0–2 | | Casi nadie lo busca así |
+
+**Lectura de la segunda tanda**
+- **Comunidades y grupos no se buscan en Google** («grupo de vendedores», «comunidad de emprendedores» ≈ 0). La comunidad sirve para **estar adentro** (Telegram, grupos de Facebook), no para salir en Google.
+- **Cashea** es grande y sube rápido, y lo que crece es el lado **comercio** («Cashea merchant»). Guía posible: «Vender con Cashea: qué es Cashea Merchant y cómo se combina con MercadoLibre». Solo información pública verificada, sin logos ni dar a entender que somos socios.
+- **Yummy** no: son consumidores pidiendo transporte o comida.
+- **«Control de inventario en Excel»** es la búsqueda que más encaja con nuestro módulo Inventario. Guía posible: «Control de inventario en Excel: plantilla y cuándo pasar a un sistema».
+- **«Cómo vender en Amazon desde Venezuela»** sube (+150 %): mismo público que vende en línea. Se puede mencionar dentro de «Qué vender», no hace falta página aparte.
+- **SENIAT, RIF y factura** tienen mucho volumen pero son trámites fiscales: si algún día se hace una guía («RIF y factura para vender en MercadoLibre»), con cuidado de no dar asesoría fiscal.
+
+**Guías propuestas actualizadas (orden):** 1) Qué vender · 2) Importar de China · 3) Control de inventario en Excel · 4) Comprar al mayor · 5) Casillero · 6) Vender con Cashea · 7) Dropshipping en Venezuela.
