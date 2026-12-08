@@ -3,6 +3,7 @@ import { apiError } from '@/lib/apiError'
 import { sesionPreguntas } from '@/lib/preguntasSesion'
 import { leerPlantillasCal, sqlBandeja, sqlGemelas, sqlLista, sqlListaEl, TOPE_DIAS } from '@/lib/calificacionesML'
 import { ventasDesdeML, tieneModulo } from '@/lib/modulos'
+import { leerCuentaVista } from '@/lib/cuentaVista'
 
 // GET /api/calificaciones?vista=listas|proximas|esperando
 //   listas    → "Por calificar": con sugerencia (concretada / no concretada) y fuera de los días de espera
@@ -28,7 +29,9 @@ export async function GET(req: NextRequest) {
     const espera = `(b.sugerencia <> 'no_concretada' AND NOT ${sqlLista(plantillas.esperaDias)})`
     // 12-11 (rapidez): la bandeja se arma UNA vez (antes dos: la lista y los contadores, 0,45–0,6 s la API) y de ahí
     // salen la pestaña pedida y los contadores. en_espera NULL (sin fecha) no entra en ninguna, igual que en SQL.
-    const [{ rows: todas }, { rows: ajustes }] = await Promise.all([s.db.query(
+    // 08-12 (mig. 216): «Ver una sola cuenta» → la bandeja (y con ella los contadores) solo de esa (lib/cuentaVista.ts).
+    const cv = await leerCuentaVista(s.db, s.session.user)
+    const [{ rows: todasCuentas }, { rows: ajustes }] = await Promise.all([s.db.query(
       `SELECT b.*, ${espera} AS en_espera, ${sqlListaEl(plantillas.esperaDias)} AS lista_el,
               -- Si hubo mensajes en la venta (2026-10-17, pedido de un usuario): antes de calificar una no
               -- concretada se ve si el comprador dio señales de vida, sin salir a MercadoLibre.
@@ -43,6 +46,7 @@ export async function GET(req: NextRequest) {
        -- La más vieja primero (2026-10-13): es la que menos plazo le queda para calificar en ML.
        ORDER BY fecha ASC`, [dias]),
       s.db.query(`SELECT key, value FROM app_settings WHERE key IN ('calificaciones_auto_ultimo', 'calificaciones_auto_nc')`)])
+    const todas = cv ? todasCuentas.filter(f => f.cuenta === cv.nickname) : todasCuentas
     type Fila = { id: string; sugerencia: string; en_espera: boolean | null; gemelas?: { id: string; conc: boolean | null }[] | null; duplicada_de?: string | null }
     // 23-11: si su gemela (mismo comprador, mismo día, mismo producto) se concretó, esta es la compra repetida:
     // la pantalla sugiere «No concretada, sin problema» (decide la persona).
@@ -67,12 +71,12 @@ export async function GET(req: NextRequest) {
     // La de no concretadas (red de seguridad, 23-10).
     const autoNcUltimo = ajuste('calificaciones_auto_nc')
     const { rows: cuentas } = await s.db.query(
-      `SELECT nickname, ordenes_sync_at FROM ml_conexiones WHERE estado = 'activa' ORDER BY nickname`)
+      `SELECT nickname, ordenes_sync_at FROM ml_conexiones WHERE estado = 'activa' AND ($1::int IS NULL OR id = $1) ORDER BY nickname`, [cv?.id ?? null])
     // Cómo decide "concretada" esta empresa (para el aviso de la pantalla).
     const { rows: [modo] } = await s.db.query(
       `SELECT COALESCE((SELECT 'reportador' = ANY(modulos) FROM empresas WHERE id = NULLIF(current_setting('app.empresa_id', true), '')::int), FALSE) AS con_reportador,
               EXISTS (SELECT 1 FROM despacho_etiquetas WHERE impresa AND created_at > NOW() - INTERVAL '30 days') AS usa_despachos`)
-    return NextResponse.json({ ordenes: rows, contadores: n, plantillas, cuentas, desdeML, autoUltimo, autoNcUltimo,
+    return NextResponse.json({ ordenes: rows, contadores: n, plantillas, cuentas, cuentaVista: cv, desdeML, autoUltimo, autoNcUltimo,
       conReportador: !!modo?.con_reportador, usaDespachos: !!modo?.usa_despachos, topeDias: TOPE_DIAS,
       pagosME: tieneModulo(s.session.user, 'pagos_me') })
   } catch (err) {

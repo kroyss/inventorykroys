@@ -7,6 +7,7 @@ import { puede } from '@/lib/permisos'
 import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import { avisosStock, itemsEnPromo, SQL_SIN_PESO, SQL_SIN_VINCULAR, SQL_PARA_ACTIVAR, SQL_INVENTARIO_PUB, SQL_PRODUCTOS_PUB, SQL_LLEGO_PUB, type AvisoStock } from '@/lib/avisosPublicaciones'
 import { SQL_POCA_VENTA } from '@/lib/visitasML'
+import { leerCuentaVista, soloCuenta } from '@/lib/cuentaVista'
 
 const POR_PAGINA = 40
 
@@ -39,7 +40,9 @@ export async function GET(req: NextRequest) {
       ve.stock ? avisosStock(s.db, u.empresaId, u.country, p.get('fresco') === '1').catch(() => new Map<string, AvisoStock>()) : Promise.resolve(new Map<string, AvisoStock>()),
       ve.promo ? itemsEnPromo(s.db).catch(() => new Map<string, string[]>()) : Promise.resolve(new Map<string, string[]>()),
     ])
-    const w = whereFiltro({ q: p.get('q') ?? '', cuenta: Number(p.get('cuenta')) || null, estado: p.get('estado') })
+    // 08-12 (mig. 216): «Ver una sola cuenta» → manda sobre el filtro de cuenta de la pantalla (lib/cuentaVista.ts).
+    const cv = await leerCuentaVista(s.db, u)
+    const w = whereFiltro({ q: p.get('q') ?? '', cuenta: cv?.id ?? (Number(p.get('cuenta')) || null), estado: p.get('estado') })
     // Los arrays de ids (stock, promo) van como parámetro solo si se ven: cada $n debe usarse en la consulta.
     const args = [...w.args]
     const cond: Partial<Record<Aviso, string>> = {}
@@ -66,7 +69,7 @@ export async function GET(req: NextRequest) {
                 (SELECT MAX(c.creado_at) FROM ml_publicacion_cambios c WHERE c.item_id = m.item_id AND c.ok) AS editada_at, ${cols}
          ${w.sql}${extra} ORDER BY ${avisoPedido === 'activar' ? `(m.estado = 'paused' OR m.disponible <= 0) DESC, ` : ''}m.sin_movimiento, m.estado, m.titulo LIMIT ${POR_PAGINA} OFFSET ${(pagina - 1) * POR_PAGINA}`, args),
       s.db.query(`SELECT COUNT(*)::int AS todas, COUNT(*) FILTER (WHERE TRUE${extra})::int AS n${conteos} ${w.sql}`, args),
-      s.db.query(`SELECT id, nickname FROM ml_conexiones WHERE estado = 'activa' ORDER BY nickname`),
+      s.db.query(`SELECT id, nickname FROM ml_conexiones WHERE estado = 'activa'${soloCuenta('id', cv)} ORDER BY nickname`),
     ])
     const filas = rows.map(({ _st, _pr, ...r }) => {
       void _st; void _pr
@@ -74,7 +77,7 @@ export async function GET(req: NextRequest) {
       return { ...r, stock: st ? { nivel: st.nivel, code: st.code, disponible: st.disponible, pubs: st.pubs } : null, promo: promo.get(r.item_id) ?? null }
     })
     const { n, todas, ...avisos } = t
-    return NextResponse.json({ filas, total: n, todas, porPagina: POR_PAGINA, cuentas, avisos, aviso: avisoPedido,
+    return NextResponse.json({ filas, total: n, todas, porPagina: POR_PAGINA, cuentas, cuentaVista: cv, avisos, aviso: avisoPedido,
                                puedeIgualar: ve.stock && puede(u, 'reponer_stock') })
   } catch (err) {
     return apiError(err)

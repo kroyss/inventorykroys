@@ -17,6 +17,7 @@ import BurbujaAyuda from '@/components/layout/BurbujaAyuda'
 import AvisoColaML from '@/components/layout/AvisoColaML'
 import AvisoLlegada from '@/components/layout/AvisoLlegada'
 import RegistroUso from '@/components/layout/RegistroUso'
+import CuentaVistaAviso from '@/components/layout/CuentaVistaAviso'
 import { Suspense } from 'react'
 import { esDuenoPlataforma } from '@/lib/empresa'
 
@@ -48,6 +49,8 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       {/* 20-11: «Avisos de tu cuenta» en un solo recuadro (vencimiento, ML desconectada, créditos, Radar PRO). */}
       <AvisosArriba organizacionId={session.user.organizacionId} esAdmin={role === 'admin'} empresaId={session.user.empresaId}
         country={country} puedeReconectar={puede(session.user, 'ml_cuentas')} />
+      {/* 08-12 (mig. 216): «Viendo solo X · Cambiar · Ver todas» mientras el usuario mira una sola cuenta de ML. */}
+      {modulos.includes('preguntas') && <CuentaVistaAviso />}
       <main className="max-w-7xl mx-auto px-4 py-6">
         {children}
       </main>

@@ -10,6 +10,7 @@ import { mlConfigurado } from '@/lib/ml'
 import { iaConfigurada } from '@/lib/preguntas'
 import { leerPlantillas } from '@/lib/preguntasTexto'
 import { tasaBCVHoy } from '@/lib/tasaDia'
+import { leerCuentaVista, soloCuenta } from '@/lib/cuentaVista'
 
 // GET /api/preguntas?vista=pendientes|respondidas&page=1&q=
 // Bandeja de la empresa + contadores + cuentas conectadas + qué falta configurar.
@@ -25,7 +26,9 @@ export async function GET(req: NextRequest) {
   try {
     // Envío gratis por transportista junto al precio: solo empresas con Promociones (las demás, como antes).
     const conEnvio = s.session.user.country === 'VE' && moduloPrendido(s.session.user, 'promociones')
-    const filtroEstado = vista === 'pendientes' ? `p.estado = 'UNANSWERED'` : `p.estado <> 'UNANSWERED'`
+    // 08-12 (mig. 216): «Ver una sola cuenta» → la bandeja, los contadores y las cuentas, solo de esa (lib/cuentaVista.ts).
+    const cv = await leerCuentaVista(s.db, s.session.user)
+    const filtroEstado = (vista === 'pendientes' ? `p.estado = 'UNANSWERED'` : `p.estado <> 'UNANSWERED'`) + soloCuenta('p.conexion_id', cv)
     const params: unknown[] = []
     let filtroTexto = ''
     if (q) { params.push(`%${q}%`); filtroTexto = ` AND (p.texto ILIKE $1 OR p.item_titulo ILIKE $1 OR p.respuesta ILIKE $1 OR p.item_id ILIKE $1)` }
@@ -68,12 +71,12 @@ export async function GET(req: NextRequest) {
       `SELECT COUNT(*) FILTER (WHERE estado = 'UNANSWERED')::int AS pendientes,
               COUNT(*) FILTER (WHERE estado <> 'UNANSWERED')::int AS respondidas,
               COUNT(*) FILTER (WHERE estado = 'CLOSED_UNANSWERED')::int AS cerradas_sin_respuesta
-       FROM ml_preguntas`)
+       FROM ml_preguntas WHERE TRUE${soloCuenta('conexion_id', cv)}`)
     const { rows: [tot] } = await s.db.query(
       `SELECT COUNT(*)::int AS n FROM ml_preguntas p WHERE ${filtroEstado}${filtroTexto}`, params)
     const { rows: [pl] } = await s.db.query(`SELECT value FROM app_settings WHERE key = 'preguntas_plantillas'`)
     const { rows: cuentas } = await s.db.query(
-      `SELECT id, nickname, estado, ultima_sync, ultimo_error FROM ml_conexiones ORDER BY nickname`)
+      `SELECT id, nickname, estado, ultima_sync, ultimo_error FROM ml_conexiones WHERE TRUE${soloCuenta('id', cv)} ORDER BY nickname`)
     // Respuestas sugeridas (sin IA, probadas en el historial de la empresa): solo en pendientes.
     if (vista === 'pendientes') {
       const sug = await sugerenciasPara(s.db, rows).catch(e => { console.error('[sugeridas]', e); return null })
@@ -83,7 +86,7 @@ export async function GET(req: NextRequest) {
       }
     }
     return NextResponse.json({
-      preguntas: rows, total: tot.n, page, tam: TAM, contadores: n, cuentas,
+      preguntas: rows, total: tot.n, page, tam: TAM, contadores: n, cuentas, cuentaVista: cv,
       plantillas: leerPlantillas(pl?.value),
       tasa_bcv: s.session.user.country === 'VE' ? await tasaBCVHoy(s.db) : null,   // variables {precio_bs}/{tasa_bcv} (lib/variablesTexto.ts)
       configuracion: { ml: mlConfigurado(), ia: iaConfigurada() },

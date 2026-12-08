@@ -6,6 +6,7 @@ import { sesionPreguntas } from '@/lib/preguntasSesion'
 import { tieneModulo } from '@/lib/modulos'
 import { leerPlantillasCal } from '@/lib/calificacionesML'
 import { AUTOMATICOS } from '@/lib/mensajesML'
+import { leerCuentaVista, soloCuenta } from '@/lib/cuentaVista'
 
 // GET /api/mensajes/seguimiento?filtro=sin_concretar|atencion&horas=24|12&pagina=1  (11-11, pedido del dueño)
 // Mensajes → Atendidas → chips «Sin concretar» / «Requiere atención»: las ventas de ML que todavía no muestran señal de
@@ -32,12 +33,14 @@ export async function GET(req: NextRequest) {
   try {
     const { rows: [pl] } = await s.db.query(`SELECT value FROM app_settings WHERE key = 'calificaciones_plantillas'`)
     const plazo = Math.max(1, leerPlantillasCal(pl?.value).noConcretada.dias || 3)
+    // 08-12 (mig. 216): «Ver una sola cuenta» → solo las ventas de esa (lib/cuentaVista.ts).
+    const cv = await leerCuentaVista(s.db, u)
     const BASE = `
       WITH v AS MATERIALIZED (
         SELECT DISTINCT ON (COALESCE(o.pack_id, o.id)) COALESCE(o.pack_id, o.id) AS pack, o.id, o.conexion_id, o.fecha,
                o.comprador, o.comprador_nombre, o.productos, split_part(o.items[1], ':', 1) AS item, x.nickname AS cuenta
         FROM ml_ordenes o JOIN ml_conexiones x ON x.id = o.conexion_id AND x.estado = 'activa'
-        WHERE o.fecha > NOW() - make_interval(days => $1)
+        WHERE o.fecha > NOW() - make_interval(days => $1)${soloCuenta('o.conexion_id', cv)}
         ORDER BY COALESCE(o.pack_id, o.id), o.fecha
       ),
       -- Las señales de pago se juntan UNA vez solo para estas ventas (11-11: con un NOT EXISTS por venta y tabla, con

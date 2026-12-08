@@ -6,6 +6,7 @@ import { SQL_MENSAJE_VIGENTE, sqlPendienteIA } from '@/lib/mensajesML'
 import { tieneModulo } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
 import { contarPedibles } from '@/lib/pedirCalificacion'
+import { leerCuentaVista, soloCuenta } from '@/lib/cuentaVista'
 
 // GET /api/mensajes?vista=sin_leer|con_nota|todas&q=&limite= → conversaciones post-venta de las cuentas
 // de la empresa con su estado en Despachos (o cancelada en ML) y sus notas de ML.
@@ -36,6 +37,9 @@ export async function GET(req: NextRequest) {
       : ` AND (c.sin_leer > 0 OR ${sqlPendienteIA('c')})`
   }
   // Por atender: todas (son pocas); atendidas y búsqueda: de a `limite` (+1 para saber si hay más).
+  // 08-12 (mig. 216): «Ver una sola cuenta» → lista y contadores solo de esa (lib/cuentaVista.ts).
+  const cv = await leerCuentaVista(s.db, s.session.user)
+  filtro += soloCuenta('c.conexion_id', cv)
   const tope = vista === 'sin_leer' && !q ? 200 : limite + 1
   const paginado = pagina !== null && (vista !== 'sin_leer' || !!q)
   try {
@@ -84,16 +88,16 @@ export async function GET(req: NextRequest) {
     const { rows: [n] } = await s.db.query(
       `SELECT COUNT(*) FILTER (WHERE sin_leer > 0 OR ${sqlPendienteIA()})::int AS conversaciones, COALESCE(SUM(sin_leer), 0)::int AS mensajes,
               COUNT(*) FILTER (WHERE notas IS NOT NULL)::int AS con_nota
-       FROM ml_conversaciones WHERE ${SQL_MENSAJE_VIGENTE}`)
+       FROM ml_conversaciones WHERE ${SQL_MENSAJE_VIGENTE}${soloCuenta('conexion_id', cv)}`)
     // Respuestas rápidas (botones en cada conversación); `sugeridas` = ejemplos para el editor.
     const { rows: [pl] } = await s.db.query(`SELECT value FROM app_settings WHERE key = 'mensajes_plantillas'`)
     const { rows: [cta] } = await s.db.query(`SELECT nickname FROM ml_conexiones WHERE estado = 'activa' ORDER BY id LIMIT 1`)
     for (const r of rows) { delete r.total_filas; if (!r.pendiente_activo) r.pendiente_ia = null; delete r.pendiente_activo }
     return NextResponse.json({
-      conversaciones: rows, hay_mas: hayMas, total, por_pagina: POR_PAGINA, sin_leer: n, rapidas: leerMensajesRapidos(pl?.value), esAdmin: puede(s.session.user, 'automatizaciones_config'),
+      conversaciones: rows, cuentaVista: cv, hay_mas: hayMas, total, por_pagina: POR_PAGINA, sin_leer: n, rapidas: leerMensajesRapidos(pl?.value), esAdmin: puede(s.session.user, 'automatizaciones_config'),
       sugeridas: MENSAJES_SUGERIDOS(cta?.nickname),
       // Pestaña "Pedir calificación" (lib/pedirCalificacion.ts): cuántas hay para pedir hoy.
-      pedir: await contarPedibles(s.db).catch(() => 0),
+      pedir: await contarPedibles(s.db, cv?.nickname ?? null).catch(() => 0),
       // Pestaña Recordatorios (lib/recordatoriosPago.ts): solo con Pagos ME.
       recordatorios: tieneModulo(s.session.user, 'pagos_me') && s.session.user.country === 'VE',
     })

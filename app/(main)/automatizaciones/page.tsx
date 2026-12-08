@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/ui'
 import CuentasConectadas, { type CuentaML } from '@/components/automatizaciones/CuentasConectadas'
 import InicioAutomatizaciones, { type Herramienta } from '@/components/automatizaciones/InicioAutomatizaciones'
 import { puede } from '@/lib/permisos'
+import { leerCuentaVista } from '@/lib/cuentaVista'
 
 export const metadata = { title: 'Automatiza' }
 
@@ -22,8 +23,11 @@ export default async function AutomatizacionesPage() {
   const stock = ml && tieneModulo(u, 'alertas_stock')
 
   // Primer paso de una empresa nueva: sin cuentas de MercadoLibre conectadas casi nada funciona.
-  const cuentas: CuentaML[] = ml ? (await dbDeSesion(session!).query(
-    `SELECT nickname, estado, ultimo_error IS NOT NULL AS con_error FROM ml_conexiones ORDER BY nickname`)).rows : []
+  const db = dbDeSesion(session!)
+  const cuentas: CuentaML[] = ml ? (await db.query(
+    `SELECT id, nickname, estado, ultimo_error IS NOT NULL AS con_error FROM ml_conexiones ORDER BY nickname`)).rows : []
+  // 08-12 (mig. 216): «Ver una sola cuenta» se elige en el mismo botón (con 2 o más cuentas activas).
+  const vista = ml ? await leerCuentaVista(db, u) : null
   const sinCuentas = ml && !cuentas.some(c => c.estado === 'activa')
 
   const grupos: { titulo: string; texto: string; items: Herramienta[] }[] = [
@@ -63,7 +67,7 @@ export default async function AutomatizacionesPage() {
   return (
     <div>
       <PageHeader title="Automatiza" subtitle="Lo que pasa en MercadoLibre, atendido desde aquí: preguntas, mensajes, despachos, guías y calificaciones"
-        actions={ml && !sinCuentas ? <CuentasConectadas cuentas={cuentas} esAdmin={puede(u, 'ml_cuentas')} /> : undefined} />
+        actions={ml && !sinCuentas ? <CuentasConectadas cuentas={cuentas} esAdmin={puede(u, 'ml_cuentas')} vista={vista?.id ?? null} /> : undefined} />
       <InicioAutomatizaciones grupos={grupos} sinCuentas={sinCuentas} esAdmin={puede(u, 'ml_cuentas')} guia={ml && puede(u, 'ml_cuentas')} />
     </div>
   )

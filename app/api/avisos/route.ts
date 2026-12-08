@@ -1,3 +1,4 @@
+import { leerCuentaVista, soloCuenta } from '@/lib/cuentaVista'
 import { NextResponse } from 'next/server'
 import { SQL_MENSAJE_VIGENTE, sqlPendienteIA } from '@/lib/mensajesML'
 import { getSessionDb, unauthorized } from '@/lib/session'
@@ -29,26 +30,29 @@ export async function GET() {
   const out = { preguntas: 0, mensajes: 0, reportador: 0, calificaciones: 0, despachos: 0, alertas: 0, negativas: 0, neutrales: 0, vende_de_mas: 0 }
   try {
     if (tieneModulo(u, 'preguntas')) {
+      // 08-12 (mig. 216): con «Ver una sola cuenta», los números del menú son los de esa cuenta, como sus pantallas.
+      // Despachos y Reportador siguen completos (la jornada es una sola). Telegram no cambia (lib/cuentaVista.ts).
+      const cv = await leerCuentaVista(db, u)
       const { rows: [r] } = await db.query(
-        `SELECT (SELECT COUNT(*) FROM ml_preguntas WHERE estado = 'UNANSWERED')::int AS p,
-                (SELECT COUNT(*) FROM ml_conversaciones WHERE (sin_leer > 0 OR ${sqlPendienteIA()}) AND ${SQL_MENSAJE_VIGENTE})::int AS m`)
+        `SELECT (SELECT COUNT(*) FROM ml_preguntas WHERE estado = 'UNANSWERED'${soloCuenta('conexion_id', cv)})::int AS p,
+                (SELECT COUNT(*) FROM ml_conversaciones WHERE (sin_leer > 0 OR ${sqlPendienteIA()}) AND ${SQL_MENSAJE_VIGENTE}${soloCuenta('conexion_id', cv)})::int AS m`)
       out.preguntas = r.p; out.mensajes = r.m
-      if (tieneModulo(u, 'alertas_stock')) { out.alertas = (await contarAlertas(db)).agotadas }  // solo agotadas (= pestaña Agotadas); «Llegó mercancía» no suma (24-11, el dueño)
+      if (tieneModulo(u, 'alertas_stock')) { out.alertas = (await contarAlertas(db, false, cv?.id ?? null)).agotadas }  // solo agotadas (= pestaña Agotadas); «Llegó mercancía» no suma (24-11, el dueño)
       {
         const { rows: [pl] } = await db.query(`SELECT value FROM app_settings WHERE key = 'calificaciones_plantillas'`)
         // Solo las que se pueden calificar ya: las que siguen en días de espera no cuentan (salen solas).
         const plc = leerPlantillasCal(pl?.value)
         const { rows: [c] } = await db.query(
           `SELECT COUNT(*)::int AS n FROM (${sqlBandeja(ventasDesdeML(u))}) b
-           WHERE sugerencia <> 'esperar' AND ${sqlLista(plc.esperaDias)}`,
-          [plc.noConcretada.dias])
+           WHERE sugerencia <> 'esperar' AND ${sqlLista(plc.esperaDias)} AND ($2::text IS NULL OR cuenta = $2)`,
+          [plc.noConcretada.dias, cv?.nickname ?? null])
         out.calificaciones = c.n
       }
       // Reputación: neutrales y negativas recibidas en los últimos 30 días que nadie marcó como vistas.
       if (puede(u, 'ver_calificaciones')) {
         const { rows: [r] } = await db.query(
           `SELECT COUNT(*) FILTER (WHERE cal_recibida = 'negative')::int AS neg, COUNT(*) FILTER (WHERE cal_recibida = 'neutral')::int AS neu
-           FROM ml_ordenes WHERE ${SQL_AVISO_REPUTACION}`)
+           FROM ml_ordenes WHERE ${SQL_AVISO_REPUTACION}${soloCuenta('conexion_id', cv)}`)
         out.negativas = r.neg; out.neutrales = r.neu
       }
       // Vende de más (16-11): lo guardado por el cron / Stock en ML; solo los que tienen 0 (lo urgente).

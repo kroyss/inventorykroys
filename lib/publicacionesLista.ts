@@ -21,8 +21,10 @@ export function whereFiltro(f: FiltroPublicaciones) {
 
 export const MAX_SELECCION = 3000
 
-/** Las publicaciones elegidas: una lista de ids o «todas las de esta búsqueda» (hasta MAX_SELECCION). */
-export async function seleccion(db: Pool, s: { items?: string[]; filtro?: FiltroPublicaciones }) {
+/** Las publicaciones elegidas: una lista de ids o «todas las de esta búsqueda» (hasta MAX_SELECCION).
+ *  `cuentaVista` (08-12, mig. 216): con «Ver una sola cuenta», «todas las de esta búsqueda» son solo las de esa cuenta,
+ *  igual que la lista que se ve (si no, una acción en lote tocaría también las otras cuentas). */
+export async function seleccion(db: Pool, s: { items?: string[]; filtro?: FiltroPublicaciones }, cuentaVista: number | null = null) {
   if (s.items?.length) {
     const { rows } = await db.query(
       `SELECT m.item_id, m.titulo, m.precio::float AS precio, m.moneda, m.conexion_id, k.nickname AS cuenta, m.estado
@@ -30,7 +32,7 @@ export async function seleccion(db: Pool, s: { items?: string[]; filtro?: Filtro
        WHERE k.estado = 'activa' AND m.item_id = ANY($1::text[]) ORDER BY m.titulo`, [s.items.slice(0, MAX_SELECCION)])
     return rows
   }
-  const w = whereFiltro(s.filtro ?? {})
+  const w = whereFiltro(cuentaVista ? { ...(s.filtro ?? {}), cuenta: cuentaVista } : s.filtro ?? {})
   const { rows } = await db.query(
     `SELECT m.item_id, m.titulo, m.precio::float AS precio, m.moneda, m.conexion_id, k.nickname AS cuenta, m.estado
      ${w.sql} ORDER BY m.titulo LIMIT ${MAX_SELECCION}`, w.args)

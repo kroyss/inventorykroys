@@ -1,3 +1,4 @@
+import { leerCuentaVista } from '@/lib/cuentaVista'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { sesionPublicaciones } from '@/lib/preguntasSesion'
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
   if (!r.success) return NextResponse.json({ error: r.error.issues[0]?.message ?? 'Datos inválidos' }, { status: 400 })
   const b = r.data
   try {
-    const filas = await seleccion(s.db, { items: b.items, filtro: b.filtro })
+    const filas = await seleccion(s.db, { items: b.items, filtro: b.filtro }, (await leerCuentaVista(s.db, s.session.user))?.id ?? null)
     const cambiar = filas.filter(f => f.estado !== b.estado).map(f => f.item_id as string)
     const yaEstaban = filas.length - cambiar.length
     if (!cambiar.length) return NextResponse.json({ resultados: [], yaEstaban })

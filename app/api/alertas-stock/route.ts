@@ -7,6 +7,7 @@ import { sesionStock } from '@/lib/preguntasSesion'
 import { SQL_LLEGO_AT, SQL_LLEGO_REF, SQL_VENDIDA, sqlCaliente, sqlLlegada, umbralStock } from '@/lib/alertasStock'
 import { puede } from '@/lib/permisos'
 import { tieneModulo } from '@/lib/modulos'
+import { leerCuentaVista, soloCuenta } from '@/lib/cuentaVista'
 
 // GET /api/alertas-stock?vista=agotadas|bajas → publicaciones (y variantes) de ML vendidas en los
 // últimos 30 días que están agotadas o por agotarse (menos del límite). `caliente`: de los últimos 7 días y
@@ -48,6 +49,8 @@ export async function GET(req: NextRequest) {
   const vista = new URL(req.url).searchParams.get('vista') ?? 'agotadas'
   try {
     const umbral = await umbralStock(s.db)
+    // 08-12 (mig. 216): «Ver una sola cuenta» → la lista y los contadores solo de esa (lib/cuentaVista.ts).
+    const cv = await leerCuentaVista(s.db, s.session.user)
     const conInventario = tieneModulo(s.session.user, 'inventario')
     // 24-11: «Llegó mercancía» (con Inventario): en 0 o pausadas cuyo producto recibió mercancía; van en un desplegable
     // cerrado arriba y NO suman a los contadores (el dueño: «que no le quite importancia a la lista del día a día»).
@@ -65,14 +68,14 @@ export async function GET(req: NextRequest) {
                 a.agotada_desde, a.bajo_desde, a.ultima_agotada_at, a.pausada_desde, a.sub_status, c.nickname AS cuenta,
                 ${caliente} AS caliente, a.descartada_at, ${llegada} AS llegada${conInventario ? `, ${SQL_LLEGO_AT} AS llego_at, ${SQL_LLEGO_REF} AS llego_ref` : ''}${conInventario ? `, ${SQL_INVENTARIO_FILA} AS inventario, ${SQL_ENTERA_VARIANTES} AS entera_variantes, ${SQL_N_PUBS} AS n_pubs` : ''}
          FROM ml_stock_alertas a JOIN ml_conexiones c ON c.id = a.conexion_id
-         WHERE ${filtro} AND ($1::int IS NOT NULL) ORDER BY ${conLlegada ? `${llegada} DESC, ` : ''}${caliente} DESC, ${orden}, a.titulo LIMIT 500`, [umbral]),
+         WHERE ${filtro} AND ($1::int IS NOT NULL)${soloCuenta('a.conexion_id', cv)} ORDER BY ${conLlegada ? `${llegada} DESC, ` : ''}${caliente} DESC, ${orden}, a.titulo LIMIT 500`, [umbral]),
       s.db.query(
         `SELECT COUNT(*) FILTER (WHERE (${FRESCA} AND a.disponible <= 0 AND ${sqlCaliente('a.agotada_desde')}))::int AS agotadas,
                 COUNT(*) FILTER (WHERE ${FRESCA} AND a.disponible > 0 AND a.disponible < $1 AND ${sqlCaliente('a.bajo_desde')})::int AS bajas,
                 COUNT(*) FILTER (WHERE (${PAUSADA} AND ${PAUSADA_EN_LISTA}))::int AS pausadas
-         FROM ml_stock_alertas a`, [umbral]),
+         FROM ml_stock_alertas a WHERE TRUE${soloCuenta('a.conexion_id', cv)}`, [umbral]),
       s.db.query(`SELECT MIN(stock_alertas_at) AS desde, MAX(stock_alertas_at) AS hasta, COUNT(*)::int AS cuentas
-                  FROM ml_conexiones WHERE estado = 'activa'`),
+                  FROM ml_conexiones WHERE estado = 'activa'${soloCuenta('id', cv)}`),
       conInventario ? leerInventarioAlDia(s.db) : Promise.resolve(false),
     ])
     for (const r of rows) if (r.entera_variantes) r.inventario = null   // ese número es de OTRO producto (ver arriba)
@@ -98,7 +101,7 @@ export async function GET(req: NextRequest) {
         }
       }
     }
-    return NextResponse.json({ filas: rows, contadores: n, umbral, revision: rev, esAdmin: puede(s.session.user, 'automatizaciones_config'), puedeStock: puede(s.session.user, 'reponer_stock'), conInventario, alDia,
+    return NextResponse.json({ filas: rows, cuentaVista: cv, contadores: n, umbral, revision: rev, esAdmin: puede(s.session.user, 'automatizaciones_config'), puedeStock: puede(s.session.user, 'reponer_stock'), conInventario, alDia,
       // 20-11: «Vincular por color» en panel (mismo permiso que /api/vincular-ml).
       puedeVincular: conInventario && (puede(s.session.user, 'vincular_ml') || (puede(s.session.user, 'ver_productos') && puede(s.session.user, 'importar_ml'))) })
   } catch (err) {

@@ -21,17 +21,20 @@ const NO_CONCRETADA = `(m.no_concretada_at IS NOT NULL OR m.cal_concretada IS FA
 export const SQL_VENTAS_ML_COMO_SALES = `SELECT m.id, NULL::timestamptz AS processed_at, m.fecha AS created_at,
     ${USD} AS total_amount, 'PROCESADA'::text AS status, ${UNIDADES} AS unidades
   FROM ml_ordenes m ${TASA} WHERE ${VALIDA}`
-/** Reemplaza en una consulta del Inicio la tabla de ventas y el detalle de costos por las ventas de ML. */
-export function comoVentasML(sql: string) {
+/** ` AND m.conexion_id = N` con «Ver una sola cuenta» (08-12, mig. 216, lib/cuentaVista.ts); '' con todas. */
+const deCuenta = (cx: number | null) => (cx && Number.isInteger(cx) ? ` AND m.conexion_id = ${cx}` : '')
+/** Reemplaza en una consulta del Inicio la tabla de ventas y el detalle de costos por las ventas de ML.
+ *  `cx`: solo las de esa cuenta (con «Ver una sola cuenta»). */
+export function comoVentasML(sql: string, cx: number | null = null) {
   return sql
     .replace(/FROM sales s\s+LEFT JOIN \([\s\S]*?\) si_cost ON si_cost\.sale_id = s\.id/g,
-      `FROM (${SQL_VENTAS_ML_COMO_SALES}) s CROSS JOIN LATERAL (SELECT 0::numeric AS costo, 0::numeric AS mercancia,
+      `FROM (${SQL_VENTAS_ML_COMO_SALES}${deCuenta(cx)}) s CROSS JOIN LATERAL (SELECT 0::numeric AS costo, 0::numeric AS mercancia,
          s.total_amount AS bruto, NULL::numeric AS estimado, s.unidades) si_cost`)
 }
 
 /** Fase 1: los 5 más vendidos por publicación (el «producto» es lo que se vende en ML), con la foto de la publicación
  *  si está en Stock. Misma forma que los más vendidos del Inicio. */
-export async function topPublicaciones(db: Pool, r: RangoInicio, limite = 5) {
+export async function topPublicaciones(db: Pool, r: RangoInicio, limite = 5, cx: number | null = null) {
   const P = [r.desde, r.hasta, r.antesDesde, r.antesHasta]
   const { rows } = await db.query(
     `SELECT x.titulo AS nombre, x.unidades, x.monto, x.antes,
@@ -41,7 +44,7 @@ export async function topPublicaciones(db: Pool, r: RangoInicio, limite = 5) {
                   0::float AS monto,
                   COALESCE(SUM((d->>'cantidad')::int) FILTER (WHERE ${ENTRE('m.fecha', 3, 4)}), 0)::int AS antes
            FROM ml_ordenes m, jsonb_array_elements(COALESCE(m.detalle, '[]'::jsonb)) d
-           WHERE ${VALIDA} AND (${ENTRE('m.fecha', 1, 2)} OR ${ENTRE('m.fecha', 3, 4)}) AND d->>'titulo' IS NOT NULL
+           WHERE ${VALIDA}${deCuenta(cx)} AND (${ENTRE('m.fecha', 1, 2)} OR ${ENTRE('m.fecha', 3, 4)}) AND d->>'titulo' IS NOT NULL
            GROUP BY 1 HAVING COALESCE(SUM((d->>'cantidad')::int) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)}), 0) > 0
            ORDER BY unidades DESC, titulo LIMIT ${Number(limite)}) x
      ORDER BY x.unidades DESC, x.titulo`, P)
@@ -55,7 +58,7 @@ export interface Agotada {
 
 /** Agotadas en ML que se vendían (últimos 30 días) y una estimación de lo que se dejó de vender:
  *  ritmo = ventas de los días que tuvo stock; perdidas ≈ ritmo × días agotada (máx. 30). Es una estimación. */
-export async function agotadasNegocio(db: Pool): Promise<Agotada[]> {
+export async function agotadasNegocio(db: Pool, cx: number | null = null): Promise<Agotada[]> {
   const { rows } = await db.query(
     `SELECT a.titulo, a.variante, a.permalink, a.imagen,
             GREATEST(1, LEAST(${DIAS_VENDIDAS}, CEIL(EXTRACT(EPOCH FROM NOW() - a.agotada_desde) / 86400)))::int AS dias,
@@ -63,7 +66,7 @@ export async function agotadasNegocio(db: Pool): Promise<Agotada[]> {
                AND (CASE WHEN a.variante_id = 0 THEN a.item_id ELSE a.item_id || ':' || a.variante_id END) = ANY(o.items))::int AS ventas30
      FROM ml_stock_alertas a
      WHERE a.disponible <= 0 AND a.estado <> 'pausada' AND a.agotada_desde IS NOT NULL
-       AND a.actualizado_at > NOW() - INTERVAL '1 day' AND ${SQL_VENDIDA}
+       AND a.actualizado_at > NOW() - INTERVAL '1 day' AND ${SQL_VENDIDA}${cx && Number.isInteger(cx) ? ` AND a.conexion_id = ${cx}` : ''}
      ORDER BY ventas30 DESC, a.agotada_desde LIMIT 50`)
   return rows.map(x => {
     const conStock = Math.max(1, DIAS_VENDIDAS - x.dias)

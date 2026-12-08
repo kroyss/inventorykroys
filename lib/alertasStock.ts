@@ -203,12 +203,14 @@ export async function revisarStockPendiente(db: Pool) {
 }
 
 /** Cuántas alertas EN CALIENTE hay (agotadas + por agotarse, vendidas en 30 días), para el numerito del menú. */
-export async function contarAlertas(db: Pool, conInventario = false) {   // conInventario: suma «Llegó mercancía» (hoy nadie lo pide)
+// cuentaVista (08-12, mig. 216): con «Ver una sola cuenta», solo las de esa conexión (los números del menú).
+export async function contarAlertas(db: Pool, conInventario = false, cuentaVista: number | null = null) {   // conInventario: suma «Llegó mercancía» (hoy nadie lo pide)
   const umbral = await umbralStock(db)
   const { rows: [r] } = await db.query(
     `SELECT COUNT(*) FILTER (WHERE a.disponible <= 0 AND ${sqlCaliente('a.agotada_desde')})::int AS agotadas,
             COUNT(*) FILTER (WHERE a.disponible > 0 AND a.disponible < $1 AND ${sqlCaliente('a.bajo_desde')})::int AS bajas
-     FROM ml_stock_alertas a WHERE a.actualizado_at > NOW() - INTERVAL '1 day' AND a.estado <> 'pausada' AND ${SQL_VENDIDA}`, [umbral])
+     FROM ml_stock_alertas a WHERE a.actualizado_at > NOW() - INTERVAL '1 day' AND a.estado <> 'pausada' AND ${SQL_VENDIDA}
+       AND ($2::int IS NULL OR a.conexion_id = $2)`, [umbral, cuentaVista])
   // 24-11: con Inventario, también «Llegó mercancía» (en 0 o pausadas que ya tienen con qué volver a la venta).
   const llegadas = conInventario ? (await contarLlegadas(db)).total : 0
   return { agotadas: r.agotadas as number, bajas: r.bajas as number, llegadas }

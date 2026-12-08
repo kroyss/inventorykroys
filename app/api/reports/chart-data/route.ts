@@ -4,6 +4,7 @@ import { getSessionDb, unauthorized, forbidden } from '@/lib/session'
 import { puede } from '@/lib/permisos'
 import { inventarioFase1 } from '@/lib/modulos'
 import { comoVentasML } from '@/lib/negocioML'
+import { leerCuentaVista } from '@/lib/cuentaVista'
 
 export async function GET(req: NextRequest) {
   const { session, db } = await getSessionDb()
@@ -89,7 +90,11 @@ export async function GET(req: NextRequest) {
   }
 
   // 02-12: fase 1 del inventario → las mismas consultas sobre las ventas de MercadoLibre (lib/negocioML.ts).
-  const fuente = inventarioFase1(session.user) ? comoVentasML : (sql: string) => sql
+  // 08-12 (mig. 216): con «Ver una sola cuenta», solo las ventas de esa cuenta (lib/cuentaVista.ts). Las ventas
+  // registradas del Inventario Completo son del negocio: no se filtran.
+  const fase1 = inventarioFase1(session.user)
+  const cx = fase1 ? (await leerCuentaVista(db, session.user))?.id ?? null : null
+  const fuente = fase1 ? (sql: string) => comoVentasML(sql, cx) : (sql: string) => sql
   try {
     const { rows } = await db.query(fuente(`
       SELECT

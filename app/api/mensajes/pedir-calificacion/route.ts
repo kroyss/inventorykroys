@@ -9,6 +9,7 @@ import { ErrorML } from '@/lib/ml'
 import { responderHilo } from '@/lib/mensajesML'
 import { problemasDelTexto } from '@/lib/preguntasTexto'
 import { registrarOrigen } from '@/lib/respuestasOrigen'
+import { leerCuentaVista, soloCuenta } from '@/lib/cuentaVista'
 import { armarTexto, DESDE_DIAS, HASTA_DIAS, SQL_PEDIBLES, TEXTO_INICIAL, textoPedido } from '@/lib/pedirCalificacion'
 
 // Mensajes → "Pedir calificación" (lib/pedirCalificacion.ts). Manual: nada se envía solo.
@@ -28,20 +29,22 @@ export async function GET(req: NextRequest) {
   const s = await acceso()
   if ('error' in s) return s.error
   try {
+    // 08-12 (mig. 216): «Ver una sola cuenta» → solo las de esa (lib/cuentaVista.ts).
+    const cv = await leerCuentaVista(s.db, s.session.user)
     if (req.nextUrl.searchParams.get('contar')) {
-      const { rows: [r] } = await s.db.query(`SELECT COUNT(*)::int AS n FROM (${SQL_PEDIBLES}) t`)
+      const { rows: [r] } = await s.db.query(`SELECT COUNT(*)::int AS n FROM (${SQL_PEDIBLES}) t WHERE ($1::text IS NULL OR t.cuenta = $1)`, [cv?.nickname ?? null])
       return NextResponse.json({ n: r.n })
     }
     const pais = s.session.user.country
     const plantilla = await textoPedido(s.db)
-    const { rows } = await s.db.query(SQL_PEDIBLES)
+    const { rows } = await s.db.query(`SELECT * FROM (${SQL_PEDIBLES}) t WHERE ($1::text IS NULL OR t.cuenta = $1) ORDER BY t.fecha ASC`, [cv?.nickname ?? null])
     // Las ya pedidas en los últimos días (para ver qué se mandó y si ya calificaron).
     const { rows: pedidas } = await s.db.query(
       `SELECT o.id::text AS orden, COALESCE(o.pack_id, o.id)::text AS pack, x.nickname AS cuenta, o.productos,
               COALESCE(NULLIF(o.comprador_nombre, ''), o.comprador) AS nombre, o.cal_pedida_at AS pedida_at, u.username AS pedida_por,
               o.cal_comprador IS NOT NULL AS ya_califico, o.cal_recibida AS rating
        FROM ml_ordenes o JOIN ml_conexiones x ON x.id = o.conexion_id LEFT JOIN users u ON u.id = o.cal_pedida_por
-       WHERE o.cal_pedida_at > NOW() - INTERVAL '14 days' ORDER BY o.cal_pedida_at DESC LIMIT 100`)
+       WHERE o.cal_pedida_at > NOW() - INTERVAL '14 days'${soloCuenta('o.conexion_id', cv)} ORDER BY o.cal_pedida_at DESC LIMIT 100`)
     return NextResponse.json({
       lista: rows.map(r => ({ ...r, texto: armarTexto(plantilla, r, pais) })),
       pedidas, plantilla, inicial: TEXTO_INICIAL, desde: DESDE_DIAS, hasta: HASTA_DIAS,

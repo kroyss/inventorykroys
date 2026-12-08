@@ -7,6 +7,7 @@ import { COUNTRY_TZ, currentDate } from '@/lib/tz'
 import { moverFecha } from '@/lib/rangoInicio'
 import { agotadasNegocio, enviosNegocio, mesesEnvios, ventasML } from '@/lib/negocioML'
 import { BASES, TOPS, topsML, tendenciasML, type BaseTendencia } from '@/lib/tendenciasML'
+import { leerCuentaVista } from '@/lib/cuentaVista'
 
 // Reportes de la FASE 1 del inventario (02-12, lib/negocioML.ts, components/reportes/ReportesFase1.tsx). Solo lectura.
 // GET /api/negocio?agotadas=1 → agotadas en ML que se vendían (últimos 30 días).
@@ -25,6 +26,9 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams
   const tz = COUNTRY_TZ[u.country as 'VE' | 'CO'] ?? COUNTRY_TZ.VE
   try {
+    // 08-12 (mig. 216): «Ver una sola cuenta» → manda sobre el filtro de cuenta de cada reporte (lib/cuentaVista.ts).
+    const cv = await leerCuentaVista(db, u)
+    const cuentaQ = cv?.nickname ?? (q.get('cuenta') || null)
     const envios = q.get('envios')
     if (envios !== null) {
       // Por defecto el último mes cerrado (ML factura los envíos del mes en los primeros días del siguiente).
@@ -33,7 +37,9 @@ export async function GET(req: NextRequest) {
       const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(envios) ? envios : moverFecha(actual + '-01', -1).slice(0, 7)
       if (mes > actual) return NextResponse.json({ error: 'Ese mes todavía no empezó' }, { status: 400 })
       // 04-12: quien puede configurar los costos ML también puede editar la tabla de MercadoEnvíos (antes, en Finanzas).
-      return NextResponse.json({ ...(await enviosNegocio(db, mes, mes === actual)), editarTabla: puede(u, 'costos_ml_config') })
+      const res = await enviosNegocio(db, mes, mes === actual)
+      if (cv) res.cuentas = res.cuentas.filter(c => c.cuenta === cv.nickname)
+      return NextResponse.json({ ...res, cuentaVista: cv, editarTabla: puede(u, 'costos_ml_config') })
     }
     if (q.get('envios_meses') !== null) {
       // 04-12: los meses con guías en Despachos, para el selector de año y mes de «Cobros de envíos ME».
@@ -47,7 +53,7 @@ export async function GET(req: NextRequest) {
       let desde = q.get('desde') ?? '', hasta = q.get('hasta') ?? ''
       if (!F.test(desde) || !F.test(hasta) || desde > hasta) { desde = hoy.slice(0, 8) + '01'; hasta = hoy }
       if (Date.parse(hasta) - Date.parse(desde) > 366 * 864e5) return NextResponse.json({ error: 'Elige un rango de hasta un año' }, { status: 400 })
-      return NextResponse.json(await topsML(db, desde, hasta, q.get('cuenta') || null, nTop))
+      return NextResponse.json({ ...(await topsML(db, desde, hasta, cuentaQ, nTop)), cuentaVista: cv })
     }
     if (q.get('tendencias') !== null) {
       const hoy = currentDate(tz)
@@ -55,7 +61,7 @@ export async function GET(req: NextRequest) {
       // Por defecto el último mes completo; nunca un mes futuro.
       const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(mesQ) && mesQ <= hoy.slice(0, 7) ? mesQ : moverFecha(hoy.slice(0, 8) + '01', -1).slice(0, 7)
       const base: BaseTendencia = Object.hasOwn(BASES, q.get('base') ?? '') ? q.get('base') as BaseTendencia : 'prom3'
-      return NextResponse.json(await tendenciasML(db, mes, base, q.get('cuenta') || null, nTop, hoy))
+      return NextResponse.json({ ...(await tendenciasML(db, mes, base, cuentaQ, nTop, hoy)), cuentaVista: cv })
     }
     if (q.get('ventas') !== null) {
       const F = /^\d{4}-\d{2}-\d{2}$/
@@ -65,9 +71,11 @@ export async function GET(req: NextRequest) {
       // Tope de un año por consulta (la lista va paginada, el resumen recorre el rango entero).
       if (Date.parse(hasta) - Date.parse(desde) > 366 * 864e5) return NextResponse.json({ error: 'Elige un rango de hasta un año' }, { status: 400 })
       const pagina = Math.max(1, Math.min(10000, Number(q.get('pagina')) || 1))
-      return NextResponse.json(await ventasML(db, desde, hasta, pagina, q.get('cuenta') || null))
+      const res = await ventasML(db, desde, hasta, pagina, cuentaQ)
+      if (cv) res.cuentas = res.cuentas.filter(c => c.cuenta === cv.nickname)
+      return NextResponse.json({ ...res, cuentaVista: cv })
     }
-    if (q.get('agotadas') !== null) return NextResponse.json({ agotadas: await agotadasNegocio(db) })
+    if (q.get('agotadas') !== null) return NextResponse.json({ agotadas: await agotadasNegocio(db, cv?.id ?? null), cuentaVista: cv })
     return NextResponse.json({ error: 'Falta ?agotadas=1 o ?envios=' }, { status: 400 })
   } catch (err) {
     return apiError(err)

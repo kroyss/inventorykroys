@@ -6,6 +6,7 @@ import { tieneModulo } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'
 import { esDuenoPlataforma } from '@/lib/empresa'
 import { asegurarPagosDemo, entregarDemo } from '@/lib/demoDatos'
+import { leerCuentaVista, soloCuentaPortal } from '@/lib/cuentaVista'
 
 /**
  * GET /api/pagos-me?estado=pendiente|valido|invalido|todos  → pagos traídos por el vigilante + su estado
@@ -59,6 +60,9 @@ export async function GET(req: NextRequest) {
     // (sin la lista de pagos). Es de Pagos ME: pide su permiso.
     const soloEstado = req.nextUrl.searchParams.get('solo') === 'estado'
     if (soloEstado && !puede(s.session.user, 'ver_pagos_me')) return NextResponse.json({ error: 'Sin permiso' }, { status: 403 })
+    // 08-12 (mig. 216): «Ver una sola cuenta» → los pagos y sus contadores solo de esa; el estado de las PC y de las
+    // cuentas (abajo) sigue completo: es la instalación del Asistente, no lo de una cuenta (lib/cuentaVista.ts).
+    const cv = soloEstado ? null : await leerCuentaVista(s.db, s.session.user)
     const vacio = Promise.resolve({ rows: [] as Record<string, unknown>[] })
     const [{ rows: pagos }, { rows: conteo }, { rows: latidos }, { rows: [pedido] }, { rows: [clave] }, { rows: cuentasML }] = await Promise.all([
       soloEstado ? vacio : s.db.query(
@@ -67,11 +71,11 @@ export async function GET(req: NextRequest) {
            -- Completada en MercadoEnvíos (28-10): ya se despachó, no queda pago por revisar antes de imprimir.
            -- IS NOT DISTINCT FROM (01-12): los pedidos de otra agencia / entrega no tienen estado_me (NULL) y con «=» el
            -- NOT daba NULL: no salían en «Sin verificar» (el contador sí los contaba).
-           AND NOT ($1::text IS NOT DISTINCT FROM 'pendiente' AND p.estado_me IS NOT DISTINCT FROM 'completed')
+           AND NOT ($1::text IS NOT DISTINCT FROM 'pendiente' AND p.estado_me IS NOT DISTINCT FROM 'completed')${soloCuentaPortal('p.cuenta', cv)}
          ORDER BY p.fecha_orden DESC NULLS LAST, p.id DESC LIMIT 300`, [filtro]),
       soloEstado ? vacio : s.db.query(`SELECT CASE WHEN verificacion = 'pendiente' AND estado_me = 'completed' THEN 'completada' ELSE verificacion END AS verificacion,
                          COUNT(*)::int AS n FROM me_pagos
-                  WHERE fecha_orden > NOW() - INTERVAL '30 days' GROUP BY 1`),
+                  WHERE fecha_orden > NOW() - INTERVAL '30 days'${soloCuentaPortal('cuenta', cv)} GROUP BY 1`),
       // Perfiles con señal en los últimos 3 días: uno que ya no se usa (extensión quitada, perfil viejo) no
       // queda para siempre como "no respondió".
       // Nombre a mostrar: la cuenta de ML a la que quedó unido (PIKEKE) o, si no, el del portal (migración 096).
@@ -97,7 +101,7 @@ export async function GET(req: NextRequest) {
                   ORDER BY x.nickname`),
     ])
     return NextResponse.json({
-      pagos,
+      pagos, cuentaVista: cv,
       conteo: Object.fromEntries(conteo.map(c => [c.verificacion, c.n])),
       vigilante: { clave: !!clave?.creado_at || !!clave?.con_codigo, latidos, pedido: pedido ?? null },
       cuentasML,
