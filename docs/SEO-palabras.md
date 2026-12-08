@@ -141,3 +141,9 @@ Todos los términos comparados contra el mismo punto fijo: **«qué vender» = 1
 - **SENIAT, RIF y factura** tienen mucho volumen pero son trámites fiscales: si algún día se hace una guía («RIF y factura para vender en MercadoLibre»), con cuidado de no dar asesoría fiscal.
 
 **Guías propuestas actualizadas (orden):** 1) Qué vender · 2) Importar de China · 3) Control de inventario en Excel · 4) Comprar al mayor · 5) Casillero · 6) Vender con Cashea · 7) Dropshipping en Venezuela.
+
+## Estado (08-12)
+
+- Las 7 guías propuestas se escribieron y están en `lib/guias.ts` (commit 31e8341): qué vender, importar de China, inventario en Excel, comprar al mayor, casillero, vender con Cashea y dropshipping.
+- **Yummy** ahora también tiene **marketplace** (Yummy Marketplace: web desde nov-2026, acepta Cashea). Se menciona dentro de la guía de Cashea. Las búsquedas de «Yummy» siguen siendo mayormente de consumidores.
+- **Regla del Radar:** se nombra solo como herramienta para ver qué productos tienen demanda, con enlace a la prueba gratis. Nunca se explica cómo obtiene los datos (riesgo con las reglas de MercadoLibre).
