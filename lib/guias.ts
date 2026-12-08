@@ -246,6 +246,329 @@ export const GUIAS: Guia[] = [
     ],
     accion: { texto: 'Rentabilidad real de cada producto, después de comisión, envío y cambio.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
   },
+
+  // ── 08-12-2026: guías salidas del barrido de Google Trends (docs/SEO-palabras.md). Regla del dueño: el Radar se
+  //    nombra como herramienta, sin explicar cómo obtiene los datos.
+  {
+    slug: 'que-vender-en-mercadolibre-venezuela',
+    titulo: 'Qué vender en MercadoLibre Venezuela: cómo elegir productos que se venden',
+    descripcion: 'Cómo decidir qué vender en MercadoLibre Venezuela antes de comprar mercancía: demanda, competencia, ganancia después de comisión y envío, y errores comunes.',
+    resumen: 'Para saber qué vender en MercadoLibre Venezuela no alcanza con lo que te gusta o lo que vende un conocido: mira si el producto ya tiene ventas, cuántos vendedores compiten, si el precio aguanta la comisión y el envío y si lo puedes reponer. Empieza con pocas unidades, prueba y recién después compra más.',
+    actualizada: '2026-12-08',
+    lectura: 6,
+    secciones: [
+      { h: 'Las 4 preguntas antes de comprar mercancía', b: [
+        { lista: [
+          '**¿Ya se vende?** Busca el producto en MercadoLibre y mira cuántas ventas tienen las publicaciones de los primeros lugares. Si nadie lo vende, puede ser una oportunidad… o que nadie lo quiere.',
+          '**¿Cuántos compiten?** Muchos vendedores con el mismo producto y el mismo precio es guerra de precios. Mejor una variante, un tamaño, un color o un kit que pocos tienen.',
+          '**¿Te deja ganancia?** Al precio que se vende hoy, resta la comisión, el envío y tu costo. Si queda poco o nada, no es para ti aunque se venda mucho (la cuenta está en [comisión de MercadoLibre](/guias/comision-mercadolibre-venezuela)).',
+          '**¿Lo puedes reponer?** Un producto que se agota y tarda meses en volver frena la publicación justo cuando estaba vendiendo.',
+        ] },
+      ] },
+      { h: 'Qué suele funcionar mejor al empezar', b: [
+        { lista: [
+          '**Livianos y pequeños:** el envío es más barato y es más fácil mantener el [envío gratis](/guias/envio-gratis-mercadoenvios-venezuela).',
+          '**Repuestos, accesorios y consumibles:** la gente los busca por nombre y modelo, y vuelve a comprar.',
+          '**Lo que conoces:** si sabes de un rubro (repuestos, belleza, herramientas, mascotas) respondes mejor las preguntas y eliges mejor qué traer.',
+          '**Productos con temporada clara** (útiles escolares, Navidad, Día de las Madres), comprando con tiempo y sin pasarte de cantidad.',
+        ] },
+      ] },
+      { h: 'Lo que conviene evitar', b: [
+        { lista: [
+          'Comprar mucho de un solo producto sin haberlo probado.',
+          'Productos frágiles, muy pesados o voluminosos al principio: el envío se come la ganancia y los reclamos pesan en tu reputación.',
+          'Imitaciones de marcas: MercadoLibre las saca y pueden suspender tu cuenta.',
+          'Elegir solo por «lo que está de moda» sin hacer la cuenta de la ganancia.',
+        ] },
+      ] },
+      { h: 'Prueba chico, después crece', b: [
+        'Compra pocas unidades de varios productos, publícalos bien ([cómo publicar](/guias/como-vender-en-mercadolibre-venezuela)) y mira cuáles se mueven en las primeras semanas. Repón lo que vende y suelta lo que no. Así decides con tus propias ventas y no con suposiciones.',
+        'Si vas a traer mercancía de afuera, mira también [cómo importar de China](/guias/como-importar-de-china-a-venezuela) o [comprar al mayor](/guias/comprar-al-mayor-para-revender).',
+      ] },
+      { h: 'Para buscar ideas con datos', b: [
+        'En el **Radar de Oportunidades** puedes buscar productos y categorías para ver qué tiene demanda antes de comprar. Tiene prueba gratis.',
+      ] },
+    ],
+    preguntas: [
+      { p: '¿Qué es lo que más se vende en MercadoLibre Venezuela?', r: 'Cambia según la temporada, pero en general se mueven mucho los repuestos y accesorios, la tecnología pequeña, el hogar y la belleza. Más que la categoría, importa que el producto tenga ventas, poca competencia y te deje ganancia.' },
+      { p: '¿Con cuánto dinero puedo empezar a vender?', r: 'Puedes empezar con pocas unidades de 3 o 4 productos para probar. Lo importante es no meter todo el capital en un solo producto sin saber si se vende.' },
+      { p: '¿Puedo vender productos de marca?', r: 'Sí, si son originales. Las imitaciones están prohibidas y pueden hacer que MercadoLibre suspenda tu cuenta.' },
+    ],
+    accion: { texto: 'Busca qué tiene demanda antes de comprar mercancía.', ruta: 'https://radar.elcomerciantedigital.com/registro', boton: 'Probar el Radar gratis' },
+  },
+
+  {
+    slug: 'como-importar-de-china-a-venezuela',
+    titulo: 'Cómo importar de China a Venezuela para vender en MercadoLibre',
+    descripcion: 'Paso a paso para importar mercancía de China a Venezuela y revenderla: Alibaba o 1688, cómo cotizar, casillero o carga, costos que se suman y cómo saber si te deja ganancia.',
+    resumen: 'Para importar de China a Venezuela y revender: elige un producto que ya se venda, cotiza con varios proveedores (Alibaba, 1688 o Made-in-China), pide muestras, decide si lo traes por casillero o como carga, suma todos los costos hasta tu depósito y recién ahí calcula el precio. La ganancia se decide antes de comprar, no después.',
+    actualizada: '2026-12-08',
+    lectura: 7,
+    secciones: [
+      { h: '1. Elige el producto antes que el proveedor', b: [
+        'El error más caro es comprar algo porque estaba barato en China. Primero confirma que en Venezuela se vende y a qué precio ([qué vender en MercadoLibre](/guias/que-vender-en-mercadolibre-venezuela)); después busca quién te lo fabrica o vende.',
+      ] },
+      { h: '2. Dónde buscar proveedores', b: [
+        { tabla: { cab: ['Plataforma', 'Para qué sirve', 'Ojo con'], filas: [
+          ['Alibaba', 'Fábricas y mayoristas que venden al exterior, en inglés', 'Pedidos mínimos (MOQ); compara varios proveedores'],
+          ['1688', 'El mercado mayorista interno de China, precios más bajos', 'Está en chino y casi siempre necesitas un agente de compras'],
+          ['Made-in-China', 'Fábricas, parecido a Alibaba', 'Igual: verifica al proveedor y pide muestra'],
+          ['AliExpress / Temu', 'Compras al detal, de a pocas unidades', 'Sirven para probar o pedir muestras, no para revender con margen'],
+        ] } },
+        { nota: 'Precios en 1688 vienen en yuanes (CNY): conviértelos a dólares y súmale la comisión del agente antes de comparar.' },
+      ] },
+      { h: '3. Cotiza bien y pide muestra', b: [
+        { lista: [
+          'Pide precio por cantidad (por ejemplo 100, 300 y 500 unidades), el **peso y la medida de la caja** y el tiempo de fabricación.',
+          'Compara al menos 3 proveedores. El más barato no siempre es el mejor: mira años en la plataforma, valoraciones y si responde claro.',
+          'Pide una muestra antes del pedido grande. Te ahorra recibir 300 unidades que no son lo que viste en la foto.',
+          'Paga por métodos que protejan la compra (por ejemplo la protección de pagos de la plataforma) y guarda todo por escrito.',
+        ] },
+      ] },
+      { h: '4. Cómo traerlo: casillero o carga', b: [
+        '**Casillero (courier):** para pocas cajas y productos livianos. Te dan una dirección afuera, el proveedor envía ahí y el courier lo trae a Venezuela cobrando por peso o volumen. Más detalle en [casillero para traer mercancía](/guias/casillero-para-traer-mercancia-a-venezuela).',
+        '**Carga consolidada o contenedor:** para volúmenes grandes. Sale más barato por unidad pero tarda más y conviene hacerlo con un agente de carga o de aduanas que te explique el proceso y los documentos.',
+        { nota: 'Los aranceles y requisitos de aduana cambian y dependen del producto. Antes de un pedido grande, consúltalo con tu courier o con un agente de aduanas: no lo calcules a ojo.' },
+      ] },
+      { h: '5. Suma todos los costos hasta tu depósito', b: [
+        { lista: [
+          'Precio del producto (más la comisión del agente, si usas uno).',
+          'Envío dentro de China hasta el almacén del courier o del agente.',
+          'Flete internacional (por kilo, volumen o contenedor).',
+          'Impuestos y gastos de aduana.',
+          'Traslado hasta tu casa o depósito en Venezuela.',
+          'La diferencia de cambio si pagas con dólares que repones a otra tasa.',
+        ] },
+        'Divide el total entre las unidades: ese es tu **costo real por unidad**. Con ese número (no con el precio de la fábrica) calculas si te deja ganancia después de la comisión y el envío de MercadoLibre ([cómo hacer la cuenta](/guias/comision-mercadolibre-venezuela)).',
+      ] },
+      { h: '6. Lleva la cuenta de cada importación', b: [
+        'Cuando traes mercancía seguido, se mezclan pedidos, pagos, lo que está en camino y lo que llegó. Con el Inventario del plan Completo registras cada compra con sus costos, sabes qué está por llegar y ves la ganancia real de cada producto: [mira cómo funciona](/como-funciona#inventario).',
+      ] },
+    ],
+    preguntas: [
+      { p: '¿Qué es mejor, Alibaba o 1688?', r: '1688 suele tener precios más bajos, pero está en chino y casi siempre necesitas un agente de compras. Alibaba es más fácil para empezar porque los proveedores venden al exterior y hablan inglés.' },
+      { p: '¿Cuánto tarda en llegar una importación de China a Venezuela?', r: 'Depende de cómo la traigas: por casillero aéreo puede ser cuestión de semanas, y por carga marítima puede llevar varios meses. Pregunta los tiempos a tu courier o agente antes de comprar.' },
+      { p: '¿Cuánto pago de impuestos por importar?', r: 'Depende del producto, el valor y la vía de entrada. Pregúntalo a tu courier o a un agente de aduanas antes de hacer el pedido.' },
+      { p: '¿Puedo importar poca cantidad?', r: 'Sí. Para probar, puedes pedir pocas unidades por AliExpress o a un proveedor con pedido mínimo bajo, y traerlas por casillero.' },
+    ],
+    accion: { texto: 'Cada compra con sus costos, lo que está en camino y la ganancia real de cada producto.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+  },
+
+  {
+    slug: 'control-de-inventario-en-excel',
+    titulo: 'Control de inventario en Excel: qué columnas usar y cuándo pasar a un sistema',
+    descripcion: 'Cómo armar un control de inventario en Excel para tu negocio (columnas, entradas, salidas, stock mínimo) y las señales de que ya necesitas un sistema.',
+    resumen: 'Un control de inventario en Excel necesita, como mínimo, una hoja de productos (código, nombre, costo, precio y stock mínimo) y una hoja de movimientos (fecha, producto, entrada o salida y cantidad). El stock de cada producto es la suma de las entradas menos las salidas. Sirve al empezar; cuando vendes por varios canales o tienes muchos productos, los errores se acumulan y conviene un sistema.',
+    actualizada: '2026-12-08',
+    lectura: 5,
+    secciones: [
+      { h: 'Hoja 1: productos', b: [
+        { tabla: { cab: ['Columna', 'Para qué'], filas: [
+          ['Código', 'Uno por producto, que no se repita (ej. COD-0001)'],
+          ['Nombre', 'Igual al que usas en tus publicaciones'],
+          ['Costo', 'Lo que te costó la unidad, con el flete'],
+          ['Precio de venta', 'El que cobras'],
+          ['Stock mínimo', 'Cuando bajes de aquí, toca reponer'],
+          ['Stock actual', 'Fórmula: entradas − salidas (de la hoja 2)'],
+        ] } },
+      ] },
+      { h: 'Hoja 2: movimientos', b: [
+        'Cada vez que entra o sale mercancía, una fila: **fecha, código, tipo (entrada o salida), cantidad y nota** (compra, venta, devolución, ajuste).',
+        'El stock actual de cada producto se calcula con SUMAR.SI.CONJUNTO: la suma de las entradas de ese código menos la suma de sus salidas. Así no escribes el stock a mano y queda la historia de cada movimiento.',
+        { nota: 'Nunca corrijas el stock borrando o cambiando el número: anota un movimiento de «ajuste» con la diferencia. Si no, no sabrás por qué cambió.' },
+      ] },
+      { h: 'Tres costumbres que lo hacen funcionar', b: [
+        { lista: [
+          '**Anotar todo el mismo día**, sobre todo las ventas por fuera (tienda, WhatsApp, redes).',
+          '**Contar físico una vez al mes** y cargar la diferencia como ajuste. Si un producto siempre sale distinto, el problema es de proceso, no del conteo.',
+          '**Una sola persona responsable** del archivo, o una copia compartida: dos Excel distintos es la receta del desorden.',
+        ] },
+      ] },
+      { h: 'Cuándo el Excel ya no alcanza', b: [
+        { lista: [
+          'Vendes en MercadoLibre **y** por fuera y el stock de tus publicaciones no coincide con lo que tienes.',
+          'Te pasó vender algo que ya no tenías.',
+          'Pasas horas copiando ventas al archivo.',
+          'No sabes cuánto ganas de verdad por producto después de comisión y envío.',
+        ] },
+        'En ese punto conviene un sistema. Con el Inventario del plan Completo, el stock se sincroniza con MercadoLibre, las ventas de ML entran con un clic, las de tienda y redes descuentan del mismo stock y ves la ganancia real de cada producto. Y si te gusta el Excel, los reportes se descargan en Excel: [mira cómo funciona](/como-funciona#inventario).',
+      ] },
+    ],
+    preguntas: [
+      { p: '¿Cómo calculo el stock en Excel automáticamente?', r: 'Con una hoja de movimientos y la función SUMAR.SI.CONJUNTO: suma las entradas del producto y réstale la suma de sus salidas. Así el stock se actualiza solo cada vez que anotas un movimiento.' },
+      { p: '¿Cada cuánto debo contar el inventario?', r: 'Al menos una vez al mes los productos que más se mueven. Las diferencias se cargan como ajuste, nunca borrando el número.' },
+      { p: '¿Excel sirve para vender en MercadoLibre?', r: 'Sirve al empezar. Cuando tienes muchas ventas o vendes también por fuera, mantenerlo al día a mano se vuelve lento y aparecen diferencias con el stock de tus publicaciones.' },
+    ],
+    accion: { texto: 'Tu stock sincronizado con MercadoLibre y la ganancia real de cada producto, sin copiar ventas a mano.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+  },
+
+  {
+    slug: 'comprar-al-mayor-para-revender',
+    titulo: 'Comprar al mayor para revender en MercadoLibre: cómo empezar sin perder',
+    descripcion: 'Cómo comprar mercancía al mayor en Venezuela para revender en MercadoLibre: dónde buscar mayoristas, cuánto comprar, cómo negociar y cómo calcular el precio.',
+    resumen: 'Para comprar al mayor y revender en MercadoLibre: elige primero productos que ya se vendan, compara varios mayoristas, empieza con la cantidad mínima, y calcula tu precio desde el costo por unidad más comisión, envío y la ganancia que quieres. Repón solo lo que se vendió.',
+    actualizada: '2026-12-08',
+    lectura: 5,
+    secciones: [
+      { h: 'Dónde conseguir mercancía al mayor', b: [
+        { lista: [
+          '**Mayoristas y distribuidores locales:** en las zonas comerciales de las ciudades grandes y en los mercados mayoristas. Ventaja: ves el producto y te lo llevas el mismo día.',
+          '**Importadores** que venden por caja o por bulto (ropa, perfumes, maquillaje, accesorios de celular, repuestos).',
+          '**Fabricantes nacionales**, para productos donde no necesitas importar.',
+          '**Importar tú mismo** cuando ya tienes volumen: [cómo importar de China](/guias/como-importar-de-china-a-venezuela).',
+        ] },
+      ] },
+      { h: 'Antes de pagar', b: [
+        { lista: [
+          'Compara precio, mínimo de compra y si te dan factura.',
+          'Revisa la mercancía (o una muestra) antes de llevarte el lote.',
+          'Pregunta si cambian lo que venga defectuoso.',
+          'Desconfía de precios muy por debajo de todos los demás: puede ser imitación o mercancía con problemas.',
+        ] },
+      ] },
+      { h: 'Cuánto comprar la primera vez', b: [
+        'Lo mínimo que te acepten, de varios productos distintos, para ver cuál se mueve. Comprar mucho de uno solo para conseguir mejor precio es la forma más común de quedarse con mercancía parada.',
+        'Cuando un producto ya se vende solo, ahí sí negocia mejor precio por más cantidad.',
+      ] },
+      { h: 'Cómo poner el precio', b: [
+        'Parte del **costo por unidad** (lo que pagaste ÷ unidades, más el traslado). Súmale la ganancia que quieres y verifica que, después de la **comisión de MercadoLibre** y el **envío**, te quede. La cuenta paso a paso está en [comisión de MercadoLibre](/guias/comision-mercadolibre-venezuela).',
+        'Después compara con la competencia. Si a ese precio no puedes competir, mejor saberlo antes de comprar el siguiente lote.',
+      ] },
+      { h: 'Cuando ya revendes varios productos', b: [
+        'Saber qué reponer y cuánto se vuelve difícil a ojo. El Inventario del plan Completo te dice qué reponer según lo que vendes en todos tus canales, y ves la ganancia real de cada producto: [mira cómo funciona](/como-funciona#inventario).',
+      ] },
+    ],
+    preguntas: [
+      { p: '¿Qué es lo más rentable para comprar al mayor y revender?', r: 'Lo que ya tiene ventas, poca competencia y aguanta la comisión y el envío dejándote ganancia. Ropa, perfumes, maquillaje y accesorios se buscan mucho al mayor, pero también tienen mucha competencia: haz la cuenta antes.' },
+      { p: '¿Necesito RIF para comprar al mayor?', r: 'Muchos mayoristas venden sin pedirlo, pero si quieres factura a tu nombre normalmente te lo piden. Pregunta al mayorista antes.' },
+      { p: '¿Cuánto debo ganar al revender?', r: 'Depende del producto y la competencia. Lo importante es que, después de comisión, envío y costo, te quede una ganancia que valga tu tiempo. Mírala como rentabilidad sobre lo que invertiste.' },
+    ],
+    accion: { texto: 'Qué reponer, cuánto y cuánto ganas de verdad con cada producto.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+  },
+
+  {
+    slug: 'casillero-para-traer-mercancia-a-venezuela',
+    titulo: 'Casillero para traer mercancía a Venezuela: cómo funciona y qué sumar al costo',
+    descripcion: 'Cómo funciona un casillero (courier) para traer mercancía de Estados Unidos o China a Venezuela, cómo se cobra y qué sumar al costo para revender con ganancia.',
+    resumen: 'Un casillero es una dirección en el exterior (por ejemplo en Miami o en China) que te da un courier. Compras en línea, envías a esa dirección y el courier lo trae a Venezuela cobrando por peso o por volumen. Para revender, suma ese costo y los impuestos a cada unidad antes de poner el precio.',
+    actualizada: '2026-12-08',
+    lectura: 4,
+    secciones: [
+      { h: 'Cómo funciona', b: [
+        { lista: [
+          'Te registras con un courier y te da una **dirección a tu nombre** en el exterior.',
+          'Compras en la tienda o al proveedor y pones esa dirección de envío.',
+          'El courier recibe, pesa y mide el paquete, y te avisa cuánto cuesta traerlo.',
+          'Pagas y lo traen a Venezuela, a su oficina o a tu dirección.',
+        ] },
+      ] },
+      { h: 'Cómo se cobra', b: [
+        'Normalmente por **kilo** o por **peso volumétrico** (cuánto espacio ocupa), el que sea mayor. Por eso una caja grande y liviana puede salir cara.',
+        { lista: [
+          '**Consolida:** junta varios paquetes en uno antes de que lo envíen. Suele salir más barato.',
+          '**Pide quitar cajas de más** si el courier lo permite: menos volumen, menos costo.',
+          '**Aéreo o marítimo:** el aéreo llega antes y cuesta más; el marítimo es más barato y tarda más.',
+        ] },
+        { nota: 'Las tarifas, los impuestos y los productos permitidos cambian según el courier. Compáralos y pregúntalos antes de comprar.' },
+      ] },
+      { h: 'Qué sumar al costo para revender', b: [
+        'Al precio del producto súmale: el envío hasta el casillero, el costo del courier, los impuestos o gastos de aduana y el traslado final. Divide entre las unidades: ese es tu costo real.',
+        'Con ese costo haces la cuenta de [lo que te queda en MercadoLibre](/guias/comision-mercadolibre-venezuela). Si no cierra, prueba con más cantidad por envío o con otra vía ([importar como carga](/guias/como-importar-de-china-a-venezuela)).',
+      ] },
+      { h: 'Llevar la cuenta', b: [
+        'Si traes mercancía seguido, registra cada compra con todos sus costos para saber tu ganancia real. Con el Inventario del plan Completo ves lo que pediste, lo que llegó y lo que ganas de cada producto: [mira cómo funciona](/como-funciona#inventario).',
+      ] },
+    ],
+    preguntas: [
+      { p: '¿Qué es un casillero internacional?', r: 'Es una dirección en otro país (por ejemplo en Estados Unidos o China) que te da una empresa de courier para que tus compras lleguen ahí y luego te las envíen a Venezuela.' },
+      { p: '¿Qué es el peso volumétrico?', r: 'Es un peso calculado según el tamaño de la caja. Si la caja es grande y liviana, te cobran por ese peso y no por el real.' },
+      { p: '¿Conviene casillero para revender?', r: 'Sí para pocas cajas y productos livianos o de valor alto. Para volúmenes grandes suele convenir más la carga consolidada o el contenedor.' },
+    ],
+    accion: { texto: 'Lo que pediste, lo que llegó y lo que ganas de cada producto.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+  },
+
+  {
+    slug: 'vender-con-cashea',
+    titulo: 'Vender con Cashea: qué es Cashea para comercios y cómo afiliarte',
+    descripcion: 'Qué es Cashea para comercios (Cashea Merchant) en Venezuela, qué piden para afiliarte, cómo cobra y en qué se diferencia de vender en MercadoLibre.',
+    resumen: 'Cashea es un sistema de «compra ahora y paga después» muy usado en Venezuela: el cliente paga una inicial y el resto en cuotas, y el comercio cobra su parte con Cashea. Para afiliar tu negocio te piden documentos de la empresa (RIF, acta y representante legal), cuentas bancarias y un punto de venta, y Cashea cobra una comisión por cada venta. Las condiciones vigentes se confirman directamente con Cashea.',
+    actualizada: '2026-12-08',
+    lectura: 4,
+    secciones: [
+      { h: 'Cómo funciona para el comercio', b: [
+        'El cliente compra en tu negocio y paga con Cashea: da una inicial y Cashea le financia el resto en cuotas. Tú vendes al contado y Cashea se encarga de cobrarle las cuotas al cliente, a cambio de una comisión.',
+        'Para muchos negocios es una forma de vender productos de precio alto a gente que no los pagaría de una vez.',
+      ] },
+      { h: 'Qué piden para afiliarte', b: [
+        'Según las preguntas frecuentes de Cashea, entre otras cosas:',
+        { lista: [
+          'Datos de la empresa: razón social, estatutos, acta que designe al representante legal y RIF.',
+          'Cuentas bancarias receptoras en bolívares y dólares (la de bolívares con Pago Móvil).',
+          'Un punto de venta y una política de cambios.',
+          'Si vendes en línea, una página web activa.',
+        ] },
+        { nota: 'Cashea revisa cada solicitud y es selectiva. En 2025 publicó una inversión inicial para activarse y comisiones de entre el 3 % y el 6 % según el rubro y el canal; confirma las condiciones vigentes en cashea.app antes de decidir.' },
+      ] },
+      { h: 'Cashea y MercadoLibre', b: [
+        'Son cosas distintas: MercadoLibre es donde publicas y te encuentran; Cashea es una forma de pago que ofrece tu negocio (en tu tienda física o en línea). Muchos comercios usan los dos.',
+        'Algunos marketplaces nuevos de Venezuela, como Yummy Marketplace, ya aceptan pagos con Cashea. Antes de abrir otro canal, piensa en el stock: si vendes en varios lados, necesitas que el inventario esté al día en todos para no vender lo que no tienes.',
+      ] },
+      { h: 'Si vendes en varios canales', b: [
+        'Con el Inventario del plan Completo las ventas de tu tienda, WhatsApp y redes descuentan del mismo stock que MercadoLibre, y MercadoLibre se entera: [mira cómo funciona](/como-funciona#inventario).',
+      ] },
+    ],
+    preguntas: [
+      { p: '¿Qué es Cashea Merchant?', r: 'Es la forma en que la gente llama al programa de comercios aliados de Cashea: los negocios afiliados que aceptan Cashea como forma de pago y cobran su parte con la plataforma.' },
+      { p: '¿Cuánto cobra Cashea a los comercios?', r: 'Cashea cobra una comisión por cada venta y una inversión inicial para afiliarse. Las cifras publicadas en 2025 iban del 3 % al 6 % según el rubro; confirma las vigentes directamente con Cashea.' },
+      { p: '¿Puedo usar Cashea en MercadoLibre?', r: 'No: MercadoLibre tiene sus propias formas de pago. Cashea es para las ventas de tu propio negocio (tienda física o en línea) y algunos marketplaces que lo aceptan.' },
+    ],
+    accion: { texto: 'Un solo stock para MercadoLibre, tu tienda, WhatsApp y redes.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+  },
+
+  {
+    slug: 'dropshipping-en-venezuela',
+    titulo: 'Dropshipping en Venezuela: qué es y si funciona con MercadoLibre',
+    descripcion: 'Qué es el dropshipping, cómo funciona en Venezuela, si se puede hacer en MercadoLibre y qué riesgos tiene para tu reputación.',
+    resumen: 'El dropshipping es vender sin tener el producto: publicas, el cliente paga y un proveedor despacha por ti. En Venezuela funciona mejor con proveedores locales que tienen el stock aquí. Traer cada pedido desde el exterior tarda demasiado para MercadoLibre, que exige despachar a tiempo: las demoras y cancelaciones dañan tu reputación.',
+    actualizada: '2026-12-08',
+    lectura: 4,
+    secciones: [
+      { h: 'Cómo funciona', b: [
+        { lista: [
+          'Publicas productos de un proveedor que tiene el stock.',
+          'El cliente te compra y te paga.',
+          'Tú le pides el producto al proveedor y él lo despacha (o te lo entrega para que despaches).',
+          'Tu ganancia es la diferencia entre lo que cobraste y lo que le pagas al proveedor, menos comisiones y envío.',
+        ] },
+      ] },
+      { h: '¿Funciona con MercadoLibre?', b: [
+        'MercadoLibre te mide por **despachar a tiempo** y por **no cancelar**. Si el producto viene de afuera y tarda semanas, o el proveedor se queda sin stock, el que pierde reputación eres tú.',
+        { lista: [
+          '**Puede funcionar:** con un proveedor local de confianza, con stock real y que te avise al momento si algo se agota.',
+          '**Suele salir mal:** traer cada pedido desde China o Estados Unidos después de la venta.',
+        ] },
+        { nota: 'Lee las condiciones de MercadoLibre sobre tiempos de despacho y disponibilidad antes de publicar productos que no tienes.' },
+      ] },
+      { h: 'Riesgos', b: [
+        { lista: [
+          'Vender algo que el proveedor ya no tiene.',
+          'Poco control de la calidad y del empaque.',
+          'Márgenes chicos: el proveedor también gana.',
+          'Reclamos que caen sobre tu cuenta, no sobre la del proveedor.',
+        ] },
+      ] },
+      { h: 'El paso siguiente', b: [
+        'Muchos empiezan así y, cuando un producto ya se vende, compran unidades para tenerlas ([comprar al mayor](/guias/comprar-al-mayor-para-revender)). Con stock propio controlas tiempos, calidad y ganancia.',
+        'Si tienes stock en varios lugares (tuyo y de un proveedor), el Inventario del plan Completo te ayuda a que el stock de tus publicaciones no se descuadre: [mira cómo funciona](/como-funciona#inventario).',
+      ] },
+    ],
+    preguntas: [
+      { p: '¿Qué es el dropshipping?', r: 'Es un modelo en el que vendes productos sin tenerlos: cuando alguien compra, el proveedor despacha el pedido y tú te quedas con la diferencia de precio.' },
+      { p: '¿Se puede hacer dropshipping en MercadoLibre Venezuela?', r: 'Se puede con proveedores locales que tengan stock real y despachen a tiempo. Traer cada pedido desde el exterior suele terminar en demoras y cancelaciones que dañan tu reputación.' },
+      { p: '¿Qué es Dropi?', r: 'Es una de las plataformas de dropshipping que conectan vendedores con proveedores en Latinoamérica. Revisa si opera en tu zona y con qué tiempos de entrega antes de usarla.' },
+    ],
+    accion: { texto: '¿Empiezas de cero? El Programa Despegue te acompaña 8 semanas.', ruta: '/despegue', boton: 'Ver el Programa Despegue' },
+  },
 ]
 
 export const guiaPorSlug = (slug: string) => GUIAS.find(g => g.slug === slug) ?? null
