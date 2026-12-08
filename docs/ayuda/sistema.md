@@ -1424,7 +1424,7 @@ Trae:
   calcula igual**: cada guía en dólares con la tabla; con la factura ya emitida, «Debía cobrar» en Bs usa esa misma tasa y
   la factura se pasa a dólares con ella («Factura … = $X a la tasa BCV del día en que facturó · ✓ coincide con los Cargos por
   envíos de MercadoEnvíos» o «no coincide», con la diferencia). Mientras ML no factura (mes en curso), los bolívares son un
-  estimado con la tasa de cada día; si una guía no tiene tasa guardada de su día, se usa la de fin de mes y la tarjeta lo dice.
+  estimado con la tasa de cada día; si una guía no tiene tasa guardada de su día, se usa la de fin de mes y la tarjeta lo dice. Si la factura no se pudo leer (MercadoLibre permite pocas consultas por minuto y a veces pide esperar), la tarjeta dice **«No se pudo leer la factura»** (no «Aún no factura») con **Reintentar**: si ML pidió esperar, cuenta 60 s y reintenta solo; las facturas ya leídas quedan guardadas y solo se vuelve a pedir la que falló (08-12-2026).
   Con los cargos del portal, debajo de la comparación sale **«De dónde sale la diferencia»**: guías tuyas que ML no cobró
   (si son de días en que Pagos ME todavía no traía los pagos, casi siempre son con cobro a destino, que paga el comprador),
   cargos especiales, cobradas que no están aquí y lo que mueven los pesos o montos distintos en las que sí cobró. Cuentan las guías de Despachos y las de Pagos ME, y hacen falta todas las ventas

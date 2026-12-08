@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Tabs, Cargando, chipCls, Pagination } from '@/components/ui'
 import { DateField } from '@/components/ui/DateField'
 import { EncabezadoInfo } from '@/components/ui/Info'
@@ -362,6 +362,25 @@ function Numero({ t, v, sub, cls = 'text-neutral-900' }: { t: string; v: string;
   )
 }
 
+/** 08-12: vuelve a pedir el reporte (las facturas ya leídas quedan guardadas: solo se consulta la que falló). Si ML pidió
+ *  esperar, cuenta 60 s y reintenta solo; tocarlo antes no adelanta (chocaría otra vez con el límite de ML). */
+function Reintentar({ esperar, onReintentar }: { esperar: boolean; onReintentar: () => void }) {
+  const [faltan, setFaltan] = useState(esperar ? 60 : 0)
+  const [pedido, setPedido] = useState(esperar)
+  const hecho = useRef(false)   // una sola vez (onReintentar cambia en cada render)
+  useEffect(() => {
+    if (faltan <= 0) { if (pedido && !hecho.current) { hecho.current = true; onReintentar() } return }
+    const t = setTimeout(() => setFaltan(x => x - 1), 1000)
+    return () => clearTimeout(t)
+  }, [faltan, pedido, onReintentar])
+  return (
+    <button type="button" onClick={() => { if (faltan <= 0) onReintentar(); else setPedido(true) }}
+      className="font-medium text-sky-700 underline underline-offset-2 hover:text-sky-900">
+      {faltan > 0 ? `Reintentar en ${faltan} s` : 'Reintentar'}
+    </button>
+  )
+}
+
 function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; onCambio: () => void }) {
   const [detalle, setDetalle] = useState(false)
   const [descargar, setDescargar] = useState(false)
@@ -380,7 +399,10 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
   const deMasN = deMas.length + (k?.faltanN ?? 0)
   const sinExpl = k != null && Math.abs(k.sinExplicar) >= 0.005
   const normal = dif != null && (Math.abs(dif) < 1 || (pct != null && Math.abs(pct) <= MARGEN_NORMAL_PCT))
-  const estado: { t: string; cls: string } = dif == null
+  // 08-12 (el dueño): si la factura no se pudo leer (p. ej. ML pidió esperar un minuto) no es «Aún no factura».
+  const fallo = !!c.error && cobro == null && !d.enCurso
+  const estado: { t: string; cls: string } = fallo ? { t: 'No se pudo leer la factura', cls: 'bg-red-50 text-red-700' }
+    : dif == null
     ? { t: d.enCurso ? 'En curso' : 'Aún no factura', cls: 'bg-neutral-100 text-neutral-700' }
     : sinExpl ? { t: 'Revisar', cls: 'bg-red-50 text-red-700' }
     : normal ? { t: '✓ Todo en orden', cls: 'bg-emerald-50 text-emerald-800' }
@@ -401,7 +423,7 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
       <div className="mt-3 grid grid-cols-3 gap-2">
         <Numero t={d.enCurso ? 'Llevas para pagar' : 'Debías pagar'} v={usd(debia, 2)} sub={`${n(c.envios)} ${c.envios === 1 ? 'guía' : 'guías'}`} />
         <Numero t="Te cobraron" v={cobro != null ? usd(cobro, 2) : '—'}
-          sub={cobro == null ? (d.enCurso ? 'Mes en curso' : 'Aún no factura') : fechaFact ? `Factura del ${ddmm(fechaFact)}` : pt ? 'Según MercadoEnvíos' : undefined} />
+          sub={cobro == null ? (d.enCurso ? 'Mes en curso' : fallo ? 'No se pudo leer' : 'Aún no factura') : fechaFact ? `Factura del ${ddmm(fechaFact)}` : pt ? 'Según MercadoEnvíos' : undefined} />
         <Numero t="Diferencia" v={dif == null ? '—' : signo(dif)}
           sub={pct == null ? undefined : `${Math.abs(pct).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % · ${normal ? 'normal' : 'revisar'}`}
           cls={dif == null ? 'text-neutral-400' : sinExpl || (!normal && dif > 0) ? 'text-red-600' : 'text-neutral-900'} />
@@ -436,8 +458,9 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
         </p>
       )}
       {lista === 'demas' && k && <ListaMotivo id="demas" k={k} pt={pt} />}
-      {dif == null && !d.enCurso && <p className="mt-2 text-xs text-neutral-600">MercadoLibre factura los envíos en los primeros días de {nombreMes(mesSiguiente(d.mes))}.</p>}
-      {c.error && <p className="mt-1 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}</p>}
+      {dif == null && !d.enCurso && !fallo && <p className="mt-2 text-xs text-neutral-600">MercadoLibre factura los envíos en los primeros días de {nombreMes(mesSiguiente(d.mes))}.</p>}
+      {c.error && <p className="mt-2 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}.{' '}
+        <Reintentar esperar={/minuto/i.test(c.error)} onReintentar={onCambio} /></p>}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-neutral-100 pt-2.5">
         <button type="button" onClick={() => setDetalle(v => !v)} aria-expanded={detalle} className={link}>
