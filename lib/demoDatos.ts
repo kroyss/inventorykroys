@@ -159,7 +159,7 @@ async function base(db: Pool): Promise<Cuentas> {
       `INSERT INTO ml_conexiones (ml_user_id, nickname, site_id, access_token_enc, refresh_token_enc, expira_en, scopes, estado,
                                   ultima_sync, ordenes_sync_at, stock_alertas_at, catalogo_at)
        VALUES ($1, $2, 'MLV', $3, $3, NOW() + INTERVAL '10 years', 'offline_access read write', 'activa', NOW(), NOW(), NOW(), NOW())
-       ON CONFLICT (ml_user_id) DO UPDATE SET nickname = EXCLUDED.nickname, access_token_enc = EXCLUDED.access_token_enc,
+       ON CONFLICT (empresa_id, ml_user_id) DO UPDATE SET nickname = EXCLUDED.nickname, access_token_enc = EXCLUDED.access_token_enc,
          refresh_token_enc = EXCLUDED.refresh_token_enc, estado = 'activa', ultimo_error = NULL, ultima_sync = NOW()
        RETURNING id`, [9_900_000_000 + e.id * 10 + k, c.nickname, TOKEN_DEMO])
     cx[c.nickname] = f.id

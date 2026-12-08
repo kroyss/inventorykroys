@@ -17,7 +17,7 @@ export async function avisosConexionML({ empresaId, country, puedeReconectar, es
   const { caidas, creditos } = await conEmpresa(empresaId, country, async db => {
     const caidas = await db.query<{ nickname: string }>(
       `SELECT nickname FROM ml_conexiones
-        WHERE estado = 'desconectada' AND COALESCE(ultimo_error, '') <> 'Desconectada desde el sistema'
+        WHERE estado = 'desconectada' AND COALESCE(ultimo_error, '') NOT IN ('Desconectada desde el sistema', 'Pasada a otra empresa')
         ORDER BY nickname`).then(r => r.rows.map(x => x.nickname))
     const c = await cupoIA(db, empresaId).catch(() => null)
     return { caidas, creditos: c && nivelCreditos(c) ? { nivel: nivelCreditos(c)!, quedan: c.quedan ?? 0 } : null }

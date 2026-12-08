@@ -42,21 +42,32 @@ export async function GET(req: NextRequest) {
       console.warn('[ML callback] prueba ya usada', u.nickname, 'en', otra)
       return volver({ ml_error: `La cuenta ${u.nickname} ya usó su prueba gratis. Escríbenos por Telegram (@${TELEGRAM_DESPEGUE}) para activar tu cuenta.` })
     }
+    // 08-12 (mig. 214): una cuenta ACTIVA en una sola empresa. Si está activa en otra, se pide desconectarla allá (el
+    // nombre solo si es de la misma organización: de otro cliente no se dice nada). Si allá solo quedó desconectada, se
+    // pasa a esta empresa y allá queda guardada (sus datos no se borran).
+    const { rows: [activa] } = await s.db.query(`SELECT empresa_nombre, organizacion_id FROM ml_cuenta_pasar($1, $2)`,
+      [u.id, s.session.user.empresaId])
+    if (activa) {
+      console.warn('[ML callback] cuenta activa en otra empresa', u.nickname, 'empresa', s.session.user.empresaId)
+      const donde = activa.organizacion_id === s.session.user.organizacionId ? `en «${activa.empresa_nombre}»` : 'en otra empresa'
+      return volver({ ml_error: `La cuenta ${u.nickname} está conectada ${donde}. Desconéctala primero allá y vuelve a conectarla aquí.` })
+    }
     try {
       await s.db.query(
         `INSERT INTO ml_conexiones (ml_user_id, nickname, site_id, access_token_enc, refresh_token_enc,
                                     expira_en, scopes, estado, conectada_por)
          VALUES ($1,$2,$3,$4,$5, NOW() + make_interval(secs => $6), $7, 'activa', $8)
-         ON CONFLICT (ml_user_id) DO UPDATE SET
+         ON CONFLICT (empresa_id, ml_user_id) DO UPDATE SET
            nickname = EXCLUDED.nickname, site_id = EXCLUDED.site_id,
            access_token_enc = EXCLUDED.access_token_enc, refresh_token_enc = EXCLUDED.refresh_token_enc,
            expira_en = EXCLUDED.expira_en, scopes = EXCLUDED.scopes, estado = 'activa',
            ultimo_error = NULL, conectada_por = EXCLUDED.conectada_por, updated_at = NOW()`,
         [u.id, u.nickname, u.site_id, cifrar(t.access_token), cifrar(t.refresh_token),
          t.expires_in, t.scope ?? null, Number(s.session.user.id)])
-    } catch {
-      // La fila existe pero es de OTRA empresa (RLS no deja actualizarla).
-      return volver({ ml_error: `La cuenta ${u.nickname} ya está conectada en otra empresa` })
+    } catch (e) {
+      // Se conectó en otra empresa justo ahora (una sola activa por cuenta) u otro error al guardar: se avisa y queda en el log.
+      console.error('[ML callback] guardar', u.nickname, e instanceof Error ? e.message : e)
+      return volver({ ml_error: `No se pudo guardar la cuenta ${u.nickname}: si está conectada en otra empresa, desconéctala primero allá.` })
     }
     await anotarCuentaML(s.session.user.organizacionId, u.id, u.nickname)
       .catch(e => console.error('[ML callback] anotar', e instanceof Error ? e.message : e))

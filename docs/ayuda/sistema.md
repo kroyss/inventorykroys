@@ -286,6 +286,12 @@ pantallas con el botón **Reconectar →**. Con Telegram conectado te avisamos a
 **Desconectar:** en Cuentas de MercadoLibre, **Desconectar** deja de traer sus preguntas, mensajes y ventas
 (lo guardado se conserva). Se vuelve a conectar con **Reconectar**.
 
+**Pasar una cuenta a otra empresa (08-12-2026):** una cuenta de ML está **activa en una sola empresa a la vez** (así no
+se pisan ni responden lo mismo dos veces). Para llevarla a otra empresa: **Desconectar** en la empresa donde está y,
+en la otra, **Conectar cuenta**. Pasa sola; en la empresa vieja queda guardado lo que tenía (si algún día vuelve allá,
+la desconectas de la nueva y la reconectas allá, y recupera todo). Si todavía está activa en otra empresa, al conectarla
+sale «La cuenta X está conectada en otra empresa. Desconéctala primero allá» (con el nombre de la empresa si es tuya).
+
 El sistema nunca publica, cambia precios ni borra nada en ML sin que lo pidas.
 
 **Video:** Central de aprendizaje → «Conectar tu cuenta de MercadoLibre».

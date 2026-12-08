@@ -277,7 +277,7 @@ async function avisosDe(db: Pool, e: EmpresaAvisos, d: Destinatario, multi: bool
     const { rows } = await db.query(
       // La que alguien desconectó a propósito desde el sistema no se avisa (app/api/ml/conexiones/[id]).
       `SELECT id, nickname, extract(epoch FROM updated_at)::bigint AS t FROM ml_conexiones
-       WHERE estado = 'desconectada' AND COALESCE(ultimo_error, '') <> 'Desconectada desde el sistema'
+       WHERE estado = 'desconectada' AND COALESCE(ultimo_error, '') NOT IN ('Desconectada desde el sistema', 'Pasada a otra empresa')
          AND updated_at > NOW() - INTERVAL '7 days'`)
     for (const c of rows) {
       const reconecta = puede({ role: d.role, permisos: d.permisos ?? undefined }, 'ml_cuentas')
@@ -784,7 +784,7 @@ async function pendienteAhora(db: Pool, e: EmpresaAvisos, d: Destinatario, disp:
     `SELECT (SELECT COUNT(*) FROM ml_preguntas WHERE estado = 'UNANSWERED')::int AS preguntas,
             (SELECT COUNT(*) FROM ml_conversaciones WHERE sin_leer > 0 AND ${SQL_MENSAJE_VIGENTE})::int AS mensajes,
             (SELECT string_agg(nickname, ', ') FROM ml_conexiones WHERE estado = 'desconectada'
-               AND COALESCE(ultimo_error, '') <> 'Desconectada desde el sistema') AS desconectadas`)
+               AND COALESCE(ultimo_error, '') NOT IN ('Desconectada desde el sistema', 'Pasada a otra empresa')) AS desconectadas`)
   if (c.desconectadas) pend.push(`⚠️ <b>Cuenta desconectada: ${esc(c.desconectadas)}</b>`)
   // Guías de jornadas cerradas que el comprador todavía no recibió (2026-10-15): lo mismo que el numerito
   // del Reportador en el menú (app/api/avisos).
