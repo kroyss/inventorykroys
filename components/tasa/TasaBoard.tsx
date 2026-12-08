@@ -94,7 +94,7 @@ export default function TasaBoard({ initial, marca = 'Syncsora' }: { initial: Pu
       <div className="w-full max-w-sm">
         <header className="text-center mb-6">
           <div className="text-[11px] tracking-[0.3em] text-[#5C636D] uppercase">{marca}</div>
-          <h1 className="text-xl font-semibold mt-1">Tasa del día</h1>
+          <h1 className="text-xl font-semibold mt-1">Dólar BCV hoy</h1>
         </header>
 
         <div className="bg-[#1F242B] rounded-2xl border border-[#2E343C] px-5 shadow-[0_1px_0_0_#2E343C_inset]">

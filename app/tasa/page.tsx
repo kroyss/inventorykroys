@@ -3,11 +3,11 @@ import TasaBoard from '@/components/tasa/TasaBoard'
 import { marca } from '@/lib/marca'
 import { metaPublica, JsonLd, ldPreguntas } from '@/lib/seo'
 
-// 02-12 (posicionamiento web): título y texto pensados para «tasa BCV hoy». Solo se nombra la tasa oficial del BCV
+// 02-12 (posicionamiento web): título y texto pensados para «tasa BCV hoy». 08-12: «dólar BCV» se busca ~3× más que «tasa BCV» (Google Trends VE) → título y h1 «Dólar BCV hoy»; «tasa BCV» queda en el texto. Solo se nombra la tasa oficial del BCV
 // (la referencial se muestra en el tablero pero no se usa como palabra clave ni en el texto).
 export const metadata = metaPublica({
-  titulo: 'Tasa BCV hoy: dólar oficial en Venezuela',
-  descripcion: 'Tasa oficial del BCV de hoy en Venezuela, actualizada varias veces al día, con conversor de dólares a bolívares. También la TRM de Colombia.',
+  titulo: 'Dólar BCV hoy: tasa oficial del BCV en Venezuela',
+  descripcion: 'Dólar BCV de hoy: la tasa oficial del Banco Central de Venezuela, actualizada varias veces al día, con conversor de dólares a bolívares. También la TRM de Colombia.',
   ruta: '/tasa',
 })
 export const dynamic = 'force-dynamic' // siempre lee la última tasa, nunca cachea el HTML
@@ -26,7 +26,7 @@ export default async function TasaPage() {
       <TasaBoard initial={initial} marca={m.id === 'ecd' ? m.nombre : 'Syncsora'} />
       <section className="bg-[#14171C] px-4 pb-14 text-[#B9B5AB]">
         <div className="mx-auto w-full max-w-sm space-y-4 text-sm leading-relaxed">
-          <h2 className="text-base font-semibold text-[#E8E4DA]">Tasa BCV de hoy</h2>
+          <h2 className="text-base font-semibold text-[#E8E4DA]">Dólar BCV hoy: la tasa oficial</h2>
           <p>La tasa oficial del Banco Central de Venezuela (BCV) es la que se usa para cobrar en bolívares lo que se publica en dólares. Acá la ves al día, con la hora de la última actualización y un conversor rápido.</p>
           {PREGUNTAS.map(x => (
             <div key={x.p}>

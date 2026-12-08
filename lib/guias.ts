@@ -1,4 +1,4 @@
-import { DEFAULT_SHIPPING_TABLE } from '@/lib/mlShipping'
+import { DEFAULT_SHIPPING_TABLE, TABLA_ZOOM } from '@/lib/mlShipping'
 import { CASO_FINAL } from '@/lib/despegue'
 
 // Guías públicas (/guias, 02-12-2026, posicionamiento web). Cada guía responde UNA búsqueda real de vendedores de
@@ -24,9 +24,11 @@ export interface Guia {
 }
 
 const fmt = (n: number) => n.toLocaleString('de-DE')
-const TABLA_ENVIO = DEFAULT_SHIPPING_TABLE.map((t, i, a) => [
+// 08-12 (refuerzo de la guía de envío gratis): TEALCA y ZOOM lado a lado, de las mismas tablas que usa el sistema.
+const TABLA_ENVIO_DOBLE = DEFAULT_SHIPPING_TABLE.map((t, i, a) => [
   t.maxKg >= 999 ? `Más de ${fmt(a[i - 1].maxKg)} kg` : `Hasta ${fmt(t.maxKg)} kg`,
   `$${fmt(t.minPrice)}`,
+  `$${fmt(TABLA_ZOOM[i]?.minPrice ?? t.minPrice)}`,
 ])
 
 export const GUIAS: Guia[] = [
@@ -119,29 +121,53 @@ export const GUIAS: Guia[] = [
 
   {
     slug: 'envio-gratis-mercadoenvios-venezuela',
-    titulo: 'Envío gratis en MercadoEnvíos Venezuela: precio mínimo por peso',
-    descripcion: 'Tabla de precio mínimo por peso para mantener el envío gratis en MercadoEnvíos Venezuela, y cómo hacer promociones sin perderlo.',
-    resumen: 'En MercadoEnvíos Venezuela el envío gratis depende del peso del paquete y del precio: cada rango de peso tiene un precio mínimo. Si el precio final (con descuento) queda por debajo de ese mínimo, la publicación pierde el envío gratis.',
-    actualizada: '2026-12-02',
-    lectura: 4,
+    titulo: 'Envío gratis en MercadoLibre Venezuela: precio mínimo por peso (ZOOM y TEALCA)',
+    descripcion: 'Tabla de precio mínimo por peso para el envío gratis en MercadoEnvíos Venezuela, la diferencia entre ZOOM y TEALCA, qué pasa si no llegas y cómo hacer promociones sin perderlo.',
+    resumen: 'En MercadoEnvíos Venezuela el envío gratis depende del peso del paquete y del precio final: cada rango de peso tiene un precio mínimo, y ZOOM pide igual o más que TEALCA. Si el precio final (con descuento) queda por debajo del mínimo, la publicación pierde el envío gratis con esa empresa, y si no llega a ninguna, el comprador paga el envío al recibir (cobro a destino).',
+    actualizada: '2026-12-08',
+    lectura: 6,
     secciones: [
-      { h: 'Tabla de referencia', b: [
-        'Esta es la tabla que usamos (vigente desde octubre de 2026). MercadoLibre la actualiza de vez en cuando: si notas una diferencia, manda la de tu cuenta.',
-        { tabla: { cab: ['Peso del paquete', 'Precio mínimo para envío gratis'], filas: TABLA_ENVIO } },
+      { h: 'Cómo funciona el envío gratis en MercadoEnvíos Venezuela', b: [
+        'MercadoLibre Venezuela no da el envío gratis por un monto fijo: lo da según **el peso del paquete** y **el precio final** de la publicación. Cada rango de peso tiene su precio mínimo. Si tu precio llega a ese mínimo, el comprador ve «Envío gratis».',
+        'Cuenta el precio **final**, el que paga el comprador después de cualquier descuento o promoción. Un descuento puede quitarte el envío gratis sin que te des cuenta.',
+      ] },
+      { h: 'Tabla de precio mínimo por peso: TEALCA y ZOOM', b: [
+        'Esta es la tabla que usamos (vigente desde octubre de 2026). En algunos rangos ZOOM pide más que TEALCA. MercadoLibre la actualiza de vez en cuando: si tu cuenta muestra otra, guíate por la de tu cuenta.',
+        { tabla: { cab: ['Peso del paquete', 'Mínimo TEALCA', 'Mínimo ZOOM'], filas: TABLA_ENVIO_DOBLE } },
+        'Por eso una publicación puede quedar en tres estados: **envío gratis por ZOOM y TEALCA**, **envío gratis solo por TEALCA** (no llega al mínimo de ZOOM), o **sin envío gratis**.',
+      ] },
+      { h: 'Qué pasa si no llegas al mínimo', b: [
+        'Si el precio final no llega a ningún mínimo, el envío deja de ser gratis y lo paga el comprador al recibir (**cobro a destino**). La publicación se sigue vendiendo, pero compite peor contra las que sí tienen envío gratis.',
+        { nota: 'Si el comprador prefiere ZOOM y tu publicación solo llega al mínimo de TEALCA, díselo en las preguntas: con TEALCA sí tiene el envío gratis.' },
+      ] },
+      { h: 'El envío gratis también es un costo para ti', b: [
+        'Que el comprador no pague el envío no quiere decir que sea gratis para ti: MercadoLibre te cobra un costo por cada envío gratis. Súmalo, junto con la comisión, cuando calculas el precio y la ganancia de cada producto.',
       ] },
       { h: 'Por qué importa tanto', b: [
         'El envío gratis es de lo que más pesa cuando el comprador elige entre dos publicaciones parecidas. Perderlo por unos centavos de descuento suele costar más ventas de las que gana la promoción.',
       ] },
       { h: 'Promociones sin perder el envío gratis', b: [
-        'Antes de aplicar un descuento, calcula el **descuento máximo** que aguanta cada producto: el que deja el precio final justo en el mínimo de su rango de peso. Ejemplo: un producto de 0,8 kg publicado a $9 está en el rango «hasta 1 kg» (mínimo $7). El descuento máximo es de 22 %: con más, pierde el envío gratis.',
+        'Antes de aplicar un descuento, calcula el **descuento máximo** que aguanta cada producto: el que deja el precio final justo en el mínimo de su rango de peso. Ejemplo: un producto de 0,8 kg publicado a $9 está en el rango «hasta 1 kg» (mínimo $7 en TEALCA). El descuento máximo es de 22 %: con más, pierde el envío gratis.',
+        'Si quieres conservar también ZOOM, haz la cuenta con el mínimo de ZOOM, que en ese rango es más alto.',
         { nota: 'Pesa bien tus productos con el empaque. Un paquete de 1,05 kg ya está en el rango siguiente, con un mínimo más alto.' },
       ] },
       { h: 'Más unidades, más chances', b: [
         'Si un producto está por debajo del mínimo, a veces el carrito de 2 o 3 unidades sí lo alcanza. Pero ojo: al sumar unidades también sube el peso y puede saltar de rango. Hay que calcularlo unidad por unidad, no dividiendo.',
       ] },
+      { h: 'Errores comunes', b: [
+        { lista: [
+          '**Pesar el producto sin el empaque:** el rango lo decide el paquete como sale despachado.',
+          '**Hacer un descuento en lote sin mirar el peso:** a unos productos no les pasa nada y otros pierden el envío gratis.',
+          '**Olvidar que la promoción baja el precio:** mientras dura, puedes estar vendiendo sin envío gratis; cuando termina, el precio vuelve y el envío gratis también.',
+          '**Armar kits o packs sin recalcular:** el paquete pesa más y puede caer en un rango con un mínimo más alto.',
+        ] },
+      ] },
     ],
     preguntas: [
       { p: '¿Cuándo pierdo el envío gratis en MercadoEnvíos?', r: 'Cuando el precio final del producto (con el descuento aplicado) queda por debajo del precio mínimo que corresponde a su rango de peso.' },
+      { p: '¿Por qué tengo envío gratis por TEALCA y no por ZOOM?', r: 'Porque en algunos rangos de peso ZOOM pide un precio mínimo más alto que TEALCA. Si tu precio queda entre los dos mínimos, el envío gratis solo sale por TEALCA.' },
+      { p: '¿Quién paga el envío gratis en MercadoLibre Venezuela?', r: 'El comprador no paga el envío, pero MercadoLibre te cobra a ti un costo por ese envío. Por eso hay que sumarlo al calcular el precio.' },
+      { p: '¿Qué es cobro a destino?', r: 'Es cuando el envío no es gratis y el comprador lo paga al recibir el paquete. Pasa cuando el precio final no llega a ningún mínimo de envío gratis.' },
       { p: '¿El peso es el del producto o el del paquete?', r: 'El del paquete como sale despachado, con su empaque. Pesa siempre con la caja o la bolsa incluida.' },
       { p: '¿Cada cuánto cambia la tabla?', r: 'MercadoLibre la ajusta cada cierto tiempo. Esta es la que usamos desde octubre de 2026; si tu cuenta muestra otra, guíate por la de tu cuenta.' },
     ],

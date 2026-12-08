@@ -18,7 +18,7 @@ export function GET() {
     `- [Inicio](${SITIO}/): qué hacemos.`,
     `- [Planes y precios](${SITIO}/precios): ${PLANES.map(p => `${p.nombre} (${p.resumen.replace(/\.$/, '')})`).join('; ')}.`,
     `- [Cómo funciona](${SITIO}/como-funciona): cada parte del sistema con capturas (preguntas y mensajes con IA, calificaciones, guías ZOOM y TEALCA, reporte de guías, pagos de MercadoEnvíos, stock, inventario y Radar).`,
-    `- [Tasa BCV hoy](${SITIO}/tasa): tasa oficial del día.`,
+    `- [Dólar BCV hoy](${SITIO}/tasa): tasa oficial del BCV del día.`,
     `- [Programa Despegue](${SITIO}/despegue): 8 semanas de acompañamiento para vender en MercadoLibre Venezuela.`,
     `- [Prueba gratis 15 días](${APP}/registro)`,
     '',
