@@ -114,8 +114,8 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   Telegram a medio tapar, p. ej. con•••@gmail.com y @con•••; si escribiste el correo, se ve completo). Si no te llega el correo, mira en spam o promociones.
   Si tu cuenta no tiene correo ni Telegram, la pantalla te lo dice: si eres empleado, el administrador de tu empresa
   te pone una nueva en **Mi cuenta → Mi equipo → Cambiar contraseña**; si eres el administrador, escríbenos a Soporte por Telegram.
-- **Crear cuenta:** app.elcomerciantedigital.com/registro (nombre del negocio, tu nombre, un contacto —WhatsApp o
-  Telegram—, correo y contraseña). El **usuario se arma solo** desde tu correo (marcos.c@… → marcos.c; si ya existe,
+- **Crear cuenta:** app.elcomerciantedigital.com/registro (tu negocio, tu nombre, **WhatsApp o Telegram** en un solo
+  campo —un número o tu @usuario—, correo y contraseña; en el celular el botón se ve sin bajar, 09-12-2026). El **usuario se arma solo** desde tu correo (marcos.c@… → marcos.c; si ya existe,
   marcos.c2) y te lo muestra al crear la cuenta; entras con ese usuario **o con tu correo**. Lo ves en **Mi cuenta**.
   La página lista lo que trae la prueba (la IA responde sola tus preguntas, Mensajes, Pagos MercadoEnvíos, Despachos,
   Stock, Radar, Inventario Básico y los créditos de IA para probar; desde el 09-12-2026 también en el celular, en

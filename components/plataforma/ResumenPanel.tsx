@@ -188,7 +188,7 @@ interface Embudo {
   origen: string; campana: string | null; personas: number; empezaron: number; con_error: number; registros: number
   seg_mediana: number | null; campo_abandono: string | null
 }
-const CAMPO: Record<string, string> = { negocio: 'Negocio', nombre: 'Nombre', whatsapp: 'WhatsApp', telegram: 'Telegram', correo: 'Correo', clave: 'Contraseña' }
+const CAMPO: Record<string, string> = { negocio: 'Negocio', nombre: 'Nombre', whatsapp: 'WhatsApp', telegram: 'Telegram', contacto: 'WhatsApp o Telegram', correo: 'Correo', clave: 'Contraseña' }
 const pct = (n: number, de: number) => (de ? `${Math.round(n / de * 100)} %` : '—')
 const tiempo = (s: number | null) => (s == null ? '—' : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`)
 

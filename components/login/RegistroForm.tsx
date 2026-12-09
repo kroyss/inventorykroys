@@ -26,14 +26,24 @@ const INCLUYE = [
 // decía que el Inventario «se activa después». Texto = el de los planes (lib/modoCompleto.ts), no uno nuevo.
 const BASICO_DETALLE = INVENTARIO_BASICO.replace(/^Inventario Básico:\s*/, '')
 const EN_CELULAR = ['La IA responde sola', 'Pagos de MercadoEnvíos', 'Guías en un clic', 'Inventario Básico']
-type Campo = 'negocio' | 'nombre' | 'whatsapp' | 'correo' | 'clave'
+type Campo = 'negocio' | 'nombre' | 'contacto' | 'correo' | 'clave'
+/** 09-12 (el dueño, celular): WhatsApp y Telegram en UN campo. Solo números (y + ( ) -) = WhatsApp; con letras o @ =
+ *  usuario de Telegram. Al servidor le llegan como siempre (whatsapp / telegram), así /api/registro no cambia. */
+function separarContacto(v: string): { whatsapp: string; telegram: string } {
+  const t = v.trim().replace(/^https?:\/\/(www\.)?t\.me\//i, '@')
+  if (!t) return { whatsapp: '', telegram: '' }
+  return /^[+\d\s()-]+$/.test(t) ? { whatsapp: t, telegram: '' } : { whatsapp: '', telegram: t }
+}
 /** 09-12 (nada falla en silencio): antes frenaba el globito del navegador (en el de Facebook casi no se ve) y no nos
  *  enterábamos. Ahora cada campo dice qué le falta y queda anotado en el embudo («Revisa: clave»). */
 function validar(d: Record<string, string>): Partial<Record<Campo, string>> {
   const e: Partial<Record<Campo, string>> = {}
   if (!d.negocio.trim()) e.negocio = 'Escribe el nombre de tu negocio.'
   if (!d.nombre.trim()) e.nombre = 'Escribe tu nombre.'
-  if (!d.whatsapp.trim() && !d.telegram.trim()) e.whatsapp = 'Pon tu WhatsApp o tu Telegram (al menos uno).'
+  const { whatsapp, telegram } = separarContacto(d.contacto)
+  if (!whatsapp && !telegram) e.contacto = 'Pon tu WhatsApp o tu usuario de Telegram.'
+  else if (whatsapp && (whatsapp.replace(/\D/g, '').length < 7 || whatsapp.length > 20)) e.contacto = 'Revisa el número de WhatsApp (ejemplo: 0414 1234567).'
+  else if (telegram && !/^@?[A-Za-z0-9_]{1,32}$/.test(telegram)) e.contacto = 'Revisa tu usuario de Telegram (ejemplo: @usuario, sin espacios).'
   const correo = d.correo.trim()
   if (!correo) e.correo = 'Escribe tu correo.'
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) e.correo = 'Revisa el correo: falta algo (ejemplo: nombre@gmail.com).'
@@ -98,8 +108,10 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
-    const datos = Object.fromEntries(['negocio', 'nombre', 'correo', 'whatsapp', 'telegram', 'clave', 'sitio'].map(k => [k, String(f.get(k) ?? '')]))
-    const malos = validar(datos)
+    const leidos = Object.fromEntries(['negocio', 'nombre', 'correo', 'contacto', 'clave', 'sitio'].map(k => [k, String(f.get(k) ?? '')]))
+    const malos = validar(leidos)
+    const { contacto, ...resto } = leidos as Record<string, string>
+    const datos: Record<string, string> = { ...resto, ...separarContacto(contacto) }
     setErrores(malos)
     const primero = Object.keys(malos)[0]
     if (primero) {
@@ -127,7 +139,8 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
   const aviso = (c: Campo) => errores[c] ? <p id={`${c}-error`} className="mt-1 text-xs text-red-600">{errores[c]}</p> : null
   const marca_ = (c: Campo) => ({ 'aria-invalid': !!errores[c] || undefined, 'aria-describedby': errores[c] ? `${c}-error` : undefined })
   const borrar = (n: string) => { if (n in errores) setErrores(prev => { const resto = { ...prev }; delete resto[n as Campo]; return resto }) }
-  const campo = 'w-full border border-neutral-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-lime-600 focus:ring-2 focus:ring-lime-400/50 aria-[invalid=true]:border-red-400'
+  // 09-12: 16 px en el celular (con menos, iPhone y el navegador de Instagram hacen zoom al tocar la caja); 14 px en la computadora.
+  const campo = 'w-full border border-neutral-300 rounded-lg px-3 py-2 lg:py-2.5 text-base lg:text-sm bg-white focus:outline-none focus:border-lime-600 focus:ring-2 focus:ring-lime-400/50 aria-[invalid=true]:border-red-400'
   const etiqueta = 'block text-sm font-medium text-neutral-700 mb-1'
 
   return (
@@ -183,18 +196,18 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
       </aside>
 
       {/* Celular: franja negra con lo esencial */}
-      <header className="lg:hidden relative overflow-hidden bg-neutral-950 text-white px-6 py-6">
+      <header className="lg:hidden relative overflow-hidden bg-neutral-950 text-white px-5 py-4">
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 w-48 h-48 rounded-full border border-lime-400/20" />
         <p className="relative text-[11px] uppercase tracking-[0.18em] text-lime-400">15 días gratis</p>
-        <p className="relative mt-1 text-xl font-semibold leading-snug tracking-tight">{TITULO}</p>
-        <ul className="relative mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-neutral-200">
+        <p className="relative mt-1 text-lg min-[400px]:text-xl font-semibold leading-snug tracking-tight">{TITULO}</p>
+        <ul className="relative mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-neutral-200">
           {EN_CELULAR.map(t => <li key={t} className="flex items-center gap-1"><span className="text-lime-400" aria-hidden="true">✓</span>{t}</li>)}
         </ul>
-        <p className="relative mt-2 text-xs text-neutral-400">Sin tarjeta · {CREDITOS_PRUEBA} créditos de IA para probar. Los 15 días corren desde que te registras.</p>
       </header>
 
       {/* Formulario */}
-      <main className="flex flex-col items-center justify-center px-6 py-10 bg-neutral-50 lg:bg-white">
+      {/* 09-12: en el celular arriba (no centrado) y más apretado, para que el botón se vea sin bajar (iPhone y Android). */}
+      <main className="flex flex-col items-center justify-start lg:justify-center px-5 pt-5 pb-8 lg:px-6 lg:py-10 bg-neutral-50 lg:bg-white">
         <div className="w-full max-w-sm">
           {creada ? (
             <div role="status" className="rounded-2xl border border-lime-300 bg-lime-50 p-6">
@@ -207,33 +220,28 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
               </p>
             </div>
           ) : <>
-          <h2 className="text-2xl font-semibold text-neutral-900 tracking-tight">Crea tu cuenta</h2>
-          <p className="text-sm text-neutral-500 mt-1 mb-6">MercadoLibre Venezuela · prueba de 15 días.</p>
+          <h2 className="text-xl lg:text-2xl font-semibold text-neutral-900 tracking-tight">Crea tu cuenta</h2>
+          <p className="text-sm text-neutral-500 mt-0.5 mb-4 lg:mt-1 lg:mb-6">MercadoLibre Venezuela · prueba de 15 días.</p>
 
-          <form onSubmit={enviar} noValidate onInput={e => borrar((e.target as HTMLInputElement).name === 'telegram' ? 'whatsapp' : (e.target as HTMLInputElement).name)} onFocusCapture={e => tocoCampo((e.target as unknown as HTMLInputElement).name ?? "")} className="space-y-3.5">
-            <div>
-              <label htmlFor="negocio" className={etiqueta}>Nombre de tu negocio</label>
-              <input id="negocio" name="negocio" required maxLength={80} className={campo} {...marca_('negocio')} />
-              {aviso('negocio')}
-            </div>
-            <div>
-              <label htmlFor="nombre" className={etiqueta}>Tu nombre</label>
-              <input id="nombre" name="nombre" required maxLength={100} autoComplete="name" className={campo} {...marca_('nombre')} />
-              {aviso('nombre')}
-            </div>
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="whatsapp" className={etiqueta}>WhatsApp</label>
-                <input id="whatsapp" name="whatsapp" inputMode="tel" placeholder="0414 1234567" maxLength={20} autoComplete="tel" className={campo} {...marca_('whatsapp')} />
+          <form onSubmit={enviar} noValidate onInput={e => borrar((e.target as HTMLInputElement).name)} onFocusCapture={e => tocoCampo((e.target as unknown as HTMLInputElement).name ?? "")} className="space-y-3 lg:space-y-3.5">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <label htmlFor="negocio" className={etiqueta}>Tu negocio</label>
+                <input id="negocio" name="negocio" required maxLength={80} autoComplete="organization" className={campo} {...marca_('negocio')} />
+                {aviso('negocio')}
               </div>
-              <div>
-                <label htmlFor="telegram" className={etiqueta}>Telegram</label>
-                <input id="telegram" name="telegram" placeholder="@usuario" maxLength={33} autoCapitalize="none" spellCheck={false} className={campo} />
+              <div className="min-w-0">
+                <label htmlFor="nombre" className={etiqueta}>Tu nombre</label>
+                <input id="nombre" name="nombre" required maxLength={100} autoComplete="name" className={campo} {...marca_('nombre')} />
+                {aviso('nombre')}
               </div>
             </div>
-            {errores.whatsapp
-              ? <p id="whatsapp-error" className="-mt-2 text-xs text-red-600">{errores.whatsapp}</p>
-              : <p className="-mt-2 text-xs text-neutral-400">WhatsApp o Telegram: al menos uno.</p>}
+            <div>
+              <label htmlFor="contacto" className={etiqueta}>WhatsApp o Telegram</label>
+              <input id="contacto" name="contacto" placeholder="0414 1234567 o @usuario" maxLength={40} autoComplete="tel"
+                autoCapitalize="none" autoCorrect="off" spellCheck={false} className={campo} {...marca_('contacto')} />
+              {aviso('contacto')}
+            </div>
             <div>
               <label htmlFor="correo" className={etiqueta}>Correo</label>
               <input id="correo" name="correo" type="email" required maxLength={120} autoComplete="email" className={campo} {...marca_('correo')} />
@@ -243,7 +251,7 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
               <label htmlFor="clave" className={etiqueta}>Contraseña</label>
               <div className="relative">
                 <input id="clave" name="clave" type={verClave ? 'text' : 'password'} required minLength={8} maxLength={72}
-                  autoComplete="new-password" className={`${campo} pr-11`} {...marca_('clave')} />
+                  autoComplete="new-password" placeholder="Mínimo 8 caracteres" className={`${campo} pr-11`} {...marca_('clave')} />
                 <button type="button" onClick={() => setVerClave(v => !v)}
                   aria-label={verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'} title={verClave ? 'Ocultar' : 'Mostrar'}
                   className="absolute inset-y-0 right-0 px-3 flex items-center text-neutral-400 hover:text-neutral-700">
@@ -254,7 +262,7 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
                   </svg>
                 </button>
               </div>
-              {aviso('clave') ?? <p className="mt-1 text-xs text-neutral-400">Mínimo 8 caracteres.</p>}
+              {aviso('clave')}
             </div>
             {/* Trampa para bots: una persona no la ve ni la llena. */}
             <input name="sitio" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
@@ -264,9 +272,10 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
             )}
 
             <button type="submit" disabled={loading}
-              className="w-full bg-lime-400 text-neutral-950 py-2.5 rounded-lg text-sm font-semibold hover:bg-lime-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+              className="w-full bg-lime-400 text-neutral-950 py-3 lg:py-2.5 rounded-lg text-base lg:text-sm font-semibold hover:bg-lime-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
               {loading ? 'Creando tu cuenta…' : 'Empezar mi prueba gratis'}
             </button>
+            <p className="lg:hidden text-center text-xs text-neutral-500">Sin tarjeta · {CREDITOS_PRUEBA} créditos de IA para probar · los 15 días corren desde que te registras.</p>
             <LineaLegal accion="Al crear tu cuenta" className="text-center" />
           </form>
 

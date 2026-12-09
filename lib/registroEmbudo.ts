@@ -10,7 +10,7 @@ export const EVENTOS = ['vista', 'empezo', 'error', 'salio', 'registro'] as cons
 export type EventoRegistro = typeof EVENTOS[number]
 
 /** Campos del formulario que pueden quedar como «último campo que tocó». */
-export const CAMPOS = ['negocio', 'nombre', 'whatsapp', 'telegram', 'correo', 'clave'] as const
+export const CAMPOS = ['negocio', 'nombre', 'whatsapp', 'telegram', 'contacto', 'correo', 'clave'] as const   // 09-12: + contacto (WhatsApp o Telegram en uno)
 
 export const ROBOT = /bot|crawl|spider|facebookexternalhit|preview|headless|lighthouse/i
 
