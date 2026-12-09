@@ -188,6 +188,9 @@ export async function revisarStockCuenta(db: Pool, conexionId: number) {
   if (sinLeer.length) console.error('[alertas stock] sin leer', conexionId, sinLeer.length)
   // El catálogo quedó leído entero con esta misma pasada: se cierra igual que la de 6 h y se anota como hecha.
   await cerrarPasadaCatalogo(db, conexionId, inicio, sinLeer)
+  // 09-12 (mig. 218): solo cuentas de Colombia, cuáles están en Full (en Venezuela no hace nada).
+  await (await import('@/lib/fullCO')).marcarFullCuenta(db, conexionId)
+    .catch(e => console.error('[full co] marcar', conexionId, e instanceof Error ? e.message : e))
   await db.query(`UPDATE ml_conexiones SET catalogo_at = NOW() WHERE id = $1`, [conexionId])
   return { publicaciones }
 }

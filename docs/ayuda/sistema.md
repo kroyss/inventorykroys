@@ -717,6 +717,9 @@ Lo que vendiste en los últimos 30 días y se **agotó** o está **por agotarse*
   como stock nuevo, y arriba el botón **Comparar con inventario →**: aquí ves **lo que dice MercadoLibre**; compararlo
   con tu inventario y arreglarlo en un clic está en **Publicaciones → Stock vs inventario** (dos pantallas a propósito).
 - «MercadoLibre la frenó (en revisión)»: ML la tiene en revisión; hay que verla en MercadoLibre.
+- **📦 En Full (Colombia, 09-12-2026):** en Full el stock es lo que hay en la bodega de MercadoLibre y solo cambia
+  cuando envías mercancía a Full, así que el sistema no ofrece cambiarlo («Lo repone ML») ni lo intenta en los cambios
+  en lote: avisa «Está en Full». En Venezuela no existe Full y nada cambia.
 
 **Video:** «Calificaciones y Stock».
 

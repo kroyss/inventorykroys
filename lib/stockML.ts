@@ -13,6 +13,7 @@ import { empresaConPromociones, sqlPesoPublicacion } from '@/lib/promocionesSesi
 import { huecoVariasUnidades, type HuecoUnidades } from '@/lib/mlShipping'
 import { leerTablasEnvio } from '@/lib/mlShippingDb'
 import { sinEnteraVieja } from '@/lib/vinculoEntero'
+import { publicacionEnFull, MENSAJE_FULL } from '@/lib/fullCO'
 
 interface ItemML {
   id: string; title: string; status: string; sub_status?: string[]; available_quantity: number; thumbnail?: string
@@ -176,8 +177,11 @@ export async function aplicarCambio(db: Pool, c: Cambio, opc: { reactivar: boole
   let error: string | undefined
   let reactivada = false
   let despues: PubStock | null = null
+  // 09-12 (mig. 218): en Full ML no deja cambiar el stock. Solo se pregunta en cuentas de Colombia (Venezuela sigue igual).
+  const enFull = !demo && c.cantidad != null && await publicacionEnFull(db, conexionId, c.item_id)
+  if (enFull) error = MENSAJE_FULL
 
-  if (!demo) {
+  if (!demo && !enFull) {
     try {
       if (c.cantidad != null) {
         const ruta = c.variante_id ? `/items/${c.item_id}/variations/${c.variante_id}` : `/items/${c.item_id}`

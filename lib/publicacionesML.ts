@@ -11,6 +11,7 @@
 import type { Pool } from 'pg'
 import { mlFetch, ErrorML, tokenVigente, CuentaDemo, ML_API } from '@/lib/ml'
 import { componer, caracteresNoPermitidos, MAX_DESCRIPCION } from '@/lib/descripcionTexto'
+import { MENSAJE_FULL } from '@/lib/fullCO'
 import { plantillasDe, separacionDe, guardarSeparacion } from '@/lib/lotesPublicaciones'
 
 // ── Lo que devuelve ML ──
@@ -244,7 +245,11 @@ export async function guardarPublicacion(db: Pool, itemId: string, c: CambiosPub
     }
   } else {
     if (precioCambia) { body.price = c.precio; partes.push('precio'); antes.precio = it.price }
-    if (c.stock !== undefined && c.stock !== it.available_quantity) { body.available_quantity = c.stock; partes.push('stock'); antes.stock = it.available_quantity }
+    if (c.stock !== undefined && c.stock !== it.available_quantity) {
+      // 09-12 (mig. 218): en Full ML no deja cambiar el stock. Solo cuentas de Colombia (en MLV no hay Full).
+      if (it.shipping?.logistic_type === 'fulfillment' && it.id && !it.id.startsWith('MLV')) errores.push({ parte: 'stock', mensaje: MENSAJE_FULL })
+      else { body.available_quantity = c.stock; partes.push('stock'); antes.stock = it.available_quantity }
+    }
   }
 
   // Si algo no se puede mandar, no se manda nada (para no dejar la publicación a medias).

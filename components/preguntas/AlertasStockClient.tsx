@@ -21,6 +21,8 @@ interface Fila {
   ultima_agotada_at: string | null; cuenta: string
   pausada_desde?: string | null   // migración 101: pausada a mano (con stock)
   sub_status?: string | null      // migración 111: motivo de ML (vacío = la pausó el vendedor)
+  /** 09-12 (mig. 218, solo Colombia): en Full el stock lo maneja ML; no se ofrece cambiarlo. */
+  en_full?: boolean
   caliente: boolean; descartada_at: string | null   // migración 087: en caliente (suma al aviso) / quitada a mano
   inventario?: number | null      // lo que hay en el inventario del producto vinculado (solo empresas con inventario; 28-10 en las 3 vistas)
   sugerido?: number | null        // 17-11, inventario al día: lo que sugiere Stock en ML para esta publicación (mismo reparto)
@@ -231,11 +233,11 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
     // línea y el estado se salía del margen. Desde sm: una sola línea en el orden del código (sm:order-none).
     <li key={`${f.item_id}-${f.variante_id}`} className="px-4 py-2.5 flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2">
       {datos?.puedeStock && vista === 'pausadas' && (
-        <input type="checkbox" checked={selP.has(clave(f))} onChange={() => alternarP(f)} disabled={frenadaPorML(f) || sinStockML(f)}
-          title={frenadaPorML(f) ? 'MercadoLibre la frenó: revísala en MercadoLibre' : sinStockML(f) ? 'Tiene 0 en ML: ponle stock con ✎' : 'Marcar para reactivar'}
+        <input type="checkbox" checked={selP.has(clave(f))} onChange={() => alternarP(f)} disabled={frenadaPorML(f) || sinStockML(f) || !!f.en_full}
+          title={f.en_full ? 'Está en Full: la maneja MercadoLibre' : frenadaPorML(f) ? 'MercadoLibre la frenó: revísala en MercadoLibre' : sinStockML(f) ? 'Tiene 0 en ML: ponle stock con ✎' : 'Marcar para reactivar'}
           className="order-5 sm:order-none w-4 h-4 accent-neutral-900 shrink-0" />
       )}
-      {datos?.puedeStock && vista !== 'pausadas' && (
+      {datos?.puedeStock && vista !== 'pausadas' && !f.en_full && (
         <input type="checkbox" checked={marcadas.has(clave(f))} onChange={() => alternar(f)} disabled={(nuevo[clave(f)] ?? '') === ''}
           title={(nuevo[clave(f)] ?? '') === '' ? 'Escribe primero el stock nuevo' : 'Incluir en la actualización'}
           className="order-5 sm:order-none w-4 h-4 accent-neutral-900 shrink-0" />
@@ -260,11 +262,16 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
         <p className="text-xs text-neutral-500 truncate">
           {f.cuenta} · {f.item_id}
           {f.estado === 'paused' && <span className="text-amber-700"> · pausada por ML{sinStockML(f) ? ' al quedar en 0' : ''}</span>}
+          {f.en_full && <span className="ml-1.5 inline-block rounded-full bg-violet-50 px-1.5 py-px text-[11px] font-medium text-violet-800 ring-1 ring-inset ring-violet-200 align-middle"
+            title="El stock es lo que hay en la bodega de MercadoLibre: cambia cuando envías mercancía a Full. No se cambia desde aquí.">📦 En Full</span>}
           {vista === 'pausadas' && frenadaPorML(f) && <span className="text-red-600"> · MercadoLibre la frenó (en revisión): revísala en ML</span>}
         </p>
         {resultado[clave(f)] && !resultado[clave(f)].ok && <p className="text-xs text-red-600">{resultado[clave(f)].error}</p>}
       </div>
-      {datos?.puedeStock && vista !== 'pausadas' && (
+      {datos?.puedeStock && vista !== 'pausadas' && f.en_full && (
+        <span className="order-6 sm:order-none w-20 shrink-0 text-right text-[11px] leading-tight text-violet-700" title="Se repone enviando mercancía a Full desde MercadoLibre">Lo repone ML</span>
+      )}
+      {datos?.puedeStock && vista !== 'pausadas' && !f.en_full && (
         <input inputMode="numeric" value={nuevo[clave(f)] ?? ''} onChange={e => escribir(f, e.target.value)} placeholder="Nuevo"
           aria-label={`Stock nuevo de ${f.titulo}`}
           title={pasaInventario(f) ? `Más de lo que tienes en inventario (${f.inventario})` : undefined}
@@ -273,7 +280,7 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
       {/* "Volver a avisar" solo si la quitaron a mano y todavía está dentro de los 7 días (si no, ya es vieja). */}
       {/* Columna de ancho fijo (con o sin botón) para que el stock y el estado queden alineados. */}
       <div className={`order-7 sm:order-none ml-auto sm:ml-0 shrink-0 flex items-center justify-end gap-1.5 ${vista === 'pausadas' && datos?.puedeStock ? 'sm:w-64' : 'sm:w-32'}`}>
-        {vista === 'pausadas' && datos?.puedeStock && !frenadaPorML(f) && <>
+        {vista === 'pausadas' && datos?.puedeStock && !frenadaPorML(f) && !f.en_full && <>
           <button type="button" onClick={() => setStockDe(f)} title="Cambiar el stock (y reactivar) en MercadoLibre" aria-label="Cambiar stock"
             className={`inline-flex items-center rounded-full border px-2 py-1 text-xs ${sinStockML(f) ? 'border-emerald-300 font-medium text-emerald-700 hover:bg-emerald-50' : 'border-neutral-300 text-neutral-600 hover:border-neutral-500'}`}>
             ✎{sinStockML(f) && ' Poner stock'}</button>

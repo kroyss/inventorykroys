@@ -65,7 +65,7 @@ export async function GET(req: NextRequest) {
     const [{ rows }, { rows: [n] }, { rows: [rev] }, alDia] = await Promise.all([
       s.db.query(
         `SELECT a.item_id, a.variante_id::text, a.titulo, a.variante, a.disponible, a.estado, a.permalink, a.imagen,
-                a.agotada_desde, a.bajo_desde, a.ultima_agotada_at, a.pausada_desde, a.sub_status, c.nickname AS cuenta,
+                a.agotada_desde, a.bajo_desde, a.ultima_agotada_at, a.pausada_desde, a.sub_status, a.en_full, c.nickname AS cuenta,
                 ${caliente} AS caliente, a.descartada_at, ${llegada} AS llegada${conInventario ? `, ${SQL_LLEGO_AT} AS llego_at, ${SQL_LLEGO_REF} AS llego_ref` : ''}${conInventario ? `, ${SQL_INVENTARIO_FILA} AS inventario, ${SQL_ENTERA_VARIANTES} AS entera_variantes, ${SQL_N_PUBS} AS n_pubs` : ''}
          FROM ml_stock_alertas a JOIN ml_conexiones c ON c.id = a.conexion_id
          WHERE ${filtro} AND ($1::int IS NOT NULL)${soloCuenta('a.conexion_id', cv)} ORDER BY ${conLlegada ? `${llegada} DESC, ` : ''}${caliente} DESC, ${orden}, a.titulo LIMIT 500`, [umbral]),
