@@ -69,7 +69,8 @@ export async function pendientesApi(db: Pool) {
   let enEquipo = 0
   for (const r of rows) {
     if (r.en_equipo) { enEquipo++; continue }
-    const nombre = (porVenta ? r.cuenta_venta : cuentaDe(r.remitente, config.cuentas, remitenteDefault)?.nombre) ?? 'Sin cuenta'
+    // 09-12: si el remitente no coincide con ninguna cuenta escrita, cuenta la de la venta (igual que al reportar).
+    const nombre = (porVenta ? r.cuenta_venta : cuentaDe(r.remitente, config.cuentas, remitenteDefault)?.nombre ?? r.cuenta_venta) ?? 'Sin cuenta'
     porCuenta[nombre] = (porCuenta[nombre] ?? 0) + 1
   }
   return { porCuenta, enEquipo, total: rows.length - enEquipo, problemas: problemasConfig(config) }
@@ -143,11 +144,11 @@ export async function reportarLote(db: Pool, opciones: { simular: boolean; limit
       if (!simular) await db.query(`UPDATE despacho_etiquetas SET reporte_tomado_at = NULL WHERE id = $1`, [e.id])
     }
 
-    if (!porVenta && !cuenta) {
-      await soltar()
-      procesados.push({ ...base, resultado: 'ERROR', detalle: 'El remitente no coincide con ninguna cuenta del Reportador', mensaje: null })
-      continue
-    }
+    // 09-12 (el dueño: «bug general»): antes, con cuentas escritas a mano, un remitente que no coincidía con ninguna
+    // (p. ej. una cuenta de ML conectada después, VAPERK con remitente «VANESSA BECERRA») daba ERROR y la guía no salía
+    // nunca. Ahora sale desde la cuenta de SU venta, como sin cuentas escritas; la página {pagina} es la oficial de esa
+    // cuenta. Si la venta no es de una cuenta conectada, buscarOrden no la encuentra y queda para el escritorio (abajo).
+    const desdeVenta = porVenta || !cuenta
     // Modo demostración (lib/demo.ts): queda como enviado, sin escribirle a nadie en MercadoLibre.
     if (demo) {
       const mensaje = mensajeEnvio(elegirPlantilla(), config.bloque, paginaDe(cuenta, base.cuenta), base.guia, base.carrier, e.agencia)
@@ -164,7 +165,7 @@ export async function reportarLote(db: Pool, opciones: { simular: boolean; limit
         continue
       }
       base.cuenta ??= orden.cuenta
-      const mensaje = mensajeEnvio(elegirPlantilla(), config.bloque, paginaDe(cuenta, porVenta ? orden.cuenta : null), base.guia, base.carrier, e.agencia)
+      const mensaje = mensajeEnvio(elegirPlantilla(), config.bloque, paginaDe(cuenta, desdeVenta ? orden.cuenta : null), base.guia, base.carrier, e.agencia)
 
       const [antes, deIA] = await Promise.all([
         mensajesDeOrden(db, orden.conexionId, orden.orden),

@@ -426,8 +426,8 @@ function EditorConfig({ config, original, sugerida, limite, conectadas, onChange
         <div>
           <h3 className="text-xs font-semibold text-neutral-600 mb-1">Cuentas por remitente</h3>
           <p className="text-xs text-neutral-500 mb-2">
-            Cada envío va a la cuenta cuyo <b>remitente</b> (en la etiqueta) empieza con el texto indicado. Si quitas todas, cada envío
-            sale desde la cuenta de MercadoLibre de su venta{conectadas.length ? ` (${conectadas.join(', ')})` : ''}.
+            Cada envío va a la cuenta cuyo <b>remitente</b> (en la etiqueta) empieza con el texto indicado. El que no coincide con
+            ninguna, y todos si las quitas, sale desde la cuenta de MercadoLibre de su venta{conectadas.length ? ` (${conectadas.join(', ')})` : ''}.
           </p>
           {cuentasEditor}
         </div>

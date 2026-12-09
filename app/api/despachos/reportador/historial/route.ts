@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
     const [config, remitenteDefault] = await Promise.all([leerConfig(db), remitenteConfigurado(db)])
     const porVenta = cuentaPorVenta(config)
     const envios = rows.map(({ cuenta_venta, ...r }) => ({
-      ...r, cuenta: (porVenta ? cuenta_venta : cuentaDe(r.remitente, config.cuentas, remitenteDefault)?.nombre) ?? null,
+      ...r, cuenta: (porVenta ? cuenta_venta : cuentaDe(r.remitente, config.cuentas, remitenteDefault)?.nombre ?? cuenta_venta) ?? null,   // 09-12: sin coincidir → la de la venta
     }))
     return NextResponse.json({ meses, mes, envios })
   } catch (err) {

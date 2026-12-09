@@ -1215,6 +1215,9 @@ Le escribe a cada comprador su **número de guía** por MercadoLibre, después d
    bloquear el teléfono. Antes de cada envío revisa la conversación para no repetirle la guía a nadie. Opción
    «Reportar solo al cerrar la jornada» (si la jornada solo tuvo canceladas, apartadas o entregas personales, no se
    arranca: no hay a quién avisar).
+   Cada guía sale desde la cuenta de MercadoLibre de su venta. Si tienes **cuentas por remitente** escritas a mano
+   (configuración vieja) y el remitente de una guía no coincide con ninguna —por ejemplo, una cuenta que conectaste
+   después—, esa guía también sale desde la cuenta de su venta (antes daba «El remitente no coincide…», 09-12-2026).
 
 **Mensajes:** puedes tener varias versiones (se elige una al azar por comprador) y un texto final que se agrega a
 todas (ej. «¡Gracias por comprar en MI TIENDA!»). **MercadoLibre rechaza links de Facebook** (incluso acortados);
