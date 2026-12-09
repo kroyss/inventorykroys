@@ -53,7 +53,7 @@ const bs = (n: number) => `Bs ${n.toLocaleString('de-DE', { minimumFractionDigit
 /** Plataforma → Cuentas y cobros (12-11, el dueño): cuánto entra, quién paga, quién vence (y si usa el sistema) y los pagos. */
 // 14-11 (el dueño): todo vive en el panel lateral «Pagos» (PanelPagos, abajo), que se abre desde «cobrado este mes» en
 // Clientes y desde el botón del aviso de Telegram. modo 'pendientes' = por revisar · 'pagados' = los ya revisados
-// (quién pagó, qué y hasta cuándo) · 'datos' = Pago Móvil y Binance que ve el cliente.
+// (quién pagó, qué y hasta cuándo) · 'datos' = Pago Móvil que ve el cliente (Binance quitado 09-12).
 // Vencen y Pagando como listas aparte se quitaron: son los filtros «Por vencer» y «Pagando» de la lista de clientes.
 // 27-11: `compacto` = dentro del botón de Ayuda (panel angosto): tarjeta en columna y sin aviso de «no hay pagos».
 export default function CobrosPanel({ inicial = null, onCambio, onAbrir, modo, compacto = false }: {
@@ -191,13 +191,6 @@ export default function CobrosPanel({ inicial = null, onCambio, onAbrir, modo, c
                   onChange={e => setEditarDatos({ ...editarDatos, pago_movil: { ...editarDatos.pago_movil, [c]: e.target.value } })} />
               ))}
             </div>
-            <div className="space-y-1">
-              <p className="font-medium">Binance</p>
-              {(['id', 'nombre', 'correo', 'moneda'] as const).map(c => (
-                <input key={c} value={editarDatos.binance[c]} placeholder={c} className={campo}
-                  onChange={e => setEditarDatos({ ...editarDatos, binance: { ...editarDatos.binance, [c]: e.target.value } })} />
-              ))}
-            </div>
             <div className="sm:col-span-2 flex gap-2">
               <button onClick={guardarDatos} className="rounded bg-neutral-900 px-3 py-1 text-sm text-white">Guardar</button>
               <button onClick={() => setEditarDatos(null)} className="text-sm text-neutral-500">Cancelar</button>
@@ -206,7 +199,6 @@ export default function CobrosPanel({ inicial = null, onCambio, onAbrir, modo, c
         ) : (
           <div className="rounded-xl border border-neutral-200 bg-white p-3 text-sm grid gap-1 sm:grid-cols-2">
             <p><b>Pago Móvil:</b> {d.datos.pago_movil.banco} · {d.datos.pago_movil.telefono} · C.I. {d.datos.pago_movil.cedula}</p>
-            <p><b>Binance:</b> ID {d.datos.binance.id} ({d.datos.binance.nombre}) · {d.datos.binance.correo} · {d.datos.binance.moneda}</p>
           </div>
         )}
       </section>}

@@ -152,7 +152,7 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   gratis** («¡Pruébalo gratis!», también en la página de inicio y en los precios del Radar). Después se paga el mes:
   **$20 al mes** (hasta el 31 de enero de 2027, **$14**, −30%), y ese mes tienes el **Radar PRO todos los días**. Mientras no
   pagas, al entrar al Radar ves 5 productos de ejemplo y el botón **Pagar y activar**, que te lleva a **Mi plan**
-  (app.elcomerciantedigital.com/renovar) con tu mismo usuario y contraseña; pagas por Pago Móvil o Binance y, cuando
+  (app.elcomerciantedigital.com/renovar) con tu mismo usuario y contraseña; pagas por Pago Móvil y, cuando
   lo confirmamos, se abre el Radar completo. Al vencer el mes vuelve la pantalla de pago; si pagas antes, el mes nuevo
   se suma a continuación. Solo hay pago mensual. Desde 5 días antes del vencimiento, el Radar avisa arriba «Tu mes de
   Radar vence en N días».
@@ -203,7 +203,7 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
   - El **primer plan** que contratas regala créditos según tus ventas: 500, 1.000, 1.500 o 2.500 (tabla de arriba),
     **una sola vez**. Renovar, cambiar de plan, pausar o reactivar no vuelve a dar créditos; lo que te quede sigue ahí.
   - **Recargas** (no vencen): 500 por $4, 2.000 por $15, 5.000 por $35. Se compran en **Mi plan → Créditos de IA**,
-    igual que se paga el plan (Pago Móvil o Binance + captura); al confirmar el pago se suman al saldo y llega aviso.
+    igual que se paga el plan (Pago Móvil + captura); al confirmar el pago se suman al saldo y llega aviso.
   - El contador (en Preguntas y Mensajes) dice cuántos te quedan. Cuando queda el **10%** y cuando **se acaban** sale un
     aviso arriba en el sistema y le llega un Telegram al administrador (con el botón Recargar, que abre Mi plan directo en **Créditos de IA**; si la cuenta está vencida abre en Plan,
     porque primero hay que pagar el plan). El aviso es corto («Sin créditos de IA: la IA dejó de responder sola» o «Te
@@ -247,9 +247,9 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
      **Mejorar mi plan** (pasar a uno más caro desde hoy: pagas solo la diferencia por mes, con el mismo descuento que
      tiene tu plan, por los días que le quedan; la fecha de vencimiento no cambia y ahí renuevas ya con el nuevo).
      Para **bajar de plan**, elige el otro al renovar (no hay devolución de lo ya pagado).
-  2. Pagas por **Pago Móvil** (en bolívares, a tasa BCV del día: el monto ya sale convertido) o **Binance** (USDT).
+  2. Pagas por **Pago Móvil** (en bolívares, a tasa BCV del día: el monto ya sale convertido) (por ahora es la única forma de pago).
      El monto a pagar sale grande, y los datos tienen botón de copiar.
-  3. Tocas **Ya pagué**: escribes la referencia (en Binance, el ID de la orden), la fecha y adjuntas la captura
+  3. Tocas **Ya pagué**: escribes la referencia, la fecha y adjuntas la captura
      (con el botón, arrastrándola o pegándola con Ctrl+V; ves la miniatura antes de enviar).
   El pago queda **En revisión**: lo confirmamos a mano y, al aprobarlo, tu plan se activa o renueva solo y lo ves
   como **Pago aprobado · activo hasta dd/mm** (y por Telegram, si lo tienes conectado). Si algo no cuadra, ves el

@@ -39,7 +39,7 @@ const Reporte = z.object({
   radar_pro: z.string().optional(),   // '1' = Radar PRO junto con el plan (12-11)
   plan: z.enum(['esencial', 'automatizaciones', 'completo']),
   ciclo: z.enum(['mensual', 'trimestral']),
-  metodo: z.enum(['pago_movil', 'binance']),
+  metodo: z.enum(['pago_movil'], { message: 'Solo se paga por Pago Móvil' }),  // Binance quitado 09-12
   referencia: z.string().trim().min(3, 'Escribe la referencia del pago').max(80),
   fecha_pago: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida'),
 })

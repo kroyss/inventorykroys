@@ -1,7 +1,7 @@
 'use client'
 
 // Mi plan (02-11-2026, migración 141): el cliente ve su estado y lo que paga según sus ventas, paga por Pago Móvil o
-// Binance, adjunta la captura y la referencia, y sigue el estado de su pago. El dueño lo aprueba en Plataforma → Cobros.
+// (Binance quitado 09-12: solo Pago Móvil), adjunta la captura y la referencia, y sigue el estado de su pago. El dueño lo aprueba en Plataforma → Cobros.
 // `acceso`: entra desde /renovar (cuenta vencida, sin sesión) con el acceso firmado de /api/mi-plan/entrar.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CobroFila, SituacionPlan } from '@/lib/cobros'
@@ -75,7 +75,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
   const [compra, setCompra] = useState<'plan' | 'radar_pro' | 'upgrade' | 'recarga' | 'radar_mes'>('plan')
   const [paquete, setPaquete] = useState(0)
   const [mejora, setMejora] = useState<string>('')
-  const [metodo, setMetodo] = useState<'pago_movil' | 'binance'>('pago_movil')
+  const metodo = 'pago_movil' as const
   const [referencia, setReferencia] = useState('')
   const [fecha, setFecha] = useState(hoyLocal())
   const [archivo, setArchivo] = useState<File | null>(null)
@@ -179,7 +179,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
 
   const enviar = async () => {
     setError(null)
-    if (referencia.trim().length < 3) { setError(metodo === 'binance' ? 'Escribe el ID de la orden de Binance' : 'Escribe la referencia del pago'); return }
+    if (referencia.trim().length < 3) { setError('Escribe la referencia del pago'); return }
     if (!archivo) { setError('Adjunta la captura del pago'); return }
     setEnviando(true)
     const f = new FormData()
@@ -224,7 +224,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
         <section className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <p className="font-semibold">⏳ Tu pago está en revisión</p>
           <p className="mt-1">{titulo(s.ultimo)} · {fmtUsd(s.ultimo.monto_usd)}{s.ultimo.monto_bs ? ` (${fmtBs(s.ultimo.monto_bs)})` : ''} · {METODO[s.ultimo.metodo]} ref. {s.ultimo.referencia}</p>
-          <p className="mt-1 text-xs">Lo confirmamos a mano en el banco o en Binance y te avisamos. {acceso ? 'Al aprobarlo tu cuenta se reactiva sola y vuelves a entrar normal.' : 'Mientras tanto tu cuenta sigue funcionando.'}</p>
+          <p className="mt-1 text-xs">Lo confirmamos a mano en el banco y te avisamos. {acceso ? 'Al aprobarlo tu cuenta se reactiva sola y vuelves a entrar normal.' : 'Mientras tanto tu cuenta sigue funcionando.'}</p>
         </section>
       ) : s.ultimo.estado === 'rechazado' ? (
         <section className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
@@ -492,39 +492,25 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
           {/* 2 · Paga */}
           <section className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
             <Titulo n={2}>Paga</Titulo>
-            <div className="grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 text-sm" role="radiogroup" aria-label="Cómo pagas">
-              {(['pago_movil', 'binance'] as const).map(m => (
-                <button key={m} type="button" role="radio" aria-checked={metodo === m} onClick={() => setMetodo(m)}
-                  className={`rounded-lg px-3 py-1.5 font-medium transition ${metodo === m ? 'bg-white text-sky-800 shadow-sm' : 'text-neutral-600 hover:text-neutral-900'}`}>{METODO[m]}</button>
-              ))}
-            </div>
+            <p className="text-sm text-neutral-600">Por <b>Pago Móvil</b>, en bolívares a tasa BCV del día.</p>
             {/* El monto exacto, grande y con copiar (12-11). */}
             <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3">
               <div>
                 <p className="text-xs font-medium text-sky-800">Monto a pagar</p>
                 <p className="text-2xl font-bold text-sky-950 num">
-                  {metodo === 'pago_movil' ? (bs ? fmtBs(bs) : 'Sin tasa BCV hoy') : `${total} ${s.datos.binance.moneda}`}
+                  {bs ? fmtBs(bs) : 'Sin tasa BCV hoy'}
                 </p>
-                {metodo === 'pago_movil' && bs && s.tasaBcv && (
+                {bs && s.tasaBcv && (
                   <p className="text-[11px] text-sky-800/70 num">{fmtUsd(total)} × tasa BCV {s.tasaBcv.toLocaleString('de-DE', { maximumFractionDigits: 2 })}</p>
                 )}
               </div>
-              {(metodo === 'binance' || bs) && <Copiar texto={metodo === 'pago_movil' ? fmtBs(bs!).replace(/^Bs /, '') : String(total)} />}
+              {bs && <Copiar texto={fmtBs(bs).replace(/^Bs /, '')} />}
             </div>
-            {metodo === 'pago_movil' ? (
-              <div>
+            <div>
                 <Dato etiqueta="Banco" valor={s.datos.pago_movil.banco} copiar={false} />
                 <Dato etiqueta="Teléfono" valor={s.datos.pago_movil.telefono} />
                 <Dato etiqueta="Cédula" valor={s.datos.pago_movil.cedula} />
-              </div>
-            ) : (
-              <div>
-                <Dato etiqueta="Binance Pay ID" valor={s.datos.binance.id} />
-                <Dato etiqueta="Nombre" valor={s.datos.binance.nombre} copiar={false} />
-                <Dato etiqueta="Correo" valor={s.datos.binance.correo} />
-                <p className="text-xs text-neutral-500 py-1">Solo {s.datos.binance.moneda}.</p>
-              </div>
-            )}
+            </div>
           </section>
 
           {/* 3 · Ya pagué */}
@@ -532,9 +518,9 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
             <Titulo n={3}>Ya pagué</Titulo>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm">
-                <span className="text-neutral-600">{metodo === 'binance' ? 'ID de la orden (Binance)' : 'Referencia del pago'}</span>
+                <span className="text-neutral-600">Referencia del pago</span>
                 <input value={referencia} onChange={e => setReferencia(e.target.value)} maxLength={80}
-                  className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100" placeholder={metodo === 'binance' ? 'Ej.: 3189...' : 'Ej.: 001234'} />
+                  className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100" placeholder="Ej.: 001234" />
               </label>
               <label className="text-sm">
                 <span className="text-neutral-600">Fecha del pago</span>

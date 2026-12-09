@@ -359,7 +359,7 @@ export async function reportarCobro(orgId: number, userId: number, r: Reporte) {
       detalle: { lineas: desglosePlan(r.plan, s.escalonSugerido, r.ciclo, s.fundador, s.cuentasExtra, radarUsd), desde: s.inicioPlan, hasta: sumarMeses(s.inicioPlan, m.meses) } }
   }
   const tasa = r.metodo === 'pago_movil' ? s.tasaBcv : null
-  if (r.metodo === 'pago_movil' && !tasa) throw new ErrorCobro('No hay tasa BCV cargada hoy: intenta más tarde o paga por Binance.')
+  if (r.metodo === 'pago_movil' && !tasa) throw new ErrorCobro('No hay tasa BCV cargada hoy: intenta más tarde.')
   const { rows: [k] } = await dbGlobal().query(
     `INSERT INTO organizacion_cobros (organizacion_id, user_id, plan, escalon, ciclo, radar_pro, cuentas_extra, ventas_30d,
                                       monto_usd, metodo, tasa_bcv, monto_bs, referencia, fecha_pago, tipo, detalle)
