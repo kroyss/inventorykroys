@@ -28,7 +28,7 @@ const LINEAS = `
            ${USD} * (l.v->>'cantidad')::numeric / NULLIF(${UNIDADES}, 0) AS usd, m.moneda
     FROM ml_ordenes m JOIN ml_conexiones k ON k.id = m.conexion_id ${TASA}
     CROSS JOIN LATERAL jsonb_array_elements(COALESCE(m.detalle, '[]'::jsonb)) WITH ORDINALITY l(v, k)
-    WHERE ${VALIDA} AND ($5::text IS NULL OR k.nickname = $5)
+    WHERE ${VALIDA} AND ($5::text[] IS NULL OR k.nickname = ANY($5::text[]))
       AND ((${ENTRE('m.fecha', 1, 2)}) OR (${ENTRE('m.fecha', 3, 4)})) AND l.v->>'titulo' IS NOT NULL)`
 /** Agrupar por publicación + variante (si una venta vieja no trae el número, por título). */
 const CLAVE = `COALESCE(item, 'T:' || titulo), variante`
@@ -55,7 +55,7 @@ const fila = (r: Record<string, unknown>): ProductoML => ({
 const iso = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10)
 
 /** Top N por unidades y por monto entre `desde` y `hasta`, con lo del período anterior del mismo largo. */
-export async function topsML(db: Pool, desde: string, hasta: string, cuenta: string | null, n: number) {
+export async function topsML(db: Pool, desde: string, hasta: string, cuenta: string[] | null, n: number) {
   const largo = Math.round((Date.parse(hasta) - Date.parse(desde)) / 864e5) + 1
   const antesHasta = new Date(Date.parse(desde) - 864e5).toISOString().slice(0, 10)
   const antesDesde = new Date(Date.parse(desde) - largo * 864e5).toISOString().slice(0, 10)
@@ -88,7 +88,7 @@ export async function topsML(db: Pool, desde: string, hasta: string, cuenta: str
 
 /** Tendencias de un mes (YYYY-MM) contra la base elegida. Si es el mes en curso, la base se lleva al mismo ritmo
  *  (días corridos ÷ días del mes) para comparar parejo. Cuatro listas de hasta N productos y cuántos hay en cada una. */
-export async function tendenciasML(db: Pool, mes: string, base: BaseTendencia, cuenta: string | null, n: number, hoy: string) {
+export async function tendenciasML(db: Pool, mes: string, base: BaseTendencia, cuenta: string[] | null, n: number, hoy: string) {
   const [y, m] = mes.split('-').map(Number)
   const desde = iso(y, m, 1), finMes = iso(y, m + 1, 0)
   const enCurso = hoy >= desde && hoy <= finMes

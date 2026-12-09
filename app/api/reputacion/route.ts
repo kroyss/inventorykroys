@@ -20,7 +20,7 @@ export async function GET() {
   if ('error' in s) return s.error
   if (!puede(s.session.user, 'ver_calificaciones')) return forbidden()
   try {
-    // 08-12 (mig. 216): «Ver una sola cuenta» → termómetro, calificaciones y contadores solo de esa (lib/cuentaVista.ts).
+    // 08-12 (mig. 216): «Qué cuentas ver» (ojos, mig. 217) → termómetro, calificaciones y contadores solo de esa (lib/cuentaVista.ts).
     const cv = await leerCuentaVista(s.db, s.session.user)
     const { rows: cuentas } = await s.db.query(
       `SELECT id, nickname, reputacion, reputacion_at FROM ml_conexiones WHERE estado = 'activa'${soloCuenta('id', cv)} ORDER BY id`)

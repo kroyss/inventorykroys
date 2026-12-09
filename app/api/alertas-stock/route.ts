@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
   const vista = new URL(req.url).searchParams.get('vista') ?? 'agotadas'
   try {
     const umbral = await umbralStock(s.db)
-    // 08-12 (mig. 216): «Ver una sola cuenta» → la lista y los contadores solo de esa (lib/cuentaVista.ts).
+    // 08-12 (mig. 216): «Qué cuentas ver» (ojos, mig. 217) → la lista y los contadores solo de esa (lib/cuentaVista.ts).
     const cv = await leerCuentaVista(s.db, s.session.user)
     const conInventario = tieneModulo(s.session.user, 'inventario')
     // 24-11: «Llegó mercancía» (con Inventario): en 0 o pausadas cuyo producto recibió mercancía; van en un desplegable

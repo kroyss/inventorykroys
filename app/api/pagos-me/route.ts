@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
     // (sin la lista de pagos). Es de Pagos ME: pide su permiso.
     const soloEstado = req.nextUrl.searchParams.get('solo') === 'estado'
     if (soloEstado && !puede(s.session.user, 'ver_pagos_me')) return NextResponse.json({ error: 'Sin permiso' }, { status: 403 })
-    // 08-12 (mig. 216): «Ver una sola cuenta» → los pagos y sus contadores solo de esa; el estado de las PC y de las
+    // 08-12 (mig. 216): «Qué cuentas ver» (ojos, mig. 217) → los pagos y sus contadores solo de esa; el estado de las PC y de las
     // cuentas (abajo) sigue completo: es la instalación del Asistente, no lo de una cuenta (lib/cuentaVista.ts).
     const cv = soloEstado ? null : await leerCuentaVista(s.db, s.session.user)
     const vacio = Promise.resolve({ rows: [] as Record<string, unknown>[] })

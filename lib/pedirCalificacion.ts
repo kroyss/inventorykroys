@@ -56,8 +56,8 @@ export const SQL_PEDIBLES = `
   ORDER BY o.fecha ASC`
 
 /** Cuántas hay para pedir (la pestaña de Mensajes). */
-/** `cuenta` (08-12, mig. 216): con «Ver una sola cuenta», solo las de esa (por su nickname). */
-export async function contarPedibles(db: Pick<Pool, 'query'>, cuenta: string | null = null) {
-  const { rows: [r] } = await db.query(`SELECT COUNT(*)::int AS n FROM (${SQL_PEDIBLES}) t WHERE ($1::text IS NULL OR t.cuenta = $1)`, [cuenta])
+/** `cuentas` (08-12, mig. 216/217): con cuentas ocultas, solo las visibles (por su nickname). */
+export async function contarPedibles(db: Pick<Pool, 'query'>, cuentas: string[] | null = null) {
+  const { rows: [r] } = await db.query(`SELECT COUNT(*)::int AS n FROM (${SQL_PEDIBLES}) t WHERE ($1::text[] IS NULL OR t.cuenta = ANY($1::text[]))`, [cuentas])
   return r.n as number
 }

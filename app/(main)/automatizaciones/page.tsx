@@ -26,7 +26,7 @@ export default async function AutomatizacionesPage() {
   const db = dbDeSesion(session!)
   const cuentas: CuentaML[] = ml ? (await db.query(
     `SELECT id, nickname, estado, ultimo_error IS NOT NULL AS con_error FROM ml_conexiones ORDER BY nickname`)).rows : []
-  // 08-12 (mig. 216): «Ver una sola cuenta» se elige en el mismo botón (con 2 o más cuentas activas).
+  // 08-12 (mig. 216): «Qué cuentas ver» (ojos, mig. 217) se elige en el mismo botón (con 2 o más cuentas activas).
   const vista = ml ? await leerCuentaVista(db, u) : null
   const sinCuentas = ml && !cuentas.some(c => c.estado === 'activa')
 
@@ -67,7 +67,8 @@ export default async function AutomatizacionesPage() {
   return (
     <div>
       <PageHeader title="Automatiza" subtitle="Lo que pasa en MercadoLibre, atendido desde aquí: preguntas, mensajes, despachos, guías y calificaciones"
-        actions={ml && !sinCuentas ? <CuentasConectadas cuentas={cuentas} esAdmin={puede(u, 'ml_cuentas')} vista={vista?.id ?? null} /> : undefined} />
+        actions={ml && !sinCuentas ? <CuentasConectadas cuentas={cuentas} esAdmin={puede(u, 'ml_cuentas')}
+          ocultas={vista ? cuentas.filter(c => c.estado === 'activa' && !vista.ids.includes(c.id)).map(c => c.id) : []} /> : undefined} />
       <InicioAutomatizaciones grupos={grupos} sinCuentas={sinCuentas} esAdmin={puede(u, 'ml_cuentas')} guia={ml && puede(u, 'ml_cuentas')} />
     </div>
   )

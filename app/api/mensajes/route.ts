@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
       : ` AND (c.sin_leer > 0 OR ${sqlPendienteIA('c')})`
   }
   // Por atender: todas (son pocas); atendidas y búsqueda: de a `limite` (+1 para saber si hay más).
-  // 08-12 (mig. 216): «Ver una sola cuenta» → lista y contadores solo de esa (lib/cuentaVista.ts).
+  // 08-12 (mig. 216): «Qué cuentas ver» (ojos, mig. 217) → lista y contadores solo de esa (lib/cuentaVista.ts).
   const cv = await leerCuentaVista(s.db, s.session.user)
   filtro += soloCuenta('c.conexion_id', cv)
   const tope = vista === 'sin_leer' && !q ? 200 : limite + 1
@@ -97,7 +97,7 @@ export async function GET(req: NextRequest) {
       conversaciones: rows, cuentaVista: cv, hay_mas: hayMas, total, por_pagina: POR_PAGINA, sin_leer: n, rapidas: leerMensajesRapidos(pl?.value), esAdmin: puede(s.session.user, 'automatizaciones_config'),
       sugeridas: MENSAJES_SUGERIDOS(cta?.nickname),
       // Pestaña "Pedir calificación" (lib/pedirCalificacion.ts): cuántas hay para pedir hoy.
-      pedir: await contarPedibles(s.db, cv?.nickname ?? null).catch(() => 0),
+      pedir: await contarPedibles(s.db, cv?.nicknames ?? null).catch(() => 0),
       // Pestaña Recordatorios (lib/recordatoriosPago.ts): solo con Pagos ME.
       recordatorios: tieneModulo(s.session.user, 'pagos_me') && s.session.user.country === 'VE',
     })

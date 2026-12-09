@@ -40,9 +40,9 @@ export async function GET(req: NextRequest) {
       ve.stock ? avisosStock(s.db, u.empresaId, u.country, p.get('fresco') === '1').catch(() => new Map<string, AvisoStock>()) : Promise.resolve(new Map<string, AvisoStock>()),
       ve.promo ? itemsEnPromo(s.db).catch(() => new Map<string, string[]>()) : Promise.resolve(new Map<string, string[]>()),
     ])
-    // 08-12 (mig. 216): «Ver una sola cuenta» → manda sobre el filtro de cuenta de la pantalla (lib/cuentaVista.ts).
+    // 08-12 (mig. 216/217): con cuentas ocultas, solo las visibles (además del filtro de cuenta de la pantalla).
     const cv = await leerCuentaVista(s.db, u)
-    const w = whereFiltro({ q: p.get('q') ?? '', cuenta: cv?.id ?? (Number(p.get('cuenta')) || null), estado: p.get('estado') })
+    const w = whereFiltro({ q: p.get('q') ?? '', cuenta: Number(p.get('cuenta')) || null, cuentas: cv?.ids ?? null, estado: p.get('estado') })
     // Los arrays de ids (stock, promo) van como parámetro solo si se ven: cada $n debe usarse en la consulta.
     const args = [...w.args]
     const cond: Partial<Record<Aviso, string>> = {}

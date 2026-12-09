@@ -21,11 +21,11 @@ const NO_CONCRETADA = `(m.no_concretada_at IS NOT NULL OR m.cal_concretada IS FA
 export const SQL_VENTAS_ML_COMO_SALES = `SELECT m.id, NULL::timestamptz AS processed_at, m.fecha AS created_at,
     ${USD} AS total_amount, 'PROCESADA'::text AS status, ${UNIDADES} AS unidades
   FROM ml_ordenes m ${TASA} WHERE ${VALIDA}`
-/** ` AND m.conexion_id = N` con «Ver una sola cuenta» (08-12, mig. 216, lib/cuentaVista.ts); '' con todas. */
-const deCuenta = (cx: number | null) => (cx && Number.isInteger(cx) ? ` AND m.conexion_id = ${cx}` : '')
+/** ` AND m.conexion_id IN (…)` con cuentas ocultas (08-12, mig. 216/217, lib/cuentaVista.ts); '' con todas. */
+const deCuenta = (cx: number[] | null) => (cx?.length ? ` AND m.conexion_id IN (${cx.filter(Number.isInteger).join(',')})` : '')
 /** Reemplaza en una consulta del Inicio la tabla de ventas y el detalle de costos por las ventas de ML.
- *  `cx`: solo las de esa cuenta (con «Ver una sola cuenta»). */
-export function comoVentasML(sql: string, cx: number | null = null) {
+ *  `cx`: solo las de esa cuenta (con «Qué cuentas ver» (ojos, mig. 217)). */
+export function comoVentasML(sql: string, cx: number[] | null = null) {
   return sql
     .replace(/FROM sales s\s+LEFT JOIN \([\s\S]*?\) si_cost ON si_cost\.sale_id = s\.id/g,
       `FROM (${SQL_VENTAS_ML_COMO_SALES}${deCuenta(cx)}) s CROSS JOIN LATERAL (SELECT 0::numeric AS costo, 0::numeric AS mercancia,
@@ -34,7 +34,7 @@ export function comoVentasML(sql: string, cx: number | null = null) {
 
 /** Fase 1: los 5 más vendidos por publicación (el «producto» es lo que se vende en ML), con la foto de la publicación
  *  si está en Stock. Misma forma que los más vendidos del Inicio. */
-export async function topPublicaciones(db: Pool, r: RangoInicio, limite = 5, cx: number | null = null) {
+export async function topPublicaciones(db: Pool, r: RangoInicio, limite = 5, cx: number[] | null = null) {
   const P = [r.desde, r.hasta, r.antesDesde, r.antesHasta]
   const { rows } = await db.query(
     `SELECT x.titulo AS nombre, x.unidades, x.monto, x.antes,
@@ -58,7 +58,7 @@ export interface Agotada {
 
 /** Agotadas en ML que se vendían (últimos 30 días) y una estimación de lo que se dejó de vender:
  *  ritmo = ventas de los días que tuvo stock; perdidas ≈ ritmo × días agotada (máx. 30). Es una estimación. */
-export async function agotadasNegocio(db: Pool, cx: number | null = null): Promise<Agotada[]> {
+export async function agotadasNegocio(db: Pool, cx: number[] | null = null): Promise<Agotada[]> {
   const { rows } = await db.query(
     `SELECT a.titulo, a.variante, a.permalink, a.imagen,
             GREATEST(1, LEAST(${DIAS_VENDIDAS}, CEIL(EXTRACT(EPOCH FROM NOW() - a.agotada_desde) / 86400)))::int AS dias,
@@ -66,7 +66,7 @@ export async function agotadasNegocio(db: Pool, cx: number | null = null): Promi
                AND (CASE WHEN a.variante_id = 0 THEN a.item_id ELSE a.item_id || ':' || a.variante_id END) = ANY(o.items))::int AS ventas30
      FROM ml_stock_alertas a
      WHERE a.disponible <= 0 AND a.estado <> 'pausada' AND a.agotada_desde IS NOT NULL
-       AND a.actualizado_at > NOW() - INTERVAL '1 day' AND ${SQL_VENDIDA}${cx && Number.isInteger(cx) ? ` AND a.conexion_id = ${cx}` : ''}
+       AND a.actualizado_at > NOW() - INTERVAL '1 day' AND ${SQL_VENDIDA}${cx?.length ? ` AND a.conexion_id IN (${cx.filter(Number.isInteger).join(',')})` : ''}
      ORDER BY ventas30 DESC, a.agotada_desde LIMIT 50`)
   return rows.map(x => {
     const conStock = Math.max(1, DIAS_VENDIDAS - x.dias)
@@ -468,12 +468,12 @@ export async function mesesEnvios(db: Pool): Promise<string[]> {
  *  (como el Inicio) y también en Bs; CO: en pesos. */
 export const VENTAS_POR_PAGINA = 50
 export interface VentaML { id: string; numero: string; fecha: string; cuenta: string; comprador: string | null; productos: string; unidades: number; monto: number; usd: number | null; moneda: string; foto: string | null }
-export async function ventasML(db: Pool, desde: string, hasta: string, pagina: number, cuenta: string | null) {
+export async function ventasML(db: Pool, desde: string, hasta: string, pagina: number, cuenta: string[] | null) {
   const largo = Math.round((Date.parse(hasta) - Date.parse(desde)) / 864e5) + 1
   const antesHasta = new Date(Date.parse(desde) - 864e5).toISOString().slice(0, 10)
   const antesDesde = new Date(Date.parse(desde) - largo * 864e5).toISOString().slice(0, 10)
   const P = [desde, hasta, antesDesde, antesHasta, cuenta]
-  const CUENTA = `($5::text IS NULL OR k.nickname = $5)`
+  const CUENTA = `($5::text[] IS NULL OR k.nickname = ANY($5::text[]))`
   const [res, cuentas, lista] = await Promise.all([
     db.query(
       `SELECT COUNT(*) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)})::int AS ventas,
@@ -499,7 +499,7 @@ export async function ventasML(db: Pool, desde: string, hasta: string, pagina: n
               (SELECT c.thumbnail FROM ml_catalogo c WHERE c.item_id = (SELECT i FROM unnest(m.items) i WHERE i NOT LIKE '%:%' LIMIT 1)
                  AND c.thumbnail IS NOT NULL LIMIT 1) AS foto
        FROM ml_ordenes m JOIN ml_conexiones k ON k.id = m.conexion_id ${TASA}
-       WHERE ${VALIDA} AND ($3::text IS NULL OR k.nickname = $3) AND ${ENTRE('m.fecha', 1, 2)}
+       WHERE ${VALIDA} AND ($3::text[] IS NULL OR k.nickname = ANY($3::text[])) AND ${ENTRE('m.fecha', 1, 2)}
        ORDER BY m.fecha DESC, m.id DESC LIMIT ${VENTAS_POR_PAGINA} OFFSET ${Math.max(0, pagina - 1) * VENTAS_POR_PAGINA}`,
       [desde, hasta, cuenta]),
   ])

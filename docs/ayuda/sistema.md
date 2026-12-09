@@ -292,17 +292,19 @@ en la otra, **Conectar cuenta**. Pasa sola; en la empresa vieja queda guardado l
 la desconectas de la nueva y la reconectas allá, y recupera todo). Si todavía está activa en otra empresa, al conectarla
 sale «La cuenta X está conectada en otra empresa. Desconéctala primero allá» (con el nombre de la empresa si es tuya).
 
-**Ver una sola cuenta (08-12-2026):** con **2 o más cuentas** conectadas, el botón **Cuentas de MercadoLibre** del Inicio
-de Automatizaciones trae **Ver en el sistema**: **Todas las cuentas** (lo normal, una sola bandeja) o **Solo X**. Al
-elegir una, la página se recarga y mientras sigas en esa cuenta ves solo lo suyo en **Preguntas, Mensajes** (también
-Seguimiento y Pedir calificación), **Stock, Calificaciones, Reputación, Publicaciones, Pagos ME**, los **números del
-menú** y, en el **Inventario Básico**, el **Inicio y los Reportes** de ventas de ML. Arriba de esas pantallas sale
-**«Viendo solo X · Cambiar · Ver todas»** para que nadie crea que faltan ventas. Queda **guardado en tu usuario**: si
-la eliges en el celular, en la PC también la ves así. Cada usuario elige la suya (útil cuando cada empleado atiende una
-cuenta). Es un **filtro, no un bloqueo**: cualquiera vuelve a Todas. **No se filtran:** Despachos y Reportador (la
-jornada es una sola para todas las cuentas), lo del negocio (productos, inventario, compras, costos, Mi IA, plan), el
-resumen de atención, los avisos de Telegram ni la IA automática, que siguen trabajando con todas. En «Ver como» se ve
-la cuenta que eligió esa persona, pero no se cambia.
+**Qué cuentas ver (ojos, 09-12-2026):** con **2 o más cuentas** conectadas, en el botón **Cuentas de MercadoLibre**
+del Inicio de Automatizaciones cada cuenta tiene su **ojo**: abierto = se ve, tachado = oculta (el nombre queda
+atenuado). Puedes ocultar una o varias; tocar los ojos no recarga nada: el cambio se aplica **al cerrar el menú** (o con
+**Aplicar ahora**) con una sola recarga. **Al menos una cuenta tiene que verse**: el último ojo abierto no se cierra.
+Con alguna oculta, el botón dice **«Viendo 2 de 3»** y solo ves lo de las cuentas visibles en **Preguntas, Mensajes**
+(también Seguimiento y Pedir calificación), **Stock, Calificaciones, Reputación, Publicaciones, Pagos ME**, los **números
+del menú** y, en el **Inventario Básico**, el **Inicio y los Reportes** de ventas de ML. Arriba de esas pantallas sale
+**«Viendo A y B (oculta: C) · Cambiar · Ver todas»** (Cambiar abre los mismos ojos) para que nadie crea que faltan
+ventas. Queda **guardado en tu usuario**: si lo cambias en el celular, en la PC también lo ves así. Cada usuario elige
+las suyas (útil cuando cada empleado atiende una cuenta). Es un **filtro, no un bloqueo**: cualquiera vuelve a ver
+todas. **No se filtran:** Despachos y Reportador (la jornada es una sola para todas las cuentas), lo del negocio
+(productos, inventario, compras, costos, Mi IA, plan), el resumen de atención, los avisos de Telegram ni la IA
+automática, que siguen trabajando con todas. En «Ver como» se ven las cuentas que eligió esa persona, pero no se cambian.
 
 El sistema nunca publica, cambia precios ni borra nada en ML sin que lo pidas.
 

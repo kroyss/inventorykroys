@@ -90,10 +90,10 @@ export async function GET(req: NextRequest) {
   }
 
   // 02-12: fase 1 del inventario → las mismas consultas sobre las ventas de MercadoLibre (lib/negocioML.ts).
-  // 08-12 (mig. 216): con «Ver una sola cuenta», solo las ventas de esa cuenta (lib/cuentaVista.ts). Las ventas
+  // 08-12 (mig. 216): con «Qué cuentas ver» (ojos, mig. 217), solo las ventas de esa cuenta (lib/cuentaVista.ts). Las ventas
   // registradas del Inventario Completo son del negocio: no se filtran.
   const fase1 = inventarioFase1(session.user)
-  const cx = fase1 ? (await leerCuentaVista(db, session.user))?.id ?? null : null
+  const cx = fase1 ? (await leerCuentaVista(db, session.user))?.ids ?? null : null
   const fuente = fase1 ? (sql: string) => comoVentasML(sql, cx) : (sql: string) => sql
   try {
     const { rows } = await db.query(fuente(`

@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
   try {
     const { rows: [pl] } = await s.db.query(`SELECT value FROM app_settings WHERE key = 'calificaciones_plantillas'`)
     const plazo = Math.max(1, leerPlantillasCal(pl?.value).noConcretada.dias || 3)
-    // 08-12 (mig. 216): «Ver una sola cuenta» → solo las ventas de esa (lib/cuentaVista.ts).
+    // 08-12 (mig. 216): «Qué cuentas ver» (ojos, mig. 217) → solo las ventas de esa (lib/cuentaVista.ts).
     const cv = await leerCuentaVista(s.db, u)
     const BASE = `
       WITH v AS MATERIALIZED (

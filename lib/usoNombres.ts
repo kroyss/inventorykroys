@@ -9,7 +9,7 @@ export const ACCIONES_USO: Record<string, string> = {
   ayuda_aprendizaje: 'Abrió Ayuda → Aprendizaje',
   actualizar_ml: 'Tocó Actualizar desde MercadoLibre',
   catalogo_pdf: 'Guardó el Catálogo PDF',
-  cuenta_vista_una: 'Eligió ver una sola cuenta de ML',
+  cuenta_vista_una: 'Ocultó alguna cuenta de ML (ojos)',
   cuenta_vista_todas: 'Volvió a ver todas las cuentas de ML',
 }
 

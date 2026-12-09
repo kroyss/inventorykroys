@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
   const d = p.data
   const userId = Number(s.session.user.id) || null
   try {
-    const filas = await seleccion(s.db, d.seleccion, (await leerCuentaVista(s.db, s.session.user))?.id ?? null)
+    const filas = await seleccion(s.db, d.seleccion, (await leerCuentaVista(s.db, s.session.user))?.ids ?? null)
     if (!filas.length) return NextResponse.json({ error: 'No hay publicaciones elegidas' }, { status: 400 })
 
     if (d.tipo === 'precio') {

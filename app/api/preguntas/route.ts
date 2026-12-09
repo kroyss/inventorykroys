@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
   try {
     // Envío gratis por transportista junto al precio: solo empresas con Promociones (las demás, como antes).
     const conEnvio = s.session.user.country === 'VE' && moduloPrendido(s.session.user, 'promociones')
-    // 08-12 (mig. 216): «Ver una sola cuenta» → la bandeja, los contadores y las cuentas, solo de esa (lib/cuentaVista.ts).
+    // 08-12 (mig. 216): «Qué cuentas ver» (ojos, mig. 217) → la bandeja, los contadores y las cuentas, solo de esa (lib/cuentaVista.ts).
     const cv = await leerCuentaVista(s.db, s.session.user)
     const filtroEstado = (vista === 'pendientes' ? `p.estado = 'UNANSWERED'` : `p.estado <> 'UNANSWERED'`) + soloCuenta('p.conexion_id', cv)
     const params: unknown[] = []

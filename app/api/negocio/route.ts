@@ -7,7 +7,7 @@ import { COUNTRY_TZ, currentDate } from '@/lib/tz'
 import { moverFecha } from '@/lib/rangoInicio'
 import { agotadasNegocio, enviosNegocio, mesesEnvios, ventasML } from '@/lib/negocioML'
 import { BASES, TOPS, topsML, tendenciasML, type BaseTendencia } from '@/lib/tendenciasML'
-import { leerCuentaVista } from '@/lib/cuentaVista'
+import { leerCuentaVista, cuentasPedidas } from '@/lib/cuentaVista'
 
 // Reportes de la FASE 1 del inventario (02-12, lib/negocioML.ts, components/reportes/ReportesFase1.tsx). Solo lectura.
 // GET /api/negocio?agotadas=1 → agotadas en ML que se vendían (últimos 30 días).
@@ -26,9 +26,9 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams
   const tz = COUNTRY_TZ[u.country as 'VE' | 'CO'] ?? COUNTRY_TZ.VE
   try {
-    // 08-12 (mig. 216): «Ver una sola cuenta» → manda sobre el filtro de cuenta de cada reporte (lib/cuentaVista.ts).
+    // 08-12 (mig. 216/217): con cuentas ocultas, cada reporte ve solo las visibles (lib/cuentaVista.ts).
     const cv = await leerCuentaVista(db, u)
-    const cuentaQ = cv?.nickname ?? (q.get('cuenta') || null)
+    const cuentaQ = cuentasPedidas(q.get('cuenta') || null, cv)
     const envios = q.get('envios')
     if (envios !== null) {
       // Por defecto el último mes cerrado (ML factura los envíos del mes en los primeros días del siguiente).
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
       if (mes > actual) return NextResponse.json({ error: 'Ese mes todavía no empezó' }, { status: 400 })
       // 04-12: quien puede configurar los costos ML también puede editar la tabla de MercadoEnvíos (antes, en Finanzas).
       const res = await enviosNegocio(db, mes, mes === actual)
-      if (cv) res.cuentas = res.cuentas.filter(c => c.cuenta === cv.nickname)
+      if (cv) res.cuentas = res.cuentas.filter(c => cv.nicknames.includes(c.cuenta))
       return NextResponse.json({ ...res, cuentaVista: cv, editarTabla: puede(u, 'costos_ml_config') })
     }
     if (q.get('envios_meses') !== null) {
@@ -72,10 +72,10 @@ export async function GET(req: NextRequest) {
       if (Date.parse(hasta) - Date.parse(desde) > 366 * 864e5) return NextResponse.json({ error: 'Elige un rango de hasta un año' }, { status: 400 })
       const pagina = Math.max(1, Math.min(10000, Number(q.get('pagina')) || 1))
       const res = await ventasML(db, desde, hasta, pagina, cuentaQ)
-      if (cv) res.cuentas = res.cuentas.filter(c => c.cuenta === cv.nickname)
+      if (cv) res.cuentas = res.cuentas.filter(c => cv.nicknames.includes(c.cuenta))
       return NextResponse.json({ ...res, cuentaVista: cv })
     }
-    if (q.get('agotadas') !== null) return NextResponse.json({ agotadas: await agotadasNegocio(db, cv?.id ?? null), cuentaVista: cv })
+    if (q.get('agotadas') !== null) return NextResponse.json({ agotadas: await agotadasNegocio(db, cv?.ids ?? null), cuentaVista: cv })
     return NextResponse.json({ error: 'Falta ?agotadas=1 o ?envios=' }, { status: 400 })
   } catch (err) {
     return apiError(err)

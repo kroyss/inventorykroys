@@ -29,15 +29,15 @@ export async function GET(req: NextRequest) {
   const s = await acceso()
   if ('error' in s) return s.error
   try {
-    // 08-12 (mig. 216): «Ver una sola cuenta» → solo las de esa (lib/cuentaVista.ts).
+    // 08-12 (mig. 216): «Qué cuentas ver» (ojos, mig. 217) → solo las de esa (lib/cuentaVista.ts).
     const cv = await leerCuentaVista(s.db, s.session.user)
     if (req.nextUrl.searchParams.get('contar')) {
-      const { rows: [r] } = await s.db.query(`SELECT COUNT(*)::int AS n FROM (${SQL_PEDIBLES}) t WHERE ($1::text IS NULL OR t.cuenta = $1)`, [cv?.nickname ?? null])
+      const { rows: [r] } = await s.db.query(`SELECT COUNT(*)::int AS n FROM (${SQL_PEDIBLES}) t WHERE ($1::text[] IS NULL OR t.cuenta = ANY($1::text[]))`, [cv?.nicknames ?? null])
       return NextResponse.json({ n: r.n })
     }
     const pais = s.session.user.country
     const plantilla = await textoPedido(s.db)
-    const { rows } = await s.db.query(`SELECT * FROM (${SQL_PEDIBLES}) t WHERE ($1::text IS NULL OR t.cuenta = $1) ORDER BY t.fecha ASC`, [cv?.nickname ?? null])
+    const { rows } = await s.db.query(`SELECT * FROM (${SQL_PEDIBLES}) t WHERE ($1::text[] IS NULL OR t.cuenta = ANY($1::text[])) ORDER BY t.fecha ASC`, [cv?.nicknames ?? null])
     // Las ya pedidas en los últimos días (para ver qué se mandó y si ya calificaron).
     const { rows: pedidas } = await s.db.query(
       `SELECT o.id::text AS orden, COALESCE(o.pack_id, o.id)::text AS pack, x.nickname AS cuenta, o.productos,

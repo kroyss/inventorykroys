@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
     const espera = `(b.sugerencia <> 'no_concretada' AND NOT ${sqlLista(plantillas.esperaDias)})`
     // 12-11 (rapidez): la bandeja se arma UNA vez (antes dos: la lista y los contadores, 0,45–0,6 s la API) y de ahí
     // salen la pestaña pedida y los contadores. en_espera NULL (sin fecha) no entra en ninguna, igual que en SQL.
-    // 08-12 (mig. 216): «Ver una sola cuenta» → la bandeja (y con ella los contadores) solo de esa (lib/cuentaVista.ts).
+    // 08-12 (mig. 216): «Qué cuentas ver» (ojos, mig. 217) → la bandeja (y con ella los contadores) solo de esa (lib/cuentaVista.ts).
     const cv = await leerCuentaVista(s.db, s.session.user)
     const [{ rows: todasCuentas }, { rows: ajustes }] = await Promise.all([s.db.query(
       `SELECT b.*, ${espera} AS en_espera, ${sqlListaEl(plantillas.esperaDias)} AS lista_el,
@@ -46,7 +46,7 @@ export async function GET(req: NextRequest) {
        -- La más vieja primero (2026-10-13): es la que menos plazo le queda para calificar en ML.
        ORDER BY fecha ASC`, [dias]),
       s.db.query(`SELECT key, value FROM app_settings WHERE key IN ('calificaciones_auto_ultimo', 'calificaciones_auto_nc')`)])
-    const todas = cv ? todasCuentas.filter(f => f.cuenta === cv.nickname) : todasCuentas
+    const todas = cv ? todasCuentas.filter(f => cv.nicknames.includes(f.cuenta)) : todasCuentas
     type Fila = { id: string; sugerencia: string; en_espera: boolean | null; gemelas?: { id: string; conc: boolean | null }[] | null; duplicada_de?: string | null }
     // 23-11: si su gemela (mismo comprador, mismo día, mismo producto) se concretó, esta es la compra repetida:
     // la pantalla sugiere «No concretada, sin problema» (decide la persona).
@@ -71,7 +71,7 @@ export async function GET(req: NextRequest) {
     // La de no concretadas (red de seguridad, 23-10).
     const autoNcUltimo = ajuste('calificaciones_auto_nc')
     const { rows: cuentas } = await s.db.query(
-      `SELECT nickname, ordenes_sync_at FROM ml_conexiones WHERE estado = 'activa' AND ($1::int IS NULL OR id = $1) ORDER BY nickname`, [cv?.id ?? null])
+      `SELECT nickname, ordenes_sync_at FROM ml_conexiones WHERE estado = 'activa' AND ($1::int[] IS NULL OR id = ANY($1::int[])) ORDER BY nickname`, [cv?.ids ?? null])
     // Cómo decide "concretada" esta empresa (para el aviso de la pantalla).
     const { rows: [modo] } = await s.db.query(
       `SELECT COALESCE((SELECT 'reportador' = ANY(modulos) FROM empresas WHERE id = NULLIF(current_setting('app.empresa_id', true), '')::int), FALSE) AS con_reportador,

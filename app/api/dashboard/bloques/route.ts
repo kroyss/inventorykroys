@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
   const fase1 = inventarioFase1(u)   // 02-12: fase 1 del inventario → más vendidos por publicación de ML
   const ml = tieneModulo(u, 'preguntas')
   try {
-    // 08-12 (mig. 216): «Ver una sola cuenta» → lo de MercadoLibre (más vendidos de la fase 1, cuentas, calificaciones)
+    // 08-12 (mig. 216): «Qué cuentas ver» (ojos, mig. 217) → lo de MercadoLibre (más vendidos de la fase 1, cuentas, calificaciones)
     // solo de esa. Lo del negocio (ventas registradas del Inventario Completo) y la atención no cambian (lib/cuentaVista.ts).
     const cv = ml ? await leerCuentaVista(db, u) : null
     const [top, cuentas, cal, hist, atencion] = await Promise.all([
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
          WHERE ${VENDIDA} AND (${ENTRE(FECHA, 1, 2)} OR ${ENTRE(FECHA, 3, 4)})
          GROUP BY p.id, p.name
          HAVING COALESCE(SUM(si.quantity) FILTER (WHERE ${ENTRE(FECHA, 1, 2)}), 0) > 0
-         ORDER BY unidades DESC, monto DESC LIMIT 5`, P).then(x => x.rows) : fase1 ? topPublicaciones(db, r, 5, cv?.id ?? null) : null,
+         ORDER BY unidades DESC, monto DESC LIMIT 5`, P).then(x => x.rows) : fase1 ? topPublicaciones(db, r, 5, cv?.ids ?? null) : null,
       ml && completo ? db.query(
         `SELECT k.nickname AS cuenta, MAX(m.moneda) AS moneda,
                 COUNT(*) FILTER (WHERE ${ENTRE('m.fecha', 1, 2)})::int AS ventas,

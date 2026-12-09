@@ -49,7 +49,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       {/* 20-11: «Avisos de tu cuenta» en un solo recuadro (vencimiento, ML desconectada, créditos, Radar PRO). */}
       <AvisosArriba organizacionId={session.user.organizacionId} esAdmin={role === 'admin'} empresaId={session.user.empresaId}
         country={country} puedeReconectar={puede(session.user, 'ml_cuentas')} />
-      {/* 08-12 (mig. 216): «Viendo solo X · Cambiar · Ver todas» mientras el usuario mira una sola cuenta de ML. */}
+      {/* 08-12 (mig. 216): «Viendo A y B (oculta: C) · Cambiar · Ver todas» mientras el usuario oculta alguna cuenta de ML. */}
       {modulos.includes('preguntas') && <CuentaVistaAviso />}
       <main className="max-w-7xl mx-auto px-4 py-6">
         {children}

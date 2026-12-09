@@ -30,22 +30,22 @@ export async function GET() {
   const out = { preguntas: 0, mensajes: 0, reportador: 0, calificaciones: 0, despachos: 0, alertas: 0, negativas: 0, neutrales: 0, vende_de_mas: 0 }
   try {
     if (tieneModulo(u, 'preguntas')) {
-      // 08-12 (mig. 216): con «Ver una sola cuenta», los números del menú son los de esa cuenta, como sus pantallas.
+      // 08-12 (mig. 216): con «Qué cuentas ver» (ojos, mig. 217), los números del menú son los de esa cuenta, como sus pantallas.
       // Despachos y Reportador siguen completos (la jornada es una sola). Telegram no cambia (lib/cuentaVista.ts).
       const cv = await leerCuentaVista(db, u)
       const { rows: [r] } = await db.query(
         `SELECT (SELECT COUNT(*) FROM ml_preguntas WHERE estado = 'UNANSWERED'${soloCuenta('conexion_id', cv)})::int AS p,
                 (SELECT COUNT(*) FROM ml_conversaciones WHERE (sin_leer > 0 OR ${sqlPendienteIA()}) AND ${SQL_MENSAJE_VIGENTE}${soloCuenta('conexion_id', cv)})::int AS m`)
       out.preguntas = r.p; out.mensajes = r.m
-      if (tieneModulo(u, 'alertas_stock')) { out.alertas = (await contarAlertas(db, false, cv?.id ?? null)).agotadas }  // solo agotadas (= pestaña Agotadas); «Llegó mercancía» no suma (24-11, el dueño)
+      if (tieneModulo(u, 'alertas_stock')) { out.alertas = (await contarAlertas(db, false, cv?.ids ?? null)).agotadas }  // solo agotadas (= pestaña Agotadas); «Llegó mercancía» no suma (24-11, el dueño)
       {
         const { rows: [pl] } = await db.query(`SELECT value FROM app_settings WHERE key = 'calificaciones_plantillas'`)
         // Solo las que se pueden calificar ya: las que siguen en días de espera no cuentan (salen solas).
         const plc = leerPlantillasCal(pl?.value)
         const { rows: [c] } = await db.query(
           `SELECT COUNT(*)::int AS n FROM (${sqlBandeja(ventasDesdeML(u))}) b
-           WHERE sugerencia <> 'esperar' AND ${sqlLista(plc.esperaDias)} AND ($2::text IS NULL OR cuenta = $2)`,
-          [plc.noConcretada.dias, cv?.nickname ?? null])
+           WHERE sugerencia <> 'esperar' AND ${sqlLista(plc.esperaDias)} AND ($2::text[] IS NULL OR cuenta = ANY($2::text[]))`,
+          [plc.noConcretada.dias, cv?.nicknames ?? null])
         out.calificaciones = c.n
       }
       // Reputación: neutrales y negativas recibidas en los últimos 30 días que nadie marcó como vistas.
