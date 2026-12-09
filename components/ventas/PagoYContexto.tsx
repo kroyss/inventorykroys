@@ -278,13 +278,17 @@ export function PagoDeVenta({ numero, compraAt, pagoOk, onPagoOk, onPago, puedeV
   )
 }
 
-/** Comprobante en grande y todo lo que se trajo del pago. */
-function DetallePago({ p, onCerrar, puedeMarcar, onMarcar }: {
-  p: PagoME; onCerrar: () => void; puedeMarcar: boolean; onMarcar: () => void
+/** Comprobante en grande y todo lo que se trajo del pago. 09-12 (Mensajes → «Ver pago y guía», components/pagosme/
+ *  VerPagoYGuia.tsx): con `conGuia` también la guía de MercadoEnvíos (Comprobante | Guía) y, abajo, abrir la venta en ME. */
+export function DetallePago({ p, onCerrar, puedeMarcar, onMarcar, conGuia = false }: {
+  p: PagoME; onCerrar: () => void; puedeMarcar: boolean; onMarcar: () => void; conGuia?: boolean
 }) {
   const [esPdf, setEsPdf] = useState(false)
   const [copiado, setCopiado] = useState(false)
+  const [verGuia, setVerGuia] = useState(conGuia && !p.tiene_comprobante && p.tiene_guia)
   const url = `/api/pagos-me/${p.id}/archivo?tipo=comprobante`
+  const urlGuia = `/api/pagos-me/${p.id}/archivo?tipo=guia`
+  const enME = /^\d{10,}$/.test(p.venta) ? `https://www.mercadoenvios.com.ve/vendedor/orden/${p.venta}` : null
   const copiar = async () => {
     if (!p.referencia) return
     await navigator.clipboard.writeText(p.referencia).catch(() => {})
@@ -303,12 +307,24 @@ function DetallePago({ p, onCerrar, puedeMarcar, onMarcar }: {
     ['Guía', p.guia ?? (p.tiene_guia ? 'sí' : 'todavía no')],
   ]
   return (
-    <Ventana titulo="Comprobante de pago" onCerrar={onCerrar}
+    <Ventana titulo={conGuia && p.tiene_guia ? 'Pago y guía' : 'Comprobante de pago'} onCerrar={onCerrar}
       subtitulo={<>Venta <span className="font-mono">{p.venta}</span>{p.cuenta ? ` · ${p.cuenta}` : ''}</>}
-      pie={puedeMarcar ? <button type="button" onClick={onMarcar} className="btn-primary text-sm">✓ Pago correcto</button> : null}>
+      pie={puedeMarcar ? <button type="button" onClick={onMarcar} className="btn-primary text-sm">✓ Pago correcto</button>
+        : conGuia && enME ? <a href={enME} target="_blank" rel="noreferrer" className="btn-secondary text-sm">Abrir en MercadoEnvíos <span aria-hidden="true">↗</span></a>
+        : null}>
       <div className="grid md:grid-cols-[1fr_20rem] min-h-full">
-        <div className="bg-neutral-50 p-4 flex items-start justify-center min-h-[16rem]">
-          {p.tiene_comprobante ? (esPdf
+        <div className="bg-neutral-50 p-4 flex flex-col items-center gap-3 min-h-[16rem]">
+          {conGuia && p.tiene_guia && (
+            <div role="tablist" className="inline-flex rounded-lg border border-neutral-200 bg-white p-0.5 text-xs font-medium">
+              {([[false, 'Comprobante'], [true, 'Guía']] as const).map(([g, t]) => (
+                <button key={t} type="button" role="tab" aria-selected={verGuia === g} onClick={() => setVerGuia(g)}
+                  className={`rounded-md px-3 py-1 ${verGuia === g ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:text-neutral-900'}`}>{t}</button>
+              ))}
+            </div>
+          )}
+          {verGuia ? (
+            <iframe src={urlGuia} title="Guía de MercadoEnvíos" className="w-full h-[68vh] rounded-lg border bg-white" />
+          ) : p.tiene_comprobante ? (esPdf
             ? <iframe src={url} title="Comprobante" className="w-full h-[68vh] rounded-lg border bg-white" />
             : <a href={url} target="_blank" rel="noreferrer" title="Abrir en otra pestaña">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

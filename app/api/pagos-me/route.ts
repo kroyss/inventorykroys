@@ -11,6 +11,7 @@ import { leerCuentaVista, soloCuentaPortal } from '@/lib/cuentaVista'
 /**
  * GET /api/pagos-me?estado=pendiente|valido|invalido|todos  → pagos traídos por el vigilante + su estado
  * GET /api/pagos-me?venta=2000…                              → el pago de una venta (Nueva venta)
+ * GET /api/pagos-me?estado=…&buscar=texto                     → 09-12: busca en TODO lo guardado (sin el tope de 30 días)
  */
 export async function GET(req: NextRequest) {
   const s = await sesionPagosME()
@@ -64,15 +65,24 @@ export async function GET(req: NextRequest) {
     // cuentas (abajo) sigue completo: es la instalación del Asistente, no lo de una cuenta (lib/cuentaVista.ts).
     const cv = soloEstado ? null : await leerCuentaVista(s.db, s.session.user)
     const vacio = Promise.resolve({ rows: [] as Record<string, unknown>[] })
+    // 09-12 (el dueño: lo de más de 30 días no se veía en ninguna pantalla): con ?buscar= (3+ letras) se busca en todo lo
+    // guardado; cada palabra tiene que estar (venta, referencia, cuenta, cliente, apodo, monto o producto), sin acentos.
+    const SIN_ACENTO = (x: string) => `translate(lower(${x}), 'áéíóúüñ', 'aeiouun')`
+    const palabras = (req.nextUrl.searchParams.get('buscar') ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+      .replace(/[%_\\]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 6)
+    const buscando = soloEstado ? false : palabras.join('').length >= 3
+    const condicionBusqueda = buscando
+      ? `${SIN_ACENTO("concat_ws(' ', p.venta, p.referencia, p.cuenta, mo.comprador_nombre, mo.nick, p.monto_pagado::text, mo.detalle::text)")} LIKE ALL($2::text[])`
+      : `p.fecha_orden > NOW() - INTERVAL '30 days'`
     const [{ rows: pagos }, { rows: conteo }, { rows: latidos }, { rows: [pedido] }, { rows: [clave] }, { rows: cuentasML }] = await Promise.all([
       soloEstado ? vacio : s.db.query(
         `${SELECT_PAGOS}
-         WHERE ($1::text IS NULL OR p.verificacion = $1) AND p.fecha_orden > NOW() - INTERVAL '30 days'
+         WHERE ($1::text IS NULL OR p.verificacion = $1) AND ${condicionBusqueda}
            -- Completada en MercadoEnvíos (28-10): ya se despachó, no queda pago por revisar antes de imprimir.
            -- IS NOT DISTINCT FROM (01-12): los pedidos de otra agencia / entrega no tienen estado_me (NULL) y con «=» el
            -- NOT daba NULL: no salían en «Sin verificar» (el contador sí los contaba).
            AND NOT ($1::text IS NOT DISTINCT FROM 'pendiente' AND p.estado_me IS NOT DISTINCT FROM 'completed')${soloCuentaPortal('p.cuenta', cv)}
-         ORDER BY p.fecha_orden DESC NULLS LAST, p.id DESC LIMIT 300`, [filtro]),
+         ORDER BY p.fecha_orden DESC NULLS LAST, p.id DESC LIMIT 300`, buscando ? [filtro, palabras.map(w => `%${w}%`)] : [filtro]),
       soloEstado ? vacio : s.db.query(`SELECT CASE WHEN verificacion = 'pendiente' AND estado_me = 'completed' THEN 'completada' ELSE verificacion END AS verificacion,
                          COUNT(*)::int AS n FROM me_pagos
                   WHERE fecha_orden > NOW() - INTERVAL '30 days'${soloCuentaPortal('cuenta', cv)} GROUP BY 1`),
@@ -101,7 +111,7 @@ export async function GET(req: NextRequest) {
                   ORDER BY x.nickname`),
     ])
     return NextResponse.json({
-      pagos, cuentaVista: cv,
+      pagos, cuentaVista: cv, buscando,
       conteo: Object.fromEntries(conteo.map(c => [c.verificacion, c.n])),
       vigilante: { clave: !!clave?.creado_at || !!clave?.con_codigo, latidos, pedido: pedido ?? null },
       cuentasML,

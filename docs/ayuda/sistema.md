@@ -575,6 +575,13 @@ Los mensajes de tus ventas en MercadoLibre (posventa), de todas tus cuentas, par
   paga: Cobro Destino / Pagado en Origen / Casillero, o con retiro **Paga al retirar** / **Ya pagó**, ver Despachos →
   Retiro personal). Ya elegido, queda su estado: «MRW · Cobro Destino», «Retiro personal · por
   retirar» o «Entrega personal · pagó antes», con Entregado / No retiró / Quitar (y **Ya pagó** si al final pagó antes).
+- **Ver pago y guía (09-12-2026, Venezuela con Pagos ME):** si ya trajimos el pago o la guía de esa venta, **Ver ME ↗** se
+  convierte en **Ver pago**, **Ver guía** o **Ver pago y guía**: abre el comprobante (monto, referencia, banco, si está
+  verificado) y la guía de MercadoEnvíos guardados (pestañas Comprobante | Guía), aunque la venta ya haya salido de Por
+  confirmar y de Pagos ME; abajo, **Abrir en MercadoEnvíos ↗**. Sin nada traído sigue siendo **Ver ME ↗**. **Envío por
+  fuera** lleva una flechita (abre opciones). La línea dice «· despachada 09/12» cuando su guía salió en Despachos; si no,
+  no dice nada. El nombre del comprador, si tiene 4 palabras o más, sale corto (primer nombre y primer apellido: «Julio
+  Gonzalez»); el completo, al pasar el cursor.
 - **Calificar desde la conversación:** arriba, junto al comprador y el número de venta, un botón dice cómo está su
   calificación: **☆ Calificar** (con un reloj si está en tus días de espera: la fecha sale al pasar el cursor) o **✓ Calificada: concretada / no concretada**.
   Al tocarlo eliges **Concretada**, **No concretada** o **No concretada · sin problema** (compra duplicada o anulada de
@@ -877,7 +884,8 @@ confirmar**. Lo que hagas en uno aparece en el otro. En Pagos ME, **Registrar ve
 Ventas (sin cambiar de espacio): la venta queda en Ventas y se descuenta del stock. La primera vez sale un aviso que lo
 explica. (Solo la empresa que registra sus ventas en el sistema —módulo de Despachos desde Ventas— tiene la lista
 únicamente en Ventas: la conexión se abre con **⚙ Conexión** en la línea de Pagos ME de Por confirmar y el historial con
-**Historial de pagos ME**, justo debajo.) Si apagas o prendes el inventario
+**Historial de pagos ME**, justo debajo. El historial muestra los últimos 30 días; **al buscar** (3 letras o más:
+cliente, nº de venta, referencia, monto o producto) busca en **todo lo guardado**, también lo más viejo — 09-12-2026.) Si apagas o prendes el inventario
 no se pierde nada: los pagos y lo ya verificado son los mismos.
 
 **Línea de estado (arriba, en Pagos ME y en Por confirmar):** una sola línea con la PC (● verde = en espera, naranja = el

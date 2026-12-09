@@ -68,6 +68,8 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
   const [error, setError] = useState<string | null>(null)
   const [ver, setVer] = useState<PagoME | null>(null)
   const [buscar, setBuscar] = useState('')
+  // 09-12 (el dueño): con 3+ letras se busca en el servidor en TODO lo guardado (la lista normal es de 30 días).
+  const [hallados, setHallados] = useState<{ q: string; pagos: PagoME[] } | null>(null)
   const [codigo, setCodigo] = useState<{ codigo: string; vence_at: string } | null>(null)
   // Sin inventario (Fundadores, 19-10): la lista por VENTA, como "Por confirmar"; la tabla queda como Historial.
   const [vista, setVista] = useState<'ventas' | 'historial'>('ventas')
@@ -85,6 +87,19 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
     fetch(`/api/pagos-me?estado=${filtro}`).then(r => (r.ok ? r.json() : null)).then(d => { if (vivo && d) setDatos(d) }).catch(() => {})
     return () => { vivo = false }
   }, [filtro, primera])
+
+  useEffect(() => {
+    const q = buscar.trim()
+    if (q.replace(/\s/g, '').length < 3) return
+    let vivo = true
+    const t = setTimeout(() => {
+      fetch(`/api/pagos-me?estado=${filtro}&buscar=${encodeURIComponent(q)}`)
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error(`error ${r.status}`))))
+        .then(d => { if (vivo) setHallados({ q, pagos: d?.pagos ?? [] }) })
+        .catch(e => { console.error('[pagos me] buscar', e); if (vivo) setHallados(null) })   // queda la búsqueda en la lista de 30 días
+    }, 400)
+    return () => { vivo = false; clearTimeout(t) }
+  }, [buscar, filtro, datos])
 
   // Mientras el vigilante trabaja (pedido vigente sin el resultado de todos los perfiles), se refresca solo.
   const pedido = datos?.vigilante.pedido
@@ -183,7 +198,10 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
   // Buscador del Historial (12-11): cliente, apodo, producto, nº de venta, referencia o monto; palabras en cualquier orden, sin acentos.
   const sinAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   const palabras = sinAcento(buscar.trim()).split(/\s+/).filter(Boolean)
-  const visibles = !palabras.length ? pagos : pagos.filter(p => {
+  // Solo vale lo hallado para lo que está escrito ahora (mientras llega, se filtra la lista de 30 días).
+  const halladosAhora = hallados && hallados.q === buscar.trim() ? hallados.pagos : null
+  const base = halladosAhora ?? pagos
+  const visibles = !palabras.length ? pagos : base.filter(p => {
     const texto = sinAcento([p.comprador, p.nick, p.venta, p.referencia, p.cuenta, p.monto_pagado != null ? String(p.monto_pagado) : '',
       p.monto_pagado != null ? bs(p.monto_pagado) : '', ...(p.detalle ?? []).map(d => `${d.titulo} ${d.variante ?? ''}`)].join(' '))
     return palabras.every(w => texto.includes(w))
@@ -314,9 +332,14 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
 
       {/* 12-11 (el dueño): Historial compacto. Una línea por pago (foto, cliente, producto, monto, estado) y buscador; el
           detalle completo (pago, banco, referencia, envío, guía, comprobante) se abre en una ventana al tocar la fila. */}
-      {pagos.length > 0 && (
+      {(pagos.length > 0 || !!buscar) && (
         <input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar cliente, producto, nº de venta, referencia o monto…"
           aria-label="Buscar en el historial" className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm sm:max-w-md" />
+      )}
+      {halladosAhora && (
+        <p className="-mt-2 text-xs text-neutral-500">
+          Buscando en todo el historial, no solo los últimos 30 días{halladosAhora.length >= 300 ? ' · se muestran los 300 más recientes: escribe algo más preciso' : ''}.
+        </p>
       )}
       {datos && visibles.length === 0 ? (
         <EmptyState message={buscar.trim() ? 'Nada coincide con la búsqueda' : filtro === 'pendiente'

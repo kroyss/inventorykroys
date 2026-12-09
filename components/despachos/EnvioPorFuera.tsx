@@ -102,8 +102,11 @@ export function EnvioPorFueraEnCabecera({ pack, adjuntos, onCambio }: { pack: st
     <>
       <button type="button" onClick={() => setAbierta(true)}
         title="No sale por MercadoEnvíos: otra agencia (MRW, Domesa…) o retiro personal"
-        className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-600 hover:text-neutral-900 hover:underline underline-offset-2">
+        className="inline-flex h-6 shrink-0 items-center gap-0.5 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 hover:underline underline-offset-2">
         Envío por fuera
+        {/* 09-12 (el dueño): la misma flechita de los menús del sistema, para que se note que abre opciones. */}
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-neutral-400" fill="none" stroke="currentColor" strokeWidth={2.2}
+          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {abierta && <Elegir pack={pack} ambos={ambos} adjuntos={adjuntos} onCerrar={() => setAbierta(false)}
         onHecho={() => { setAbierta(false); cambio() }} />}

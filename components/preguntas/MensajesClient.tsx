@@ -11,7 +11,8 @@ import AvisoPesos from './AvisoPesos'
 import type { ConflictoPesos } from '@/lib/mlShipping'
 import TextoConPublicaciones from './TextoConPublicaciones'
 import { BotonEditar, BotonEliminar } from './BotonesEdicion'
-import { AbrirFicha, VerME } from './FichaPublicacion'
+import { AbrirFicha } from './FichaPublicacion'
+import VerPagoYGuia from '@/components/pagosme/VerPagoYGuia'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePrimera } from '@/lib/primera'
 import { PreguntasPrevias } from '@/components/preguntas/PreguntasPrevias'
@@ -477,7 +478,8 @@ export function Hilo({ c, rapidas, onCambio, onEnvio, soloLectura = false, sinNo
           <span className="font-semibold text-neutral-700">{c.cuenta}</span>
           <Comprador nick={comprador?.nick ?? c.comprador_nick} nombre={comprador?.nombre ?? c.comprador_nombre} grande />
           <span className="font-mono">{c.pack_id}</span>
-          <VerME orden={c.pack_id} />
+          {/* 09-12: «Ver ME» cambia a «Ver pago y guía» si ya los trajimos (Venezuela con Pagos ME). */}
+          <VerPagoYGuia orden={c.pack_id} />
           {/* 23-11: calificar la venta desde aquí (estado + botón; solo quien ve Calificaciones). */}
           {!soloLectura && <ChipCalificar pack={c.pack_id} comprador={comprador?.nombre ?? c.comprador_nombre ?? comprador?.nick ?? c.comprador_nick} />}
           {/* 01-12: «Envío por fuera» = una sola entrada → Otra agencia (mig 200: MRW, Domesa…) o Retiro personal (mig 203).
@@ -489,7 +491,8 @@ export function Hilo({ c, rapidas, onCambio, onEnvio, soloLectura = false, sinNo
             ? <span className="text-neutral-400">· cancelada en ML</span>
             : c.con_despachos && (c.despachada_at
               ? <span className="text-neutral-500" title="Su guía salió impresa en Despachos">· despachada {new Date(c.despachada_at).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' })}</span>
-              : <span className="text-neutral-400" title="No hay guía impresa en Despachos para esta venta (pudo despacharse sin registrarla aquí)">· sin despachar en sistema</span>)}
+              // 09-12 (el dueño): «sin despachar en sistema» ocupaba la línea; sin «despachada» ya se entiende.
+              : null)}
           {/* 24-11 (el dueño): IA junto al sobre. Morado = la IA respondió sola y dejó algo sin revisar (clic = revisado);
               gris = la IA intervino en esta conversación. */}
           <span className="ml-auto inline-flex shrink-0 items-center gap-2">
@@ -1014,11 +1017,22 @@ function IconoNota() {
 }
 
 /** Comprador: nombre (si ML lo da) y nick. */
+/** 09-12 (el dueño): en el encabezado de la conversación, un nombre de 4 palabras o más queda en primer nombre + primer
+ *  apellido («Julio Javier Gonzalez Sanchez» → «Julio Gonzalez»; «María de los Ángeles Pérez Gil» → «María Pérez»).
+ *  Con 3 o menos queda entero (no se sabe si son dos nombres o dos apellidos). El completo sigue al pasar el cursor. */
+const PARTICULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'da', 'do', 'dos', 'van', 'von'])
+function nombreCorto(nombre: string): string {
+  const palabras = nombre.trim().split(/\s+/)
+  const llenas = palabras.filter(w => !PARTICULAS.has(w.toLowerCase()))
+  if (palabras.length < 4 || llenas.length < 4) return nombre.trim()
+  return `${llenas[0]} ${llenas[llenas.length - 2]}`
+}
+
 function Comprador({ nick, nombre, grande = false }: { nick: string | null; nombre: string | null; grande?: boolean }) {
   if (!nick && !nombre) return null
   return (
     <span className={`truncate min-w-0 ${grande ? 'text-neutral-800' : 'text-neutral-600'} ${grande && nombre && nick ? 'cursor-help' : ''}`} title={[nombre, nick].filter(Boolean).join(' · ')}>
-      {nombre && <span className="font-medium">{nombre}</span>}
+      {nombre && <span className="font-medium">{grande ? nombreCorto(nombre) : nombre}</span>}
       {/* 29-11 (el dueño): dentro de la conversación el usuario de ML solo al pasar el cursor (corría la línea);
           en la bandeja sigue a la vista. */}
       {nick && !(grande && nombre) && <span className="text-neutral-400">{nombre ? ' · ' : ''}{nick}</span>}
