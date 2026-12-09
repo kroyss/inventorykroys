@@ -26,24 +26,18 @@ const INCLUYE = [
 // decía que el Inventario «se activa después». Texto = el de los planes (lib/modoCompleto.ts), no uno nuevo.
 const BASICO_DETALLE = INVENTARIO_BASICO.replace(/^Inventario Básico:\s*/, '')
 const EN_CELULAR = ['La IA responde sola', 'Pagos de MercadoEnvíos', 'Guías en un clic', 'Inventario Básico']
-type Campo = 'negocio' | 'nombre' | 'contacto' | 'correo' | 'clave'
-/** 09-12 (el dueño, celular): WhatsApp y Telegram en UN campo. Solo números (y + ( ) -) = WhatsApp; con letras o @ =
- *  usuario de Telegram. Al servidor le llegan como siempre (whatsapp / telegram), así /api/registro no cambia. */
-function separarContacto(v: string): { whatsapp: string; telegram: string } {
-  const t = v.trim().replace(/^https?:\/\/(www\.)?t\.me\//i, '@')
-  if (!t) return { whatsapp: '', telegram: '' }
-  return /^[+\d\s()-]+$/.test(t) ? { whatsapp: t, telegram: '' } : { whatsapp: '', telegram: t }
-}
-/** 09-12 (nada falla en silencio): antes frenaba el globito del navegador (en el de Facebook casi no se ve) y no nos
- *  enterábamos. Ahora cada campo dice qué le falta y queda anotado en el embudo («Revisa: clave»). */
+type Campo = 'negocio' | 'nombre' | 'whatsapp' | 'telegram' | 'correo' | 'clave'
+/** 09-12 (el dueño): WhatsApp y Telegram lado a lado con una «o» en medio: uno de los dos, o ambos. Se acepta el link
+ *  t.me/usuario (queda @usuario); el servidor quita la @. */
+const limpiarTelegram = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?t\.me\//i, '@')
 function validar(d: Record<string, string>): Partial<Record<Campo, string>> {
   const e: Partial<Record<Campo, string>> = {}
   if (!d.negocio.trim()) e.negocio = 'Escribe el nombre de tu negocio.'
   if (!d.nombre.trim()) e.nombre = 'Escribe tu nombre.'
-  const { whatsapp, telegram } = separarContacto(d.contacto)
-  if (!whatsapp && !telegram) e.contacto = 'Pon tu WhatsApp o tu usuario de Telegram.'
-  else if (whatsapp && (whatsapp.replace(/\D/g, '').length < 7 || whatsapp.length > 20)) e.contacto = 'Revisa el número de WhatsApp (ejemplo: 0414 1234567).'
-  else if (telegram && !/^@?[A-Za-z0-9_]{1,32}$/.test(telegram)) e.contacto = 'Revisa tu usuario de Telegram (ejemplo: @usuario, sin espacios).'
+  const whatsapp = d.whatsapp.trim(), telegram = limpiarTelegram(d.telegram)
+  if (!whatsapp && !telegram) e.whatsapp = 'Pon tu WhatsApp o tu Telegram (uno de los dos, o ambos).'
+  if (whatsapp && (!/^[+\d\s()-]+$/.test(whatsapp) || whatsapp.replace(/\D/g, '').length < 7 || whatsapp.length > 20)) e.whatsapp = 'Revisa el número de WhatsApp (ejemplo: 0414 1234567).'
+  if (telegram && !/^@?[A-Za-z0-9_]{1,32}$/.test(telegram)) e.telegram = 'Revisa tu usuario de Telegram (ejemplo: @usuario, sin espacios).'
   const correo = d.correo.trim()
   if (!correo) e.correo = 'Escribe tu correo.'
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) e.correo = 'Revisa el correo: falta algo (ejemplo: nombre@gmail.com).'
@@ -108,10 +102,9 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
     e.preventDefault()
     const form = e.currentTarget
     const f = new FormData(form)
-    const leidos = Object.fromEntries(['negocio', 'nombre', 'correo', 'contacto', 'clave', 'sitio'].map(k => [k, String(f.get(k) ?? '')]))
+    const leidos = Object.fromEntries(['negocio', 'nombre', 'correo', 'whatsapp', 'telegram', 'clave', 'sitio'].map(k => [k, String(f.get(k) ?? '')]))
     const malos = validar(leidos)
-    const { contacto, ...resto } = leidos as Record<string, string>
-    const datos: Record<string, string> = { ...resto, ...separarContacto(contacto) }
+    const datos: Record<string, string> = { ...leidos, whatsapp: leidos.whatsapp.trim(), telegram: limpiarTelegram(leidos.telegram) }
     setErrores(malos)
     const primero = Object.keys(malos)[0]
     if (primero) {
@@ -223,7 +216,7 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
           <h2 className="text-xl lg:text-2xl font-semibold text-neutral-900 tracking-tight">Crea tu cuenta</h2>
           <p className="text-sm text-neutral-500 mt-0.5 mb-4 lg:mt-1 lg:mb-6">MercadoLibre Venezuela · prueba de 15 días.</p>
 
-          <form onSubmit={enviar} noValidate onInput={e => borrar((e.target as HTMLInputElement).name)} onFocusCapture={e => tocoCampo((e.target as unknown as HTMLInputElement).name ?? "")} className="space-y-3 lg:space-y-3.5">
+          <form onSubmit={enviar} noValidate onInput={e => { const n = (e.target as HTMLInputElement).name; borrar(n); if (n === 'telegram') borrar('whatsapp') }} onFocusCapture={e => tocoCampo((e.target as unknown as HTMLInputElement).name ?? "")} className="space-y-3 lg:space-y-3.5">
             <div className="grid grid-cols-2 gap-3">
               <div className="min-w-0">
                 <label htmlFor="negocio" className={etiqueta}>Tu negocio</label>
@@ -237,10 +230,22 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
               </div>
             </div>
             <div>
-              <label htmlFor="contacto" className={etiqueta}>WhatsApp o Telegram</label>
-              <input id="contacto" name="contacto" placeholder="0414 1234567 o @usuario" maxLength={40} autoComplete="tel"
-                autoCapitalize="none" autoCorrect="off" spellCheck={false} className={campo} {...marca_('contacto')} />
-              {aviso('contacto')}
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
+                <div>
+                  <label htmlFor="whatsapp" className={etiqueta}>WhatsApp</label>
+                  <input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" placeholder="0414 1234567" maxLength={20} autoComplete="tel"
+                    className={campo} {...marca_('whatsapp')} />
+                </div>
+                <span className="pb-2.5 lg:pb-3 text-sm font-medium text-neutral-400" aria-hidden="true">o</span>
+                <div>
+                  <label htmlFor="telegram" className={etiqueta}>Telegram</label>
+                  <input id="telegram" name="telegram" placeholder="@usuario" maxLength={40} autoCapitalize="none" autoCorrect="off"
+                    spellCheck={false} className={campo} {...marca_('telegram')} />
+                </div>
+              </div>
+              {errores.whatsapp || errores.telegram
+                ? <>{aviso('whatsapp')}{aviso('telegram')}</>
+                : <p className="mt-1 text-xs text-neutral-400">Uno de los dos, o ambos.</p>}
             </div>
             <div>
               <label htmlFor="correo" className={etiqueta}>Correo</label>
