@@ -75,7 +75,7 @@ export default function ProgramasPanel({ hoy, visitas }: { hoy: string; visitas:
           <div>
             <h3 className="text-sm font-semibold text-neutral-900">Prueba gratis de 15 días (autoregistro)</h3>
             <p className="text-sm text-neutral-500">
-              Desde /registro: Automatizaciones + Pagos ME y {CREDITOS_PRUEBA} créditos de IA, más el Radar en vista de prueba (10 búsquedas en 7 días, desde el 18-11). Los 15 días corren desde el alta; una prueba por cuenta de ML.
+              Desde /registro: Automatizaciones + Pagos ME, el Inventario Básico y {CREDITOS_PRUEBA} créditos de IA, más el Radar en vista de prueba (10 búsquedas en 7 días, desde el 18-11). Los 15 días corren desde el alta; una prueba por cuenta de ML.
             </p>
           </div>
           <VisitasRegistro inicial={visitas} />

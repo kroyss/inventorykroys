@@ -181,7 +181,7 @@ function Numero({ titulo, valor, detalle, vivo }: { titulo: string; valor: numbe
 
 interface Visitas {
   visitas_hoy: number; personas_hoy: number; cuentas_hoy: number; visitas_7d: number; personas_7d: number; cuentas_7d: number
-  visitas_total: number; personas_total: number; cuentas_total: number; origenes: { origen: string; personas: number }[]
+  visitas_total: number; personas_total: number; cuentas_total: number; robots_7d?: number; origenes: { origen: string; personas: number }[]
   embudo?: Embudo[]
 }
 interface Embudo {
@@ -224,6 +224,11 @@ export function VisitasRegistro({ inicial = null }: { inicial?: unknown }) {
         {col('7 días', v.visitas_7d, v.personas_7d, v.cuentas_7d)}
         {col('Desde que se cuenta', v.visitas_total, v.personas_total, v.cuentas_total)}
       </div>
+      {!!v.robots_7d && (
+        <p className="mt-2 text-[11px] text-neutral-400" title="Llegan varios en el mismo segundo, cada uno con otra conexión, llenan todo y se van a los 30 s: son los robots que revisan los anuncios">
+          {v.robots_7d} robot{v.robots_7d === 1 ? '' : 's'} en 7 días (revisores de anuncios), fuera de estas cuentas.
+        </p>
+      )}
       {!!v.embudo?.length && <EmbudoTabla filas={v.embudo} />}
     </section>
   )

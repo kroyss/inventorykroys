@@ -7,6 +7,14 @@ import { soloDueno } from '@/lib/plataforma'
 // hoy, 7 días y total, con personas distintas y de dónde vinieron. Solo el dueño de la plataforma. Días en hora de Caracas.
 // 23-11 (mig. 196): `embudo` = por anuncio (origen + campaña) en 7 días: llegaron, tocaron el formulario, tuvieron un
 // error, se registraron, cuánto se quedaron los que se fueron y en qué campo se fueron más.
+// 09-12 (el dueño, campaña A/B de Meta): fuera los ROBOTS que revisan los anuncios. Llegan en ráfaga (4 o más «vista» del
+// mismo origen en ±2 s, cada uno con otra IP), llenan todo y se van a los 30 s: inflaban «Tocaron el formulario». No
+// se cuentan en personas, orígenes ni embudo; `robots_7d` dice cuántos se sacaron (se muestra, no se esconde).
+const ROBOTS = `robots AS MATERIALIZED (
+    SELECT DISTINCT a.visitante FROM registro_visitas a
+    JOIN registro_visitas b ON b.evento = 'vista' AND b.id <> a.id AND COALESCE(b.origen, '') = COALESCE(a.origen, '')
+     AND b.creada_at BETWEEN a.creada_at - INTERVAL '2 seconds' AND a.creada_at + INTERVAL '2 seconds'
+    WHERE a.evento = 'vista' GROUP BY a.id, a.visitante HAVING COUNT(*) >= 3)`
 export async function GET() {
   const { error } = await soloDueno()
   if (error) return error
@@ -14,7 +22,9 @@ export async function GET() {
     const db = dbGlobal()
     const [{ rows: [t] }, { rows: origenes }, { rows: embudo }] = await Promise.all([
       db.query(`
-        WITH v AS (SELECT visitante, (creada_at AT TIME ZONE 'America/Caracas')::date AS dia FROM registro_visitas WHERE evento = 'vista'),
+        WITH ${ROBOTS},
+             v AS (SELECT visitante, (creada_at AT TIME ZONE 'America/Caracas')::date AS dia FROM registro_visitas
+                   WHERE evento = 'vista' AND visitante NOT IN (SELECT visitante FROM robots)),
              c AS (SELECT (created_at AT TIME ZONE 'America/Caracas')::date AS dia FROM organizaciones WHERE origen = 'autoregistro'),
              hoy AS (SELECT (NOW() AT TIME ZONE 'America/Caracas')::date AS d)
         SELECT
@@ -26,13 +36,19 @@ export async function GET() {
           (SELECT COUNT(*) FROM c, hoy WHERE dia > hoy.d - 7)::int AS cuentas_7d,
           (SELECT COUNT(*) FROM v)::int AS visitas_total,
           (SELECT COUNT(DISTINCT visitante) FROM v)::int AS personas_total,
-          (SELECT COUNT(*) FROM c WHERE dia >= (SELECT MIN(dia) FROM v))::int AS cuentas_total`),
-      db.query(`SELECT COALESCE(origen, 'directo') AS origen, COUNT(DISTINCT visitante)::int AS personas
+          (SELECT COUNT(*) FROM c WHERE dia >= (SELECT MIN(dia) FROM v))::int AS cuentas_total,
+          (SELECT COUNT(*) FROM robots r WHERE EXISTS (SELECT 1 FROM registro_visitas x WHERE x.visitante = r.visitante
+             AND x.evento = 'vista' AND x.creada_at > NOW() - INTERVAL '7 days'))::int AS robots_7d`),
+      db.query(`WITH ${ROBOTS}
+                SELECT COALESCE(origen, 'directo') AS origen, COUNT(DISTINCT visitante)::int AS personas
                 FROM registro_visitas WHERE evento = 'vista' AND creada_at > NOW() - INTERVAL '7 days'
+                  AND visitante NOT IN (SELECT visitante FROM robots)
                 GROUP BY 1 ORDER BY 2 DESC LIMIT 6`),
       // Cada visitante se cuenta en el anuncio de su PRIMERA vista de la semana (si vuelve por otro lado, no se duplica).
       db.query(`
-        WITH ev AS (SELECT * FROM registro_visitas WHERE creada_at > NOW() - INTERVAL '7 days'),
+        WITH ${ROBOTS},
+             ev AS (SELECT * FROM registro_visitas WHERE creada_at > NOW() - INTERVAL '7 days'
+                    AND visitante NOT IN (SELECT visitante FROM robots)),
              primera AS (SELECT DISTINCT ON (visitante) visitante, COALESCE(origen, 'directo') AS origen, campana
                            FROM ev WHERE evento = 'vista' ORDER BY visitante, creada_at),
              por AS (SELECT p.origen, p.campana, p.visitante,
