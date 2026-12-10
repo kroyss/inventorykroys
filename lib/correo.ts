@@ -59,10 +59,9 @@ export const escA = (s: string) => esc(s).replace(/"/g, '&quot;')
 const quitarTags = (h: string) => h.replace(/<br\s*\/?>/g, '\n').replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g, '$2 ($1)')
   .replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
 
-/** HTML del correo con la marca (10-12, el dueño: «alinearlo al branding de la web»): franja negra con el logo y
- *  «El Comerciante Digital» (Digital en lima), línea lima, cuerpo blanco, botón lima con letra negra y pie negro con la
+/** HTML del correo con la marca (10-12, el dueño: «alinearlo al branding de la web»): franja negra con
+ *  «El Comerciante Digital» (10-12: sin el logo, para no tener que cambiarlo aquí si cambia) (Digital en lima), línea lima, cuerpo blanco, botón lima con letra negra y pie negro con la
  *  dirección del sitio. Tablas e estilos en línea: así se ve igual en Gmail, Outlook y el celular. */
-const LOGO = 'https://elcomerciantedigital.com/marca/ecd.png'
 const LIMA = '#a3e635', LIMA_OSCURO = '#4d7c0f', NEGRO = '#0a0a0a'
 const FUENTE = "font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif"
 export function armarCorreo(c: Contenido): { html: string; texto: string } {
@@ -72,10 +71,7 @@ export function armarCorreo(c: Contenido): { html: string; texto: string } {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f5;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border-radius:16px;overflow:hidden;background:#ffffff;border:1px solid #e4e4e7">
 <tr><td style="background:${NEGRO};padding:18px 24px">
-  <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-    <td style="vertical-align:middle;padding-right:12px"><img src="${LOGO}" width="40" height="40" alt="" style="display:block;border:0;border-radius:10px"></td>
-    <td style="vertical-align:middle;${FUENTE};font-size:18px;font-weight:700;letter-spacing:-.2px;color:#ffffff">El Comerciante <span style="color:${LIMA}">Digital</span></td>
-  </tr></table>
+  <span style="${FUENTE};font-size:18px;font-weight:700;letter-spacing:-.2px;color:#ffffff">El Comerciante <span style="color:${LIMA}">Digital</span></span>
 </td></tr>
 <tr><td style="background:${LIMA};height:3px;line-height:3px;font-size:0">&nbsp;</td></tr>
 <tr><td style="padding:28px 28px 12px;${FUENTE}">
