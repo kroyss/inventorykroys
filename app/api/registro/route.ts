@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { after, NextRequest, NextResponse } from 'next/server'
 import { createHash } from 'crypto'
 import { z } from 'zod'
 import { apiError } from '@/lib/apiError'
@@ -12,6 +12,7 @@ import { precioRadarMes } from '@/lib/planes'
 import { currentDate } from '@/lib/tz'
 import { esc } from '@/lib/telegram'
 import { anotarEvento, corto } from '@/lib/registroEmbudo'
+import { correoBienvenida } from '@/lib/correosSistema'
 
 // POST /api/registro — autoregistro público (26-10, migración 125): crea la cuenta al instante en prueba de 15 días
 // (arranca al conectar MercadoLibre, como siempre). Sin sesión. Protecciones: trampa para bots, tope por conexión,
@@ -108,6 +109,8 @@ async function registrar(req: NextRequest): Promise<NextResponse> {
                   navegador: req.headers.get('user-agent')?.slice(0, 200) ?? null },
     })
     await client.query('COMMIT')
+    // 10-12 (mig. 219): correo de bienvenida con «Confirmar mi correo» (después de responder: el alta no lo espera).
+    after(() => correoBienvenida(c.userId).catch(e => console.error('[registro] correo', e instanceof Error ? e.message : e)))
     if (!radar) await anotarEvento(req, { evento: 'registro', origen: corto(b.origen), campana: corto(b.campana, 80) })
 
     avisarDuenoPlataforma(radar

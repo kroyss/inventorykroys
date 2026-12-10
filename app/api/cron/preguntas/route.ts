@@ -26,6 +26,8 @@ import { corteFundadores } from '@/lib/fundadoresCorte'
 import { vigilarCampanas } from '@/lib/promocionesML'
 import { procesarColaML } from '@/lib/colaML'
 import { cuadrePagosME } from '@/lib/cuadrePagosME'
+import { procesarCorreos } from '@/lib/correo'
+import { avisarVencimientos } from '@/lib/correosSistema'
 import type { Country } from '@/lib/types'
 
 // Cron de preguntas (crontab del VPS, cada minuto, con CRON_SECRET):
@@ -89,6 +91,18 @@ export async function GET(req: NextRequest) {
       if (r) console.log('[cola ml]', r)
     } catch (err) {
       console.error('[cola ml]', err instanceof Error ? err.message : err)
+    }
+  })
+  // Correos (mig. 219, lib/correo.ts): avisos de vencimiento (desde las 9 a. m.) y la cola (avisos primero, después
+  // boletines), con el tope diario de Resend.
+  after(async () => {
+    try {
+      const v = await avisarVencimientos()
+      if (v) console.log('[correos vencimiento]', v)
+      const r = await procesarCorreos()
+      if (r) console.log('[correos]', r)
+    } catch (err) {
+      console.error('[CORREO] cron', err instanceof Error ? err.message : err)
     }
   })
   // Alertas de stock: una cuenta por empresa y por pasada, si pasó la hora (lib/alertasStock.ts).

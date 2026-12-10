@@ -1343,7 +1343,7 @@ Si no ves algunos avisos es porque tu usuario no tiene acceso a esa sección (Pr
 
 ## 14. Mi cuenta: mis datos, mi equipo y permisos
 
-*Cómo lo pregunta la gente:* mi cuenta, mi perfil, mis datos, cambiar mi contraseña, nombre del negocio, empleados, agregar usuario, mi equipo, permisos, no ve una sección, cambiar contraseña de un empleado, administrador.
+*Cómo lo pregunta la gente:* mi cuenta, mi perfil, mis datos, confirmar correo, no me llegó el correo, darme de baja, dejar de recibir correos, cambiar mi contraseña, nombre del negocio, empleados, agregar usuario, mi equipo, permisos, no ve una sección, cambiar contraseña de un empleado, administrador.
 
 Todo está en **Mi cuenta** (menú de arriba a la derecha, tu inicial), en **una sola página** con secciones que se
 pliegan: **Mis datos**, **Contraseña**, **Mi equipo** (solo administrador) y **Avisos en Telegram**. Cada una dice su
@@ -1354,6 +1354,14 @@ vinculaste Telegram. Arriba, el administrador ve el nombre del negocio con **Cam
 
 - **Mis datos** (todos): tu nombre, tu **correo** (con él recuperas tu clave), tu **WhatsApp** y tu **Telegram**
   (Vincular abre la sección Avisos en Telegram, en la misma página). Con esos datos soporte puede ayudarte. El usuario para entrar no se cambia.
+- **Correos** (en Mis datos, debajo del correo; desde el 10-12): dice si tu correo está **confirmado ✓** o **sin
+  confirmar**. Al registrarte te llega un correo de bienvenida con el botón **Confirmar mi correo**; si no lo encuentras
+  (mira también spam o promociones), toca **Enviarme el enlace para confirmarlo**. Si cambias el correo, hay que
+  confirmar el nuevo. Por correo te llegan los **avisos de tu cuenta**: tu prueba o tu plan vence en 3 días, venció,
+  pago aprobado o rechazado (los mismos que por Telegram), y además las **novedades** del sistema. Las novedades se
+  apagan con la casilla **Recibir novedades por correo** o con **Darme de baja** al pie de cada una; los avisos de
+  la cuenta llegan siempre. Los correos salen de no-responder@elcomerciantedigital.com: no respondas ahí, para
+  ayuda usa Soporte.
 - **Contraseña** (todos): escribe la actual y la nueva dos veces. Al cambiarla se cierran tus sesiones en todos los
   equipos y vuelves a entrar con la nueva. ¿No recuerdas la actual? «¿Olvidaste tu contraseña?» en la pantalla de entrar.
 - **Nombre del negocio** (solo administrador, arriba de todo → **Cambiar nombre**): el que se ve arriba en el menú.

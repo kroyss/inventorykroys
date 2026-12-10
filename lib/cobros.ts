@@ -29,6 +29,7 @@ import { enviarFotoTelegram, enviarTelegram, enviarTelegramId, ENTORNO, esc, tel
 import type { Country } from '@/lib/types'
 import { cupoIA } from '@/lib/ia'
 import { prenderModulosPrueba } from '@/lib/pruebaAutomatizaciones'
+import { correoPago } from '@/lib/correosSistema'
 
 export const COBROS_DIR = path.join(UPLOAD_DIR, 'cobros')
 export const MAX_MB_COMPROBANTE = 5
@@ -517,7 +518,7 @@ export async function aprobarCobro(id: number, por: number) {
       await client.query('COMMIT')
       resultado = { org: k.organizacion_id, userId: k.user_id, hasta: hoy, plan: k.plan,
         mensaje: `✅ <b>Pago aprobado</b>\nSe sumaron <b>${creditos.toLocaleString('de-DE')} créditos de IA</b> a tu saldo (no vencen). ¡Gracias!` }
-      avisarCliente(resultado.userId, resultado.mensaje)
+      avisarCliente(resultado.userId, resultado.mensaje, { tipo: 'pago_aprobado', clave: `k${id}` })
       return resultado
     }
 
@@ -535,7 +536,7 @@ export async function aprobarCobro(id: number, por: number) {
       await client.query('COMMIT')
       resultado = { org: k.organizacion_id, userId: k.user_id, hasta, plan: k.plan,
         mensaje: `✅ <b>Pago aprobado</b>\nTu Radar PRO está activo hasta el <b>${ddmm(hasta)}</b>. Entra en radar.elcomerciantedigital.com. ¡Gracias!` }
-      avisarCliente(resultado.userId, resultado.mensaje)
+      avisarCliente(resultado.userId, resultado.mensaje, { tipo: 'pago_aprobado', clave: `k${id}` })
       return resultado
     }
 
@@ -553,7 +554,7 @@ export async function aprobarCobro(id: number, por: number) {
       await client.query('COMMIT')
       resultado = { org: k.organizacion_id, userId: k.user_id, hasta, plan: k.plan,
         mensaje: `✅ <b>Pago aprobado</b>\nRadar PRO activo hasta el <b>${ddmm(hasta)}</b>. ¡Gracias!` }
-      avisarCliente(resultado.userId, resultado.mensaje)
+      avisarCliente(resultado.userId, resultado.mensaje, { tipo: 'pago_aprobado', clave: `k${id}` })
       return resultado
     }
 
@@ -579,7 +580,7 @@ export async function aprobarCobro(id: number, por: number) {
       await client.query('COMMIT')
       resultado = { org: k.organizacion_id, userId: k.user_id, hasta: o.plan_hasta, plan: k.plan,
         mensaje: `✅ <b>Pago aprobado</b>\nYa tienes el plan ${esc(nombrePlan(k.plan))}, activo hasta el <b>${ddmm(o.plan_hasta)}</b>. ¡Gracias!` }
-      avisarCliente(resultado.userId, resultado.mensaje)
+      avisarCliente(resultado.userId, resultado.mensaje, { tipo: 'pago_aprobado', clave: `k${id}` })
       return resultado
     }
 
@@ -612,7 +613,7 @@ export async function aprobarCobro(id: number, por: number) {
     await client.query('ROLLBACK').catch(() => {})
     throw e
   } finally { client.release() }
-  avisarCliente(resultado.userId, resultado.mensaje)
+  avisarCliente(resultado.userId, resultado.mensaje, { tipo: 'pago_aprobado', clave: `k${id}` })
   return resultado
 }
 
@@ -621,10 +622,13 @@ export async function rechazarCobro(id: number, motivo: string, por: number) {
     `UPDATE organizacion_cobros SET estado = 'rechazado', motivo = $2, revisado_por = $3, revisado_at = NOW()
      WHERE id = $1 AND estado = 'revision' RETURNING user_id`, [id, motivo, por])
   if (!k) throw new ErrorCobro('Ese pago ya se revisó')
-  avisarCliente(k.user_id, `⚠️ <b>No pudimos confirmar tu pago</b>\n${esc(motivo)}\n\nPuedes volver a reportarlo en Mi plan.`)
+  avisarCliente(k.user_id, `⚠️ <b>No pudimos confirmar tu pago</b>\n${esc(motivo)}\n\nPuedes volver a reportarlo en Mi plan.`,
+    { tipo: 'pago_rechazado', clave: `k${id}` })
 }
 
-function avisarCliente(userId: number | null, html: string) {
+function avisarCliente(userId: number | null, html: string, correo: { tipo: 'pago_aprobado' | 'pago_rechazado'; clave: string }) {
+  // 10-12 (mig. 219): también por correo, con el mismo texto (lib/correosSistema.ts).
+  if (userId) correoPago(userId, correo.tipo, correo.clave, html).catch(e => console.error('[cobros correo]', e instanceof Error ? e.message : e))
   if (!userId || !telegramConfigurado()) return
   dbGlobal().query(
     `SELECT chat_id::text AS chat_id FROM telegram_usuarios WHERE user_id = $1 AND chat_id IS NOT NULL AND entorno = $2`, [userId, ENTORNO])

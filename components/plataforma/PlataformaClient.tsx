@@ -11,6 +11,7 @@ import AvisosTelegramCard from './AvisosTelegramCard'
 import IaClientesPanel from './IaClientesPanel'
 import FrenosMensajesPanel from './FrenosMensajesPanel'
 import NovedadesCard from './NovedadesCard'
+import CorreosPanel from './CorreosPanel'
 import AprendizajePanel from './AprendizajePanel'
 import AdopcionPanel, { UsoFicha, type BaseCliente, type FiltroUso } from './AdopcionPanel'
 import { PantallasFicha } from './QuienUsaQue'
@@ -240,7 +241,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   const onResumenIA = useCallback((t: string) => setResumenInterno(r => ({ ...r, ia: t })), [])
   const onResumenFrenos = useCallback((t: string) => setResumenInterno(r => ({ ...r, frenos: t })), [])
   const onResumenTelegram = useCallback((t: string) => setResumenInterno(r => ({ ...r, telegram: t })), [])
-  const [novedadesSub, setNovedadesSub] = useState<'novedades' | 'curso' | 'alumnos'>('novedades')
+  const [novedadesSub, setNovedadesSub] = useState<'novedades' | 'correos' | 'curso' | 'alumnos'>('novedades')
   // 13-11 (el dueño, un solo panel por cliente): «Clientes» junta Uso y Cuentas y cobros. Los pagos por revisar se abren
   // desde «Por atender»; Vencen/Pagando son filtros de la lista; las personas viven en la ficha y el buscador las encuentra.
   const [filtroUso, setFiltroUso] = useState<FiltroUso>('activos')
@@ -483,8 +484,8 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
         : vista === 'soporte' ? <SoportePanel inicial={casoSoporte} />
         : vista === 'novedades' ? <>
           <Segmentos etiqueta="Comunicación" valor={novedadesSub} onCambio={setNovedadesSub} items={[
-            { k: 'novedades', t: 'Novedades' }, { k: 'curso', t: 'Curso' }, { k: 'alumnos', t: 'Quién vio los cursos' }]} />
-          {novedadesSub === 'novedades' ? <NovedadesCard /> : <AprendizajePanel sub={novedadesSub === 'curso' ? 'videos' : 'clientes'} />}
+            { k: 'novedades', t: 'Novedades' }, { k: 'correos', t: 'Correos' }, { k: 'curso', t: 'Curso' }, { k: 'alumnos', t: 'Quién vio los cursos' }]} />
+          {novedadesSub === 'novedades' ? <NovedadesCard /> : novedadesSub === 'correos' ? <CorreosPanel /> : <AprendizajePanel sub={novedadesSub === 'curso' ? 'videos' : 'clientes'} />}
         </>
         : vista === 'programas' ? <ProgramasPanel hoy={hoy} visitas={inicial?.visitas ?? null} />
         : vista === 'interno' ? (

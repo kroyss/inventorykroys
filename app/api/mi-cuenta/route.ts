@@ -10,6 +10,7 @@ import { avisosDisponibles, avisosHabilitados, leerPrefs } from '@/lib/avisosTel
 import { resumenAvisos } from '@/lib/avisosResumen'
 import { unauthorized, forbidden } from '@/lib/session'
 import { PASSWORD_MAX, PASSWORD_MIN } from '@/lib/usuarios'
+import { correoConfirmar } from '@/lib/correosSistema'
 
 // Mi cuenta (13-11-2026, el dueño; mig. 176). Cada persona: sus datos (nombre, correo, WhatsApp) y su clave.
 // El administrador, además, el nombre de su negocio. Su equipo sigue en /api/users.
@@ -18,6 +19,9 @@ import { PASSWORD_MAX, PASSWORD_MIN } from '@/lib/usuarios'
 //   PUT { accion: 'datos', full_name, email, whatsapp }
 //   PUT { accion: 'clave', actual, nueva }  → cierra TODAS sus sesiones (vuelve a entrar con la nueva)
 //   PUT { accion: 'negocio', nombre }       → solo admin; queda en la Historia de la cuenta (Plataforma)
+//   PUT { accion: 'confirmar_correo' }      → 10-12 (mig. 219): manda el enlace «Confirmar mi correo»
+//   PUT { accion: 'novedades', recibir }    → 10-12: recibir o no los boletines por correo
+// Cambiar el correo lo deja sin confirmar (hay que confirmar el nuevo).
 const Cuerpo = z.discriminatedUnion('accion', [
   z.object({
     accion: z.literal('datos'),
@@ -30,6 +34,8 @@ const Cuerpo = z.discriminatedUnion('accion', [
     actual: z.string().min(1, 'Escribe tu contraseña actual').max(200),
     nueva: z.string().min(PASSWORD_MIN, `La contraseña nueva debe tener al menos ${PASSWORD_MIN} caracteres`).max(PASSWORD_MAX),
   }),
+  z.object({ accion: z.literal('confirmar_correo') }),
+  z.object({ accion: z.literal('novedades'), recibir: z.boolean() }),
   z.object({
     accion: z.literal('negocio'),
     nombre: z.string().trim().min(2, 'Escribe el nombre del negocio').max(80),
@@ -42,6 +48,7 @@ export async function GET() {
   try {
     const { rows: [u] } = await dbGlobal().query(
       `SELECT u.username, u.full_name, NULLIF(u.email, '') AS email, NULLIF(u.whatsapp, '') AS whatsapp,
+              u.email_confirmado_at IS NOT NULL AS correo_confirmado, u.correo_novedades IS NOT FALSE AS correo_novedades,
               t.tg_usuario, (t.chat_id IS NOT NULL) AS telegram
        FROM users u LEFT JOIN telegram_usuarios t ON t.user_id = u.id AND t.chat_id IS NOT NULL AND t.entorno = $2
        WHERE u.id = $1`, [session.user.id, ENTORNO])
@@ -81,8 +88,19 @@ export async function PUT(req: Request) {
         const { rows: [dup] } = await db.query(`SELECT 1 FROM users WHERE lower(email) = $1 AND id <> $2`, [b.email, yo])
         if (dup) return NextResponse.json({ error: 'Ese correo ya está en otra cuenta' }, { status: 400 })
       }
-      await db.query(`UPDATE users SET full_name = $2, email = NULLIF($3, ''), whatsapp = NULLIF($4, '') WHERE id = $1`,
+      await db.query(`UPDATE users SET full_name = $2, email = NULLIF($3, ''), whatsapp = NULLIF($4, ''),
+                        email_confirmado_at = CASE WHEN lower(COALESCE(email, '')) = $3 THEN email_confirmado_at END WHERE id = $1`,
         [yo, b.full_name, b.email, b.whatsapp])
+      return NextResponse.json({ ok: true })
+    }
+
+    if (b.accion === 'confirmar_correo') {
+      const motivo = await correoConfirmar(yo)
+      return motivo ? NextResponse.json({ error: motivo }, { status: 400 }) : NextResponse.json({ ok: true })
+    }
+
+    if (b.accion === 'novedades') {
+      await db.query(`UPDATE users SET correo_novedades = $2 WHERE id = $1`, [yo, b.recibir])
       return NextResponse.json({ ok: true })
     }
 

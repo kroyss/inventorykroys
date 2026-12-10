@@ -23,6 +23,7 @@ interface Datos {
   username: string; full_name: string | null; email: string | null; whatsapp: string | null
   telegram: boolean; tg_usuario: string | null; avisos: boolean; admin: boolean; negocio: string | null
   avisos_resumen: ResumenAvisos | null
+  correo_confirmado: boolean; correo_novedades: boolean   // 10-12 (mig. 219)
 }
 
 const campo = 'mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-lime-400 focus:border-lime-400'
@@ -209,7 +210,9 @@ function MisDatos({ d, onGuardado, onAvisos }: { d: Datos; onGuardado: (x: Parti
     const err = await guardar({ accion: 'datos', ...f })
     setOcupado(false)
     if (err) { setMsg({ ok: false, texto: err }); return }
-    onGuardado({ full_name: f.full_name.trim(), email: f.email.trim().toLowerCase() || null, whatsapp: f.whatsapp.trim() || null })
+    const email = f.email.trim().toLowerCase() || null
+    onGuardado({ full_name: f.full_name.trim(), email, whatsapp: f.whatsapp.trim() || null,
+      ...(email !== d.email ? { correo_confirmado: false } : {}) })
     setMsg({ ok: true, texto: 'Listo, tus datos quedaron guardados.' })
   }
 
@@ -237,11 +240,49 @@ function MisDatos({ d, onGuardado, onAvisos }: { d: Datos; onGuardado: (x: Parti
           : <span className="text-neutral-500">sin vincular</span>}</span>
         {onAvisos && <button type="button" onClick={onAvisos} className="text-xs font-semibold text-sky-700 hover:underline">{d.telegram ? 'Ver mis avisos' : 'Vincular'}</button>}
       </div>
+      {d.email && <MiCorreo d={d} onCambio={onGuardado} onMsg={setMsg} />}
       {msg && <Mensaje {...msg} />}
       <div className="flex justify-end">
         <button type="submit" disabled={ocupado || !cambio} className="btn-primary w-full text-sm disabled:opacity-50 sm:w-auto">{ocupado ? 'Guardando…' : 'Guardar mis datos'}</button>
       </div>
     </form>
+  )
+}
+
+// 10-12 (mig. 219): correo confirmado o no (con «Enviarme el enlace») y si recibe las novedades por correo.
+function MiCorreo({ d, onCambio, onMsg }: { d: Datos; onCambio: (x: Partial<Datos>) => void; onMsg: (m: { ok: boolean; texto: string }) => void }) {
+  const [ocupado, setOcupado] = useState<'enlace' | 'novedades' | null>(null)
+  const enlace = async () => {
+    setOcupado('enlace')
+    const err = await guardar({ accion: 'confirmar_correo' })
+    setOcupado(null)
+    onMsg(err ? { ok: false, texto: err } : { ok: true, texto: `Te mandamos el enlace a ${d.email}. Si no lo ves en un par de minutos, revisa spam o promociones.` })
+  }
+  const novedades = async (recibir: boolean) => {
+    setOcupado('novedades')
+    const err = await guardar({ accion: 'novedades', recibir })
+    setOcupado(null)
+    if (err) { onMsg({ ok: false, texto: err }); return }
+    onCambio({ correo_novedades: recibir })
+  }
+  return (
+    <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-neutral-600">Correo: {d.correo_confirmado
+          ? <span className="text-neutral-800">confirmado <span className="text-emerald-600">✓</span></span>
+          : <span className="text-amber-700">sin confirmar</span>}</span>
+        {!d.correo_confirmado && (
+          <button type="button" onClick={enlace} disabled={ocupado !== null} className="text-xs font-semibold text-sky-700 hover:underline disabled:opacity-50">
+            {ocupado === 'enlace' ? 'Enviando…' : 'Enviarme el enlace para confirmarlo'}
+          </button>
+        )}
+      </div>
+      <label className="flex cursor-pointer items-start gap-2 text-neutral-700">
+        <input type="checkbox" checked={d.correo_novedades} disabled={ocupado !== null} onChange={e => novedades(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-sky-600" />
+        <span>Recibir novedades por correo <span className="block text-[11px] text-neutral-400">Los avisos de tu cuenta (vencimiento y pagos) llegan siempre.</span></span>
+      </label>
+    </div>
   )
 }
 
