@@ -16,8 +16,6 @@ import { puede } from '@/lib/permisos'
 export const REVISAR_CADA_MIN = 4
 /** Chats que se abren por lectura (cada uno se abre con pausas: no más que esto para parecer persona). */
 export const ABRIR_POR_RONDA = 5
-/** En la primera lectura (o chats nuevos que no estén sin leer) solo se abren los de arriba de la bandeja. */
-export const NUEVOS_ARRIBA = 10
 /** Una respuesta «enviando» que el asistente no confirmó en esto queda en fallo (nunca se reenvía sola: podría duplicarse). */
 export const ENVIANDO_MAX_MIN = 5
 /** Sin latido en esto, la PC se muestra como apagada (y se avisa por Telegram). */
@@ -104,6 +102,10 @@ export interface EstadoPC {
   version: string | null
   pausada: boolean
   apagada: boolean
+  /** mig. 223: chats con algo que el sistema todavía no leyó, y los que la PC no pudo abrir (con el último motivo). */
+  por_leer: number
+  sin_poder_leer: number
+  error_lectura: string | null
 }
 
 export async function estadoPC(db: Pool): Promise<EstadoPC> {
@@ -111,10 +113,17 @@ export async function estadoPC(db: Pool): Promise<EstadoPC> {
     `SELECT estado, estado_detalle, estado_at, latido_at, revisado_at, version, pausada,
             (latido_at IS NULL OR latido_at < NOW() - make_interval(mins => $1)) AS apagada
      FROM fb_pc`, [PC_APAGADA_MIN])
-  if (!p) return { conectada: false, estado: 'nueva', detalle: null, estado_at: null, latido_at: null, revisado_at: null, version: null, pausada: false, apagada: true }
+  if (!p) return { conectada: false, estado: 'nueva', detalle: null, estado_at: null, latido_at: null, revisado_at: null, version: null, pausada: false, apagada: true,
+    por_leer: 0, sin_poder_leer: 0, error_lectura: null }
+  const { rows: [l] } = await db.query(
+    `SELECT COUNT(*) FILTER (WHERE resumen_leido IS DISTINCT FROM resumen)::int AS por_leer,
+            COUNT(*) FILTER (WHERE resumen_leido IS DISTINCT FROM resumen AND fallos_lectura > 0)::int AS sin_poder_leer,
+            (ARRAY_AGG(error_lectura ORDER BY actualizado_at DESC) FILTER (WHERE fallos_lectura > 0 AND resumen_leido IS DISTINCT FROM resumen))[1] AS error_lectura
+     FROM fb_chats WHERE resumen IS NOT NULL`)
   const iso = (v: Date | null) => v ? new Date(v).toISOString() : null
   return { conectada: true, estado: p.estado, detalle: p.estado_detalle, estado_at: iso(p.estado_at), latido_at: iso(p.latido_at),
-    revisado_at: iso(p.revisado_at), version: p.version, pausada: p.pausada, apagada: p.apagada }
+    revisado_at: iso(p.revisado_at), version: p.version, pausada: p.pausada, apagada: p.apagada,
+    por_leer: l.por_leer, sin_poder_leer: l.sin_poder_leer, error_lectura: l.error_lectura }
 }
 
 /** Respuestas que quedaron «enviando» sin confirmación: pasan a fallo (que la persona decida si reintenta). */
@@ -131,29 +140,38 @@ export interface FilaBandeja {
 }
 export interface MensajeLeido { autor: string; out: boolean; texto: string; fecha_txt: string }
 
-/** Guarda la bandeja (lo que se ve sin abrir los chats) y dice qué chats abrir para leer los mensajes:
- *  los que tienen algo nuevo (sin leer o con otra última línea), y en la primera lectura solo los de arriba. */
+/** Guarda la bandeja (lo que se ve sin abrir los chats) y dice qué chats abrir para leer los mensajes: los que muestran
+ *  algo que el sistema todavía no leyó (resumen ≠ resumen_leido, mig. 223). Un chat que no se pudo abrir se reintenta solo
+ *  en la vuelta siguiente (los sin leer de Facebook primero, después los que menos fallaron, de arriba hacia abajo). */
 export async function guardarBandeja(db: Pool, filas: FilaBandeja[]) {
-  const { rows: previos } = await db.query(`SELECT clave, resumen FROM fb_chats`)
-  const antes = new Map(previos.map(r => [r.clave as string, r.resumen as string | null]))
-  const primera = previos.length === 0
-  const abrir: { comprador: string; publicacion: string }[] = []
+  const claves: string[] = []
   for (const [i, f] of filas.entries()) {
     const clave = claveChat(f.comprador, f.publicacion)
-    const previo = antes.get(clave)
-    const cambio = previo === undefined || previo !== f.resumen
+    claves.push(clave)
     await db.query(
-      `INSERT INTO fb_chats (clave, comprador, publicacion, resumen, no_leido, pendiente, ultimo_at)
-       VALUES ($1, $2, $3, $4, $5, $6, NOW())
+      `INSERT INTO fb_chats (clave, comprador, publicacion, resumen, no_leido, pendiente, ultimo_at, orden)
+       VALUES ($1, $2, $3, $4, $5, $6, NOW(), $7)
        ON CONFLICT (empresa_id, clave) DO UPDATE SET
-         resumen = EXCLUDED.resumen, no_leido = EXCLUDED.no_leido,
+         resumen = EXCLUDED.resumen, no_leido = EXCLUDED.no_leido, orden = EXCLUDED.orden,
          pendiente = CASE WHEN fb_chats.resumen IS DISTINCT FROM EXCLUDED.resumen THEN EXCLUDED.pendiente ELSE fb_chats.pendiente END,
          ultimo_at = CASE WHEN fb_chats.resumen IS DISTINCT FROM EXCLUDED.resumen THEN NOW() ELSE fb_chats.ultimo_at END,
          actualizado_at = NOW()`,
-      [clave, f.comprador.slice(0, 120), f.publicacion.slice(0, 200), f.resumen.slice(0, 500), f.no_leido, f.espera || f.no_leido])
-    if (cambio && (f.no_leido || !primera || i < NUEVOS_ARRIBA)) abrir.push({ comprador: f.comprador, publicacion: f.publicacion })
+      [clave, f.comprador.slice(0, 120), f.publicacion.slice(0, 200), f.resumen.slice(0, 500), f.no_leido, f.espera || f.no_leido, i])
   }
-  return abrir.slice(0, ABRIR_POR_RONDA)
+  if (!claves.length) return []
+  const { rows } = await db.query(
+    `SELECT comprador, publicacion FROM fb_chats
+     WHERE clave = ANY($1) AND resumen_leido IS DISTINCT FROM resumen
+     ORDER BY no_leido DESC, fallos_lectura, orden LIMIT $2`, [claves, ABRIR_POR_RONDA])
+  return rows as { comprador: string; publicacion: string }[]
+}
+
+/** La PC no pudo abrir o leer un chat: se cuenta (se reintenta en la próxima vuelta) y queda en el log. */
+export async function falloLectura(db: Pool, comprador: string, publicacion: string, error: string) {
+  console.warn('[marketplace pc] no pude leer el chat', comprador, '·', publicacion, '·', error)
+  await db.query(
+    `UPDATE fb_chats SET fallos_lectura = fallos_lectura + 1, error_lectura = $2 WHERE clave = $1`,
+    [claveChat(comprador, publicacion), error.slice(0, 300)])
 }
 
 /** Guarda los mensajes de un chat abierto. Devuelve los nuevos del comprador (para avisar). */
@@ -188,6 +206,7 @@ export async function guardarMensajes(db: Pool, comprador: string, publicacion: 
       [chat.id, m.out ? 'out' : 'in', m.autor.slice(0, 120), texto, m.fecha_txt.slice(0, 80), fecha, huella, tz])
     if (rowCount && !m.out) nuevos.push(texto)
   }
+  await db.query(`UPDATE fb_chats SET resumen_leido = resumen, fallos_lectura = 0, error_lectura = NULL WHERE id = $1`, [chat.id])
   const ultimo = mensajes[mensajes.length - 1]
   if (ultimo) {
     await db.query(

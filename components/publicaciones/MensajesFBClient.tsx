@@ -10,7 +10,7 @@ import type { MensajesFBRespuesta } from '@/app/api/marketplace/mensajes/route'
 import type { ChatFB, EstadoPC, MensajeFB } from '@/lib/marketplacePC'
 
 const FUENTE = 'ecd-asistente-marketplace'
-const VERSION_MINIMA = '0.2.1'
+const VERSION_MINIMA = '0.2.2'
 const CADA_MS = 15_000
 
 const versionAlMenos = (v: string, min: string) => {
@@ -317,7 +317,7 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
       <p className="font-medium text-neutral-900">Conecta la PC de Marketplace</p>
       <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-neutral-700">
         <li>En la PC que quedará para Marketplace, abre Chrome con la sesión de Facebook de la cuenta que vende.</li>
-        <li>Instala el <b>Asistente de Marketplace 0.2.1</b> (<a href="/descargas/asistente-marketplace.zip" className="text-[#1877F2] underline">descargar</a>;
+        <li>Instala el <b>Asistente de Marketplace 0.2.2</b> (<a href="/descargas/asistente-marketplace.zip" className="text-[#1877F2] underline">descargar</a>;
           en chrome://extensions → Modo desarrollador → «Cargar descomprimida»). Si ya lo tenías, reemplaza la carpeta y toca ↻.</li>
         <li>En ese mismo Chrome entra a El Comerciante Digital, a esta pantalla, y toca <b>«Conectar este Chrome»</b>.</li>
       </ol>
@@ -349,6 +349,17 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
         <div className="min-w-0">
           <p className="font-medium text-neutral-900">{titulo}</p>
           <p className="text-sm text-neutral-700">{detalle}</p>
+          {pc.sin_poder_leer > 0 && (
+            <p className="mt-1 text-sm text-red-700">
+              {pc.sin_poder_leer === 1 ? '1 chat no se pudo leer' : `${pc.sin_poder_leer} chats no se pudieron leer`}
+              {pc.error_lectura ? `: ${pc.error_lectura}` : ''}. Se reintenta en cada vuelta.
+            </p>
+          )}
+          {pc.por_leer > pc.sin_poder_leer && (
+            <p className="mt-1 text-xs text-neutral-600">
+              {pc.por_leer - pc.sin_poder_leer === 1 ? '1 chat con algo nuevo por traer' : `${pc.por_leer - pc.sin_poder_leer} chats con algo nuevo por traer`} (de a 5 por vuelta).
+            </p>
+          )}
           <p className="mt-0.5 text-[11px] text-neutral-500">
             Asistente {pc.version ?? '?'} · último contacto {hace(pc.latido_at)}{estaPC ? ' · este Chrome es la PC' : ''}
           </p>

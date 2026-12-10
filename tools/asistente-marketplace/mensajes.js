@@ -111,6 +111,16 @@ function cargada(tabId) {
   })
 }
 
+/** 0.2.2: la pestaña de Facebook al frente (y la ventana sin minimizar). En segundo plano Facebook no termina de dibujar
+ *  la ventanita del chat ni toma el texto. Es la PC de Marketplace: nadie la usa. */
+async function alFrente(tabId) {
+  const t = await chrome.tabs.get(tabId)
+  const w = await chrome.windows.get(t.windowId).catch(() => null)
+  if (w?.state === 'minimized') await chrome.windows.update(t.windowId, { state: 'normal' }).catch(() => {})
+  await chrome.windows.update(t.windowId, { focused: true }).catch(() => {})
+  await chrome.tabs.update(tabId, { active: true })
+}
+
 async function en(tabId, func, ...args) {
   const [{ result }] = await chrome.scripting.executeScript({ target: { tabId }, func, args })
   return result
@@ -139,6 +149,7 @@ async function bloqueado(tabId) {
 // ── Leer la bandeja y los chats nuevos ───────────────────────────────────────
 async function revisar() {
   const tabId = await pestana(true)
+  await alFrente(tabId)
   const lista = await esperar(tabId, 20000, pgBandeja)
   if (await bloqueado(tabId)) return
   if (!lista) {
@@ -147,30 +158,41 @@ async function revisar() {
   }
   const { abrir } = await api('bandeja', { filas: lista.filas })
   await anotar(`Bandeja leída: ${lista.filas.length} chats` + (abrir.length ? `, abriendo ${abrir.length}` : ''))
+  let fallos = 0
   for (const c of abrir) {
     await pausa(3000, 7000)
-    if (!(await leerUno(tabId, c.comprador, c.publicacion))) continue
+    const error = await leerUno(tabId, c.comprador, c.publicacion)
+    if (error) {
+      fallos++
+      // Se cuenta en el sistema y el chat se reintenta en la próxima vuelta (nada se pierde en silencio).
+      await api('chat', { comprador: c.comprador, publicacion: c.publicacion, error, ...relojPC() }).catch(() => {})
+    }
   }
+  if (fallos) await anotar(`Bandeja leída: ${lista.filas.length} chats; ${fallos} no se pudieron abrir (se reintentan)`)
   await en(tabId, pgCerrarChats).catch(() => {})
 }
 
+/** Abre un chat y sube sus mensajes. Devuelve null si salió bien, o el motivo si no. */
 async function leerUno(tabId, comprador, publicacion) {
   await en(tabId, pgCerrarChats).catch(() => {})
-  const ok = await en(tabId, pgAbrirChat, comprador, publicacion)
-  if (!ok) return false
+  const ok = await en(tabId, pgAbrirChat, comprador, publicacion).catch(() => false)
+  if (!ok) return 'No encontré el chat en la bandeja de Facebook'
+  if (!(await esperar(tabId, 12000, pgCaja, comprador))) {
+    return (await en(tabId, pgBloqueo).catch(() => null)) ? 'Facebook pidió verificación o iniciar sesión' : 'Facebook no abrió la ventanita del chat'
+  }
   // Se lee hasta que la cantidad de mensajes deja de cambiar (Facebook los va dibujando).
   let antes = -1, msgs = null
   const fin = Date.now() + 15000
   while (Date.now() < fin) {
     await dormir(900)
-    if (await bloqueado(tabId)) return false
+    if (await bloqueado(tabId)) return 'Facebook pidió verificación o iniciar sesión'
     msgs = await en(tabId, pgLeerChat, comprador).catch(() => null)
     if (msgs && msgs.length && msgs.length === antes) break
     antes = msgs ? msgs.length : -1
   }
-  if (!msgs) return false
+  if (!msgs || !msgs.length) return 'Abrí el chat pero no encontré los mensajes (¿cambió Facebook?)'
   await api('chat', { comprador, publicacion, mensajes: msgs, ...relojPC() })
-  return true
+  return null
 }
 
 // ── Enviar una respuesta escrita en el sistema ───────────────────────────────
@@ -187,9 +209,7 @@ async function enviar(m) {
     if (!(await en(tabId, pgAbrirChat, m.comprador, m.publicacion))) return fallo('No encontré este chat en la bandeja de Facebook (puede estar más abajo)')
     if (!(await esperar(tabId, 12000, pgCaja, m.comprador))) return fallo('El chat no abrió el cuadro para escribir')
     // 0.2.1: la pestaña al frente (PC dedicada): el cuadro de Facebook solo toma el texto con el foco de verdad.
-    const t = await chrome.tabs.get(tabId)
-    await chrome.windows.update(t.windowId, { focused: true }).catch(() => {})
-    await chrome.tabs.update(tabId, { active: true })
+    await alFrente(tabId)
     await pausa(2000, 4000)
     const previo = await en(tabId, pgTextoCaja, m.comprador)
     if (previo === null) return fallo('No encontré el cuadro para escribir')

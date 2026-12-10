@@ -798,8 +798,9 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
   leer ni responder Marketplace desde afuera, así que una **PC de Marketplace** (un Chrome con la sesión de Facebook y el
   Asistente 0.2 o más nuevo, que nadie use) se conecta con **«Conectar este Chrome»** abierto en esa misma PC (una sola PC
   por empresa; conectar otra desconecta la anterior). Cada 30 s le pregunta al sistema; cada ~4 min lee la bandeja de
-  Marketplace (pestaña Venta) y abre, de a uno y con pausas, los chats con algo nuevo (hasta 5 por vuelta) para traer sus
-  mensajes; **Revisar ahora** la hace leer ya. Lo que se responde aquí queda **En cola** y la PC lo escribe y lo envía en
+  Marketplace (pestaña Venta) y abre, de a uno, con pausas y con la pestaña de Facebook al frente, los chats con algo que el
+  sistema todavía no trajo (hasta 5 por vuelta; el que no se pudo abrir se reintenta en la vuelta siguiente y la tarjeta
+  dice cuántos no se pudieron leer y por qué) para traer sus mensajes; **Revisar ahora** la hace leer ya. Lo que se responde aquí queda **En cola** y la PC lo escribe y lo envía en
   Facebook (uno por vez, con pausas de persona), confirma que salió (**✓ Enviado**) o lo deja en rojo **No salió** con el
   motivo (**Reintentar** o **Descartar**; una que se estaba enviando y no se confirmó en 5 min queda en rojo para revisar
   en Facebook antes de reintentar, así no sale dos veces). **Nunca responde sola.** Filtros: Por responder (el último
