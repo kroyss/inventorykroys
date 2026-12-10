@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     const { rows: [pc] } = await a.db.query(
       `UPDATE fb_pc SET latido_at = NOW(), version = COALESCE($1, version)
        RETURNING estado, pausada,
-         (revisado_at IS NULL OR revisado_at < NOW() - make_interval(mins => $2) OR pedido_at > revisado_at) AS revisar`,
+         (revisado_at IS NULL OR revisado_at < NOW() - make_interval(mins => $2) OR COALESCE(pedido_at > revisado_at, FALSE)) AS revisar`,
       [version, REVISAR_CADA_MIN])
     if (!pc) return NextResponse.json({ error: 'PC no conectada' }, { status: 401 })
     await vencerEnviando(a.db)
