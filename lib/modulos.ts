@@ -102,6 +102,7 @@ export const MODULO_DE_RUTA: Record<string, Modulo> = {
   '/productos/promociones':   'promociones',
   '/publicaciones/precios':   'precio_vs_ml',
   '/publicaciones/marketplace': 'marketplace_fb',
+  '/publicaciones/marketplace/mensajes': 'marketplace_fb',
   '/productos/catalogo':      'catalogo_pdf',
   '/ventas/presupuestos':     'presupuestos',
   '/productos/presupuestos':  'presupuestos',   // 03-12: Presupuestos del Inventario Básico (pestaña de Publicaciones)

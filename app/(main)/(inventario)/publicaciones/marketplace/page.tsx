@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth'
 import { redirect } from 'next/navigation'
 import { authOptions } from '@/lib/auth'
 import PublicacionesMLTabs, { pestanasML } from '@/components/productos/PublicacionesMLTabs'
+import MarketplaceSubnav from '@/components/publicaciones/MarketplaceSubnav'
 import MarketplaceClient from '@/components/publicaciones/MarketplaceClient'
 import { deApi } from '@/lib/inicial'
 import { GET as listar, type MarketplaceRespuesta } from '@/app/api/marketplace/route'
@@ -17,6 +18,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const [{ item }, inicial] = await Promise.all([searchParams, deApi<MarketplaceRespuesta>(listar, '/api/marketplace', 2500)])
   return <>
     <PublicacionesMLTabs user={u} actual="marketplace" />
+    <MarketplaceSubnav actual="publicar" />
     <MarketplaceClient inicial={inicial} itemInicial={item && /^M[A-Z]{2}\d{6,15}$/.test(item) ? item : null} />
   </>
 }

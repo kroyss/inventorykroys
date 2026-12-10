@@ -1,0 +1,227 @@
+// Marketplace → Mensajes (10-12-2026, mig. 222; Fase A). La «PC de Marketplace»: un Chrome con la sesión de Facebook y
+// el Asistente de Marketplace 0.2+ (tools/asistente-marketplace) que nadie usa. Cada 30 s le pregunta al sistema
+// (latido); cada pocos minutos lee la bandeja de Marketplace y sube chats y mensajes; las respuestas escritas en el
+// sistema las escribe y envía en Facebook, una por vez y con pausas de persona. Ante una verificación, un captcha o la
+// sesión cerrada se DETIENE (nunca intenta resolverlo) y avisa: sigue cuando alguien lo resuelve en la PC y toca
+// «Ya lo resolví» en el sistema. Facebook no tiene API para esto: es la sesión del vendedor (riesgo aceptado por el dueño).
+import { NextRequest, NextResponse } from 'next/server'
+import { createHash, randomBytes } from 'crypto'
+import type { Pool } from 'pg'
+import { dbEmpresa, dbGlobal } from '@/lib/db'
+import { enviarTelegram, ENTORNO, esc, corto, urlSistema, type Boton } from '@/lib/telegram'
+import { leerPrefs } from '@/lib/avisosTelegram'
+import { puede } from '@/lib/permisos'
+
+/** Cada cuánto se lee la bandeja (con «Revisar ahora» se lee al próximo latido). */
+export const REVISAR_CADA_MIN = 4
+/** Chats que se abren por lectura (cada uno se abre con pausas: no más que esto para parecer persona). */
+export const ABRIR_POR_RONDA = 5
+/** En la primera lectura (o chats nuevos que no estén sin leer) solo se abren los de arriba de la bandeja. */
+export const NUEVOS_ARRIBA = 10
+/** Una respuesta «enviando» que el asistente no confirmó en esto queda en fallo (nunca se reenvía sola: podría duplicarse). */
+export const ENVIANDO_MAX_MIN = 5
+/** Sin latido en esto, la PC se muestra como apagada (y se avisa por Telegram). */
+export const PC_APAGADA_MIN = 15
+
+export const hashClave = (t: string) => createHash('sha256').update(t).digest('hex')
+export const nuevaClave = () => `fb_${randomBytes(24).toString('hex')}`
+
+/** «Comprador · publicación» como lo muestra Facebook, sin mayúsculas ni espacios de más: identifica el chat. */
+export const claveChat = (comprador: string, publicacion: string) =>
+  `${comprador} · ${publicacion}`.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 300)
+
+/** La PC se autentica con `x-fb-clave: fb_…` (Authorization queda libre para la clave de nginx en staging). */
+export async function autenticarPC(req: NextRequest): Promise<{ db: Pool; empresaId: number } | { error: NextResponse }> {
+  const clave = (req.headers.get('x-fb-clave') ?? '').trim()
+  if (!/^fb_[0-9a-f]{48}$/.test(clave)) return { error: NextResponse.json({ error: 'Clave de la PC inválida' }, { status: 401 }) }
+  const { rows: [emp] } = await dbGlobal().query(`SELECT empresa_id, country, modulos FROM fb_pc_empresa($1)`, [hashClave(clave)])
+  if (!emp) return { error: NextResponse.json({ error: 'Clave revocada: genera una nueva en el sistema (Marketplace → Mensajes)' }, { status: 401 }) }
+  if (!emp.modulos?.includes('marketplace_fb')) return { error: NextResponse.json({ error: 'La empresa no tiene el módulo Marketplace' }, { status: 403 }) }
+  return { db: dbEmpresa(emp.empresa_id, emp.country), empresaId: emp.empresa_id }
+}
+
+const MESES: Record<string, number> = {
+  enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12,
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
+}
+/** «18 de septiembre de 2026, 2:13 pm» / «September 18, 2026 at 2:13 PM» → «2026-09-18 14:13» (hora local de la empresa).
+ *  Lo que no se entienda queda en null (el mensaje se guarda igual, ordenado por llegada). */
+export function fechaDeFacebook(txt: string): string | null {
+  const t = txt.toLowerCase().replace(/ | /g, ' ')
+  const hm = t.match(/(\d{1,2}):(\d{2})\s*([ap])\.?\s*m\.?/) ?? t.match(/(\d{1,2}):(\d{2})()/)
+  const es = t.match(/(\d{1,2}) de ([a-záéíóú]+) de (\d{4})/)
+  const en = t.match(/([a-z]+) (\d{1,2}),? (\d{4})/)
+  let d: number, m: number | undefined, y: number
+  if (es) { d = +es[1]; m = MESES[es[2]]; y = +es[3] }
+  else if (en && MESES[en[1]]) { d = +en[2]; m = MESES[en[1]]; y = +en[3] }
+  else return null
+  if (!m || !hm) return null
+  let h = +hm[1]
+  if (hm[3] === 'p' && h < 12) h += 12
+  if (hm[3] === 'a' && h === 12) h = 0
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${y}-${p(m)}-${p(d)} ${p(h)}:${hm[2]}`
+}
+
+export interface EstadoPC {
+  conectada: boolean
+  estado: 'nueva' | 'ok' | 'sin_sesion' | 'verificacion' | 'error'
+  detalle: string | null
+  estado_at: string | null
+  latido_at: string | null
+  revisado_at: string | null
+  version: string | null
+  pausada: boolean
+  apagada: boolean
+}
+
+export async function estadoPC(db: Pool): Promise<EstadoPC> {
+  const { rows: [p] } = await db.query(
+    `SELECT estado, estado_detalle, estado_at, latido_at, revisado_at, version, pausada,
+            (latido_at IS NULL OR latido_at < NOW() - make_interval(mins => $1)) AS apagada
+     FROM fb_pc`, [PC_APAGADA_MIN])
+  if (!p) return { conectada: false, estado: 'nueva', detalle: null, estado_at: null, latido_at: null, revisado_at: null, version: null, pausada: false, apagada: true }
+  const iso = (v: Date | null) => v ? new Date(v).toISOString() : null
+  return { conectada: true, estado: p.estado, detalle: p.estado_detalle, estado_at: iso(p.estado_at), latido_at: iso(p.latido_at),
+    revisado_at: iso(p.revisado_at), version: p.version, pausada: p.pausada, apagada: p.apagada }
+}
+
+/** Respuestas que quedaron «enviando» sin confirmación: pasan a fallo (que la persona decida si reintenta). */
+export async function vencerEnviando(db: Pool) {
+  await db.query(
+    `UPDATE fb_mensajes SET estado = 'fallo',
+       error = 'La PC no confirmó el envío: revisa en Facebook si salió antes de reintentar (para no mandarlo dos veces)'
+     WHERE estado = 'enviando' AND enviado_at < NOW() - make_interval(mins => $1)`, [ENVIANDO_MAX_MIN])
+}
+
+// ── Lo que sube la PC ───────────────────────────────────────────────────────
+export interface FilaBandeja {
+  comprador: string; publicacion: string; resumen: string; no_leido: boolean; espera: boolean
+}
+export interface MensajeLeido { autor: string; out: boolean; texto: string; fecha_txt: string }
+
+/** Guarda la bandeja (lo que se ve sin abrir los chats) y dice qué chats abrir para leer los mensajes:
+ *  los que tienen algo nuevo (sin leer o con otra última línea), y en la primera lectura solo los de arriba. */
+export async function guardarBandeja(db: Pool, filas: FilaBandeja[]) {
+  const { rows: previos } = await db.query(`SELECT clave, resumen FROM fb_chats`)
+  const antes = new Map(previos.map(r => [r.clave as string, r.resumen as string | null]))
+  const primera = previos.length === 0
+  const abrir: { comprador: string; publicacion: string }[] = []
+  for (const [i, f] of filas.entries()) {
+    const clave = claveChat(f.comprador, f.publicacion)
+    const previo = antes.get(clave)
+    const cambio = previo === undefined || previo !== f.resumen
+    await db.query(
+      `INSERT INTO fb_chats (clave, comprador, publicacion, resumen, no_leido, pendiente, ultimo_at)
+       VALUES ($1, $2, $3, $4, $5, $6, NOW())
+       ON CONFLICT (empresa_id, clave) DO UPDATE SET
+         resumen = EXCLUDED.resumen, no_leido = EXCLUDED.no_leido,
+         pendiente = CASE WHEN fb_chats.resumen IS DISTINCT FROM EXCLUDED.resumen THEN EXCLUDED.pendiente ELSE fb_chats.pendiente END,
+         ultimo_at = CASE WHEN fb_chats.resumen IS DISTINCT FROM EXCLUDED.resumen THEN NOW() ELSE fb_chats.ultimo_at END,
+         actualizado_at = NOW()`,
+      [clave, f.comprador.slice(0, 120), f.publicacion.slice(0, 200), f.resumen.slice(0, 500), f.no_leido, f.espera || f.no_leido])
+    if (cambio && (f.no_leido || !primera || i < NUEVOS_ARRIBA)) abrir.push({ comprador: f.comprador, publicacion: f.publicacion })
+  }
+  return abrir.slice(0, ABRIR_POR_RONDA)
+}
+
+/** Guarda los mensajes de un chat abierto. Devuelve los nuevos del comprador (para avisar). */
+export async function guardarMensajes(db: Pool, comprador: string, publicacion: string, mensajes: MensajeLeido[]) {
+  const clave = claveChat(comprador, publicacion)
+  const { rows: [chat] } = await db.query(
+    `INSERT INTO fb_chats (clave, comprador, publicacion) VALUES ($1, $2, $3)
+     ON CONFLICT (empresa_id, clave) DO UPDATE SET actualizado_at = NOW() RETURNING id`,
+    [clave, comprador.slice(0, 120), publicacion.slice(0, 200)])
+  const nuevos: string[] = []
+  for (const m of mensajes) {
+    const texto = m.texto.slice(0, 5000)
+    const huella = `${m.out ? 'out' : 'in'}|${m.fecha_txt}|${texto}`.slice(0, 1000)
+    const fecha = fechaDeFacebook(m.fecha_txt)
+    if (m.out) {
+      // Una respuesta escrita en el sistema y ya enviada: se le pone la huella en vez de duplicarla.
+      const { rowCount } = await db.query(
+        `UPDATE fb_mensajes SET huella = $3, fecha_txt = $4, fecha = COALESCE($5::timestamp, fecha)
+         WHERE id = (SELECT id FROM fb_mensajes WHERE chat_id = $1 AND direccion = 'out' AND huella IS NULL
+                       AND estado = 'enviado' AND texto = $2 ORDER BY id LIMIT 1)
+           AND NOT EXISTS (SELECT 1 FROM fb_mensajes WHERE chat_id = $1 AND huella = $3)`,
+        [chat.id, texto, huella, m.fecha_txt, fecha])
+      if (rowCount) continue
+    }
+    const { rowCount } = await db.query(
+      `INSERT INTO fb_mensajes (chat_id, direccion, autor, texto, fecha_txt, fecha, huella, estado, creado_at)
+       VALUES ($1, $2, $3, $4, $5, $6::timestamp, $7, 'recibido', COALESCE($6::timestamp, NOW()))
+       ON CONFLICT (empresa_id, chat_id, huella) WHERE huella IS NOT NULL DO NOTHING`,
+      [chat.id, m.out ? 'out' : 'in', m.autor.slice(0, 120), texto, m.fecha_txt.slice(0, 80), fecha, huella])
+    if (rowCount && !m.out) nuevos.push(texto)
+  }
+  const ultimo = mensajes[mensajes.length - 1]
+  if (ultimo) {
+    await db.query(
+      `UPDATE fb_chats SET pendiente = $2, no_leido = FALSE,
+         ultimo_in_at = CASE WHEN $3 THEN NOW() ELSE ultimo_in_at END,
+         ultimo_at = CASE WHEN $3 THEN NOW() ELSE ultimo_at END,
+         leido_sistema_at = CASE WHEN $3 THEN NULL ELSE leido_sistema_at END, actualizado_at = NOW()
+       WHERE id = $1`, [chat.id, !ultimo.out, nuevos.length > 0])
+  }
+  return { chatId: chat.id as number, nuevos }
+}
+
+// ── Telegram ────────────────────────────────────────────────────────────────
+/** A quienes pueden responder en Marketplace (admins + permiso editar_publicaciones) con Telegram conectado.
+ *  `ref` evita repetir (avisos_enviados). Falla de Telegram = queda en el log, no frena la lectura. */
+export async function avisarMarketplace(empresaId: number, tipo: string, ref: string, html: string, boton: Boton) {
+  try {
+    const { rows } = await dbGlobal().query(
+      `SELECT t.user_id, t.chat_id::text, ue.role, ue.permisos, ue.avisos, e.modulos
+       FROM telegram_usuarios t
+       JOIN users u ON u.id = t.user_id AND u.is_active
+       JOIN usuario_empresas ue ON ue.user_id = t.user_id AND ue.empresa_id = $1
+       JOIN empresas e ON e.id = ue.empresa_id
+       WHERE t.chat_id IS NOT NULL AND t.entorno = $2`, [empresaId, ENTORNO])
+    for (const d of rows) {
+      if (!puede({ role: d.role, permisos: d.permisos ?? undefined, modulos: d.modulos }, 'editar_publicaciones')) continue
+      if (tipo === 'fb_mensaje' && !leerPrefs(d.avisos).mensaje) continue
+      const { rowCount } = await dbGlobal().query(
+        `INSERT INTO avisos_enviados (user_id, empresa_id, tipo, ref) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
+        [d.user_id, empresaId, tipo, ref])
+      if (!rowCount) continue
+      await enviarTelegram(d.chat_id, html, [[boton]]).catch(err =>
+        console.error('[marketplace telegram]', d.user_id, tipo, err instanceof Error ? err.message : err))
+    }
+  } catch (err) {
+    console.error('[marketplace telegram]', tipo, err instanceof Error ? err.message : err)
+  }
+}
+
+export const RUTA_MENSAJES = '/publicaciones/marketplace/mensajes'
+export const botonMensajes = (): Boton => ({ texto: '💬 Responder en el sistema', url: urlSistema(RUTA_MENSAJES) })
+export { esc, corto }
+
+// ── Pantalla Marketplace → Mensajes ─────────────────────────────────────────
+export interface ChatFB {
+  id: number; comprador: string; publicacion: string; resumen: string | null
+  pendiente: boolean; sin_ver: boolean; ultimo_at: string; por_enviar: number; fallidos: number
+}
+export interface MensajeFB {
+  id: number; out: boolean; autor: string | null; texto: string; fecha_txt: string | null; creado_at: string
+  estado: 'recibido' | 'pendiente' | 'enviando' | 'enviado' | 'fallo'; error: string | null
+}
+
+export async function listarChats(db: Pool): Promise<ChatFB[]> {
+  const { rows } = await db.query(
+    `SELECT c.id, c.comprador, c.publicacion, c.resumen, c.pendiente,
+            (c.ultimo_in_at IS NOT NULL AND (c.leido_sistema_at IS NULL OR c.leido_sistema_at < c.ultimo_in_at)) AS sin_ver,
+            c.ultimo_at,
+            (SELECT COUNT(*)::int FROM fb_mensajes m WHERE m.chat_id = c.id AND m.estado IN ('pendiente', 'enviando')) AS por_enviar,
+            (SELECT COUNT(*)::int FROM fb_mensajes m WHERE m.chat_id = c.id AND m.estado = 'fallo') AS fallidos
+     FROM fb_chats c ORDER BY c.ultimo_at DESC NULLS LAST, c.id DESC LIMIT 300`)
+  return rows.map(r => ({ ...r, ultimo_at: new Date(r.ultimo_at).toISOString() }))
+}
+
+export async function leerChat(db: Pool, chatId: number): Promise<MensajeFB[]> {
+  const { rows } = await db.query(
+    `SELECT id, direccion = 'out' AS out, autor, texto, fecha_txt, creado_at, estado, error
+     FROM fb_mensajes WHERE chat_id = $1 ORDER BY COALESCE(fecha, creado_at), id`, [chatId])
+  await db.query(`UPDATE fb_chats SET leido_sistema_at = NOW() WHERE id = $1`, [chatId])
+  return rows.map(r => ({ ...r, creado_at: new Date(r.creado_at).toISOString() }))
+}

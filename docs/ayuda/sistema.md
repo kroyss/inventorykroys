@@ -794,6 +794,22 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
   **Publicar**: el asistente nunca publica solo. Después, **Ya lo publiqué** (con el enlace de Facebook, opcional). Si una
   publicada se **agota en ML** (sin stock, pausada o cerrada) sale arriba en rojo para quitarla en Facebook → **Ya la quité**.
   Filtros: Por publicar · Publicadas · Quitadas; una quitada se puede **Volver a llevar** (se rearma desde ML).
+  **Mensajes** (arriba, junto a Publicar): los chats de Marketplace para responder desde el sistema. Facebook tampoco deja
+  leer ni responder Marketplace desde afuera, así que una **PC de Marketplace** (un Chrome con la sesión de Facebook y el
+  Asistente 0.2 o más nuevo, que nadie use) se conecta con **«Conectar este Chrome»** abierto en esa misma PC (una sola PC
+  por empresa; conectar otra desconecta la anterior). Cada 30 s le pregunta al sistema; cada ~4 min lee la bandeja de
+  Marketplace (pestaña Venta) y abre, de a uno y con pausas, los chats con algo nuevo (hasta 5 por vuelta) para traer sus
+  mensajes; **Revisar ahora** la hace leer ya. Lo que se responde aquí queda **En cola** y la PC lo escribe y lo envía en
+  Facebook (uno por vez, con pausas de persona), confirma que salió (**✓ Enviado**) o lo deja en rojo **No salió** con el
+  motivo (**Reintentar** o **Descartar**; una que se estaba enviando y no se confirmó en 5 min queda en rojo para revisar
+  en Facebook antes de reintentar, así no sale dos veces). **Nunca responde sola.** Filtros: Por responder (el último
+  mensaje es del comprador, o hay una que no salió) · Todos; punto azul = mensaje nuevo sin abrir en el sistema. Aviso por
+  Telegram de los mensajes nuevos (a quien puede editar publicaciones y tiene «Mensajes» prendido en Mis avisos; uno cada
+  10 min por chat). Si Facebook pide **verificación, captcha o iniciar sesión**, la PC **se detiene** (nunca lo intenta
+  resolver), avisa aquí en rojo y por Telegram, y sigue cuando alguien lo resuelve en la PC y toca **«Ya lo resolví»**.
+  También **Pausar / Reanudar** y **Desconectar**; si la PC no responde en 15 min sale «La PC no responde» (lo escrito
+  queda en cola). Se leen los mensajes que Facebook muestra al abrir el chat (los últimos); las fotos llegan como «Una
+  imagen adjunta».
 - **Precio vs sistema** (Venezuela; por ahora solo SolucionesMC, módulo «Precio vs sistema» en Plataforma): el precio de
   lista de cada publicación vinculada en ML (en dólares, sin la promoción) contra el **precio del sistema** = el «Precio
   con exceso ML» del producto calculado hoy (costo × recargo × exceso), **sin descuento** (el descuento lo ponen las
@@ -2192,6 +2208,9 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   Marketplace (extensión de Chrome) llena título, precio, descripción y fotos, y la persona elige categoría y estado y toca
   Publicar (nunca publica solo). Precio de ML como punto de partida (en Marketplace no hay comisión), entero; la moneda la
   pone la cuenta de Facebook. Las publicadas que se agotan en ML salen en rojo para quitarlas.
+  **Mensajes**: la PC de Marketplace (Chrome con Facebook + Asistente 0.2, «Conectar este Chrome») lee la bandeja cada
+  ~4 min y envía lo que se responde en el sistema (uno por vez, con pausas; ✓ Enviado / No salió con motivo). Nunca
+  responde sola. Verificación o sesión cerrada = se detiene y avisa (pantalla + Telegram) hasta «Ya lo resolví».
 - **Precio vs sistema** (Publicaciones, solo SolucionesMC): precio de lista en ML (USD, sin la promo) contra el «Precio con
   exceso ML» calculado hoy, sin descuento. Bien = 1 % o menos; combo = N × precio. Por defecto solo activas (filtro de estado). **Poner precio del sistema** muestra
   antes → después y va por la cola (la lista se actualiza sola al avanzar). «Elegir las de este filtro» no toma promo, combos ni «No sincronizar». Las que están

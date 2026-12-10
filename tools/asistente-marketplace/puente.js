@@ -13,6 +13,17 @@ window.addEventListener('message', e => {
   const m = e.data
   if (!m || m.fuente !== 'ecd') return
   if (m.tipo === 'hola') aPagina({ tipo: 'listo', version })
+  // 0.2: PC de Marketplace (mensajes). La clave la genera el sistema en esta misma página y se guarda en la extensión.
+  if (m.tipo === 'conectar-pc' && typeof m.clave === 'string') {
+    chrome.runtime.sendMessage({ tipo: 'conectar-pc', clave: m.clave })
+      .then(r => aPagina({ tipo: 'pc-conectada', ok: !!r?.ok }))
+      .catch(err => aPagina({ tipo: 'pc-conectada', ok: false, error: String(err?.message || err) }))
+  }
+  if (m.tipo === 'estado-pc') {
+    chrome.runtime.sendMessage({ tipo: 'estado-pc' })
+      .then(r => aPagina({ tipo: 'estado-pc', ...(r || {}) }))
+      .catch(() => aPagina({ tipo: 'estado-pc', conectada: false }))
+  }
   if (m.tipo === 'llenar' && Number.isInteger(m.id) && m.datos) {
     chrome.runtime.sendMessage({ tipo: 'llenar', id: m.id, datos: m.datos })
       .then(r => aPagina({ tipo: 'aceptado', id: m.id, ...(r || {}) }))

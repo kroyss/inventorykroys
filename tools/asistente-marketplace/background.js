@@ -8,6 +8,9 @@
 // Flujo: página del sistema → puente.js → aquí (mensaje 'llenar') → bajar fotos de ML → abrir Facebook → llenar →
 // resultado a la pestaña del sistema (puente.js lo pasa a la página, que lo guarda y lo muestra).
 
+// 0.2: mensajes de Marketplace en el sistema (PC de Marketplace).
+importScripts('mensajes.js')
+
 const CREAR = 'https://www.facebook.com/marketplace/create/item'
 const FOTOS_OK = /^https:\/\/http2\.mlstatic\.com\//   // solo fotos de MercadoLibre (nada que mande otra página)
 const MAX_FOTOS = 10

@@ -2,28 +2,49 @@
   "manifest_version": 3,
   "name": "El Comerciante Digital · Asistente de Marketplace",
   "short_name": "Asistente de Marketplace",
-  "version": "0.1.0",
-  "description": "Lleva tus publicaciones de El Comerciante Digital a Facebook Marketplace: llena el formulario por ti. Tú eliges categoría y estado y tocas Publicar.",
-  "icons": { "16": "iconos/icono16.png", "32": "iconos/icono32.png", "48": "iconos/icono48.png", "128": "iconos/icono128.png" },
-  "permissions": ["scripting"],
+  "version": "0.2.0",
+  "description": "Lleva tus publicaciones de El Comerciante Digital a Facebook Marketplace (llena el formulario) y, en la PC de Marketplace, trae los mensajes al sistema y envía las respuestas que escribes allí.",
+  "icons": {
+    "16": "iconos/icono16.png",
+    "32": "iconos/icono32.png",
+    "48": "iconos/icono48.png",
+    "128": "iconos/icono128.png"
+  },
+  "permissions": [
+    "scripting",
+    "alarms",
+    "storage"
+  ],
   "host_permissions": [
     "https://www.facebook.com/*",
     "https://web.facebook.com/*",
-    "https://http2.mlstatic.com/*"
+    "https://http2.mlstatic.com/*",
+    "https://app.elcomerciantedigital.com/*",
+    "https://staging.elcomerciantedigital.com/*",
+    "http://localhost:3000/*"
   ],
-  "background": { "service_worker": "background.js" },
-  "content_scripts": [{
-    "matches": [
-      "https://app.elcomerciantedigital.com/*",
-      "https://staging.elcomerciantedigital.com/*",
-      "http://localhost:3000/*"
-    ],
-    "js": ["puente.js"],
-    "run_at": "document_idle"
-  }],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://app.elcomerciantedigital.com/*",
+        "https://staging.elcomerciantedigital.com/*",
+        "http://localhost:3000/*"
+      ],
+      "js": [
+        "puente.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
   "action": {
     "default_title": "Asistente de Marketplace",
     "default_popup": "popup.html",
-    "default_icon": { "16": "iconos/icono16.png", "32": "iconos/icono32.png" }
+    "default_icon": {
+      "16": "iconos/icono16.png",
+      "32": "iconos/icono32.png"
+    }
   }
 }
