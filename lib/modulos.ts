@@ -70,6 +70,9 @@ export const MODULOS = {
   // En prueba solo en DEMO y EmpresaPruebas. (La clave queda negocio_ml para no tocar la base.)
   negocio_ml:         'Inventario Básico (viene con Automatizaciones, 03-12): el espacio Inventario con lo que se llena solo desde MercadoLibre (Inicio, Reportes, Publicaciones), sin registrar ventas ni stock',
   precio_vs_ml:       'Precio vs sistema: el precio de cada publicación de ML contra el precio con exceso del sistema, y ponerlo en ML por la cola (VE, con inventario)',
+  // 10-12 (migración 221): Publicaciones → Marketplace. Llevar publicaciones de ML a Facebook Marketplace con la extensión
+  // «Asistente de Marketplace» (llena el formulario; la persona toca Publicar). En prueba solo SolucionesMC VE.
+  marketplace_fb:     'Marketplace de Facebook: llevar publicaciones de ML a Facebook Marketplace (la extensión llena el formulario; la persona publica) y avisar cuando se agotan',
 } as const
 
 export type Modulo = keyof typeof MODULOS
@@ -98,6 +101,7 @@ export const MODULO_DE_RUTA: Record<string, Modulo> = {
   '/productos/margenes':      'descuento_ml',
   '/productos/promociones':   'promociones',
   '/publicaciones/precios':   'precio_vs_ml',
+  '/publicaciones/marketplace': 'marketplace_fb',
   '/productos/catalogo':      'catalogo_pdf',
   '/ventas/presupuestos':     'presupuestos',
   '/productos/presupuestos':  'presupuestos',   // 03-12: Presupuestos del Inventario Básico (pestaña de Publicaciones)

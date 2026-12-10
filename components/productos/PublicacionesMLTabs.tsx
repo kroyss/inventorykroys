@@ -19,7 +19,7 @@ import PestanaVisible from '@/components/productos/PestanaVisible'
 export const RUTAS_PUBLICACIONES = ['/publicaciones', '/vincular-ml', '/inventario/stock-ml', '/productos/promociones', '/productos/mercadoenvios', '/productos/presupuestos']
 export const enPublicaciones = (pathname: string) => RUTAS_PUBLICACIONES.some(r => pathname === r || pathname.startsWith(r + '/'))
 
-export type PestanaML = 'editar' | 'vincular' | 'stock' | 'precios' | 'promociones' | 'catalogo' | 'presupuestos' | 'envios' | 'tareas'
+export type PestanaML = 'editar' | 'vincular' | 'stock' | 'precios' | 'marketplace' | 'promociones' | 'catalogo' | 'presupuestos' | 'envios' | 'tareas'
 type UsuarioML = { role?: UserRole; permisos?: string[]; modulos?: string[]; country?: string }
 
 /** Lo que este usuario puede abrir, en el orden del menú (el primero es adonde lleva «Publicaciones»). */
@@ -32,6 +32,9 @@ export function pestanasML(user: UsuarioML) {
   // 22-11 (el dueño): precio de lista en ML contra el precio con exceso del sistema. Módulo precio_vs_ml (solo SolucionesMC).
   if (user.country === 'VE' && tieneModulo(user, 'precio_vs_ml') && tieneModulo(user, 'inventario') && tieneModulo(user, 'preguntas')
       && tieneModulo(user, 'publicaciones') && puede(user, 'editar_publicaciones') && puede(user, 'ver_productos')) p.push({ k: 'precios', t: 'Precio vs sistema', href: '/publicaciones/precios' })
+  // 10-12 (el dueño): llevar publicaciones a Facebook Marketplace con la extensión. Módulo marketplace_fb (solo SolucionesMC).
+  if (tieneModulo(user, 'marketplace_fb') && tieneModulo(user, 'publicaciones') && tieneModulo(user, 'preguntas')
+      && puede(user, 'editar_publicaciones')) p.push({ k: 'marketplace', t: 'Marketplace', href: '/publicaciones/marketplace' })
   // Preparar: Vincular y Pesos (MercadoEnvíos, 13-11 viene de Productos; 14-11 para toda empresa de Venezuela con Inventario).
   // 02-12: en la fase 1 del inventario no hay productos que vincular (llega con la fase 2).
   if (!inventarioFase1(user) && (puede(user, 'vincular_ml') || (puede(user, 'ver_productos') && puede(user, 'importar_ml')))) p.push({ k: 'vincular', t: 'Vincular', href: '/vincular-ml' })
@@ -76,6 +79,7 @@ export default function PublicacionesMLTabs({ user, actual }: { user: UsuarioML;
               {!conMis && PREPARAR.includes(x.k) && <PendientesPreparar de={x.k === 'vincular' ? 'sinVincular' : 'sinPeso'} />}
               {x.k === 'editar' && actual !== 'editar' && !enPreparar && <Nuevo clave="mis_publicaciones" />}
               {x.k === 'precios' && <Nuevo clave="precio_vs_ml" />}
+              {x.k === 'marketplace' && <Nuevo clave="marketplace" />}
             </Link>
           ))}
         </nav>

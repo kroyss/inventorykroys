@@ -781,6 +781,19 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
   el editor (ver abajo).
 - **Promociones** (ver abajo).
 - **Stock vs inventario:** el stock que muestra cada cuenta de ML contra tu inventario, con sus grupos y arreglos en lote.
+- **Marketplace** (pestaña de Publicaciones; por ahora solo SolucionesMC, módulo «Marketplace de Facebook» en Plataforma):
+  llevar publicaciones de MercadoLibre a **Facebook Marketplace**. Facebook no deja publicar en Marketplace desde otros
+  sistemas, así que se usa el **Asistente de Marketplace**, una extensión de Chrome que va en el Chrome donde está abierta
+  la sesión de Facebook (se instala desde la misma pantalla: «Cómo instalarlo», zip + chrome://extensions → Modo de
+  desarrollador → Cargar descomprimida). Pasos: **Llevar una publicación** (busca por título o código; solo activas con
+  stock que todavía no están) → se arma el **borrador** con el título, el precio, la descripción (sin el encabezado y el pie
+  guardados de ML, si la publicación los tiene separados) y hasta 10 fotos de ML → **Editar** (cambiar todo, quitar u ordenar
+  fotos; cada campo tiene **Copiar** para hacerlo a mano sin la extensión) → **Abrir en Facebook y llenar**: abre «Crear
+  artículo» en otra pestaña y llena título, precio (entero: Facebook no usa decimales), descripción y fotos; en Facebook sale
+  un recuadro con lo que llenó y lo que no. La persona elige **categoría y estado**, revisa moneda y ubicación y toca
+  **Publicar**: el asistente nunca publica solo. Después, **Ya lo publiqué** (con el enlace de Facebook, opcional). Si una
+  publicada se **agota en ML** (sin stock, pausada o cerrada) sale arriba en rojo para quitarla en Facebook → **Ya la quité**.
+  Filtros: Por publicar · Publicadas · Quitadas; una quitada se puede **Volver a llevar** (se rearma desde ML).
 - **Precio vs sistema** (Venezuela; por ahora solo SolucionesMC, módulo «Precio vs sistema» en Plataforma): el precio de
   lista de cada publicación vinculada en ML (en dólares, sin la promoción) contra el **precio del sistema** = el «Precio
   con exceso ML» del producto calculado hoy (costo × recargo × exceso), **sin descuento** (el descuento lo ponen las
@@ -1807,7 +1820,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   datos» los deja para la próxima vez.
   **El logo se guarda solo** apenas lo subes (o lo quitas), sin tocar «Recordar» (04-12-2026), y es **uno solo para
   tu negocio**: el mismo sale en el Catálogo PDF y en tus Presupuestos; si lo cambias en uno, cambia en el otro.
-- **Publicaciones** (menú propio, con pestañas Mis publicaciones · Promociones (Venezuela) · Stock vs inventario · Precio vs sistema (solo SolucionesMC), y a la derecha el reloj de Historial de tareas (con texto en pantallas anchas); Vincular y Pesos se abren desde Mis publicaciones; ver [Publicaciones](#7b-publicaciones-inventario--publicaciones)):
+- **Publicaciones** (menú propio, con pestañas Mis publicaciones · Promociones (Venezuela) · Stock vs inventario · Precio vs sistema y Marketplace (solo SolucionesMC), y a la derecha el reloj de Historial de tareas (con texto en pantallas anchas); Vincular y Pesos se abren desde Mis publicaciones; ver [Publicaciones](#7b-publicaciones-inventario--publicaciones)):
 - **Vincular** (Publicaciones → Mis publicaciones → Vincular): une cada publicación (o cada variante) con su producto, para que las ventas de ML descuenten el
   producto correcto. Todo es manual: el sistema sugiere y tú confirmas con un clic.
   **Desde Nueva venta** (Venezuela y Colombia): en «Compró en MercadoLibre», una publicación sin producto muestra
@@ -2175,6 +2188,10 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   **🔗 N vínculos** abre Vincular de ese producto en un panel, sin salir. Más de 10 a la vez van por la cola. Por publicación, también en Mis publicaciones. «⚠ Desde N u. pierde envío gratis»
   revisa cada cantidad hasta 20 (con la promo) y ofrece **Crear pack**. Ver cambios y Se acabó en el ⋯ del producto;
   Pausar en el ⋯ de cada publicación. En el celular cada producto sale resumido: **Ver ▾** lo abre.
+- **Marketplace** (Publicaciones, solo SolucionesMC): Facebook no deja publicar desde otros sistemas; el Asistente de
+  Marketplace (extensión de Chrome) llena título, precio, descripción y fotos, y la persona elige categoría y estado y toca
+  Publicar (nunca publica solo). Precio de ML como punto de partida (en Marketplace no hay comisión), entero; la moneda la
+  pone la cuenta de Facebook. Las publicadas que se agotan en ML salen en rojo para quitarlas.
 - **Precio vs sistema** (Publicaciones, solo SolucionesMC): precio de lista en ML (USD, sin la promo) contra el «Precio con
   exceso ML» calculado hoy, sin descuento. Bien = 1 % o menos; combo = N × precio. Por defecto solo activas (filtro de estado). **Poner precio del sistema** muestra
   antes → después y va por la cola (la lista se actualiza sola al avanzar). «Elegir las de este filtro» no toma promo, combos ni «No sincronizar». Las que están

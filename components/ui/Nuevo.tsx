@@ -21,6 +21,8 @@ export const NUEVOS = {
   config_mensajes: '2026-12-22',
   // 22-11: Publicaciones → Precio vs sistema (solo SolucionesMC).
   precio_vs_ml: '2026-12-22',
+  // 10-12: Publicaciones → Marketplace de Facebook (solo SolucionesMC, en prueba).
+  marketplace: '2027-01-10',
   // 23-11: Calificar desde Mensajes y el tipo «No concretada, sin problema».
   calificar_mensajes: '2026-12-23',
   // 24-11: Productos → Catálogo PDF para todos los que llevan Inventario.

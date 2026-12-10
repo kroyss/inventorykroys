@@ -29,6 +29,16 @@ export async function sesionPublicaciones() {
   return s
 }
 
+/** Marketplace de Facebook (10-12, mig. 221): lo de Publicaciones + su módulo `marketplace_fb`. */
+export async function sesionMarketplace() {
+  const s = await sesionPublicaciones()
+  if ('error' in s) return s
+  if (!tieneModulo(s.session.user, 'marketplace_fb')) {
+    return { error: NextResponse.json({ error: 'Tu empresa no tiene el módulo Marketplace' }, { status: 403 }) } as const
+  }
+  return s
+}
+
 /** Stock (alertas de stock): sesión de Preguntas (conexiones de ML) + su módulo `alertas_stock`. */
 export async function sesionStock(permiso?: Permiso) {
   const s = await sesionPreguntas(permiso)
