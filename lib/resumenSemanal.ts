@@ -86,7 +86,10 @@ function contenido(d: Datos): { asunto: string; c: Omit<Contenido, 'hola' | 'baj
   bloques.push(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px -4px 0;table-layout:fixed"><tr>
 ${tarjeta(n(a.ventas), a.ventas === 1 ? 'Venta' : 'Ventas', flecha(a.ventas, b.ventas))}
 ${tarjeta(n(a.preguntas), a.preguntas === 1 ? 'Pregunta' : 'Preguntas', `<span style="color:${GRIS}">${n(a.respondidas)} respondida${a.respondidas === 1 ? '' : 's'}</span>`)}
-${tarjeta(a.mediana != null ? esc(textoMinutos(Math.round(a.mediana))) : '—', 'En responder', a.mediana != null ? flecha(a.mediana, b.mediana, true) : `<span style="color:${GRIS}">la mitad, en menos de esto</span>`)}
+${tarjeta(a.mediana == null ? '—' : a.mediana < 1 ? '&lt; 1 min' : esc(textoMinutos(Math.round(a.mediana))), 'En responder',
+    a.mediana == null ? `<span style="color:${GRIS}">sin preguntas respondidas</span>`
+      // Menos de 1 minuto las dos semanas = igual (la IA responde en segundos: comparar 0,1 contra 0,2 min no dice nada).
+      : flecha(Math.max(1, Math.round(a.mediana)), b.mediana == null ? null : Math.max(1, Math.round(b.mediana)), true))}
 </tr></table>`)
   if (d.monto && d.monto.total > 0) {
     bloques.push(`<p style="margin:10px 0 0;font-size:13px;color:#52525b">Vendiste por <b style="color:#0a0a0a">${MONEDA[d.monto.moneda] ?? esc(d.monto.moneda)} ${n(Math.round(d.monto.total))}</b> en MercadoLibre.</p>`)
