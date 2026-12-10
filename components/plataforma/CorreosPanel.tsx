@@ -24,10 +24,11 @@ const AUTOMATICOS: { tipo: string[]; t: string; cuando: string }[] = [
   { tipo: ['vence'], t: 'Vence en 3 días', cuando: 'Prueba o plan, desde las 9 a. m.' },
   { tipo: ['vencio'], t: 'Venció', cuando: 'Al día siguiente, si no reportó un pago' },
   { tipo: ['pago_aprobado', 'pago_rechazado'], t: 'Pago aprobado o rechazado', cuando: 'Cuando lo revisas en Cobros' },
+  { tipo: ['resumen'], t: 'Resumen semanal', cuando: 'Sábados 9 a. m.: ventas, preguntas y calificaciones de la semana' },
 ]
 const TIPOS: Record<string, string> = {
   bienvenida: 'Bienvenida', confirmar: 'Confirmar correo', vence: 'Vence en 3 días', vencio: 'Venció',
-  pago_aprobado: 'Pago aprobado', pago_rechazado: 'Pago rechazado',
+  pago_aprobado: 'Pago aprobado', pago_rechazado: 'Pago rechazado', resumen: 'Resumen semanal',
 }
 interface Boletin {
   id: number; asunto: string; cuerpo: string; boton_texto: string | null; boton_url: string | null; destino: Destino
@@ -235,7 +236,7 @@ export default function CorreosPanel() {
           )
         ) : (
           <div className="space-y-3">
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
               {AUTOMATICOS.map(a => {
                 const n = d.sistema.filter(c => a.tipo.includes(c.tipo) && c.estado === 'enviado').length
                 return (
@@ -243,6 +244,14 @@ export default function CorreosPanel() {
                     <p className="text-sm font-medium text-neutral-900">{a.t}</p>
                     <p className="mt-0.5 text-xs text-neutral-500">{a.cuando}</p>
                     <p className="mt-2 text-xs text-neutral-600"><span className="font-semibold tabular-nums text-neutral-900">{n}</span> enviados (últimos registros)</p>
+                    {a.tipo[0] === 'resumen' && (
+                      <button disabled={!!busy} onClick={() => accion('resumen', async () => {
+                        const x = await llamar('PUT', { accion: 'resumen_prueba' })
+                        if (x) setAviso(`Te mandamos el resumen de la semana pasada de esta empresa a ${x.para}.`)
+                      })} className="mt-2 text-xs font-semibold text-sky-700 hover:underline disabled:opacity-50">
+                        {busy === 'resumen' ? 'Enviando…' : 'Enviarme el de mi cuenta'}
+                      </button>
+                    )}
                   </div>
                 )
               })}

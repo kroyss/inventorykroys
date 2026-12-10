@@ -1343,7 +1343,7 @@ Si no ves algunos avisos es porque tu usuario no tiene acceso a esa sección (Pr
 
 ## 14. Mi cuenta: mis datos, mi equipo y permisos
 
-*Cómo lo pregunta la gente:* mi cuenta, mi perfil, mis datos, confirmar correo, no me llegó el correo, darme de baja, dejar de recibir correos, cambiar mi contraseña, nombre del negocio, empleados, agregar usuario, mi equipo, permisos, no ve una sección, cambiar contraseña de un empleado, administrador.
+*Cómo lo pregunta la gente:* mi cuenta, mi perfil, mis datos, confirmar correo, no me llegó el correo, resumen semanal, resumen de ventas por correo, darme de baja, dejar de recibir correos, cambiar mi contraseña, nombre del negocio, empleados, agregar usuario, mi equipo, permisos, no ve una sección, cambiar contraseña de un empleado, administrador.
 
 Todo está en **Mi cuenta** (menú de arriba a la derecha, tu inicial), en **una sola página** con secciones que se
 pliegan: **Mis datos**, **Contraseña**, **Mi equipo** (solo administrador) y **Avisos en Telegram**. Cada una dice su
@@ -1358,7 +1358,12 @@ vinculaste Telegram. Arriba, el administrador ve el nombre del negocio con **Cam
   confirmar**. Al registrarte te llega un correo de bienvenida con el botón **Confirmar mi correo**; si no lo encuentras
   (mira también spam o promociones), toca **Enviarme el enlace para confirmarlo**. Si cambias el correo, hay que
   confirmar el nuevo. Por correo te llegan los **avisos de tu cuenta**: tu prueba o tu plan vence en 3 días, venció,
-  pago aprobado o rechazado (los mismos que por Telegram), y además las **novedades** del sistema. Las novedades se
+  pago aprobado o rechazado (los mismos que por Telegram), y además las **novedades** del sistema. Si eres el
+  administrador, los **sábados en la mañana** te llega el **resumen semanal** de tu negocio en MercadoLibre (de sábado a
+  viernes, contra la semana anterior): ventas, lo más vendido, preguntas y en cuánto se respondieron, mensajes,
+  calificaciones y lo que quedó para revisar (preguntas sin responder, negativas, si tu prueba o plan está por vencer).
+  Llega en todos los planes; si la semana no tuvo ventas ni preguntas, no se manda. Se apaga con la casilla **Resumen
+  semanal por correo** o con el enlace del pie del correo. Las novedades se
   apagan con la casilla **Recibir novedades por correo** o con **Darme de baja** al pie de cada una; los avisos de
   la cuenta llegan siempre. Los correos salen de no-responder@elcomerciantedigital.com: no respondas ahí, para
   ayuda usa Soporte.

@@ -4,6 +4,8 @@ import { apiError } from '@/lib/apiError'
 import { dbGlobal } from '@/lib/db'
 import { soloDueno } from '@/lib/plataforma'
 import { correoConfigurado, cupoHoy, TOPE_DIA } from '@/lib/correo'
+import { resumenDePrueba } from '@/lib/resumenSemanal'
+import type { Country } from '@/lib/types'
 import { conteoDestinos, DESTINOS, enviarBoletin, enviarPrueba, ErrorBoletin, vistaPrevia, type Destino } from '@/lib/boletines'
 
 // Plataforma → Comunicación → Correos (10-12-2026, mig. 219). Solo el dueño de la plataforma.
@@ -11,6 +13,7 @@ import { conteoDestinos, DESTINOS, enviarBoletin, enviarPrueba, ErrorBoletin, vi
 //   GET ?vista=ID                        → HTML del boletín como llega (vista previa)
 //   POST { asunto, cuerpo, boton_texto, boton_url, destino }          → borrador nuevo
 //   PUT  { id, accion: 'guardar', ...campos } | { id, accion: 'prueba' } | { id, accion: 'enviar' }
+//   PUT  { accion: 'resumen_prueba' }   → el resumen semanal de tu empresa, a tu correo (mig. 220)
 //   DELETE ?id=ID                        → borra un borrador
 const Campos = z.object({
   asunto: z.string().trim().min(3, 'Escribe el asunto').max(120),
@@ -20,7 +23,7 @@ const Campos = z.object({
   destino: z.enum(Object.keys(DESTINOS) as [Destino, ...Destino[]]),
 }).refine(b => !b.boton_texto === !b.boton_url, { message: 'El botón necesita texto y enlace (o ninguno de los dos)' })
 
-const Put = z.object({ id: z.number().int(), accion: z.enum(['guardar', 'prueba', 'enviar']) })
+const Put = z.object({ id: z.number().int().optional(), accion: z.enum(['guardar', 'prueba', 'enviar', 'resumen_prueba']) })
 
 export async function GET(req: NextRequest) {
   const g = await soloDueno()
@@ -74,22 +77,30 @@ export async function PUT(req: NextRequest) {
   try {
     const cuerpo = await req.json()
     const b = Put.parse(cuerpo)
+    // Resumen semanal de la empresa en la que estás, a tu correo (mig. 220).
+    if (b.accion === 'resumen_prueba') {
+      const u = g.session.user
+      return NextResponse.json({ ok: true, para: await resumenDePrueba(Number(u.id), u.empresaId, u.country as Country) })
+    }
+    if (!b.id) return NextResponse.json({ error: 'Falta el boletín' }, { status: 400 })
+    const id = b.id
     if (b.accion === 'guardar') {
       const c = Campos.parse(cuerpo)
       const { rowCount } = await dbGlobal().query(
         `UPDATE correo_boletines SET asunto = $2, cuerpo = $3, boton_texto = $4, boton_url = $5, destino = $6
-         WHERE id = $1 AND estado = 'borrador'`, [b.id, c.asunto, c.cuerpo, c.boton_texto || null, c.boton_url || null, c.destino])
+         WHERE id = $1 AND estado = 'borrador'`, [id, c.asunto, c.cuerpo, c.boton_texto || null, c.boton_url || null, c.destino])
       if (!rowCount) return NextResponse.json({ error: 'Solo se editan los borradores' }, { status: 400 })
       return NextResponse.json({ ok: true })
     }
-    if (b.accion === 'prueba') return NextResponse.json({ ok: true, para: await enviarPrueba(b.id, Number(g.session.user.id)) })
-    const n = await enviarBoletin(b.id)
-    console.log(`[CORREO] boletín #${b.id} en la cola: ${n} correo(s)`)
+    if (b.accion === 'prueba') return NextResponse.json({ ok: true, para: await enviarPrueba(id, Number(g.session.user.id)) })
+    const n = await enviarBoletin(id)
+    console.log(`[CORREO] boletín #${id} en la cola: ${n} correo(s)`)
     return NextResponse.json({ ok: true, encolados: n })
   } catch (err) {
     if (err instanceof z.ZodError) return NextResponse.json({ error: err.issues[0]?.message }, { status: 400 })
     if (err instanceof ErrorBoletin) return NextResponse.json({ error: err.message }, { status: 400 })
     if (err instanceof Error && err.message.startsWith('Resend')) return NextResponse.json({ error: `No salió: ${err.message}` }, { status: 502 })
+    if (err instanceof Error && /^(Tu usuario no tiene correo|Esta empresa no tiene MercadoLibre)/.test(err.message)) return NextResponse.json({ error: err.message }, { status: 400 })
     if (err instanceof Error && err.message.startsWith('Correo sin configurar')) return NextResponse.json({ error: 'El correo no está configurado en este servidor' }, { status: 400 })
     return apiError(err)
   }
