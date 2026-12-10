@@ -7,8 +7,8 @@
 // Texto: párrafos separados por una línea en blanco, **negrita**, y las direcciones (https://…) quedan como enlace.
 import { dbGlobal } from '@/lib/db'
 import { ORGANIZACION_PLATAFORMA } from '@/lib/empresa'
-import { esc } from '@/lib/telegram'
-import { empujarCola, encolarCorreo, enviarCorreo, armarCorreo, escA, tokenCorreo, urlBaja } from '@/lib/correo'
+import { empujarCola, encolarCorreo, enviarCorreo, armarCorreo, tokenCorreo, urlBaja } from '@/lib/correo'
+import { parrafosBoletin } from '@/lib/correoPlantilla'
 
 export type Destino = 'todos' | 'prueba' | 'plan' | 'vencidos'
 export const DESTINOS: Record<Destino, string> = {
@@ -45,14 +45,7 @@ export async function conteoDestinos() {
   return { porDestino: r, deBaja: b.n as number }
 }
 
-/** El texto del boletín a párrafos HTML: escapa, **negrita** y enlaces. */
-export function parrafosBoletin(cuerpo: string): string[] {
-  return cuerpo.replace(/\r/g, '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p =>
-    esc(p)
-      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-      .replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, m => `<a href="${escA(m.replace(/&amp;/g, '&'))}">${m}</a>`)
-      .replace(/\n/g, '<br>'))
-}
+export { parrafosBoletin } from '@/lib/correoPlantilla'
 
 interface Boletin { id: number; asunto: string; cuerpo: string; boton_texto: string | null; boton_url: string | null; destino: Destino }
 const primerNombre = (n: string | null) => (n ?? '').trim().split(/\s+/)[0] || null
