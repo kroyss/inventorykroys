@@ -253,6 +253,26 @@ export default function VentasForm({ editing, products, country, onClose, onSave
     } finally { setVinculando(null) }
   }
 
+  // 10-12 (el dueño): «sin vincular» era texto gris; ahora «Vincular →» abre un buscador en la misma fila. Al elegir,
+  // el producto entra a la venta (con la cantidad comprada) y la publicación queda vinculada para las próximas.
+  // Sin escribir nada sugiere los productos que más palabras comparten con el título de la publicación.
+  const [buscaVinc, setBuscaVinc] = useState<{ itemId: string; texto: string } | null>(null)
+  const sinTildes = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const candidatosVinc = (titulo: string, texto: string) => {
+    const libres = products.filter(p => !items.some(i => i.product_id === p.product_id))
+    if (texto.trim()) return libres.filter(p => matchTokens(texto, p.name, p.code)).slice(0, 8)
+    const palabras = [...new Set(sinTildes(titulo).split(/[^a-z0-9]+/).filter(w => w.length >= 3))]
+    return libres.map(p => { const n = sinTildes(p.name); return { p, puntos: palabras.filter(w => n.includes(w)).length } })
+      .filter(x => x.puntos >= 2).sort((a, b) => b.puntos - a.puntos).slice(0, 6).map(x => x.p)
+  }
+  const vincularYAgregar = async (i: MlVenta['items'][number], p: InventoryItem) => {
+    const it: FormItem = { product_id: p.product_id, product_name: p.name, product_code: p.code,
+      quantity: i.cantidad * Math.max(1, i.unidades ?? 1), unit_price: defaultPrice(p) }
+    setItems(prev => prev.some(x => x.product_id === p.product_id) ? prev : [...prev, it])
+    setBuscaVinc(null)
+    await vincularMl(i.itemId, it)
+  }
+
   const updateItem = (idx: number, patch: Partial<FormItem>) => {
     const next = [...items]
     next[idx] = { ...next[idx], ...patch }
@@ -545,12 +565,39 @@ Revísala en el detalle que se abre ahora.`)
                           : varios ? (elegido
                             ? <span className="shrink-0 text-emerald-700">✓ {elegido.code}</span>
                             : <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">Elige el producto</span>)
-                          : <span className="shrink-0 text-neutral-400" title="Ningún producto tiene este código ML: búscalo abajo">sin vincular</span>}
+                          : <button type="button" onClick={() => setBuscaVinc(b => b?.itemId === i.itemId ? null : { itemId: i.itemId, texto: '' })}
+                              className="shrink-0 rounded-md border border-sky-300 bg-white px-2 py-0.5 font-medium text-sky-800 hover:bg-sky-100"
+                              title="Elige el producto de tu inventario: se agrega a esta venta y la publicación queda vinculada para las próximas">
+                              {buscaVinc?.itemId === i.itemId ? 'Cerrar' : 'Vincular →'}</button>}
                       </div>
                       {i.kit?.length ? (
                         <p className="pl-3 text-[11px] text-violet-800">📦 Kit: trae {i.kit.map(c => `${c.code}${c.unidades > 1 ? ` ×${c.unidades}` : ''}`).join(' + ')} · se descuenta cada uno</p>
                       ) : null}
-                      {!i.producto && !varios && !i.kit?.length && (() => {
+                      {buscaVinc?.itemId === i.itemId && !i.producto && !varios && !i.kit?.length && (() => {
+                        const lista = candidatosVinc(i.titulo, buscaVinc.texto)
+                        return (
+                          <div className="ml-3 rounded-md border border-sky-200 bg-white p-2">
+                            <input autoFocus value={buscaVinc.texto} onChange={e => setBuscaVinc({ itemId: i.itemId, texto: e.target.value })}
+                              placeholder="¿Qué producto de tu inventario es? Busca por código o nombre…"
+                              className="w-full rounded border border-neutral-300 px-2 py-1.5 text-xs" />
+                            {!buscaVinc.texto.trim() && lista.length > 0 && <p className="mt-1.5 text-[11px] text-neutral-500">Parecidos al título:</p>}
+                            <div className="mt-1 max-h-48 overflow-y-auto">
+                              {lista.map(p => (
+                                <button key={p.product_id} type="button" disabled={vinculando === i.itemId} onClick={() => vincularYAgregar(i, p)}
+                                  className="flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-sky-50 disabled:opacity-50">
+                                  <span className="flex min-w-0 items-center gap-2"><FotoProducto id={p.product_id} nombre={p.name} tam="xs" />
+                                    <span className="truncate"><span className="mr-1.5 font-mono text-neutral-400">{p.code}</span>{p.name}</span></span>
+                                  <span className="shrink-0 text-neutral-500">stock {p.quantity}</span>
+                                </button>
+                              ))}
+                              {lista.length === 0 && <p className="px-2 py-2 text-[11px] text-neutral-500">
+                                {buscaVinc.texto.trim() ? 'Ningún producto coincide.' : 'Escribe para buscar el producto.'}</p>}
+                            </div>
+                            <p className="mt-1 text-[11px] text-neutral-400">Se agrega a esta venta y la publicación queda vinculada para las próximas.</p>
+                          </div>
+                        )
+                      })()}
+                      {!i.producto && !varios && !i.kit?.length && buscaVinc?.itemId !== i.itemId && (() => {
                         // Productos de la venta que no salen de otra publicación: candidatos a "es este".
                         const usados = new Set(mlVenta.items.flatMap(x => (x.opciones ?? []).map(o => o.id)))
                         const libres = items.filter(it => !usados.has(it.product_id))

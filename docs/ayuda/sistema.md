@@ -1810,6 +1810,10 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
 - **Publicaciones** (menú propio, con pestañas Mis publicaciones · Promociones (Venezuela) · Stock vs inventario · Precio vs sistema (solo SolucionesMC), y a la derecha el reloj de Historial de tareas (con texto en pantallas anchas); Vincular y Pesos se abren desde Mis publicaciones; ver [Publicaciones](#7b-publicaciones-inventario--publicaciones)):
 - **Vincular** (Publicaciones → Mis publicaciones → Vincular): une cada publicación (o cada variante) con su producto, para que las ventas de ML descuenten el
   producto correcto. Todo es manual: el sistema sugiere y tú confirmas con un clic.
+  **Desde Nueva venta** (Venezuela y Colombia): en «Compró en MercadoLibre», una publicación sin producto muestra
+  **Vincular →**: abre un buscador ahí mismo (sin escribir nada, sugiere los productos parecidos al título). Al elegir,
+  el producto entra a la venta con la cantidad comprada y la publicación queda vinculada: la próxima venta ya llega
+  con «+ COD-…». Así una cuenta recién conectada se va vinculando sola con cada venta que registras.
   **Publicaciones nuevas:** al abrir Vincular, el sistema busca solo las publicaciones que creaste en ML (como mucho
   cada 5 minutos por cuenta). Las de los últimos 15 días sin producto salen en un aviso azul **«N publicaciones nuevas
   sin producto»** (también en Productos) y en el filtro **Nuevas**: elige **Es este producto** o **Crear producto nuevo**.
