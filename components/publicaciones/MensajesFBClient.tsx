@@ -10,7 +10,7 @@ import type { MensajesFBRespuesta } from '@/app/api/marketplace/mensajes/route'
 import type { ChatFB, EstadoPC, MensajeFB } from '@/lib/marketplacePC'
 
 const FUENTE = 'ecd-asistente-marketplace'
-const VERSION_MINIMA = '0.2.0'
+const VERSION_MINIMA = '0.2.1'
 const CADA_MS = 15_000
 
 const versionAlMenos = (v: string, min: string) => {
@@ -317,7 +317,7 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
       <p className="font-medium text-neutral-900">Conecta la PC de Marketplace</p>
       <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-neutral-700">
         <li>En la PC que quedará para Marketplace, abre Chrome con la sesión de Facebook de la cuenta que vende.</li>
-        <li>Instala el <b>Asistente de Marketplace 0.2</b> (<a href="/descargas/asistente-marketplace.zip" className="text-[#1877F2] underline">descargar</a>;
+        <li>Instala el <b>Asistente de Marketplace 0.2.1</b> (<a href="/descargas/asistente-marketplace.zip" className="text-[#1877F2] underline">descargar</a>;
           en chrome://extensions → Modo desarrollador → «Cargar descomprimida»). Si ya lo tenías, reemplaza la carpeta y toca ↻.</li>
         <li>En ese mismo Chrome entra a El Comerciante Digital, a esta pantalla, y toca <b>«Conectar este Chrome»</b>.</li>
       </ol>

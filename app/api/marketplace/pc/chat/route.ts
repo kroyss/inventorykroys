@@ -12,6 +12,8 @@ const Esquema = z.object({
     texto: z.string().max(6000),
     fecha_txt: z.string().max(120),
   })).max(300),
+  hoy: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),   // 0.2.1: reloj de la PC (fechas «7:18am», «miércoles 13:30»)
+  tz: z.string().max(60).optional(),
 })
 
 /** POST /api/marketplace/pc/chat (x-fb-clave) → los mensajes que se ven en un chat abierto. Lo nuevo del comprador
@@ -22,8 +24,8 @@ export async function POST(req: NextRequest) {
   try {
     const p = Esquema.safeParse(await req.json().catch(() => null))
     if (!p.success) return NextResponse.json({ error: p.error.message }, { status: 400 })
-    const { comprador, publicacion, mensajes } = p.data
-    const { chatId, nuevos } = await guardarMensajes(a.db, comprador, publicacion, mensajes)
+    const { comprador, publicacion, mensajes, hoy, tz } = p.data
+    const { chatId, nuevos } = await guardarMensajes(a.db, comprador, publicacion, mensajes, { hoy, tz })
     if (nuevos.length) {
       const html = `🛒 <b>Marketplace · ${esc(comprador)}</b>\n<i>${esc(corto(publicacion, 80))}</i>\n\n`
         + nuevos.slice(-3).map(t => `💬 ${esc(corto(t, 300))}`).join('\n')

@@ -44,23 +44,54 @@ const MESES: Record<string, number> = {
   enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8, septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12,
   january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12,
 }
-/** «18 de septiembre de 2026, 2:13 pm» / «September 18, 2026 at 2:13 PM» → «2026-09-18 14:13» (hora local de la empresa).
- *  Lo que no se entienda queda en null (el mensaje se guarda igual, ordenado por llegada). */
-export function fechaDeFacebook(txt: string): string | null {
-  const t = txt.toLowerCase().replace(/ | /g, ' ')
-  const hm = t.match(/(\d{1,2}):(\d{2})\s*([ap])\.?\s*m\.?/) ?? t.match(/(\d{1,2}):(\d{2})()/)
-  const es = t.match(/(\d{1,2}) de ([a-záéíóú]+) de (\d{4})/)
-  const en = t.match(/([a-z]+) (\d{1,2}),? (\d{4})/)
-  let d: number, m: number | undefined, y: number
-  if (es) { d = +es[1]; m = MESES[es[2]]; y = +es[3] }
-  else if (en && MESES[en[1]]) { d = +en[2]; m = MESES[en[1]]; y = +en[3] }
-  else return null
-  if (!m || !hm) return null
+const DIAS: Record<string, number> = {
+  domingo: 0, dom: 0, lunes: 1, lun: 1, martes: 2, mar: 2, miercoles: 3, mie: 3, jueves: 4, jue: 4, viernes: 5, vie: 5, sabado: 6, sab: 6,
+  sunday: 0, sun: 0, monday: 1, mon: 1, tuesday: 2, tue: 2, wednesday: 3, wed: 3, thursday: 4, thu: 4, friday: 5, fri: 5, saturday: 6, sat: 6,
+}
+/**
+ * Fecha de un mensaje como la escribe Facebook, con la hora de la PC de Marketplace → «YYYY-MM-DD HH:MM» (hora de la PC).
+ *  · «18 de septiembre de 2026, 2:13 pm» / «September 18, 2026 at 2:13 PM» (viejos)
+ *  · «10 de diciembre, 11:05» (este año) · «miércoles 13:30» / «Wed 1:30 PM» (esta semana) · «ayer 9:10» · «7:18am» (hoy)
+ * `hoy` = «YYYY-MM-DD» de la PC. Lo que no se entienda queda en null (se guarda igual, ordenado por llegada).
+ */
+export function fechaDeFacebook(txt: string, hoy?: string | null): string | null {
+  const t = txt.toLowerCase().replace(/[  ]/g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  const hm = t.match(/(\d{1,2}):(\d{2})\s*([ap])\.?\s*m\b\.?/) ?? t.match(/(\d{1,2}):(\d{2})()/)
+  if (!hm) return null
   let h = +hm[1]
   if (hm[3] === 'p' && h < 12) h += 12
   if (hm[3] === 'a' && h === 12) h = 0
+  if (h > 23 || +hm[2] > 59) return null
   const p = (n: number) => String(n).padStart(2, '0')
-  return `${y}-${p(m)}-${p(d)} ${p(h)}:${hm[2]}`
+  const sale = (y: number, m: number, d: number) => `${y}-${p(m)}-${p(d)} ${p(h)}:${hm[2]}`
+  const ref = hoy && /^\d{4}-\d{2}-\d{2}$/.test(hoy) ? new Date(`${hoy}T12:00:00Z`) : null
+  const corrida = (dias: number) => { const d = new Date(ref!.getTime() - dias * 86_400_000); return sale(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()) }
+
+  const es = t.match(/(\d{1,2}) de ([a-z]+)(?: de (\d{4}))?/)
+  const en = t.match(/\b([a-z]+) (\d{1,2})(?:,? (\d{4}))?\b/)
+  const conMes = es && MESES[es[2]] ? { d: +es[1], m: MESES[es[2]], y: es[3] } : en && MESES[en[1]] ? { d: +en[2], m: MESES[en[1]], y: en[3] } : null
+  if (conMes) {
+    if (conMes.y) return sale(+conMes.y, conMes.m, conMes.d)
+    if (!ref) return null
+    let y = ref.getUTCFullYear()
+    if (conMes.m > ref.getUTCMonth() + 1 || (conMes.m === ref.getUTCMonth() + 1 && conMes.d > ref.getUTCDate())) y--   // «28 de diciembre» leído en enero
+    return sale(y, conMes.m, conMes.d)
+  }
+  if (!ref) return null
+  if (/\b(ayer|yesterday)\b/.test(t)) return corrida(1)
+  const dia = t.match(/^([a-z]+)\.?\s/)
+  if (dia && DIAS[dia[1]] !== undefined) {
+    const atras = ((ref.getUTCDay() - DIAS[dia[1]]) + 7) % 7 || 7   // hoy Facebook no pone el día
+    return corrida(atras)
+  }
+  if (/^\s*(\d{1,2}):(\d{2})/.test(t) || /^\s*(hoy|today)\b/.test(t)) return corrida(0)
+  return null
+}
+
+/** Zona horaria que manda la PC (Intl); si no es válida, la del país. */
+export function zonaPC(tz: string | null | undefined, porDefecto = 'America/Caracas') {
+  if (!tz) return porDefecto
+  try { new Intl.DateTimeFormat('en', { timeZone: tz }); return tz } catch { return porDefecto }
 }
 
 export interface EstadoPC {
@@ -126,7 +157,9 @@ export async function guardarBandeja(db: Pool, filas: FilaBandeja[]) {
 }
 
 /** Guarda los mensajes de un chat abierto. Devuelve los nuevos del comprador (para avisar). */
-export async function guardarMensajes(db: Pool, comprador: string, publicacion: string, mensajes: MensajeLeido[]) {
+export async function guardarMensajes(db: Pool, comprador: string, publicacion: string, mensajes: MensajeLeido[],
+  reloj: { hoy?: string | null; tz?: string | null } = {}) {
+  const tz = zonaPC(reloj.tz)
   const clave = claveChat(comprador, publicacion)
   const { rows: [chat] } = await db.query(
     `INSERT INTO fb_chats (clave, comprador, publicacion) VALUES ($1, $2, $3)
@@ -135,23 +168,24 @@ export async function guardarMensajes(db: Pool, comprador: string, publicacion: 
   const nuevos: string[] = []
   for (const m of mensajes) {
     const texto = m.texto.slice(0, 5000)
-    const huella = `${m.out ? 'out' : 'in'}|${m.fecha_txt}|${texto}`.slice(0, 1000)
-    const fecha = fechaDeFacebook(m.fecha_txt)
+    const fecha = fechaDeFacebook(m.fecha_txt, reloj.hoy)
+    // 0.2.1: la huella va con la fecha REAL (Facebook escribe «7:18am» hoy y «jueves 7:18» mañana: el mismo mensaje).
+    const huella = `${m.out ? 'out' : 'in'}|${fecha ?? m.fecha_txt}|${texto}`.slice(0, 1000)
     if (m.out) {
       // Una respuesta escrita en el sistema y ya enviada: se le pone la huella en vez de duplicarla.
       const { rowCount } = await db.query(
-        `UPDATE fb_mensajes SET huella = $3, fecha_txt = $4, fecha = COALESCE($5::timestamp, fecha)
+        `UPDATE fb_mensajes SET huella = $3, fecha_txt = $4, fecha = COALESCE($5::timestamp AT TIME ZONE $6, fecha)
          WHERE id = (SELECT id FROM fb_mensajes WHERE chat_id = $1 AND direccion = 'out' AND huella IS NULL
                        AND estado = 'enviado' AND texto = $2 ORDER BY id LIMIT 1)
            AND NOT EXISTS (SELECT 1 FROM fb_mensajes WHERE chat_id = $1 AND huella = $3)`,
-        [chat.id, texto, huella, m.fecha_txt, fecha])
+        [chat.id, texto, huella, m.fecha_txt, fecha, tz])
       if (rowCount) continue
     }
     const { rowCount } = await db.query(
       `INSERT INTO fb_mensajes (chat_id, direccion, autor, texto, fecha_txt, fecha, huella, estado, creado_at)
-       VALUES ($1, $2, $3, $4, $5, $6::timestamp, $7, 'recibido', COALESCE($6::timestamp, NOW()))
+       VALUES ($1, $2, $3, $4, $5, $6::timestamp AT TIME ZONE $8, $7, 'recibido', COALESCE($6::timestamp AT TIME ZONE $8, NOW()))
        ON CONFLICT (empresa_id, chat_id, huella) WHERE huella IS NOT NULL DO NOTHING`,
-      [chat.id, m.out ? 'out' : 'in', m.autor.slice(0, 120), texto, m.fecha_txt.slice(0, 80), fecha, huella])
+      [chat.id, m.out ? 'out' : 'in', m.autor.slice(0, 120), texto, m.fecha_txt.slice(0, 80), fecha, huella, tz])
     if (rowCount && !m.out) nuevos.push(texto)
   }
   const ultimo = mensajes[mensajes.length - 1]

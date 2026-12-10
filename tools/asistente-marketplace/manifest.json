@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "El Comerciante Digital · Asistente de Marketplace",
   "short_name": "Asistente de Marketplace",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Lleva tus publicaciones de El Comerciante Digital a Facebook Marketplace (llena el formulario) y, en la PC de Marketplace, trae los mensajes al sistema y envía las respuestas que escribes allí.",
   "icons": {
     "16": "iconos/icono16.png",

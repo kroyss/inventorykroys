@@ -62,6 +62,13 @@ async function api(ruta, body) {
   return d
 }
 
+/** 0.2.1: Facebook escribe «7:18am» (hoy) o «miércoles 13:30» con la hora de ESTA PC: el sistema las pasa a fecha con esto. */
+function relojPC() {
+  const d = new Date()
+  const p = n => String(n).padStart(2, '0')
+  return { hoy: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }
+}
+
 let ocupadoDesde = 0
 async function latidoFB() {
   if (Date.now() - ocupadoDesde < OCUPADO_MAX_MS) return
@@ -162,7 +169,7 @@ async function leerUno(tabId, comprador, publicacion) {
     antes = msgs ? msgs.length : -1
   }
   if (!msgs) return false
-  await api('chat', { comprador, publicacion, mensajes: msgs })
+  await api('chat', { comprador, publicacion, mensajes: msgs, ...relojPC() })
   return true
 }
 
@@ -179,12 +186,34 @@ async function enviar(m) {
     await pausa(1500, 3500)
     if (!(await en(tabId, pgAbrirChat, m.comprador, m.publicacion))) return fallo('No encontré este chat en la bandeja de Facebook (puede estar más abajo)')
     if (!(await esperar(tabId, 12000, pgCaja, m.comprador))) return fallo('El chat no abrió el cuadro para escribir')
+    // 0.2.1: la pestaña al frente (PC dedicada): el cuadro de Facebook solo toma el texto con el foco de verdad.
+    const t = await chrome.tabs.get(tabId)
+    await chrome.windows.update(t.windowId, { focused: true }).catch(() => {})
+    await chrome.tabs.update(tabId, { active: true })
     await pausa(2000, 4000)
-    const escrito = await en(tabId, pgEscribir, m.comprador, m.texto)
-    if (escrito !== true) return fallo(escrito || 'No pude escribir el mensaje')
+    const previo = await en(tabId, pgTextoCaja, m.comprador)
+    if (previo === null) return fallo('No encontré el cuadro para escribir')
+    if (previo) return fallo('El cuadro de Facebook ya tenía algo escrito: no envié para no mezclarlo (bórralo en la PC)')
+    // Facebook dibuja el texto un instante DESPUÉS de escribirlo: se escribe UNA vez y se comprueba esperando.
+    const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
+    let puesto = ''
+    for (const modo of ['pegar', 'escribir']) {
+      const e = await en(tabId, pgEscribir, m.comprador, m.texto, modo)
+      if (e !== true) return fallo(e || 'No pude escribir el mensaje')
+      for (let i = 0; i < 4 && !puesto; i++) { await dormir(500); puesto = (await en(tabId, pgTextoCaja, m.comprador)) || '' }
+      if (puesto) break
+    }
+    if (!puesto) return fallo('Facebook no tomó el texto en el cuadro (no se envió nada)')
+    if (n(puesto) !== n(m.texto)) return fallo('El texto quedó distinto en el cuadro de Facebook: no lo envié (bórralo en la PC)')
     await dormir(Math.min(8000, 1500 + m.texto.length * 35))   // lo que tardaría en escribirlo una persona
     const r = await en(tabId, pgEnviar, m.comprador)
     if (r !== true) return fallo(r || 'No pude tocar Enviar')
+    // Enter casi siempre lo manda; el botón Enviar SOLO si después de esperar el texto sigue en el cuadro (nunca dos veces).
+    await dormir(2000)
+    if (await en(tabId, pgTextoCaja, m.comprador)) {
+      const b = await en(tabId, pgBotonEnviar, m.comprador)
+      if (b !== true) return fallo(b || 'Enter no envió y no encontré el botón Enviar')
+    }
     const ok = await esperar(tabId, 12000, pgConfirmar, m.comprador, m.texto)
     if (!ok) {
       if (await bloqueado(tabId)) return fallo('Facebook pidió verificación al enviar: la PC se detuvo. Revisa en Facebook si salió')
@@ -194,7 +223,7 @@ async function enviar(m) {
     await anotar('Respuesta enviada a ' + m.comprador)
     // Con el chat abierto, de paso se suben sus mensajes (la respuesta queda con su fecha de Facebook).
     const msgs = await en(tabId, pgLeerChat, m.comprador).catch(() => null)
-    if (msgs?.length) await api('chat', { comprador: m.comprador, publicacion: m.publicacion, mensajes: msgs }).catch(() => {})
+    if (msgs?.length) await api('chat', { comprador: m.comprador, publicacion: m.publicacion, mensajes: msgs, ...relojPC() }).catch(() => {})
     await en(tabId, pgCerrarChats).catch(() => {})
   } catch (e) {
     await fallo(String(e?.message || e))
@@ -284,30 +313,46 @@ function pgLeerChat(comprador) {
     if (!m) continue
     const clave = m[1] + '|' + m[2] + '|' + m[3]
     if (vistos.has(clave)) continue
+    // Aviso automático de Facebook, no es un mensaje de nadie.
+    if (/^(meta podr[ií]a usar tecnolog[ií]a|meta may use technology)/i.test(m[3].trim())) continue
     vistos.add(clave)
     out.push({ fecha_txt: m[1].trim(), autor: m[2].trim(), out: /^(tú|tu|you)$/i.test(m[2].trim()), texto: m[3].trim() })
   }
   return out
 }
 
-function pgEscribir(comprador, texto) {
+/** Lo que hay escrito en el cuadro de este chat ('' vacío, null si no está el cuadro). */
+function pgTextoCaja(comprador) {
+  const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
+  const caja = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')]
+    .find(t => n(t.getAttribute('aria-label')).includes(n(comprador)))
+  return caja ? caja.innerText.trim() : null
+}
+
+/** Escribe UNA vez (pegar, o como texto); no comprueba aquí: Facebook lo dibuja después. */
+function pgEscribir(comprador, texto, modo) {
   const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
   const caja = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')]
     .find(t => n(t.getAttribute('aria-label')).includes(n(comprador)))
   if (!caja) return 'No encontré el cuadro para escribir'
-  if (caja.innerText.trim()) return 'El cuadro de Facebook ya tenía algo escrito: no envié para no mezclarlo'
   caja.focus()
-  // Pegar (Facebook respeta los saltos de línea); si no lo toma, se escribe como texto.
-  const dt = new DataTransfer()
-  dt.setData('text/plain', texto)
-  caja.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }))
-  if (!caja.innerText.trim()) document.execCommand('insertText', false, texto)
-  const puesto = n(caja.innerText)
-  if (!puesto) return 'Facebook no aceptó el texto'
-  if (puesto !== n(texto)) return 'El texto quedó distinto en Facebook: no lo envié (bórralo en la PC si quedó escrito)'
+  const sel = window.getSelection()
+  const r = document.createRange()
+  r.selectNodeContents(caja)
+  r.collapse(false)
+  sel.removeAllRanges()
+  sel.addRange(r)
+  if (modo === 'pegar') {
+    const dt = new DataTransfer()
+    dt.setData('text/plain', texto)
+    caja.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }))
+  } else {
+    document.execCommand('insertText', false, texto)
+  }
   return true
 }
 
+/** Solo Enter (la comprobación y el botón los decide el fondo, esperando). */
 function pgEnviar(comprador) {
   const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
   const caja = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')]
@@ -318,15 +363,20 @@ function pgEnviar(comprador) {
   caja.dispatchEvent(ev('keydown'))
   caja.dispatchEvent(ev('keypress'))
   caja.dispatchEvent(ev('keyup'))
-  if (caja.innerText.trim()) {
-    // Si Enter no lo mandó: el botón de enviar de esa ventanita.
-    let raiz = caja
-    while (raiz && !raiz.querySelector('[aria-label="Cerrar chat"], [aria-label="Close chat"]')) raiz = raiz.parentElement
-    const btn = raiz && [...raiz.querySelectorAll('[role="button"][aria-label]')]
-      .find(b => /^(presiona enter para enviar|pulsa intro para enviar|press enter to send|enviar|send)$/i.test(b.getAttribute('aria-label').trim()))
-    if (!btn) return 'Enter no envió y no encontré el botón Enviar'
-    btn.click()
-  }
+  return true
+}
+
+function pgBotonEnviar(comprador) {
+  const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
+  const caja = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')]
+    .find(t => n(t.getAttribute('aria-label')).includes(n(comprador)))
+  if (!caja) return 'No encontré el cuadro para escribir'
+  let raiz = caja
+  while (raiz && !raiz.querySelector('[aria-label="Cerrar chat"], [aria-label="Close chat"]')) raiz = raiz.parentElement
+  const btn = raiz && [...raiz.querySelectorAll('[role="button"][aria-label]')]
+    .find(b => /^(presiona enter para enviar|pulsa intro para enviar|press enter to send|enviar|send)$/i.test(b.getAttribute('aria-label').trim()))
+  if (!btn) return 'Enter no envió y no encontré el botón Enviar'
+  btn.click()
   return true
 }
 
