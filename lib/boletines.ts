@@ -50,7 +50,7 @@ export function parrafosBoletin(cuerpo: string): string[] {
   return cuerpo.replace(/\r/g, '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p =>
     esc(p)
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-      .replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, m => `<a href="${escA(m.replace(/&amp;/g, '&'))}" style="color:#0369a1">${m}</a>`)
+      .replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, m => `<a href="${escA(m.replace(/&amp;/g, '&'))}">${m}</a>`)
       .replace(/\n/g, '<br>'))
 }
 
