@@ -1359,11 +1359,14 @@ vinculaste Telegram. Arriba, el administrador ve el nombre del negocio con **Cam
   (mira también spam o promociones), toca **Enviarme el enlace para confirmarlo**. Si cambias el correo, hay que
   confirmar el nuevo. Por correo te llegan los **avisos de tu cuenta**: tu prueba o tu plan vence en 3 días, venció,
   pago aprobado o rechazado (los mismos que por Telegram), y además las **novedades** del sistema. Si eres el
-  administrador, los **sábados en la mañana** te llega el **resumen semanal** de tu negocio en MercadoLibre (de sábado a
+  administrador, los **sábados en la mañana** te llega el **resumen de tu negocio** en MercadoLibre (de sábado a
   viernes, contra la semana anterior): ventas, lo más vendido, preguntas y en cuánto se respondieron, mensajes,
   calificaciones y lo que quedó para revisar (preguntas sin responder, negativas, si tu prueba o plan está por vencer).
-  Llega en todos los planes; si la semana no tuvo ventas ni preguntas, no se manda. Se apaga con la casilla **Resumen
-  semanal por correo** o con el enlace del pie del correo. Las novedades se
+  Llega en todos los planes; si no hubo ventas ni preguntas, no se manda. En **Resumen de tu negocio** eliges
+  **Semanal**, **Mensual** (el primer sábado del mes, con el mes anterior completo) o **No quiero**; el enlace del pie del
+  correo ofrece lo mismo. Una vez al mes (el primer sábado) puede traer **una sugerencia** para atender mejor (completar
+  Mi IA, encender la IA en Preguntas o en Mensajes, responder más rápido); si no te interesa, después de 2 veces deja de
+  aparecer por unos meses. Las novedades se
   apagan con la casilla **Recibir novedades por correo** o con **Darme de baja** al pie de cada una; los avisos de
   la cuenta llegan siempre. Los correos salen de no-responder@elcomerciantedigital.com: no respondas ahí, para
   ayuda usa Soporte.

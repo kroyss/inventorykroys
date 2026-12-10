@@ -67,16 +67,17 @@ export const urlBajaUnClic = (token: string) => urlSistema(`/api/correo/baja?t=$
 export interface CorreoCola {
   userId: number | null; para: string; tipo: string; clave: string; asunto: string
   contenido: Contenido; boletinId?: number | null
+  sugerencia?: string | null   // resumen (mig. 220): qué sugerencia llevó
 }
 
 /** Deja el correo en la cola. Devuelve false si ese (tipo, clave) ya estaba: cada aviso sale UNA vez. */
 export async function encolarCorreo(c: CorreoCola): Promise<boolean> {
   const { html, texto } = armarCorreo(c.contenido)
   const { rowCount } = await dbGlobal().query(
-    `INSERT INTO correos_enviados (user_id, para, tipo, clave, asunto, html, texto, boletin_id, baja_url)
-     VALUES ($1, lower($2), $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (tipo, clave) DO NOTHING`,
+    `INSERT INTO correos_enviados (user_id, para, tipo, clave, asunto, html, texto, boletin_id, baja_url, sugerencia)
+     VALUES ($1, lower($2), $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (tipo, clave) DO NOTHING`,
     [c.userId, c.para, c.tipo, c.clave, c.asunto, html, texto, c.boletinId ?? null,
-     c.contenido.bajaUrl ? c.contenido.bajaUrl.replace('/correo/baja?', '/api/correo/baja?') : null])
+     c.contenido.bajaUrl ? c.contenido.bajaUrl.replace('/correo/baja?', '/api/correo/baja?') : null, c.sugerencia ?? null])
   return (rowCount ?? 0) > 0
 }
 

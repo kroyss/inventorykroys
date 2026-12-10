@@ -23,7 +23,7 @@ interface Datos {
   username: string; full_name: string | null; email: string | null; whatsapp: string | null
   telegram: boolean; tg_usuario: string | null; avisos: boolean; admin: boolean; negocio: string | null
   avisos_resumen: ResumenAvisos | null
-  correo_confirmado: boolean; correo_novedades: boolean; correo_resumen: boolean   // 10-12 (mig. 219-220)
+  correo_confirmado: boolean; correo_novedades: boolean; resumen_frecuencia: 'semanal' | 'mensual' | 'no'   // 10-12 (mig. 219-220)
 }
 
 const campo = 'mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-lime-400 focus:border-lime-400'
@@ -258,12 +258,19 @@ function MiCorreo({ d, onCambio, onMsg }: { d: Datos; onCambio: (x: Partial<Dato
     setOcupado(null)
     onMsg(err ? { ok: false, texto: err } : { ok: true, texto: `Te mandamos el enlace a ${d.email}. Si no lo ves en un par de minutos, revisa spam o promociones.` })
   }
-  const preferencia = async (accion: 'novedades' | 'resumen', recibir: boolean) => {
-    setOcupado(accion)
-    const err = await guardar({ accion, recibir })
+  const novedades = async (recibir: boolean) => {
+    setOcupado('novedades')
+    const err = await guardar({ accion: 'novedades', recibir })
     setOcupado(null)
     if (err) { onMsg({ ok: false, texto: err }); return }
-    onCambio(accion === 'resumen' ? { correo_resumen: recibir } : { correo_novedades: recibir })
+    onCambio({ correo_novedades: recibir })
+  }
+  const frecuencia = async (f: 'semanal' | 'mensual' | 'no') => {
+    setOcupado('resumen')
+    const err = await guardar({ accion: 'resumen', frecuencia: f })
+    setOcupado(null)
+    if (err) { onMsg({ ok: false, texto: err }); return }
+    onCambio({ resumen_frecuencia: f })
   }
   return (
     <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm">
@@ -278,14 +285,21 @@ function MiCorreo({ d, onCambio, onMsg }: { d: Datos; onCambio: (x: Partial<Dato
         )}
       </div>
       {d.admin && (
-        <label className="flex cursor-pointer items-start gap-2 text-neutral-700">
-          <input type="checkbox" checked={d.correo_resumen} disabled={ocupado !== null} onChange={e => preferencia('resumen', e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-sky-600" />
-          <span>Resumen semanal por correo <span className="block text-[11px] text-neutral-400">Los sábados: ventas, preguntas y calificaciones de la semana.</span></span>
-        </label>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-neutral-700">
+          <span>Resumen de tu negocio <span className="block text-[11px] text-neutral-400">Ventas, preguntas y calificaciones, los sábados en la mañana.</span></span>
+          <div role="radiogroup" aria-label="Resumen por correo" className="inline-flex rounded-lg border border-neutral-200 bg-white p-0.5 text-xs">
+            {([['semanal', 'Semanal'], ['mensual', 'Mensual'], ['no', 'No quiero']] as const).map(([v, t]) => (
+              <button key={v} type="button" role="radio" aria-checked={d.resumen_frecuencia === v} disabled={ocupado !== null}
+                onClick={() => d.resumen_frecuencia !== v && frecuencia(v)}
+                className={`rounded-md px-2.5 py-1 font-medium disabled:opacity-60 ${d.resumen_frecuencia === v ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'}`}>
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
       <label className="flex cursor-pointer items-start gap-2 text-neutral-700">
-        <input type="checkbox" checked={d.correo_novedades} disabled={ocupado !== null} onChange={e => preferencia('novedades', e.target.checked)}
+        <input type="checkbox" checked={d.correo_novedades} disabled={ocupado !== null} onChange={e => novedades(e.target.checked)}
           className="mt-0.5 h-4 w-4 accent-sky-600" />
         <span>Recibir novedades por correo <span className="block text-[11px] text-neutral-400">Los avisos de tu cuenta (vencimiento y pagos) llegan siempre.</span></span>
       </label>

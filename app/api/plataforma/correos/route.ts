@@ -4,7 +4,7 @@ import { apiError } from '@/lib/apiError'
 import { dbGlobal } from '@/lib/db'
 import { soloDueno } from '@/lib/plataforma'
 import { correoConfigurado, cupoHoy, TOPE_DIA } from '@/lib/correo'
-import { resumenDePrueba } from '@/lib/resumenSemanal'
+import { estadoSugerencias, resumenDePrueba, SUGERENCIAS, type Sugerencia } from '@/lib/resumenSemanal'
 import type { Country } from '@/lib/types'
 import { conteoDestinos, DESTINOS, enviarBoletin, enviarPrueba, ErrorBoletin, vistaPrevia, type Destino } from '@/lib/boletines'
 
@@ -13,7 +13,8 @@ import { conteoDestinos, DESTINOS, enviarBoletin, enviarPrueba, ErrorBoletin, vi
 //   GET ?vista=ID                        → HTML del boletín como llega (vista previa)
 //   POST { asunto, cuerpo, boton_texto, boton_url, destino }          → borrador nuevo
 //   PUT  { id, accion: 'guardar', ...campos } | { id, accion: 'prueba' } | { id, accion: 'enviar' }
-//   PUT  { accion: 'resumen_prueba' }   → el resumen semanal de tu empresa, a tu correo (mig. 220)
+//   PUT  { accion: 'resumen_prueba', periodo?, sugerencia? } → el resumen de tu empresa, a tu correo (mig. 220)
+//   GET ?sugerencias=1                  → cuántas cuentas recibieron cada sugerencia y cuántas ya la hicieron
 //   DELETE ?id=ID                        → borra un borrador
 const Campos = z.object({
   asunto: z.string().trim().min(3, 'Escribe el asunto').max(120),
@@ -23,13 +24,16 @@ const Campos = z.object({
   destino: z.enum(Object.keys(DESTINOS) as [Destino, ...Destino[]]),
 }).refine(b => !b.boton_texto === !b.boton_url, { message: 'El botón necesita texto y enlace (o ninguno de los dos)' })
 
-const Put = z.object({ id: z.number().int().optional(), accion: z.enum(['guardar', 'prueba', 'enviar', 'resumen_prueba']) })
+const Put = z.object({ id: z.number().int().optional(), accion: z.enum(['guardar', 'prueba', 'enviar', 'resumen_prueba']),
+  periodo: z.enum(['semana', 'mes']).optional(),
+  sugerencia: z.enum(Object.keys(SUGERENCIAS) as [Sugerencia, ...Sugerencia[]]).nullable().optional() })
 
 export async function GET(req: NextRequest) {
   const g = await soloDueno()
   if ('error' in g) return g.error
   try {
     const vista = Number(req.nextUrl.searchParams.get('vista'))
+    if (req.nextUrl.searchParams.get('sugerencias')) return NextResponse.json({ sugerencias: await estadoSugerencias() })
     if (vista) return new NextResponse(await vistaPrevia(vista, Number(g.session.user.id)), { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
     const db = dbGlobal()
     const [{ rows: boletines }, { rows: sistema }, { rows: [resumen] }, cupo, conteo] = await Promise.all([
@@ -80,7 +84,8 @@ export async function PUT(req: NextRequest) {
     // Resumen semanal de la empresa en la que estás, a tu correo (mig. 220).
     if (b.accion === 'resumen_prueba') {
       const u = g.session.user
-      return NextResponse.json({ ok: true, para: await resumenDePrueba(Number(u.id), u.empresaId, u.country as Country) })
+      return NextResponse.json({ ok: true, para: await resumenDePrueba(Number(u.id), u.empresaId, u.country as Country,
+        { periodo: b.periodo, sugerencia: b.sugerencia }) })
     }
     if (!b.id) return NextResponse.json({ error: 'Falta el boletín' }, { status: 400 })
     const id = b.id

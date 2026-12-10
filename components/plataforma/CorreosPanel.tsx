@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import Segmentos from './Segmentos'
 import { armarCorreo, parrafosBoletin } from '@/lib/correoPlantilla'
+import { SUGERENCIAS } from '@/lib/resumenSugerencias'
 
 // Plataforma → Comunicación → Correos (10-12-2026, mig. 219). 10-12 (el dueño: «no es lo más bueno visualmente»):
 // rehecho. Arriba una franja con el estado (cupo de hoy, cola, errores). Dos pestañas:
@@ -24,11 +25,11 @@ const AUTOMATICOS: { tipo: string[]; t: string; cuando: string }[] = [
   { tipo: ['vence'], t: 'Vence en 3 días', cuando: 'Prueba o plan, desde las 9 a. m.' },
   { tipo: ['vencio'], t: 'Venció', cuando: 'Al día siguiente, si no reportó un pago' },
   { tipo: ['pago_aprobado', 'pago_rechazado'], t: 'Pago aprobado o rechazado', cuando: 'Cuando lo revisas en Cobros' },
-  { tipo: ['resumen'], t: 'Resumen semanal', cuando: 'Sábados 9 a. m.: ventas, preguntas y calificaciones de la semana' },
+  { tipo: ['resumen'], t: 'Resumen del negocio', cuando: 'Sábados 9 a. m. (o el 1.er sábado del mes, si lo pidió mensual). Sugerencias solo el 1.er sábado' },
 ]
 const TIPOS: Record<string, string> = {
   bienvenida: 'Bienvenida', confirmar: 'Confirmar correo', vence: 'Vence en 3 días', vencio: 'Venció',
-  pago_aprobado: 'Pago aprobado', pago_rechazado: 'Pago rechazado', resumen: 'Resumen semanal',
+  pago_aprobado: 'Pago aprobado', pago_rechazado: 'Pago rechazado', resumen: 'Resumen',
 }
 interface Boletin {
   id: number; asunto: string; cuerpo: string; boton_texto: string | null; boton_url: string | null; destino: Destino
@@ -73,6 +74,16 @@ export default function CorreosPanel() {
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  // Resumen (mig. 220): prueba con período/sugerencia elegidos y cómo le va a cada sugerencia.
+  const [rPeriodo, setRPeriodo] = useState<'semana' | 'mes'>('semana')
+  const [rSug, setRSug] = useState<string>('auto')
+  const [sugs, setSugs] = useState<Record<string, { enviados: number; cuentas: number; hechas: number }> | null>(null)
+  useEffect(() => {
+    if (vista !== 'automaticos' || sugs) return
+    let vivo = true
+    fetch('/api/plataforma/correos?sugerencias=1').then(r => r.ok ? r.json() : null).then(x => { if (vivo && x) setSugs(x.sugerencias) }).catch(() => {})
+    return () => { vivo = false }
+  }, [vista, sugs])
 
   const cargar = useCallback(async () => {
     const r = await fetch('/api/plataforma/correos').catch(() => null)
@@ -245,18 +256,40 @@ export default function CorreosPanel() {
                     <p className="mt-0.5 text-xs text-neutral-500">{a.cuando}</p>
                     <p className="mt-2 text-xs text-neutral-600"><span className="font-semibold tabular-nums text-neutral-900">{n}</span> enviados (últimos registros)</p>
                     {a.tipo[0] === 'resumen' && (
-                      <button disabled={!!busy} onClick={() => accion('resumen', async () => {
-                        const x = await llamar('PUT', { accion: 'resumen_prueba' })
-                        if (x) setAviso(`Te mandamos el resumen de la semana pasada de esta empresa a ${x.para}.`)
-                      })} className="mt-2 text-xs font-semibold text-sky-700 hover:underline disabled:opacity-50">
-                        {busy === 'resumen' ? 'Enviando…' : 'Enviarme el de mi cuenta'}
-                      </button>
+                      <div className="mt-2 space-y-1.5 border-t border-neutral-100 pt-2">
+                        <div className="flex flex-wrap gap-1.5">
+                          <select value={rPeriodo} onChange={e => setRPeriodo(e.target.value as 'semana' | 'mes')} aria-label="Período"
+                            className="rounded-md border border-neutral-200 bg-white px-1.5 py-1 text-xs">
+                            <option value="semana">Semanal</option><option value="mes">Mensual</option>
+                          </select>
+                          <select value={rSug} onChange={e => setRSug(e.target.value)} aria-label="Sugerencia"
+                            className="min-w-0 flex-1 rounded-md border border-neutral-200 bg-white px-1.5 py-1 text-xs">
+                            <option value="auto">💡 La que le toca</option><option value="ninguna">Sin sugerencia</option>
+                            {Object.entries(SUGERENCIAS).map(([k, t]) => <option key={k} value={k}>💡 {t}</option>)}
+                          </select>
+                        </div>
+                        <button disabled={!!busy} onClick={() => accion('resumen', async () => {
+                          const x = await llamar('PUT', { accion: 'resumen_prueba', periodo: rPeriodo,
+                            sugerencia: rSug === 'auto' ? undefined : rSug === 'ninguna' ? null : rSug })
+                          if (x) setAviso(`Te mandamos el resumen ${rPeriodo === 'semana' ? 'de la semana pasada' : 'del mes pasado'} de esta empresa a ${x.para}.`)
+                        })} className="text-xs font-semibold text-sky-700 hover:underline disabled:opacity-50">
+                          {busy === 'resumen' ? 'Enviando…' : 'Enviarme el de mi cuenta'}
+                        </button>
+                        {sugs && Object.keys(sugs).length > 0 && (
+                          <ul className="space-y-0.5 pt-1 text-[11px] text-neutral-600">
+                            {Object.entries(sugs).map(([k, v]) => (
+                              <li key={k}>💡 {SUGERENCIAS[k as keyof typeof SUGERENCIAS] ?? k}: {v.cuentas} cuenta{v.cuentas === 1 ? '' : 's'}
+                                {k !== 'rapidez' && <> · <span className="font-semibold text-emerald-700">{v.hechas} la hicieron</span></>}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                     )}
                   </div>
                 )
               })}
             </div>
-            <p className="text-xs text-neutral-500">Salen solos, una sola vez cada uno, y llegan aunque la persona se haya dado de baja de los boletines.</p>
+            <p className="text-xs text-neutral-500">Salen solos, una sola vez cada uno. Los avisos de la cuenta llegan aunque la persona se haya dado de baja de los boletines; el resumen se elige aparte en Mi cuenta.</p>
             <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
               {d.sistema.length === 0 ? <p className="px-4 py-8 text-center text-sm text-neutral-500">Todavía no salió ninguno. El primero será la bienvenida del próximo registro.</p> : (
                 <ul className="divide-y divide-neutral-100">

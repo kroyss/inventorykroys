@@ -21,7 +21,7 @@ import { correoConfirmar } from '@/lib/correosSistema'
 //   PUT { accion: 'negocio', nombre }       → solo admin; queda en la Historia de la cuenta (Plataforma)
 //   PUT { accion: 'confirmar_correo' }      → 10-12 (mig. 219): manda el enlace «Confirmar mi correo»
 //   PUT { accion: 'novedades', recibir }    → 10-12: recibir o no los boletines por correo
-//   PUT { accion: 'resumen', recibir }      → 10-12 (mig. 220): recibir o no el resumen semanal de los sábados
+//   PUT { accion: 'resumen', frecuencia }   → 10-12 (mig. 220): resumen semanal, mensual o no
 // Cambiar el correo lo deja sin confirmar (hay que confirmar el nuevo).
 const Cuerpo = z.discriminatedUnion('accion', [
   z.object({
@@ -37,7 +37,7 @@ const Cuerpo = z.discriminatedUnion('accion', [
   }),
   z.object({ accion: z.literal('confirmar_correo') }),
   z.object({ accion: z.literal('novedades'), recibir: z.boolean() }),
-  z.object({ accion: z.literal('resumen'), recibir: z.boolean() }),
+  z.object({ accion: z.literal('resumen'), frecuencia: z.enum(['semanal', 'mensual', 'no']) }),
   z.object({
     accion: z.literal('negocio'),
     nombre: z.string().trim().min(2, 'Escribe el nombre del negocio').max(80),
@@ -50,7 +50,7 @@ export async function GET() {
   try {
     const { rows: [u] } = await dbGlobal().query(
       `SELECT u.username, u.full_name, NULLIF(u.email, '') AS email, NULLIF(u.whatsapp, '') AS whatsapp,
-              u.email_confirmado_at IS NOT NULL AS correo_confirmado, u.correo_novedades IS NOT FALSE AS correo_novedades, u.correo_resumen IS NOT FALSE AS correo_resumen,
+              u.email_confirmado_at IS NOT NULL AS correo_confirmado, u.correo_novedades IS NOT FALSE AS correo_novedades, COALESCE(u.resumen_frecuencia, 'semanal') AS resumen_frecuencia,
               t.tg_usuario, (t.chat_id IS NOT NULL) AS telegram
        FROM users u LEFT JOIN telegram_usuarios t ON t.user_id = u.id AND t.chat_id IS NOT NULL AND t.entorno = $2
        WHERE u.id = $1`, [session.user.id, ENTORNO])
@@ -101,8 +101,12 @@ export async function PUT(req: Request) {
       return motivo ? NextResponse.json({ error: motivo }, { status: 400 }) : NextResponse.json({ ok: true })
     }
 
-    if (b.accion === 'novedades' || b.accion === 'resumen') {
-      await db.query(`UPDATE users SET ${b.accion === 'resumen' ? 'correo_resumen' : 'correo_novedades'} = $2 WHERE id = $1`, [yo, b.recibir])
+    if (b.accion === 'novedades') {
+      await db.query(`UPDATE users SET correo_novedades = $2 WHERE id = $1`, [yo, b.recibir])
+      return NextResponse.json({ ok: true })
+    }
+    if (b.accion === 'resumen') {
+      await db.query(`UPDATE users SET resumen_frecuencia = $2 WHERE id = $1`, [yo, b.frecuencia])
       return NextResponse.json({ ok: true })
     }
 
