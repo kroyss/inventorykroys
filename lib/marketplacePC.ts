@@ -119,7 +119,7 @@ export async function estadoPC(db: Pool): Promise<EstadoPC> {
     `SELECT COUNT(*) FILTER (WHERE resumen_leido IS DISTINCT FROM resumen)::int AS por_leer,
             COUNT(*) FILTER (WHERE resumen_leido IS DISTINCT FROM resumen AND fallos_lectura > 0)::int AS sin_poder_leer,
             (ARRAY_AGG(error_lectura ORDER BY actualizado_at DESC) FILTER (WHERE fallos_lectura > 0 AND resumen_leido IS DISTINCT FROM resumen))[1] AS error_lectura
-     FROM fb_chats WHERE resumen IS NOT NULL`)
+     FROM fb_chats WHERE resumen IS NOT NULL AND canal = 'marketplace'`)
   const iso = (v: Date | null) => v ? new Date(v).toISOString() : null
   return { conectada: true, estado: p.estado, detalle: p.estado_detalle, estado_at: iso(p.estado_at), latido_at: iso(p.latido_at),
     revisado_at: iso(p.revisado_at), version: p.version, pausada: p.pausada, apagada: p.apagada,
@@ -129,9 +129,12 @@ export async function estadoPC(db: Pool): Promise<EstadoPC> {
 /** Respuestas que quedaron «enviando» sin confirmación: pasan a fallo (que la persona decida si reintenta). */
 export async function vencerEnviando(db: Pool) {
   await db.query(
-    `UPDATE fb_mensajes SET estado = 'fallo',
-       error = 'La PC no confirmó el envío: revisa en Facebook si salió antes de reintentar (para no mandarlo dos veces)'
-     WHERE estado = 'enviando' AND enviado_at < NOW() - make_interval(mins => $1)`, [ENVIANDO_MAX_MIN])
+    `UPDATE fb_mensajes m SET estado = 'fallo',
+       error = CASE WHEN c.canal = 'marketplace'
+         THEN 'La PC no confirmó el envío: revisa en Facebook si salió antes de reintentar (para no mandarlo dos veces)'
+         ELSE 'Meta no confirmó el envío: revisa en Instagram o Messenger si salió antes de reintentar' END
+     FROM fb_chats c
+     WHERE c.id = m.chat_id AND m.estado = 'enviando' AND m.enviado_at < NOW() - make_interval(mins => $1)`, [ENVIANDO_MAX_MIN])
 }
 
 // ── Lo que sube la PC ───────────────────────────────────────────────────────
@@ -254,6 +257,8 @@ export { esc, corto }
 export interface ChatFB {
   id: number; comprador: string; publicacion: string; resumen: string | null
   pendiente: boolean; sin_ver: boolean; ultimo_at: string; por_enviar: number; fallidos: number
+  /** mig. 224: de dónde viene; en Instagram/Messenger, si todavía se puede responder (24 h desde el último del cliente). */
+  canal: 'marketplace' | 'messenger' | 'instagram'; ventana_abierta: boolean
 }
 export interface MensajeFB {
   id: number; out: boolean; autor: string | null; texto: string; fecha_txt: string | null; creado_at: string
@@ -262,7 +267,8 @@ export interface MensajeFB {
 
 export async function listarChats(db: Pool): Promise<ChatFB[]> {
   const { rows } = await db.query(
-    `SELECT c.id, c.comprador, c.publicacion, c.resumen, c.pendiente,
+    `SELECT c.id, c.comprador, c.publicacion, c.resumen, c.pendiente, c.canal,
+            (c.canal = 'marketplace' OR c.ultimo_in_at > NOW() - INTERVAL '24 hours') AS ventana_abierta,
             (c.ultimo_in_at IS NOT NULL AND (c.leido_sistema_at IS NULL OR c.leido_sistema_at < c.ultimo_in_at)) AS sin_ver,
             c.ultimo_at,
             (SELECT COUNT(*)::int FROM fb_mensajes m WHERE m.chat_id = c.id AND m.estado IN ('pendiente', 'enviando')) AS por_enviar,

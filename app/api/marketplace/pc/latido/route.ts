@@ -25,9 +25,10 @@ export async function POST(req: NextRequest) {
     if (pc.estado === 'verificacion' || pc.estado === 'sin_sesion') return NextResponse.json({ detenida: true, estado: pc.estado })
     const { rows: [m] } = await a.db.query(
       `UPDATE fb_mensajes SET estado = 'enviando', enviado_at = NOW(), intentos = intentos + 1
-       WHERE id = (SELECT m.id FROM fb_mensajes m
-                   WHERE m.estado = 'pendiente' AND NOT EXISTS (SELECT 1 FROM fb_mensajes x WHERE x.estado = 'enviando')
-                   ORDER BY m.id LIMIT 1 FOR UPDATE SKIP LOCKED)
+       WHERE id = (SELECT m.id FROM fb_mensajes m JOIN fb_chats ch ON ch.id = m.chat_id AND ch.canal = 'marketplace'
+                   WHERE m.estado = 'pendiente' AND NOT EXISTS (SELECT 1 FROM fb_mensajes x JOIN fb_chats xc ON xc.id = x.chat_id
+                                                                 WHERE x.estado = 'enviando' AND xc.canal = 'marketplace')
+                   ORDER BY m.id LIMIT 1 FOR UPDATE OF m SKIP LOCKED)
        RETURNING id, chat_id, texto`)
     let enviar = null
     if (m) {

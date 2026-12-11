@@ -1,0 +1,63 @@
+import { NextResponse } from 'next/server'
+import { z } from 'zod'
+import { sesionMarketplace } from '@/lib/preguntasSesion'
+import { puede } from '@/lib/permisos'
+import { apiError } from '@/lib/apiError'
+import { urlSistema } from '@/lib/telegram'
+import { configMeta, desconectarMeta, elegirPagina, ErrorMeta, firmarEstado, PERMISOS_META, REGRESO } from '@/lib/metaMensajes'
+
+
+async function sesionConectar() {
+  const s = await sesionMarketplace()
+  if ('error' in s) return s
+  if (!puede(s.session.user, 'ml_cuentas')) {
+    return { error: NextResponse.json({ error: 'Para conectar Instagram y Facebook hace falta el permiso «Conectar cuentas» (Usuarios → Permisos)' }, { status: 403 }) } as const
+  }
+  return s
+}
+
+// GET → a Facebook Login (la persona elige la página y su Instagram y acepta los permisos).
+export async function GET() {
+  const s = await sesionConectar()
+  if ('error' in s) return s.error
+  const { appId, lista } = configMeta()
+  if (!lista) return NextResponse.json({ error: 'Falta configurar la app de Meta en el servidor (META_APP_ID / META_APP_SECRET)' }, { status: 503 })
+  const url = new URL(`https://www.facebook.com/${process.env.META_GRAPH_VERSION || 'v24.0'}/dialog/oauth`)
+  url.searchParams.set('client_id', appId)
+  url.searchParams.set('redirect_uri', urlSistema(REGRESO))
+  url.searchParams.set('state', firmarEstado(s.session.user.empresaId, Number(s.session.user.id)))
+  url.searchParams.set('scope', PERMISOS_META.join(','))
+  url.searchParams.set('response_type', 'code')
+  return NextResponse.redirect(url)
+}
+
+const Elegir = z.object({ page_id: z.string().regex(/^\d{5,30}$/) }).strict()
+
+// PUT { page_id } → conecta la página elegida (cuando hay varias).
+export async function PUT(req: Request) {
+  const s = await sesionConectar()
+  if ('error' in s) return s.error
+  const p = Elegir.safeParse(await req.json().catch(() => null))
+  if (!p.success) return NextResponse.json({ error: 'Página inválida' }, { status: 400 })
+  try {
+    return NextResponse.json({ ok: true, ...(await elegirPagina(s.db, p.data.page_id)) })
+  } catch (err) {
+    if (err instanceof ErrorMeta) {
+      console.error('[meta] elegir página', err.message)
+      return NextResponse.json({ error: err.message }, { status: 502 })
+    }
+    return apiError(err)
+  }
+}
+
+// DELETE → desconectar (los chats quedan en la bandeja).
+export async function DELETE() {
+  const s = await sesionConectar()
+  if ('error' in s) return s.error
+  try {
+    await desconectarMeta(s.db)
+    return NextResponse.json({ ok: true })
+  } catch (err) {
+    return apiError(err)
+  }
+}

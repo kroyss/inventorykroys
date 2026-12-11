@@ -7,7 +7,7 @@ import MensajesFBClient from '@/components/publicaciones/MensajesFBClient'
 import { deApi } from '@/lib/inicial'
 import { GET as listar, type MensajesFBRespuesta } from '@/app/api/marketplace/mensajes/route'
 
-export const metadata = { title: 'Mensajes de Marketplace' }
+export const metadata = { title: 'Mensajes' }
 
 // Publicaciones → Marketplace → Mensajes (10-12, mig. 222: PC de Marketplace; lib/marketplacePC.ts).
 export default async function MensajesMarketplacePage() {

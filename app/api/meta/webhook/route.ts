@@ -1,0 +1,48 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { dbEmpresa, dbGlobal } from '@/lib/db'
+import { configMeta, firmaValida, guardarEvento, type EventoMeta } from '@/lib/metaMensajes'
+
+/**
+ * Webhook de Meta (mig. 224, lib/metaMensajes.ts): Messenger de la página (object=page) e Instagram (object=instagram).
+ * GET  → verificación al configurarlo en la app de Meta (hub.verify_token = META_VERIFY_TOKEN).
+ * POST → mensajes; firmado con el secreto de la app (X-Hub-Signature-256). Si algo no se pudo guardar responde 500 y
+ * Meta lo vuelve a mandar (los mensajes no se duplican: se guardan por su id de Meta).
+ */
+export async function GET(req: NextRequest) {
+  const q = req.nextUrl.searchParams
+  const { verifyToken } = configMeta()
+  if (q.get('hub.mode') === 'subscribe' && verifyToken && q.get('hub.verify_token') === verifyToken) {
+    return new NextResponse(q.get('hub.challenge') ?? '', { status: 200, headers: { 'Content-Type': 'text/plain' } })
+  }
+  console.warn('[meta webhook] verificación rechazada')
+  return new NextResponse('Forbidden', { status: 403 })
+}
+
+interface Entrada { id?: string; messaging?: EventoMeta[] }
+
+export async function POST(req: NextRequest) {
+  const cuerpo = await req.text()
+  if (!firmaValida(cuerpo, req.headers.get('x-hub-signature-256'))) {
+    console.warn('[meta webhook] firma inválida')
+    return new NextResponse('Forbidden', { status: 403 })
+  }
+  let d: { object?: string; entry?: Entrada[] }
+  try { d = JSON.parse(cuerpo) } catch { return NextResponse.json({ ok: true }) }
+  const canal = d.object === 'instagram' ? 'instagram' : d.object === 'page' ? 'messenger' : null
+  if (!canal) return NextResponse.json({ ok: true })
+  let fallas = 0
+  for (const e of d.entry ?? []) {
+    if (!e.id || !e.messaging?.length) continue
+    try {
+      const { rows: [emp] } = await dbGlobal().query(`SELECT empresa_id, country, modulos FROM meta_empresa($1)`, [e.id])
+      if (!emp) { console.warn('[meta webhook] cuenta sin empresa conectada', canal, e.id); continue }
+      if (!emp.modulos?.includes('marketplace_fb')) { console.warn('[meta webhook] empresa sin el módulo', emp.empresa_id); continue }
+      const db = dbEmpresa(emp.empresa_id, emp.country)
+      for (const ev of e.messaging) await guardarEvento(db, emp.empresa_id, canal, e.id, ev)
+    } catch (err) {
+      fallas++
+      console.error('[meta webhook] no pude guardar', canal, e.id, err instanceof Error ? err.message : err)
+    }
+  }
+  return fallas ? NextResponse.json({ error: 'reintentar' }, { status: 500 }) : NextResponse.json({ ok: true })
+}
