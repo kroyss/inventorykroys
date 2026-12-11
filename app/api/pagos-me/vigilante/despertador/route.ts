@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import type { Pool } from 'pg'
 import { apiError } from '@/lib/apiError'
 import { autenticarVigilante, INTENTOS_ME, PEDIDO_VIGENTE_MIN } from '@/lib/pagosME'
 
@@ -10,12 +11,30 @@ import { autenticarVigilante, INTENTOS_ME, PEDIDO_VIGENTE_MIN } from '@/lib/pago
 // el despertador solo entra si ese perfil tampoco está vivo.
 const VIVO_MIN = 2
 const ESPERA_VIVOS_MIN = 3
+// 11-12 (el dueño: «que abra el navegador cuando no esté abierto, todo integrado al mismo disparador»): la PC de
+// Marketplace es la misma de Pagos ME. Si su asistente no da señal hace MARKETPLACE_SIN_SENAL_MIN, el despertador abre
+// Chrome con el perfil que tiene el Asistente de Marketplace (y lo deja abierto). No si está pausada, si Facebook pidió
+// sesión o verificación (eso lo resuelve una persona: ya avisa por Telegram) o si nunca se conectó.
+const MARKETPLACE_SIN_SENAL_MIN = 2
+
+async function marketplace(db: Pool) {
+  try {
+    const { rows: [m] } = await db.query(
+      `SELECT (latido_at < NOW() - make_interval(mins => $1)) AS abrir FROM fb_pc
+       WHERE NOT pausada AND estado NOT IN ('verificacion', 'sin_sesion') AND latido_at IS NOT NULL`, [MARKETPLACE_SIN_SENAL_MIN])
+    return { abrir: !!m?.abrir }
+  } catch (err) {
+    console.error('[despertador] marketplace', err instanceof Error ? err.message : err)
+    return { abrir: false }
+  }
+}
 
 /**
  * POST /api/pagos-me/vigilante/despertador (clave del vigilante, x-perfil: DESPERTADOR) → cada ~1 min
  * desde el script de la PC (tools/vigilante-pagos-me/despertador.ps1). Chrome queda cerrado: si hay un
  * "Traer pagos y guías" vigente (SOLO a demanda desde el 24-10: no hay traída automática por horario), el script abre los perfiles que todavía no lo hicieron (`hechos`), la
  * extensión trabaja y cierra su ventana.
+ * `marketplace.abrir` (11-12): la PC de Marketplace lleva rato sin señal → el script abre Chrome con ese perfil.
  */
 export async function POST(req: NextRequest) {
   const a = await autenticarVigilante(req)
@@ -30,7 +49,9 @@ export async function POST(req: NextRequest) {
        FROM me_pedidos
        WHERE pedido_at > NOW() - make_interval(mins => $1)
        ORDER BY id DESC LIMIT 1`, [PEDIDO_VIGENTE_MIN, ESPERA_VIVOS_MIN, VIVO_MIN])
-    if (!p) return NextResponse.json({ pedido: null, hechos: [] })
+    const mk = await marketplace(a.db)
+    const responder = (x: { pedido: number | null; hechos: string[] }) => NextResponse.json({ ...x, marketplace: mk })
+    if (!p) return responder({ pedido: null, hechos: [] })
     // 19-11 (el dueño): el despertador es RESPALDO del navegador. «Hecho» = el perfil leyó bien (ok); si respondió con
     // error, cuenta como pendiente mientras le queden intentos. Si todos los perfiles de la empresa ya leyeron
     // bien, no hay nada que despertar aunque el pedido tenga más de ESPERA_VIVOS_MIN (antes se pasaba igual y el script
@@ -44,7 +65,7 @@ export async function POST(req: NextRequest) {
        FROM me_latidos WHERE perfil <> 'DESPERTADOR' AND visto_at > NOW() - INTERVAL '1 day'
        ORDER BY COALESCE(conexion_id::text, cuenta, perfil), visto_at DESC`, [VIVO_MIN])
     const faltan = perfiles.filter(x => !hechos.includes(x.perfil))
-    if (perfiles.length && !faltan.length) return NextResponse.json({ pedido: null, hechos: [] })
+    if (perfiles.length && !faltan.length) return responder({ pedido: null, hechos: [] })
     // 19-11 tarde: un perfil con Chrome ABIERTO (dio señal hace poco) nunca se despierta, ni pasados ESPERA_VIVOS_MIN:
     // la extensión lo toma sola, y abrir otra ventana del portal en ese mismo perfil cortaba la lectura en curso
     // («Frame with ID 0 was removed» / «Failed to fetch»: SolucionesMC, Chrome abierto todo el día en la PC remota).
@@ -53,9 +74,9 @@ export async function POST(req: NextRequest) {
     // aunque su latido venga atrasado: Chrome estaba abierto y la extensión lo tomó sola. Así nunca hay dos navegadores.
     const leyendo = new Set<string>((p.leyendo ?? []) as string[])
     const vivos = faltan.filter(x => x.vivo || leyendo.has(x.perfil)).map(x => x.perfil as string)
-    if (perfiles.length && faltan.length === vivos.length) return NextResponse.json({ pedido: null, hechos: [] })
+    if (perfiles.length && faltan.length === vivos.length) return responder({ pedido: null, hechos: [] })
     // Sin perfiles conocidos (todavía ninguno dio señal) o con alguno dormido: se le pasa el pedido para esos.
-    return NextResponse.json({ pedido: Number(p.id), hechos: [...hechos, ...vivos] })
+    return responder({ pedido: Number(p.id), hechos: [...hechos, ...vivos] })
   } catch (err) {
     return apiError(err)
   }

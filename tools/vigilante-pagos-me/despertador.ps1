@@ -4,7 +4,8 @@
 # Arranca solo al iniciar sesion en Windows (instalar-despertador.cmd) y queda como un icono junto al
 # reloj, como el Reportador y el vigilante del Radar: verde = en espera, azul = trayendo pagos,
 # rojo = sin conexion con el sistema. Pasar el mouse muestra el estado; clic derecho: Ver registro / Salir.
-# Cada 30 s (1.3.8) le pregunta SOLO al sistema si alguien toco "Traer pagos y guias". Si hay pedido, abre
+# Cada 30 s (1.3.8) le pregunta SOLO al sistema si alguien toco "Traer pagos y guias" y (1.3.9) si la PC de
+# Marketplace perdio la senal (entonces abre Chrome con ese perfil y lo deja abierto). Si hay pedido, abre
 # Chrome en el portal con cada perfil que todavia no lo hizo; la extension trabaja y cierra su ventana
 # sola. Chrome queda cerrado el resto del tiempo.
 # Configuracion y registro: %APPDATA%\VigilantePagosME (los deja el instalador y no se borran al
@@ -109,6 +110,62 @@ function Perfiles([switch]$Forzar) {
   return $script:detectados
 }
 
+# Marketplace (1.3.9, 11-12): la PC de Marketplace es esta misma. El perfil es el que tiene el Asistente de Marketplace
+# (de la tienda: manifest con "Asistente de Marketplace"; cargado a mano: "asistente-marketplace" en sus preferencias).
+# Si el sistema dice que su asistente no da senal, se abre Chrome con ese perfil y QUEDA ABIERTO (la extension abre
+# sola su pestana fija de Facebook). Como mucho una vez cada 10 min; tras 3 intentos seguidos sin que vuelva la senal
+# se deja de insistir hasta que el sistema la vea de nuevo (lo anota en el registro).
+function PerfilMarketplace {
+  $carpetas = @('Default')
+  try {
+    $estado = Get-Content (Join-Path $userData 'Local State') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $carpetas = @($estado.profile.info_cache.PSObject.Properties.Name)
+  } catch { }
+  foreach ($c in $carpetas) {
+    $exts = Join-Path (Join-Path $userData $c) 'Extensions'
+    if (Test-Path $exts) {
+      foreach ($m in Get-ChildItem $exts -Filter manifest.json -Recurse -Depth 2 -ErrorAction SilentlyContinue) {
+        $txt = Get-Content $m.FullName -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+        if ($txt -and $txt.Contains('Asistente de Marketplace')) { return $c }
+      }
+    }
+    foreach ($f in 'Secure Preferences', 'Preferences') {
+      $ruta = Join-Path (Join-Path $userData $c) $f
+      if (-not (Test-Path $ruta)) { continue }
+      $txt = Get-Content $ruta -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+      if ($txt -and $txt.Contains('asistente-marketplace')) { return $c }
+    }
+  }
+  return $null
+}
+$script:mkPerfil = $null
+$script:mkBuscadoAt = [datetime]::MinValue
+$script:mkAbiertoAt = [datetime]::MinValue
+$script:mkIntentos = 0
+function CuidarMarketplace($abrir) {
+  if (-not $abrir) {
+    if ($script:mkIntentos -gt 0) { Anotar 'Marketplace: el asistente volvio a dar senal'; $script:mkIntentos = 0 }
+    return
+  }
+  if ($script:mkIntentos -ge 3) { return }
+  if (((Get-Date) - $script:mkAbiertoAt).TotalMinutes -lt 10) { return }
+  if (-not $script:mkPerfil -or ((Get-Date) - $script:mkBuscadoAt).TotalMinutes -ge 10) {
+    $script:mkPerfil = PerfilMarketplace
+    $script:mkBuscadoAt = Get-Date
+  }
+  if (-not $script:mkPerfil) {
+    if ($script:mkIntentos -eq 0) { Anotar 'Marketplace sin senal, pero ningun perfil de Chrome tiene el Asistente de Marketplace' }
+    $script:mkIntentos = 3
+    return
+  }
+  $script:mkIntentos++
+  $script:mkAbiertoAt = Get-Date
+  Anotar "Marketplace sin senal: abro Chrome con el perfil $($script:mkPerfil) (intento $($script:mkIntentos) de 3)"
+  if ($script:mkIntentos -ge 3) { Anotar 'Marketplace: 3 intentos sin senal; no insisto hasta que vuelva (revisa la PC: Facebook, internet)' }
+  # Sin URL: abre la ventana normal del perfil; el Asistente de Marketplace crea su pestana fija de Facebook.
+  Start-Process -FilePath $chrome -ArgumentList @("--profile-directory=`"$($script:mkPerfil)`"")
+}
+
 $chrome = $cfg.chrome
 if (-not $chrome -or -not (Test-Path $chrome)) {
   # ProgramW6432 = "Program Files" real aunque este PowerShell sea de 32 bits (ahi el ProgramFiles
@@ -187,6 +244,7 @@ function Revisar {
   try {
     $r = Invoke-RestMethod -Method Post -Uri $url -Headers $headers -ContentType 'application/json' -Body '{}' -TimeoutSec 30
     if ($script:errores -gt 0) { Anotar 'Conexion con el sistema recuperada'; $script:errores = 0 }
+    try { CuidarMarketplace ([bool]$r.marketplace.abrir) } catch { Anotar "Marketplace: $($_.Exception.Message)" }
     $script:conPedido = [bool]$r.pedido
     if ($r.pedido) {
       $nuevo = $r.pedido -ne $script:ultimoPedido
