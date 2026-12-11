@@ -69,7 +69,7 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
     const r = q.get('meta')
     if (!r) return
     const t = setTimeout(() => setAviso(r === 'ok' ? 'Listo: Instagram y tu página de Facebook quedaron conectados. Los mensajes nuevos llegan aquí al momento.'
-      : r === 'elegir' ? 'Tienes varias páginas: elige abajo cuál conectar.'
+      : r === 'elegir' ? 'Tienes varias páginas: toca «Conectar» en cada una que quieras usar.'
       : q.get('msg') ?? 'No se pudo conectar con Facebook'), 0)
     history.replaceState(null, '', location.pathname)
     return () => clearTimeout(t)
@@ -180,18 +180,21 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
   const porResponder = useMemo(() => delCanal.filter(c => c.pendiente || c.fallidos > 0), [delCanal])
   const visibles = filtro === 'responder' ? porResponder : delCanal
   const canales = useMemo(() => [...new Set(chats.map(c => c.canal))], [chats])
-  const hayBandeja = !!pc?.conectada || meta?.estado === 'ok' || chats.length > 0
-  const desconectarMeta = async () => {
-    if (!confirm('¿Desconectar Instagram y la página de Facebook? Dejan de llegar sus mensajes (los chats que ya están aquí quedan).')) return
-    setOcupado('meta')
-    try { await pedir('/api/meta/conectar', { method: 'DELETE' }); setAviso('Instagram y Facebook desconectados.'); await cargar() }
+  const hayBandeja = !!pc?.conectada || !!meta?.paginas.length || chats.length > 0
+  const desconectarMeta = async (pageId: string, nombre: string) => {
+    if (!confirm(`¿Desconectar ${nombre}? Dejan de llegar sus mensajes de Messenger e Instagram (los chats que ya están aquí quedan).`)) return
+    setOcupado(`meta:${pageId}`)
+    try { await pedir('/api/meta/conectar', json('DELETE', { page_id: pageId })); setAviso(`${nombre} desconectada.`); await cargar() }
     catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo') }
     finally { setOcupado(null) }
   }
-  const elegirPagina = async (id: string) => {
-    setOcupado('meta')
-    try { await pedir('/api/meta/conectar', json('PUT', { page_id: id })); setAviso('Listo: quedó conectada. Los mensajes nuevos llegan aquí al momento.'); await cargar() }
-    catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo') }
+  const elegirPagina = async (pageId: string) => {
+    setOcupado(`meta:${pageId}`)
+    try {
+      const d = await pedir<{ pagina: string; instagram: string | null }>('/api/meta/conectar', json('PUT', { page_id: pageId }))
+      setAviso(`Listo: ${d.pagina}${d.instagram ? ` y @${d.instagram}` : ''} quedaron conectados. Los mensajes nuevos llegan aquí al momento.`)
+      await cargar()
+    } catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo') }
     finally { setOcupado(null) }
   }
   const chat = chats.find(c => c.id === abierto) ?? null
@@ -442,57 +445,70 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
 }
 
 function TarjetaMeta({ meta, ocupado, onDesconectar, onElegir }: {
-  meta: EstadoMeta | null; ocupado: string | null; onDesconectar: () => void; onElegir: (id: string) => void
+  meta: EstadoMeta | null; ocupado: string | null; onDesconectar: (pageId: string, nombre: string) => void; onElegir: (id: string) => void
 }) {
   if (!meta) return null
-  const conectar = (texto: string) => meta.configurada
+  const boton = (texto: string) => meta.configurada
     ? <a href="/api/meta/conectar" className="inline-block rounded-lg bg-[#1877F2] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#166fe0]">{texto}</a>
     : <p className="text-sm text-amber-700">Falta configurar la app de Meta en el servidor: todavía no se puede conectar.</p>
-
-  if (meta.estado === 'ok') return (
-    <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-      <div className="min-w-0">
-        <p className="font-medium text-neutral-900">✅ Instagram y Messenger conectados</p>
-        <p className="text-sm text-neutral-700">
-          Página <b>{meta.pagina}</b>{meta.instagram ? <> · Instagram <b>@{meta.instagram}</b></> : ' · sin Instagram unido a la página'}
-        </p>
-        <p className="mt-0.5 text-[11px] text-neutral-500">Último mensaje recibido {hace(meta.ultimo_evento_at)} · llegan al momento, sin PC.</p>
-      </div>
-      <button onClick={onDesconectar} disabled={!!ocupado} className="rounded-lg px-2 py-1.5 text-sm text-neutral-500 underline hover:text-neutral-700 disabled:opacity-50">Desconectar</button>
-    </div>
-  )
-
-  if (meta.estado === 'elegir' && meta.paginas?.length) return (
-    <div className="rounded-xl border border-sky-200 bg-sky-50 p-3">
-      <p className="font-medium text-neutral-900">Elige la página a conectar</p>
-      <p className="text-sm text-neutral-700">Se conecta su Messenger y, si tiene, el Instagram unido a ella.</p>
-      <ul className="mt-2 space-y-1.5">
-        {meta.paginas.map(p => (
-          <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-100 bg-white px-3 py-2">
-            <span className="text-sm text-neutral-800"><b>{p.nombre}</b>{p.ig_usuario ? ` · @${p.ig_usuario}` : ' · sin Instagram'}</span>
-            <button onClick={() => onElegir(p.id)} disabled={!!ocupado}
-              className="rounded-lg bg-[#1877F2] px-3 py-1 text-sm font-medium text-white hover:bg-[#166fe0] disabled:opacity-50">
-              {ocupado === 'meta' ? 'Conectando…' : 'Conectar esta'}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
+  const porElegir = meta.elegibles?.filter(p => !p.conectada) ?? []
+  const hay = meta.paginas.length > 0
 
   return (
-    <div className={`rounded-xl border p-4 ${meta.estado === 'error' ? 'border-amber-300 bg-amber-50' : 'border-neutral-200 bg-white'}`}>
-      <p className="font-medium text-neutral-900">Instagram y Messenger de tu página</p>
-      {meta.estado === 'error' && meta.error && <p className="mt-1 text-sm text-red-700">{meta.error}</p>}
-      <p className="mt-1 text-sm text-neutral-700">
-        Conecta tu página de Facebook y su Instagram profesional para responder sus mensajes aquí. Es la vía oficial de Meta:
-        sin PC, sin costo por mensaje y sin riesgo para tus cuentas.
-      </p>
-      <p className="mt-1 text-xs text-neutral-500">
-        El Instagram tiene que ser profesional (empresa o creador), estar unido a la página y tener activado
-        «Permitir acceso a los mensajes» (Instagram → Configuración → Mensajes → Herramientas conectadas).
-      </p>
-      <div className="mt-3">{conectar('Conectar con Facebook')}</div>
+    <div className={`rounded-xl border p-3 ${hay ? 'border-emerald-200 bg-emerald-50' : 'border-neutral-200 bg-white'}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-medium text-neutral-900">{hay ? '✅ Instagram y Messenger conectados' : 'Instagram y Messenger de tus páginas'}</p>
+          {!hay && <p className="mt-1 text-sm text-neutral-700">
+            Conecta tus páginas de Facebook y sus Instagram profesionales para responder sus mensajes aquí. Es la vía oficial de
+            Meta: sin PC, sin costo por mensaje y sin riesgo para tus cuentas. Puedes conectar varias.
+          </p>}
+        </div>
+        {hay && meta.configurada && <a href="/api/meta/conectar" className="text-sm font-medium text-[#1877F2] underline">Conectar otra página</a>}
+      </div>
+
+      {hay && (
+        <ul className="mt-2 space-y-1.5">
+          {meta.paginas.map(p => (
+            <li key={p.page_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2">
+              <div className="min-w-0 text-sm text-neutral-800">
+                <b>{p.nombre}</b>{p.instagram ? <> · Instagram <b>@{p.instagram}</b></> : <span className="text-amber-700"> · sin Instagram unido a esta página</span>}
+                <p className="text-[11px] text-neutral-500">Último mensaje recibido {hace(p.ultimo_evento_at)}</p>
+              </div>
+              <button onClick={() => onDesconectar(p.page_id, p.nombre)} disabled={!!ocupado}
+                className="rounded px-2 py-1 text-xs text-neutral-500 underline hover:text-neutral-700 disabled:opacity-50">
+                {ocupado === `meta:${p.page_id}` ? 'Desconectando…' : 'Desconectar'}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {porElegir.length > 0 && (
+        <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50 p-3">
+          <p className="text-sm font-medium text-neutral-900">Tus otras páginas: conecta las que quieras usar</p>
+          <ul className="mt-2 space-y-1.5">
+            {porElegir.map(p => (
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-100 bg-white px-3 py-2">
+                <span className="text-sm text-neutral-800"><b>{p.nombre}</b>{p.ig_usuario ? ` · @${p.ig_usuario}` : ' · sin Instagram'}</span>
+                <button onClick={() => onElegir(p.id)} disabled={!!ocupado}
+                  className="rounded-lg bg-[#1877F2] px-3 py-1 text-sm font-medium text-white hover:bg-[#166fe0] disabled:opacity-50">
+                  {ocupado === `meta:${p.id}` ? 'Conectando…' : 'Conectar'}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {meta.error && <p className="mt-2 text-sm text-red-700">{meta.error}</p>}
+      {!hay && <>
+        <p className="mt-1 text-xs text-neutral-500">
+          Cada Instagram tiene que ser profesional (empresa o creador), estar unido a su página y tener activado
+          «Permitir acceso a los mensajes» (Instagram → Configuración → Mensajes → Herramientas conectadas).
+        </p>
+        <div className="mt-3">{boton('Conectar con Facebook')}</div>
+      </>}
     </div>
   )
 }

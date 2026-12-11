@@ -817,14 +817,16 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
   se conectó.
   **Instagram y Messenger de la página (11-12-2026, en prueba solo SolucionesMC):** en la misma bandeja, con una etiqueta
   por red (Marketplace · Instagram · Messenger) y un filtro «Todas las redes» cuando hay más de una. Se conectan con
-  **«Conectar con Facebook»** (hace falta el permiso «Conectar cuentas»): Facebook pide elegir la página y su Instagram y
-  aceptar los permisos; si la persona maneja varias páginas, se elige cuál en la tarjeta. El Instagram tiene que ser
+  **«Conectar con Facebook»** (hace falta el permiso «Conectar cuentas»): Facebook pide elegir las páginas y sus Instagram
+  y aceptar los permisos; con una sola página se conecta sola, con varias se toca **Conectar** en cada una que se quiera
+  usar (se pueden conectar **varias**, p. ej. una por marca; cada chat dice por qué cuenta llegó, «Instagram · @cuenta», y
+  la respuesta sale por esa misma cuenta). **Conectar otra página** y **Desconectar** son por página. El Instagram tiene que ser
   profesional, estar unido a la página y tener activado «Permitir acceso a los mensajes». Es la **vía oficial de Meta**:
   los mensajes llegan al momento (sin PC ni extensión) y la respuesta sale enseguida (✓ Enviado o en rojo **No salió**
   con el motivo de Meta y **Reintentar**). Lo que se responde desde la app de Instagram, Messenger o Meta Business Suite
   también aparece, sin repetirse. Meta deja responder hasta **24 horas** después del último mensaje del cliente: pasado
   eso, en vez del cuadro de respuesta sale el aviso de responder desde Instagram o Messenger. Aviso por Telegram igual que
-  Marketplace. **Desconectar** deja de recibir; los chats que ya llegaron quedan. Se leen los mensajes que Facebook muestra al abrir el chat (los últimos); las fotos llegan como «Una
+  Marketplace (dice la cuenta). Desconectar una página deja de recibir sus mensajes; los chats que ya llegaron quedan. Se leen los mensajes que Facebook muestra al abrir el chat (los últimos); las fotos llegan como «Una
   imagen adjunta».
 - **Precio vs sistema** (Venezuela; por ahora solo SolucionesMC, módulo «Precio vs sistema» en Plataforma): el precio de
   lista de cada publicación vinculada en ML (en dólares, sin la promoción) contra el **precio del sistema** = el «Precio

@@ -4,7 +4,7 @@ import { sesionMarketplace } from '@/lib/preguntasSesion'
 import { puede } from '@/lib/permisos'
 import { apiError } from '@/lib/apiError'
 import { urlSistema } from '@/lib/telegram'
-import { configMeta, desconectarMeta, elegirPagina, ErrorMeta, firmarEstado, PERMISOS_META, REGRESO } from '@/lib/metaMensajes'
+import { configMeta, conectarPagina, desconectarPagina, ErrorMeta, firmarEstado, PERMISOS_META, REGRESO } from '@/lib/metaMensajes'
 
 
 async function sesionConectar() {
@@ -33,16 +33,16 @@ export async function GET() {
   return NextResponse.redirect(url)
 }
 
-const Elegir = z.object({ page_id: z.string().regex(/^\d{5,30}$/) }).strict()
+const Pagina = z.object({ page_id: z.string().regex(/^\d{5,30}$/) }).strict()
 
-// PUT { page_id } → conecta la página elegida (cuando hay varias).
+// PUT { page_id } → conecta una de las páginas de la persona (cuando tiene varias; se pueden conectar varias).
 export async function PUT(req: Request) {
   const s = await sesionConectar()
   if ('error' in s) return s.error
-  const p = Elegir.safeParse(await req.json().catch(() => null))
+  const p = Pagina.safeParse(await req.json().catch(() => null))
   if (!p.success) return NextResponse.json({ error: 'Página inválida' }, { status: 400 })
   try {
-    return NextResponse.json({ ok: true, ...(await elegirPagina(s.db, p.data.page_id)) })
+    return NextResponse.json({ ok: true, ...(await conectarPagina(s.db, p.data.page_id, Number(s.session.user.id) || null)) })
   } catch (err) {
     if (err instanceof ErrorMeta) {
       console.error('[meta] elegir página', err.message)
@@ -52,12 +52,14 @@ export async function PUT(req: Request) {
   }
 }
 
-// DELETE → desconectar (los chats quedan en la bandeja).
-export async function DELETE() {
+// DELETE { page_id } → desconectar esa página y su Instagram (los chats quedan en la bandeja).
+export async function DELETE(req: Request) {
   const s = await sesionConectar()
   if ('error' in s) return s.error
+  const p = Pagina.safeParse(await req.json().catch(() => null))
+  if (!p.success) return NextResponse.json({ error: 'Página inválida' }, { status: 400 })
   try {
-    await desconectarMeta(s.db)
+    if (!(await desconectarPagina(s.db, p.data.page_id))) return NextResponse.json({ error: 'Esa página ya no estaba conectada' }, { status: 404 })
     return NextResponse.json({ ok: true })
   } catch (err) {
     return apiError(err)

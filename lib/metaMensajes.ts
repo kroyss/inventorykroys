@@ -64,16 +64,15 @@ export function firmaValida(cuerpo: string, firma: string | null) {
   return esperada.length === llegada.length && timingSafeEqual(esperada, llegada)
 }
 
-// ── Conexión ──────────────────────────────────────────────────────────────────
-export interface PaginaMeta { id: string; nombre: string; ig_usuario: string | null }
+// ── Conexión (varias páginas por empresa, cada una con su Instagram unido) ──────
+export interface PaginaConectada { page_id: string; nombre: string; instagram: string | null; ultimo_evento_at: string | null }
+export interface PaginaElegible { id: string; nombre: string; ig_usuario: string | null; conectada: boolean }
 export interface EstadoMeta {
   configurada: boolean          // el servidor tiene la app de Meta (META_APP_ID / META_APP_SECRET)
-  estado: 'sin_conectar' | 'elegir' | 'ok' | 'error'
-  pagina: string | null
-  instagram: string | null
+  paginas: PaginaConectada[]
+  /** Tras «Conectar con Facebook» (hasta 1 h): las páginas de la persona, para elegir cuáles conectar. */
+  elegibles: PaginaElegible[] | null
   error: string | null
-  ultimo_evento_at: string | null
-  paginas?: PaginaMeta[]        // solo en «elegir»
 }
 
 interface CuentaMeta { id: string; name: string; access_token: string; instagram_business_account?: { id: string; username?: string } }
@@ -87,24 +86,27 @@ async function cuentas(userToken: string) {
 
 export async function estadoMeta(db: Pool): Promise<EstadoMeta> {
   const configurada = configMeta().lista
-  const { rows: [m] } = await db.query(
-    `SELECT estado, page_nombre, ig_usuario, error, ultimo_evento_at, user_token FROM meta_conexion`)
-  if (!m) return { configurada, estado: 'sin_conectar', pagina: null, instagram: null, error: null, ultimo_evento_at: null }
-  const base: EstadoMeta = { configurada, estado: m.estado, pagina: m.page_nombre, instagram: m.ig_usuario, error: m.error,
-    ultimo_evento_at: m.ultimo_evento_at ? new Date(m.ultimo_evento_at).toISOString() : null }
-  if (m.estado === 'elegir' && m.user_token) {
+  const { rows } = await db.query(
+    `SELECT page_id, page_nombre AS nombre, ig_usuario AS instagram, ultimo_evento_at FROM meta_paginas ORDER BY id`)
+  const paginas = rows.map(r => ({ ...r, ultimo_evento_at: r.ultimo_evento_at ? new Date(r.ultimo_evento_at).toISOString() : null }))
+  const { rows: [l] } = await db.query(`SELECT user_token FROM meta_login WHERE creado_at > NOW() - INTERVAL '1 hour'`)
+  let elegibles: PaginaElegible[] | null = null
+  let error: string | null = null
+  if (l) {
     try {
-      base.paginas = (await cuentas(descifrar(m.user_token))).map(c => ({ id: c.id, nombre: c.name, ig_usuario: c.instagram_business_account?.username ?? null }))
+      const ya = new Set(paginas.map(p => p.page_id))
+      elegibles = (await cuentas(descifrar(l.user_token))).map(c => ({
+        id: c.id, nombre: c.name, ig_usuario: c.instagram_business_account?.username ?? null, conectada: ya.has(c.id) }))
     } catch (err) {
-      base.estado = 'error'
-      base.error = `No pude leer tus páginas: ${err instanceof Error ? err.message : err}. Vuelve a conectar.`
+      error = `No pude leer tus páginas de Facebook: ${err instanceof Error ? err.message : err}. Vuelve a tocar «Conectar con Facebook».`
       console.error('[meta] leer páginas', err instanceof Error ? err.message : err)
     }
   }
-  return base
+  return { configurada, paginas, elegibles, error }
 }
 
-/** Regreso de Facebook Login: código → token de la persona (largo) → si hay UNA página se conecta sola; si hay varias, a elegir. */
+/** Regreso de Facebook Login: código → token de la persona (largo). Si tiene UNA sola página se conecta sola; si tiene
+ *  varias, se eligen en la tarjeta (el token queda 1 h). Devuelve cuántas páginas tiene. */
 export async function guardarLogin(db: Pool, code: string, redirectUri: string, userId: number | null) {
   const { appId, secreto } = configMeta()
   const corto = await graph<{ access_token: string }>('oauth/access_token', {
@@ -114,45 +116,48 @@ export async function guardarLogin(db: Pool, code: string, redirectUri: string, 
     query: { grant_type: 'fb_exchange_token', client_id: appId, client_secret: secreto, fb_exchange_token: corto.access_token },
   })
   await db.query(
-    `INSERT INTO meta_conexion (estado, user_token, conectada_por) VALUES ('elegir', $1, $2)
-     ON CONFLICT (empresa_id) DO UPDATE SET estado = 'elegir', user_token = EXCLUDED.user_token, error = NULL,
-       conectada_por = EXCLUDED.conectada_por, conectada_at = NOW()`,
+    `INSERT INTO meta_login (user_token, user_id) VALUES ($1, $2)
+     ON CONFLICT (empresa_id) DO UPDATE SET user_token = EXCLUDED.user_token, user_id = EXCLUDED.user_id, creado_at = NOW()`,
     [cifrar(largo.access_token), userId])
   const lista = await cuentas(largo.access_token)
-  if (!lista.length) throw new ErrorMeta('Facebook no devolvió ninguna página: al conectar, marca la página (y su Instagram) que quieres usar')
-  if (lista.length === 1) await elegirPagina(db, lista[0].id)
+  if (!lista.length) throw new ErrorMeta('Facebook no devolvió ninguna página: al conectar, marca las páginas (y sus Instagram) que quieres usar')
+  if (lista.length === 1) await conectarPagina(db, lista[0].id, userId)
   return lista.length
 }
 
-/** Conecta la página elegida: guarda su token, la suscribe a los mensajes y busca su Instagram unido. */
-export async function elegirPagina(db: Pool, pageId: string) {
-  const { rows: [m] } = await db.query(`SELECT user_token FROM meta_conexion`)
-  if (!m?.user_token) throw new ErrorMeta('Vuelve a tocar «Conectar con Facebook»')
-  const c = (await cuentas(descifrar(m.user_token))).find(x => x.id === pageId)
+/** Conecta una página: guarda su token, la suscribe a los mensajes y anota su Instagram unido. Reconectar la actualiza. */
+export async function conectarPagina(db: Pool, pageId: string, userId: number | null) {
+  const { rows: [l] } = await db.query(`SELECT user_token FROM meta_login WHERE creado_at > NOW() - INTERVAL '1 hour'`)
+  if (!l) throw new ErrorMeta('Pasó mucho rato: vuelve a tocar «Conectar con Facebook»')
+  const c = (await cuentas(descifrar(l.user_token))).find(x => x.id === pageId)
   if (!c) throw new ErrorMeta('Esa página ya no aparece en tu Facebook: vuelve a conectar')
   await graph(`${c.id}/subscribed_apps`, { token: c.access_token, metodo: 'POST',
     query: { subscribed_fields: 'messages,message_echoes,messaging_postbacks' } })
   const ig = c.instagram_business_account
   try {
     await db.query(
-      `UPDATE meta_conexion SET estado = 'ok', user_token = NULL, page_id = $1, page_nombre = $2, page_token = $3,
-         ig_id = $4, ig_usuario = $5, error = NULL, conectada_at = NOW()`,
-      [c.id, c.name.slice(0, 200), cifrar(c.access_token), ig?.id ?? null, ig?.username ?? null])
+      `INSERT INTO meta_paginas (page_id, page_nombre, page_token, ig_id, ig_usuario, conectada_por) VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (page_id) DO UPDATE SET page_nombre = EXCLUDED.page_nombre, page_token = EXCLUDED.page_token,
+         ig_id = EXCLUDED.ig_id, ig_usuario = EXCLUDED.ig_usuario, conectada_por = EXCLUDED.conectada_por, conectada_at = NOW()`,
+      [c.id, c.name.slice(0, 200), cifrar(c.access_token), ig?.id ?? null, ig?.username ?? null, userId])
   } catch (err) {
-    if ((err as { code?: string }).code === '23505') throw new ErrorMeta('Esa página o ese Instagram ya está conectado en otra empresa del sistema')
+    // Otra empresa ya la tiene (la fila no se ve por RLS) o su Instagram está en otra página conectada.
+    if ((err as { code?: string }).code === '23505' || (err as { code?: string }).code === '42501') {
+      throw new ErrorMeta('Esa página o su Instagram ya está conectado en otra empresa del sistema')
+    }
     throw err
   }
   return { pagina: c.name, instagram: ig?.username ?? null }
 }
 
-/** Desconectar: se quita la suscripción en Meta (si falla, igual se borra aquí) y la conexión. Los chats quedan. */
-export async function desconectarMeta(db: Pool) {
-  const { rows: [m] } = await db.query(`SELECT page_id, page_token FROM meta_conexion`)
-  if (m?.page_id && m.page_token) {
-    await graph(`${m.page_id}/subscribed_apps`, { token: descifrar(m.page_token), metodo: 'DELETE' })
-      .catch(err => console.warn('[meta] no pude quitar la suscripción', err instanceof Error ? err.message : err))
-  }
-  await db.query(`DELETE FROM meta_conexion`)
+/** Desconectar una página: se quita la suscripción en Meta (si falla, igual se borra aquí). Los chats quedan. */
+export async function desconectarPagina(db: Pool, pageId: string) {
+  const { rows: [m] } = await db.query(`SELECT page_id, page_token FROM meta_paginas WHERE page_id = $1`, [pageId])
+  if (!m) return false
+  await graph(`${m.page_id}/subscribed_apps`, { token: descifrar(m.page_token), metodo: 'DELETE' })
+    .catch(err => console.warn('[meta] no pude quitar la suscripción', err instanceof Error ? err.message : err))
+  await db.query(`DELETE FROM meta_paginas WHERE page_id = $1`, [pageId])
+  return true
 }
 
 // ── Mensajes que entrega Meta ─────────────────────────────────────────────────
@@ -203,17 +208,18 @@ export async function guardarEvento(db: Pool, empresaId: number, canal: 'messeng
   const texto = textoDe(e).slice(0, 5000)
   const fecha = e.timestamp ? new Date(e.timestamp) : new Date()
   const huella = `mid:${mid}`.slice(0, 1000)
-  const clave = `${canal}:${contacto}`
+  const clave = `${canal}:${cuentaId}:${contacto}`
 
-  const { rows: [conex] } = await db.query(`SELECT page_token, page_nombre, ig_usuario FROM meta_conexion`)
+  const { rows: [conex] } = await db.query(
+    `SELECT page_token, page_nombre, ig_usuario FROM meta_paginas WHERE page_id = $1 OR ig_id = $1`, [cuentaId])
   let { rows: [chat] } = await db.query(`SELECT id, comprador FROM fb_chats WHERE clave = $1`, [clave])
   if (!chat) {
     const nombre = conex?.page_token ? await nombreContacto(canal, contacto, descifrar(conex.page_token)) : (canal === 'instagram' ? 'Cliente de Instagram' : 'Cliente de Messenger')
     const donde = canal === 'instagram' ? (conex?.ig_usuario ? `Instagram · @${conex.ig_usuario}` : 'Instagram') : (conex?.page_nombre ? `Messenger · ${conex.page_nombre}` : 'Messenger')
     ;({ rows: [chat] } = await db.query(
-      `INSERT INTO fb_chats (clave, comprador, publicacion, canal, contacto_id, ultimo_at) VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO fb_chats (clave, comprador, publicacion, canal, contacto_id, cuenta_id, ultimo_at) VALUES ($1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (empresa_id, clave) DO UPDATE SET actualizado_at = NOW() RETURNING id, comprador`,
-      [clave, nombre.slice(0, 120), donde.slice(0, 200), canal, contacto, fecha]))
+      [clave, nombre.slice(0, 120), donde.slice(0, 200), canal, contacto, cuentaId, fecha]))
   }
 
   if (out) {
@@ -238,11 +244,11 @@ export async function guardarEvento(db: Pool, empresaId: number, canal: 'messeng
        ultimo_in_at = CASE WHEN $3 THEN $4 ELSE ultimo_in_at END,
        leido_sistema_at = CASE WHEN $3 THEN NULL ELSE leido_sistema_at END, actualizado_at = NOW()
      WHERE id = $1`, [chat.id, resumen, !out, fecha])
-  await db.query(`UPDATE meta_conexion SET ultimo_evento_at = NOW()`)
+  await db.query(`UPDATE meta_paginas SET ultimo_evento_at = NOW() WHERE page_id = $1 OR ig_id = $1`, [cuentaId])
   if (!out) {
     const red = canal === 'instagram' ? 'Instagram' : 'Messenger'
     await avisarMarketplace(empresaId, 'fb_mensaje', `${chat.id}:${Math.floor(Date.now() / 600_000)}`,
-      `💬 <b>Mensaje nuevo en ${red}</b>\n${esc(chat.comprador)}\n«${esc(corto(texto, 300))}»`, botonMensajes())
+      `💬 <b>Mensaje nuevo en ${red}</b>${conex ? ` (${esc(canal === 'instagram' && conex.ig_usuario ? '@' + conex.ig_usuario : conex.page_nombre)})` : ''}\n${esc(chat.comprador)}\n«${esc(corto(texto, 300))}»`, botonMensajes())
   }
 }
 
@@ -250,11 +256,12 @@ export async function guardarEvento(db: Pool, empresaId: number, canal: 'messeng
 /** Envía por la Send API una respuesta ya guardada «enviando». Queda «enviado» (con el mid) o «fallo» con el motivo. */
 export async function enviarMeta(db: Pool, mensajeId: number) {
   const { rows: [m] } = await db.query(
-    `SELECT m.texto, c.canal, c.contacto_id, c.ultimo_in_at FROM fb_mensajes m JOIN fb_chats c ON c.id = m.chat_id WHERE m.id = $1`, [mensajeId])
-  const { rows: [conex] } = await db.query(`SELECT page_id, page_token, estado FROM meta_conexion`)
+    `SELECT m.texto, c.canal, c.contacto_id, c.cuenta_id, c.ultimo_in_at FROM fb_mensajes m JOIN fb_chats c ON c.id = m.chat_id WHERE m.id = $1`, [mensajeId])
+  const { rows: [conex] } = await db.query(
+    `SELECT page_id, page_token FROM meta_paginas WHERE page_id = $1 OR ig_id = $1`, [m?.cuenta_id ?? ''])
   let error: string | null = null
   let mid: string | null = null
-  if (!conex || conex.estado !== 'ok' || !conex.page_token) error = 'Instagram y Facebook no están conectados: conéctalos de nuevo arriba'
+  if (!conex) error = 'Esa cuenta ya no está conectada: conéctala de nuevo arriba («Conectar con Facebook»)'
   else if (!m?.contacto_id) error = 'Este chat no tiene a quién responder'
   else {
     try {
