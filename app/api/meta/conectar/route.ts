@@ -26,7 +26,9 @@ export async function GET() {
   url.searchParams.set('client_id', appId)
   url.searchParams.set('redirect_uri', urlSistema(REGRESO))
   url.searchParams.set('state', firmarEstado(s.session.user.empresaId, Number(s.session.user.id)))
-  url.searchParams.set('scope', PERMISOS_META.join(','))
+  // Apps de tipo Empresa: «Facebook Login for Business» usa una configuración (con los permisos) en vez de `scope`.
+  if (process.env.META_LOGIN_CONFIG_ID) url.searchParams.set('config_id', process.env.META_LOGIN_CONFIG_ID)
+  else url.searchParams.set('scope', PERMISOS_META.join(','))
   url.searchParams.set('response_type', 'code')
   return NextResponse.redirect(url)
 }
