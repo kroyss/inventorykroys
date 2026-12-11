@@ -214,7 +214,10 @@ export async function guardarEvento(db: Pool, empresaId: number, canal: 'messeng
     `SELECT page_token, page_nombre, ig_usuario FROM meta_paginas WHERE page_id = $1 OR ig_id = $1`, [cuentaId])
   let { rows: [chat] } = await db.query(`SELECT id, comprador FROM fb_chats WHERE clave = $1`, [clave])
   if (!chat) {
-    const nombre = conex?.page_token ? await nombreContacto(canal, contacto, descifrar(conex.page_token)) : (canal === 'instagram' ? 'Cliente de Instagram' : 'Cliente de Messenger')
+    // Si el token no se puede leer, el mensaje entra igual (con nombre genérico) y queda en el log.
+    let token: string | null = null
+    try { token = conex?.page_token ? descifrar(conex.page_token) : null } catch (err) { console.error('[meta] token de la página', cuentaId, err instanceof Error ? err.message : err) }
+    const nombre = token ? await nombreContacto(canal, contacto, token) : (canal === 'instagram' ? 'Cliente de Instagram' : 'Cliente de Messenger')
     const donde = canal === 'instagram' ? (conex?.ig_usuario ? `Instagram · @${conex.ig_usuario}` : 'Instagram') : (conex?.page_nombre ? `Messenger · ${conex.page_nombre}` : 'Messenger')
     ;({ rows: [chat] } = await db.query(
       `INSERT INTO fb_chats (clave, comprador, publicacion, canal, contacto_id, cuenta_id, ultimo_at) VALUES ($1, $2, $3, $4, $5, $6, $7)
