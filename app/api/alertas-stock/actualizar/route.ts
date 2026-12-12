@@ -8,6 +8,7 @@ import { esDemo } from '@/lib/demo'
 import { registrarUso } from '@/lib/usoAcciones'
 import { registrarCambioStock } from '@/lib/stockML'
 import { releerPublicacion } from '@/lib/catalogoML'
+import { publicacionEnFull, MENSAJE_FULL } from '@/lib/fullCO'
 
 const Body = z.object({
   cambios: z.array(z.object({
@@ -41,6 +42,16 @@ export async function POST(req: NextRequest) {
       // 16-11: registro de cada cambio (antes → después y el estado con que quedó en ML: si se reactivó, se ve).
       const registro = { conexionId: a.conexion_id, itemId: c.item_id, varianteId: c.variante_id, antes: a.disponible ?? null,
         estadoAntes: a.estado === 'pausada' ? 'paused' : a.estado ?? null, origen: 'stock', usuarioId: Number(s.session.user.id) }
+      // 12-12: en Full ML no deja cambiar el stock ("Cannot update item"). Este botón lo intentaba igual si la fila no
+      // estaba marcada como Full (la marca sale de la revisión y puede faltar). Ahora se pregunta a ML antes: solo en
+      // cuentas de Colombia (publicacionEnFull sale de inmediato en MLV: Venezuela no cambia). Si está en Full no se
+      // intenta, se explica y la fila queda marcada para que la pantalla ya no ofrezca cambiarla.
+      if (!demo && await publicacionEnFull(s.db, a.conexion_id, c.item_id)) {
+        await s.db.query(`UPDATE ml_stock_alertas SET en_full = true WHERE item_id = $1`, [c.item_id])
+        await registrarCambioStock(s.db, { ...registro, despues: null, estadoDespues: null, error: MENSAJE_FULL })
+        resultado.push({ item_id: c.item_id, variante_id: c.variante_id, ok: false, error: MENSAJE_FULL })
+        continue
+      }
       try {
         const ruta = c.variante_id === '0' ? `/items/${c.item_id}` : `/items/${c.item_id}/variations/${c.variante_id}`
         if (!demo) await mlFetch(s.db, a.conexion_id, ruta, { method: 'PUT', body: { available_quantity: c.cantidad } })

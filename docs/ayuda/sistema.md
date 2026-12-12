@@ -728,7 +728,13 @@ Lo que vendiste en los últimos 30 días y se **agotó** o está **por agotarse*
 - «MercadoLibre la frenó (en revisión)»: ML la tiene en revisión; hay que verla en MercadoLibre.
 - **📦 En Full (Colombia, 09-12-2026):** en Full el stock es lo que hay en la bodega de MercadoLibre y solo cambia
   cuando envías mercancía a Full, así que el sistema no ofrece cambiarlo («Lo repone ML») ni lo intenta en los cambios
-  en lote: avisa «Está en Full». En Venezuela no existe Full y nada cambia.
+  en lote: avisa «Está en Full». En Venezuela no existe Full y nada cambia. Desde el 12-12-2026 también el botón
+  **Poner** de Stock pregunta a MercadoLibre antes de cambiar: si la publicación pasó a Full y todavía no estaba
+  marcada, no se intenta, avisa «Está en Full» y queda marcada.
+- **Lectura de publicaciones (12-12-2026):** MercadoLibre dejó de permitir leer varias publicaciones a la vez
+  (desde el 11-12). El sistema las lee de a una; las revisiones de Stock y del catálogo pueden tardar un poco más
+  en cuentas con muchas publicaciones, pero no se saltea ninguna (las que ML no deja leer quedan como estaban y se
+  anotan en el registro).
 
 **Video:** «Calificaciones y Stock».
 
