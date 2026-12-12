@@ -1418,7 +1418,8 @@ vinculaste Telegram. Arriba, el administrador ve el nombre del negocio con **Cam
   administrador, los **sábados en la mañana** te llega el **resumen de tu negocio** en MercadoLibre (de sábado a
   viernes, contra la semana anterior): ventas, lo más vendido, preguntas y en cuánto se respondieron, mensajes,
   calificaciones y lo que quedó para revisar (preguntas sin responder, negativas, si tu prueba o plan está por vencer).
-  Llega en todos los planes; si no hubo ventas ni preguntas, no se manda. En **Resumen de tu negocio** eliges
+  Llega en todos los planes; si no hubo ventas ni preguntas, no se manda. Llega **uno por empresa** (suma todas sus
+  cuentas de MercadoLibre), desde las **9 a. m.** (hora de Caracas). En **Resumen de tu negocio** eliges
   **Semanal**, **Mensual** (el primer sábado del mes, con el mes anterior completo) o **No quiero**; el enlace del pie del
   correo ofrece lo mismo. Una vez al mes (el primer sábado) puede traer **una sugerencia** para atender mejor (completar
   Mi IA, encender la IA en Preguntas o en Mensajes, responder más rápido); si no te interesa, después de 2 veces deja de

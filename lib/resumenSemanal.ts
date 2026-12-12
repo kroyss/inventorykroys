@@ -17,7 +17,7 @@ import { SQL_CUENTA_HABILITADA } from '@/lib/cuenta'
 import { atencionEntre, cambio, textoMinutos } from '@/lib/resumenAtencion'
 import { esc, escA } from '@/lib/correoPlantilla'
 import { armarCorreo, empujarCola, encolarCorreo, enviarCorreo, tokenCorreo, urlBaja, type Contenido } from '@/lib/correo'
-import { urlSistema } from '@/lib/telegram'
+import { ENTORNO, urlSistema } from '@/lib/telegram'
 import { configIA } from '@/lib/iaAutomatica'
 import { CLAVE_AUTO as CLAVE_MENSAJES_AUTO } from '@/lib/mensajesIAPrueba'
 import { faltanMiIA } from '@/lib/miIA'
@@ -29,7 +29,8 @@ const n = (x: number) => x.toLocaleString('es-VE')
 const ddmm = (f: string) => f.split('-').reverse().slice(0, 2).join('/')
 const sumar = (f: string, dias: number) => { const d = new Date(`${f}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + dias); return d.toISOString().slice(0, 10) }
 const hoyCaracas = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Caracas' })
-const horaCaracas = () => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Caracas', hour: 'numeric', hour12: false }).format(new Date()))
+// 12-12: hourCycle 'h23' (con hour12:false la medianoche sale «24» y el resumen se mandó a las 00:00, no desde las 9).
+const horaCaracas = () => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Caracas', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
 const primerNombre = (s: string | null) => (s ?? '').trim().split(/\s+/)[0] || null
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
@@ -231,6 +232,9 @@ const sinNada = new Set<string>()
 
 /** Lo llama el cron de preguntas cada minuto; solo hace algo los sábados desde las 9 a. m. */
 export async function resumenSemanal() {
+  // 12-12: staging no arma el resumen (su base es una copia vieja: al dueño le llegaba otro con cifras que no eran).
+  // Para ver cómo sale está «Enviarme el de mi cuenta» (resumenDePrueba).
+  if (ENTORNO === 'staging') return null
   const hoy = hoyCaracas()
   if (new Date(`${hoy}T12:00:00Z`).getUTCDay() !== 6 || horaCaracas() < 9) return null
   const primerSabado = Number(hoy.slice(8, 10)) <= 7

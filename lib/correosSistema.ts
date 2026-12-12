@@ -81,7 +81,7 @@ async function adminsConCorreo(orgId: number) {
 
 /** Vence en 3 días y venció ayer. La llama el cron de preguntas; manda desde las 9 de la mañana (Caracas). */
 export async function avisarVencimientos() {
-  const hora = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Caracas', hour: 'numeric', hour12: false }).format(new Date()))
+  const hora = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Caracas', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
   if (hora < 9 || hora >= 21) return null
   const { rows } = await dbGlobal().query(
     `WITH hoy AS (SELECT (NOW() AT TIME ZONE 'America/Caracas')::date AS d)
