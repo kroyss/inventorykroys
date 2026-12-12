@@ -159,7 +159,7 @@ function contarML(ruta: string) {
   }
 }
 
-export async function mlFetch<T = unknown>(db: Pool, conexionId: number, ruta: string, init?: { method?: string; body?: unknown; headers?: Record<string, string> }): Promise<T> {
+export async function mlFetch<T = unknown>(db: Pool, conexionId: number, ruta: string, init?: { method?: string; body?: unknown; headers?: Record<string, string>; encabezados?: (h: Headers) => void }): Promise<T> {
   let token: string
   try {
     token = await tokenVigente(db, conexionId)
@@ -188,6 +188,7 @@ export async function mlFetch<T = unknown>(db: Pool, conexionId: number, ruta: s
       const msg = (d as { message?: string; error?: string } | null)?.message ?? (d as { error?: string } | null)?.error ?? ''
       throw new ErrorML(r.status, d, `MercadoLibre respondió ${r.status}${msg ? `: ${msg}` : ''}`)
     }
+    init?.encabezados?.(r.headers)   // 12-12: stock distribuido necesita el x-version de la lectura para poder escribir
     return d as T
   }
 }

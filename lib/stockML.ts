@@ -13,7 +13,7 @@ import { empresaConPromociones, sqlPesoPublicacion } from '@/lib/promocionesSesi
 import { huecoVariasUnidades, type HuecoUnidades } from '@/lib/mlShipping'
 import { leerTablasEnvio } from '@/lib/mlShippingDb'
 import { sinEnteraVieja } from '@/lib/vinculoEntero'
-import { publicacionEnFull, MENSAJE_FULL } from '@/lib/fullCO'
+import { publicacionEnFull, ponerStockDeposito } from '@/lib/fullCO'
 
 interface ItemML {
   id: string; title: string; status: string; sub_status?: string[]; available_quantity: number; thumbnail?: string
@@ -178,12 +178,17 @@ export async function aplicarCambio(db: Pool, c: Cambio, opc: { reactivar: boole
   let reactivada = false
   let despues: PubStock | null = null
   // 09-12 (mig. 218): en Full ML no deja cambiar el stock. Solo se pregunta en cuentas de Colombia (Venezuela sigue igual).
+  // 12-12: si está en Full se cambia el stock de TU DEPÓSITO (stock distribuido, lib/fullCO.ts); si es solo Full, se explica.
   const enFull = !demo && c.cantidad != null && await publicacionEnFull(db, conexionId, c.item_id)
-  if (enFull) error = MENSAJE_FULL
+  let depositoFallo = false
+  if (enFull) {
+    const dep = await ponerStockDeposito(db, conexionId, c.item_id, c.variante_id, c.cantidad!)
+    if (!dep.ok) { error = dep.error; depositoFallo = true }
+  }
 
-  if (!demo && !enFull) {
+  if (!demo && !depositoFallo) {
     try {
-      if (c.cantidad != null) {
+      if (c.cantidad != null && !enFull) {
         const ruta = c.variante_id ? `/items/${c.item_id}/variations/${c.variante_id}` : `/items/${c.item_id}`
         await mlFetch(db, conexionId, ruta, { method: 'PUT', body: { available_quantity: c.cantidad } })
       }

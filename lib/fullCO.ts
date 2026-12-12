@@ -43,3 +43,52 @@ export async function marcarFullCuenta(db: Pool, conexionId: number) {
      WHERE conexion_id = $1 AND item_id = ANY($2::text[])`, [conexionId, ok.map(x => x.id), full])
   if (ok.length < ids.length) console.error('[full co] sin leer', conexionId, ids.length - ok.length)
 }
+
+export const MENSAJE_SOLO_FULL = 'Está solo en Full (sin stock en tu depósito): el stock lo maneja MercadoLibre y cambia cuando envías mercancía a Full.'
+
+type Ubicacion = { type: string; store_id?: string; network_node_id?: string; quantity?: number }
+
+/** 12-12 (el dueño: «en CO algunas no nos deja reponer Full pero sí el stock de depósito»): con stock distribuido una
+ *  publicación en Full puede tener TAMBIÉN stock en el depósito del vendedor. El de Full (meli_facility) no se toca; el del
+ *  depósito sí, pero no con available_quantity (ML responde «Cannot update item»): va por
+ *  PUT /user-products/{id}/stock/type/seller_warehouse (o selling_address en Full + Flex) con el x-version de la lectura.
+ *  Solo se llama para publicaciones en Full (cuentas de Colombia). Devuelve ok o el motivo en español. */
+export async function ponerStockDeposito(db: Pool, conexionId: number, item: string, variante: string | null, cantidad: number)
+  : Promise<{ ok: true } | { ok: false; error: string }> {
+  const conVariante = !!variante && variante !== '0'
+  const it = await mlFetch<{ user_product_id?: string; variations?: { id: number | string; user_product_id?: string }[] }>(
+    db, conexionId, `/items/${encodeURIComponent(item)}?attributes=user_product_id,variations`)
+  const up = conVariante ? it.variations?.find(v => String(v.id) === variante)?.user_product_id : it.user_product_id
+  if (!up) return { ok: false, error: MENSAJE_FULL }
+  let version = ''
+  let ubic: Ubicacion[] = []
+  try {
+    const st = await mlFetch<{ locations?: Ubicacion[] }>(db, conexionId, `/user-products/${encodeURIComponent(up)}/stock`,
+      { encabezados: h => { version = h.get('x-version') ?? '' } })
+    ubic = st.locations ?? []
+  } catch (e) {
+    console.error('[full co] stock distribuido sin leer', item, e instanceof Error ? e.message : e)
+    return { ok: false, error: MENSAJE_FULL }
+  }
+  const depositos = ubic.filter(u => u.type === 'seller_warehouse')
+  const direccion = ubic.find(u => u.type === 'selling_address')
+  const headers = version ? { 'x-version': version } : undefined
+  try {
+    if (depositos.length === 1) {
+      const d = depositos[0]
+      await mlFetch(db, conexionId, `/user-products/${encodeURIComponent(up)}/stock/type/seller_warehouse`, {
+        method: 'PUT', headers, body: { locations: [{ store_id: d.store_id, network_node_id: d.network_node_id, quantity: cantidad }] } })
+      return { ok: true }
+    }
+    if (depositos.length > 1) return { ok: false, error: 'Tiene stock en varios depósitos: cámbialo en MercadoLibre (aquí no sabemos en cuál).' }
+    if (direccion) {
+      await mlFetch(db, conexionId, `/user-products/${encodeURIComponent(up)}/stock/type/selling_address`, {
+        method: 'PUT', headers, body: { quantity: cantidad } })
+      return { ok: true }
+    }
+    return { ok: false, error: MENSAJE_SOLO_FULL }
+  } catch (e) {
+    console.error('[full co] stock depósito', item, e instanceof Error ? e.message : e)
+    return { ok: false, error: `MercadoLibre no dejó cambiar el stock de tu depósito (${e instanceof Error ? e.message : 'error'})` }
+  }
+}
