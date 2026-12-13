@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { vistoNuevo } from '@/components/ui/Nuevo'
+import { ASISTENTE_VERSION, ZIP_ASISTENTE } from '@/lib/asistenteMarketplace'
 import type { MensajesFBRespuesta } from '@/app/api/marketplace/mensajes/route'
 import type { ChatFB, EstadoPC, MensajeFB } from '@/lib/marketplacePC'
 import type { EstadoMeta } from '@/lib/metaMensajes'
@@ -18,7 +19,10 @@ const CANAL = {
 } as const
 
 const FUENTE = 'ecd-asistente-marketplace'
-const VERSION_MINIMA = '0.2.4'   // 13-12: 0.2.2 saltaba los chats sin leer (rótulo «No leído»); 0.2.3 no abría chats cuyo nombre cambia en la ventanita
+// 13-12: 0.2.2 saltaba los chats sin leer (rótulo «No leído»); 0.2.3 no abría chats cuyo nombre cambia en la ventanita;
+// 0.2.5 cuenta en qué paso está (línea «Ahora» de la tarjeta, mig. 225).
+const VERSION_MINIMA = ASISTENTE_VERSION
+const RAPIDO_MS = 4_000   // mientras la PC trabaja (o hay un «Revisar ahora» sin tomar), la tarjeta se refresca más seguido
 const CADA_MS = 15_000
 
 const versionAlMenos = (v: string, min: string) => {
@@ -98,6 +102,12 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
     }, CADA_MS)
     return () => { if (t0) clearTimeout(t0); clearInterval(t) }
   }, [inicial, cargar, cargarChat])
+  const trabajando = pc ? pcTrabajando(pc) : false
+  useEffect(() => {
+    if (!trabajando) return
+    const t = setInterval(() => { if (document.visibilityState === 'visible') cargar() }, RAPIDO_MS)
+    return () => clearInterval(t)
+  }, [trabajando, cargar])
 
   // La extensión (para conectar ESTE Chrome como la PC de Marketplace).
   useEffect(() => {
@@ -128,7 +138,7 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
     try {
       await pedir('/api/marketplace/pc', json('POST', { accion }))
       setAviso({ resuelto: 'Listo: la PC sigue leyendo y enviando.', pausar: 'PC en pausa: no lee ni envía hasta que la reanudes.',
-        reanudar: 'PC reanudada.', revisar: 'Pedido: la PC lee la bandeja en menos de un minuto.', desconectar: 'PC desconectada.' }[accion])
+        reanudar: 'PC reanudada.', revisar: null, desconectar: 'PC desconectada.' }[accion])
       await cargar()
     } catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo') }
     finally { setOcupado(null) }
@@ -221,7 +231,7 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
       />
 
       <TarjetaPC pc={pc} extension={extension} extOk={extOk} estaPC={estaPC} ocupado={ocupado}
-        onAccion={accionPC} onConectar={conectarEstaPC} />
+        onAccion={accionPC} onConectar={conectarEstaPC} onAbrirChat={abrir} />
       <TarjetaMeta meta={meta} ocupado={ocupado} onDesconectar={desconectarMeta} onElegir={elegirPagina} />
 
       {aviso && (
@@ -367,9 +377,41 @@ function Burbuja({ m, onAccion }: { m: MensajeFB; onAccion: (id: number, a: 'rei
   )
 }
 
-function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar }: {
+/** «Revisar ahora» que la PC todavía no tomó, o un paso suyo de hace menos de 1 min que no es el final («✓»/«✗»). */
+function pcTrabajando(pc: EstadoPC) {
+  if (!pc.conectada || pc.pausada || pc.apagada) return false
+  const t = (v: string | null) => v ? new Date(v).getTime() : 0
+  if (pc.pedido_at && t(pc.pedido_at) > t(pc.revisado_at) && t(pc.pedido_at) > t(pc.actividad_at)) return true
+  return !!pc.actividad && Date.now() - t(pc.actividad_at) < 60_000 && !/^[✓✗]/.test(pc.actividad)
+}
+
+const antiguedadMs = (v: string | null) => v ? Date.now() - new Date(v).getTime() : Infinity
+
+/** La línea «Ahora» (mig. 225): qué está haciendo la PC o cómo terminó lo último (hasta 10 min). */
+function LineaAhora({ pc }: { pc: EstadoPC }) {
+  const t = (v: string | null) => v ? new Date(v).getTime() : 0
+  const pedidoSinTomar = !!pc.pedido_at && t(pc.pedido_at) > t(pc.revisado_at) && t(pc.pedido_at) > t(pc.actividad_at)
+  if (pedidoSinTomar) return (
+    <p className="mt-1 flex items-center gap-1.5 text-sm text-sky-800" role="status">
+      <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-sky-500" aria-hidden />
+      Pedido enviado {hace(pc.pedido_at)} · la PC lo toma en menos de 30 s
+    </p>
+  )
+  if (!pc.actividad || antiguedadMs(pc.actividad_at) > 10 * 60_000) return null
+  const fin = /^[✓✗]/.test(pc.actividad)
+  const mal = pc.actividad.startsWith('✗') || /no se pudo/i.test(pc.actividad)
+  return (
+    <p className={`mt-1 flex items-start gap-1.5 text-sm ${mal ? 'text-red-700' : fin ? 'text-emerald-800' : 'text-sky-800'}`} role="status">
+      {!fin && <span className="mt-1.5 inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-sky-500" aria-hidden />}
+      <span><b className="font-medium">Ahora:</b> {pc.actividad} <span className="text-xs text-neutral-500">· {hace(pc.actividad_at)}</span></span>
+    </p>
+  )
+}
+
+function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar, onAbrirChat }: {
   pc: EstadoPC | null; extension: string; extOk: boolean; estaPC: boolean; ocupado: string | null
   onAccion: (a: 'resuelto' | 'pausar' | 'reanudar' | 'revisar' | 'desconectar') => void; onConectar: () => void
+  onAbrirChat: (id: number) => void
 }) {
   const btn = 'rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50'
   const conectar = extOk
@@ -383,7 +425,7 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
       <p className="font-medium text-neutral-900">Conecta la PC de Marketplace</p>
       <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-neutral-700">
         <li>En la PC que quedará para Marketplace, abre Chrome con la sesión de Facebook de la cuenta que vende.</li>
-        <li>Instala el <b>Asistente de Marketplace {VERSION_MINIMA}</b> (<a href="/descargas/asistente-marketplace.zip" className="text-[#1877F2] underline">descargar</a>;
+        <li>Instala el <b>Asistente de Marketplace {VERSION_MINIMA}</b> (<a href={ZIP_ASISTENTE} className="text-[#1877F2] underline">descargar</a>;
           en chrome://extensions → Modo desarrollador → «Cargar descomprimida»). Si ya lo tenías, reemplaza la carpeta y toca ↻.</li>
         <li>En ese mismo Chrome entra a El Comerciante Digital, a esta pantalla, y toca <b>«Conectar este Chrome»</b>.</li>
       </ol>
@@ -415,11 +457,18 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
         <div className="min-w-0">
           <p className="font-medium text-neutral-900">{titulo}</p>
           <p className="text-sm text-neutral-700">{detalle}</p>
+          {!bloqueo && !pc.pausada && !pc.apagada && <LineaAhora pc={pc} />}
           {pc.sin_poder_leer > 0 && (
-            <p className="mt-1 text-sm text-red-700">
-              {pc.sin_poder_leer === 1 ? '1 chat no se pudo leer' : `${pc.sin_poder_leer} chats no se pudieron leer`}
-              {pc.error_lectura ? `: ${pc.error_lectura}` : ''}. Se reintenta en cada vuelta.
-            </p>
+            <div className="mt-1 text-sm text-red-700">
+              {pc.fallidos.length ? pc.fallidos.map(f => (
+                <p key={f.id}>
+                  No se pudo leer el chat de{' '}
+                  <button onClick={() => onAbrirChat(f.id)} className="font-medium underline hover:text-red-900">{f.comprador}</button>
+                  {f.error ? `: ${f.error}` : ''}.
+                </p>
+              )) : <p>{pc.sin_poder_leer === 1 ? '1 chat no se pudo leer' : `${pc.sin_poder_leer} chats no se pudieron leer`}{pc.error_lectura ? `: ${pc.error_lectura}` : ''}.</p>}
+              <p className="text-xs text-red-600">Se reintenta en cada vuelta.</p>
+            </div>
           )}
           {pc.por_leer > pc.sin_poder_leer && (
             <p className="mt-1 text-xs text-neutral-600">
@@ -427,7 +476,7 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
             </p>
           )}
           <p className="mt-0.5 text-[11px] text-neutral-500">
-            Asistente {pc.version ?? '?'}{pc.version && !versionAlMenos(pc.version, VERSION_MINIMA) && <span className="font-medium text-red-700"> · actualízalo a {VERSION_MINIMA} (descargar el zip, reemplazar la carpeta y tocar ↻ en chrome://extensions): esta versión no trae los chats sin leer</span>} · último contacto {hace(pc.latido_at)}{estaPC ? ' · este Chrome es la PC' : ''}
+            Asistente {pc.version ?? '?'}{pc.version && !versionAlMenos(pc.version, VERSION_MINIMA) && <span className="font-medium text-red-700"> · actualízalo a {VERSION_MINIMA} (<a href={ZIP_ASISTENTE} className="underline">descargar el zip</a>, reemplazar la carpeta y tocar ↻ en chrome://extensions)</span>} · último contacto {hace(pc.latido_at)}{estaPC ? ' · este Chrome es la PC' : ''}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

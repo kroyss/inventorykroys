@@ -106,24 +106,35 @@ export interface EstadoPC {
   por_leer: number
   sin_poder_leer: number
   error_lectura: string | null
+  /** mig. 225 (Asistente 0.2.5+): el paso en el que está la PC y cuándo lo dijo; pedido_at = último «Revisar ahora». */
+  actividad: string | null
+  actividad_at: string | null
+  pedido_at: string | null
+  /** Los chats que la PC no pudo abrir, con su motivo (para nombrarlos en la tarjeta). */
+  fallidos: { id: number; comprador: string; error: string | null }[]
 }
 
 export async function estadoPC(db: Pool): Promise<EstadoPC> {
   const { rows: [p] } = await db.query(
-    `SELECT estado, estado_detalle, estado_at, latido_at, revisado_at, version, pausada,
+    `SELECT estado, estado_detalle, estado_at, latido_at, revisado_at, version, pausada, actividad, actividad_at, pedido_at,
             (latido_at IS NULL OR latido_at < NOW() - make_interval(mins => $1)) AS apagada
      FROM fb_pc`, [PC_APAGADA_MIN])
   if (!p) return { conectada: false, estado: 'nueva', detalle: null, estado_at: null, latido_at: null, revisado_at: null, version: null, pausada: false, apagada: true,
-    por_leer: 0, sin_poder_leer: 0, error_lectura: null }
+    por_leer: 0, sin_poder_leer: 0, error_lectura: null, actividad: null, actividad_at: null, pedido_at: null, fallidos: [] }
   const { rows: [l] } = await db.query(
     `SELECT COUNT(*) FILTER (WHERE resumen_leido IS DISTINCT FROM resumen)::int AS por_leer,
             COUNT(*) FILTER (WHERE resumen_leido IS DISTINCT FROM resumen AND fallos_lectura > 0)::int AS sin_poder_leer,
             (ARRAY_AGG(error_lectura ORDER BY actualizado_at DESC) FILTER (WHERE fallos_lectura > 0 AND resumen_leido IS DISTINCT FROM resumen))[1] AS error_lectura
      FROM fb_chats WHERE resumen IS NOT NULL AND canal = 'marketplace'`)
+  const { rows: fallidos } = await db.query(
+    `SELECT id, comprador, error_lectura AS error FROM fb_chats
+     WHERE canal = 'marketplace' AND resumen IS NOT NULL AND fallos_lectura > 0 AND resumen_leido IS DISTINCT FROM resumen
+     ORDER BY actualizado_at DESC LIMIT 5`)
   const iso = (v: Date | null) => v ? new Date(v).toISOString() : null
   return { conectada: true, estado: p.estado, detalle: p.estado_detalle, estado_at: iso(p.estado_at), latido_at: iso(p.latido_at),
     revisado_at: iso(p.revisado_at), version: p.version, pausada: p.pausada, apagada: p.apagada,
-    por_leer: l.por_leer, sin_poder_leer: l.sin_poder_leer, error_lectura: l.error_lectura }
+    por_leer: l.por_leer, sin_poder_leer: l.sin_poder_leer, error_lectura: l.error_lectura,
+    actividad: p.actividad, actividad_at: iso(p.actividad_at), pedido_at: iso(p.pedido_at), fallidos }
 }
 
 /** Respuestas que quedaron «enviando» sin confirmación: pasan a fallo (que la persona decida si reintenta). */

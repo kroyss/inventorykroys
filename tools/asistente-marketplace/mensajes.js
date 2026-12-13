@@ -47,8 +47,13 @@ chrome.runtime.onMessage.addListener((m, sender, responder) => {
   if (m?.tipo === 'latido-pc') { latidoFB().then(() => responder({ ok: true })).catch(e => responder({ error: String(e?.message || e) })); return true }
 })
 
+// 0.2.5 (13-12): el paso también va al sistema (tarjeta de la PC → «Ahora»), solo el texto corto y solo si cambió.
+let ultimoAlSistema = ''
 async function anotar(texto) {
   await chrome.storage.local.set({ ultimo: { hora: new Date().toLocaleString('es-VE'), texto } })
+  if (texto === ultimoAlSistema) return
+  ultimoAlSistema = texto
+  await api('actividad', { texto: String(texto).slice(0, 300) }).catch(() => {})
 }
 
 async function api(ruta, body) {
@@ -148,6 +153,7 @@ async function bloqueado(tabId) {
 
 // ── Leer la bandeja y los chats nuevos ───────────────────────────────────────
 async function revisar() {
+  await anotar('Leyendo la bandeja de Facebook…')
   const tabId = await pestana(true)
   await alFrente(tabId)
   const lista = await esperar(tabId, 20000, pgBandeja)
@@ -159,17 +165,23 @@ async function revisar() {
   const { abrir } = await api('bandeja', { filas: lista.filas })
   await anotar(`Bandeja leída: ${lista.filas.length} chats` + (abrir.length ? `, abriendo ${abrir.length}` : ''))
   let fallos = 0
-  for (const c of abrir) {
+  const fallidos = []
+  for (const [i, c] of abrir.entries()) {
+    await anotar(`Abriendo el chat de ${c.comprador} (${i + 1} de ${abrir.length})…`)
     await pausa(3000, 7000)
     const error = await leerUno(tabId, c.comprador, c.publicacion)
     if (error) {
       fallos++
+      fallidos.push(`${c.comprador}: ${error}`)
       // Se cuenta en el sistema y el chat se reintenta en la próxima vuelta (nada se pierde en silencio).
       await api('chat', { comprador: c.comprador, publicacion: c.publicacion, error, ...relojPC() }).catch(() => {})
     }
   }
-  if (fallos) await anotar(`Bandeja leída: ${lista.filas.length} chats; ${fallos} no se pudieron abrir (se reintentan)`)
   await en(tabId, pgCerrarChats).catch(() => {})
+  const traidos = abrir.length - fallos
+  await anotar(`✓ Listo: bandeja leída (${lista.filas.length} chats)` +
+    (!abrir.length ? ', nada nuevo para traer' : traidos ? `, ${traidos} ${traidos === 1 ? 'chat traído' : 'chats traídos'}` : '') +
+    (fallos ? `; no se pudo: ${fallidos.join(' · ')} (se reintenta)` : ''))
 }
 
 /** Abre un chat y sube sus mensajes. Devuelve null si salió bien, o el motivo si no. */
@@ -197,8 +209,9 @@ async function leerUno(tabId, comprador, publicacion) {
 
 // ── Enviar una respuesta escrita en el sistema ───────────────────────────────
 async function enviar(m) {
-  const fallo = async error => { await api('resultado', { id: m.id, ok: false, error }).catch(() => {}); await anotar('No envié: ' + error) }
+  const fallo = async error => { await api('resultado', { id: m.id, ok: false, error }).catch(() => {}); await anotar(`✗ No salió la respuesta a ${m.comprador}: ${error}`) }
   try {
+    await anotar(`Escribiendo la respuesta a ${m.comprador}…`)
     const tabId = await pestana(true)
     if (!(await esperar(tabId, 20000, pgBandeja))) {
       if (await bloqueado(tabId)) return fallo('Facebook pidió verificación o iniciar sesión: la PC se detuvo')
@@ -240,7 +253,7 @@ async function enviar(m) {
       return fallo('Facebook no mostró el mensaje como enviado: revisa en Facebook si salió antes de reintentar')
     }
     await api('resultado', { id: m.id, ok: true })
-    await anotar('Respuesta enviada a ' + m.comprador)
+    await anotar(`✓ Respuesta enviada a ${m.comprador}`)
     // Con el chat abierto, de paso se suben sus mensajes (la respuesta queda con su fecha de Facebook).
     const msgs = await en(tabId, pgLeerChat, m.comprador).catch(() => null)
     if (msgs?.length) await api('chat', { comprador: m.comprador, publicacion: m.publicacion, mensajes: msgs, ...relojPC() }).catch(() => {})

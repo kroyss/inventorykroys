@@ -7,11 +7,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { Ventana } from '@/components/ui/Ventana'
 import { vistoNuevo } from '@/components/ui/Nuevo'
+import { ZIP_ASISTENTE } from '@/lib/asistenteMarketplace'
 import type { MarketplaceRespuesta } from '@/app/api/marketplace/route'
 import type { Candidata, EstadoFB, FilaFB, LlenadoFB } from '@/lib/marketplaceFB'
 
 const FUENTE = 'ecd-asistente-marketplace'
-const ZIP = '/descargas/asistente-marketplace.zip'
+const ZIP = ZIP_ASISTENTE
 const num = (n: number | null | undefined, moneda?: string | null) => n == null ? '—'
   : `${moneda === 'USD' || !moneda ? '$' : moneda + ' '}${n.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
 const fecha = (iso: string | null) => iso ? new Date(iso).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' }) : ''
