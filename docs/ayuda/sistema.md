@@ -805,12 +805,12 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
   Filtros: Por publicar · Publicadas · Quitadas; una quitada se puede **Volver a llevar** (se rearma desde ML).
   **Mensajes** (arriba, junto a Publicar): los chats de Marketplace para responder desde el sistema. Facebook tampoco deja
   leer ni responder Marketplace desde afuera, así que una **PC de Marketplace** (un Chrome con la sesión de Facebook y el
-  Asistente 0.2.5 o más nuevo, que nadie use; con uno más viejo la tarjeta de la PC avisa en rojo que hay que
+  Asistente 0.2.6 o más nuevo, que nadie use; con uno más viejo la tarjeta de la PC avisa en rojo que hay que
   actualizarlo, porque no trae los chats sin leer) se conecta con **«Conectar este Chrome»** abierto en esa misma PC (una sola PC
   por empresa; conectar otra desconecta la anterior). Cada 30 s le pregunta al sistema; cada ~4 min lee la bandeja de
   Marketplace (pestaña Venta) y abre, de a uno, con pausas y con la pestaña de Facebook al frente, los chats con algo que el
   sistema todavía no trajo (hasta 5 por vuelta; el que no se pudo abrir se reintenta en la vuelta siguiente y la tarjeta
-  dice cuáles no se pudieron leer y por qué, con clic para abrir ese chat) para traer sus mensajes; **Revisar ahora** la hace leer ya. La línea **Ahora** de la tarjeta muestra qué está haciendo la PC mientras trabaja («Pedido enviado · la PC lo toma en menos de 30 s» → «Leyendo la bandeja…» → «Abriendo el chat de X (1 de 2)…» → «✓ Listo: …»; al responder, «Escribiendo la respuesta a X…» → «✓ Respuesta enviada a X» o «✗ No salió…») y se actualiza sola cada pocos segundos (Asistente 0.2.5). Lo que se responde aquí queda **En cola** y la PC lo escribe y lo envía en
+  dice cuáles no se pudieron leer y por qué, con clic para abrir ese chat; Facebook carga solo los ~23 chats de arriba, así que para un chat pendiente que quedó más abajo la PC baja por la lista hasta encontrarlo, y si tras 3 vueltas no aparece deja de reintentarlo y queda en rojo «Ya no se reintenta») para traer sus mensajes; **Revisar ahora** la hace leer ya. La línea **Ahora** de la tarjeta muestra qué está haciendo la PC mientras trabaja («Pedido enviado · la PC lo toma en menos de 30 s» → «Leyendo la bandeja…» → «Abriendo el chat de X (1 de 2)…» → «✓ Listo: …»; al responder, «Escribiendo la respuesta a X…» → «✓ Respuesta enviada a X» o «✗ No salió…») y se actualiza sola cada pocos segundos (Asistente 0.2.6). Lo que se responde aquí queda **En cola** y la PC lo escribe y lo envía en
   Facebook (uno por vez, con pausas de persona), confirma que salió (**✓ Enviado**) o lo deja en rojo **No salió** con el
   motivo (**Reintentar** o **Descartar**; una que se estaba enviando y no se confirmó en 5 min queda en rojo para revisar
   en Facebook antes de reintentar, así no sale dos veces). **Nunca responde sola.** Filtros: Por responder (el último
@@ -2237,7 +2237,7 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   Marketplace (extensión de Chrome) llena título, precio, descripción y fotos, y la persona elige categoría y estado y toca
   Publicar (nunca publica solo). Precio de ML como punto de partida (en Marketplace no hay comisión), entero; la moneda la
   pone la cuenta de Facebook. Las publicadas que se agotan en ML salen en rojo para quitarlas.
-  **Mensajes**: la PC de Marketplace (Chrome con Facebook + Asistente 0.2.5, «Conectar este Chrome») lee la bandeja cada
+  **Mensajes**: la PC de Marketplace (Chrome con Facebook + Asistente 0.2.6, «Conectar este Chrome») lee la bandeja cada
   ~4 min y envía lo que se responde en el sistema (uno por vez, con pausas; ✓ Enviado / No salió con motivo). Nunca
   responde sola. Verificación o sesión cerrada = se detiene y avisa (pantalla + Telegram) hasta «Ya lo resolví».
   Instagram y Messenger de la página (mig. 224): misma bandeja, vía oficial de Meta (webhook), «Conectar con Facebook»,

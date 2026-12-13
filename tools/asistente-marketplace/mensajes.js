@@ -184,11 +184,27 @@ async function revisar() {
     (fallos ? `; no se pudo: ${fallidos.join(' · ')} (se reintenta)` : ''))
 }
 
+/** 0.2.6 (13-12): Facebook carga ~23 chats y el resto al bajar. Si el chat no está en lo cargado, baja de a poco (con
+ *  pausas, como una persona) hasta encontrarlo; se rinde si la lista deja de crecer o tras 12 bajadas. */
+async function abrirBuscando(tabId, comprador, publicacion) {
+  let filas = -1, quietas = 0
+  for (let i = 0; i < 13; i++) {
+    if (await en(tabId, pgAbrirChat, comprador, publicacion).catch(() => false)) return true
+    if (i === 12) break
+    const n = await en(tabId, pgBajar).catch(() => 0)
+    quietas = n === filas ? quietas + 1 : 0
+    if (quietas >= 2) break   // ya no carga más: el chat no está
+    filas = n
+    await pausa(1200, 2500)
+  }
+  return false
+}
+
 /** Abre un chat y sube sus mensajes. Devuelve null si salió bien, o el motivo si no. */
 async function leerUno(tabId, comprador, publicacion) {
   await en(tabId, pgCerrarChats).catch(() => {})
-  const ok = await en(tabId, pgAbrirChat, comprador, publicacion).catch(() => false)
-  if (!ok) return 'No encontré el chat en la bandeja de Facebook'
+  const ok = await abrirBuscando(tabId, comprador, publicacion)
+  if (!ok) return 'No apareció en la bandeja de Facebook (ni bajando por la lista)'
   if (!(await esperar(tabId, 12000, pgCaja, comprador))) {
     return (await en(tabId, pgBloqueo).catch(() => null)) ? 'Facebook pidió verificación o iniciar sesión' : 'Facebook no abrió la ventanita del chat'
   }
@@ -219,7 +235,7 @@ async function enviar(m) {
     }
     await en(tabId, pgCerrarChats)
     await pausa(1500, 3500)
-    if (!(await en(tabId, pgAbrirChat, m.comprador, m.publicacion))) return fallo('No encontré este chat en la bandeja de Facebook (puede estar más abajo)')
+    if (!(await abrirBuscando(tabId, m.comprador, m.publicacion))) return fallo('No apareció este chat en la bandeja de Facebook (ni bajando por la lista)')
     if (!(await esperar(tabId, 12000, pgCaja, m.comprador))) return fallo('El chat no abrió el cuadro para escribir')
     // 0.2.1: la pestaña al frente (PC dedicada): el cuadro de Facebook solo toma el texto con el foco de verdad.
     await alFrente(tabId)
@@ -325,6 +341,16 @@ function pgAbrirChat(comprador, publicacion) {
       return null
     }).filter(Boolean)
   }
+}
+
+/** Baja por la bandeja para que Facebook cargue más chats. Devuelve cuántas filas hay cargadas. */
+function pgBajar() {
+  const main = document.querySelector('[role="main"]')
+  if (!main) return 0
+  const filas = main.querySelectorAll('div[role="button"]:not([aria-label])')
+  filas[filas.length - 1]?.scrollIntoView({ block: 'end' })
+  window.scrollBy(0, 600)
+  return filas.length
 }
 
 /** El cuadro para escribir del chat de este comprador (la ventanita de chat de abajo a la derecha). */

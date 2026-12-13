@@ -16,6 +16,11 @@ import { puede } from '@/lib/permisos'
 export const REVISAR_CADA_MIN = 4
 /** Chats que se abren por lectura (cada uno se abre con pausas: no más que esto para parecer persona). */
 export const ABRIR_POR_RONDA = 5
+/** 13-12 (0.2.6): un chat que ya no está arriba en la bandeja (Facebook carga ~23 y el resto al bajar) se busca bajando;
+ *  si después de estos intentos no aparece, deja de reintentarse y queda en rojo con su motivo. */
+export const REINTENTOS_FUERA = 3
+/** «En la bandeja que leyó la PC»: guardarBandeja toca actualizado_at de cada fila que ve (se lee cada ~4 min). */
+const SQL_VISTO_RECIEN = `actualizado_at > NOW() - INTERVAL '10 minutes'`
 /** Una respuesta «enviando» que el asistente no confirmó en esto queda en fallo (nunca se reenvía sola: podría duplicarse). */
 export const ENVIANDO_MAX_MIN = 5
 /** Sin latido en esto, la PC se muestra como apagada (y se avisa por Telegram). */
@@ -110,8 +115,8 @@ export interface EstadoPC {
   actividad: string | null
   actividad_at: string | null
   pedido_at: string | null
-  /** Los chats que la PC no pudo abrir, con su motivo (para nombrarlos en la tarjeta). */
-  fallidos: { id: number; comprador: string; error: string | null }[]
+  /** Los chats que la PC no pudo abrir, con su motivo (para nombrarlos en la tarjeta); reintenta = se vuelve a probar. */
+  fallidos: { id: number; comprador: string; error: string | null; reintenta: boolean }[]
 }
 
 export async function estadoPC(db: Pool): Promise<EstadoPC> {
@@ -122,12 +127,12 @@ export async function estadoPC(db: Pool): Promise<EstadoPC> {
   if (!p) return { conectada: false, estado: 'nueva', detalle: null, estado_at: null, latido_at: null, revisado_at: null, version: null, pausada: false, apagada: true,
     por_leer: 0, sin_poder_leer: 0, error_lectura: null, actividad: null, actividad_at: null, pedido_at: null, fallidos: [] }
   const { rows: [l] } = await db.query(
-    `SELECT COUNT(*) FILTER (WHERE resumen_leido IS DISTINCT FROM resumen)::int AS por_leer,
-            COUNT(*) FILTER (WHERE resumen_leido IS DISTINCT FROM resumen AND fallos_lectura > 0)::int AS sin_poder_leer,
+    `SELECT COUNT(*) FILTER (WHERE resumen_leido IS DISTINCT FROM resumen AND (${SQL_VISTO_RECIEN} OR fallos_lectura < ${REINTENTOS_FUERA}))::int AS por_leer,
+            COUNT(*) FILTER (WHERE resumen_leido IS DISTINCT FROM resumen AND fallos_lectura > 0 AND (${SQL_VISTO_RECIEN} OR fallos_lectura < ${REINTENTOS_FUERA}))::int AS sin_poder_leer,
             (ARRAY_AGG(error_lectura ORDER BY actualizado_at DESC) FILTER (WHERE fallos_lectura > 0 AND resumen_leido IS DISTINCT FROM resumen))[1] AS error_lectura
      FROM fb_chats WHERE resumen IS NOT NULL AND canal = 'marketplace'`)
   const { rows: fallidos } = await db.query(
-    `SELECT id, comprador, error_lectura AS error FROM fb_chats
+    `SELECT id, comprador, error_lectura AS error, (${SQL_VISTO_RECIEN} OR fallos_lectura < ${REINTENTOS_FUERA}) AS reintenta FROM fb_chats
      WHERE canal = 'marketplace' AND resumen IS NOT NULL AND fallos_lectura > 0 AND resumen_leido IS DISTINCT FROM resumen
      ORDER BY actualizado_at DESC LIMIT 5`)
   const iso = (v: Date | null) => v ? new Date(v).toISOString() : null
@@ -173,10 +178,13 @@ export async function guardarBandeja(db: Pool, filas: FilaBandeja[]) {
       [clave, f.comprador.slice(0, 120), f.publicacion.slice(0, 200), f.resumen.slice(0, 500), f.no_leido, f.espera || f.no_leido, i])
   }
   if (!claves.length) return []
+  // 13-12 (0.2.6): también los pendientes que ya no están arriba (Miguel, Aly: Facebook solo carga ~23 sin bajar); la PC
+  // baja por la lista hasta encontrarlos. Primero los que se ven; los de afuera hasta REINTENTOS_FUERA intentos.
   const { rows } = await db.query(
     `SELECT comprador, publicacion FROM fb_chats
-     WHERE clave = ANY($1) AND resumen_leido IS DISTINCT FROM resumen
-     ORDER BY no_leido DESC, fallos_lectura, orden LIMIT $2`, [claves, ABRIR_POR_RONDA])
+     WHERE canal = 'marketplace' AND resumen IS NOT NULL AND resumen_leido IS DISTINCT FROM resumen
+       AND (clave = ANY($1) OR fallos_lectura < ${REINTENTOS_FUERA})
+     ORDER BY (clave = ANY($1)) DESC, no_leido DESC, fallos_lectura, orden LIMIT $2`, [claves, ABRIR_POR_RONDA])
   return rows as { comprador: string; publicacion: string }[]
 }
 

@@ -20,7 +20,7 @@ const CANAL = {
 
 const FUENTE = 'ecd-asistente-marketplace'
 // 13-12: 0.2.2 saltaba los chats sin leer (rótulo «No leído»); 0.2.3 no abría chats cuyo nombre cambia en la ventanita;
-// 0.2.5 cuenta en qué paso está (línea «Ahora» de la tarjeta, mig. 225).
+// 0.2.5 cuenta en qué paso está (línea «Ahora» de la tarjeta, mig. 225); 0.2.6 baja por la lista para encontrar chats viejos.
 const VERSION_MINIMA = ASISTENTE_VERSION
 const RAPIDO_MS = 4_000   // mientras la PC trabaja (o hay un «Revisar ahora» sin tomar), la tarjeta se refresca más seguido
 const CADA_MS = 15_000
@@ -458,16 +458,16 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
           <p className="font-medium text-neutral-900">{titulo}</p>
           <p className="text-sm text-neutral-700">{detalle}</p>
           {!bloqueo && !pc.pausada && !pc.apagada && <LineaAhora pc={pc} />}
-          {pc.sin_poder_leer > 0 && (
+          {(pc.fallidos.length > 0 || pc.sin_poder_leer > 0) && (
             <div className="mt-1 text-sm text-red-700">
               {pc.fallidos.length ? pc.fallidos.map(f => (
                 <p key={f.id}>
                   No se pudo leer el chat de{' '}
                   <button onClick={() => onAbrirChat(f.id)} className="font-medium underline hover:text-red-900">{f.comprador}</button>
-                  {f.error ? `: ${f.error}` : ''}.
+                  {f.error ? `: ${f.error}` : ''}.{' '}
+                  <span className="text-xs text-red-600">{f.reintenta ? 'Se reintenta en cada vuelta.' : 'Ya no se reintenta (ábrelo en Facebook en la PC).'}</span>
                 </p>
-              )) : <p>{pc.sin_poder_leer === 1 ? '1 chat no se pudo leer' : `${pc.sin_poder_leer} chats no se pudieron leer`}{pc.error_lectura ? `: ${pc.error_lectura}` : ''}.</p>}
-              <p className="text-xs text-red-600">Se reintenta en cada vuelta.</p>
+              )) : <p>{pc.sin_poder_leer === 1 ? '1 chat no se pudo leer' : `${pc.sin_poder_leer} chats no se pudieron leer`}{pc.error_lectura ? `: ${pc.error_lectura}` : ''}. Se reintenta en cada vuelta.</p>}
             </div>
           )}
           {pc.por_leer > pc.sin_poder_leer && (
