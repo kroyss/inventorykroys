@@ -1,4 +1,4 @@
-import { PaginaLegal, Seccion, LEGAL_TELEGRAM } from '@/components/legal/PaginaLegal'
+import { PaginaLegal, Seccion, LEGAL_TELEGRAM, LEGAL_CORREO, LEGAL_TITULAR } from '@/components/legal/PaginaLegal'
 
 // Política de privacidad general (21-11-2026): pública, sin sesión (proxy.ts "privacidad$"). La pide Meta para la
 // publicidad (enlace en la bio y anuncios que llevan a /registro, con píxel). La de la extensión de Chrome sigue en
@@ -29,6 +29,17 @@ export default function Privacidad() {
           Cuando conectas tu cuenta de MercadoLibre, el sistema lee lo necesario para darte el servicio: tus
           publicaciones, ventas, preguntas, mensajes y envíos. Nunca vemos tu contraseña de MercadoLibre: la conexión
           se hace con el permiso oficial de MercadoLibre y puedes quitarlo cuando quieras.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="Instagram, Messenger y WhatsApp">
+        <p>
+          Si conectas tu página de Facebook, tu Instagram o tu WhatsApp, el sistema recibe los mensajes que te escriben tus
+          clientes y envía las respuestas que tú o tu equipo escriben, para que atiendas todo desde un mismo lugar.
+          Guardamos el nombre que muestra cada persona, sus mensajes y las fotos o archivos que envíe, solo para
+          mostrártelos. No los usamos para publicidad ni los compartimos con nadie. Puedes desconectar cada cuenta cuando
+          quieras desde el sistema (Mensajes → Desconectar) o desde la configuración de Facebook (Integraciones
+          comerciales).
         </p>
       </Seccion>
 
@@ -68,12 +79,20 @@ export default function Privacidad() {
         </ul>
       </Seccion>
 
-      <Seccion titulo="Cuánto tiempo los guardamos y cómo borrarlos">
-        <p>
-          Mientras tu cuenta exista. Puedes pedirnos que borremos tu cuenta y tus datos cuando quieras: los eliminamos
-          en un plazo de 30 días.
-        </p>
-      </Seccion>
+      <section id="borrar-datos">
+        <Seccion titulo="Cuánto tiempo los guardamos y cómo borrarlos">
+          <p>
+            Mientras tu cuenta exista. Puedes pedirnos que borremos tu cuenta y tus datos cuando quieras: los eliminamos
+            en un plazo de 30 días.
+          </p>
+          <p>
+            Para pedir que borremos tus datos, escribe a{' '}
+            <a href={`mailto:${LEGAL_CORREO}`} className="text-emerald-700 underline">{LEGAL_CORREO}</a> o por Telegram.
+            Al desconectar una cuenta de Meta dejamos de recibir sus mensajes, y los guardados se borran junto con tu
+            cuenta o cuando lo pidas, en un plazo de 30 días.
+          </p>
+        </Seccion>
+      </section>
 
       <Seccion titulo="Asistente de envíos (extensión de Chrome)">
         <p>
@@ -83,6 +102,13 @@ export default function Privacidad() {
       </Seccion>
 
       <Seccion titulo="Contacto">
+        <p>
+          El Comerciante Digital es una marca de {LEGAL_TITULAR} · Chía, Colombia.
+        </p>
+        <p>
+          Por correo:{' '}
+          <a href={`mailto:${LEGAL_CORREO}`} className="text-emerald-700 underline">{LEGAL_CORREO}</a>
+        </p>
         <p>
           Por Telegram:{' '}
           <a href={`https://t.me/${LEGAL_TELEGRAM}`} className="text-emerald-700 underline" target="_blank" rel="noreferrer">

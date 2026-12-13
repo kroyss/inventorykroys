@@ -1,0 +1,203 @@
+# Solicitud a Meta: verificación del negocio, revisión de la app y WhatsApp
+
+Preparado el 13-12-2026. **[Ambos]**: la app «ECD Mensajes» es una sola para toda la plataforma. Para SolucionesMC no cambia
+nada hasta el último paso, y los clientes de Venezuela y Colombia la usarían igual.
+
+**Para qué sirve:**
+- Hoy Instagram y Messenger solo reciben mensajes de personas con rol en la app, es decir, del dueño.
+- Al terminar, entran los mensajes de **cualquier cliente**: los compradores de los clientes de la plataforma.
+- Además, WhatsApp con coexistencia se hace **sin socio pago**.
+
+Orden: **A → B → C → D**. Cada paso necesita el anterior.
+
+## Lo que dicen Meta y quienes ya pasaron por esto (investigado el 13-12)
+
+**Reglas oficiales que cambian el plan:**
+- **«Access Verification» se eliminó el 09-10-2026.** Para ser proveedor de tecnología (Tech Provider) ya no hace falta
+  ese formulario aparte. Sigue siendo obligatorio el **negocio verificado** para tocar datos de otros negocios.
+- **Revisión de la app:**
+  - **Un video por permiso**, en 1080p o más, que muestre al usuario **concediendo** el permiso y **usándolo**.
+    Interfaz en inglés o con subtítulos. No hace falta audio. Un permiso sin video no se aprueba.
+  - **Descripción propia por permiso**: no copiar y pegar el mismo texto.
+  - Por cada permiso, **al menos una llamada exitosa a la API en los 30 días previos** al envío. Ya las tenemos, porque
+    usamos Instagram y Messenger con tu cuenta. No hay que dejar de usarlo antes de enviar.
+  - Meta prueba con **sus propias cuentas**: no se dan tus claves personales, solo instrucciones de cómo entrar y probar.
+  - Si el revisor no puede entrar a la app, **se rechaza todo el envío**.
+  - Pedir permisos que no se usan es «motivo común de rechazo».
+  - Decisión en **~1 semana**. Como mucho 3 envíos en curso a la vez.
+- **Política de privacidad:** dirección pública y accesible, que diga qué datos, para qué y **cómo pedir el borrado**. En
+  la configuración básica de la app es obligatorio poner una dirección de instrucciones de borrado o el aviso automático.
+- **Messenger e Instagram:** las respuestas van dentro de las **24 h** desde el último mensaje del cliente. «Human agent»
+  (7 días para responder a mano) es un **permiso aparte**: no pedirlo en el primer envío.
+- **WhatsApp (Tech Provider):**
+  - La revisión pide **2 videos**: (a) un mensaje enviado desde la app que llega al WhatsApp del cliente y (b) **crear una
+    plantilla** desde la app. Se puede reemplazar por una grabación de la prueba de la API («API Setup») o de WhatsApp
+    Manager. Esto importa porque nosotros no vamos a tener pantalla de plantillas.
+  - Coexistencia:
+    - Requiere **WhatsApp Business 2.24.17 o más**. El WhatsApp **personal no entra**: hay que pasarlo a Business.
+    - Trae **6 meses** de chats, si se acepta compartir el historial dentro de las 24 h.
+    - Los **grupos no se sincronizan**.
+    - Los mensajes que mandás desde el teléfono siguen gratis y sin ventana de 24 h.
+  - **Países:** Meta ya no publica una lista. El propio registro avisa si un número no se puede. Venezuela (+58) y
+    Colombia no aparecen ni incluidos ni excluidos en ningún lado, así que hay que **probar con un número**.
+  - Registro integrado: las versiones v2 y v3 se dieron de baja el 15-10-2026. Hay que usar **v4**.
+
+**Experiencia de otros:**
+- **Reddit no se puede leer con mis herramientas** (bloquea el acceso automático, también desde tu Chrome). Lo de abajo
+  sale de foros de desarrolladores, la comunidad de Shopify, GitHub y guías de agencias que tramitan revisiones.
+- **Verificación como persona natural:**
+  - Las opiniones se dividen. Les va bien a quienes tienen un **registro oficial** que Meta pueda cotejar (tu matrícula
+    mercantil lo es). Les va mal a quienes no tienen registro: un vendedor británico sin número de empresa quedó trabado.
+  - Rechazo más común: **el nombre no coincide**. Hay que poner el nombre **legal**, nunca el comercial, si el comercial
+    no figura en los papeles.
+  - Elegir mal el tipo de negocio provoca un rechazo automático.
+  - Documentos cortados o borrosos se rechazan.
+  - Verificar el **dominio antes** de enviar.
+  - No reenviar los mismos papeles 5 o 6 veces: si se rechaza, se corrige el dato o se pide ayuda a soporte.
+- **Revisión de la app:**
+  - El **video** es lo que más rechaza: «no muestra la experiencia de punta a punta» (política 1.6).
+  - Funciona: un video por permiso, con subtítulos tipo «ahora el vendedor elige su página», partiendo del **login →
+    pantalla de permisos de Meta → el permiso en uso**.
+  - Que el texto del caso de uso diga **exactamente** lo que se ve en el video.
+  - Mostrar una conversación **real de atención al cliente** (cliente pregunta → vendedor responde), no un mensaje suelto.
+  - El aviso de mensajes nuevos (webhook) tiene que estar funcionando. El nuestro ya funciona.
+- **WhatsApp:**
+  - Error típico: el registro funciona para el dueño y no para clientes porque falta el acceso avanzado de los 2 permisos.
+  - En coexistencia hay casos de «Error while pairing» justo después del QR, por la configuración del registro integrado.
+
+**Técnica más efectiva (lo que hacemos):**
+1. Dominio verificado → negocio verificado → recién ahí la revisión de la app.
+2. **Dos envíos separados**:
+   - Primero Instagram y Messenger, que es lo más simple y ya funciona.
+   - Con eso aprobado, WhatsApp.
+   - Si uno se rechaza, no arrastra al otro.
+3. Pedir **solo** los permisos que el código usa. Hoy usa los 7 de la tabla de abajo, y ninguno sobra.
+4. Grabar con la cuenta **Demo**, en inglés, 1080p, un video por permiso, con subtítulos.
+5. Dejar al revisor una forma de entrar que no falle: usuario de prueba en el sistema, con Instagram y Messenger de prueba
+   ya conectados, más instrucciones paso a paso.
+6. Antes de enviar: política de privacidad con la parte de Meta y el borrado, más la dirección de instrucciones de
+   borrado cargada en la app.
+
+---
+
+## A. Papeles (el dueño)
+
+| # | Qué | Estado |
+|---|-----|--------|
+| A1 | Matrícula mercantil de persona natural (Cámara de Comercio de Bogotá) **renovada en 2026** | por confirmar |
+| A2 | **Certificado de matrícula nuevo**, sacado como mucho unos días antes de enviar. El que hay es del 28-01-2025 y está vencido para Meta | falta |
+| A3 | **RUT** actualizado en PDF, con la **misma dirección** que el certificado | falta |
+| A4 | Acceso al **teléfono comercial** del certificado, porque Meta manda el código de confirmación ahí | por confirmar |
+
+Revisión antes de enviar (Claude): comparar **letra por letra** nombre legal, dirección y teléfono entre el certificado,
+el RUT y lo que se escribe en Meta.
+
+## B. Lo público que Meta mira (propuestas: el dueño aprueba cada texto antes)
+
+**B1. Pie de la web** (en todas las páginas públicas). Propuesta:
+> El Comerciante Digital es una marca de **[nombre legal tal cual el certificado]** · Chía, Colombia · info@elcomerciantedigital.com
+
+**B2. Política de privacidad** (`/privacidad`): le falta lo de Meta. Propuesta de sección nueva:
+> **Instagram, Messenger y WhatsApp.** Si conectas tu página de Facebook, tu Instagram o tu WhatsApp, el sistema recibe los
+> mensajes que te escriben tus clientes y envía las respuestas que tú o tu equipo escriben, para que atiendas todo desde un
+> mismo lugar. Guardamos el nombre que muestra cada persona, sus mensajes y las fotos o archivos que envíe, solo para
+> mostrártelos. No los usamos para publicidad ni los compartimos con nadie. Puedes desconectar cada cuenta cuando quieras
+> desde el sistema (Mensajes → Desconectar) o desde la configuración de Facebook (Integraciones comerciales).
+
+Y en «Cuánto tiempo los guardamos y cómo borrarlos», agregar:
+> Para pedir que borremos tus datos, escribe a info@elcomerciantedigital.com o por Telegram. Al desconectar una cuenta de
+> Meta dejamos de recibir sus mensajes, y los guardados se borran junto con tu cuenta o cuando lo pidas, en un plazo de 30 días.
+
+En «Contacto», sumar el correo, además de Telegram.
+
+**B3. Página de instrucciones de borrado** (Meta pide una dirección). Puede ser `/privacidad#borrar-datos`, la misma
+sección de B2. Más adelante, opcional: el aviso automático de Meta cuando alguien quita la app («deauthorize»/«data
+deletion callback»).
+
+**B4. Verificar el dominio** `elcomerciantedigital.com` en el portafolio: Meta da un registro TXT y se agrega en Cloudflare
+(DNS). Lo hace el dueño con guía, o Claude con su OK.
+
+## C. Verificación del negocio (el dueño, con guía)
+
+1. business.facebook.com → portafolio **Comerciante Digital** → Configuración → **Centro de seguridad** → Iniciar verificación.
+2. País: **Colombia**. Nombre legal: **exacto** como el certificado. Dirección, teléfono y web: `https://elcomerciantedigital.com`.
+3. Documento: el **certificado de matrícula** (A2). Si pide dirección o teléfono aparte, el **RUT** (A3).
+4. Confirmar con el código, por teléfono (A4) o por el dominio (B4).
+5. Esperar de unos días a 2 semanas. Si lo rechazan, el motivo casi siempre es que un dato no coincide. Se corrige y se reenvía.
+
+El nombre visible sigue siendo «Comerciante Digital» y la app sigue siendo «ECD Mensajes». Visto el 13-12: la pantalla
+de «Conectar con Facebook» solo muestra «ECD Mensajes». **Antes de abrir a clientes, repetir esa prueba.**
+
+## D. Revisión de la app y WhatsApp (después de C)
+
+### D1. Ajustes de la app (developers.facebook.com → ECD Mensajes)
+- Ícono de 1024×1024, categoría «Mensajería empresarial» o similar, dominio de la app, política de privacidad
+  (`/privacidad`), condiciones (`/terminos`), instrucciones de borrado (B3) y correo de contacto.
+- Vincular la app al portafolio verificado (Configuración básica → Verificación).
+
+### D2. Revisión de la app: «acceso avanzado» para Instagram y Messenger de clientes
+Permisos (los 7 de la configuración «Mensajes ECD»). Justificaciones en inglés, porque los revisores trabajan en inglés:
+
+| Permiso | Justificación (en inglés, para el formulario) |
+|---|---|
+| `pages_show_list` | After the seller logs in, we list their Facebook Pages so they can choose which Page to connect to their inbox. |
+| `pages_manage_metadata` | We subscribe the selected Page to our webhook so new Messenger and Instagram messages reach the seller's inbox in real time. |
+| `pages_messaging` | Sellers read and answer their customers' Messenger conversations from our unified inbox. Messages are only sent when the seller writes a reply. |
+| `pages_read_engagement` | Needed to read the Page's basic info (name, picture) and the conversation participants shown in the inbox. |
+| `instagram_basic` | We read the connected Instagram professional account's username and picture to label the conversations in the inbox. |
+| `instagram_manage_messages` | Sellers read and answer Instagram Direct messages from their customers in the same inbox. Replies are written by the seller. |
+| `business_management` | Required by Facebook Login for Business to access the Pages and Instagram accounts that belong to the seller's business portfolio. |
+
+**Videos** (**uno por permiso**, 1080p, en inglés o con subtítulos; con la cuenta **Demo**, nunca con datos reales). Guion base:
+1. Iniciar sesión en El Comerciante Digital con la cuenta Demo → Publicaciones → Marketplace → Mensajes.
+2. Tocar «Conectar con Facebook» → pantalla de Meta → elegir la página y el Instagram de prueba → Continuar.
+3. Volver al sistema: tarjeta «Instagram y Messenger conectados».
+4. Desde otro teléfono, escribir a la página por Messenger y a Instagram por Direct → los mensajes aparecen en la bandeja.
+5. Responder desde el sistema → la respuesta llega al teléfono.
+6. «Desconectar», para mostrar que el vendedor lo controla.
+- Pantalla en inglés si es posible, o con subtítulos. Duración: 2 a 4 minutos.
+- Para el revisor: usuario y clave de **prueba** de la cuenta Demo, más instrucciones.
+
+### D3. WhatsApp con coexistencia (proveedor de tecnología, «Tech Provider»)
+1. Agregar el producto **WhatsApp** a la app y pedir los permisos `whatsapp_business_management` y
+   `whatsapp_business_messaging`. Videos: un mensaje que sale del sistema y llega al WhatsApp, y la creación de una
+   plantilla (grabada desde «API Setup» o WhatsApp Manager).
+2. Pasar la app a **Tech Provider** desde el panel. Desde el 09-10-2026 ya no hay «Access Verification» aparte.
+3. **Antes de programar nada:** probar un número +58 en el registro integrado para confirmar que Venezuela admite
+   coexistencia.
+4. Desarrollo en el sistema (Claude):
+   - **Registro integrado** (Embedded Signup v4) con la opción **«WhatsApp Business app» (coexistencia)**: el usuario
+     escanea un QR y su número sigue en el teléfono.
+   - Webhook de mensajes de WhatsApp en la misma bandeja: «WhatsApp» como otra red, con el número en cada chat.
+   - Respuesta solo dentro de las 24 h desde el último mensaje del cliente. Pasadas las 24 h, WhatsApp exige una
+     plantilla aprobada, así que se avisa en pantalla.
+   - Migración nueva para los números de WhatsApp y su token cifrado.
+5. Los 4 números del dueño (3 Business + 1 personal). Antes de conectarlo, el personal se pasa a **WhatsApp Business**
+   en el mismo teléfono.
+6. Costo: solo mensajes de Meta (1.000 respuestas gratis por número al mes). Sin socio pago.
+
+---
+
+**Pendiente de decidir (el dueño):** los textos de B1 y B2, y si el sistema lleva `[nombre legal]` o «Ventas Kroys» junto a
+la marca. Meta verifica a la persona; «Ventas Kroys» es su establecimiento.
+
+---
+
+**Fuentes (13-12-2026):**
+- Meta:
+  - App Review: guía de envío y proceso.
+  - Business Verification.
+  - Blog del 09-10-2026 «Retiring Access Verification for Tech Provider Apps».
+  - Get started for Tech Providers.
+  - Coexistencia (onboarding-business-app-users).
+  - Política de Messenger.
+  - Condiciones de la plataforma (secciones 3.d y 4).
+  - Callback de eliminación de datos.
+  - Referencia de permisos instagram_manage_messages y pages_messaging.
+- Otros:
+  - Elma, ask4lead y Reverbico (rechazos de verificación de autónomos).
+  - Comunidad Shopify (autónomo sin registro).
+  - singhamandeep y woopsocial (rechazos de revisión de la app).
+  - jabee.ai (registro integrado v4).
+  - Discusión de Chatwoot en GitHub (errores de coexistencia).
+  - chakrahq (países de coexistencia, sin lista oficial).

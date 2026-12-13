@@ -1,3 +1,4 @@
+import { LineaTitular } from '@/components/legal/PaginaLegal'
 import { TELEGRAM_DESPEGUE } from '@/lib/despegue'
 import { connection } from 'next/server'
 import { currentDate } from '@/lib/tz'
@@ -268,6 +269,7 @@ export default async function PreciosPage() {
         {' · '}<a href="/guias" className="inline-block py-1.5 hover:text-neutral-700">Guías</a>
         {' · '}<a href={`${APP}/terminos`} className="inline-block py-1.5 hover:text-neutral-700">Términos</a>
         {' · '}<a href={`${APP}/privacidad`} className="inline-block py-1.5 hover:text-neutral-700">Privacidad</a>
+        <LineaTitular />
       </footer>
     </div>
   )

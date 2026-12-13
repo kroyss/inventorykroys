@@ -1,6 +1,19 @@
 // Formato común de las páginas legales públicas (/privacidad, /terminos; 21-11-2026). Texto simple, sin sesión.
-export const LEGAL_ACTUALIZADA = '21 de noviembre de 2026'
+export const LEGAL_ACTUALIZADA = '13 de diciembre de 2026'
 export const LEGAL_TELEGRAM = 'elcomerciantedigital'
+/** Titular legal (13-12-2026, verificación de Meta): tal cual el certificado de matrícula mercantil (persona natural, Colombia). */
+export const LEGAL_TITULAR = 'Marcos Enrique Contreras Gonzalez'
+export const LEGAL_CORREO = 'info@elcomerciantedigital.com'
+
+/** Línea del pie de las páginas públicas: quién está detrás de la marca (Meta coteja el nombre legal con la web). */
+export function LineaTitular({ className = 'mt-2' }: { className?: string }) {
+  return (
+    <p className={`px-5 text-[11px] leading-relaxed ${className}`}>
+      El Comerciante Digital es una marca de {LEGAL_TITULAR} · Chía, Colombia ·{' '}
+      <a href={`mailto:${LEGAL_CORREO}`} className="hover:underline">{LEGAL_CORREO}</a>
+    </p>
+  )
+}
 
 export function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
@@ -27,6 +40,7 @@ export function PaginaLegal({ titulo, children }: { titulo: string; children: Re
           <a href="/terminos" className="hover:text-neutral-700">Términos</a>
           <span className="mx-2">·</span>
           <a href="/registro" className="hover:text-neutral-700">Prueba gratis</a>
+          <LineaTitular />
         </footer>
       </div>
     </main>

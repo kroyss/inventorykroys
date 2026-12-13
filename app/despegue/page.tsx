@@ -3,7 +3,7 @@ import {
   COMUNIDAD_TELEGRAM, PLAYLIST_PORTADA, PRECIO, cifrasRadar, portadaSerie, PRECIO_DESPUES, TEMAS, TELEGRAM_DESPEGUE, CASO_FINAL,
 } from '@/lib/despegue'
 import { BotonCupo, MedirVista, VideoSerie } from '@/components/despegue/DespegueCliente'
-import { LineaLegal } from '@/components/legal/PaginaLegal'
+import { LineaLegal, LineaTitular } from '@/components/legal/PaginaLegal'
 import { metaPublica } from '@/lib/seo'
 
 // 02-12 (posicionamiento web): canónica en la raíz y vista previa al compartir (lib/seo.tsx).
@@ -325,6 +325,7 @@ export default async function DespeguePage() {
         <span className="mx-2">·</span>© {anio} El Comerciante Digital
         <span className="mx-2">·</span><a href="https://app.elcomerciantedigital.com/terminos" className="hover:text-neutral-700">Términos</a>
         <span className="mx-2">·</span><a href="https://app.elcomerciantedigital.com/privacidad" className="hover:text-neutral-700">Privacidad</a>
+        <LineaTitular />
       </footer>
 
       {/* En celular, el botón siempre a mano (la mayoría entra desde el teléfono). */}

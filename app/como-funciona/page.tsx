@@ -1,3 +1,4 @@
+import { LineaTitular } from '@/components/legal/PaginaLegal'
 import { CREDITOS_PRUEBA, CUENTAS_INCLUIDAS } from '@/lib/planes'
 import { metaPublica, JsonLd, ldMigas, ldPreguntas, APP, TELEGRAM, REDES } from '@/lib/seo'
 import { ETIQUETA_INVENTARIO, INVENTARIO_BASICO, TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
@@ -316,6 +317,7 @@ export default function ComoFuncionaPage() {
         {' · '}<a href={`${APP}/terminos`} className="inline-block py-1.5 hover:text-neutral-700">Términos</a>
         {' · '}<a href={`${APP}/privacidad`} className="inline-block py-1.5 hover:text-neutral-700">Privacidad</a>
         <p className="mx-auto mt-2 max-w-xl px-5 text-[11px]">No somos parte de MercadoLibre. MercadoLibre y MercadoEnvíos son marcas de sus dueños.</p>
+        <LineaTitular />
       </footer>
     </div>
   )

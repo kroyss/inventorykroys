@@ -1,3 +1,4 @@
+import { LineaTitular } from '@/components/legal/PaginaLegal'
 import { SITIO, APP, REDES } from '@/lib/seo'
 
 // Cabecera y pie de las guías públicas (02-12-2026). Mismo estilo que /inicio y /precios.
@@ -56,6 +57,7 @@ export function Pie() {
       <p className="mx-auto mt-3 max-w-xl px-5 text-[11px] leading-relaxed text-neutral-400">
         No somos parte de MercadoLibre. MercadoLibre y MercadoEnvíos son marcas de sus dueños; las usamos solo para describir con qué trabajan nuestras herramientas.
       </p>
+      <LineaTitular />
     </footer>
   )
 }

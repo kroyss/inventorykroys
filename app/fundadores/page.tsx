@@ -1,3 +1,4 @@
+import { LineaTitular } from '@/components/legal/PaginaLegal'
 import { connection } from 'next/server'
 import { dbGlobal } from '@/lib/db'
 import { currentDate } from '@/lib/tz'
@@ -96,6 +97,7 @@ function FundadoresConcluido() {
       </section>
       <footer className="border-t border-white/10 py-6 text-center text-xs text-neutral-500">
         © {anio} El Comerciante Digital · Todos los derechos reservados
+        <LineaTitular />
       </footer>
     </div>
   )
@@ -388,6 +390,7 @@ export default async function FundadoresPage({ searchParams }: { searchParams: P
 
       <footer className="border-t border-neutral-200 py-6 text-center text-xs text-neutral-400">
         © {anio} El Comerciante Digital · Todos los derechos reservados
+        <LineaTitular />
       </footer>
     </div>
   )

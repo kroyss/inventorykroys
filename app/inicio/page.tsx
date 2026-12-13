@@ -1,3 +1,4 @@
+import { LineaTitular } from '@/components/legal/PaginaLegal'
 import { connection } from 'next/server'
 import { COMUNIDAD_TELEGRAM, cifrasRadar, TELEGRAM_DESPEGUE, PRECIO, PRECIO_DESPUES, CASO_FINAL } from '@/lib/despegue'
 import { CREDITOS_PRUEBA, ESCALONES, PLANES, PRECIO_DESDE, RADAR_PRO, precioRadarMes } from '@/lib/planes'
@@ -339,6 +340,7 @@ export default async function InicioPage() {
         © {anio} El Comerciante Digital · <a href={LOGIN} className="inline-block py-1.5 hover:text-neutral-700">Entrar</a>
         {' · '}<a href="https://app.elcomerciantedigital.com/terminos" className="inline-block py-1.5 hover:text-neutral-700">Términos</a>
         {' · '}<a href="https://app.elcomerciantedigital.com/privacidad" className="inline-block py-1.5 hover:text-neutral-700">Privacidad</a>
+        <LineaTitular />
       </footer>
     </div>
   )
