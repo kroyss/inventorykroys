@@ -1,4 +1,4 @@
-import { PaginaLegal, Seccion, LEGAL_TELEGRAM, LEGAL_CORREO, LEGAL_TITULAR } from '@/components/legal/PaginaLegal'
+import { PaginaLegal, Seccion, LEGAL_TELEGRAM, LEGAL_CORREO } from '@/components/legal/PaginaLegal'
 
 // Política de privacidad general (21-11-2026): pública, sin sesión (proxy.ts "privacidad$"). La pide Meta para la
 // publicidad (enlace en la bio y anuncios que llevan a /registro, con píxel). La de la extensión de Chrome sigue en
@@ -102,9 +102,6 @@ export default function Privacidad() {
       </Seccion>
 
       <Seccion titulo="Contacto">
-        <p>
-          El Comerciante Digital es una marca de {LEGAL_TITULAR} · Chía, Colombia.
-        </p>
         <p>
           Por correo:{' '}
           <a href={`mailto:${LEGAL_CORREO}`} className="text-emerald-700 underline">{LEGAL_CORREO}</a>

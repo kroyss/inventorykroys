@@ -124,7 +124,7 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   **Términos** y la **Política de privacidad** (app.elcomerciantedigital.com/terminos y /privacidad): la prueba es sin
   tarjeta y sin cobros automáticos. La privacidad explica también qué se guarda de Instagram, Messenger y WhatsApp y cómo pedir el
   borrado de datos (correo info@elcomerciantedigital.com o Telegram, en 30 días; sección «Cuánto tiempo los guardamos y
-  cómo borrarlos», /privacidad#borrar-datos). El pie de las páginas públicas dice de quién es la marca.
+  cómo borrarlos», /privacidad#borrar-datos). El pie de las páginas públicas trae el correo de contacto.
 - **Prueba gratis de 15 días:** incluye Automatizaciones, Pagos ME y el Inventario Básico (sin el Inventario Completo). Los días **corren desde que te
   registras**: conecta tu cuenta de MercadoLibre cuanto antes para aprovecharlos. Cada cuenta de MercadoLibre puede usar
   una sola prueba. Al terminar la prueba, para seguir se elige el plan y se paga en **Mi plan** (ver

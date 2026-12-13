@@ -94,8 +94,10 @@ el RUT y lo que se escribe en Meta.
 
 ## B. Lo público que Meta mira (propuestas: el dueño aprueba cada texto antes)
 
-**B1. Pie de la web** (en todas las páginas públicas). Propuesta:
-> El Comerciante Digital es una marca de **[nombre legal tal cual el certificado]** · Chía, Colombia · info@elcomerciantedigital.com
+**B1. Pie de la web:** «El Comerciante Digital · info@elcomerciantedigital.com». **El dueño NO quiere su nombre publicado**
+(13-12): ni en el pie ni en la privacidad. No hace falta, porque Meta verifica con los papeles y el dominio (B4). Si Meta lo
+pidiera (por ejemplo, para el nombre visible de WhatsApp), se consulta con el dueño, se agrega solo mientras dura la revisión
+y se quita al aprobar.
 
 **B2. Política de privacidad** (`/privacidad`): le falta lo de Meta. Propuesta de sección nueva:
 > **Instagram, Messenger y WhatsApp.** Si conectas tu página de Facebook, tu Instagram o tu WhatsApp, el sistema recibe los
@@ -178,8 +180,7 @@ Permisos (los 7 de la configuración «Mensajes ECD»). Justificaciones en ingl�
 
 ---
 
-**Pendiente de decidir (el dueño):** los textos de B1 y B2, y si el sistema lleva `[nombre legal]` o «Ventas Kroys» junto a
-la marca. Meta verifica a la persona; «Ventas Kroys» es su establecimiento.
+**Decidido 13-12:** textos de B2 aprobados y publicados; el nombre del dueño no se publica.
 
 ---
 
