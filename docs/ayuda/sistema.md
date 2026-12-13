@@ -805,7 +805,7 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
   Filtros: Por publicar · Publicadas · Quitadas; una quitada se puede **Volver a llevar** (se rearma desde ML).
   **Mensajes** (arriba, junto a Publicar): los chats de Marketplace para responder desde el sistema. Facebook tampoco deja
   leer ni responder Marketplace desde afuera, así que una **PC de Marketplace** (un Chrome con la sesión de Facebook y el
-  Asistente 0.2.3 o más nuevo, que nadie use; con uno más viejo la tarjeta de la PC avisa en rojo que hay que
+  Asistente 0.2.4 o más nuevo, que nadie use; con uno más viejo la tarjeta de la PC avisa en rojo que hay que
   actualizarlo, porque no trae los chats sin leer) se conecta con **«Conectar este Chrome»** abierto en esa misma PC (una sola PC
   por empresa; conectar otra desconecta la anterior). Cada 30 s le pregunta al sistema; cada ~4 min lee la bandeja de
   Marketplace (pestaña Venta) y abre, de a uno, con pausas y con la pestaña de Facebook al frente, los chats con algo que el
@@ -2237,7 +2237,7 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   Marketplace (extensión de Chrome) llena título, precio, descripción y fotos, y la persona elige categoría y estado y toca
   Publicar (nunca publica solo). Precio de ML como punto de partida (en Marketplace no hay comisión), entero; la moneda la
   pone la cuenta de Facebook. Las publicadas que se agotan en ML salen en rojo para quitarlas.
-  **Mensajes**: la PC de Marketplace (Chrome con Facebook + Asistente 0.2.3, «Conectar este Chrome») lee la bandeja cada
+  **Mensajes**: la PC de Marketplace (Chrome con Facebook + Asistente 0.2.4, «Conectar este Chrome») lee la bandeja cada
   ~4 min y envía lo que se responde en el sistema (uno por vez, con pausas; ✓ Enviado / No salió con motivo). Nunca
   responde sola. Verificación o sesión cerrada = se detiene y avisa (pantalla + Telegram) hasta «Ya lo resolví».
   Instagram y Messenger de la página (mig. 224): misma bandeja, vía oficial de Meta (webhook), «Conectar con Facebook»,

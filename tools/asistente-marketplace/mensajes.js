@@ -315,17 +315,19 @@ function pgAbrirChat(comprador, publicacion) {
 }
 
 /** El cuadro para escribir del chat de este comprador (la ventanita de chat de abajo a la derecha). */
+// 0.2.4 (13-12): la ventanita puede llamar al comprador distinto que la bandeja (bandeja «Moli», chat «Fran»). Antes de abrir
+// un chat se cierran todos, así que si el nombre no aparece y hay UN solo cuadro abierto, es el del chat que se acaba de abrir.
 function pgCaja(comprador) {
   const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
-  const caja = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')]
-    .find(t => n(t.getAttribute('aria-label')).includes(n(comprador)))
+  const caja = (l => l.find(t => n(t.getAttribute('aria-label')).includes(n(comprador))) || (l.length === 1 ? l[0] : undefined))(
+    [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')])
   return !!caja
 }
 
 function pgLeerChat(comprador) {
   const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
-  const caja = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')]
-    .find(t => n(t.getAttribute('aria-label')).includes(n(comprador)))
+  const caja = (l => l.find(t => n(t.getAttribute('aria-label')).includes(n(comprador))) || (l.length === 1 ? l[0] : undefined))(
+    [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')])
   if (!caja) return null
   let raiz = caja
   while (raiz && !raiz.querySelector('[aria-label="Cerrar chat"], [aria-label="Close chat"]')) raiz = raiz.parentElement
@@ -349,16 +351,16 @@ function pgLeerChat(comprador) {
 /** Lo que hay escrito en el cuadro de este chat ('' vacío, null si no está el cuadro). */
 function pgTextoCaja(comprador) {
   const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
-  const caja = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')]
-    .find(t => n(t.getAttribute('aria-label')).includes(n(comprador)))
+  const caja = (l => l.find(t => n(t.getAttribute('aria-label')).includes(n(comprador))) || (l.length === 1 ? l[0] : undefined))(
+    [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')])
   return caja ? caja.innerText.trim() : null
 }
 
 /** Escribe UNA vez (pegar, o como texto); no comprueba aquí: Facebook lo dibuja después. */
 function pgEscribir(comprador, texto, modo) {
   const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
-  const caja = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')]
-    .find(t => n(t.getAttribute('aria-label')).includes(n(comprador)))
+  const caja = (l => l.find(t => n(t.getAttribute('aria-label')).includes(n(comprador))) || (l.length === 1 ? l[0] : undefined))(
+    [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')])
   if (!caja) return 'No encontré el cuadro para escribir'
   caja.focus()
   const sel = window.getSelection()
@@ -380,8 +382,8 @@ function pgEscribir(comprador, texto, modo) {
 /** Solo Enter (la comprobación y el botón los decide el fondo, esperando). */
 function pgEnviar(comprador) {
   const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
-  const caja = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')]
-    .find(t => n(t.getAttribute('aria-label')).includes(n(comprador)))
+  const caja = (l => l.find(t => n(t.getAttribute('aria-label')).includes(n(comprador))) || (l.length === 1 ? l[0] : undefined))(
+    [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')])
   if (!caja) return 'No encontré el cuadro para escribir'
   caja.focus()
   const ev = t => new KeyboardEvent(t, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })
@@ -393,8 +395,8 @@ function pgEnviar(comprador) {
 
 function pgBotonEnviar(comprador) {
   const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
-  const caja = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')]
-    .find(t => n(t.getAttribute('aria-label')).includes(n(comprador)))
+  const caja = (l => l.find(t => n(t.getAttribute('aria-label')).includes(n(comprador))) || (l.length === 1 ? l[0] : undefined))(
+    [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')])
   if (!caja) return 'No encontré el cuadro para escribir'
   let raiz = caja
   while (raiz && !raiz.querySelector('[aria-label="Cerrar chat"], [aria-label="Close chat"]')) raiz = raiz.parentElement
@@ -407,8 +409,8 @@ function pgBotonEnviar(comprador) {
 
 function pgConfirmar(comprador, texto) {
   const n = s => String(s || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()
-  const caja = [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')]
-    .find(t => n(t.getAttribute('aria-label')).includes(n(comprador)))
+  const caja = (l => l.find(t => n(t.getAttribute('aria-label')).includes(n(comprador))) || (l.length === 1 ? l[0] : undefined))(
+    [...document.querySelectorAll('[role="textbox"][contenteditable="true"]')])
   if (!caja || caja.innerText.trim()) return false
   let raiz = caja
   while (raiz && !raiz.querySelector('[aria-label="Cerrar chat"], [aria-label="Close chat"]')) raiz = raiz.parentElement

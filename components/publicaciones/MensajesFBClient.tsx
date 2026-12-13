@@ -18,7 +18,7 @@ const CANAL = {
 } as const
 
 const FUENTE = 'ecd-asistente-marketplace'
-const VERSION_MINIMA = '0.2.3'   // 13-12: 0.2.2 saltaba los chats sin leer (rótulo oculto «No leído» de Facebook)
+const VERSION_MINIMA = '0.2.4'   // 13-12: 0.2.2 saltaba los chats sin leer (rótulo «No leído»); 0.2.3 no abría chats cuyo nombre cambia en la ventanita
 const CADA_MS = 15_000
 
 const versionAlMenos = (v: string, min: string) => {
