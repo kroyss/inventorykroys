@@ -18,7 +18,7 @@ const CANAL = {
 } as const
 
 const FUENTE = 'ecd-asistente-marketplace'
-const VERSION_MINIMA = '0.2.2'
+const VERSION_MINIMA = '0.2.3'   // 13-12: 0.2.2 saltaba los chats sin leer (rótulo oculto «No leído» de Facebook)
 const CADA_MS = 15_000
 
 const versionAlMenos = (v: string, min: string) => {
@@ -383,7 +383,7 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
       <p className="font-medium text-neutral-900">Conecta la PC de Marketplace</p>
       <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-neutral-700">
         <li>En la PC que quedará para Marketplace, abre Chrome con la sesión de Facebook de la cuenta que vende.</li>
-        <li>Instala el <b>Asistente de Marketplace 0.2.2</b> (<a href="/descargas/asistente-marketplace.zip" className="text-[#1877F2] underline">descargar</a>;
+        <li>Instala el <b>Asistente de Marketplace {VERSION_MINIMA}</b> (<a href="/descargas/asistente-marketplace.zip" className="text-[#1877F2] underline">descargar</a>;
           en chrome://extensions → Modo desarrollador → «Cargar descomprimida»). Si ya lo tenías, reemplaza la carpeta y toca ↻.</li>
         <li>En ese mismo Chrome entra a El Comerciante Digital, a esta pantalla, y toca <b>«Conectar este Chrome»</b>.</li>
       </ol>
@@ -427,7 +427,7 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
             </p>
           )}
           <p className="mt-0.5 text-[11px] text-neutral-500">
-            Asistente {pc.version ?? '?'} · último contacto {hace(pc.latido_at)}{estaPC ? ' · este Chrome es la PC' : ''}
+            Asistente {pc.version ?? '?'}{pc.version && !versionAlMenos(pc.version, VERSION_MINIMA) && <span className="font-medium text-red-700"> · actualízalo a {VERSION_MINIMA} (descargar el zip, reemplazar la carpeta y tocar ↻ en chrome://extensions): esta versión no trae los chats sin leer</span>} · último contacto {hace(pc.latido_at)}{estaPC ? ' · este Chrome es la PC' : ''}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

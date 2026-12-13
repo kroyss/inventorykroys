@@ -267,18 +267,22 @@ function pgBloqueo() {
 }
 
 function pgBandeja() {
+  const ROTULO_NO_LEIDO = /^(no leído|no leido|unread|not read)$/i
   const pgFilas = () => {
   const main = document.querySelector('[role="main"]')
   if (!main) return []
   return [...main.querySelectorAll('div[role="button"]:not([aria-label])')].map(el => {
+    // 0.2.3 (13-12): Facebook antepone un rótulo oculto «No leído» a las filas sin leer; sin quitarlo, justo esas se saltaban.
     const lineas = String(el.innerText || '').split('\n').map(s => s.trim()).filter(Boolean)
+    const rotulo = ROTULO_NO_LEIDO.test(lineas[0] || '')
+    if (rotulo) lineas.shift()
     if (lineas.length < 2) return null
     let comprador, publicacion, resto
     if (lineas[1]?.startsWith('·')) { comprador = lineas[0]; publicacion = lineas[1].replace(/^·\s*/, ''); resto = lineas.slice(2) }
     else if (lineas[0].includes(' · ')) { const i = lineas[0].indexOf(' · '); comprador = lineas[0].slice(0, i); publicacion = lineas[0].slice(i + 3); resto = lineas.slice(1) }
     else return null
     const resumen = resto[0] || ''
-    const no_leido = [...el.querySelectorAll('span')].some(s => !s.querySelector('span') && +getComputedStyle(s).fontWeight >= 600 && s.innerText.trim().length > 2)
+    const no_leido = rotulo || [...el.querySelectorAll('span')].some(s => !s.querySelector('span') && +getComputedStyle(s).fontWeight >= 600 && s.innerText.trim().length > 2)
     return { el, comprador, publicacion, resumen, no_leido, espera: /esperando tu respuesta|waiting for your response/i.test(resumen) }
   }).filter(Boolean)
   }
@@ -302,6 +306,7 @@ function pgAbrirChat(comprador, publicacion) {
     if (!main) return []
     return [...main.querySelectorAll('div[role="button"]:not([aria-label])')].map(el => {
       const l = String(el.innerText || '').split('\n').map(s => s.trim()).filter(Boolean)
+      if (/^(no leído|no leido|unread|not read)$/i.test(l[0] || '')) l.shift()   // 0.2.3: rótulo oculto de las sin leer
       if (l[1]?.startsWith('·')) return { el, comprador: l[0], publicacion: l[1].replace(/^·\s*/, '') }
       if (l[0]?.includes(' · ')) { const i = l[0].indexOf(' · '); return { el, comprador: l[0].slice(0, i), publicacion: l[0].slice(i + 3) } }
       return null
