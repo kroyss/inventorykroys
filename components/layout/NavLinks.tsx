@@ -10,9 +10,7 @@ import { pestanasML, enPublicaciones, inicioPublicaciones } from '@/components/p
 import { useAvisos, AVISO_DE_RUTA, Numerito, NumerosCalificaciones, hayAlerta } from './Avisos'
 import { Nuevo } from '@/components/ui/Nuevo'
 
-const allLinks: { href: string; label: string; countries: Country[]; espacio?: Espacio | 'todos'; soloDesdeML?: boolean }[] = [
-  // 14-12: Chats (Instagram y Messenger por la vía oficial de Meta): en los dos espacios, justo después de Inicio.
-  { href: '/chats',      label: 'Chats',     countries: ['VE', 'CO'] as Country[], espacio: 'todos' },
+const allLinks: { href: string; label: string; countries: Country[]; espacio?: Espacio; soloDesdeML?: boolean }[] = [
   { href: '/dashboard',  label: 'Inicio',    countries: ['VE', 'CO'] as Country[] },
   { href: '/ventas',     label: 'Ventas',    countries: ['VE', 'CO'] as Country[] },
   { href: '/facturas',   label: 'Facturas',  countries: ['VE']       as Country[] },
@@ -67,14 +65,11 @@ export default function NavLinks({ role, permisos, country, modulos }: Props) {
   const avisos = useAvisos()
   const links = allLinks.filter(
     l => rutaPermitida(l.href, u) && l.countries.includes(country) && rutaHabilitada(l.href, modulos)
-      && (l.espacio === 'todos' || (l.espacio ?? 'inventario') === espacioActual(pathname, modulos))
+      && (l.espacio ?? 'inventario') === espacioActual(pathname, modulos)
       // Pagos ME en la barra: solo donde es la lista de pagos (sin inventario o sin Ventas); si no, se llega desde Ventas → Por confirmar (⚙ Conexión e Historial de pagos ME).
       && (!l.soloDesdeML || !listaPagosEnVentas({ ...u, modulos }))
       && (l.href !== '/publicaciones' || pestanasML({ ...u, modulos, country }).length > 0)
   )
-  // Chats va después del Inicio del espacio (casita), sea Inventario o Automatizaciones.
-  const iChats = links.findIndex(l => l.href === '/chats')
-  if (iChats >= 0 && links.length > 1 && ES_INICIO(links[1].href)) links.splice(1, 0, ...links.splice(iChats, 1))
   // 18-11: «Publicaciones» lleva a su primera pestaña (Stock vs inventario si la tiene); la clave del menú sigue siendo /publicaciones.
   const destino = (href: string) => href === '/publicaciones' ? inicioPublicaciones({ ...u, modulos, country }) : href
   const activo = (href: string) => enPublicaciones(pathname) ? href === '/publicaciones' :
@@ -86,7 +81,6 @@ export default function NavLinks({ role, permisos, country, modulos }: Props) {
         // 05-12 (el dueño): solo el símbolo; adentro se explica qué es
         : l.href === '/inventario-completo' ? <span title="Modo Completo"><span className="text-blue-600" aria-hidden>✦</span><span className="sr-only">Modo Completo</span></span> : l.label}
       {l.href === '/mensajes' && conMiIA && <Nuevo clave="modo_total_menu" />}
-      {l.href === '/chats' && <Nuevo clave="chats" />}
       {l.href === '/calificaciones' ? <NumerosCalificaciones avisos={avisos} />
         : AVISO_DE_RUTA[l.href] && <Numerito n={avisos[AVISO_DE_RUTA[l.href].clave]} urgente={AVISO_DE_RUTA[l.href].urgente} />}
     </>

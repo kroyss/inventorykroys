@@ -57,7 +57,6 @@ const PRIMARY: NavItem[] = [
 ]
 
 const MORE: NavItem[] = [
-  { href: '/chats',      label: 'Chats',      icon: 'mensajes',   countries: ['VE', 'CO'] },   // 14-12
   { href: '/inventario', label: 'Inventario', icon: 'inventario', countries: ['VE', 'CO'] },
   { href: '/automatizaciones', label: 'Automatiza', icon: 'automatizaciones', countries: ['VE', 'CO'] },
   { href: '/facturas',   label: 'Facturas',   icon: 'facturas',   countries: ['VE'] },
@@ -78,7 +77,6 @@ const PRIMARY_AUTO: NavItem[] = [
   { href: '/alertas-stock',    label: 'Stock',      icon: 'stock',      countries: ['VE', 'CO'] },
 ]
 const MORE_AUTO: NavItem[] = [
-  { href: '/chats',            label: 'Chats',      icon: 'mensajes',   countries: ['VE', 'CO'] },   // 14-12
   // Pagos ME primero, antes que Despachos (23-10); solo con las ventas de ML (como en el menú de arriba).
   { href: '/pagos-me',         label: 'Pagos ME',   icon: 'pagos',      countries: ['VE'] },
   { href: '/despachos',        label: 'Despachos',  icon: 'despachos',  countries: ['VE'] },

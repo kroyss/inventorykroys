@@ -219,7 +219,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { in
     <div className="space-y-4">
       {enChats ? (
         <EncabezadoInfo
-          title="Chats"
+          title="Redes"
           subtitle={pc ? 'Instagram, Messenger y Marketplace en un solo lugar, para responder desde aquí.'
             : 'Los mensajes de Instagram y de tu página de Facebook, para responder desde aquí.'}
           info={<div className="space-y-2 text-sm">

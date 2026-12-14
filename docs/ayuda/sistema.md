@@ -699,10 +699,11 @@ lo que guardas en un lado lo usan las dos IA. Las Respuestas rápidas de Mensaje
 
 ---
 
-## 6b. Chats (botón «Chats» del menú)
+## 6b. Redes (ícono de globos de chat, el primero del selector de espacios)
 
-Botón propio en el menú, justo después de Inicio (en el celular, en «Más»), con el número de conversaciones con
-mensajes sin abrir. Lo trae el **módulo Chats** (se prende por empresa en Plataforma) y cada empleado necesita el
+**Redes** es un espacio propio: el primer ícono del selector de arriba a la izquierda, antes de Inventario y Automatiza
+(globos de chat; al pasar el mouse dice cuántos chats hay sin abrir, con un punto rojo si hay alguno). La pantalla se llama
+«Redes» y tiene los chats. Lo trae el **módulo Chats** (se prende por empresa en Plataforma) y cada empleado necesita el
 permiso **«Chats (Instagram y Messenger)»** (viene marcado por defecto).
 
 - Junta en una sola bandeja los mensajes de **Instagram** y de **Messenger** de las páginas de Facebook de la empresa, por
@@ -714,13 +715,14 @@ permiso **«Chats (Instagram y Messenger)»** (viene marcado por defecto).
 - El Instagram tiene que ser **profesional** (empresa o creador), estar unido a su página y tener activado «Permitir
   acceso a los mensajes» (Instagram → Configuración → Mensajes → Herramientas conectadas).
 - Meta deja responder hasta **24 horas** después del último mensaje del cliente; pasado eso sale el aviso de responder
-  desde Instagram o Messenger. Si el cliente vuelve a escribir, se puede responder de nuevo en Chats.
+  desde Instagram o Messenger. Si el cliente vuelve a escribir, se puede responder de nuevo en Redes.
 - Filtros: **Por responder / Todos** y, con más de una red, **Todas las redes / Instagram / Messenger**.
 - Aviso por **Telegram** de cada mensaje nuevo (si la persona lo tiene activado en Mis avisos), con el botón
-  «Responder en el sistema» que abre Chats.
-- Con el **módulo Marketplace** (solo SolucionesMC), los chats de Marketplace también aparecen en Chats con su etiqueta;
-  la PC de Marketplace se sigue manejando en Publicaciones → Marketplace → Mensajes. Sin ese módulo, Chats no muestra
+  «Responder en el sistema» que abre Redes.
+- Con el **módulo Marketplace** (solo SolucionesMC), los chats de Marketplace también aparecen en Redes con su etiqueta;
+  la PC de Marketplace se sigue manejando en Publicaciones → Marketplace → Mensajes. Sin ese módulo, Redes no muestra
   nada de Marketplace.
+- La empresa de demostración entra directo a Redes al iniciar sesión.
 - Más adelante se suma **WhatsApp** en la misma bandeja.
 
 ## 7. Stock (Automatizaciones → Stock)
@@ -851,8 +853,8 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
   Facebook). Como mucho una vez cada 10 minutos; después de 3 intentos sin que vuelva la señal deja de insistir hasta que
   vuelva, y lo anota en su registro. No lo abre si está pausada, si Facebook pidió sesión o verificación, o si la PC nunca
   se conectó.
-  **Instagram y Messenger de la página (11-12-2026, en prueba solo SolucionesMC; desde el 14-12 también en el botón
-  «Chats» del menú, ver §6b):** en la misma bandeja, con una etiqueta
+  **Instagram y Messenger de la página (11-12-2026, en prueba solo SolucionesMC; desde el 14-12 también en el espacio
+  «Redes», ver §6b):** en la misma bandeja, con una etiqueta
   por red (Marketplace · Instagram · Messenger) y un filtro «Todas las redes» cuando hay más de una. Se conectan con
   **«Conectar con Facebook»** (hace falta el permiso «Conectar cuentas»): Facebook pide elegir las páginas y sus Instagram
   y aceptar los permisos; con una sola página se conecta sola, con varias se toca **Conectar** en cada una que se quiera
