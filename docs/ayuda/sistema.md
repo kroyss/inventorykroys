@@ -704,7 +704,8 @@ lo que guardas en un lado lo usan las dos IA. Las Respuestas rápidas de Mensaje
 **Redes** es un espacio propio: el primer ícono del selector de arriba a la izquierda, antes de Inventario y Automatiza
 (globos de chat; al pasar el mouse dice cuántos chats hay sin abrir, con un punto rojo si hay alguno). La pantalla se llama
 «Redes» y tiene los chats. Lo trae el **módulo Chats** (se prende por empresa en Plataforma) y cada empleado necesita el
-permiso **«Chats (Instagram y Messenger)»** (viene marcado por defecto).
+permiso **«Redes (Instagram y Messenger)»**: los administradores lo tienen siempre; a un empleado hay que marcárselo en
+Usuarios → Permisos (no viene por defecto).
 
 - Junta en una sola bandeja los mensajes de **Instagram** y de **Messenger** de las páginas de Facebook de la empresa, por
   la **vía oficial de Meta**: llegan al momento y lo que se responde sale enseguida (✓ Enviado, o en rojo **No salió**
