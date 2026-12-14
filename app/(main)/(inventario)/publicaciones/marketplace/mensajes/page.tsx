@@ -5,7 +5,8 @@ import PublicacionesMLTabs, { pestanasML } from '@/components/productos/Publicac
 import MarketplaceSubnav from '@/components/publicaciones/MarketplaceSubnav'
 import MensajesFBClient from '@/components/publicaciones/MensajesFBClient'
 import { deApi } from '@/lib/inicial'
-import { GET as listar, type MensajesFBRespuesta } from '@/app/api/marketplace/mensajes/route'
+import { GET as listar } from '@/app/api/marketplace/mensajes/route'
+import type { MensajesFBRespuesta } from '@/lib/chatsBandeja'
 
 export const metadata = { title: 'Mensajes' }
 

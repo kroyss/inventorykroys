@@ -1,20 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionDb } from '@/lib/session'
 import { urlSistema } from '@/lib/telegram'
-import { RUTA_MENSAJES } from '@/lib/marketplacePC'
+import { RUTA_CHATS, RUTA_MENSAJES } from '@/lib/marketplacePC'
+import { tieneModulo } from '@/lib/modulos'
 import { configMeta, firmarEstado, guardarLogin, REGRESO } from '@/lib/metaMensajes'
 
-/** Regreso de Facebook Login → vuelve a Mensajes con ?meta=ok|elegir|error (y el motivo, que se muestra en pantalla). */
+/** Regreso de Facebook Login → vuelve a Chats (o a Marketplace → Mensajes si la empresa no tiene Chats) con ?meta=ok|elegir|error (y el motivo, que se muestra en pantalla). */
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams
+  const { session, db } = await getSessionDb()
+  if (!session || !db) return NextResponse.redirect(urlSistema('/login'))
   const volver = (meta: string, msg?: string) => {
-    const u = new URL(urlSistema(RUTA_MENSAJES))
+    const u = new URL(urlSistema(tieneModulo(session.user, 'chats') ? RUTA_CHATS : RUTA_MENSAJES))
     u.searchParams.set('meta', meta)
     if (msg) u.searchParams.set('msg', msg.slice(0, 300))
     return NextResponse.redirect(u)
   }
-  const { session, db } = await getSessionDb()
-  if (!session || !db) return NextResponse.redirect(urlSistema('/login'))
   if (q.get('error')) {
     console.warn('[meta] login cancelado', q.get('error_reason'))
     return volver('error', 'No se conectó: se canceló en Facebook')

@@ -1,21 +1,11 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { sesionMarketplace } from '@/lib/preguntasSesion'
-import { puede } from '@/lib/permisos'
+import { sesionConectarMeta as sesionConectar } from '@/lib/preguntasSesion'
 import { apiError } from '@/lib/apiError'
 import { urlSistema } from '@/lib/telegram'
 import { configMeta, conectarPagina, desconectarPagina, ErrorMeta, firmarEstado, PERMISOS_META, REGRESO } from '@/lib/metaMensajes'
 
-
-async function sesionConectar() {
-  const s = await sesionMarketplace()
-  if ('error' in s) return s
-  if (!puede(s.session.user, 'ml_cuentas')) {
-    return { error: NextResponse.json({ error: 'Para conectar Instagram y Facebook hace falta el permiso «Conectar cuentas» (Usuarios → Permisos)' }, { status: 403 }) } as const
-  }
-  return s
-}
-
+// 14-12: se conecta desde Chats (módulo chats) o desde Marketplace → Mensajes; siempre con «Conectar cuentas».
 // GET → a Facebook Login (la persona elige la página y su Instagram y acepta los permisos).
 export async function GET() {
   const s = await sesionConectar()

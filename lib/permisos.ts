@@ -37,6 +37,8 @@ export const PERMISOS = {
   ver_reportador:     { tipo: 'seccion', nombre: 'Reportador', usuario: true, modulo: 'reportador', soloVE: true },
   ver_stock:          { tipo: 'seccion', nombre: 'Stock (publicaciones por agotarse)', usuario: true, modulo: 'alertas_stock' },
   ver_aprendizaje:    { tipo: 'seccion', nombre: 'Aprendizaje', usuario: true },
+  // 14-12: Chats (Instagram y Messenger por la vía oficial de Meta). Conectar páginas pide además «Conectar cuentas».
+  ver_chats:          { tipo: 'seccion', nombre: 'Chats (Instagram y Messenger)', usuario: true, modulo: 'chats' },
   // 20-10 (mig. 109): solo la pantalla de unir publicación/variante ↔ producto, SIN ver Productos ni precios.
   vincular_ml:        { tipo: 'seccion', nombre: 'Vincular publicaciones de ML', usuario: true, modulo: 'inventario',
                         detalle: 'Unir cada publicación (o variante) de MercadoLibre con su producto. No ve precios ni costos' },
@@ -151,7 +153,7 @@ const SECCION_DE_RUTA: [string, Permiso][] = [
   ['/reportes', 'ver_reportes'], ['/finanzas', 'ver_finanzas'], ['/preguntas', 'ver_preguntas'],
   ['/mensajes', 'ver_mensajes'], ['/calificaciones', 'ver_calificaciones'], ['/despachos', 'ver_despachos'],
   ['/reportador', 'ver_reportador'], ['/alertas-stock', 'ver_stock'], ['/aprendizaje', 'ver_aprendizaje'],
-  ['/vincular-ml', 'vincular_ml'],
+  ['/vincular-ml', 'vincular_ml'], ['/chats', 'ver_chats'],
 ]
 const SOLO_ADMIN = ['/tasas', '/usuarios', '/plataforma']
 

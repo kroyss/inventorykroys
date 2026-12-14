@@ -15,7 +15,7 @@ export const ACCIONES_USO: Record<string, string> = {
 
 const PANTALLAS: [string, string][] = [
   ['/automatizaciones', 'Automatiza · Inicio'],
-  ['/preguntas', 'Preguntas'], ['/mensajes', 'Mensajes'], ['/calificaciones', 'Calificaciones'], ['/reputacion', 'Reputación'],
+  ['/preguntas', 'Preguntas'], ['/mensajes', 'Mensajes'], ['/chats', 'Chats'], ['/calificaciones', 'Calificaciones'], ['/reputacion', 'Reputación'],
   ['/alertas-stock', 'Stock'], ['/pagos-me', 'Pagos ME'], ['/despachos', 'Despachos'], ['/reportador', 'Reportador'],
   ['/cuentas-ml', 'Cuentas de ML'], ['/mi-ia', 'Mi IA'], ['/mi-plan', 'Mi plan'], ['/mi-cuenta', 'Mi cuenta'],
   ['/mis-avisos', 'Mis avisos'], ['/novedades', 'Novedades'], ['/aprendizaje/manual', 'Aprendizaje · Manual'],

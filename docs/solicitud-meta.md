@@ -82,6 +82,12 @@ Orden: **A → B → C → D**. Cada paso necesita el anterior.
 
 ## A. Papeles (el dueño)
 
+**Revisado el 14-12** (archivos en `D:\Documentos Meta`): el certificado de matrícula (expedido 03-03-2026, **renovada 2026**)
+y el RUT (generado 14-12-2026) **coinciden** en nombre, NIT, dirección, municipio, correo y teléfono celular. Los datos no se
+copian aquí: van tal cual de los papeles al formulario de Meta. Pendiente: sacar un certificado nuevo, porque el código
+de verificación en línea del actual venció a los 60 días.
+
+
 | # | Qué | Estado |
 |---|-----|--------|
 | A1 | Matrícula mercantil de persona natural (Cámara de Comercio de Bogotá) **renovada en 2026** | por confirmar |
@@ -116,10 +122,16 @@ En «Contacto», sumar el correo, además de Telegram.
 sección de B2. Más adelante, opcional: el aviso automático de Meta cuando alguien quita la app («deauthorize»/«data
 deletion callback»).
 
-**B4. Verificar el dominio** `elcomerciantedigital.com` en el portafolio: Meta da un registro TXT y se agrega en Cloudflare
+**✓ Negocio VERIFICADO por Meta el 14-12-2026** (Centro de seguridad: «Verificada»).
+
+**B4. ✓ HECHO 14-12:** dominio agregado al portafolio «Comerciante Digital» y **verificado** por TXT en Cloudflare (`@`, `facebook-domain-verification=…`). No borrar ese registro. Antes decía: **Verificar el dominio** `elcomerciantedigital.com` en el portafolio: Meta da un registro TXT y se agrega en Cloudflare
 (DNS). Lo hace el dueño con guía, o Claude con su OK.
 
 ## C. Verificación del negocio (el dueño, con guía)
+
+**✓ ENVIADA 14-12:** Colombia, «Sociedad unipersonal», «Registrado». Meta encontró la matrícula en registros públicos (no hubo que subir documento); confirmada por SMS al celular comercial. Estado: «en breve actualizaremos el estado». Ver en Centro de seguridad del portafolio.
+
+14-12: el Centro de seguridad dice «Cumple los requisitos para la verificación» con el botón «Iniciar verificación», caso de uso «La app requiere acceso a los permisos en Meta for Developers».
 
 1. business.facebook.com → portafolio **Comerciante Digital** → Configuración → **Centro de seguridad** → Iniciar verificación.
 2. País: **Colombia**. Nombre legal: **exacto** como el certificado. Dirección, teléfono y web: `https://elcomerciantedigital.com`.
@@ -202,3 +214,57 @@ Permisos (los 7 de la configuración «Mensajes ECD»). Justificaciones en ingl�
   - jabee.ai (registro integrado v4).
   - Discusión de Chatwoot en GitHub (errores de coexistencia).
   - chakrahq (países de coexistencia, sin lista oficial).
+
+---
+
+## Checklist para que la revisión salga a la primera (14-12)
+
+**Hecho:**
+- [x] Negocio verificado (14-12).
+- [x] Dominio verificado.
+- [x] Política de privacidad con Meta y borrado de datos.
+- [x] Términos.
+- [x] App «Publicada».
+- [x] Configuración básica de la app: correo de contacto info@, URL de borrado `/privacidad#borrar-datos`, dominios
+  `app.` y raíz, plataforma «Sitio web» `https://elcomerciantedigital.com/`, categoría «Negocios y páginas».
+- [x] El webhook ya recibe mensajes: suscripción `messages`, `message_echoes` y `messaging_postbacks`. Los mensajes
+  borrados (`is_deleted`) se ignoran.
+
+**Pendiente:**
+1. **Ícono de la app:** lo sube el dueño arrastrando `D:\ComercianteDigital\Logos\telegram.png` en Configuración → Básica.
+2. **Vincular la app al negocio verificado:** revisar en la app la sección de verificación, para que figure «Verificado».
+3. **✓ 14-12 cuenta del revisor CREADA:** usuario `meta.review` (la clave está en `D:\Documentos Meta\usuario-revisor-meta.txt`, no en el repo), admin solo de la empresa DEMO (id 10, organización 9). A la Demo se le prendió `marketplace_fb` para que entre a Publicaciones → Marketplace → Mensajes. Falta que el dueño la pruebe en incógnito. Antes decía: **Cuenta para el revisor:**
+   - Usuario de prueba **en nuestro sistema**, dentro de la empresa **Demo**, con el módulo `marketplace_fb` y el permiso
+     `ml_cuentas` activos.
+   - Sin vencimientos, sin pagos, sin pasos previos que bloqueen.
+   - Probado en una ventana de incógnito.
+   - Meta usa **sus propias** cuentas de Facebook: no se le dan las nuestras.
+4. **Página de Facebook e Instagram de prueba** conectadas en la Demo, para grabar y para que el revisor les escriba.
+   Página publicada.
+5. **Videos (sin audio, 1080p, ancho de pantalla de 1440 o menos, subtítulos en inglés, cursor grande, una sola toma):**
+   - Arrancar sin sesión iniciada → entrar al sistema → «Conectar con Facebook» → pantalla de permisos → elegir página e
+     Instagram → volver al sistema.
+   - Desde otra cuenta, escribir por Messenger → llega a la bandeja → responder → la respuesta aparece en Messenger.
+   - Lo mismo por Instagram Direct.
+   - Mostrar «Desconectar».
+   - Un archivo por permiso, con el nombre del permiso (por ejemplo `pages_messaging.mp4`), o uno general y recortes.
+6. **Texto por permiso:**
+   - En inglés, propio de cada permiso, con la forma «cuando el usuario hace clic en X, la app usa este permiso para Y».
+   - `business_management`: «se pide como dependencia de pages_messaging, pages_show_list e instagram_manage_messages»
+     (Facebook Login for Business para negocios ajenos).
+   - Sin lenguaje de marketing.
+7. **Instrucciones para el revisor:**
+   - Elegir «I use Facebook Login for Business» y dar el usuario y la clave del sistema.
+   - 4 a 8 pasos con los nombres exactos de los botones.
+   - El @ de Instagram y el nombre de la página a los que tiene que escribir.
+8. **Preguntas sobre manejo de datos** («Data Handling Questions»): responderlas en el panel.
+9. **No pedir «Human agent» ahora.** Más adelante va en una revisión aparte.
+10. **Antes de enviar:**
+    - Abrir privacidad, términos y borrado en incógnito.
+    - Hacer todo el recorrido como un extraño, solo con las instrucciones escritas.
+    - **No cambiar la Demo mientras dura la revisión.**
+11. **Plazo:** ~1 semana según Meta. Terceros hablan de hasta 20 días en 2026. Cada rechazo cuesta un ciclo completo.
+
+Fuentes:
+- Meta: «Apps for other businesses», revisión de la app de Messenger y grabaciones de pantalla.
+- Otros: checklist de xudi3235 en GitHub, dojolabs, bundle.social y la plantilla de revisión de Instagram de Chatwoot.

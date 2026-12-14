@@ -242,7 +242,7 @@ export async function guardarMensajes(db: Pool, comprador: string, publicacion: 
 }
 
 // ── Telegram ────────────────────────────────────────────────────────────────
-/** A quienes pueden responder en Marketplace (admins + permiso editar_publicaciones) con Telegram conectado.
+/** A quienes pueden responder en Marketplace (admins + permiso editar_publicaciones; con Chats, permiso ver_chats) con Telegram conectado.
  *  `ref` evita repetir (avisos_enviados). Falla de Telegram = queda en el log, no frena la lectura. */
 export async function avisarMarketplace(empresaId: number, tipo: string, ref: string, html: string, boton: Boton) {
   try {
@@ -254,13 +254,16 @@ export async function avisarMarketplace(empresaId: number, tipo: string, ref: st
        JOIN empresas e ON e.id = ue.empresa_id
        WHERE t.chat_id IS NOT NULL AND t.entorno = $2`, [empresaId, ENTORNO])
     for (const d of rows) {
-      if (!puede({ role: d.role, permisos: d.permisos ?? undefined, modulos: d.modulos }, 'editar_publicaciones')) continue
+      // 14-12: con el módulo Chats, los mensajes (Instagram, Messenger y Marketplace) se responden en Chats: llega a quien
+      // tiene «Chats» y el botón lleva ahí. Los avisos de la PC (verificación, sesión…) siguen yendo a Marketplace.
+      const enChats = tipo === 'fb_mensaje' && (d.modulos ?? []).includes('chats')
+      if (!puede({ role: d.role, permisos: d.permisos ?? undefined, modulos: d.modulos }, enChats ? 'ver_chats' : 'editar_publicaciones')) continue
       if (tipo === 'fb_mensaje' && !leerPrefs(d.avisos).mensaje) continue
       const { rowCount } = await dbGlobal().query(
         `INSERT INTO avisos_enviados (user_id, empresa_id, tipo, ref) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
         [d.user_id, empresaId, tipo, ref])
       if (!rowCount) continue
-      await enviarTelegram(d.chat_id, html, [[boton]]).catch(err =>
+      await enviarTelegram(d.chat_id, html, [[enChats ? botonMensajes(RUTA_CHATS) : boton]]).catch(err =>
         console.error('[marketplace telegram]', d.user_id, tipo, err instanceof Error ? err.message : err))
     }
   } catch (err) {
@@ -269,7 +272,9 @@ export async function avisarMarketplace(empresaId: number, tipo: string, ref: st
 }
 
 export const RUTA_MENSAJES = '/publicaciones/marketplace/mensajes'
-export const botonMensajes = (): Boton => ({ texto: '💬 Responder en el sistema', url: urlSistema(RUTA_MENSAJES) })
+/** 14-12: la bandeja «Chats» (módulo chats): Instagram y Messenger, y Marketplace si la empresa lo tiene. */
+export const RUTA_CHATS = '/chats'
+export const botonMensajes = (ruta: string = RUTA_MENSAJES): Boton => ({ texto: '💬 Responder en el sistema', url: urlSistema(ruta) })
 export { esc, corto }
 
 // ── Pantalla Marketplace → Mensajes ─────────────────────────────────────────
@@ -284,7 +289,8 @@ export interface MensajeFB {
   estado: 'recibido' | 'pendiente' | 'enviando' | 'enviado' | 'fallo'; error: string | null
 }
 
-export async function listarChats(db: Pool): Promise<ChatFB[]> {
+/** `conMarketplace` = false: solo Instagram y Messenger (la bandeja Chats de una empresa sin el módulo Marketplace). */
+export async function listarChats(db: Pool, conMarketplace = true): Promise<ChatFB[]> {
   const { rows } = await db.query(
     `SELECT c.id, c.comprador, c.publicacion, c.resumen, c.pendiente, c.canal,
             (c.canal = 'marketplace' OR c.ultimo_in_at > NOW() - INTERVAL '24 hours') AS ventana_abierta,
@@ -292,7 +298,8 @@ export async function listarChats(db: Pool): Promise<ChatFB[]> {
             c.ultimo_at,
             (SELECT COUNT(*)::int FROM fb_mensajes m WHERE m.chat_id = c.id AND m.estado IN ('pendiente', 'enviando')) AS por_enviar,
             (SELECT COUNT(*)::int FROM fb_mensajes m WHERE m.chat_id = c.id AND m.estado = 'fallo') AS fallidos
-     FROM fb_chats c ORDER BY c.ultimo_at DESC NULLS LAST, c.id DESC LIMIT 300`)
+     FROM fb_chats c WHERE ($1::boolean OR c.canal <> 'marketplace')
+     ORDER BY c.ultimo_at DESC NULLS LAST, c.id DESC LIMIT 300`, [conMarketplace])
   return rows.map(r => ({ ...r, ultimo_at: new Date(r.ultimo_at).toISOString() }))
 }
 

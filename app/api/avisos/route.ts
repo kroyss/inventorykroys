@@ -15,6 +15,7 @@ import { leerPrefs } from '@/lib/avisosTelegram'
 
 // GET /api/avisos → contadores para los numeritos del menú (se piden cada minuto).
 //   preguntas: sin responder · mensajes: conversaciones con mensajes sin leer
+//   chats: conversaciones de Instagram / Messenger (y Marketplace) con un mensaje del cliente sin abrir (módulo chats)
 //   reportador: guías de jornadas cerradas que todavía no se le avisaron al comprador
 //   calificaciones: ventas de ML listas para calificar
 //   stock: productos a reponer en ML o publicados de más (stock real vs publicado)
@@ -27,7 +28,7 @@ export async function GET() {
   const { session, db } = await getSessionDb()
   if (!session || !db) return unauthorized()
   const u = session.user
-  const out = { preguntas: 0, mensajes: 0, reportador: 0, calificaciones: 0, despachos: 0, alertas: 0, negativas: 0, neutrales: 0, vende_de_mas: 0 }
+  const out = { preguntas: 0, mensajes: 0, reportador: 0, calificaciones: 0, despachos: 0, alertas: 0, negativas: 0, neutrales: 0, vende_de_mas: 0, chats: 0 }
   try {
     if (tieneModulo(u, 'preguntas')) {
       // 08-12 (mig. 216): con «Qué cuentas ver» (ojos, mig. 217), los números del menú son los de esa cuenta, como sus pantallas.
@@ -63,6 +64,14 @@ export async function GET() {
         const pr = leerPrefs(ue?.avisos)
         out.vende_de_mas = (est?.sin ?? 0) + (pr.numero_sinpub ? est?.sinpub ?? 0 : 0) + (pr.numero_ajustar ? est?.ajustar ?? 0 : 0)
       }
+    }
+    // 14-12: Chats → conversaciones con un mensaje del cliente sin abrir en el sistema (Marketplace solo con su módulo).
+    if (tieneModulo(u, 'chats') && puede(u, 'ver_chats')) {
+      const { rows: [c] } = await db.query(
+        `SELECT COUNT(*)::int AS n FROM fb_chats
+         WHERE ultimo_in_at IS NOT NULL AND (leido_sistema_at IS NULL OR leido_sistema_at < ultimo_in_at)
+           AND ($1::boolean OR canal <> 'marketplace')`, [tieneModulo(u, 'marketplace_fb')])
+      out.chats = c.n
     }
     if (u.country === 'VE' && tieneModulo(u, 'despachos')) {
       const { rows: [d] } = await db.query(

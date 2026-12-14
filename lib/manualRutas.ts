@@ -20,6 +20,7 @@ const AUTOMATIZACIONES: [string, string, string][] = [
   ['/mi-ia', 'mi-ia', 'Mi IA'],
   ['/preguntas', 'preguntas', 'Preguntas'],
   ['/mensajes', 'mensajes', 'Mensajes'],
+  ['/chats', 'chats', 'Chats'],
   ['/calificaciones', 'calificaciones', 'Calificaciones y reputación'],
   ['/alertas-stock', 'stock', 'Stock'],
   ['/pagos-me', 'pagosme', 'Pagos ME'],

@@ -93,6 +93,8 @@ export const CAPITULOS_AUTOMATIZACIONES: CapituloAuto[] = [
   { id: 'mi-ia', titulo: 'Mi IA', secciones: ['5a'], ruta: '/mi-ia', modulo: 'mi_ia', videos: ['con ia'] },
   { id: 'preguntas', titulo: 'Preguntas', secciones: ['5'], ruta: '/preguntas', modulo: 'preguntas', videos: ['pregunta'] },
   { id: 'mensajes', titulo: 'Mensajes', secciones: ['6'], ruta: '/mensajes', modulo: 'preguntas', videos: ['mensaje'] },
+  // 14-12: Chats (Instagram y Messenger por la vía oficial de Meta).
+  { id: 'chats', titulo: 'Chats', secciones: ['6b'], ruta: '/chats', modulo: 'chats', videos: [] },
   { id: 'calificaciones', titulo: 'Calificaciones y reputación', secciones: ['11', '12'], ruta: '/calificaciones', modulo: 'preguntas', videos: ['calificacion'] },
   { id: 'stock', titulo: 'Stock', secciones: ['7'], ruta: '/alertas-stock', modulo: 'alertas_stock', videos: ['stock'] },
   { id: 'pagosme', titulo: 'Pagos ME', secciones: ['8'], ruta: '/pagos-me', modulo: 'pagos_me', videos: ['mercadoenvio', 'pagos me'] },

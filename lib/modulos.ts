@@ -73,6 +73,9 @@ export const MODULOS = {
   // 10-12 (migración 221): Publicaciones → Marketplace. Llevar publicaciones de ML a Facebook Marketplace con la extensión
   // «Asistente de Marketplace» (llena el formulario; la persona toca Publicar). En prueba solo SolucionesMC VE.
   marketplace_fb:     'Marketplace de Facebook: llevar publicaciones de ML a Facebook Marketplace (la extensión llena el formulario; la persona publica) y avisar cuando se agotan',
+  // 14-12: Chats. Bandeja propia (botón «Chats» del menú) con las redes por la vía OFICIAL de Meta: Instagram y Messenger
+  // (y WhatsApp cuando se active). Con marketplace_fb, los chats de Marketplace también aparecen ahí (la PC sigue en Marketplace).
+  chats:              'Chats: Instagram y Messenger de las páginas de la empresa (vía oficial de Meta), para leer y responder desde el sistema',
 } as const
 
 export type Modulo = keyof typeof MODULOS
@@ -103,6 +106,7 @@ export const MODULO_DE_RUTA: Record<string, Modulo> = {
   '/publicaciones/precios':   'precio_vs_ml',
   '/publicaciones/marketplace': 'marketplace_fb',
   '/publicaciones/marketplace/mensajes': 'marketplace_fb',
+  '/chats': 'chats',
   '/productos/catalogo':      'catalogo_pdf',
   '/ventas/presupuestos':     'presupuestos',
   '/productos/presupuestos':  'presupuestos',   // 03-12: Presupuestos del Inventario Básico (pestaña de Publicaciones)

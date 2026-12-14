@@ -4,11 +4,13 @@
 // la PC de Marketplace (Chrome con la sesión de Facebook + Asistente 0.2) y las respuestas que se escriben aquí: la PC
 // las escribe y envía en Facebook en ~30 s y confirma. Nada se envía solo.
 // 11-12 (mig. 224, lib/metaMensajes.ts): en la misma bandeja, Instagram y Messenger de la página por la vía oficial de Meta.
+// 14-12: el mismo componente es la pantalla «Chats» (modo 'chats', /api/chats, módulo chats): sin la tarjeta de la PC ni
+// nada de Marketplace, salvo que la empresa tenga también ese módulo (entonces sus chats aparecen en la lista).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { vistoNuevo } from '@/components/ui/Nuevo'
 import { ASISTENTE_VERSION, ZIP_ASISTENTE } from '@/lib/asistenteMarketplace'
-import type { MensajesFBRespuesta } from '@/app/api/marketplace/mensajes/route'
+import type { MensajesFBRespuesta } from '@/lib/chatsBandeja'
 import type { ChatFB, EstadoPC, MensajeFB } from '@/lib/marketplacePC'
 import type { EstadoMeta } from '@/lib/metaMensajes'
 
@@ -47,7 +49,9 @@ async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
 }
 const json = (method: string, body: unknown): RequestInit => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
-export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespuesta | null }) {
+export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { inicial: MensajesFBRespuesta | null; modo?: 'marketplace' | 'chats' }) {
+  const enChats = modo === 'chats'
+  const api = enChats ? '/api/chats' : '/api/marketplace/mensajes'
   const [pc, setPc] = useState<EstadoPC | null>(inicial?.pc ?? null)
   const [chats, setChats] = useState<ChatFB[]>(inicial?.chats ?? [])
   const [meta, setMeta] = useState<EstadoMeta | null>(inicial?.meta ?? null)
@@ -65,7 +69,7 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
   const abiertoRef = useRef<number | null>(null)
   const finRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => { vistoNuevo('marketplace_mensajes') }, [])
+  useEffect(() => { vistoNuevo(enChats ? 'chats' : 'marketplace_mensajes') }, [enChats])
 
   // Regreso de «Conectar con Facebook» (/api/meta/regreso): ?meta=ok|elegir|error&msg=…
   useEffect(() => {
@@ -81,16 +85,16 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
 
   const cargar = useCallback(async () => {
     try {
-      const d = await pedir<MensajesFBRespuesta>('/api/marketplace/mensajes')
+      const d = await pedir<MensajesFBRespuesta>(api)
       setPc(d.pc); setMeta(d.meta); setChats(d.chats); setError(null)
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo cargar') }
-  }, [])
+  }, [api])
   const cargarChat = useCallback(async (id: number) => {
     try {
-      const d = await pedir<{ mensajes: MensajeFB[] }>(`/api/marketplace/mensajes?chat=${id}`)
+      const d = await pedir<{ mensajes: MensajeFB[] }>(`${api}?chat=${id}`)
       if (abiertoRef.current === id) setMensajes(d.mensajes)
     } catch (e) { setAviso(`No se pudo abrir el chat: ${e instanceof Error ? e.message : e}`) }
-  }, [])
+  }, [api])
 
   // Primera carga (si el servidor no alcanzó) y luego cada 15 s mientras la pestaña está a la vista.
   useEffect(() => {
@@ -111,6 +115,7 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
 
   // La extensión (para conectar ESTE Chrome como la PC de Marketplace).
   useEffect(() => {
+    if (enChats) return   // Chats no usa la extensión de Marketplace
     const oir = (e: MessageEvent) => {
       if (e.source !== window || e.origin !== location.origin) return
       const m = e.data
@@ -130,7 +135,7 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
     window.postMessage({ fuente: 'ecd', tipo: 'hola' }, location.origin)
     const t = setTimeout(() => setExtension(v => v === 'buscando' ? 'no' : v), 1500)
     return () => { window.removeEventListener('message', oir); clearTimeout(t) }
-  }, [cargar])
+  }, [cargar, enChats])
 
   const accionPC = async (accion: 'resuelto' | 'pausar' | 'reanudar' | 'revisar' | 'desconectar') => {
     if (accion === 'desconectar' && !confirm('¿Desconectar la PC de Marketplace? Dejan de llegar mensajes y no salen respuestas hasta conectarla de nuevo.')) return
@@ -169,7 +174,7 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
     const t = texto.trim()
     if (!t || !abierto || enviando) return
     setEnviando(true)
-    const r = await fetch('/api/marketplace/mensajes', json('POST', { chat_id: abierto, texto: t })).catch(() => null)
+    const r = await fetch(api, json('POST', { chat_id: abierto, texto: t })).catch(() => null)
     const d = r ? await r.json().catch(() => ({})) : {}
     // 502 = Instagram/Messenger: quedó guardada en rojo con el motivo (Reintentar). Otro error = no se guardó nada.
     if (r?.ok || r?.status === 502) setTexto('')
@@ -180,7 +185,7 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
   }
   const sobreMensaje = async (id: number, accion: 'reintentar' | 'descartar') => {
     try {
-      await pedir(`/api/marketplace/mensajes/${id}`, json('PUT', { accion }))
+      await pedir(`${api}/${id}`, json('PUT', { accion }))
       if (abierto) await cargarChat(abierto)
       cargar()
     } catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo') }
@@ -212,6 +217,22 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
 
   return (
     <div className="space-y-4">
+      {enChats ? (
+        <EncabezadoInfo
+          title="Chats"
+          subtitle={pc ? 'Instagram, Messenger y Marketplace en un solo lugar, para responder desde aquí.'
+            : 'Los mensajes de Instagram y de tu página de Facebook, para responder desde aquí.'}
+          info={<div className="space-y-2 text-sm">
+            <p>Conecta tus páginas de Facebook y sus Instagram profesionales con <b>«Conectar con Facebook»</b>. Es la vía
+              oficial de Meta: los mensajes llegan aquí al momento y lo que respondes sale enseguida.</p>
+            <p>Meta deja responder hasta <b>24 horas</b> después del último mensaje del cliente; pasado eso, respóndele desde
+              Instagram o Messenger. Si vuelve a escribir, se puede responder de nuevo aquí.</p>
+            <p>Para dejar de recibir mensajes de una página, toca <b>«Desconectar»</b>: los chats que ya están aquí quedan.</p>
+            {pc && <p className="text-neutral-500">Los chats de Marketplace también aparecen aquí; la PC de Marketplace se maneja
+              en Publicaciones → Marketplace → Mensajes.</p>}
+          </div>}
+        />
+      ) : (
       <EncabezadoInfo
         title="Mensajes"
         subtitle="Los chats de Facebook Marketplace, Instagram y tu página de Facebook, para responder desde aquí."
@@ -229,10 +250,11 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
           <p className="text-neutral-500">En prueba: solo tu empresa.</p>
         </div>}
       />
+      )}
 
-      <TarjetaPC pc={pc} extension={extension} extOk={extOk} estaPC={estaPC} ocupado={ocupado}
-        onAccion={accionPC} onConectar={conectarEstaPC} onAbrirChat={abrir} />
-      <TarjetaMeta meta={meta} ocupado={ocupado} onDesconectar={desconectarMeta} onElegir={elegirPagina} />
+      {!enChats && <TarjetaPC pc={pc} extension={extension} extOk={extOk} estaPC={estaPC} ocupado={ocupado}
+        onAccion={accionPC} onConectar={conectarEstaPC} onAbrirChat={abrir} />}
+      <TarjetaMeta meta={meta} ocupado={ocupado} onDesconectar={desconectarMeta} onElegir={elegirPagina} enChats={enChats} />
 
       {aviso && (
         <div className="flex items-start justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900" role="status">
@@ -242,7 +264,7 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
       )}
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error} · <button onClick={cargar} className="font-medium underline">Reintentar</button></div>}
 
-      {pc && hayBandeja && (
+      {(enChats || pc) && hayBandeja && (
         <div className="grid gap-3 md:grid-cols-[320px_1fr]">
           <section className={`rounded-xl border border-neutral-200 bg-white ${abierto ? 'hidden md:block' : ''}`} aria-label="Chats">
             {canales.length > 1 && (
@@ -265,7 +287,7 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
             </div>
             {visibles.length === 0 ? (
               <p className="p-4 text-sm text-neutral-500">
-                {chats.length === 0 ? (pc.revisado_at || !pc.conectada ? 'Todavía no hay mensajes.' : 'Todavía no se leyó la bandeja: la PC lo hace en unos minutos.')
+                {chats.length === 0 ? (!pc || pc.revisado_at || !pc.conectada ? 'Todavía no hay mensajes.' : 'Todavía no se leyó la bandeja: la PC lo hace en unos minutos.')
                   : 'Nada por responder 🎉'}
               </p>
             ) : (
@@ -320,7 +342,7 @@ export default function MensajesFBClient({ inicial }: { inicial: MensajesFBRespu
                 </div>
               ) : (
               <div className="border-t border-neutral-100 p-3">
-                {chat.canal === 'marketplace' && (pc.estado === 'verificacion' || pc.estado === 'sin_sesion' || pc.pausada || pc.apagada) && (
+                {chat.canal === 'marketplace' && pc && (pc.estado === 'verificacion' || pc.estado === 'sin_sesion' || pc.pausada || pc.apagada) && (
                   <p className="mb-2 text-xs text-amber-700">La PC no está enviando ahora: lo que escribas queda en cola y sale cuando vuelva.</p>
                 )}
                 <textarea value={texto} onChange={e => setTexto(e.target.value)} rows={3} maxLength={2000}
@@ -493,8 +515,9 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
   )
 }
 
-function TarjetaMeta({ meta, ocupado, onDesconectar, onElegir }: {
+function TarjetaMeta({ meta, ocupado, onDesconectar, onElegir, enChats }: {
   meta: EstadoMeta | null; ocupado: string | null; onDesconectar: (pageId: string, nombre: string) => void; onElegir: (id: string) => void
+  enChats: boolean
 }) {
   if (!meta) return null
   const boton = (texto: string) => meta.configurada
@@ -510,7 +533,7 @@ function TarjetaMeta({ meta, ocupado, onDesconectar, onElegir }: {
           <p className="font-medium text-neutral-900">{hay ? '✅ Instagram y Messenger conectados' : 'Instagram y Messenger de tus páginas'}</p>
           {!hay && <p className="mt-1 text-sm text-neutral-700">
             Conecta tus páginas de Facebook y sus Instagram profesionales para responder sus mensajes aquí. Es la vía oficial de
-            Meta: sin PC, sin costo por mensaje y sin riesgo para tus cuentas. Puedes conectar varias.
+            Meta: {enChats ? '' : 'sin PC, '}sin costo por mensaje y sin riesgo para tus cuentas. Puedes conectar varias.
           </p>}
         </div>
         {hay && meta.configurada && <a href="/api/meta/conectar" className="text-sm font-medium text-[#1877F2] underline">Conectar otra página</a>}

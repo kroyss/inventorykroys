@@ -8,8 +8,8 @@ import { usePathname } from 'next/navigation'
 // El total urgente (preguntas + mensajes) también va en el título de la pestaña: "(5) Ventas".
 // negativas / neutrales: calificaciones recibidas de los últimos 30 días sin ver (Reputación): rojo y naranja.
 export interface Avisos { preguntas: number; mensajes: number; reportador: number; calificaciones: number; despachos: number; alertas: number
-                          negativas: number; neutrales: number; vende_de_mas: number }
-const VACIO: Avisos = { preguntas: 0, mensajes: 0, reportador: 0, calificaciones: 0, despachos: 0, alertas: 0, negativas: 0, neutrales: 0, vende_de_mas: 0 }
+                          negativas: number; neutrales: number; vende_de_mas: number; chats: number }
+const VACIO: Avisos = { preguntas: 0, mensajes: 0, reportador: 0, calificaciones: 0, despachos: 0, alertas: 0, negativas: 0, neutrales: 0, vende_de_mas: 0, chats: 0 }
 const Ctx = createContext<Avisos>(VACIO)
 
 export function useAvisos() { return useContext(Ctx) }
@@ -20,6 +20,8 @@ export function useAvisos() { return useContext(Ctx) }
 export const AVISO_DE_RUTA: Record<string, { clave: keyof Avisos; urgente: boolean }> = {
   '/preguntas':  { clave: 'preguntas',  urgente: true },
   '/mensajes':   { clave: 'mensajes',   urgente: true },
+  // 14-12: Chats (Instagram, Messenger…): conversaciones con mensajes del cliente que nadie abrió en el sistema.
+  '/chats':      { clave: 'chats',      urgente: true },
   '/despachos':  { clave: 'despachos',  urgente: false },
   '/reportador': { clave: 'reportador', urgente: false },
   '/calificaciones': { clave: 'calificaciones', urgente: false },
@@ -100,7 +102,7 @@ export function AvisosProvider({ children }: { children: React.ReactNode }) {
 
   // "(N) " delante del título de la página, sin pisar el título que pone Next.
   useEffect(() => {
-    const urgentes = avisos.preguntas + avisos.mensajes
+    const urgentes = avisos.preguntas + avisos.mensajes + avisos.chats
     const quitar = (t: string) => t.replace(/^\(\d+\)\s/, '')
     const aplicar = () => {
       const base = quitar(document.title)

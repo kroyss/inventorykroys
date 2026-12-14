@@ -36,7 +36,8 @@ export async function POST(req: NextRequest) {
     try {
       const { rows: [emp] } = await dbGlobal().query(`SELECT empresa_id, country, modulos FROM meta_empresa($1)`, [e.id])
       if (!emp) { console.warn('[meta webhook] cuenta sin empresa conectada', canal, e.id); continue }
-      if (!emp.modulos?.includes('marketplace_fb')) { console.warn('[meta webhook] empresa sin el módulo', emp.empresa_id); continue }
+      // 14-12: llega con el módulo Chats (o Marketplace, donde nació). Sin ninguno: se descarta y queda en el log.
+      if (!emp.modulos?.includes('chats') && !emp.modulos?.includes('marketplace_fb')) { console.warn('[meta webhook] empresa sin el módulo Chats ni Marketplace', emp.empresa_id); continue }
       const db = dbEmpresa(emp.empresa_id, emp.country)
       for (const ev of e.messaging) await guardarEvento(db, emp.empresa_id, canal, e.id, ev)
     } catch (err) {

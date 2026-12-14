@@ -39,6 +39,31 @@ export async function sesionMarketplace() {
   return s
 }
 
+/** Chats (14-12, módulo `chats`): la bandeja de Instagram y Messenger (vía oficial de Meta). No pide Preguntas ni
+ *  Publicaciones. `conMarketplace`: la empresa también tiene Marketplace → sus chats aparecen en la misma bandeja. */
+export async function sesionChats() {
+  const { session, db } = await getSessionDb()
+  if (!session || !db) return { error: NextResponse.json({ error: 'No autorizado' }, { status: 401 }) } as const
+  if (!tieneModulo(session.user, 'chats')) {
+    return { error: NextResponse.json({ error: 'Tu empresa no tiene el módulo Chats' }, { status: 403 }) } as const
+  }
+  if (!puede(session.user, 'ver_chats')) {
+    return { error: NextResponse.json({ error: 'No tienes permiso para ver los Chats (lo da un administrador en Usuarios)' }, { status: 403 }) } as const
+  }
+  return { session, db, conMarketplace: tieneModulo(session.user, 'marketplace_fb') } as const
+}
+
+/** Conectar páginas de Facebook / Instagram: desde Chats o desde Marketplace → Mensajes, con el permiso «Conectar cuentas». */
+export async function sesionConectarMeta() {
+  const c = await sesionChats()
+  const s = 'error' in c ? await sesionMarketplace() : c
+  if ('error' in s) return s
+  if (!puede(s.session.user, 'ml_cuentas')) {
+    return { error: NextResponse.json({ error: 'Para conectar Instagram y Facebook hace falta el permiso «Conectar cuentas» (Usuarios → Permisos)' }, { status: 403 }) } as const
+  }
+  return { session: s.session, db: s.db } as const
+}
+
 /** Stock (alertas de stock): sesión de Preguntas (conexiones de ML) + su módulo `alertas_stock`. */
 export async function sesionStock(permiso?: Permiso) {
   const s = await sesionPreguntas(permiso)
