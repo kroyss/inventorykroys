@@ -21,6 +21,8 @@ export interface NumeroWA {
 export interface EstadoWA {
   /** El servidor tiene la configuración del registro integrado (META_WA_CONFIG_ID). */
   configurado: boolean
+  /** Meta todavía no aprobó el acceso avanzado (META_WA_EN_REVISION=1): la tarjeta lo avisa junto al botón. */
+  enRevision: boolean
   appId: string
   configId: string
   version: string
@@ -38,7 +40,7 @@ export async function estadoWA(db: Pool): Promise<EstadoWA> {
   const { rows } = await db.query(
     `SELECT phone_number_id, waba_id, numero, nombre, coexistencia, ultimo_evento_at FROM wa_numeros ORDER BY id`)
   return {
-    configurado: c.lista, appId: c.lista ? c.appId : '', configId: c.lista ? c.configId : '', version: c.version,
+    configurado: c.lista, enRevision: process.env.META_WA_EN_REVISION === '1', appId: c.lista ? c.appId : '', configId: c.lista ? c.configId : '', version: c.version,
     numeros: rows.map(r => ({ ...r, ultimo_evento_at: r.ultimo_evento_at ? new Date(r.ultimo_evento_at).toISOString() : null })),
   }
 }

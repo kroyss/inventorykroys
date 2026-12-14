@@ -721,6 +721,8 @@ Usuarios → Permisos (no viene por defecto).
   empresa y el número. Se puede usar el número de la **app WhatsApp Business del celular**: sigue funcionando allá y los
   mensajes llegan también a Redes (etiqueta «también en el celular»; lo que se responde desde el celular aparece como
   «Desde el celular»). O un número nuevo, que queda solo en el sistema. **Desconectar** por número; los chats quedan.
+  Mientras Meta revisa la app, debajo del botón sale el aviso de que la conexión se habilita al aprobarla (si la ventana
+  de Meta dice «no puede registrar clientes en este momento», es por eso).
 - **Plantillas de WhatsApp** (WhatsApp → Plantillas): pasadas **24 horas** sin mensaje del cliente, WhatsApp solo deja
   escribirle con una **plantilla aprobada por Meta**. Se crean ahí (nombre en minúsculas, tipo Servicio o Promoción, texto
   con {{1}}, {{2}}… para los datos que cambian y un ejemplo de cada uno); Meta las revisa, normalmente en minutos (En

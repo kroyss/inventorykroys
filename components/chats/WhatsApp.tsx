@@ -142,6 +142,14 @@ export function TarjetaWA({ wa, onCambio, onAviso }: { wa: EstadoWA | null; onCa
             className={`mt-3 rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 ${VERDE}`}>
             {ocupado === 'conectar' ? 'Conectando…' : 'Conectar WhatsApp'}</button>
         : <p className="mt-2 text-sm text-amber-700">Falta configurar WhatsApp en la app de Meta del servidor: todavía no se puede conectar.</p>)}
+      {!hay && wa.configurado && wa.enRevision && (
+        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          Meta habilita la conexión de números cuando aprueba la app (en revisión). Si la ventana de Meta dice que no puede
+          registrar clientes en este momento, es por eso.
+          <span className="mt-1 block text-amber-800" lang="en">WhatsApp connection is enabled after Meta approves this app&apos;s
+            advanced access (currently in review).</span>
+        </p>
+      )}
 
       {hay && verPlantillas && <Plantillas onAviso={onAviso} onEnviada={onCambio} />}
     </div>
