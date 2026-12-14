@@ -71,7 +71,7 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
         const urgente = (o.id === 'automatizaciones' && urgentesAuto > 0) || (o.id === 'redes' && avisos.chats > 0)
         const verde = (o.id === 'inventario' && basicoNuevo) || (o.id === 'redes' && redesNuevo)
         const ayuda = o.id === 'redes'
-          ? `Redes: Instagram y Messenger${avisos.chats > 0 ? ` (${avisos.chats} chat${avisos.chats === 1 ? '' : 's'} sin abrir)` : ''}${redesNuevo ? ' · nuevo' : ''}`
+          ? `Redes: WhatsApp, Instagram y Messenger${avisos.chats > 0 ? ` (${avisos.chats} chat${avisos.chats === 1 ? '' : 's'} sin abrir)` : ''}${redesNuevo ? ' · nuevo' : ''}`
           : `${NOMBRES[o.id]}${urgente ? `: ${partes.join(', ')}` : ''}${o.id === 'inventario' && basicoNuevo ? ' (nuevo: se llena solo con tus ventas de MercadoLibre)' : ''}`
         return (
           <Link key={o.id} href={o.href} onClick={o.id === 'inventario' && basicoNuevo ? () => vistoNuevo('espacio_inventario2') : o.id === 'redes' && redesNuevo ? () => vistoNuevo('chats') : undefined} aria-current={activo ? 'page' : undefined} aria-label={activo ? undefined : ayuda}

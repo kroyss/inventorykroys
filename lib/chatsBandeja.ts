@@ -8,10 +8,11 @@ import { z } from 'zod'
 import type { Pool } from 'pg'
 import { apiError } from '@/lib/apiError'
 import { enviarMeta, estadoMeta, ventanaAbierta, VENTANA_H, type EstadoMeta } from '@/lib/metaMensajes'
+import { estadoWA, enviarWA, type EstadoWA } from '@/lib/whatsapp'
 import { estadoPC, leerChat, listarChats, vencerEnviando, type ChatFB, type EstadoPC, type MensajeFB } from '@/lib/marketplacePC'
 
 /** `pc` = null en la bandeja Chats de una empresa sin Marketplace. */
-export type MensajesFBRespuesta = { pc: EstadoPC | null; meta: EstadoMeta; chats: ChatFB[] }
+export type MensajesFBRespuesta = { pc: EstadoPC | null; meta: EstadoMeta; wa: EstadoWA; chats: ChatFB[] }
 export type ChatFBRespuesta = { mensajes: MensajeFB[] }
 
 const noExiste = () => NextResponse.json({ error: 'Ese chat ya no existe' }, { status: 404 })
@@ -33,8 +34,8 @@ export async function listarBandeja(req: NextRequest, db: Pool, conMarketplace: 
       if (!(await chatPermitido(db, chat, conMarketplace))) return noExiste()
       return NextResponse.json({ mensajes: await leerChat(db, chat) } satisfies ChatFBRespuesta)
     }
-    const [pc, meta, chats] = await Promise.all([conMarketplace ? estadoPC(db) : null, estadoMeta(db), listarChats(db, conMarketplace)])
-    return NextResponse.json({ pc, meta, chats } satisfies MensajesFBRespuesta)
+    const [pc, meta, wa, chats] = await Promise.all([conMarketplace ? estadoPC(db) : null, estadoMeta(db), estadoWA(db), listarChats(db, conMarketplace)])
+    return NextResponse.json({ pc, meta, wa, chats } satisfies MensajesFBRespuesta)
   } catch (err) {
     return apiError(err)
   }
@@ -53,14 +54,16 @@ export async function responderBandeja(req: NextRequest, db: Pool, userId: numbe
     if (!c) return noExiste()
     const meta = c.canal !== 'marketplace'
     if (meta && !ventanaAbierta(c.ultimo_in_at)) {
-      return NextResponse.json({ error: `Pasaron más de ${VENTANA_H} horas desde el último mensaje del cliente: Meta no deja responder por aquí. Respóndele desde ${c.canal === 'instagram' ? 'Instagram' : 'Messenger'}.` }, { status: 409 })
+      return NextResponse.json({ error: c.canal === 'whatsapp'
+        ? `Pasaron más de ${VENTANA_H} horas desde el último mensaje del cliente: WhatsApp solo deja enviarle una plantilla aprobada.`
+        : `Pasaron más de ${VENTANA_H} horas desde el último mensaje del cliente: Meta no deja responder por aquí. Respóndele desde ${c.canal === 'instagram' ? 'Instagram' : 'Messenger'}.` }, { status: 409 })
     }
     const { rows: [m] } = await db.query(
       `INSERT INTO fb_mensajes (chat_id, direccion, autor, texto, estado, user_id, enviado_at, intentos)
        VALUES ($1, 'out', 'Tú', $2, $4, $3, CASE WHEN $4 = 'enviando' THEN NOW() END, CASE WHEN $4 = 'enviando' THEN 1 ELSE 0 END) RETURNING id`,
       [p.data.chat_id, p.data.texto, userId, meta ? 'enviando' : 'pendiente'])
     if (meta) {
-      const r = await enviarMeta(db, m.id)
+      const r = c.canal === 'whatsapp' ? await enviarWA(db, m.id) : await enviarMeta(db, m.id)
       if (!r.ok) return NextResponse.json({ error: r.error, id: m.id }, { status: 502 })
     }
     return NextResponse.json({ ok: true, id: m.id })
@@ -88,7 +91,7 @@ export async function accionBandeja(req: NextRequest, db: Pool, idTexto: string,
       const u = await db.query(
         `UPDATE fb_mensajes SET estado = 'enviando', error = NULL, enviado_at = NOW(), intentos = intentos + 1 WHERE id = $1 AND estado = 'fallo'`, [id])
       if (!u.rowCount) return NextResponse.json({ error: 'Esa respuesta ya cambió: recarga' }, { status: 409 })
-      const r = await enviarMeta(db, id)
+      const r = m.canal === 'whatsapp' ? await enviarWA(db, id) : await enviarMeta(db, id)
       return r.ok ? NextResponse.json({ ok: true }) : NextResponse.json({ error: r.error }, { status: 502 })
     }
     const r = p.data.accion === 'reintentar'

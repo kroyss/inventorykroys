@@ -704,10 +704,10 @@ lo que guardas en un lado lo usan las dos IA. Las Respuestas rápidas de Mensaje
 **Redes** es un espacio propio: el primer ícono del selector de arriba a la izquierda, antes de Inventario y Automatiza
 (globos de chat; al pasar el mouse dice cuántos chats hay sin abrir, con un punto rojo si hay alguno). La pantalla se llama
 «Redes» y tiene los chats. Lo trae el **módulo Chats** (se prende por empresa en Plataforma) y cada empleado necesita el
-permiso **«Redes (Instagram y Messenger)»**: los administradores lo tienen siempre; a un empleado hay que marcárselo en
+permiso **«Redes (WhatsApp, Instagram y Messenger)»**: los administradores lo tienen siempre; a un empleado hay que marcárselo en
 Usuarios → Permisos (no viene por defecto).
 
-- Junta en una sola bandeja los mensajes de **Instagram** y de **Messenger** de las páginas de Facebook de la empresa, por
+- Junta en una sola bandeja los mensajes de **WhatsApp**, **Instagram** y **Messenger** de la empresa, por
   la **vía oficial de Meta**: llegan al momento y lo que se responde sale enseguida (✓ Enviado, o en rojo **No salió**
   con el motivo y **Reintentar** / **Descartar**).
 - **Conectar:** botón **«Conectar con Facebook»** (hace falta el permiso «Conectar cuentas»). Facebook pide elegir las
@@ -717,14 +717,23 @@ Usuarios → Permisos (no viene por defecto).
   acceso a los mensajes» (Instagram → Configuración → Mensajes → Herramientas conectadas).
 - Meta deja responder hasta **24 horas** después del último mensaje del cliente; pasado eso sale el aviso de responder
   desde Instagram o Messenger. Si el cliente vuelve a escribir, se puede responder de nuevo en Redes.
-- Filtros: **Por responder / Todos** y, con más de una red, **Todas las redes / Instagram / Messenger**.
+- **WhatsApp:** botón **«Conectar WhatsApp»** (permiso «Conectar cuentas»): abre la ventana de Meta, donde se elige la
+  empresa y el número. Se puede usar el número de la **app WhatsApp Business del celular**: sigue funcionando allá y los
+  mensajes llegan también a Redes (etiqueta «también en el celular»; lo que se responde desde el celular aparece como
+  «Desde el celular»). O un número nuevo, que queda solo en el sistema. **Desconectar** por número; los chats quedan.
+- **Plantillas de WhatsApp** (WhatsApp → Plantillas): pasadas **24 horas** sin mensaje del cliente, WhatsApp solo deja
+  escribirle con una **plantilla aprobada por Meta**. Se crean ahí (nombre en minúsculas, tipo Servicio o Promoción, texto
+  con {{1}}, {{2}}… para los datos que cambian y un ejemplo de cada uno); Meta las revisa, normalmente en minutos (En
+  revisión → Aprobada o Rechazada con el motivo). En un chat de WhatsApp con la ventana cerrada aparece el selector de
+  plantillas en lugar del cuadro de texto; también se puede **escribirle a un número** nuevo con una plantilla. Crear
+  plantillas pide el permiso «Configurar automatizaciones».
+- Filtros: **Por responder / Todos** y, con más de una red, **Todas las redes / WhatsApp / Instagram / Messenger**.
 - Aviso por **Telegram** de cada mensaje nuevo (si la persona lo tiene activado en Mis avisos), con el botón
   «Responder en el sistema» que abre Redes.
 - Con el **módulo Marketplace** (solo SolucionesMC), los chats de Marketplace también aparecen en Redes con su etiqueta;
   la PC de Marketplace se sigue manejando en Publicaciones → Marketplace → Mensajes. Sin ese módulo, Redes no muestra
   nada de Marketplace.
 - La empresa de demostración entra directo a Redes al iniciar sesión.
-- Más adelante se suma **WhatsApp** en la misma bandeja.
 
 ## 7. Stock (Automatizaciones → Stock)
 

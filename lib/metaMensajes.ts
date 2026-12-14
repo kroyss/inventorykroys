@@ -24,7 +24,7 @@ export function firmarEstado(empresaId: number, userId: number, ts = Date.now())
   return `${base}.${createHmac('sha256', process.env.NEXTAUTH_SECRET ?? '').update('meta:' + base).digest('hex').slice(0, 32)}`
 }
 
-export type Canal = 'marketplace' | 'messenger' | 'instagram'
+export type Canal = 'marketplace' | 'messenger' | 'instagram' | 'whatsapp'
 
 export function configMeta() {
   const appId = process.env.META_APP_ID ?? ''

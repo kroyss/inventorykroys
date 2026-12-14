@@ -6,6 +6,7 @@
 // 11-12 (mig. 224, lib/metaMensajes.ts): en la misma bandeja, Instagram y Messenger de la página por la vía oficial de Meta.
 // 14-12: el mismo componente es la pantalla «Chats» (modo 'chats', /api/chats, módulo chats): sin la tarjeta de la PC ni
 // nada de Marketplace, salvo que la empresa tenga también ese módulo (entonces sus chats aparecen en la lista).
+// 14-12 (mig. 226, lib/whatsapp.ts): WhatsApp en Redes (tarjeta para conectar el número + plantillas).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { vistoNuevo } from '@/components/ui/Nuevo'
@@ -13,11 +14,14 @@ import { ASISTENTE_VERSION, ZIP_ASISTENTE } from '@/lib/asistenteMarketplace'
 import type { MensajesFBRespuesta } from '@/lib/chatsBandeja'
 import type { ChatFB, EstadoPC, MensajeFB } from '@/lib/marketplacePC'
 import type { EstadoMeta } from '@/lib/metaMensajes'
+import type { EstadoWA } from '@/lib/whatsapp'
+import { TarjetaWA, VentanaCerradaWA } from '@/components/chats/WhatsApp'
 
 const CANAL = {
   marketplace: { nombre: 'Marketplace', chip: 'bg-blue-100 text-blue-800' },
   instagram: { nombre: 'Instagram', chip: 'bg-pink-100 text-pink-800' },
   messenger: { nombre: 'Messenger', chip: 'bg-indigo-100 text-indigo-800' },
+  whatsapp: { nombre: 'WhatsApp', chip: 'bg-emerald-100 text-emerald-800' },
 } as const
 
 const FUENTE = 'ecd-asistente-marketplace'
@@ -55,6 +59,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { in
   const [pc, setPc] = useState<EstadoPC | null>(inicial?.pc ?? null)
   const [chats, setChats] = useState<ChatFB[]>(inicial?.chats ?? [])
   const [meta, setMeta] = useState<EstadoMeta | null>(inicial?.meta ?? null)
+  const [wa, setWa] = useState<EstadoWA | null>(inicial?.wa ?? null)
   const [canal, setCanal] = useState<'todos' | ChatFB['canal']>('todos')
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -76,7 +81,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { in
     const q = new URLSearchParams(location.search)
     const r = q.get('meta')
     if (!r) return
-    const t = setTimeout(() => setAviso(r === 'ok' ? 'Listo: Instagram y tu página de Facebook quedaron conectados. Los mensajes nuevos llegan aquí al momento.'
+    const t = setTimeout(() => setAviso(r === 'ok' ? 'Listo: tu página de Facebook quedó conectada (y su Instagram, si tiene uno unido). Los mensajes nuevos llegan aquí al momento.'
       : r === 'elegir' ? 'Tienes varias páginas: toca «Conectar» en cada una que quieras usar.'
       : q.get('msg') ?? 'No se pudo conectar con Facebook'), 0)
     history.replaceState(null, '', location.pathname)
@@ -86,7 +91,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { in
   const cargar = useCallback(async () => {
     try {
       const d = await pedir<MensajesFBRespuesta>(api)
-      setPc(d.pc); setMeta(d.meta); setChats(d.chats); setError(null)
+      setPc(d.pc); setMeta(d.meta); setWa(d.wa); setChats(d.chats); setError(null)
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo cargar') }
   }, [api])
   const cargarChat = useCallback(async (id: number) => {
@@ -195,7 +200,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { in
   const porResponder = useMemo(() => delCanal.filter(c => c.pendiente || c.fallidos > 0), [delCanal])
   const visibles = filtro === 'responder' ? porResponder : delCanal
   const canales = useMemo(() => [...new Set(chats.map(c => c.canal))], [chats])
-  const hayBandeja = !!pc?.conectada || !!meta?.paginas.length || chats.length > 0
+  const hayBandeja = !!pc?.conectada || !!meta?.paginas.length || !!wa?.numeros.length || chats.length > 0
   const desconectarMeta = async (pageId: string, nombre: string) => {
     if (!confirm(`¿Desconectar ${nombre}? Dejan de llegar sus mensajes de Messenger e Instagram (los chats que ya están aquí quedan).`)) return
     setOcupado(`meta:${pageId}`)
@@ -207,7 +212,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { in
     setOcupado(`meta:${pageId}`)
     try {
       const d = await pedir<{ pagina: string; instagram: string | null }>('/api/meta/conectar', json('PUT', { page_id: pageId }))
-      setAviso(`Listo: ${d.pagina}${d.instagram ? ` y @${d.instagram}` : ''} quedaron conectados. Los mensajes nuevos llegan aquí al momento.`)
+      setAviso(`Listo: ${d.instagram ? `${d.pagina} y @${d.instagram} quedaron conectados` : `${d.pagina} quedó conectada (sin Instagram unido)`}. Los mensajes nuevos llegan aquí al momento.`)
       await cargar()
     } catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo') }
     finally { setOcupado(null) }
@@ -220,14 +225,17 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { in
       {enChats ? (
         <EncabezadoInfo
           title="Redes"
-          subtitle={pc ? 'Instagram, Messenger y Marketplace en un solo lugar, para responder desde aquí.'
-            : 'Los mensajes de Instagram y de tu página de Facebook, para responder desde aquí.'}
+          subtitle={pc ? 'WhatsApp, Instagram, Messenger y Marketplace en un solo lugar, para responder desde aquí.'
+            : 'Los mensajes de WhatsApp, Instagram y tu página de Facebook, para responder desde aquí.'}
           info={<div className="space-y-2 text-sm">
             <p>Conecta tus páginas de Facebook y sus Instagram profesionales con <b>«Conectar con Facebook»</b>. Es la vía
               oficial de Meta: los mensajes llegan aquí al momento y lo que respondes sale enseguida.</p>
             <p>Meta deja responder hasta <b>24 horas</b> después del último mensaje del cliente; pasado eso, respóndele desde
               Instagram o Messenger. Si vuelve a escribir, se puede responder de nuevo aquí.</p>
-            <p>Para dejar de recibir mensajes de una página, toca <b>«Desconectar»</b>: los chats que ya están aquí quedan.</p>
+            <p><b>WhatsApp</b>: toca «Conectar WhatsApp» y sigue la ventana de Meta. Puedes usar el número de la app WhatsApp
+              Business del celular (sigue funcionando allá). Pasadas 24 horas sin mensaje del cliente, WhatsApp solo deja
+              enviarle una <b>plantilla</b> aprobada por Meta (se crean en WhatsApp → Plantillas).</p>
+            <p>Para dejar de recibir mensajes de una página o un número, toca <b>«Desconectar»</b>: los chats que ya están aquí quedan.</p>
             {pc && <p className="text-neutral-500">Los chats de Marketplace también aparecen aquí; la PC de Marketplace se maneja
               en Publicaciones → Marketplace → Mensajes.</p>}
           </div>}
@@ -255,6 +263,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { in
       {!enChats && <TarjetaPC pc={pc} extension={extension} extOk={extOk} estaPC={estaPC} ocupado={ocupado}
         onAccion={accionPC} onConectar={conectarEstaPC} onAbrirChat={abrir} />}
       <TarjetaMeta meta={meta} ocupado={ocupado} onDesconectar={desconectarMeta} onElegir={elegirPagina} enChats={enChats} />
+      {enChats && <TarjetaWA wa={wa} onCambio={cargar} onAviso={setAviso} />}
 
       {aviso && (
         <div className="flex items-start justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900" role="status">
@@ -335,7 +344,9 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { in
                   : mensajes.map(m => <Burbuja key={m.id} m={m} onAccion={sobreMensaje} />)}
                 <div ref={finRef} />
               </div>
-              {chat.canal !== 'marketplace' && !chat.ventana_abierta ? (
+              {chat.canal === 'whatsapp' && !chat.ventana_abierta ? (
+                <VentanaCerradaWA chatId={chat.id} onAviso={setAviso} onEnviada={async () => { await cargarChat(chat.id); await cargar() }} />
+              ) : chat.canal !== 'marketplace' && !chat.ventana_abierta ? (
                 <div className="border-t border-neutral-100 p-3 text-sm text-amber-800">
                   Pasaron más de 24 horas desde el último mensaje del cliente: Meta no deja responder por aquí. Respóndele desde
                   {chat.canal === 'instagram' ? ' Instagram' : ' Messenger o Meta Business Suite'}; si vuelve a escribir, se puede responder de nuevo aquí.
@@ -530,7 +541,7 @@ function TarjetaMeta({ meta, ocupado, onDesconectar, onElegir, enChats }: {
     <div className={`rounded-xl border p-3 ${hay ? 'border-emerald-200 bg-emerald-50' : 'border-neutral-200 bg-white'}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-medium text-neutral-900">{hay ? '✅ Instagram y Messenger conectados' : 'Instagram y Messenger de tus páginas'}</p>
+          <p className="font-medium text-neutral-900">{hay ? (meta.paginas.some(p => p.instagram) ? '✅ Messenger e Instagram conectados' : '✅ Messenger conectado') : 'Instagram y Messenger de tus páginas'}</p>
           {!hay && <p className="mt-1 text-sm text-neutral-700">
             Conecta tus páginas de Facebook y sus Instagram profesionales para responder sus mensajes aquí. Es la vía oficial de
             Meta: {enChats ? '' : 'sin PC, '}sin costo por mensaje y sin riesgo para tus cuentas. Puedes conectar varias.

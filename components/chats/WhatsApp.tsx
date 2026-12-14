@@ -1,0 +1,330 @@
+'use client'
+
+// WhatsApp en Redes (14-12-2026, mig. 226, lib/whatsapp.ts).
+//  · TarjetaWA: «Conectar WhatsApp» abre el registro integrado de Meta (ventana de Facebook). Se puede conectar el número
+//    de la app WhatsApp Business del celular (sigue funcionando allá) o un número nuevo. Lista de números + Desconectar.
+//  · Plantillas: Meta exige una plantilla APROBADA para escribirle a alguien que no escribió en las últimas 24 h.
+//    Se crean aquí (Meta las revisa, normalmente en minutos) y se envían a un número o a un chat.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { EstadoWA } from '@/lib/whatsapp'
+import type { PlantillaWA } from '@/lib/whatsapp'
+
+declare global {
+  interface Window {
+    FB?: { init: (o: Record<string, unknown>) => void; login: (cb: (r: { authResponse?: { code?: string } | null; status?: string }) => void, o: Record<string, unknown>) => void }
+    fbAsyncInit?: () => void
+  }
+}
+
+const VERDE = 'bg-[#25D366] hover:bg-[#1ebe5b]'
+const json = (method: string, body: unknown): RequestInit => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
+  const r = await fetch(url, init)
+  const d = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(d.error ?? `Error ${r.status}`)
+  return d as T
+}
+const hace = (iso: string | null) => {
+  if (!iso) return 'nunca'
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60_000)
+  return m < 1 ? 'recién' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`
+}
+
+/** Carga el SDK de Facebook una sola vez. */
+function cargarSDK(appId: string, version: string) {
+  return new Promise<void>((ok, mal) => {
+    if (window.FB) { ok(); return }
+    window.fbAsyncInit = () => { window.FB!.init({ appId, autoLogAppEvents: true, xfbml: false, version }); ok() }
+    const s = document.createElement('script')
+    s.src = 'https://connect.facebook.net/es_LA/sdk.js'
+    s.async = true; s.defer = true; s.crossOrigin = 'anonymous'
+    s.onerror = () => mal(new Error('No se pudo cargar Facebook (¿un bloqueador de anuncios?). Desactívalo para este sitio y vuelve a intentar.'))
+    document.body.appendChild(s)
+  })
+}
+
+interface Registro { waba_id?: string; phone_number_id?: string; coexistencia: boolean }
+
+export function TarjetaWA({ wa, onCambio, onAviso }: { wa: EstadoWA | null; onCambio: () => Promise<void> | void; onAviso: (t: string) => void }) {
+  const [ocupado, setOcupado] = useState<string | null>(null)
+  const [verPlantillas, setVerPlantillas] = useState(false)
+  const registro = useRef<Registro | null>(null)
+
+  // Lo que manda la ventana de Meta al terminar (id de la cuenta y del número).
+  useEffect(() => {
+    const oir = (e: MessageEvent) => {
+      if (!/(^|\.)facebook\.com$/.test(new URL(e.origin).hostname)) return
+      try {
+        const d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data
+        if (d?.type !== 'WA_EMBEDDED_SIGNUP') return
+        if (d.event === 'FINISH' || d.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING') {
+          registro.current = { waba_id: d.data?.waba_id, phone_number_id: d.data?.phone_number_id, coexistencia: d.event !== 'FINISH' }
+        } else if (d.event === 'CANCEL') {
+          console.info('[whatsapp] registro cancelado en', d.data?.current_step)
+        } else if (d.event === 'ERROR') {
+          console.error('[whatsapp] registro', d.data?.error_code, d.data?.error_message)
+          onAviso(`Meta no pudo terminar el registro: ${d.data?.error_message ?? 'error sin detalle'}`)
+        }
+      } catch { /* mensajes de Facebook que no son del registro */ }
+    }
+    window.addEventListener('message', oir)
+    return () => window.removeEventListener('message', oir)
+  }, [onAviso])
+
+  const conectar = async () => {
+    if (!wa?.configurado) return
+    setOcupado('conectar'); registro.current = null
+    try {
+      await cargarSDK(wa.appId, wa.version)
+      const code = await new Promise<string | null>(ok => window.FB!.login(r => ok(r.authResponse?.code ?? null), {
+        config_id: wa.configId, response_type: 'code', override_default_response_type: true,
+        extras: { setup: {}, featureType: 'whatsapp_business_app_onboarding', sessionInfoVersion: '3' },
+      }))
+      if (!code) { onAviso('Se cerró la ventana de Meta sin terminar: no se conectó ningún número.'); return }
+      // La ventana avisa la cuenta un instante antes o después del código: se espera hasta 5 s.
+      const leer = (): Registro | null => registro.current   // la ventana de Meta lo llena por su lado
+      for (let i = 0; i < 25 && !leer()?.waba_id; i++) await new Promise(r => setTimeout(r, 200))
+      const reg = leer()
+      if (!reg?.waba_id) { onAviso('Meta no devolvió la cuenta de WhatsApp: vuelve a tocar «Conectar WhatsApp».'); return }
+      const d = await pedir<{ numero: string | null; nombre: string | null }>('/api/whatsapp/conectar',
+        json('POST', { code, waba_id: reg.waba_id, ...(reg.phone_number_id ? { phone_number_id: reg.phone_number_id } : {}), coexistencia: reg.coexistencia }))
+      onAviso(`Listo: WhatsApp ${d.numero ?? ''}${d.nombre ? ` (${d.nombre})` : ''} quedó conectado. Los mensajes nuevos llegan aquí al momento.`)
+      await onCambio()
+    } catch (e) { onAviso(e instanceof Error ? e.message : 'No se pudo conectar WhatsApp') }
+    finally { setOcupado(null) }
+  }
+
+  const desconectar = async (id: string, numero: string | null) => {
+    if (!confirm(`¿Desconectar WhatsApp ${numero ?? ''}? Dejan de llegar sus mensajes aquí (los chats que ya están quedan). En el celular sigue funcionando.`)) return
+    setOcupado(`wa:${id}`)
+    try { await pedir('/api/whatsapp/conectar', json('DELETE', { phone_number_id: id })); onAviso('WhatsApp desconectado.'); await onCambio() }
+    catch (e) { onAviso(e instanceof Error ? e.message : 'No se pudo') }
+    finally { setOcupado(null) }
+  }
+
+  if (!wa) return null
+  const hay = wa.numeros.length > 0
+  return (
+    <div className={`rounded-xl border p-3 ${hay ? 'border-emerald-200 bg-emerald-50' : 'border-neutral-200 bg-white'}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-medium text-neutral-900">{hay ? `✅ WhatsApp conectado` : 'WhatsApp'}</p>
+          {!hay && <p className="mt-1 text-sm text-neutral-700">
+            Conecta tu número de WhatsApp Business para responder sus mensajes aquí, por la vía oficial de Meta. Puedes usar
+            el número que ya tienes en la app WhatsApp Business del celular: <b>sigue funcionando allá</b> y los mensajes
+            llegan también aquí.
+          </p>}
+        </div>
+        {hay && <button onClick={() => setVerPlantillas(v => !v)} className="text-sm font-medium text-emerald-800 underline">
+          {verPlantillas ? 'Ocultar plantillas' : 'Plantillas'}</button>}
+      </div>
+
+      {hay && (
+        <ul className="mt-2 space-y-1.5">
+          {wa.numeros.map(n => (
+            <li key={n.phone_number_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2">
+              <div className="min-w-0 text-sm text-neutral-800">
+                <b>{n.numero ?? 'Número'}</b>{n.nombre ? ` · ${n.nombre}` : ''}
+                {n.coexistencia && <span className="ml-1 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800">también en el celular</span>}
+                <p className="text-[11px] text-neutral-500">Último mensaje recibido {hace(n.ultimo_evento_at)}</p>
+              </div>
+              <button onClick={() => desconectar(n.phone_number_id, n.numero)} disabled={!!ocupado}
+                className="rounded px-2 py-1 text-xs text-neutral-500 underline hover:text-neutral-700 disabled:opacity-50">
+                {ocupado === `wa:${n.phone_number_id}` ? 'Desconectando…' : 'Desconectar'}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {!hay && (wa.configurado
+        ? <button onClick={conectar} disabled={!!ocupado}
+            className={`mt-3 rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 ${VERDE}`}>
+            {ocupado === 'conectar' ? 'Conectando…' : 'Conectar WhatsApp'}</button>
+        : <p className="mt-2 text-sm text-amber-700">Falta configurar WhatsApp en la app de Meta del servidor: todavía no se puede conectar.</p>)}
+
+      {hay && verPlantillas && <Plantillas onAviso={onAviso} onEnviada={onCambio} />}
+    </div>
+  )
+}
+
+// ── Plantillas ────────────────────────────────────────────────────────────────
+const ESTADO: Record<string, { t: string; c: string }> = {
+  APPROVED: { t: 'Aprobada', c: 'bg-emerald-100 text-emerald-800' },
+  PENDING: { t: 'En revisión', c: 'bg-amber-100 text-amber-800' },
+  REJECTED: { t: 'Rechazada', c: 'bg-red-100 text-red-800' },
+  PAUSED: { t: 'Pausada', c: 'bg-neutral-200 text-neutral-700' },
+  DISABLED: { t: 'Desactivada', c: 'bg-neutral-200 text-neutral-700' },
+}
+
+export function usePlantillas() {
+  const [lista, setLista] = useState<PlantillaWA[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const cargar = useCallback(async () => {
+    try { setLista((await pedir<{ plantillas: PlantillaWA[] }>('/api/whatsapp/plantillas')).plantillas); setError(null) }
+    catch (e) { setError(e instanceof Error ? e.message : 'No se pudieron cargar') }
+  }, [])
+  useEffect(() => { const t = setTimeout(cargar, 0); return () => clearTimeout(t) }, [cargar])
+  return { lista, error, cargar }
+}
+
+function Plantillas({ onAviso, onEnviada }: { onAviso: (t: string) => void; onEnviada: () => Promise<void> | void }) {
+  const { lista, error, cargar } = usePlantillas()
+  const [nueva, setNueva] = useState(false)
+  const [f, setF] = useState({ nombre: '', categoria: 'UTILITY' as 'UTILITY' | 'MARKETING', texto: '', ejemplos: [] as string[] })
+  const [guardando, setGuardando] = useState(false)
+  const vars = new Set(f.texto.match(/\{\{\s*\d+\s*\}\}/g) ?? []).size
+
+  const crear = async () => {
+    setGuardando(true)
+    try {
+      const d = await pedir<{ estado: string }>('/api/whatsapp/plantillas', json('POST', { ...f, idioma: 'es', ejemplos: f.ejemplos.slice(0, vars) }))
+      onAviso(d.estado === 'APPROVED' ? 'Plantilla aprobada: ya se puede enviar.' : 'Plantilla enviada a Meta para revisión (suele tardar minutos). Su estado aparece en la lista.')
+      setNueva(false); setF({ nombre: '', categoria: 'UTILITY', texto: '', ejemplos: [] })
+      await cargar()
+    } catch (e) { onAviso(e instanceof Error ? e.message : 'No se pudo crear') }
+    finally { setGuardando(false) }
+  }
+
+  return (
+    <div className="mt-3 rounded-lg border border-emerald-100 bg-white p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-medium text-neutral-900">Plantillas de WhatsApp</p>
+        <div className="flex gap-3">
+          <button onClick={cargar} className="text-xs text-neutral-500 underline">Actualizar</button>
+          <button onClick={() => setNueva(v => !v)} className="text-xs font-medium text-emerald-800 underline">{nueva ? 'Cancelar' : 'Nueva plantilla'}</button>
+        </div>
+      </div>
+      <p className="mt-1 text-xs text-neutral-500">
+        WhatsApp solo deja escribirle a alguien que no te escribió en las últimas 24 horas con una plantilla aprobada por Meta.
+      </p>
+
+      {nueva && (
+        <div className="mt-2 space-y-2 rounded-lg bg-neutral-50 p-2">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="text-xs text-neutral-600">Nombre (minúsculas y _)
+              <input value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_') })}
+                maxLength={100} placeholder="aviso_envio" className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm" />
+            </label>
+            <label className="text-xs text-neutral-600">Tipo
+              <select value={f.categoria} onChange={e => setF({ ...f, categoria: e.target.value as 'UTILITY' | 'MARKETING' })}
+                className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm">
+                <option value="UTILITY">Servicio (pedido, envío, pago)</option>
+                <option value="MARKETING">Promoción</option>
+              </select>
+            </label>
+          </div>
+          <label className="block text-xs text-neutral-600">Texto · para datos que cambian usa {'{{1}}'}, {'{{2}}'}…
+            <textarea value={f.texto} onChange={e => setF({ ...f, texto: e.target.value })} rows={3} maxLength={1024}
+              placeholder="Hola {{1}}, tu pedido {{2}} ya salió. Cualquier duda, responde este mensaje."
+              className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm" />
+          </label>
+          {vars > 0 && <div className="grid gap-2 sm:grid-cols-2">
+            {Array.from({ length: vars }, (_, i) => (
+              <label key={i} className="text-xs text-neutral-600">Ejemplo para {`{{${i + 1}}}`}
+                <input value={f.ejemplos[i] ?? ''} maxLength={200}
+                  onChange={e => { const ej = [...f.ejemplos]; ej[i] = e.target.value; setF({ ...f, ejemplos: ej }) }}
+                  className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm" />
+              </label>
+            ))}
+          </div>}
+          <button onClick={crear} disabled={guardando || !f.nombre || !f.texto.trim() || f.ejemplos.slice(0, vars).filter(x => x?.trim()).length < vars}
+            className={`rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40 ${VERDE}`}>
+            {guardando ? 'Enviando a Meta…' : 'Crear y enviar a revisión'}</button>
+        </div>
+      )}
+
+      {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
+      {lista === null ? <p className="mt-2 text-sm text-neutral-400">Cargando…</p>
+        : lista.length === 0 ? <p className="mt-2 text-sm text-neutral-500">Todavía no hay plantillas.</p>
+        : <ul className="mt-2 divide-y divide-neutral-100">
+            {lista.map(t => (
+              <li key={t.id} className="py-1.5 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <b className="text-neutral-800">{t.nombre}</b>
+                  <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${ESTADO[t.estado]?.c ?? 'bg-neutral-100 text-neutral-700'}`}>{ESTADO[t.estado]?.t ?? t.estado}</span>
+                  <span className="text-[11px] text-neutral-400">{t.categoria === 'MARKETING' ? 'Promoción' : t.categoria === 'UTILITY' ? 'Servicio' : t.categoria} · {t.idioma}</span>
+                </div>
+                <p className="text-xs text-neutral-600">{t.texto}</p>
+                {t.motivo_rechazo && <p className="text-xs text-red-700">Meta la rechazó: {t.motivo_rechazo}</p>}
+              </li>
+            ))}
+          </ul>}
+
+      {lista?.some(t => t.estado === 'APPROVED') && (
+        <div className="mt-3 border-t border-neutral-100 pt-2">
+          <p className="text-sm font-medium text-neutral-900">Escribirle a un número</p>
+          <EnviarPlantilla plantillas={lista} conTelefono onAviso={onAviso} onEnviada={onEnviada} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Elegir una plantilla aprobada, completar sus datos y enviarla (a un chat o a un número nuevo). */
+export function EnviarPlantilla({ plantillas, chatId, conTelefono, onAviso, onEnviada }: {
+  plantillas: PlantillaWA[] | null; chatId?: number; conTelefono?: boolean
+  onAviso: (t: string) => void; onEnviada: () => Promise<void> | void
+}) {
+  const aprobadas = (plantillas ?? []).filter(t => t.estado === 'APPROVED')
+  const [sel, setSel] = useState('')
+  const [valores, setValores] = useState<string[]>([])
+  const [telefono, setTelefono] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const t = aprobadas.find(x => `${x.nombre}|${x.idioma}` === sel) ?? null
+  if (plantillas === null) return <p className="text-sm text-neutral-400">Cargando plantillas…</p>
+  if (!aprobadas.length) return <p className="text-sm text-neutral-600">No tienes plantillas aprobadas: créalas arriba, en WhatsApp → Plantillas.</p>
+  const vista = t ? t.texto.replace(/\{\{\s*(\d+)\s*\}\}/g, (_, i) => valores[Number(i) - 1] || `{{${i}}}`) : ''
+  const listo = !!t && valores.slice(0, t.variables).filter(v => v?.trim()).length === t.variables && (!conTelefono || telefono.replace(/\D/g, '').length >= 8)
+
+  const enviar = async () => {
+    if (!t) return
+    setEnviando(true)
+    try {
+      await pedir('/api/whatsapp/plantillas/enviar', json('POST', {
+        ...(chatId ? { chat_id: chatId } : { telefono }), nombre: t.nombre, idioma: t.idioma, valores: valores.slice(0, t.variables),
+      }))
+      onAviso('Plantilla enviada por WhatsApp.')
+      setSel(''); setValores([]); setTelefono('')
+      await onEnviada()
+    } catch (e) { onAviso(`No salió: ${e instanceof Error ? e.message : e}`) }
+    finally { setEnviando(false) }
+  }
+
+  return (
+    <div className="mt-1 space-y-2">
+      {conTelefono && <input value={telefono} onChange={e => setTelefono(e.target.value)} maxLength={30} inputMode="tel"
+        placeholder="Número con código de país, ej. 58 412 1234567" className="w-full rounded border border-neutral-300 px-2 py-1 text-sm" />}
+      <select value={sel} onChange={e => { setSel(e.target.value); setValores([]) }} className="w-full rounded border border-neutral-300 px-2 py-1 text-sm">
+        <option value="">Elige una plantilla aprobada…</option>
+        {aprobadas.map(x => <option key={x.id} value={`${x.nombre}|${x.idioma}`}>{x.nombre}</option>)}
+      </select>
+      {t && t.variables > 0 && <div className="grid gap-2 sm:grid-cols-2">
+        {Array.from({ length: t.variables }, (_, i) => (
+          <input key={i} value={valores[i] ?? ''} maxLength={1000} placeholder={`Dato {{${i + 1}}}`}
+            onChange={e => { const v = [...valores]; v[i] = e.target.value; setValores(v) }}
+            className="rounded border border-neutral-300 px-2 py-1 text-sm" />
+        ))}
+      </div>}
+      {t && <p className="rounded bg-emerald-50 px-2 py-1 text-xs text-neutral-700">{vista}</p>}
+      <button onClick={enviar} disabled={!listo || enviando}
+        className={`rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40 ${VERDE}`}>
+        {enviando ? 'Enviando…' : 'Enviar plantilla'}</button>
+    </div>
+  )
+}
+
+/** Chat de WhatsApp con más de 24 h sin mensaje del cliente: solo se le puede enviar una plantilla aprobada. */
+export function VentanaCerradaWA({ chatId, onAviso, onEnviada }: { chatId: number; onAviso: (t: string) => void; onEnviada: () => Promise<void> | void }) {
+  const { lista, error } = usePlantillas()
+  return (
+    <div className="border-t border-neutral-100 p-3">
+      <p className="mb-2 text-sm text-amber-800">
+        Pasaron más de 24 horas desde el último mensaje del cliente: WhatsApp solo deja enviarle una plantilla aprobada.
+        Cuando responda, puedes volver a escribirle libremente.
+      </p>
+      {error ? <p className="text-sm text-red-700">{error}</p>
+        : <EnviarPlantilla plantillas={lista} chatId={chatId} onAviso={onAviso} onEnviada={onEnviada} />}
+    </div>
+  )
+}

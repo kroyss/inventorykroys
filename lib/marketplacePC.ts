@@ -282,7 +282,7 @@ export interface ChatFB {
   id: number; comprador: string; publicacion: string; resumen: string | null
   pendiente: boolean; sin_ver: boolean; ultimo_at: string; por_enviar: number; fallidos: number
   /** mig. 224: de dónde viene; en Instagram/Messenger, si todavía se puede responder (24 h desde el último del cliente). */
-  canal: 'marketplace' | 'messenger' | 'instagram'; ventana_abierta: boolean
+  canal: 'marketplace' | 'messenger' | 'instagram' | 'whatsapp'; ventana_abierta: boolean
 }
 export interface MensajeFB {
   id: number; out: boolean; autor: string | null; texto: string; fecha_txt: string | null; creado_at: string
