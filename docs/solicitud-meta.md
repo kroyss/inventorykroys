@@ -268,3 +268,150 @@ Permisos (los 7 de la configuración «Mensajes ECD»). Justificaciones en ingl�
 Fuentes:
 - Meta: «Apps for other businesses», revisión de la app de Messenger y grabaciones de pantalla.
 - Otros: checklist de xudi3235 en GitHub, dojolabs, bundle.social y la plantilla de revisión de Instagram de Chatwoot.
+
+---
+
+## E. Envío único a revisión (plan A, decidido 14-12)
+
+**Por qué un solo envío:** el dueño prefiere que aprueben todo de una vez. WhatsApp ya está construido y en producción (mig
+226), pero **Meta no deja conectar números por el registro integrado hasta aprobar el acceso avanzado** («Comerciante
+Digital no puede registrar clientes en este momento», visto 14-12 con el número del dueño). Por eso los 2 videos de
+WhatsApp se graban con las herramientas de Meta (API Setup + WhatsApp Manager), que Meta acepta expresamente.
+
+**Inscripción como Tech Provider:** Casos de uso → WhatsApp → «Conviértete en proveedor de tecnología» → *Independent
+Tech Provider*. Pasos: (1) verificar el negocio ✓ hecho; (2) revisión de la app = este envío.
+
+**Estado de la app (14-12):** caso de uso WhatsApp agregado, número de prueba **+1 555 190 3581**, webhook verificado
+(`messages`, `smb_message_echoes`), configuración del registro integrado `1713488947126213` en el servidor, SDK de
+JavaScript permitido en `https://app.elcomerciantedigital.com/`.
+
+### E1. Qué se pide (10 ítems; nada más)
+
+Messenger e Instagram (configuración «Mensajes ECD» `1150586700921763`): los 7 de D2 + la función **Business Asset User
+Profile Access** (leemos nombre y apellido de quien escribe a la página, `first_name,last_name`). WhatsApp: 2 permisos.
+`public_profile` es automático. **No** pedir: `email`, `human_agent`, `whatsapp_business_manage_events`,
+`manage_app_solution`.
+
+### E2. Textos en inglés por ítem (para el formulario; cada uno distinto, sin marketing)
+
+**pages_show_list**
+> El Comerciante Digital is a sales management system for small online sellers. In the "Redes" (Social inbox) screen, when
+> the seller clicks "Conectar con Facebook" and completes Facebook Login for Business, our app uses pages_show_list to list
+> the Facebook Pages the seller manages, so the seller can choose which Page to connect with the "Conectar" button. We only
+> store the Page ID and name of the Pages the seller connects.
+
+**pages_manage_metadata**
+> When the seller clicks "Conectar" on one of their Pages, our app uses pages_manage_metadata to subscribe that Page to our
+> webhook (fields messages, message_echoes, messaging_postbacks). This is how new Messenger and Instagram messages from the
+> seller's customers reach the seller's inbox in real time. When the seller clicks "Desconectar", we remove the subscription.
+
+**pages_messaging**
+> Sellers use our inbox to answer customer questions about their products. Our app uses pages_messaging to receive the
+> Messenger conversations of the connected Page and to send the reply that the seller types and sends with the "Enviar"
+> button. Replies are only sent within the 24-hour standard messaging window and always by a human; the app never sends
+> messages automatically.
+
+**pages_read_engagement**
+> Our app uses pages_read_engagement to read the connected Page's basic information (Page name and the Instagram
+> professional account linked to it) so the inbox can show which Page and which Instagram account each conversation
+> belongs to.
+
+**instagram_basic**
+> When the seller connects a Page, our app uses instagram_basic to read the username of the Instagram professional account
+> linked to that Page. We show it in the connection card ("Instagram @username") and as the label of each Instagram
+> conversation, so the seller knows which account received the message.
+
+**instagram_manage_messages**
+> Our app uses instagram_manage_messages so the seller can read the Instagram Direct messages their customers send to the
+> connected Instagram professional account and answer them from the same inbox. The reply is typed by the seller and sent
+> with the "Enviar" button, within the 24-hour messaging window.
+
+**business_management**
+> business_management is requested as a dependency of pages_show_list, pages_messaging and instagram_manage_messages:
+> Facebook Login for Business needs it to access the Pages and Instagram accounts that belong to the seller's business
+> portfolio, and the WhatsApp Embedded Signup flow needs it to access the seller's WhatsApp Business Account. We do not
+> create or modify business portfolios.
+
+**Business Asset User Profile Access**
+> When a customer writes to the seller's Page on Messenger for the first time, our app reads the customer's first and last
+> name (fields first_name, last_name) once, to show who wrote in the conversation list of the inbox. We do not use it for
+> anything else and we do not share it.
+
+**whatsapp_business_management**
+> Our app lets sellers connect their WhatsApp Business number through Embedded Signup (button "Conectar WhatsApp") as a
+> Tech Provider. We use whatsapp_business_management to subscribe our app to the seller's WhatsApp Business Account
+> webhooks, read the connected phone number's display number and verified name, and list and create the seller's message
+> templates (screen "WhatsApp → Plantillas"), which the seller needs to contact a customer after the 24-hour window.
+
+**whatsapp_business_messaging**
+> Our app uses whatsapp_business_messaging to receive the WhatsApp messages customers send to the seller's connected
+> number and to send the seller's replies from the inbox, within the 24-hour customer service window. Outside the window
+> the seller can only send an approved template. Messages are always written and sent by the seller; the app never sends
+> messages on its own.
+
+### E3. Videos (sin audio, 1080p, ventana ≤1440 px de ancho, cursor grande, subtítulos en inglés, una sola toma)
+
+Antes de grabar: la Demo conectada a **Syncsora** (que tiene Instagram) y un teléfono con Messenger e Instagram de una
+cuenta **que no sea** comerciantedigital.ve ni vital.ve. Grabar 3 tomas largas y sacar de ellas un archivo por ítem, cada
+uno con sus subtítulos («Now our app uses `pages_messaging` to…»).
+
+**Toma 1: Conectar (→ pages_show_list, business_management, pages_manage_metadata, instagram_basic, pages_read_engagement)**
+1. Sin sesión: abrir https://app.elcomerciantedigital.com → entrar con `meta.review`. Sub: *The seller logs in to El
+   Comerciante Digital.*
+2. Se abre Redes. Tocar «Conectar con Facebook». Sub: *The seller starts Facebook Login for Business.*
+3. Pantallas de Meta: elegir la página **Syncsora** y su Instagram, ver los permisos, Guardar. Sub: *The seller grants
+   access to the Page and its Instagram account.*
+4. De vuelta: lista de páginas → «Conectar» en Syncsora. Sub: *pages_show_list lists the seller's Pages;
+   pages_manage_metadata subscribes the chosen Page to our webhook.*
+5. Tarjeta «Messenger e Instagram conectados · Instagram @…». Sub: *instagram_basic / pages_read_engagement show the Page
+   and Instagram username.*
+
+**Toma 2: Messenger (→ pages_messaging, Business Asset User Profile Access)**
+1. En el teléfono (pantalla espejada o segunda ventana): escribir a Syncsora por Messenger «Hi, do you have this in
+   stock?». Sub: *A customer writes to the Page on Messenger.*
+2. En Redes aparece el chat con nombre y apellido del cliente. Sub: *The message arrives in the inbox; the customer's name
+   comes from Business Asset User Profile Access.*
+3. Responder «Yes, we have 3 units. Do you want it?» → Enviar → se ve en Messenger. Sub: *pages_messaging sends the
+   seller's reply.*
+
+**Toma 3: Instagram (→ instagram_manage_messages)** — igual que la toma 2 pero por Instagram Direct a @syncsora.
+Al final mostrar «Desconectar» (sin confirmarlo).
+
+**Toma 4: WhatsApp mensaje (→ whatsapp_business_messaging)** — App Dashboard → WhatsApp → Configurar y enviar mensajes:
+«Enviar desde» +1 555 190 3581, «Enviar a» el celular del dueño (agregado y verificado antes en *Manage recipients*),
+plantilla `hello_world` → Send message → mostrar el mensaje llegando al WhatsApp del celular. Sub: *Our app sends a
+WhatsApp message with whatsapp_business_messaging and it arrives in the customer's WhatsApp.*
+
+**Toma 5: WhatsApp plantilla (→ whatsapp_business_management)** — WhatsApp Manager → Plantillas → Crear: categoría
+Utility, nombre `order_update`, español, cuerpo «Hola {{1}}, tu pedido {{2}} ya salió.» con ejemplos → Enviar → estado.
+Sub: *The seller creates a message template with whatsapp_business_management.*
+
+### E4. Instrucciones para el revisor (campo «Reviewer instructions», en inglés)
+
+> 1. Go to https://app.elcomerciantedigital.com/login and sign in with the test user below (it belongs to a demo company
+>    with sample data; no payment or setup is needed).
+> 2. You land on "Redes" (social inbox). Click "Conectar con Facebook" and log in with your own test Facebook account
+>    that manages a test Page (with an Instagram professional account linked, if you want to test Instagram).
+> 3. Select your Page and Instagram account and accept the permissions. Back in our app, click "Conectar" next to your Page.
+> 4. From another Facebook/Instagram account, send a message to your Page on Messenger or to the Instagram account by
+>    Direct. It appears in the "Redes" list within seconds.
+> 5. Open the conversation, type a reply and click "Enviar". The reply arrives in Messenger / Instagram.
+> 6. "Desconectar" removes the Page. WhatsApp: our Embedded Signup ("Conectar WhatsApp") onboards customers only after
+>    advanced access is granted, so the WhatsApp videos were recorded with the API Setup test number and WhatsApp Manager.
+>
+> Test user: meta.review — Password: (se escribe en el formulario, sale de `D:\Documentos Meta\usuario-revisor-meta.txt`)
+
+### E5. Preguntas de manejo de datos (borrador)
+- ¿Procesadores externos con datos de Meta? Sí: hosting (VPS propio) y Cloudflare (red). Nadie más.
+- ¿Compartimos datos con terceros? No. ¿Publicidad? No.
+- ¿Autoridades / pedidos legales? Política: solo con orden judicial válida; no hubo ninguno.
+- Responsable: El Comerciante Digital, Colombia; contacto info@elcomerciantedigital.com.
+- Borrado: `/privacidad#borrar-datos`, 30 días.
+
+### E6. Orden
+1. Demo → Syncsora (el dueño, en incógnito con `meta.review`).
+2. Agregar el celular del dueño como destinatario del número de prueba (código por WhatsApp).
+3. Grabar tomas 1-5 (el dueño graba; Claude arma subtítulos y cortes si hace falta).
+4. Llamadas a la API ✓ (Messenger/IG ya usados; WhatsApp: el envío de la toma 4 cuenta).
+5. Cargar textos E2, videos, instrucciones E4 y E5 → Enviar. Plazo ~24 h a 1 semana.
+6. Aprobado → el dueño conecta su WhatsApp Business (316…) en Redes con «Conectar WhatsApp».
