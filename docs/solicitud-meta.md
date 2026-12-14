@@ -233,7 +233,7 @@ Permisos (los 7 de la configuración «Mensajes ECD»). Justificaciones en ingl�
 **Pendiente:**
 1. **Ícono de la app:** lo sube el dueño arrastrando `D:\ComercianteDigital\Logos\telegram.png` en Configuración → Básica.
 2. **Vincular la app al negocio verificado:** revisar en la app la sección de verificación, para que figure «Verificado».
-3. **✓ 14-12 cuenta del revisor CREADA:** usuario `meta.review` (la clave está en `D:\Documentos Meta\usuario-revisor-meta.txt`, no en el repo), admin solo de la empresa DEMO (id 10, organización 9). A la Demo se le prendió `marketplace_fb` para que entre a Publicaciones → Marketplace → Mensajes. Falta que el dueño la pruebe en incógnito. Antes decía: **Cuenta para el revisor:**
+3. **✓ 14-12 cuenta del revisor CREADA:** usuario `meta.review` (la clave está en `D:\Documentos Meta\usuario-revisor-meta.txt`, no en el repo), admin solo de la empresa DEMO (id 10, organización 9). Al final la Demo NO lleva Marketplace (se le quitó: Meta prohíbe leer Facebook con programas y el revisor no debe verlo); lleva el módulo nuevo **Chats** (14-12, botón «Chats» del menú) con Instagram y Messenger solamente. El revisor conecta SUS páginas de prueba: no hace falta crear una. Falta que el dueño la pruebe en incógnito. Antes decía: **Cuenta para el revisor:**
    - Usuario de prueba **en nuestro sistema**, dentro de la empresa **Demo**, con el módulo `marketplace_fb` y el permiso
      `ml_cuentas` activos.
    - Sin vencimientos, sin pagos, sin pasos previos que bloqueen.
