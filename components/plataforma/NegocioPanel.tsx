@@ -58,8 +58,8 @@ export default function NegocioPanel({ onPagos }: { onPagos: () => void }) {
             ) : 'No queda ningún plan por cobrar este mes.'}
           </p>
           <p className="text-sm text-neutral-600">
-            Todos los planes activos suman <b className="font-semibold tabular-nums text-neutral-900">{usd(hoy.al_mes)}</b> al mes
-            ({hoy.pagando} {hoy.pagando === 1 ? 'cliente' : 'clientes'}).
+            Si {hoy.pagando === 1 ? 'el cliente pagara' : `los ${hoy.pagando} clientes pagaran`} mes a mes con sus planes actuales:{' '}
+            <b className="font-semibold tabular-nums text-neutral-900">{usd(hoy.al_mes)}</b> al mes.
           </p>
         </Bloque>
 
