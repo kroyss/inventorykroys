@@ -9,6 +9,7 @@ import PendientesPreparar from '@/components/productos/PendientesPreparar'
 import { pestanasML } from '@/components/productos/PublicacionesMLTabs'
 import CambiarStock from '@/components/preguntas/CambiarStock'
 import { useAlActualizar } from '@/lib/useAlActualizar'
+import { avisoNoEncontrados } from '@/lib/listaCodigos'
 
 interface Fila {
   item_id: string; titulo: string; precio: number | null; moneda: string | null; disponible: number; estado: string
@@ -26,6 +27,7 @@ type Aviso = 'activar' | 'stock' | 'vincular' | 'peso' | 'promo' | 'visitas'
 interface Respuesta {
   filas: Fila[]; total: number; todas: number; porPagina: number; cuentas: { id: number; nickname: string }[]
   avisos: Partial<Record<Aviso, number>>; puedeIgualar: boolean
+  pedidos?: string[]; noEncontrados?: string[]   // 15-12: números pegados en el buscador y los que no aparecieron
 }
 
 const precio = (n: number | null, m: string | null) => n == null ? '—'
@@ -85,7 +87,8 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
       {/* 08-11 (el dueño): acciones como botones, no como links sueltos. */}
       <VistoNuevo clave="mis_publicaciones" />
       <div className="flex flex-wrap gap-2">
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por título, SKU o número (MLV…)"
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por título, SKU o número (MLV…); pega varios números para verlos juntos"
+          title="Pega varios números de publicación (con o sin MLV, separados por espacio o coma) para ver exactamente esas"
           className="flex-1 min-w-[220px] rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
         {r && r.cuentas.length > 1 && (
           <select value={cuenta} onChange={e => { setCuenta(e.target.value); setPagina(1); setTodasBusqueda(false) }} className="rounded-lg border border-neutral-300 px-2 py-2 text-sm bg-white">
@@ -107,6 +110,13 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
           { value: '' as const, label: 'Todas', count: r.todas },
           ...(AVISOS_UI.filter(a => (r.avisos[a.k] ?? 0) > 0 || aviso === a.k).map(a => ({ value: a.k, label: a.t, count: r.avisos[a.k] ?? 0 }))),
         ]} />
+      )}
+      {r && !!r.pedidos?.length && (
+        <p className={`rounded-lg border px-3 py-2 text-sm ${r.noEncontrados?.length ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}>
+          {r.noEncontrados?.length
+            ? avisoNoEncontrados(r.pedidos, r.noEncontrados, '(otra cuenta, cuenta oculta, filtro de estado o ya no existen)')
+            : `Las ${r.pedidos.length} publicaciones que pegaste.`}
+        </p>
       )}
       {error ? <p className="text-sm text-neutral-500">No se pudo cargar la lista. Prueba de nuevo.</p> : !r ? (
         <div className="space-y-2">{[0, 1, 2, 3].map(i => <div key={i} className="h-16 rounded-xl border border-neutral-200 bg-neutral-50 animate-pulse" />)}</div>

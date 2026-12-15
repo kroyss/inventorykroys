@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { sesionPublicaciones } from '@/lib/preguntasSesion'
 import { apiError } from '@/lib/apiError'
 import { whereFiltro } from '@/lib/publicacionesLista'
+import { listaCodigos } from '@/lib/listaCodigos'
 import { actualizarCatalogo } from '@/lib/catalogoML'
 import { puede } from '@/lib/permisos'
 import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
@@ -77,7 +78,16 @@ export async function GET(req: NextRequest) {
       return { ...r, stock: st ? { nivel: st.nivel, code: st.code, disponible: st.disponible, pubs: st.pubs } : null, promo: promo.get(r.item_id) ?? null }
     })
     const { n, todas, ...avisos } = t
-    return NextResponse.json({ filas, total: n, todas, porPagina: POR_PAGINA, cuentas, cuentaVista: cv, avisos, aviso: avisoPedido,
+    // 15-12: con una lista de números pegada, cuáles no aparecen (otra cuenta, cuenta oculta, filtro de estado o ya no existe).
+    const pedidos = listaCodigos(p.get('q') ?? '')
+    let noEncontrados: string[] = []
+    if (pedidos) {
+      const { rows: hay } = await s.db.query(`SELECT DISTINCT regexp_replace(m.item_id, '[^0-9]', '', 'g') AS n ${w.sql}`, w.args)
+      const vistos = new Set(hay.map(h => h.n as string))
+      noEncontrados = pedidos.filter(x => !vistos.has(x))
+      if (noEncontrados.length) console.warn(`[publicaciones] ${noEncontrados.length}/${pedidos.length} códigos pegados no encontrados (empresa ${u.empresaId})`)
+    }
+    return NextResponse.json({ filas, total: n, todas, pedidos: pedidos ?? [], noEncontrados, porPagina: POR_PAGINA, cuentas, cuentaVista: cv, avisos, aviso: avisoPedido,
                                puedeIgualar: ve.stock && puede(u, 'reponer_stock') })
   } catch (err) {
     return apiError(err)

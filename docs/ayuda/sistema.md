@@ -904,6 +904,9 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
   (desde el 18-11 revisa también a quien lleva varias: cada cantidad de 2 a 20 unidades, no solo 2 y 3). La
   columna **Rentabilidad** es lo que te queda al precio de la promo ÷ lo que te costó el producto (como en Productos);
   **Rentabilidad mínima** (20 % por defecto) marca en naranja las que quedan por debajo y las filtra con «Rentabilidad < X %».
+  **Varias de una vez:** pega en el buscador varios números de publicación (con o sin MLV, separados por espacio, coma
+  o línea; p. ej. los que copias de Reponer) y salen exactamente esas; elige todas y **Agregar a una campaña…**. Si
+  alguno no aparece (otra cuenta, pausada o ya no existe), arriba dice cuántos y cuáles.
   Campañas propias: **Editar** cambia la fecha de fin (máx. 31 días desde que empezó; una vencida ya no se puede editar).
   **Pausar** les quita el descuento a todas sus publicaciones sin borrar la campaña y recuerda cuáles eran (va a la cola: se puede seguir trabajando o pausar otra; avance abajo a la derecha y en Publicaciones → Historial de tareas); **Reanudar**
   las vuelve a poner con el mismo %. **Renovar** (vencida o por vencer en 3 días) crea una campaña nueva desde hoy con
@@ -920,7 +923,9 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
 
 **Editar** sirve para cambiar tus publicaciones **sin entrar a ML**, con una pantalla parecida a la de ML.
 
-- **Buscar:** por título, SKU o número (MLV…), por cuenta y activas/pausadas. Toca una para abrirla.
+- **Buscar:** por título, SKU o número (MLV…), por cuenta y activas/pausadas. Toca una para abrirla. Pega **varios
+  números** (con o sin MLV, separados por espacio, coma o línea) y salen exactamente esas, para activarlas o pausarlas
+  juntas; si alguno no aparece, arriba dice cuántos y cuáles.
 - **↻ Actualizar** (arriba, junto a Novedades): trae ya las publicaciones nuevas o recién reactivadas. Sin tocarlo,
   la lista se refresca sola cada hora, por eso una recién publicada puede tardar un poco en aparecer.
 - La pantalla trae lo que hay **ahora mismo** en MercadoLibre:

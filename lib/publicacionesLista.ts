@@ -1,4 +1,5 @@
 import type { Pool } from 'pg'
+import { listaCodigos } from '@/lib/listaCodigos'
 
 // Filtro de la lista de Publicaciones (ml_catalogo de las cuentas conectadas): lo usan la lista y las acciones en
 // lote («todas las de esta búsqueda»).
@@ -7,8 +8,12 @@ export interface FiltroPublicaciones { q?: string; cuenta?: number | null; cuent
 export function whereFiltro(f: FiltroPublicaciones) {
   const where = [`k.estado = 'activa'`]
   const args: unknown[] = []
-  const q = (f.q ?? '').trim().slice(0, 100)
-  if (q) {
+  const q = (f.q ?? '').trim().slice(0, 3000)
+  const lista = listaCodigos(q)   // 15-12: varios números pegados (de Reponer) = exactamente esas publicaciones
+  if (lista) {
+    args.push(lista)
+    where.push(`regexp_replace(m.item_id, '[^0-9]', '', 'g') = ANY($${args.length}::text[])`)
+  } else if (q) {
     const numero = q.replace(/[^0-9]/g, '')
     args.push(numero.length >= 6 ? numero : '-', `%${q}%`)
     const a = args.length

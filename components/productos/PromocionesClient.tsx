@@ -13,6 +13,7 @@ import { mlNetFor, type VeRate } from '@/lib/pricingVE'
 import { ventaACosto } from '@/lib/salud'
 import type { CampanaML, PromoDeItem } from '@/lib/promocionesML'
 import { EncabezadoInfo } from '@/components/ui/Info'
+import { listaCodigos, numeroItem, avisoNoEncontrados } from '@/lib/listaCodigos'
 
 // Promociones de MercadoLibre (migraciones 094 y 097).
 //  Fase 1: ver campañas, envío gratis por transportista, descuento máximo y unidades para el envío gratis.
@@ -282,9 +283,11 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
   }
   const q = buscar.trim().toLowerCase()
   // 22-11 (Precio vs sistema → «Por restaurar»): varios códigos MLV… separados por coma o espacio = esas publicaciones.
-  const ids = q.split(/[\s,]+/).filter(Boolean)
-  const varios = ids.length > 1 && ids.every(x => /^ml[a-z]\d+$/.test(x)) ? new Set(ids) : null
-  const lista = base.filter(filtros[filtro]).filter(v => !q || (varios ? varios.has(v.id.toLowerCase())
+  // 15-12 (el dueño): también los números solos, como salen de Reponer (lib/listaCodigos.ts).
+  const pedidos = listaCodigos(q)
+  const varios = pedidos ? new Set(pedidos) : null
+  const noEncontrados = pedidos ? (() => { const hay = new Set(base.map(v => numeroItem(v.id))); return pedidos.filter(x => !hay.has(x)) })() : []
+  const lista = base.filter(filtros[filtro]).filter(v => !q || (varios ? varios.has(numeroItem(v.id))
     : v.titulo.toLowerCase().includes(q) || v.id.toLowerCase().includes(q) || (v.producto ?? '').toLowerCase().includes(q)))
   const visibles = lista.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
   const toggle = (k: string) => setSel(s => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n })
@@ -603,9 +606,17 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
               {cuentas.map(c => <option key={c.id} value={c.nombre}>{c.nombre}</option>)}
             </select>
           )}
-          <input value={buscar} onChange={e => { setBuscar(e.target.value); setPagina(1) }} placeholder="Buscar título, MLV o código"
+          <input value={buscar} onChange={e => { setBuscar(e.target.value); setPagina(1) }} placeholder="Buscar título, MLV o código; pega varios números"
+            title="Pega varios números de publicación (con o sin MLV, separados por espacio o coma) para ver exactamente esas"
             className="border border-neutral-300 rounded-lg px-3 py-1 text-sm ml-auto w-full sm:w-64" />
         </div>
+        {pedidos && (
+          <p className={`rounded-lg border px-3 py-2 text-sm ${noEncontrados.length ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}>
+            {noEncontrados.length
+              ? avisoNoEncontrados(pedidos, noEncontrados, `aquí (otra cuenta${cuenta ? ' elegida arriba' : ''}, pausadas o ya no existen)`)
+              : `Las ${pedidos.length} publicaciones que pegaste${lista.length < pedidos.length ? ` (${pedidos.length - lista.length} ocultas por el filtro de arriba)` : ''}.`}
+          </p>
+        )}
 
         {sel.size > 0 && (
           <div className="sticky top-16 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm">
