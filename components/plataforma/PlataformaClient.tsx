@@ -151,7 +151,7 @@ function FraseCuenta({ e, hoy, corta = false }: { e: Empresa; hoy: string; corta
       <span className="whitespace-nowrap font-medium text-neutral-800"><Icono n={f.icono} className={`mr-1 h-3.5 w-3.5 ${f.alerta ? 'text-amber-600' : 'text-neutral-500'}`} />{f.texto}{e.fundador && <span className="ml-1 text-amber-600" title="Fundador"><Icono n="estrella" className="h-3 w-3" titulo="Fundador" /></span>}</span>
       {f.extra && <span className={f.alerta ? 'text-amber-700' : 'text-neutral-500'}> · {f.extra}</span>}
       {perdioFundadorReciente(e, hoy) && (
-        <span className="text-amber-700"> · perdió Fundador el {ddmm(e.fundador_perdido!)} ({motivoFundador(e.fundador_perdido_motivo)})</span>
+        <span className="text-amber-700" title={`Perdió Fundador el ${ddmm(e.fundador_perdido!)}: ${motivoFundador(e.fundador_perdido_motivo)}`}> · sin Fundador</span>
       )}
     </div>
   )
