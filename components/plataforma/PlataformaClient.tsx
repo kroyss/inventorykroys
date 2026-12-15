@@ -69,6 +69,7 @@ interface Empresa {
   ultimo_uso?: string | null          // último día que alguien de la cuenta la usó
   fundador_perdido?: string | null    // último día que perdió Fundador (y por qué)
   fundador_perdido_motivo?: string | null
+  inicio_uso?: string | null         // vino del Radar: cuándo se le activó la prueba de herramientas (si no, cuenta desde el alta)
 }
 interface UsoInventario { ultima: string | null; sin_registrar: number; sin_registrar_con_pago: number }
 
@@ -100,7 +101,7 @@ const motivoFundador = (m: string | null | undefined) =>
   m === 'plan sin pagar' ? 'venció sin pagar' : m === 'prueba sin pagar' ? 'terminó la prueba sin pagar'
     : m?.startsWith('pausada') ? (m.includes('corte_fundadores') ? 'corte por no conectar ML' : 'cuenta pausada') : m ?? ''
 /** Días entre el alta y el último uso (no cuenta días sueltos: el sistema guarda solo el último uso). */
-const diasDeUso = (e: Empresa) => (e.ultimo_uso ? Math.max(0, diasHasta(e.ultimo_uso, e.creada)) : null)
+const diasDeUso = (e: Empresa) => (e.ultimo_uso ? Math.max(0, diasHasta(e.ultimo_uso, e.inicio_uso ?? e.creada)) : null)
 
 /** El estado de la cuenta en una frase (lo que se lee en la lista). */
 function fraseCuenta(e: Empresa, hoy: string, corta = false): { icono: NombreIcono; texto: string; extra?: string; alerta?: boolean } {
@@ -910,7 +911,7 @@ function ResumenInactivos({ lista }: { lista: Empresa[] }) {
   return (
     <p className="border-t border-neutral-100 bg-neutral-50 px-4 py-2 text-xs text-neutral-600">
       <b className="text-neutral-800">{lista.length} inactivos:</b> {partes.join(' · ')}
-      <span className="text-neutral-400"> · días de uso = del alta al último día que entró</span>
+      <span className="text-neutral-400"> · días de uso = del alta (o de la prueba, si vino del Radar) al último día que entró</span>
     </p>
   )
 }

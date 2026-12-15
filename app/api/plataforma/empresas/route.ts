@@ -60,7 +60,7 @@ export async function GET() {
               (SELECT string_agg(concat_ws(' ', u.username, u.full_name, u.email), ' ')
                  FROM usuario_empresas ue JOIN users u ON u.id = ue.user_id WHERE ue.empresa_id = e.id) AS personas,
               -- 15-12 (el dueño): perfil para ver quién se inactiva: pagos del plan, último uso de su gente y si perdió Fundador.
-              pf.pagos_n, pf.pago_desde, pf.pagos_total, pf.ultimo_uso, pf.fundador_perdido, pf.fundador_perdido_motivo
+              pf.pagos_n, pf.pago_desde, pf.pagos_total, pf.ultimo_uso, pf.fundador_perdido, pf.fundador_perdido_motivo, pf.inicio_uso
        FROM empresas e JOIN organizaciones o ON o.id = e.organizacion_id
        LEFT JOIN plataforma_uso_clientes() u ON u.empresa_id = e.id
        LEFT JOIN LATERAL (
@@ -71,7 +71,14 @@ export async function GET() {
                 (SELECT to_char(MAX(us.ultimo_uso) AT TIME ZONE 'America/Caracas', 'YYYY-MM-DD') FROM empresas e2
                    JOIN usuario_empresas ue ON ue.empresa_id = e2.id JOIN users us ON us.id = ue.user_id
                    WHERE e2.organizacion_id = o.id) AS ultimo_uso,
-                to_char(fp.fecha AT TIME ZONE 'America/Caracas', 'YYYY-MM-DD') AS fundador_perdido, fp.detalle AS fundador_perdido_motivo
+                to_char(fp.fecha AT TIME ZONE 'America/Caracas', 'YYYY-MM-DD') AS fundador_perdido, fp.detalle AS fundador_perdido_motivo,
+                -- 15-12: los que vinieron del Radar cuentan los días de uso desde que se les activó la prueba de
+                -- herramientas (última reactivación antes del último uso), no desde el alta del Radar, que exageraba.
+                -- Los demás siguen desde el alta (una pausa en el medio no borra lo que usaron antes).
+                (SELECT to_char(MAX(v.fecha) AT TIME ZONE 'America/Caracas', 'YYYY-MM-DD') FROM organizacion_eventos v
+                   WHERE v.organizacion_id = o.id AND v.tipo = 'reactivada' AND o.origen = 'radar'
+                     AND v.fecha <= (SELECT MAX(us.ultimo_uso) FROM empresas e2 JOIN usuario_empresas ue ON ue.empresa_id = e2.id
+                                       JOIN users us ON us.id = ue.user_id WHERE e2.organizacion_id = o.id)) AS inicio_uso
          FROM (SELECT 1) x
          LEFT JOIN LATERAL (SELECT v.fecha, v.detalle FROM organizacion_eventos v WHERE v.organizacion_id = o.id AND v.tipo = 'fundador_perdido'
                             ORDER BY v.fecha DESC LIMIT 1) fp ON true) pf ON true
