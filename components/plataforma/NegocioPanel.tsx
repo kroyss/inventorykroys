@@ -14,7 +14,7 @@ interface Mes {
   renovaron: number; se_fueron: number; pruebas_sin_pagar: number
   cobrado: number; ia_cuentas: number; ia_internas: number
 }
-interface Datos { mes: Mes; anterior: Mes; hoy: { pagando: number; al_mes: number } }
+interface Datos { mes: Mes; anterior: Mes; hoy: { pagando: number; al_mes: number; falta_n: number; falta_cobrar: number } }
 
 const usd = (n: number, dec = 0) => `$${n.toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec })}`
 const pct = (a: number, b: number) => (b > 0 ? `${Math.round((a / b) * 100)} %` : '—')
@@ -48,8 +48,18 @@ export default function NegocioPanel({ onPagos }: { onPagos: () => void }) {
         <Bloque icono="dinero" titulo="Dinero" accion={<button onClick={onPagos} className="btn-secondary text-xs">Ver pagos</button>}>
           <Cifra valor={usd(m.cobrado)} etiqueta="cobrado este mes" antes={usd(a.cobrado)} />
           <p className="text-sm text-neutral-600">
-            Con los planes de hoy entran <b className="font-semibold tabular-nums text-neutral-900">{usd(hoy.al_mes)}</b> al mes,
-            de <b className="font-semibold tabular-nums text-neutral-900">{hoy.pagando}</b> {hoy.pagando === 1 ? 'cliente que paga' : 'clientes que pagan'}.
+            {hoy.falta_n > 0 ? (
+              <>
+                Falta cobrar este mes: <b className="font-semibold tabular-nums text-neutral-900">{usd(hoy.falta_cobrar)}</b> de{' '}
+                <b className="font-semibold tabular-nums text-neutral-900">{hoy.falta_n}</b> {hoy.falta_n === 1 ? 'plan que vence' : 'planes que vencen'} antes
+                de fin de mes. Si {hoy.falta_n === 1 ? 'renueva' : 'renuevan'}, cierras en{' '}
+                <b className="font-semibold tabular-nums text-neutral-900">{usd(m.cobrado + hoy.falta_cobrar)}</b>.
+              </>
+            ) : 'No queda ningún plan por cobrar este mes.'}
+          </p>
+          <p className="text-sm text-neutral-600">
+            Todos los planes activos suman <b className="font-semibold tabular-nums text-neutral-900">{usd(hoy.al_mes)}</b> al mes
+            ({hoy.pagando} {hoy.pagando === 1 ? 'cliente' : 'clientes'}).
           </p>
         </Bloque>
 

@@ -51,11 +51,19 @@ export async function GET() {
       db.query(`
         SELECT COUNT(*)::int AS pagando,
                COALESCE(SUM(ultimo / CASE WHEN o.ciclo = 'trimestral' THEN 3 ELSE 1 END), 0)::float AS al_mes,
+               -- Falta cobrar este mes (15-12, el dueño): planes que vencen antes de fin de mes y todavía no pagaron en
+               -- el mes; se cuenta lo que pagarían al renovar (su último pago, el trimestral entero).
+               COUNT(*) FILTER (WHERE vence_mes AND NOT pago_mes)::int AS falta_n,
+               COALESCE(SUM(ultimo) FILTER (WHERE vence_mes AND NOT pago_mes), 0)::float AS falta_cobrar,
                (SELECT COALESCE(SUM(costo), 0) FROM (SELECT dia, costo FROM ia_gasto_para UNION ALL SELECT dia, costo FROM ia_gasto) g
                  WHERE g.dia = (NOW() AT TIME ZONE ${TZ})::date)::float AS ia_hoy
         FROM organizaciones o
         CROSS JOIN LATERAL (SELECT COALESCE((SELECT p.monto FROM organizacion_pagos p WHERE p.organizacion_id = o.id AND p.tipo IN ('plan', 'upgrade')
-                                              ORDER BY p.fecha DESC LIMIT 1), 0) AS ultimo) u
+                                              ORDER BY p.fecha DESC LIMIT 1), 0) AS ultimo,
+                                   o.plan_hasta IS NOT NULL
+                                     AND o.plan_hasta < (date_trunc('month', NOW() AT TIME ZONE ${TZ}) + INTERVAL '1 month')::date AS vence_mes,
+                                   EXISTS (SELECT 1 FROM organizacion_pagos p WHERE p.organizacion_id = o.id AND p.tipo IN ('plan', 'upgrade')
+                                             AND (p.fecha AT TIME ZONE ${TZ}) >= date_trunc('month', NOW() AT TIME ZONE ${TZ})) AS pago_mes) u
         WHERE o.id <> $1 AND NOT o.interna AND o.estado = 'activo'`, [ORGANIZACION_PLATAFORMA]),
     ])
     return NextResponse.json({ mes: meses.find(m => m.k === 0), anterior: meses.find(m => m.k === 1), hoy },
