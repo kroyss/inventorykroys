@@ -58,9 +58,23 @@ export async function GET() {
                  WHERE ue.empresa_id = e.id AND ue.role = 'admin') AS admins,
               -- 13-11: para el buscador de Clientes (encuentra la empresa por usuario, nombre o correo de su gente).
               (SELECT string_agg(concat_ws(' ', u.username, u.full_name, u.email), ' ')
-                 FROM usuario_empresas ue JOIN users u ON u.id = ue.user_id WHERE ue.empresa_id = e.id) AS personas
+                 FROM usuario_empresas ue JOIN users u ON u.id = ue.user_id WHERE ue.empresa_id = e.id) AS personas,
+              -- 15-12 (el dueño): perfil para ver quién se inactiva: pagos del plan, último uso de su gente y si perdió Fundador.
+              pf.pagos_n, pf.pago_desde, pf.pagos_total, pf.ultimo_uso, pf.fundador_perdido, pf.fundador_perdido_motivo
        FROM empresas e JOIN organizaciones o ON o.id = e.organizacion_id
        LEFT JOIN plataforma_uso_clientes() u ON u.empresa_id = e.id
+       LEFT JOIN LATERAL (
+         SELECT (SELECT COUNT(*)::int FROM organizacion_pagos p WHERE p.organizacion_id = o.id AND p.tipo IN ('plan', 'upgrade')) AS pagos_n,
+                (SELECT to_char(MIN(p.fecha) AT TIME ZONE 'America/Caracas', 'YYYY-MM-DD') FROM organizacion_pagos p
+                   WHERE p.organizacion_id = o.id AND p.tipo IN ('plan', 'upgrade')) AS pago_desde,
+                (SELECT COALESCE(SUM(p.monto), 0)::float FROM organizacion_pagos p WHERE p.organizacion_id = o.id) AS pagos_total,
+                (SELECT to_char(MAX(us.ultimo_uso) AT TIME ZONE 'America/Caracas', 'YYYY-MM-DD') FROM empresas e2
+                   JOIN usuario_empresas ue ON ue.empresa_id = e2.id JOIN users us ON us.id = ue.user_id
+                   WHERE e2.organizacion_id = o.id) AS ultimo_uso,
+                to_char(fp.fecha AT TIME ZONE 'America/Caracas', 'YYYY-MM-DD') AS fundador_perdido, fp.detalle AS fundador_perdido_motivo
+         FROM (SELECT 1) x
+         LEFT JOIN LATERAL (SELECT v.fecha, v.detalle FROM organizacion_eventos v WHERE v.organizacion_id = o.id AND v.tipo = 'fundador_perdido'
+                            ORDER BY v.fecha DESC LIMIT 1) fp ON true) pf ON true
        ORDER BY o.nombre, e.id`)
     // Uso del inventario (25-10): ¿lo usa o lo abandonó? Última venta registrada y ventas de ML de 7 días sin registrar.
     // De a una empresa (son pocas con inventario) para no ocupar varias conexiones a la vez.

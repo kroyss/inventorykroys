@@ -62,6 +62,13 @@ interface Empresa {
   creada: string
   cuentas: string | null      // cuentas de MercadoLibre conectadas (null = ninguna)
   inventario?: UsoInventario | null   // solo con el módulo inventario (25-10)
+  // 15-12 (el dueño): perfil para ver quién se inactiva (app/api/plataforma/empresas).
+  pagos_n?: number                    // pagos de plan registrados
+  pago_desde?: string | null          // primer pago de plan
+  pagos_total?: number                // todo lo que pagó
+  ultimo_uso?: string | null          // último día que alguien de la cuenta la usó
+  fundador_perdido?: string | null    // último día que perdió Fundador (y por qué)
+  fundador_perdido_motivo?: string | null
 }
 interface UsoInventario { ultima: string | null; sin_registrar: number; sin_registrar_con_pago: number }
 
@@ -85,6 +92,15 @@ function LineaInventario({ u, conPagos }: { u: UsoInventario; conPagos: boolean 
 // el botón Reactivar. El buscador las encuentra igual.
 const puedeEntrar = (e: Empresa, hoy: string) => e.is_active && (!!e.interna || estadoEfectivo(e.estado, e.prueba_hasta, hoy) !== 'vencido')
 const diasHasta = (f: string, hoy: string) => Math.round((Date.parse(`${f}T12:00:00Z`) - Date.parse(`${hoy}T12:00:00Z`)) / 86_400_000)
+/** 15-12 (el dueño): «perdió Fundador» se muestra solo el primer mes; después ya no importa. */
+const FUNDADOR_PERDIDO_DIAS = 30
+const perdioFundadorReciente = (e: Empresa, hoy: string) =>
+  !e.fundador && !!e.fundador_perdido && diasHasta(e.fundador_perdido, hoy) >= -FUNDADOR_PERDIDO_DIAS
+const motivoFundador = (m: string | null | undefined) =>
+  m === 'plan sin pagar' ? 'venció sin pagar' : m === 'prueba sin pagar' ? 'terminó la prueba sin pagar'
+    : m?.startsWith('pausada') ? (m.includes('corte_fundadores') ? 'corte por no conectar ML' : 'cuenta pausada') : m ?? ''
+/** Días entre el alta y el último uso (no cuenta días sueltos: el sistema guarda solo el último uso). */
+const diasDeUso = (e: Empresa) => (e.ultimo_uso ? Math.max(0, diasHasta(e.ultimo_uso, e.creada)) : null)
 
 /** El estado de la cuenta en una frase (lo que se lee en la lista). */
 function fraseCuenta(e: Empresa, hoy: string, corta = false): { icono: NombreIcono; texto: string; extra?: string; alerta?: boolean } {
@@ -134,6 +150,9 @@ function FraseCuenta({ e, hoy, corta = false }: { e: Empresa; hoy: string; corta
     <div className="min-w-0 text-xs">
       <span className="whitespace-nowrap font-medium text-neutral-800"><Icono n={f.icono} className={`mr-1 h-3.5 w-3.5 ${f.alerta ? 'text-amber-600' : 'text-neutral-500'}`} />{f.texto}{e.fundador && <span className="ml-1 text-amber-600" title="Fundador"><Icono n="estrella" className="h-3 w-3" titulo="Fundador" /></span>}</span>
       {f.extra && <span className={f.alerta ? 'text-amber-700' : 'text-neutral-500'}> · {f.extra}</span>}
+      {perdioFundadorReciente(e, hoy) && (
+        <span className="text-amber-700"> · perdió Fundador el {ddmm(e.fundador_perdido!)} ({motivoFundador(e.fundador_perdido_motivo)})</span>
+      )}
     </div>
   )
 }
@@ -435,7 +454,9 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   const radares = empresas.filter(e => puedeEntrar(e, hoy) && soloRadar(e) && coincide(e))
   const totalRadar = empresas.filter(e => puedeEntrar(e, hoy) && soloRadar(e))
   const mostrarRadar = verRadar || (!!q && radares.length > 0)
-  const inactivas = empresas.filter(e => !puedeEntrar(e, hoy) && coincide(e))
+  // 15-12 (el dueño): primero los que pagaban, después los que más lo usaron (los más recuperables).
+  const ordenInactivos = (a: Empresa, b: Empresa) => (b.pagos_n ?? 0) - (a.pagos_n ?? 0) || (diasDeUso(b) ?? -1) - (diasDeUso(a) ?? -1)
+  const inactivas = empresas.filter(e => !puedeEntrar(e, hoy) && coincide(e)).sort(ordenInactivos)
   const totalInactivas = empresas.filter(e => !puedeEntrar(e, hoy))
   const clientesActivos = empresas.filter(e => puedeEntrar(e, hoy) && !soloRadar(e) && e.estado !== 'propietario' && !e.interna).length
   const mostrarInactivas = verInactivos || (!!q && inactivas.length > 0)
@@ -564,6 +585,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
             </span>
             <span className="text-xs text-neutral-400">{mostrarInactivas ? 'Ocultar' : 'Ver todos'}</span>
           </button>
+          {mostrarInactivas && <ResumenInactivos lista={totalInactivas.filter(e => !e.interna && e.estado !== 'propietario')} />}
           {mostrarInactivas && (
             <ul className="divide-y divide-neutral-100 border-t border-neutral-100">
               {inactivas.length === 0 && <li className="px-4 py-3 text-sm text-neutral-400">Ninguno coincide con la búsqueda.</li>}
@@ -572,6 +594,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                   <button onClick={() => { setError(null); setAviso(null); setAbierta(e.id) }} className="min-w-0 flex-1 text-left">
                     <div className="truncate text-sm font-medium text-neutral-800 hover:underline">{e.nombre}</div>
                     <div className="truncate text-[11px] text-neutral-400">{e.country}{e.admins ? ` · ${e.admins}` : ''}{e.cuentas ? ` · ${e.cuentas}` : ' · sin ML'}</div>
+                    <PerfilInactivo e={e} />
                   </button>
                   <FraseCuenta e={e} hoy={hoy} />
                   {e.is_active
@@ -868,6 +891,45 @@ const COLOR_ESTADO: Record<EstadoCuenta, string> = {
   vencido:     'bg-red-100 text-red-700',
 }
 const ddmm = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/')
+
+/** 15-12 (el dueño): qué perfil de cliente se inactiva. Una línea arriba de la lista de «Inactivos guardados». */
+function ResumenInactivos({ lista }: { lista: Empresa[] }) {
+  if (!lista.length) return null
+  const pagaban = lista.filter(e => (e.pagos_n ?? 0) > 0).length
+  const usos = lista.map(diasDeUso)
+  const nunca = usos.filter(d => d == null).length
+  const unDia = usos.filter(d => d === 0).length
+  const semana = usos.filter(d => d != null && d >= 1 && d <= 7).length
+  const mas = usos.filter(d => d != null && d > 7).length
+  const conMl = lista.filter(e => !!e.cuentas).length
+  const fundadores = lista.filter(e => !!e.fundador_perdido).length
+  const partes = [
+    `${pagaban} pagaban`, `${nunca} nunca entraron`, `${unDia} solo el primer día`, `${semana} de 1 a 7 días`,
+    `${mas} más de una semana`, `${conMl} con ML`, fundadores ? `${fundadores} eran Fundador` : null,
+  ].filter(Boolean)
+  return (
+    <p className="border-t border-neutral-100 bg-neutral-50 px-4 py-2 text-xs text-neutral-600">
+      <b className="text-neutral-800">{lista.length} inactivos:</b> {partes.join(' · ')}
+      <span className="text-neutral-400"> · días de uso = del alta al último día que entró</span>
+    </p>
+  )
+}
+
+/** 15-12 (el dueño): qué era antes de inactivarse, cuánto lo usó y si era Fundador. */
+function PerfilInactivo({ e }: { e: Empresa }) {
+  const dias = diasDeUso(e)
+  const era = (e.pagos_n ?? 0) > 0
+    ? `Pagaba desde ${ddmm(e.pago_desde!)} · ${e.pagos_n} pago${e.pagos_n === 1 ? '' : 's'} · $${(e.pagos_total ?? 0).toLocaleString('de-DE', { maximumFractionDigits: 2 })}`
+    : 'Prueba, nunca pagó'
+  const desde = e.pausa_fecha ?? (e.estado === 'prueba' ? e.prueba_hasta : null)   // prueba vencida: no se pausa, se corta por fecha
+  const uso = !e.ultimo_uso ? 'nunca entró' : `último uso ${ddmm(e.ultimo_uso)} · ${dias === 0 ? 'solo el primer día' : `usó ${dias} día${dias === 1 ? '' : 's'}`}`
+  return (
+    <div className="truncate text-[11px] text-neutral-500">
+      {era} · alta {ddmm(e.creada)} · {uso}{desde ? ` · inactivo desde ${ddmm(desde)}` : ''}
+      {e.fundador_perdido && <span className="text-amber-700"> · era Fundador</span>}
+    </div>
+  )
+}
 
 /** Estado de la cuenta de la organización (lib/cuenta.ts): pastilla + editor al tocarla. */
 /** Límite de borradores de IA por mes: se guarda al salir del campo (vacío = sin límite). Se
