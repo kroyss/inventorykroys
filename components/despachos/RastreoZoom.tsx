@@ -62,7 +62,7 @@ const legible = (s: string | null) => {
 const linkZoom = (g: string) => `https://zoom.red/tracking-de-envios-personas/?nro-guia=${encodeURIComponent(g)}`
 
 export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos | null; filtroInicial: string }) {
-  useVistoNuevo('rastreo_zoom')
+  useVistoNuevo('zoom_despachos')
   const primera = usePrimera(inicial)
   const [filtro, setFiltro] = useState(filtroInicial)
   const [q, setQ] = useState('')
@@ -143,7 +143,7 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
       : pt && pt.novedades === 1 ? 'la novedad' : 'las novedades'
     if (!await confirm({
       title: '¿Ignorar novedades y devoluciones?',
-      message: `Se quita el punto ${pt && pt.devueltos > 0 ? 'rojo' : 'naranja'} del botón ZOOM en Despachos por ${que} de ahora. Vuelve a salir solo si aparece una novedad o devolución nueva. Las guías siguen viéndose aquí, en sus filtros.`,
+      message: `Se quitan los puntos de color (en el botón ZOOM de Despachos y aquí en los filtros) por ${que} de ahora. Vuelve a salir solo si aparece una novedad o devolución nueva. Las guías siguen viéndose aquí, en sus filtros.`,
       confirmText: 'Sí, ignorar', cancelText: 'Cancelar',
     })) return
     setIgnorando(true); setError(null); setIgnorado(null)
@@ -151,7 +151,7 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
       const r = await fetch('/api/despachos/rastreo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'ignorar' }) })
       const b = await r.json().catch(() => ({}))
       if (!r.ok) { setError(b.error ?? 'No se pudo ignorar'); return }
-      setIgnorado('Listo: se quitó el punto del botón ZOOM en Despachos.')
+      setIgnorado('Listo: se quitaron los puntos de color.')
       void cargar(filtro, q)
     } catch {
       setError('Sin conexión: no se pudo ignorar')
@@ -171,8 +171,8 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
           <li>Aquí están las guías <b className="font-medium text-neutral-800">ZOOM</b> que imprimiste en Despachos en los últimos 30 días, con lo que dice ZOOM.</li>
           <li>Cada vez que entras, el sistema consulta en ZOOM <b className="font-medium text-neutral-800">al momento</b> todas las que todavía no se entregaron. Para volver a consultar una sola, ábrela y toca <b className="font-medium text-neutral-800">Actualizar</b>.</li>
           <li><b className="font-medium text-neutral-800">Sin procesar</b>: la guía existe, pero ZOOM todavía no recibió el paquete en origen; suele tardar unas horas. <b className="font-medium text-neutral-800">Con novedad</b>: retraso, retenido u otra novedad que reporta ZOOM. <b className="font-medium text-neutral-800">Devueltos</b>: van de vuelta o volvieron al remitente.</li>
-          <li>El botón <b className="font-medium text-neutral-800">👁 ZOOM</b> de Despachos lleva un punto <b className="font-medium text-red-700">rojo</b> si hay devoluciones y <b className="font-medium text-orange-600">naranja</b> si hay novedades. Si ya las viste, toca <b className="font-medium text-neutral-800">Ignorar novedades y devoluciones</b>: el punto se quita y solo vuelve si aparecen nuevas.</li>
-          <li>Para contestarle al comprador, en Mensajes escribe <b className="font-medium text-neutral-800">#guia</b> o toca <b className="font-medium text-neutral-800">📦 Rastreo</b>: el texto sale listo para revisar y enviar.</li>
+          <li>El botón <b className="font-medium text-neutral-800">👁 ZOOM</b> de Despachos lleva un punto <b className="font-medium text-red-700">rojo</b> si hay devoluciones y <b className="font-medium text-orange-600">naranja</b> si hay novedades (y aquí, en los filtros Devueltos y Con novedad). Si ya las viste, toca <b className="font-medium text-neutral-800">Ignorar novedades y devoluciones</b>: el punto se quita y solo vuelve si aparecen nuevas.</li>
+          <li>Para contestarle al comprador, en Mensajes escribe <b className="font-medium text-neutral-800">#guia</b> o toca <b className="font-medium text-neutral-800">Rastreo</b>: el texto sale listo para revisar y enviar.</li>
         </>}
         subtitle={consultando ? (avance && avance.total > 60 ? `Consultando ZOOM… ${avance.hechas} de ${avance.total}` : 'Consultando ZOOM…')
           : data?.ultima_consulta ? `Consultado en ZOOM: ${fechaHora(data.ultima_consulta)} (${hace(data.ultima_consulta)})` : undefined}
@@ -196,6 +196,9 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
                 ? 'border-neutral-800 bg-neutral-800 text-white'
                 : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'}`}>
               {f.t} <span className={activo ? 'text-neutral-300' : 'text-neutral-400'}>{n}</span>
+              {/* Punto (mig. 228): devoluciones / novedades sin ignorar; se va con «Ignorar» y vuelve con nuevas. */}
+              {f.k === 'devuelto' && (p?.devueltos ?? 0) > 0 && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-red-500 align-middle" title="Devoluciones sin ignorar" />}
+              {f.k === 'novedad' && (p?.novedades ?? 0) > 0 && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-orange-400 align-middle" title="Novedades sin ignorar" />}
             </button>
           )
         })}

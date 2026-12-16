@@ -898,7 +898,7 @@ function BotonEstadoZoom() {
         <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z" />
         <circle cx="12" cy="12" r="3" />
       </svg>
-      ZOOM<Nuevo clave="rastreo_zoom" />
+      ZOOM<Nuevo clave="zoom_despachos" />
       {punto && <span className={`absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full ring-2 ring-white ${punto.c}`} />}
     </Link>
   )

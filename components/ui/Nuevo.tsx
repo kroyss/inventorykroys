@@ -43,8 +43,9 @@ export const NUEVOS = {
   modo_total_menu: '2026-12-01',
   modo_total_config: '2026-12-01',
   modo_total_mi_ia: '2026-12-01',
-  // 16-12 (mig. 227): Despachos → Rastreo ZOOM y el atajo #guia / 📦 Rastreo de Mensajes.
-  rastreo_zoom: '2027-01-16',
+  // 16-12 (mig. 227): Despachos → Rastreo ZOOM y el atajo #guia / Rastreo de Mensajes.
+  // 16-12 tarde: el botón pasó a «👁 ZOOM»; clave nueva para que la marca vuelva a salir hasta el primer clic.
+  zoom_despachos: '2027-01-16',
   rastreo_mensajes: '2027-01-16',
 } as const
 export type ClaveNuevo = keyof typeof NUEVOS

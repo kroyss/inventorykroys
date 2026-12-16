@@ -594,10 +594,10 @@ Los mensajes de tus ventas en MercadoLibre (posventa), de todas tus cuentas, par
   recibió o retiró?»**. Si el sistema ve que es una compra repetida (mismo comprador, mismo producto, mismo día y la
   otra sí se concretó), te sugiere «sin problema». Solo lo ve quien tiene acceso a Calificaciones. Es público en ML.
 - **Rastreo de la guía (16-12-2026, Venezuela con Despachos):** escribe **#guia** en la respuesta (la primera opción es
-  «📦 Rastreo de esta venta») o toca **📦 Rastreo**, junto a 📎 Adjuntar. El sistema busca la guía impresa en Despachos de
+  «Rastreo de esta venta») o toca **Rastreo**, junto a Adjuntar (botón con ícono de paquete; al pasar el mouse: «Consulta guía ZOOM y deja texto con resumen»). El sistema busca la guía impresa en Despachos de
   esa venta (o del carrito), la consulta en ZOOM al momento y **deja el texto escrito en la caja, sin enviarlo**: lo revisas
-  y tocas Responder. Según el estado: «Tu paquete va en camino 🚚 … Destino final: ZOOM … · Última actualización: dd/mm
-  hh:mm», «Tu paquete ya llegó 📦 … Disponible para retirar en ZOOM …» o «Tu paquete fue entregado ✅ …», siempre con
+  y tocas Responder. Según el estado: «Tu paquete va en camino. Guía ZOOM … Destino final: ZOOM … · Última actualización: dd/mm
+  hh:mm», «Tu paquete ya llegó. Guía ZOOM … Disponible para retirar en ZOOM …» o «Tu paquete fue entregado. Guía ZOOM …» (sin emojis), siempre con
   el link de la guía en zoom.red (ese link no da el aviso de «link que no es de MercadoLibre»). Avisos que **solo ves
   tú**: si ZOOM todavía no procesa la guía en origen (creada, pero el paquete aún no entra a su sistema: a veces tarda
   horas) no se escribe nada y tienes **Usar texto de espera** («ya tiene guía ZOOM … está registrado en ZOOM y en las
@@ -2359,7 +2359,7 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   (solo las que no se entregaron, por tandas con avance). Sin procesar = ZOOM aún no recibe el paquete; Con novedad =
   retraso o retenido; Devueltos aparte. Punto rojo (devoluciones) / naranja (novedades) en el botón de Despachos, con
   «Ignorar novedades y devoluciones» hasta que aparezcan nuevas. Tocar una guía muestra su recorrido, Actualizar y Ver en ZOOM.
-  Para contestarle al comprador: #guia o 📦 Rastreo en Mensajes.
+  Para contestarle al comprador: #guia o Rastreo en Mensajes.
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la
   conversación para no repetir. **Vista previa** no manda nada. ML corta mensajes largos y rechaza links de Facebook.

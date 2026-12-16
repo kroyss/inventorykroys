@@ -359,7 +359,7 @@ export function Hilo({ c, rapidas, onCambio, onEnvio, soloLectura = false, sinNo
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [archivos, setArchivos] = useState<File[]>([])
-  // 16-12 (mig. 227): «#guia» / «📦 Rastreo» → consulta la guía de la venta en ZOOM y PRECARGA el texto (no envía).
+  // 16-12 (mig. 227): «#guia» / «Rastreo» → consulta la guía de la venta en ZOOM y PRECARGA el texto (no envía).
   // El aviso es solo para el vendedor (guía sin procesar en origen, novedad, devuelto, otra venta en la guía…).
   const [rastreo, setRastreo] = useState<{ cargando?: boolean; listo?: boolean; aviso?: string | null; textoEspera?: string | null
     link?: string | null; partes?: { antes: string; despues: string } } | null>(null)
@@ -387,7 +387,7 @@ export function Hilo({ c, rapidas, onCambio, onEnvio, soloLectura = false, sinNo
       let listo = false
       if (d.texto) {
         listo = ponerRastreo(d.texto, partes)
-        if (!listo) aviso = 'El texto del rastreo no cabe con lo que ya escribiste (pasaría de 350 caracteres). Borra un poco y vuelve a tocar 📦 Rastreo.'
+        if (!listo) aviso = 'El texto del rastreo no cabe con lo que ya escribiste (pasaría de 350 caracteres). Borra un poco y vuelve a tocar Rastreo.'
       }
       setRastreo({ listo, aviso, textoEspera: d.texto_espera ?? null, link: d.link ?? null, partes })
     } catch {
@@ -723,11 +723,12 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
             {archivos.map((f, i) => <Previa key={i} f={f} onQuitar={() => setArchivos(a => a.filter((_, j) => j !== i))} />)}
           </div>
         )}
-        {rastreo?.cargando && <p className="text-xs text-neutral-500">📦 Consultando la guía en ZOOM…</p>}
+        {rastreo?.cargando && <p className="flex items-center gap-1.5 text-xs text-neutral-500"><IconoPaquete />Consultando la guía en ZOOM…</p>}
         {rastreo && !rastreo.cargando && (rastreo.aviso || rastreo.textoEspera || rastreo.listo) && (
           <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-2.5 py-1.5 text-xs ${rastreo.aviso
             ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-lime-200 bg-lime-50 text-lime-900'}`}>
-            <span className="min-w-0 flex-1">📦 {rastreo.aviso ?? 'Texto del rastreo listo: revísalo y toca Responder.'}</span>
+            <IconoPaquete />
+            <span className="min-w-0 flex-1">{rastreo.aviso ?? 'Texto del rastreo listo: revísalo y toca Responder.'}</span>
             {rastreo.textoEspera && (
               <button type="button" className="btn-secondary px-2 py-0.5 text-xs"
                 onClick={() => {
@@ -755,13 +756,13 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => elegir.current?.click()} disabled={archivos.length >= 5}
-              className="btn-ghost text-xs px-2 py-1" title="Adjuntar fotos o PDF (también puedes pegarlas con Ctrl+V)">📎 Adjuntar</button>
+              className="btn-secondary gap-1.5 px-2.5 py-1 text-xs" title="Adjuntar fotos o PDF (también puedes pegarlas con Ctrl+V)"><IconoClip />Adjuntar</button>
             <input ref={elegir} type="file" multiple accept="image/jpeg,image/png,application/pdf" className="hidden"
               onChange={e => { agregar([...(e.target.files ?? [])]); e.target.value = '' }} />
             {c.con_despachos && (
               <button type="button" onClick={() => { void pedirRastreo() }} disabled={rastreo?.cargando}
-                className="btn-ghost text-xs px-2 py-1" title="Consulta la guía de esta venta en ZOOM y deja el texto listo para revisar (no envía nada). También con #guia">
-                📦 Rastreo<Nuevo clave="rastreo_mensajes" />
+                className="btn-secondary gap-1.5 px-2.5 py-1 text-xs" title="Consulta guía ZOOM y deja texto con resumen. También se activa con #guia">
+                <IconoPaquete />Rastreo<Nuevo clave="rastreo_mensajes" />
               </button>
             )}
             <span className="text-xs text-neutral-400">{texto.length}/350</span>
@@ -1138,5 +1139,24 @@ function RecordatorioVenta({ pack, r, onCambio }: {
         ? <button onClick={() => cambiar(false)} disabled={ocupado} className="btn-secondary text-xs">Volver a recordar</button>
         : !r.detenido && <button onClick={() => cambiar(true)} disabled={ocupado} className="btn-secondary text-xs">Ya pagó, no recordar</button>}
     </div>
+  )
+}
+
+// Íconos de trazo como los del sistema (16-12): adjuntar y rastreo en la caja de respuesta de Mensajes.
+function IconoClip() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0">
+      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+    </svg>
+  )
+}
+function IconoPaquete() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0">
+      <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
+      <path d="M3 8l9 5 9-5" />
+      <path d="M12 13v8" />
+      <path d="M7.5 5.5l9 5" />
+    </svg>
   )
 }

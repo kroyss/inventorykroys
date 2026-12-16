@@ -12,7 +12,7 @@
  *
  * Lo usan: Despachos → Estado ZOOM (al abrirlo consulta todas las que pueden cambiar; 16-12 el dueño pidió sin cron ni
  * avisos de «trabados») y el atajo
- * «#guia» / «📦 Rastreo» de Mensajes (consulta en vivo y precarga el texto para el comprador, sin enviarlo).
+ * «#guia» / «Rastreo» de Mensajes (consulta en vivo y precarga el texto para el comprador, sin enviarlo).
  * Nada de lo que devuelve ZOOM con nombres de personas (casillero = comprador, usuario = empleado de ZOOM) se guarda.
  */
 import type { Pool, PoolClient } from 'pg'
@@ -155,13 +155,13 @@ export function textoComprador(r: RastreoZoom): string | null {
   const cuando = fmtFechaHora(r.movidoAt)
   const destino = r.oficina ?? 'la oficina ZOOM de destino'
   if (r.grupo === 'transito') {
-    return `Tu paquete va en camino 🚚 Guía ZOOM ${r.guia} · ${estadoLegible(r.estado)} · Destino final: ${destino} · Última actualización: ${cuando}. Síguelo aquí: ${link}`
+    return `Tu paquete va en camino. Guía ZOOM ${r.guia} · ${estadoLegible(r.estado)} · Destino final: ${destino} · Última actualización: ${cuando}. Síguelo aquí: ${link}`
   }
   if (r.grupo === 'oficina') {
-    return `Tu paquete ya llegó 📦 Guía ZOOM ${r.guia} · Disponible para retirar en ${destino} · Última actualización: ${cuando}. Síguelo aquí: ${link}`
+    return `Tu paquete ya llegó. Guía ZOOM ${r.guia} · Disponible para retirar en ${destino} · Última actualización: ${cuando}. Síguelo aquí: ${link}`
   }
   if (r.grupo === 'entregado') {
-    return `Tu paquete fue entregado ✅ Guía ZOOM ${r.guia} · Entregado el ${cuando} en ${destino}. Detalle aquí: ${link}`
+    return `Tu paquete fue entregado. Guía ZOOM ${r.guia} · Entregado el ${cuando} en ${destino}. Detalle aquí: ${link}`
   }
   return null
 }

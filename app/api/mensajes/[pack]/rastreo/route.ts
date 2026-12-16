@@ -4,7 +4,7 @@ import { sesionPreguntas } from '@/lib/preguntasSesion'
 import { avisoVendedor, consultarZoom, guardarRastreo, linkZoom, textoComprador, textoEspera } from '@/lib/rastreoZoom'
 
 /**
- * GET /api/mensajes/[pack]/rastreo [VE] — atajo «#guia» / «📦 Rastreo» de Mensajes (16-12, mig. 227).
+ * GET /api/mensajes/[pack]/rastreo [VE] — atajo «#guia» / «Rastreo» de Mensajes (16-12, mig. 227).
  * Busca la guía impresa en Despachos de esa venta (o de cualquier venta del carrito) y, si es ZOOM, consulta a ZOOM
  * en vivo y arma el texto para el comprador. El texto se PRECARGA en la caja: el vendedor lo revisa y lo envía él.
  * TEALCA (sin acceso a su rastreo todavía): solo el número de guía, sin estado.
@@ -29,7 +29,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ pac
     if (e.carrier === 'TEALCA') {
       const guia = e.guia_final || e.guia
       return NextResponse.json({ encontrada: true, carrier: 'TEALCA', guia,
-        texto: e.guia_final ? `Tu paquete va por TEALCA 🚚 Guía ${guia}. Puedes seguirlo en tealca.com con ese número.` : null,
+        texto: e.guia_final ? `Tu paquete va por TEALCA. Guía ${guia}. Puedes seguirlo en tealca.com con ese número.` : null,
         aviso: e.guia_final
           ? 'De TEALCA todavía no podemos leer el estado (esperamos su acceso): revisa en tealca.com antes de enviar.'
           : 'Esta guía TEALCA aún no tiene su número final (se completa en Despachos → Guías TEALCA).' })
