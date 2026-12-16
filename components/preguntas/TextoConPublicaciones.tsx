@@ -21,7 +21,13 @@ type Props = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChan
   value: string
   onTexto: (t: string) => void
   cuenta: string
+  /** 16-12 (mig. 227): «#guia» ofrece primero el rastreo de la venta (Mensajes). Recibe el texto de antes y de después del «#». */
+  onRastreo?: (partes: { antes: string; despues: string }) => void
 }
+
+// «#g», «#gu», «#guia», «#guía», «#rastreo»… → primera opción: el rastreo de esta venta.
+const sinAcento = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+const pideRastreo = (q: string) => { const n = sinAcento(q.trim()); return !!n && ('guia'.startsWith(n) || 'rastreo'.startsWith(n) || n === 'guias') }
 
 /** Título en una línea que se puede leer completo: se desliza con el dedo, o solo (ida y vuelta) si `animar`. */
 function TituloDeslizable({ texto, animar }: { texto: string; animar: boolean }) {
@@ -60,7 +66,7 @@ function TituloDeslizable({ texto, animar }: { texto: string; animar: boolean })
   )
 }
 
-export default function TextoConPublicaciones({ value, onTexto, cuenta, onKeyDown, ...resto }: Props) {
+export default function TextoConPublicaciones({ value, onTexto, cuenta, onRastreo, onKeyDown, ...resto }: Props) {
   const area = useRef<HTMLTextAreaElement>(null)
   const [busqueda, setBusqueda] = useState<{ q: string; desde: number; hasta: number } | null>(null)
   const [lista, setLista] = useState<Publicacion[]>([])
@@ -101,7 +107,9 @@ export default function TextoConPublicaciones({ value, onTexto, cuenta, onKeyDow
     return () => { clearTimeout(t); ctl.abort() }
   }, [busqueda?.q, cuenta])   // eslint-disable-line react-hooks/exhaustive-deps
 
-  const abierta = !!busqueda && lista.length > 0
+  const conRastreo = !!onRastreo && !!busqueda && pideRastreo(busqueda.q)
+  const total = lista.length + (conRastreo ? 1 : 0)   // la fila 0 es el rastreo cuando está
+  const abierta = !!busqueda && total > 0
 
   // Celular: al aparecer (o cambiar de alto) el bloque, la página se corre lo mismo para que el cuadro no se mueva.
   useLayoutEffect(() => {
@@ -138,6 +146,19 @@ export default function TextoConPublicaciones({ value, onTexto, cuenta, onKeyDow
     return () => { vv?.removeEventListener('resize', medir); window.removeEventListener('scroll', medir, true) }
   }, [abierta, enCelular])
 
+  const elegirRastreo = () => {
+    if (!busqueda || !onRastreo) return
+    const antes = value.slice(0, busqueda.desde)
+    const despues = value.slice(busqueda.hasta)
+    onTexto(antes + despues)
+    setBusqueda(null); setLista([])
+    onRastreo({ antes, despues })
+  }
+  const elegirFila = (i: number) => {
+    if (conRastreo && i === 0) elegirRastreo()
+    else { const p = lista[i - (conRastreo ? 1 : 0)]; if (p) elegir(p) }
+  }
+
   const elegir = (p: Publicacion) => {
     if (!busqueda) return
     const antes = value.slice(0, busqueda.desde)
@@ -151,9 +172,9 @@ export default function TextoConPublicaciones({ value, onTexto, cuenta, onKeyDow
 
   const teclas = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (abierta) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); setActiva(i => (i + 1) % lista.length); return }
-      if (e.key === 'ArrowUp') { e.preventDefault(); setActiva(i => (i - 1 + lista.length) % lista.length); return }
-      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); elegir(lista[activa]); return }
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActiva(i => (i + 1) % total); return }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setActiva(i => (i - 1 + total) % total); return }
+      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); elegirFila(Math.min(activa, total - 1)); return }
       if (e.key === 'Escape') { e.preventDefault(); setCerradoEn(busqueda!.desde); setBusqueda(null); return }
     }
     onKeyDown?.(e)
@@ -169,8 +190,19 @@ export default function TextoConPublicaciones({ value, onTexto, cuenta, onKeyDow
         <ul ref={listaRef} role="listbox" style={enCelular ? undefined : { maxHeight: lugar.alto }}
           className={`overflow-y-auto overscroll-contain rounded-lg border border-neutral-200 bg-white py-1 ${
             enCelular ? 'mb-1 max-h-52' : `absolute left-0 right-0 z-20 shadow-lg ${lugar.arriba ? 'bottom-full mb-1' : 'top-full mt-1'}`}`}>
-          <li className="px-3 pb-1 pt-0.5 text-[11px] text-neutral-400">Publicaciones de {cuenta} · desliza el título para leerlo · toca para poner el link</li>
-          {lista.map((p, i) => (
+          {conRastreo && (
+            <li role="option" aria-selected={activa === 0}
+              onMouseDown={e => e.preventDefault()} onClick={elegirRastreo} onMouseEnter={() => setActiva(0)}
+              className={`flex cursor-pointer items-center gap-2.5 px-3 py-2 ${activa === 0 ? 'bg-lime-50' : ''}`}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-amber-50 text-lg">📦</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-neutral-800">Rastreo de esta venta</span>
+                <span className="block text-[11px] text-neutral-500">Consulta la guía en ZOOM y deja el texto listo para revisar (no envía nada)</span>
+              </span>
+            </li>
+          )}
+          {lista.length > 0 && <li className="px-3 pb-1 pt-0.5 text-[11px] text-neutral-400">Publicaciones de {cuenta} · desliza el título para leerlo · toca para poner el link</li>}
+          {lista.map((p, j) => { const i = j + (conRastreo ? 1 : 0); return (
             // El clic elige (no el "mousedown"): así deslizar el título o la lista con el dedo no elige sin querer.
             <li key={p.item_id} role="option" aria-selected={i === activa}
               onMouseDown={e => e.preventDefault()} onClick={() => elegir(p)} onMouseEnter={() => setActiva(i)}
@@ -186,7 +218,7 @@ export default function TextoConPublicaciones({ value, onTexto, cuenta, onKeyDow
                 </span>
               </span>
             </li>
-          ))}
+          ) })}
         </ul>
   ) : null
 
@@ -204,6 +236,7 @@ export default function TextoConPublicaciones({ value, onTexto, cuenta, onKeyDow
       {!abierta && !value.includes('#') && (
         <p className="mt-0.5 text-[11px] text-neutral-400">
           Tip: escribe <b className="font-medium text-neutral-500">#</b> y una palabra (p.ej. <i>#bolsa</i>) para poner el link de otra publicación tuya.
+          {onRastreo && <> Con <b className="font-medium text-neutral-500">#guia</b>, el rastreo de esta venta.</>}
         </p>
       )}
     </div>

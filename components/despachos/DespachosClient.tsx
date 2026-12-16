@@ -7,6 +7,8 @@ import { usePrimera } from '@/lib/primera'
 import Link from '@/components/ui/Link'
 import { EmptyState } from '@/components/ui'
 import { EncabezadoInfo } from '@/components/ui/Info'
+import { Nuevo } from '@/components/ui/Nuevo'
+import { AvisoZoom } from '@/components/despachos/AvisoZoom'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { BotonManifiestos, manifiestosDe, type TransportistaManifiesto } from '@/components/despachos/Manifiestos'
 
@@ -394,13 +396,16 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
         subtitle={data.jornada
           ? `Jornada abierta desde ${fechaHora(data.jornada.opened_at)} · ${data.jornada.total_envios} envío(s)`
           : 'Sin jornada abierta: se abre sola al generar el primer lote'}
-        actions={<div className="flex gap-2">
+        actions={<div className="flex flex-wrap gap-2">
           <BotonEnEspera lista={espera.lista} onAbrir={() => setPanelEspera({ pre: null })} />
+          {/* 16-12 (mig. 227): rastreo de las guías ZOOM ya impresas. */}
+          <Link href="/despachos/rastreo" className="btn-secondary text-sm">Rastreo ZOOM<Nuevo clave="rastreo_zoom" /></Link>
           <Link href="/despachos/historial" className="btn-secondary text-sm">Historial</Link>
         </div>}
       />
 
       <AvisoEnEspera lista={espera.lista} onAbrir={() => setPanelEspera({ pre: null })} />
+      <AvisoZoom />
       {/* 01-12 (mig 203): retiros personales (el comprador pasa a buscar): etiqueta y Entregado / No retiró. */}
       <PanelRetiros onCambio={() => { void cargar() }} />
       <PrimeraJornada inicial={inicial?.primera ?? null} onCambio={msg => { setAviso(msg); setError(null); espera.recargar(); cargar() }} />

@@ -50,6 +50,7 @@ export function condicionPlantilla(p: Plantilla) {
 // Los links de MercadoLibre (artículo, listado, tienda) se permiten siempre.
 const URL_RE = /(https?:\/\/[^\s]+|www\.[^\s]+|\b[\w-]+(\.[\w-]+)*\.(com|net|org|ve|co|ly|me|io|app|link)\b(\/[^\s]*)?)/gi
 const ES_ML = /(^|\.|\/\/)(mercadolibre\.com(\.ve|\.co|\.ar|\.mx)?|mercadolibre\.co|meli\.la|mlstatic\.com)(\/|$|\b)/i
+const ES_AGENCIA = /(^|\.|\/\/)(zoom\.red|tealca\.com)(\/|$|\b)/i
 
 // `mensaje` = postventa (Mensajes): en MLV ahí SÍ se permiten teléfonos (pago móvil, etc.).
 // Las preguntas son públicas y ML rechaza cualquier teléfono.
@@ -68,7 +69,9 @@ export function revisarTexto(t: string, tipo: 'pregunta' | 'mensaje' = 'pregunta
   const urls = sinCorreos.match(URL_RE) ?? []
   // Sin los links ni los códigos de publicación: así MLV-1011813036 no parece un teléfono.
   const sinUrls = sinCorreos.replace(URL_RE, ' ').replace(/\bM[A-Z]{2}-?\d+\b/g, ' ')
-  if (urls.some(u => !ES_ML.test(u))) avisos.push('Tiene un link que no es de MercadoLibre: puede que ML no lo deje publicar')
+  // 16-12: el link de rastreo de ZOOM / TEALCA (atajo #guia de Mensajes) pasa sin aviso en la mensajería postventa.
+  const permitido = (u: string) => ES_ML.test(u) || (tipo === 'mensaje' && ES_AGENCIA.test(u))
+  if (urls.some(u => !permitido(u))) avisos.push('Tiene un link que no es de MercadoLibre: puede que ML no lo deje publicar')
   if (tipo === 'pregunta' && /[\w.+-]+@[\w-]+\.[\w.]+/.test(s)) bloqueantes.push('Tiene un correo')
   if (tipo === 'pregunta' && /(\+?\d[\d\s().-]{8,}\d)/.test(sinUrls.replace(/\b\d{1,3}([.,]\d{3})+([.,]\d+)?\b/g, ''))) bloqueantes.push('Parece tener un número de teléfono')
   // Redes sociales: en preguntas (públicas) se bloquea; en la mensajería postventa de MLV sí pasan

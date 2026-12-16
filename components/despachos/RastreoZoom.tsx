@@ -1,0 +1,287 @@
+'use client'
+// Despachos → Rastreo ZOOM (16-12, mig. 227) [VE]. Las guías ZOOM impresas de los últimos 30 días con lo último que
+// dijo ZOOM (el sistema las consulta solo, cada guía ~1 vez por hora de 6 a 22 h). Filtros: Trabados (sin moverse N días,
+// configurable), Sin retirar (3+ días en la oficina de destino), En oficina, En tránsito, Sin procesar, Entregados, Con novedad.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import Link from '@/components/ui/Link'
+import { EmptyState } from '@/components/ui'
+import { EncabezadoInfo } from '@/components/ui/Info'
+import { useVistoNuevo } from '@/components/ui/Nuevo'
+import { usePrimera } from '@/lib/primera'
+
+type Grupo = 'espera' | 'transito' | 'oficina' | 'entregado' | 'devuelto' | 'problema' | 'no_existe'
+interface Envio {
+  id: number; venta: string | null; guia: string; destinatario: string | null; generated_at: string
+  zoom_grupo: Grupo | null; zoom_estado: string | null; zoom_oficina: string | null
+  zoom_movido_at: string | null; zoom_consultado_at: string | null; zoom_error: string | null
+  trabado: boolean; sin_retirar: boolean
+}
+interface Conteo { todos: number; trabados: number; sin_retirar: number; oficina: number; transito: number; espera: number
+  entregado: number; novedad: number; sin_consultar: number; con_error: number }
+interface Datos { filtro: string; dias: number; envios: Envio[]; conteo: Conteo; ultima_consulta: string | null; puede_configurar: boolean }
+interface Evento { at: string; estado: string; oficina: string | null }
+interface Detalle extends Omit<Envio, 'trabado' | 'sin_retirar' | 'generated_at'> { eventos: Evento[]; link: string }
+
+const FILTROS: { k: keyof Conteo; t: string; alerta?: boolean }[] = [
+  { k: 'todos', t: 'Todos' },
+  { k: 'trabados', t: 'Trabados', alerta: true },
+  { k: 'sin_retirar', t: 'Sin retirar', alerta: true },
+  { k: 'novedad', t: 'Con novedad', alerta: true },
+  { k: 'espera', t: 'Sin procesar' },
+  { k: 'transito', t: 'En tránsito' },
+  { k: 'oficina', t: 'En oficina' },
+  { k: 'entregado', t: 'Entregados' },
+]
+
+const CHIP: Record<Grupo, { t: string; c: string }> = {
+  espera: { t: 'Sin procesar', c: 'bg-neutral-100 text-neutral-600' },
+  transito: { t: 'En tránsito', c: 'bg-sky-50 text-sky-700' },
+  oficina: { t: 'En oficina', c: 'bg-violet-50 text-violet-700' },
+  entregado: { t: 'Entregado', c: 'bg-lime-50 text-lime-800' },
+  devuelto: { t: 'Devuelto', c: 'bg-red-50 text-red-700' },
+  problema: { t: 'Novedad', c: 'bg-amber-50 text-amber-800' },
+  no_existe: { t: 'No la encuentra', c: 'bg-red-50 text-red-700' },
+}
+
+const fechaHora = (s: string | null) => s ? new Date(s).toLocaleString('es-VE', {
+  timeZone: 'America/Caracas', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+}) : '—'
+const hace = (s: string | null) => {
+  if (!s) return ''
+  const h = (Date.now() - new Date(s).getTime()) / 36e5
+  if (h < 1) return 'hace menos de 1 h'
+  if (h < 24) return `hace ${Math.floor(h)} h`
+  const d = Math.floor(h / 24)
+  return `hace ${d} día${d === 1 ? '' : 's'}`
+}
+const legible = (s: string | null) => {
+  if (!s) return ''
+  const t = s.toLowerCase().replace(/\btransito\b/g, 'tránsito').replace(/\benvio\b/g, 'envío').replace(/\bguia\b/g, 'guía')
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+const linkZoom = (g: string) => `https://zoom.red/tracking-de-envios-personas/?nro-guia=${encodeURIComponent(g)}`
+
+export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos | null; filtroInicial: string }) {
+  useVistoNuevo('rastreo_zoom')
+  const primera = usePrimera(inicial)
+  const [filtro, setFiltro] = useState(filtroInicial)
+  const [q, setQ] = useState('')
+  const [data, setData] = useState<Datos | null>(inicial)
+  const [error, setError] = useState<string | null>(null)
+  const [abierto, setAbierto] = useState<number | null>(null)
+  const pedido = useRef(0)
+
+  const cargar = useCallback(async (f: string, texto: string) => {
+    const n = ++pedido.current
+    try {
+      const r = await fetch(`/api/despachos/rastreo?filtro=${f}&q=${encodeURIComponent(texto)}`)
+      const b = await r.json().catch(() => ({}))
+      if (n !== pedido.current) return
+      if (!r.ok) { setError(b.error ?? 'No se pudo cargar el rastreo'); return }
+      setData(b); setError(null)
+    } catch {
+      if (n === pedido.current) setError('Sin conexión: no se pudo cargar el rastreo')
+    }
+  }, [])
+
+  useEffect(() => {
+    if (primera() && filtro === filtroInicial && !q) return
+    const t = setTimeout(() => { void cargar(filtro, q) }, q ? 300 : 0)
+    return () => clearTimeout(t)
+  }, [filtro, q]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const elegir = (f: string) => {
+    setFiltro(f); setAbierto(null)
+    window.history.replaceState(null, '', f === 'todos' ? '/despachos/rastreo' : `/despachos/rastreo?filtro=${f}`)
+  }
+
+  const c = data?.conteo
+  return (
+    <div className="space-y-4">
+      <EncabezadoInfo
+        title="Rastreo ZOOM"
+        info={<>
+          <li>Aquí están las guías <b className="font-medium text-neutral-800">ZOOM</b> que imprimiste en Despachos en los últimos 30 días, con lo último que dice ZOOM.</li>
+          <li>El sistema las consulta solo, cada guía más o menos <b className="font-medium text-neutral-800">una vez por hora</b> de 6 a.m. a 10 p.m. Para verla al momento, ábrela y toca <b className="font-medium text-neutral-800">Actualizar</b>.</li>
+          <li><b className="font-medium text-neutral-800">Trabados</b>: los que llevan {data?.dias ?? 4} días o más sin moverse. <b className="font-medium text-neutral-800">Sin retirar</b>: 3 días o más en la oficina de destino. Así llamas al comprador o reclamas a ZOOM antes de que ML abra un reclamo.</li>
+          <li><b className="font-medium text-neutral-800">Sin procesar</b>: la guía existe, pero ZOOM todavía no recibió el paquete en origen. Suele tardar unas horas.</li>
+          <li>Para contestarle al comprador, en Mensajes escribe <b className="font-medium text-neutral-800">#guia</b> o toca <b className="font-medium text-neutral-800">📦 Rastreo</b>: el texto sale listo para revisar y enviar.</li>
+        </>}
+        subtitle={data?.ultima_consulta ? `Última consulta a ZOOM: ${fechaHora(data.ultima_consulta)} (${hace(data.ultima_consulta)})` : 'Las guías se consultan solas en los próximos minutos'}
+        actions={<Link href="/despachos" className="btn-secondary text-sm">Volver a Despachos</Link>}
+      />
+
+      {c && c.con_error > 0 && (
+        <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          {c.con_error} guía{c.con_error === 1 ? '' : 's'} no se pudo consultar la última vez (ZOOM no respondió). Se reintenta sola en la próxima hora.
+        </div>
+      )}
+
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+        {FILTROS.map(f => {
+          const n = c?.[f.k] ?? 0
+          const activo = filtro === f.k
+          return (
+            <button key={f.k} type="button" onClick={() => elegir(f.k)}
+              className={`shrink-0 rounded-full border px-3 py-1 text-sm transition ${activo
+                ? 'border-neutral-800 bg-neutral-800 text-white'
+                : f.alerta && n > 0 ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100' : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'}`}>
+              {f.t} <span className={activo ? 'text-neutral-300' : 'text-neutral-400'}>{n}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar guía, venta, destinatario u oficina"
+          className="input w-full sm:w-80 text-sm" />
+        {data?.puede_configurar && <DiasTrabado dias={data.dias} onCambio={() => { void cargar(filtro, q) }} />}
+      </div>
+
+      {error && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+
+      {!data ? <p className="text-sm text-neutral-400">Cargando…</p>
+        : data.envios.length === 0 ? (
+          <EmptyState message={filtro === 'trabados' ? 'Ningún paquete lleva varios días sin moverse.'
+            : filtro === 'todos' ? 'Sin guías ZOOM en los últimos 30 días: aparecen aquí al imprimir etiquetas ZOOM en Despachos.' : 'Nada en este filtro.'} />
+        ) : (
+          <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+            {data.envios.map(e => (
+              <li key={e.id}>
+                <button type="button" onClick={() => setAbierto(abierto === e.id ? null : e.id)}
+                  className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-left hover:bg-neutral-50">
+                  <span className="w-28 shrink-0 font-mono text-sm text-neutral-800">{e.guia}</span>
+                  <ChipGrupo e={e} />
+                  <span className="min-w-0 flex-1 truncate text-sm text-neutral-600">
+                    {e.zoom_oficina ? <>{e.zoom_grupo === 'oficina' ? 'En ' : 'Hacia '}{e.zoom_oficina}</> : '—'}
+                    {e.destinatario && <span className="text-neutral-400"> · {e.destinatario}</span>}
+                  </span>
+                  <span className="shrink-0 text-xs text-neutral-500">
+                    {e.zoom_movido_at ? <>Últ. mov. {fechaHora(e.zoom_movido_at)}</> : e.zoom_consultado_at ? 'Sin movimientos' : 'Por consultar'}
+                  </span>
+                  <span className="text-neutral-300">{abierto === e.id ? '▴' : '▾'}</span>
+                </button>
+                {abierto === e.id && <DetalleEnvio id={e.id} venta={e.venta} onCambio={() => { void cargar(filtro, q) }} />}
+              </li>
+            ))}
+          </ul>
+        )}
+      {data && data.envios.length >= 300 && <p className="text-xs text-neutral-500">Se muestran las primeras 300. Usa el buscador o un filtro para ver el resto.</p>}
+    </div>
+  )
+}
+
+function ChipGrupo({ e }: { e: Pick<Envio, 'zoom_grupo' | 'trabado' | 'sin_retirar' | 'zoom_error' | 'zoom_consultado_at'> }) {
+  const chip = e.zoom_grupo ? CHIP[e.zoom_grupo] : { t: e.zoom_error ? 'Sin respuesta' : 'Por consultar', c: 'bg-neutral-100 text-neutral-500' }
+  return (
+    <span className="flex shrink-0 gap-1">
+      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${chip.c}`}>{chip.t}</span>
+      {e.trabado && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Trabado</span>}
+      {e.sin_retirar && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Sin retirar</span>}
+    </span>
+  )
+}
+
+function DetalleEnvio({ id, venta, onCambio }: { id: number; venta: string | null; onCambio: () => void }) {
+  const [d, setD] = useState<Detalle | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [actualizando, setActualizando] = useState(false)
+
+  useEffect(() => {
+    let vivo = true
+    fetch(`/api/despachos/rastreo/${id}`).then(async r => {
+      const b = await r.json().catch(() => ({}))
+      if (!vivo) return
+      if (r.ok) setD(b); else setError(b.error ?? 'No se pudo abrir el historial')
+    }).catch(() => { if (vivo) setError('Sin conexión') })
+    return () => { vivo = false }
+  }, [id])
+
+  const actualizar = async () => {
+    setActualizando(true); setError(null)
+    try {
+      const r = await fetch(`/api/despachos/rastreo/${id}`, { method: 'POST' })
+      const b = await r.json().catch(() => ({}))
+      if (!r.ok) { setError(b.error ?? 'No se pudo consultar a ZOOM'); return }
+      setD(b); onCambio()
+    } catch {
+      setError('Sin conexión: no se pudo consultar a ZOOM')
+    } finally {
+      setActualizando(false)
+    }
+  }
+
+  return (
+    <div className="border-t border-neutral-100 bg-neutral-50/60 px-3 py-3 text-sm">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        {venta && <span className="text-neutral-600">Venta <span className="font-mono">{venta}</span></span>}
+        <span className="flex-1" />
+        <a href={d?.link ?? '#'} target="_blank" rel="noopener noreferrer" className="btn-secondary text-xs">Ver en ZOOM ↗</a>
+        <button type="button" onClick={actualizar} disabled={actualizando} className="btn-primary text-xs">
+          {actualizando ? 'Consultando…' : 'Actualizar'}
+        </button>
+      </div>
+      {error && <p className="mb-2 rounded border border-red-200 bg-red-50 px-2 py-1 text-red-700">{error}</p>}
+      {!d ? <p className="text-neutral-400">{error ? '' : 'Cargando…'}</p> : (
+        <>
+          {d.zoom_error && <p className="mb-2 text-amber-800">La última consulta falló: {d.zoom_error}</p>}
+          {d.zoom_grupo === 'espera' && (
+            <p className="mb-2 text-neutral-600">ZOOM todavía no recibe este paquete en origen. A veces tarda horas, y muy rara vez hasta el día siguiente.</p>
+          )}
+          {d.zoom_grupo === 'no_existe' && <p className="mb-2 text-red-700">ZOOM no encuentra esta guía. Revisa el número en <a className="underline" href={linkZoom(d.guia)} target="_blank" rel="noopener noreferrer">zoom.red</a>.</p>}
+          {d.eventos.length > 0 ? (
+            <ol className="space-y-1.5">
+              {d.eventos.map((ev, i) => (
+                <li key={i} className="flex gap-3">
+                  <span className="w-24 shrink-0 text-xs tabular-nums text-neutral-500">{fechaHora(ev.at)}</span>
+                  <span className={i === 0 ? 'font-medium text-neutral-800' : 'text-neutral-600'}>
+                    {legible(ev.estado)}{ev.oficina && <span className="text-neutral-400"> · {ev.oficina}</span>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : d.zoom_grupo !== 'espera' && d.zoom_grupo !== 'no_existe' && <p className="text-neutral-500">Sin movimientos todavía.</p>}
+          <p className="mt-2 text-xs text-neutral-400">Consultado {d.zoom_consultado_at ? `${fechaHora(d.zoom_consultado_at)} (${hace(d.zoom_consultado_at)})` : 'todavía no'}</p>
+        </>
+      )}
+    </div>
+  )
+}
+
+function DiasTrabado({ dias, onCambio }: { dias: number; onCambio: () => void }) {
+  const [valor, setValor] = useState(String(dias))
+  const [estado, setEstado] = useState<{ ok?: string; error?: string } | null>(null)
+  const [guardando, setGuardando] = useState(false)
+  useEffect(() => { setValor(String(dias)) }, [dias])
+  const n = Number(valor)
+  const valido = Number.isInteger(n) && n >= 1 && n <= 30
+  const guardar = async () => {
+    if (!valido) { setEstado({ error: 'Entre 1 y 30 días' }); return }
+    setGuardando(true); setEstado(null)
+    try {
+      const r = await fetch('/api/despachos/rastreo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trabado_dias: n }) })
+      const b = await r.json().catch(() => ({}))
+      if (!r.ok) { setEstado({ error: b.error ?? 'No se pudo guardar' }); return }
+      setEstado({ ok: 'Guardado' }); onCambio()
+    } catch {
+      setEstado({ error: 'Sin conexión: no se guardó' })
+    } finally {
+      setGuardando(false)
+    }
+  }
+  return (
+    <span className="flex items-center gap-1.5 text-sm text-neutral-600">
+      Trabado a los
+      <input type="number" min={1} max={30} value={valor} onChange={e => { setValor(e.target.value); setEstado(null) }}
+        className="input w-16 px-2 py-1 text-sm" />
+      días
+      {String(dias) !== valor && (
+        <button type="button" onClick={guardar} disabled={guardando || !valido} className="btn-secondary px-2 py-1 text-xs">
+          {guardando ? 'Guardando…' : 'Guardar'}
+        </button>
+      )}
+      {estado?.ok && <span className="text-xs text-lime-700">{estado.ok}</span>}
+      {estado?.error && <span className="text-xs text-red-600">{estado.error}</span>}
+    </span>
+  )
+}

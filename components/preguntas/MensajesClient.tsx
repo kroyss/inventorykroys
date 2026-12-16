@@ -359,6 +359,41 @@ export function Hilo({ c, rapidas, onCambio, onEnvio, soloLectura = false, sinNo
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [archivos, setArchivos] = useState<File[]>([])
+  // 16-12 (mig. 227): «#guia» / «📦 Rastreo» → consulta la guía de la venta en ZOOM y PRECARGA el texto (no envía).
+  // El aviso es solo para el vendedor (guía sin procesar en origen, novedad, devuelto, otra venta en la guía…).
+  const [rastreo, setRastreo] = useState<{ cargando?: boolean; listo?: boolean; aviso?: string | null; textoEspera?: string | null
+    link?: string | null; partes?: { antes: string; despues: string } } | null>(null)
+  useEffect(() => { setRastreo(null) }, [c.pack_id])
+  /** Pone el texto del rastreo donde estaba el «#guia» (o al final). false = no cabe en 350: se avisa, no se recorta. */
+  const ponerRastreo = (t: string, partes?: { antes: string; despues: string }) => {
+    const antes = partes ? partes.antes : texto.trim() ? `${texto.replace(/\s+$/, '')} ` : ''
+    const despues = partes ? partes.despues : ''
+    const nuevo = antes + t + despues
+    if (nuevo.length > 350) {
+      console.warn('[rastreo mensajes] no cabe', c.pack_id, nuevo.length)
+      return false
+    }
+    setTexto(nuevo); setOrigen({ fuente: 'propia', base: '' }); setMeta(null)
+    return true
+  }
+  const pedirRastreo = async (partes?: { antes: string; despues: string }) => {
+    vistoNuevo('rastreo_mensajes')
+    setRastreo({ cargando: true })
+    try {
+      const r = await fetch(`/api/mensajes/${c.pack_id}/rastreo`, { cache: 'no-store' })
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok) { setRastreo({ aviso: d.error ?? 'No se pudo consultar el rastreo' }); return }
+      let aviso: string | null = d.aviso ?? null
+      let listo = false
+      if (d.texto) {
+        listo = ponerRastreo(d.texto, partes)
+        if (!listo) aviso = 'El texto del rastreo no cabe con lo que ya escribiste (pasaría de 350 caracteres). Borra un poco y vuelve a tocar 📦 Rastreo.'
+      }
+      setRastreo({ listo, aviso, textoEspera: d.texto_espera ?? null, link: d.link ?? null, partes })
+    } catch {
+      setRastreo({ aviso: 'Sin conexión: no se pudo consultar el rastreo' })
+    }
+  }
   // Lo recién enviado se muestra con la copia local hasta que ML termina de procesar el adjunto
   // (justo después de enviar, el mensaje puede volver sin él); se relee la conversación en unos segundos.
   const [recienEnviados, setRecienEnviados] = useState<{ url: string | null; nombre: string }[]>([])
@@ -460,7 +495,7 @@ export function Hilo({ c, rapidas, onCambio, onEnvio, soloLectura = false, sinNo
         setRecienEnviados(archivos.map(f => ({ url: f.type.startsWith('image/') ? URL.createObjectURL(f) : null, nombre: f.name })))
         for (const ms of [4000, 12000]) setTimeout(() => { leer() }, ms)
       }
-      setMensajes(d.mensajes); setTexto(''); setOrigen({ fuente: 'propia', base: '' }); setArchivos([]); setMeta(null); setSugerencias([]); onCambio()
+      setMensajes(d.mensajes); setTexto(''); setOrigen({ fuente: 'propia', base: '' }); setArchivos([]); setMeta(null); setSugerencias([]); setRastreo(null); onCambio()
       const ultimo = (d.mensajes as Mensaje[]).filter(m => m.propio).pop()
       if (ultimo?.moderacion && ultimo.moderacion !== 'clean') setError(`MercadoLibre moderó el mensaje (${ultimo.moderacion})`)
     } finally { setEnviando(false) }
@@ -678,6 +713,7 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
           </div>
         )}
         <TextoConPublicaciones value={texto} onTexto={setTexto} cuenta={c.cuenta} rows={2} maxLength={350}
+          onRastreo={c.con_despachos ? partes => { void pedirRastreo(partes) } : undefined}
           onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && texto.trim() && !problemas.length) enviar() }}
           onPaste={pegar}
           placeholder="Escribe la respuesta… (Ctrl+V pega una foto · Ctrl+Enter para enviar)"
@@ -685,6 +721,22 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
         {archivos.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {archivos.map((f, i) => <Previa key={i} f={f} onQuitar={() => setArchivos(a => a.filter((_, j) => j !== i))} />)}
+          </div>
+        )}
+        {rastreo?.cargando && <p className="text-xs text-neutral-500">📦 Consultando la guía en ZOOM…</p>}
+        {rastreo && !rastreo.cargando && (rastreo.aviso || rastreo.textoEspera || rastreo.listo) && (
+          <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-2.5 py-1.5 text-xs ${rastreo.aviso
+            ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-lime-200 bg-lime-50 text-lime-900'}`}>
+            <span className="min-w-0 flex-1">📦 {rastreo.aviso ?? 'Texto del rastreo listo: revísalo y toca Responder.'}</span>
+            {rastreo.textoEspera && (
+              <button type="button" className="btn-secondary px-2 py-0.5 text-xs"
+                onClick={() => {
+                  if (ponerRastreo(rastreo.textoEspera!, rastreo.partes)) setRastreo(r => r && { ...r, textoEspera: null, listo: true, aviso: null })
+                  else setRastreo(r => r && { ...r, aviso: 'El texto no cabe con lo que ya escribiste (pasaría de 350 caracteres). Borra un poco y vuelve a intentar.' })
+                }}>Usar texto de espera</button>
+            )}
+            {rastreo.link && <a href={rastreo.link} target="_blank" rel="noopener noreferrer" className="underline">Ver en ZOOM ↗</a>}
+            <button type="button" onClick={() => setRastreo(null)} className="px-1 text-neutral-400 hover:text-neutral-700" aria-label="Cerrar aviso">✕</button>
           </div>
         )}
         {problemas.length > 0 && <p className="text-xs text-red-600">MercadoLibre lo rechazaría: {problemas.join(' · ')}</p>}
@@ -706,6 +758,12 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
               className="btn-ghost text-xs px-2 py-1" title="Adjuntar fotos o PDF (también puedes pegarlas con Ctrl+V)">📎 Adjuntar</button>
             <input ref={elegir} type="file" multiple accept="image/jpeg,image/png,application/pdf" className="hidden"
               onChange={e => { agregar([...(e.target.files ?? [])]); e.target.value = '' }} />
+            {c.con_despachos && (
+              <button type="button" onClick={() => { void pedirRastreo() }} disabled={rastreo?.cargando}
+                className="btn-ghost text-xs px-2 py-1" title="Consulta la guía de esta venta en ZOOM y deja el texto listo para revisar (no envía nada). También con #guia">
+                📦 Rastreo<Nuevo clave="rastreo_mensajes" />
+              </button>
+            )}
             <span className="text-xs text-neutral-400">{texto.length}/350</span>
           </div>
           <button type="button" onClick={proponer} disabled={pensando || !mensajes?.length} className="btn-secondary text-sm ml-auto"

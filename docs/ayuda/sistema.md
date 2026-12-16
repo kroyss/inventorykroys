@@ -593,6 +593,18 @@ Los mensajes de tus ventas en MercadoLibre (posventa), de todas tus cuentas, par
   venta sigue en tus días de espera (o el sistema todavía no la ve despachada) primero pregunta **«¿El comprador ya lo
   recibió o retiró?»**. Si el sistema ve que es una compra repetida (mismo comprador, mismo producto, mismo día y la
   otra sí se concretó), te sugiere «sin problema». Solo lo ve quien tiene acceso a Calificaciones. Es público en ML.
+- **Rastreo de la guía (16-12-2026, Venezuela con Despachos):** escribe **#guia** en la respuesta (la primera opción es
+  «📦 Rastreo de esta venta») o toca **📦 Rastreo**, junto a 📎 Adjuntar. El sistema busca la guía impresa en Despachos de
+  esa venta (o del carrito), la consulta en ZOOM al momento y **deja el texto escrito en la caja, sin enviarlo**: lo revisas
+  y tocas Responder. Según el estado: «Tu paquete va en camino 🚚 … Destino final: ZOOM … · Última actualización: dd/mm
+  hh:mm», «Tu paquete ya llegó 📦 … Disponible para retirar en ZOOM …» o «Tu paquete fue entregado ✅ …», siempre con
+  el link de la guía en zoom.red (ese link no da el aviso de «link que no es de MercadoLibre»). Avisos que **solo ves
+  tú**: si ZOOM todavía no procesa la guía en origen (creada, pero el paquete aún no entra a su sistema: a veces tarda
+  horas) no se escribe nada y tienes **Usar texto de espera** («ya tiene guía ZOOM … está registrado en ZOOM y en las
+  próximas horas aparecerán sus movimientos»); si hay una novedad (retraso, retenido, devuelto…) te dice el estado y tú
+  decides qué responder; si ZOOM tiene otra venta en la guía, también te avisa. Si el texto no cabe en los 350
+  caracteres junto con lo que ya escribiste, te avisa y no recorta nada. TEALCA: solo el número de guía final (todavía no
+  podemos leer su estado).
 - **Leer un mensaje aquí NO lo marca como leído en MercadoLibre:** se marca cuando respondes o tocas el sobre.
 - **Cuándo entra un mensaje nuevo:** al instante con el aviso de MercadoLibre; si ML se atrasa con los avisos, el sistema
   igual revisa los sin leer de cada cuenta **cada 2 minutos**, así que ninguno queda más de eso fuera de Por atender.
@@ -1297,6 +1309,19 @@ que el Reportador se la mande al comprador. Los envíos por **otra agencia** (MR
 el nombre de su agencia: ahí va la guía que te dio la agencia (letras, números o guiones) y se avisan solo por API. Si ya le pasaste la guía al comprador por fuera (p. ej. la foto de la guía
 real), toca **Ya avisé** en esa fila (o marca varias con las casillas y toca **Ya avisé (N)**): sale de la lista y no
 se reporta. Queda en Reportador → Historial como «Avisada por fuera», con **Deshacer** por si fue un error.
+
+**Rastreo ZOOM (16-12-2026):** botón **Rastreo ZOOM** arriba en Despachos. Ahí están las guías ZOOM que imprimiste en los
+últimos 30 días con lo último que dice ZOOM: **Sin procesar** (la guía existe pero ZOOM aún no recibe el paquete en
+origen), **En tránsito**, **En oficina** (llegó a la oficina de destino), **Entregado**, **Novedad** (retraso, retenido,
+dirección incorrecta…) o **Devuelto**. El sistema las consulta solo, cada guía más o menos **una vez por hora** de 6 a.m.
+a 10 p.m.; las entregadas y devueltas ya no se consultan. Toca una guía para ver **todo su recorrido** (fecha, estado y
+oficina de cada paso), **Actualizar** (consulta ZOOM al momento) y **Ver en ZOOM ↗**. Filtros arriba con su número:
+**Trabados** (llevan 4 días o más sin moverse; los días se cambian al lado del buscador, de 1 a 30, quien configura las
+automatizaciones), **Sin retirar** (3 días o más en la oficina de destino), **Con novedad**, **Sin procesar**, **En
+tránsito**, **En oficina** y **Entregados**; el buscador encuentra por guía, venta, destinatario u oficina. Si hay
+trabados o sin retirar, sale un aviso amarillo en Despachos, una tarjeta «Rastreo ZOOM» en Pendiente ahora del Inicio de
+Automatizaciones y una línea en el resumen diario de Telegram. Si ZOOM no responde, la guía queda marcada y se
+reintenta sola (el aviso dice cuántas). Solo guías ZOOM (TEALCA aún no da acceso a su rastreo).
 
 **Video:** «Despachos».
 
@@ -2325,7 +2350,12 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
 - **Despachos:** arrastra los PDFs de MercadoEnvíos (o entran solos desde Pagos ME) y forman un lote; revisa cada
   etiqueta y **Generar PDF** (4 por hoja A4, o 1 por página en «Térmica 10×15», se recuerda en el equipo; imprimir a «Tamaño real»). Una guía impresa no sale dos veces («Ya impresa»);
   **En espera** la aparta. Al final del día, **Cerrar jornada** → Manifiesto por transportista (y cola del Reportador); no baja nada solo: cada jornada cerrada tiene su botón **Manifiestos** para bajarlos. **Otra agencia** (MRW, Domesa…) se
-  crea desde Mensajes y entra con su etiqueta y su manifiesto propio.
+  crea desde Mensajes y entra con su etiqueta y su manifiesto propio. **Rastreo ZOOM** (16-12): el estado en ZOOM de cada
+  guía impresa (se consulta solo cada hora), filtros Trabados / Sin retirar / Con novedad y el recorrido de cada guía.
+- **Rastreo ZOOM:** guías ZOOM de los últimos 30 días con su estado en ZOOM, consultado solo cada hora (6 a.m.–10 p.m.);
+  Trabados = N días sin moverse (4 por defecto, se cambia al lado del buscador), Sin retirar = 3 días en la oficina de
+  destino, Sin procesar = ZOOM aún no recibe el paquete; tocar una guía muestra su recorrido, Actualizar y Ver en ZOOM.
+  Para contestarle al comprador: #guia o 📦 Rastreo en Mensajes.
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la
   conversación para no repetir. **Vista previa** no manda nada. ML corta mensajes largos y rechaza links de Facebook.

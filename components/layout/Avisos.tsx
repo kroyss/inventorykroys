@@ -8,8 +8,9 @@ import { usePathname } from 'next/navigation'
 // El total urgente (preguntas + mensajes) también va en el título de la pestaña: "(5) Ventas".
 // negativas / neutrales: calificaciones recibidas de los últimos 30 días sin ver (Reputación): rojo y naranja.
 export interface Avisos { preguntas: number; mensajes: number; reportador: number; calificaciones: number; despachos: number; alertas: number
-                          negativas: number; neutrales: number; vende_de_mas: number; chats: number }
-const VACIO: Avisos = { preguntas: 0, mensajes: 0, reportador: 0, calificaciones: 0, despachos: 0, alertas: 0, negativas: 0, neutrales: 0, vende_de_mas: 0, chats: 0 }
+                          negativas: number; neutrales: number; vende_de_mas: number; chats: number
+                          zoom_trabados: number; zoom_sin_retirar: number }
+const VACIO: Avisos = { preguntas: 0, mensajes: 0, reportador: 0, calificaciones: 0, despachos: 0, alertas: 0, negativas: 0, neutrales: 0, vende_de_mas: 0, chats: 0, zoom_trabados: 0, zoom_sin_retirar: 0 }
 const Ctx = createContext<Avisos>(VACIO)
 
 export function useAvisos() { return useContext(Ctx) }
