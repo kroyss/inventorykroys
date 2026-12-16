@@ -61,10 +61,18 @@ function isoVE(fechaHora: string | null | undefined): string | null {
   return `${m[1]}T${m[2].length === 5 ? `${m[2]}:00` : m[2]}-04:00`
 }
 
-/** En qué grupo cae un estado de ZOOM (por su nombre: el catálogo tiene ~270 códigos y varios repetidos). */
-export function grupoDeEstado(nombre: string): Exclude<GrupoZoom, 'espera' | 'no_existe'> {
+/** Códigos de entrega del catálogo de ZOOM (getEstatus): ENTREGADO / ENTREGADO AL CLIENTE. Valen para los eventos del
+ *  recorrido; el estado actual de la guía (infoZoom) trae textos que no están en el catálogo, p. ej. «ENTREGADO AL DESTINO». */
+const COD_ENTREGADO = new Set([7, 137, 304, 328, 330, 331, 332, 334, 354, 355, 565])
+
+/** En qué grupo cae un estado de ZOOM (por su nombre: el catálogo tiene ~270 códigos y varios repetidos).
+ *  `cod` solo para eventos del recorrido (ver COD_ENTREGADO). */
+export function grupoDeEstado(nombre: string, cod?: number | null): Exclude<GrupoZoom, 'espera' | 'no_existe'> {
+  if (cod != null && COD_ENTREGADO.has(cod)) return 'entregado'
   const n = nombre.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-  if (/^ENTREGADO( AL CLIENTE)?$/.test(n.trim())) return 'entregado'
+  // 16-12: «ENTREGADO AL DESTINO» (lo que pone ZOOM como estado actual) quedaba en tránsito y salía «trabado».
+  // Empieza por ENTREGADO/A: «MAL ENTREGADO…» y «ENTREGA DEMORADA…» no entran.
+  if (/^ENTREGAD[OA]\b/.test(n.trim())) return 'entregado'
   if (/DEVUEL|DEVOLUCION|RETORNADO/.test(n)) return 'devuelto'
   if (/DESVIACION RESUELTA|RECUPERADO|CONTINUA SU PROCESO/.test(n)) return 'transito'
   if (/TAQUILLA DESTINO|RETIRO EN TAQUILLA|RETIRA POR TAQUILLA|CUSTODIA EN SUCURSAL DESTINO|ESPERA DE ENTREGA AL CLIENTE/.test(n)) return 'oficina'
@@ -114,7 +122,12 @@ export async function consultarZoom(guia: string): Promise<RastreoZoom> {
   const reales = eventos.filter(x => x.cod !== 528)
   const estado = (typeof z.descripcion_estatus === 'string' && z.descripcion_estatus) || reales[0]?.estado || null
   const cod = typeof z.codestatus === 'number' ? z.codestatus : reales[0]?.cod ?? null
-  const grupo: GrupoZoom = !reales.length || !estado ? 'espera' : grupoDeEstado(estado)
+  // Si el último movimiento es la entrega, está entregado aunque el estado actual diga otra cosa. Sin movimientos reales
+  // sigue «sin procesar», salvo que ZOOM ya la dé por entregada o devuelta.
+  const ultimoEntregado = !!reales[0] && grupoDeEstado(reales[0].estado, reales[0].cod) === 'entregado'
+  const g0 = estado ? grupoDeEstado(estado) : null
+  const grupo: GrupoZoom = ultimoEntregado ? 'entregado' : !g0 ? 'espera'
+    : !reales.length && !GRUPOS_FINALES.includes(g0) ? 'espera' : g0
   return {
     guia: g, grupo, estado, cod, oficina, origen: ori?.nombre ?? null, creada,
     movidoAt: eventos[0]?.at ?? isoVE(creada), eventos,
