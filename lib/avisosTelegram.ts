@@ -11,7 +11,6 @@
 // terminar); cada cosa se avisa UNA vez (avisos_enviados); varias juntas van en un solo mensaje.
 // Primero solo la organización de la plataforma; a los demás cuando se prenda en Plataforma.
 // Lo llama el cron de preguntas (cada minuto). Tablas: migración 089.
-import { contarAlertasZoom } from '@/lib/rastreoZoom'
 import { lineaTelegramInventario } from '@/lib/pruebaInventario'
 import type { Pool } from 'pg'
 import { conEmpresa, dbGlobal } from '@/lib/db'
@@ -805,12 +804,6 @@ async function pendienteAhora(db: Pool, e: EmpresaAvisos, d: Destinatario, disp:
       `SELECT COUNT(DISTINCT COALESCE(e.venta, e.id::text))::int AS n FROM despacho_etiquetas e
        WHERE e.apartado = 'espera' AND e.apartado_at < NOW() - INTERVAL '2 days' AND ${SIGUE_EN_ESPERA}`)
     if (w.n) pend.push(`⏸ ${n(w.n)} envío${w.n === 1 ? '' : 's'} en espera hace más de 2 días (Despachos → En espera)`)
-  }
-  // Rastreo ZOOM (16-12, mig. 227): lo mismo que el aviso de Despachos (lib/rastreoZoom.ts → contarAlertasZoom).
-  if (disp.despachos && e.country === 'VE') {
-    const z = await contarAlertasZoom(db).catch(err => { console.error('[telegram] zoom', err instanceof Error ? err.message : err); return null })
-    if (z?.trabados) pend.push(`📦 ${n(z.trabados)} paquete${z.trabados === 1 ? '' : 's'} ZOOM trabado${z.trabados === 1 ? '' : 's'} (${z.dias}+ días sin moverse · Despachos → Rastreo ZOOM)`)
-    if (z?.sin_retirar) pend.push(`🏢 ${n(z.sin_retirar)} paquete${z.sin_retirar === 1 ? '' : 's'} en la oficina ZOOM sin retirar hace 3+ días`)
   }
   if (disp.pregunta && c.preguntas) pend.push(`❓ ${n(c.preguntas)} pregunta${c.preguntas === 1 ? '' : 's'} sin responder`)
   if (disp.mensaje && c.mensajes) pend.push(`✉️ ${n(c.mensajes)} conversaci${c.mensajes === 1 ? 'ón' : 'ones'} con mensajes sin leer`)

@@ -29,7 +29,6 @@ import { cuadrePagosME } from '@/lib/cuadrePagosME'
 import { procesarCorreos } from '@/lib/correo'
 import { avisarVencimientos } from '@/lib/correosSistema'
 import { resumenSemanal } from '@/lib/resumenSemanal'
-import { rastrearZoomPendientes } from '@/lib/rastreoZoom'
 import type { Country } from '@/lib/types'
 
 // Cron de preguntas (crontab del VPS, cada minuto, con CRON_SECRET):
@@ -107,16 +106,6 @@ export async function GET(req: NextRequest) {
       if (r) console.log('[correos]', r)
     } catch (err) {
       console.error('[CORREO] cron', err instanceof Error ? err.message : err)
-    }
-  })
-  // Rastreo ZOOM (mig. 227, lib/rastreoZoom.ts): de a poco, cada guía ZOOM de Despachos ~1 vez por hora (6 a 22 h VE).
-  // Aparte de lo demás: si ZOOM tarda, no atrasa nada.
-  after(async () => {
-    try {
-      const r = await rastrearZoomPendientes()
-      if (r) console.log('[rastreo zoom]', r)
-    } catch (err) {
-      console.error('[rastreo zoom]', err instanceof Error ? err.message : err)
     }
   })
   // Alertas de stock: una cuenta por empresa y por pasada, si pasó la hora (lib/alertasStock.ts).

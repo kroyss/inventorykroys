@@ -10,14 +10,12 @@
  *   - guía que no existe: codrespuesta CODE_00x.
  * Las guías ZOOM de Despachos las crea MercadoEnvíos con su convenio; igual se pueden rastrear (probado 16-12).
  *
- * Lo usan: el cron de preguntas (de a poco, cada guía ~1 vez por hora, 6 a 22 h), Despachos → Rastreo ZOOM y el atajo
+ * Lo usan: Despachos → Estado ZOOM (al abrirlo consulta todas las que pueden cambiar; 16-12 el dueño pidió sin cron ni
+ * avisos de «trabados») y el atajo
  * «#guia» / «📦 Rastreo» de Mensajes (consulta en vivo y precarga el texto para el comprador, sin enviarlo).
  * Nada de lo que devuelve ZOOM con nombres de personas (casillero = comprador, usuario = empleado de ZOOM) se guarda.
  */
 import type { Pool, PoolClient } from 'pg'
-import { conEmpresa, dbGlobal } from '@/lib/db'
-import { esDemoEmpresa } from '@/lib/demo'
-import type { Country } from '@/lib/types'
 
 const API = process.env.ZOOM_API_URL || 'https://api.zoom.red/canguroazul'
 const TZ = 'America/Caracas'
@@ -213,75 +211,37 @@ export async function refrescarEtiqueta(db: Q, etiquetaId: number, guia: string)
   }
 }
 
-/** Días sin moverse para «trabado» (por empresa, app_settings.zoom_trabado_dias; 4 por defecto). */
-export const TRABADO_DIAS_DEFAULT = 4
-export async function diasTrabado(db: Q): Promise<number> {
-  const { rows: [r] } = await db.query(`SELECT value FROM app_settings WHERE key = 'zoom_trabado_dias'`)
-  const n = Number(r?.value)
-  return Number.isInteger(n) && n >= 1 && n <= 30 ? n : TRABADO_DIAS_DEFAULT
-}
-/** Días en la oficina de destino para «sin retirar». */
-export const SIN_RETIRAR_DIAS = 3
-
 /** Guías ZOOM que se rastrean: impresas, de los últimos 30 días, no apartadas ni canceladas. `e` = despacho_etiquetas, `l` = despacho_lotes. */
 export const SQL_RASTREABLE = `e.carrier = 'ZOOM' AND e.impresa AND e.guia IS NOT NULL AND l.status = 'GENERADO'
   AND e.apartado IS NULL AND l.generated_at > NOW() - INTERVAL '30 days'`
-/** Trabada: sin moverse N días (en espera de procesar, en tránsito o con novedad). */
-export const sqlTrabado = (dias: number) =>
-  `(e.zoom_grupo IN ('espera', 'transito', 'problema') AND COALESCE(e.zoom_movido_at, l.generated_at) < NOW() - INTERVAL '${Math.trunc(dias)} days')`
-/** En la oficina de destino hace SIN_RETIRAR_DIAS días o más. */
-export const SQL_SIN_RETIRAR = `(e.zoom_grupo = 'oficina' AND e.zoom_movido_at < NOW() - INTERVAL '${SIN_RETIRAR_DIAS} days')`
 
-/** Cuántas trabadas y sin retirar tiene la empresa (menú, Inicio, Telegram). */
-export async function contarAlertasZoom(db: Q) {
-  const dias = await diasTrabado(db)
-  const { rows: [c] } = await db.query(
-    `SELECT COUNT(*) FILTER (WHERE ${sqlTrabado(dias)})::int AS trabados, COUNT(*) FILTER (WHERE ${SQL_SIN_RETIRAR})::int AS sin_retirar
-     FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id WHERE ${SQL_RASTREABLE}`)
-  return { trabados: c.trabados as number, sin_retirar: c.sin_retirar as number, dias }
-}
+// ── Consulta al abrir «Estado ZOOM» (16-12, el dueño: sin cron ni avisos de «trabados») ───────────────
 
-// ── Cron (lo llama el de preguntas cada minuto) ───────────────────────────
+/** Consultas a ZOOM en paralelo. */
+const A_LA_VEZ = 6
+/** Tope por apertura (las más viejas sin consultar primero); el resto, en la próxima. */
+const TOPE = 400
 
-/** Guías por pasada entre todas las empresas: ~30 por minuto alcanza para ~1.800 por hora, sin cargar a ZOOM. */
-const POR_PASADA = Number(process.env.ZOOM_POR_PASADA ?? (process.env.APP_ENV === 'staging' ? 8 : 30))
-
-/** De a poco: cada guía ZOOM rastreable se consulta ~1 vez por hora, de 6 a 22 h de Venezuela. */
-export async function rastrearZoomPendientes() {
-  const hora = Number(new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
-  if (hora < 6 || hora >= 22 || POR_PASADA <= 0) return null
-  // Una sola pasada por minuto aunque el cron se cruce.
-  const { rowCount } = await dbGlobal().query(
-    `INSERT INTO plataforma_ajustes (key, value) VALUES ('rastreo_zoom_at', NOW()::text)
-     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
-     WHERE plataforma_ajustes.value::timestamptz < NOW() - INTERVAL '50 seconds'`)
-  if (!rowCount) return null
-  const { rows: empresas } = await dbGlobal().query(
-    `SELECT id, country FROM empresas WHERE is_active AND country = 'VE' AND 'despachos' = ANY(modulos) ORDER BY id`)
-  if (!empresas.length) return null
-  const cupo = Math.max(3, Math.ceil(POR_PASADA / empresas.length))
-  let consultadas = 0, errores = 0
-  for (const em of empresas) {
-    if (consultadas >= POR_PASADA) break
-    try {
-      if (await esDemoEmpresa(em.id, em.country as Country)) continue   // guías de mentira
-      await conEmpresa(em.id, em.country as Country, async db => {
-        const { rows } = await db.query(
-          `SELECT e.id, e.guia FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id
-           WHERE ${SQL_RASTREABLE} AND COALESCE(e.zoom_grupo, '') NOT IN ('entregado', 'devuelto')
-             AND (e.zoom_consultado_at IS NULL OR e.zoom_consultado_at < NOW() - INTERVAL '55 minutes')
-           ORDER BY e.zoom_consultado_at NULLS FIRST, e.id LIMIT $1`, [Math.min(cupo, POR_PASADA - consultadas)])
-        for (const r of rows) {
-          consultadas++
-          try { await refrescarEtiqueta(db, r.id, r.guia) } catch { errores++ }
-          await new Promise(res => setTimeout(res, 250))
-        }
-      })
-    } catch (err) {
-      console.error('[rastreo zoom] empresa', em.id, err instanceof Error ? err.message : err)
+/**
+ * Consulta en ZOOM, al momento, todas las guías de la empresa que todavía pueden cambiar (no entregadas ni devueltas).
+ * No repite las consultadas en los últimos 5 minutos (dos personas abriendo a la vez, o abrir y cerrar).
+ * Si ZOOM no responde, para enseguida: las que fallan quedan marcadas en la guía y en el log.
+ */
+export async function refrescarTodas(db: Q): Promise<{ consultadas: number; errores: number; sinConsultar: number; hayMas: boolean }> {
+  const { rows } = await db.query(
+    `SELECT e.id, e.guia FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id
+     WHERE ${SQL_RASTREABLE} AND COALESCE(e.zoom_grupo, '') NOT IN ('entregado', 'devuelto')
+       AND (e.zoom_consultado_at IS NULL OR e.zoom_consultado_at < NOW() - INTERVAL '5 minutes')
+     ORDER BY e.zoom_consultado_at NULLS FIRST, e.id LIMIT ${TOPE + 1}`)
+  const lista = rows.slice(0, TOPE) as { id: number; guia: string }[]
+  let i = 0, ok = 0, errores = 0
+  const trabajar = async () => {
+    while (i < lista.length) {
+      if (errores >= 8 && ok === 0) return   // ZOOM caído: no seguir golpeando
+      const r = lista[i++]
+      try { await refrescarEtiqueta(db, r.id, r.guia); ok++ } catch { errores++ }
     }
-    // Si ZOOM está caído, no seguir golpeando en esta pasada.
-    if (errores >= 5) break
   }
-  return consultadas ? { consultadas, errores } : null
+  await Promise.all(Array.from({ length: Math.min(A_LA_VEZ, lista.length) }, trabajar))
+  return { consultadas: ok + errores, errores, sinConsultar: lista.length - ok - errores, hayMas: rows.length > TOPE }
 }

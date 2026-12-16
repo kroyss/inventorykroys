@@ -1310,18 +1310,17 @@ el nombre de su agencia: ahí va la guía que te dio la agencia (letras, número
 real), toca **Ya avisé** en esa fila (o marca varias con las casillas y toca **Ya avisé (N)**): sale de la lista y no
 se reporta. Queda en Reportador → Historial como «Avisada por fuera», con **Deshacer** por si fue un error.
 
-**Rastreo ZOOM (16-12-2026):** botón **Rastreo ZOOM** arriba en Despachos. Ahí están las guías ZOOM que imprimiste en los
-últimos 30 días con lo último que dice ZOOM: **Sin procesar** (la guía existe pero ZOOM aún no recibe el paquete en
-origen), **En tránsito**, **En oficina** (llegó a la oficina de destino), **Entregado**, **Novedad** (retraso, retenido,
-dirección incorrecta…) o **Devuelto**. El sistema las consulta solo, cada guía más o menos **una vez por hora** de 6 a.m.
-a 10 p.m.; las entregadas y devueltas ya no se consultan. Toca una guía para ver **todo su recorrido** (fecha, estado y
-oficina de cada paso), **Actualizar** (consulta ZOOM al momento) y **Ver en ZOOM ↗**. Filtros arriba con su número:
-**Trabados** (llevan 4 días o más sin moverse; los días se cambian al lado del buscador, de 1 a 30, quien configura las
-automatizaciones), **Sin retirar** (3 días o más en la oficina de destino), **Con novedad**, **Sin procesar**, **En
-tránsito**, **En oficina** y **Entregados**; el buscador encuentra por guía, venta, destinatario u oficina. Si hay
-trabados o sin retirar, sale un aviso amarillo en Despachos, una tarjeta «Rastreo ZOOM» en Pendiente ahora del Inicio de
-Automatizaciones y una línea en el resumen diario de Telegram. Si ZOOM no responde, la guía queda marcada y se
-reintenta sola (el aviso dice cuántas). Solo guías ZOOM (TEALCA aún no da acceso a su rastreo).
+**Estado ZOOM (16-12-2026):** botón **Estado ZOOM** arriba en Despachos (el primero, antes de En espera). Ahí están las
+guías ZOOM que imprimiste en los últimos 30 días con lo que dice ZOOM: **Sin procesar** (la guía existe pero ZOOM aún no
+recibe el paquete en origen), **En tránsito**, **En oficina** (llegó a la oficina de destino), **Entregado**, **Novedad**
+(retraso, retenido, dirección incorrecta…) o **Devuelto**. **Cada vez que entras**, el sistema consulta en ZOOM al
+momento todas las guías que todavía no se entregaron (arriba dice «Consultando ZOOM…» mientras tanto); las entregadas y
+devueltas ya no se consultan. No se consulta solo en segundo plano ni manda avisos: no hay «trabados» ni avisos en
+Despachos, en el Inicio de Automatizaciones ni en Telegram. Toca una guía para ver **todo su recorrido** (fecha, estado y
+oficina de cada paso), **Actualizar** (vuelve a consultar esa guía) y **Ver en ZOOM ↗**. Filtros arriba con su número:
+**Todos**, **Sin procesar**, **En tránsito**, **En oficina**, **Entregados** y **Con novedad**; el buscador encuentra por
+guía, venta, destinatario u oficina. Si ZOOM no responde, se avisa cuántas guías no se pudieron consultar y se reintentan
+al volver a entrar. Solo guías ZOOM (TEALCA aún no da acceso a su rastreo).
 
 **Video:** «Despachos».
 
@@ -2350,11 +2349,11 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
 - **Despachos:** arrastra los PDFs de MercadoEnvíos (o entran solos desde Pagos ME) y forman un lote; revisa cada
   etiqueta y **Generar PDF** (4 por hoja A4, o 1 por página en «Térmica 10×15», se recuerda en el equipo; imprimir a «Tamaño real»). Una guía impresa no sale dos veces («Ya impresa»);
   **En espera** la aparta. Al final del día, **Cerrar jornada** → Manifiesto por transportista (y cola del Reportador); no baja nada solo: cada jornada cerrada tiene su botón **Manifiestos** para bajarlos. **Otra agencia** (MRW, Domesa…) se
-  crea desde Mensajes y entra con su etiqueta y su manifiesto propio. **Rastreo ZOOM** (16-12): el estado en ZOOM de cada
-  guía impresa (se consulta solo cada hora), filtros Trabados / Sin retirar / Con novedad y el recorrido de cada guía.
-- **Rastreo ZOOM:** guías ZOOM de los últimos 30 días con su estado en ZOOM, consultado solo cada hora (6 a.m.–10 p.m.);
-  Trabados = N días sin moverse (4 por defecto, se cambia al lado del buscador), Sin retirar = 3 días en la oficina de
-  destino, Sin procesar = ZOOM aún no recibe el paquete; tocar una guía muestra su recorrido, Actualizar y Ver en ZOOM.
+  crea desde Mensajes y entra con su etiqueta y su manifiesto propio. **Estado ZOOM** (16-12): el estado en ZOOM de cada
+  guía impresa (se consulta al entrar), filtros por estado y el recorrido de cada guía.
+- **Estado ZOOM:** guías ZOOM de los últimos 30 días con su estado en ZOOM, consultado al momento cada vez que se entra
+  (solo las que no se entregaron); sin avisos de trabados. Sin procesar = ZOOM aún no recibe el paquete; Con novedad =
+  retraso, retenido o devuelto; tocar una guía muestra su recorrido, Actualizar y Ver en ZOOM.
   Para contestarle al comprador: #guia o 📦 Rastreo en Mensajes.
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la

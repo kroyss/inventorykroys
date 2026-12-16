@@ -51,10 +51,9 @@ export default async function AutomatizacionesPage() {
         { href: '/despachos', titulo: 'Despachos', icono: 'despachos', activa: despachos, aviso: 'despachos',
           pendiente: 'impresos, falta cerrar jornada',
           texto: 'Subes las etiquetas de Mercado Envíos (Zoom y Tealca) y salen 4 por hoja (o una por etiqueta en impresora térmica 10×15) con el producto y la nota de cada venta. Manifiesto por transportista.' },
-        // 16-12 (mig. 227): rastreo de las guías ZOOM impresas; el pendiente = paquetes trabados (N días sin moverse).
-        { href: '/despachos/rastreo?filtro=trabados', titulo: 'Rastreo ZOOM', icono: 'despachos', activa: despachos, aviso: 'zoom_trabados',
-          pendiente: 'paquetes ZOOM trabados',
-          texto: 'El estado en ZOOM de cada guía que imprimiste, consultado solo cada hora: en tránsito, en oficina, entregado. Te avisa los paquetes trabados y los que nadie retira.' },
+        // 16-12 (mig. 227): estado en ZOOM de las guías impresas, consultado al abrirlo; sin avisos ni pendientes (el dueño).
+        { href: '/despachos/rastreo', titulo: 'Estado ZOOM', icono: 'despachos', activa: despachos,
+          texto: 'El estado en ZOOM de cada guía que imprimiste, consultado al momento cada vez que entras: sin procesar, en tránsito, en oficina, entregado.' },
         { href: '/reportador', titulo: 'Reportador', icono: 'reportador', activa: reportador, aviso: 'reportador',
           pendiente: 'guías por avisar',
           texto: 'Le escribe a cada comprador su número de guía después de cerrar la jornada: por la API, sin programa, o con el programa de la PC.' },
