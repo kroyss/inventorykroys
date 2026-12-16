@@ -11,6 +11,7 @@ import TicketsClientes, { borrarVolverTicket, leerVolverTicket } from './Tickets
 import Link from '@/components/ui/Link'
 import { capituloDePantalla } from '@/lib/manualRutas'
 import { anotarUso } from '@/lib/usoCliente'
+import { AdjuntoSoporte } from './AdjuntoSoporte'
 
 // Burbuja "¿En qué te ayudo?" (30-10-2026), en todas las pantallas del Sistema:
 //   · Preguntar: sugerencias de la pantalla con su respuesta ya escrita (gratis) y pregunta libre que responde la IA
@@ -464,10 +465,7 @@ export default function BurbujaAyuda() {
                   <div className={`rounded-2xl px-3 py-2 space-y-1 ${m.autor === 'cliente' ? 'rounded-br-sm bg-neutral-900 text-white' : 'rounded-bl-sm bg-lime-50 border border-lime-200 text-neutral-800'}`}>
                     {m.autor === 'soporte' && <p className="text-[11px] font-semibold text-lime-800">Soporte</p>}
                     {m.texto && <Texto t={m.texto} />}
-                    {m.adjuntos.map(a => (
-                      <a key={a} href={`/api/soporte/adjunto?caso=${caso.id}&archivo=${encodeURIComponent(a)}`} target="_blank" rel="noreferrer"
-                        className={`block text-xs underline underline-offset-2 ${m.autor === 'cliente' ? 'text-lime-300' : 'text-lime-800'}`}>📎 {a.endsWith('.pdf') ? 'PDF adjunto' : 'Captura'}</a>
-                    ))}
+                    {m.adjuntos.map(a => <AdjuntoSoporte key={a} casoId={caso.id} archivo={a} oscuro={m.autor === 'cliente'} />)}
                   </div>
                   <p className={`mt-0.5 text-[11px] text-neutral-400 ${m.autor === 'cliente' ? 'text-right' : ''}`}>{hora(m.created_at)}</p>
                 </div>

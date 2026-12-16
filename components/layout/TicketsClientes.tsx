@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
+import { AdjuntoSoporte } from './AdjuntoSoporte'
 import { AdjuntosRespuesta, archivosPegados, cuerpoRespuesta, sumarAdjuntos } from './AdjuntosRespuesta'
 
 // 27-11 (el dueño): los tickets de clientes se responden DESDE el botón de Ayuda, sin salir de la pantalla
@@ -79,10 +80,7 @@ export default function TicketsClientes({ inicial, onCambio }: { inicial: number
         <div key={m.id} className={m.autor === 'soporte' ? 'ml-auto max-w-[88%]' : 'max-w-[92%]'}>
           <div className={`rounded-2xl px-3 py-2 space-y-1 whitespace-pre-wrap break-words ${m.autor === 'soporte' ? 'rounded-br-sm bg-neutral-900 text-white' : 'rounded-bl-sm bg-neutral-100 text-neutral-800'}`}>
             {m.texto}
-            {m.adjuntos.map(a => (
-              <a key={a} href={`/api/soporte/adjunto?caso=${caso.id}&archivo=${encodeURIComponent(a)}`} target="_blank" rel="noreferrer"
-                className={`block text-xs underline underline-offset-2 ${m.autor === 'soporte' ? 'text-lime-300' : 'text-lime-800'}`}>📎 {a.endsWith('.pdf') ? 'PDF adjunto' : 'Captura'}</a>
-            ))}
+            {m.adjuntos.map(a => <AdjuntoSoporte key={a} casoId={caso.id} archivo={a} oscuro={m.autor === 'soporte'} />)}
           </div>
           <p className={`mt-0.5 text-[11px] text-neutral-400 ${m.autor === 'soporte' ? 'text-right' : ''}`}>{m.autor === 'soporte' ? 'Tú · ' : ''}{hora(m.created_at)}</p>
         </div>

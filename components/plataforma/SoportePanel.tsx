@@ -1,6 +1,7 @@
 'use client'
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { Icono, Pliegue } from './Iconos'
+import { AdjuntoSoporte } from '@/components/layout/AdjuntoSoporte'
 import { AdjuntosRespuesta, archivosPegados, cuerpoRespuesta, sumarAdjuntos } from '@/components/layout/AdjuntosRespuesta'
 
 // Plataforma → Soporte (30-10-2026): la bandeja ÚNICA de soporte (Sistema, Radar…, cada caso con su origen), para
@@ -111,12 +112,7 @@ export default function SoportePanel({ inicial }: { inicial?: number | null }) {
                   <div key={m.id} className={m.autor === 'soporte' ? 'ml-auto max-w-[85%]' : 'max-w-[85%]'}>
                     <div className={`rounded-2xl px-3 py-2 text-sm whitespace-pre-wrap ${m.autor === 'soporte' ? 'bg-neutral-900 text-white rounded-br-sm' : 'bg-neutral-100 text-neutral-800 rounded-bl-sm'}`}>
                       {m.texto}
-                      {m.adjuntos.map(a => a.endsWith('.pdf')
-                        ? <a key={a} href={`/api/soporte/adjunto?caso=${caso.id}&archivo=${encodeURIComponent(a)}`} target="_blank" rel="noreferrer" className="block text-xs underline"><Icono n="clip" className="mr-0.5 h-3 w-3" />PDF</a>
-                        : <a key={a} href={`/api/soporte/adjunto?caso=${caso.id}&archivo=${encodeURIComponent(a)}`} target="_blank" rel="noreferrer">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={`/api/soporte/adjunto?caso=${caso.id}&archivo=${encodeURIComponent(a)}`} alt="Captura" className="mt-1.5 max-h-56 rounded-lg border border-neutral-200" />
-                          </a>)}
+                      {m.adjuntos.map(a => <AdjuntoSoporte key={a} casoId={caso.id} archivo={a} oscuro={m.autor === 'soporte'} />)}
                     </div>
                     <p className={`mt-0.5 text-[11px] text-neutral-400 ${m.autor === 'soporte' ? 'text-right' : ''}`}>{m.autor === 'soporte' ? 'Tú · ' : ''}{hora(m.created_at)}</p>
                   </div>
