@@ -75,8 +75,9 @@ export async function GET(req: NextRequest) {
 }
 
 /**
- * POST /api/despachos/rastreo [VE] — al abrir Estado ZOOM: consulta en ZOOM, al momento, todas las guías que todavía pueden
- * cambiar (no repite las de los últimos 5 min). Devuelve cuántas consultó y cuántas fallaron (la pantalla lo avisa).
+ * POST /api/despachos/rastreo [VE] — al abrir Estado ZOOM: consulta en ZOOM, al momento, una tanda de las guías que todavía
+ * pueden cambiar (no repite las de los últimos 30 min). Devuelve cuántas consultó, cuántas fallaron y cuántas quedan: la
+ * pantalla pide tandas hasta que no quede ninguna, mostrando el avance.
  */
 export async function POST() {
   const s = await sesion()
@@ -84,7 +85,7 @@ export async function POST() {
   const { session, db } = s
   try {
     if (await esDemoEmpresa(session.user.empresaId, session.user.country as Country)) {
-      return NextResponse.json({ consultadas: 0, errores: 0, sinConsultar: 0, hayMas: false })   // guías de mentira
+      return NextResponse.json({ consultadas: 0, errores: 0, quedan: 0 })   // guías de mentira
     }
     const r = await refrescarTodas(db)
     if (r.consultadas) console.log('[estado zoom]', session.user.empresaId, r)

@@ -219,21 +219,23 @@ export const SQL_RASTREABLE = `e.carrier = 'ZOOM' AND e.impresa AND e.guia IS NO
 
 /** Consultas a ZOOM en paralelo. */
 const A_LA_VEZ = 6
-/** Tope por apertura (las más viejas sin consultar primero); el resto, en la próxima. */
-const TOPE = 400
+/** No se vuelve a consultar una guía consultada hace menos de esto (abrir varias veces seguidas no repite todo). */
+const SIN_REPETIR = `INTERVAL '30 minutes'`
+/** Guías que todavía pueden cambiar y no se consultaron hace poco. */
+const SQL_POR_CONSULTAR = `${SQL_RASTREABLE} AND COALESCE(e.zoom_grupo, '') NOT IN ('entregado', 'devuelto')
+  AND (e.zoom_consultado_at IS NULL OR e.zoom_consultado_at < NOW() - ${SIN_REPETIR})`
 
 /**
- * Consulta en ZOOM, al momento, todas las guías de la empresa que todavía pueden cambiar (no entregadas ni devueltas).
- * No repite las consultadas en los últimos 5 minutos (dos personas abriendo a la vez, o abrir y cerrar).
- * Si ZOOM no responde, para enseguida: las que fallan quedan marcadas en la guía y en el log.
+ * Consulta en ZOOM, al momento, una tanda de las guías de la empresa que todavía pueden cambiar (las nunca consultadas
+ * primero). La pantalla la llama por tandas hasta que `quedan` = 0, mostrando el avance.
+ * Si ZOOM no responde, para enseguida: las que fallan quedan marcadas en la guía (no se repiten en esta pasada) y en el log.
  */
-export async function refrescarTodas(db: Q): Promise<{ consultadas: number; errores: number; sinConsultar: number; hayMas: boolean }> {
+export async function refrescarTodas(db: Q, tope = 60): Promise<{ consultadas: number; errores: number; quedan: number }> {
   const { rows } = await db.query(
     `SELECT e.id, e.guia FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id
-     WHERE ${SQL_RASTREABLE} AND COALESCE(e.zoom_grupo, '') NOT IN ('entregado', 'devuelto')
-       AND (e.zoom_consultado_at IS NULL OR e.zoom_consultado_at < NOW() - INTERVAL '5 minutes')
-     ORDER BY e.zoom_consultado_at NULLS FIRST, e.id LIMIT ${TOPE + 1}`)
-  const lista = rows.slice(0, TOPE) as { id: number; guia: string }[]
+     WHERE ${SQL_POR_CONSULTAR}
+     ORDER BY e.zoom_consultado_at NULLS FIRST, e.id LIMIT $1`, [tope])
+  const lista = rows as { id: number; guia: string }[]
   let i = 0, ok = 0, errores = 0
   const trabajar = async () => {
     while (i < lista.length) {
@@ -243,5 +245,7 @@ export async function refrescarTodas(db: Q): Promise<{ consultadas: number; erro
     }
   }
   await Promise.all(Array.from({ length: Math.min(A_LA_VEZ, lista.length) }, trabajar))
-  return { consultadas: ok + errores, errores, sinConsultar: lista.length - ok - errores, hayMas: rows.length > TOPE }
+  const { rows: [c] } = await db.query(
+    `SELECT COUNT(*)::int AS n FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id WHERE ${SQL_POR_CONSULTAR}`)
+  return { consultadas: ok + errores, errores, quedan: c.n as number }
 }

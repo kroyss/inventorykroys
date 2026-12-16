@@ -68,6 +68,7 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
   const [abierto, setAbierto] = useState<number | null>(null)
   // Consulta a ZOOM al abrir: mientras dura se ve lo último guardado.
   const [consultando, setConsultando] = useState(true)
+  const [avance, setAvance] = useState<{ hechas: number; total: number } | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const pedido = useRef(0)
   const actual = useRef({ filtro, q })
@@ -86,15 +87,28 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
     }
   }, [])
 
+  // Por tandas (~60 guías cada una) hasta que no quede ninguna por consultar; el avance se ve arriba.
   useEffect(() => {
     let vivo = true
     void (async () => {
+      let hechas = 0, total = 0
       try {
-        const r = await fetch('/api/despachos/rastreo', { method: 'POST' })
-        const b = await r.json().catch(() => ({}))
-        if (!vivo) return
-        if (!r.ok) setAviso(b.error ?? 'No se pudo consultar a ZOOM. Se muestra lo último guardado.')
-        else if (b.sinConsultar > 0 || b.hayMas) setAviso('Quedaron guías sin consultar (ZOOM tardó o son muchas). Vuelve a entrar en unos minutos para completarlas.')
+        for (let vuelta = 0; vuelta < 100 && vivo; vuelta++) {
+          const r = await fetch('/api/despachos/rastreo', { method: 'POST' })
+          const b = await r.json().catch(() => ({}))
+          if (!vivo) return
+          if (!r.ok) { setAviso(b.error ?? 'No se pudo consultar a ZOOM. Se muestra lo último guardado.'); break }
+          hechas += b.consultadas ?? 0
+          total = Math.max(total, hechas + (b.quedan ?? 0))
+          if (total > 0) setAvance({ hechas, total })
+          if (!b.quedan) break
+          // Sin avance o todo falló: ZOOM no responde; las que fallaron las cuenta el aviso de abajo.
+          if (!b.consultadas || b.errores === b.consultadas) {
+            setAviso(`ZOOM no está respondiendo: quedaron ${b.quedan} guía${b.quedan === 1 ? '' : 's'} sin consultar. Vuelve a entrar más tarde.`)
+            break
+          }
+          void cargar(actual.current.filtro, actual.current.q)   // ir mostrando lo nuevo
+        }
       } catch {
         if (vivo) setAviso('Sin conexión: no se pudo consultar a ZOOM. Se muestra lo último guardado.')
       } finally {
@@ -126,7 +140,7 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
           <li><b className="font-medium text-neutral-800">Sin procesar</b>: la guía existe, pero ZOOM todavía no recibió el paquete en origen; suele tardar unas horas. <b className="font-medium text-neutral-800">Con novedad</b>: retraso, retenido, devuelto u otra novedad que reporta ZOOM.</li>
           <li>Para contestarle al comprador, en Mensajes escribe <b className="font-medium text-neutral-800">#guia</b> o toca <b className="font-medium text-neutral-800">📦 Rastreo</b>: el texto sale listo para revisar y enviar.</li>
         </>}
-        subtitle={consultando ? 'Consultando ZOOM…'
+        subtitle={consultando ? (avance && avance.total > 60 ? `Consultando ZOOM… ${avance.hechas} de ${avance.total}` : 'Consultando ZOOM…')
           : data?.ultima_consulta ? `Consultado en ZOOM: ${fechaHora(data.ultima_consulta)} (${hace(data.ultima_consulta)})` : undefined}
         actions={<Link href="/despachos" className="btn-secondary text-sm">Volver a Despachos</Link>}
       />
