@@ -16,8 +16,9 @@ interface Envio {
   zoom_movido_at: string | null; zoom_consultado_at: string | null; zoom_error: string | null
 }
 interface Conteo { todos: number; oficina: number; transito: number; espera: number
-  entregado: number; novedad: number; sin_consultar: number; con_error: number }
-interface Datos { filtro: string; envios: Envio[]; conteo: Conteo; ultima_consulta: string | null }
+  entregado: number; devuelto: number; novedad: number; sin_consultar: number; con_error: number }
+/** punto: devoluciones y novedades sin ignorar (el punto rojo/naranja del botón en Despachos; mig. 228). */
+interface Datos { filtro: string; envios: Envio[]; conteo: Conteo; ultima_consulta: string | null; punto?: { devueltos: number; novedades: number } }
 interface Evento { at: string; estado: string; oficina: string | null }
 interface Detalle extends Omit<Envio, 'generated_at'> { eventos: Evento[]; link: string }
 
@@ -27,6 +28,7 @@ const FILTROS: { k: keyof Conteo; t: string }[] = [
   { k: 'transito', t: 'En tránsito' },
   { k: 'oficina', t: 'En oficina' },
   { k: 'entregado', t: 'Entregados' },
+  { k: 'devuelto', t: 'Devueltos' },
   { k: 'novedad', t: 'Con novedad' },
 ]
 
@@ -70,6 +72,8 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
   const [consultando, setConsultando] = useState(true)
   const [avance, setAvance] = useState<{ hechas: number; total: number } | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const [ignorando, setIgnorando] = useState(false)
+  const [ignorado, setIgnorado] = useState<string | null>(null)
   const pedido = useRef(0)
   const actual = useRef({ filtro, q })
   useEffect(() => { actual.current = { filtro, q } }, [filtro, q])
@@ -129,7 +133,25 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
     window.history.replaceState(null, '', f === 'todos' ? '/despachos/rastreo' : `/despachos/rastreo?filtro=${f}`)
   }
 
+  // «Ignorar novedades y devoluciones» (mig. 228): quita el punto del botón hasta que aparezcan nuevas.
+  const ignorar = async () => {
+    setIgnorando(true); setError(null); setIgnorado(null)
+    try {
+      const r = await fetch('/api/despachos/rastreo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'ignorar' }) })
+      const b = await r.json().catch(() => ({}))
+      if (!r.ok) { setError(b.error ?? 'No se pudo ignorar'); return }
+      setIgnorado('Listo: el punto del botón Estado ZOOM se quita. Si aparecen novedades o devoluciones nuevas, vuelve a salir.')
+      void cargar(filtro, q)
+    } catch {
+      setError('Sin conexión: no se pudo ignorar')
+    } finally {
+      setIgnorando(false)
+    }
+  }
+
   const c = data?.conteo
+  const p = data?.punto
+  const hayPunto = !!p && (p.devueltos > 0 || p.novedades > 0)
   return (
     <div className="space-y-4">
       <EncabezadoInfo
@@ -137,7 +159,8 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
         info={<>
           <li>Aquí están las guías <b className="font-medium text-neutral-800">ZOOM</b> que imprimiste en Despachos en los últimos 30 días, con lo que dice ZOOM.</li>
           <li>Cada vez que entras, el sistema consulta en ZOOM <b className="font-medium text-neutral-800">al momento</b> todas las que todavía no se entregaron. Para volver a consultar una sola, ábrela y toca <b className="font-medium text-neutral-800">Actualizar</b>.</li>
-          <li><b className="font-medium text-neutral-800">Sin procesar</b>: la guía existe, pero ZOOM todavía no recibió el paquete en origen; suele tardar unas horas. <b className="font-medium text-neutral-800">Con novedad</b>: retraso, retenido, devuelto u otra novedad que reporta ZOOM.</li>
+          <li><b className="font-medium text-neutral-800">Sin procesar</b>: la guía existe, pero ZOOM todavía no recibió el paquete en origen; suele tardar unas horas. <b className="font-medium text-neutral-800">Con novedad</b>: retraso, retenido u otra novedad que reporta ZOOM. <b className="font-medium text-neutral-800">Devueltos</b>: van de vuelta o volvieron al remitente.</li>
+          <li>El botón <b className="font-medium text-neutral-800">Estado ZOOM</b> de Despachos lleva un punto <b className="font-medium text-red-700">rojo</b> si hay devoluciones y <b className="font-medium text-orange-600">naranja</b> si hay novedades. Si ya las viste, toca <b className="font-medium text-neutral-800">Ignorar novedades y devoluciones</b>: el punto se quita y solo vuelve si aparecen nuevas.</li>
           <li>Para contestarle al comprador, en Mensajes escribe <b className="font-medium text-neutral-800">#guia</b> o toca <b className="font-medium text-neutral-800">📦 Rastreo</b>: el texto sale listo para revisar y enviar.</li>
         </>}
         subtitle={consultando ? (avance && avance.total > 60 ? `Consultando ZOOM… ${avance.hechas} de ${avance.total}` : 'Consultando ZOOM…')
@@ -167,8 +190,16 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
         })}
       </div>
 
-      <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar guía, venta, destinatario u oficina"
-        className="input w-full sm:w-80 text-sm" />
+      <div className="flex flex-wrap items-center gap-2">
+        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar guía, venta, destinatario u oficina"
+          className="input w-full sm:w-80 text-sm" />
+        {hayPunto && (
+          <button type="button" onClick={ignorar} disabled={ignorando} className="btn-secondary text-sm">
+            {ignorando ? 'Ignorando…' : 'Ignorar novedades y devoluciones'}
+          </button>
+        )}
+        {ignorado && <span className="text-sm text-lime-700">{ignorado}</span>}
+      </div>
 
       {error && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 

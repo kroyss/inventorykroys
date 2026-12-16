@@ -249,3 +249,31 @@ export async function refrescarTodas(db: Q, tope = 60): Promise<{ consultadas: n
     `SELECT COUNT(*)::int AS n FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id WHERE ${SQL_POR_CONSULTAR}`)
   return { consultadas: ok + errores, errores, quedan: c.n as number }
 }
+
+// ── Punto del botón «Estado ZOOM» (16-12, el dueño, mig. 228) ────────────────────────────────────────────
+
+/** Devoluciones (punto rojo) y novedades (naranja). */
+export const GRUPOS_DEVUELTO = `('devuelto')`
+export const GRUPOS_NOVEDAD = `('problema', 'no_existe')`
+/** No ignorada: el estado de hoy no es el que tenía cuando se tocó «Ignorar». */
+export const SQL_SIN_IGNORAR = `e.zoom_ignorado IS DISTINCT FROM COALESCE(e.zoom_estado, e.zoom_grupo)`
+
+/** Devoluciones y novedades sin ignorar de la empresa (para el punto del botón). */
+export async function contarPuntoZoom(db: Q): Promise<{ devueltos: number; novedades: number }> {
+  const { rows: [c] } = await db.query(
+    `SELECT COUNT(*) FILTER (WHERE e.zoom_grupo IN ${GRUPOS_DEVUELTO})::int AS devueltos,
+            COUNT(*) FILTER (WHERE e.zoom_grupo IN ${GRUPOS_NOVEDAD})::int AS novedades
+     FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id
+     WHERE ${SQL_RASTREABLE} AND ${SQL_SIN_IGNORAR}`)
+  return { devueltos: c.devueltos as number, novedades: c.novedades as number }
+}
+
+/** «Ignorar novedades y devoluciones»: las de hoy dejan de contar hasta que cambie su estado en ZOOM. Devuelve cuántas. */
+export async function ignorarPuntoZoom(db: Q): Promise<number> {
+  const { rowCount } = await db.query(
+    `UPDATE despacho_etiquetas e SET zoom_ignorado = COALESCE(e.zoom_estado, e.zoom_grupo)
+     FROM despacho_lotes l
+     WHERE l.id = e.lote_id AND ${SQL_RASTREABLE}
+       AND (e.zoom_grupo IN ${GRUPOS_DEVUELTO} OR e.zoom_grupo IN ${GRUPOS_NOVEDAD}) AND ${SQL_SIN_IGNORAR}`)
+  return rowCount ?? 0
+}

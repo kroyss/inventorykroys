@@ -8,6 +8,7 @@ import Link from '@/components/ui/Link'
 import { EmptyState } from '@/components/ui'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { Nuevo } from '@/components/ui/Nuevo'
+import { useAvisos } from '@/components/layout/Avisos'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { BotonManifiestos, manifiestosDe, type TransportistaManifiesto } from '@/components/despachos/Manifiestos'
 
@@ -397,7 +398,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
           : 'Sin jornada abierta: se abre sola al generar el primer lote'}
         actions={<div className="flex flex-wrap gap-2">
           {/* 16-12 (mig. 227): estado en ZOOM de las guías ya impresas; se consulta al abrirlo, sin avisos. */}
-          <Link href="/despachos/rastreo" className="btn-secondary text-sm">Estado ZOOM<Nuevo clave="rastreo_zoom" /></Link>
+          <BotonEstadoZoom />
           <BotonEnEspera lista={espera.lista} onAbrir={() => setPanelEspera({ pre: null })} />
           <Link href="/despachos/historial" className="btn-secondary text-sm">Historial</Link>
         </div>}
@@ -882,5 +883,18 @@ function ApartadosDelLote({ total, det }: { total: number; det?: { venta: string
       {esp.length > 0 && <div className="text-amber-700">⏸ {esp.length} en espera (no sale{esp.length === 1 ? '' : 'n'} hasta liberarla{s(esp.length)})</div>}
       {env.length > 0 && <div className="text-neutral-500">{env.length} ya enviada{s(env.length)} por fuera</div>}
     </div>
+  )
+}
+
+/** Botón «Estado ZOOM» (16-12, mig. 228): punto rojo si hay devoluciones, naranja si solo hay novedades (sin ignorar). */
+function BotonEstadoZoom() {
+  const { zoom_devueltos: d, zoom_novedades: n } = useAvisos()
+  const punto = d > 0 ? { c: 'bg-red-500', t: `${d} devolución${d === 1 ? '' : 'es'} en ZOOM` }
+    : n > 0 ? { c: 'bg-orange-400', t: `${n} novedad${n === 1 ? '' : 'es'} en ZOOM` } : null
+  return (
+    <Link href="/despachos/rastreo" className="btn-secondary relative text-sm" title={punto?.t}>
+      Estado ZOOM<Nuevo clave="rastreo_zoom" />
+      {punto && <span className={`absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full ring-2 ring-white ${punto.c}`} aria-label={punto.t} />}
+    </Link>
   )
 }

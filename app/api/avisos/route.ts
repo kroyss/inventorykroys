@@ -5,6 +5,7 @@ import { getSessionDb, unauthorized } from '@/lib/session'
 import { tieneModulo, ventasDesdeML } from '@/lib/modulos'
 import { SQL_PENDIENTE, SQL_REPORTABLE } from '@/lib/reportador'
 import { SQL_ES_ENTREGA } from '@/lib/entregaPersonal'
+import { contarPuntoZoom } from '@/lib/rastreoZoom'
 import { leerPlantillasCal, sqlBandeja, sqlLista } from '@/lib/calificacionesML'
 import { contarAlertas } from '@/lib/alertasStock'
 import { SQL_AVISO_REPUTACION } from '@/lib/reputacionML'
@@ -28,7 +29,7 @@ export async function GET() {
   const { session, db } = await getSessionDb()
   if (!session || !db) return unauthorized()
   const u = session.user
-  const out = { preguntas: 0, mensajes: 0, reportador: 0, calificaciones: 0, despachos: 0, alertas: 0, negativas: 0, neutrales: 0, vende_de_mas: 0, chats: 0 }
+  const out = { preguntas: 0, mensajes: 0, reportador: 0, calificaciones: 0, despachos: 0, alertas: 0, negativas: 0, neutrales: 0, vende_de_mas: 0, chats: 0, zoom_devueltos: 0, zoom_novedades: 0 }
   try {
     if (tieneModulo(u, 'preguntas')) {
       // 08-12 (mig. 216): con «Qué cuentas ver» (ojos, mig. 217), los números del menú son los de esa cuenta, como sus pantallas.
@@ -81,6 +82,9 @@ export async function GET() {
          WHERE e.impresa AND e.apartado IS NULL AND NOT COALESCE(${SQL_ES_ENTREGA('e')}, false)`)
       // 02-12 (QA): igual que «Manifiesto (N)» y el cierre: sin canceladas / en espera / enviadas por fuera ni entregas personales.
       out.despachos = d.n
+      // 16-12 (mig. 228): punto del botón Estado ZOOM: devoluciones (rojo) y novedades (naranja) sin ignorar.
+      const z = await contarPuntoZoom(db).catch(e => { console.error('[avisos] zoom', e instanceof Error ? e.message : e); return null })
+      if (z) { out.zoom_devueltos = z.devueltos; out.zoom_novedades = z.novedades }
     }
     if (u.country === 'VE' && tieneModulo(u, 'despachos') && tieneModulo(u, 'reportador')) {
       const { rows: [r] } = await db.query(

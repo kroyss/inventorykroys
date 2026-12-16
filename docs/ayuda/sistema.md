@@ -1313,13 +1313,17 @@ se reporta. Queda en Reportador → Historial como «Avisada por fuera», con **
 **Estado ZOOM (16-12-2026):** botón **Estado ZOOM** arriba en Despachos (el primero, antes de En espera). Ahí están las
 guías ZOOM que imprimiste en los últimos 30 días con lo que dice ZOOM: **Sin procesar** (la guía existe pero ZOOM aún no
 recibe el paquete en origen), **En tránsito**, **En oficina** (llegó a la oficina de destino), **Entregado**, **Novedad**
-(retraso, retenido, dirección incorrecta…) o **Devuelto**. **Cada vez que entras**, el sistema consulta en ZOOM al
+(retraso, retenido, dirección incorrecta…) o **Devuelto** (va de vuelta o volvió al remitente). **Cada vez que entras**, el sistema consulta en ZOOM al
 momento todas las guías que todavía no se entregaron (arriba dice «Consultando ZOOM…» mientras tanto); las entregadas y
 devueltas ya no se consultan. No se consulta solo en segundo plano ni manda avisos: no hay «trabados» ni avisos en
 Despachos, en el Inicio de Automatizaciones ni en Telegram. Toca una guía para ver **todo su recorrido** (fecha, estado y
 oficina de cada paso), **Actualizar** (vuelve a consultar esa guía) y **Ver en ZOOM ↗**. Filtros arriba con su número:
-**Todos**, **Sin procesar**, **En tránsito**, **En oficina**, **Entregados** y **Con novedad**; el buscador encuentra por
-guía, venta, destinatario u oficina. Si ZOOM no responde, se avisa cuántas guías no se pudieron consultar y se reintentan
+**Todos**, **Sin procesar**, **En tránsito**, **En oficina**, **Entregados**, **Devueltos** y **Con novedad**; el
+buscador encuentra por guía, venta, destinatario u oficina. **Punto de color en el botón** (16-12): el botón Estado ZOOM
+de Despachos lleva un punto **rojo** si hay devoluciones y **naranja** si no hay devoluciones pero sí novedades (guías de
+los últimos 30 días). Si ya las viste y no quieres el punto, en Estado ZOOM toca **Ignorar novedades y devoluciones**: el
+punto se quita y vuelve a salir solo si aparece una novedad o devolución nueva (una guía nueva, o una cuyo estado en ZOOM
+cambió). Las ignoradas siguen viéndose en sus filtros. Si ZOOM no responde, se avisa cuántas guías no se pudieron consultar y se reintentan
 al volver a entrar. Solo guías ZOOM (TEALCA aún no da acceso a su rastreo).
 
 **Video:** «Despachos».
@@ -2352,8 +2356,9 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   crea desde Mensajes y entra con su etiqueta y su manifiesto propio. **Estado ZOOM** (16-12): el estado en ZOOM de cada
   guía impresa (se consulta al entrar), filtros por estado y el recorrido de cada guía.
 - **Estado ZOOM:** guías ZOOM de los últimos 30 días con su estado en ZOOM, consultado al momento cada vez que se entra
-  (solo las que no se entregaron); sin avisos de trabados. Sin procesar = ZOOM aún no recibe el paquete; Con novedad =
-  retraso, retenido o devuelto; tocar una guía muestra su recorrido, Actualizar y Ver en ZOOM.
+  (solo las que no se entregaron, por tandas con avance). Sin procesar = ZOOM aún no recibe el paquete; Con novedad =
+  retraso o retenido; Devueltos aparte. Punto rojo (devoluciones) / naranja (novedades) en el botón de Despachos, con
+  «Ignorar novedades y devoluciones» hasta que aparezcan nuevas. Tocar una guía muestra su recorrido, Actualizar y Ver en ZOOM.
   Para contestarle al comprador: #guia o 📦 Rastreo en Mensajes.
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la

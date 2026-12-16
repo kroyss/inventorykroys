@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
 import { apiError } from '@/lib/apiError'
 import { getSessionDb, unauthorized, forbidden } from '@/lib/session'
 import { despachosForbidden } from '@/lib/despachos'
 import { puede } from '@/lib/permisos'
 import { esDemoEmpresa } from '@/lib/demo'
-import { SQL_RASTREABLE, refrescarTodas } from '@/lib/rastreoZoom'
+import { SQL_RASTREABLE, refrescarTodas, contarPuntoZoom, ignorarPuntoZoom } from '@/lib/rastreoZoom'
 import type { Country } from '@/lib/types'
 
 // 16-12 (el dueño): sin «Trabados» ni «Sin retirar»: solo el estado que dice ZOOM.
-const FILTROS = ['todos', 'oficina', 'transito', 'espera', 'entregado', 'novedad'] as const
+// 16-12: Devueltos aparte de Con novedad (el dueño).
+const FILTROS = ['todos', 'oficina', 'transito', 'espera', 'entregado', 'devuelto', 'novedad'] as const
 type Filtro = typeof FILTROS[number]
 
 async function sesion() {
@@ -38,7 +40,8 @@ export async function GET(req: NextRequest) {
       transito: `e.zoom_grupo = 'transito'`,
       espera: `e.zoom_grupo = 'espera'`,
       entregado: `e.zoom_grupo = 'entregado'`,
-      novedad: `e.zoom_grupo IN ('problema', 'devuelto', 'no_existe')`,
+      devuelto: `e.zoom_grupo = 'devuelto'`,
+      novedad: `e.zoom_grupo IN ('problema', 'no_existe')`,
     }
     const params: unknown[] = []
     let buscar = ''
@@ -46,7 +49,7 @@ export async function GET(req: NextRequest) {
       params.push(`%${q}%`)
       buscar = ` AND (e.guia ILIKE $1 OR e.venta ILIKE $1 OR e.destinatario ILIKE $1 OR e.zoom_oficina ILIKE $1)`
     }
-    const [lista, conteo, ultima] = await Promise.all([
+    const [lista, conteo, ultima, punto] = await Promise.all([
       db.query(
         `SELECT e.id, e.venta, e.guia, e.destinatario, l.generated_at, e.zoom_grupo, e.zoom_estado, e.zoom_oficina,
                 e.zoom_movido_at, e.zoom_consultado_at, e.zoom_error
@@ -60,6 +63,7 @@ export async function GET(req: NextRequest) {
                 COUNT(*) FILTER (WHERE ${cond.transito})::int AS transito,
                 COUNT(*) FILTER (WHERE ${cond.espera})::int AS espera,
                 COUNT(*) FILTER (WHERE ${cond.entregado})::int AS entregado,
+                COUNT(*) FILTER (WHERE ${cond.devuelto})::int AS devuelto,
                 COUNT(*) FILTER (WHERE ${cond.novedad})::int AS novedad,
                 COUNT(*) FILTER (WHERE e.zoom_consultado_at IS NULL)::int AS sin_consultar,
                 COUNT(*) FILTER (WHERE e.zoom_error IS NOT NULL)::int AS con_error
@@ -67,8 +71,10 @@ export async function GET(req: NextRequest) {
       db.query(
         `SELECT MAX(e.zoom_consultado_at) AS at FROM despacho_etiquetas e JOIN despacho_lotes l ON l.id = e.lote_id
          WHERE ${SQL_RASTREABLE} AND e.zoom_error IS NULL`),
+      contarPuntoZoom(db),
     ])
-    return NextResponse.json({ filtro, envios: lista.rows, conteo: conteo.rows[0], ultima_consulta: ultima.rows[0]?.at ?? null })
+    // punto = devoluciones y novedades sin ignorar (lo mismo que el punto del botón en Despachos).
+    return NextResponse.json({ filtro, envios: lista.rows, conteo: conteo.rows[0], ultima_consulta: ultima.rows[0]?.at ?? null, punto })
   } catch (err) {
     return apiError(err)
   }
@@ -90,6 +96,24 @@ export async function POST() {
     const r = await refrescarTodas(db)
     if (r.consultadas) console.log('[estado zoom]', session.user.empresaId, r)
     return NextResponse.json(r)
+  } catch (err) {
+    return apiError(err)
+  }
+}
+
+/**
+ * PUT /api/despachos/rastreo { accion: 'ignorar' } [VE] — «Ignorar novedades y devoluciones» (mig. 228): las de hoy dejan
+ * de prender el punto del botón Estado ZOOM hasta que cambie su estado en ZOOM.
+ */
+export async function PUT(req: NextRequest) {
+  const s = await sesion()
+  if ('error' in s) return s.error
+  const p = z.object({ accion: z.literal('ignorar') }).safeParse(await req.json().catch(() => null))
+  if (!p.success) return NextResponse.json({ error: 'Acción inválida' }, { status: 400 })
+  try {
+    const n = await ignorarPuntoZoom(s.db)
+    console.log('[estado zoom] ignorar', s.session.user.empresaId, n)
+    return NextResponse.json({ ok: true, ignoradas: n })
   } catch (err) {
     return apiError(err)
   }

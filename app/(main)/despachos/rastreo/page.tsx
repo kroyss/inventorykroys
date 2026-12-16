@@ -7,7 +7,7 @@ import { GET as rastreo } from '@/app/api/despachos/rastreo/route'
 export const metadata = { title: 'Estado ZOOM' }
 
 // Enlaces viejos (?filtro=trabados / sin_retirar, quitados el 16-12) caen en Todos.
-const FILTROS = ['todos', 'oficina', 'transito', 'espera', 'entregado', 'novedad']
+const FILTROS = ['todos', 'oficina', 'transito', 'espera', 'entregado', 'devuelto', 'novedad']
 
 export default async function DespachosRastreoPage({ searchParams }: { searchParams: Promise<{ filtro?: string }> }) {
   const session = await getServerSession(authOptions)
