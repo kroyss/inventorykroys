@@ -120,7 +120,9 @@ export async function responderCaso(casoId: number, texto: string, autorUserId: 
     const { rows: [t] } = await db.query(
       `SELECT chat_id::text AS chat_id FROM telegram_usuarios WHERE user_id = $1 AND chat_id IS NOT NULL AND entorno = $2`, [c.user_id, ENTORNO])
     // Al Radar no se le manda el botón del Sistema: allá la respuesta se ve en su propia burbuja.
-    if (t) await enviarTelegram(t.chat_id, `💬 <b>Soporte te respondió</b> (caso #${casoId})\n\n${esc(corto(texto, 1500))}`,
+    // 16-12: si la respuesta trae adjuntos, el aviso lo dice (se ven en el sistema).
+    const adj = adjuntos.length ? `\n\n📎 ${adjuntos.length} adjunto${adjuntos.length === 1 ? '' : 's'} (míralo${adjuntos.length === 1 ? '' : 's'} en el sistema)` : ''
+    if (t) await enviarTelegram(t.chat_id, `💬 <b>Soporte te respondió</b> (caso #${casoId})\n\n${esc(corto(texto, 1500))}${adj}`,
       c.origen === 'sistema' ? [[{ texto: 'Ver en el sistema', url: urlSistema(`/aprendizaje?soporte=${casoId}`) }]] : []).catch(() => {})
   }
 }

@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
 import { useSession } from 'next-auth/react'
+import { AdjuntosRespuesta, archivosPegados, cuerpoRespuesta, sumarAdjuntos } from './AdjuntosRespuesta'
 
 // 27-11 (el dueño): los tickets de clientes se responden DESDE el botón de Ayuda, sin salir de la pantalla
 // (la bandeja completa sigue en Plataforma → Soporte). Lista de los sin resolver → el caso: conversación, responder,
@@ -23,6 +24,7 @@ export default function TicketsClientes({ inicial, onCambio }: { inicial: number
   const [casos, setCasos] = useState<Caso[] | null>(null)
   const [abierto, setAbierto] = useState<number | null>(inicial)
   const [texto, setTexto] = useState('')
+  const [archivos, setArchivos] = useState<File[]>([])
   const [enviando, setEnviando] = useState(false)
   const [entrando, setEntrando] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -34,14 +36,13 @@ export default function TicketsClientes({ inicial, onCambio }: { inicial: number
   useEffect(() => { void cargar() }, [cargar])
 
   async function responder(id: number) {
-    if (!texto.trim() || enviando) return
+    if ((!texto.trim() && !archivos.length) || enviando) return
     setEnviando(true); setError(null)
-    const r = await fetch(`/api/plataforma/casos-soporte/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ texto }) }).catch(() => null)
+    const r = await fetch(`/api/plataforma/casos-soporte/${id}`, cuerpoRespuesta(texto, archivos)).catch(() => null)
     const d = await r?.json().catch(() => null)
     setEnviando(false)
     if (!r?.ok) { setError(d?.error ?? 'No se pudo enviar'); return }
-    setTexto(''); await cargar(); onCambio()
+    setTexto(''); setArchivos([]); await cargar(); onCambio()
   }
   async function resolver(id: number) {
     await fetch(`/api/plataforma/casos-soporte/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado: 'resuelto' }) }).catch(() => {})
@@ -60,7 +61,7 @@ export default function TicketsClientes({ inicial, onCambio }: { inicial: number
   if (caso) return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <button onClick={() => { setAbierto(null); setError(null) }} className="py-1 text-xs text-neutral-500 hover:text-neutral-800">← Tickets de clientes</button>
+        <button onClick={() => { setAbierto(null); setError(null); setArchivos([]) }} className="py-1 text-xs text-neutral-500 hover:text-neutral-800">← Tickets de clientes</button>
         {caso.empresa_id && caso.user_id && caso.origen === 'sistema' && (
           <button onClick={() => verComo(caso)} disabled={entrando}
             className="rounded-full border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:border-lime-500 hover:text-neutral-900 disabled:opacity-60">
@@ -89,10 +90,12 @@ export default function TicketsClientes({ inicial, onCambio }: { inicial: number
       <div className="sticky -bottom-3 -mx-4 -mb-3 space-y-2 border-t border-neutral-100 bg-white px-4 py-3">
         <textarea value={texto} onChange={e => setTexto(e.target.value)} rows={2} maxLength={4000} placeholder="Escribe la respuesta…"
           onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void responder(caso.id) }}
+          onPaste={e => { const p = archivosPegados(e); if (p.length) { e.preventDefault(); const r = sumarAdjuntos(archivos, p); setArchivos(r.lista); setError(r.error) } }}
           className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-lime-600 focus:ring-2 focus:ring-lime-400/40" />
+        <AdjuntosRespuesta archivos={archivos} onCambio={setArchivos} onError={setError} disabled={enviando} />
         <div className="flex items-center justify-between gap-2">
           <button onClick={() => resolver(caso.id)} className="btn-secondary text-xs">✓ Marcar resuelto</button>
-          <button onClick={() => responder(caso.id)} disabled={enviando || !texto.trim()} className="btn-primary text-sm">{enviando ? 'Enviando…' : 'Responder'}</button>
+          <button onClick={() => responder(caso.id)} disabled={enviando || (!texto.trim() && !archivos.length)} className="btn-primary text-sm">{enviando ? 'Enviando…' : 'Responder'}</button>
         </div>
         {error && <p className="text-red-600 text-xs">{error}</p>}
       </div>
