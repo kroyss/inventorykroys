@@ -1310,7 +1310,7 @@ el nombre de su agencia: ahí va la guía que te dio la agencia (letras, número
 real), toca **Ya avisé** en esa fila (o marca varias con las casillas y toca **Ya avisé (N)**): sale de la lista y no
 se reporta. Queda en Reportador → Historial como «Avisada por fuera», con **Deshacer** por si fue un error.
 
-**Estado ZOOM (16-12-2026):** botón **Estado ZOOM** arriba en Despachos (el primero, antes de En espera). Ahí están las
+**Estado ZOOM (16-12-2026):** botón **👁 ZOOM** (ojo + ZOOM) arriba en Despachos (el primero, antes de En espera). Ahí están las
 guías ZOOM que imprimiste en los últimos 30 días con lo que dice ZOOM: **Sin procesar** (la guía existe pero ZOOM aún no
 recibe el paquete en origen), **En tránsito**, **En oficina** (llegó a la oficina de destino), **Entregado**, **Novedad**
 (retraso, retenido, dirección incorrecta…) o **Devuelto** (va de vuelta o volvió al remitente). **Cada vez que entras**, el sistema consulta en ZOOM al
@@ -1319,10 +1319,10 @@ devueltas ya no se consultan. No se consulta solo en segundo plano ni manda avis
 Despachos, en el Inicio de Automatizaciones ni en Telegram. Toca una guía para ver **todo su recorrido** (fecha, estado y
 oficina de cada paso), **Actualizar** (vuelve a consultar esa guía) y **Ver en ZOOM ↗**. Filtros arriba con su número:
 **Todos**, **Sin procesar**, **En tránsito**, **En oficina**, **Entregados**, **Devueltos** y **Con novedad**; el
-buscador encuentra por guía, venta, destinatario u oficina. **Punto de color en el botón** (16-12): el botón Estado ZOOM
+buscador encuentra por guía, venta, destinatario u oficina. **Punto de color en el botón** (16-12): el botón 👁 ZOOM
 de Despachos lleva un punto **rojo** si hay devoluciones y **naranja** si no hay devoluciones pero sí novedades (guías de
-los últimos 30 días). Si ya las viste y no quieres el punto, en Estado ZOOM toca **Ignorar novedades y devoluciones**: el
-punto se quita y vuelve a salir solo si aparece una novedad o devolución nueva (una guía nueva, o una cuyo estado en ZOOM
+los últimos 30 días). Si ya las viste y no quieres el punto, en Estado ZOOM toca **Ignorar novedades y devoluciones** (pide
+confirmar): el punto se quita y vuelve a salir solo si aparece una novedad o devolución nueva (una guía nueva, o una cuyo estado en ZOOM
 cambió). Las ignoradas siguen viéndose en sus filtros. Si ZOOM no responde, se avisa cuántas guías no se pudieron consultar y se reintentan
 al volver a entrar. Solo guías ZOOM (TEALCA aún no da acceso a su rastreo).
 

@@ -7,6 +7,7 @@ import Link from '@/components/ui/Link'
 import { EmptyState } from '@/components/ui'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { useVistoNuevo } from '@/components/ui/Nuevo'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { usePrimera } from '@/lib/primera'
 
 type Grupo = 'espera' | 'transito' | 'oficina' | 'entregado' | 'devuelto' | 'problema' | 'no_existe'
@@ -74,6 +75,7 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
   const [aviso, setAviso] = useState<string | null>(null)
   const [ignorando, setIgnorando] = useState(false)
   const [ignorado, setIgnorado] = useState<string | null>(null)
+  const confirm = useConfirm()
   const pedido = useRef(0)
   const actual = useRef({ filtro, q })
   useEffect(() => { actual.current = { filtro, q } }, [filtro, q])
@@ -135,12 +137,21 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
 
   // «Ignorar novedades y devoluciones» (mig. 228): quita el punto del botón hasta que aparezcan nuevas.
   const ignorar = async () => {
+    const pt = data?.punto
+    const que = pt && pt.devueltos > 0 && pt.novedades > 0 ? 'las devoluciones y novedades'
+      : pt && pt.devueltos > 0 ? (pt.devueltos === 1 ? 'la devolución' : 'las devoluciones')
+      : pt && pt.novedades === 1 ? 'la novedad' : 'las novedades'
+    if (!await confirm({
+      title: '¿Ignorar novedades y devoluciones?',
+      message: `Se quita el punto ${pt && pt.devueltos > 0 ? 'rojo' : 'naranja'} del botón ZOOM en Despachos por ${que} de ahora. Vuelve a salir solo si aparece una novedad o devolución nueva. Las guías siguen viéndose aquí, en sus filtros.`,
+      confirmText: 'Sí, ignorar', cancelText: 'Cancelar',
+    })) return
     setIgnorando(true); setError(null); setIgnorado(null)
     try {
       const r = await fetch('/api/despachos/rastreo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'ignorar' }) })
       const b = await r.json().catch(() => ({}))
       if (!r.ok) { setError(b.error ?? 'No se pudo ignorar'); return }
-      setIgnorado('Listo: el punto del botón Estado ZOOM se quita. Si aparecen novedades o devoluciones nuevas, vuelve a salir.')
+      setIgnorado('Listo: se quitó el punto del botón ZOOM en Despachos.')
       void cargar(filtro, q)
     } catch {
       setError('Sin conexión: no se pudo ignorar')
@@ -160,7 +171,7 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
           <li>Aquí están las guías <b className="font-medium text-neutral-800">ZOOM</b> que imprimiste en Despachos en los últimos 30 días, con lo que dice ZOOM.</li>
           <li>Cada vez que entras, el sistema consulta en ZOOM <b className="font-medium text-neutral-800">al momento</b> todas las que todavía no se entregaron. Para volver a consultar una sola, ábrela y toca <b className="font-medium text-neutral-800">Actualizar</b>.</li>
           <li><b className="font-medium text-neutral-800">Sin procesar</b>: la guía existe, pero ZOOM todavía no recibió el paquete en origen; suele tardar unas horas. <b className="font-medium text-neutral-800">Con novedad</b>: retraso, retenido u otra novedad que reporta ZOOM. <b className="font-medium text-neutral-800">Devueltos</b>: van de vuelta o volvieron al remitente.</li>
-          <li>El botón <b className="font-medium text-neutral-800">Estado ZOOM</b> de Despachos lleva un punto <b className="font-medium text-red-700">rojo</b> si hay devoluciones y <b className="font-medium text-orange-600">naranja</b> si hay novedades. Si ya las viste, toca <b className="font-medium text-neutral-800">Ignorar novedades y devoluciones</b>: el punto se quita y solo vuelve si aparecen nuevas.</li>
+          <li>El botón <b className="font-medium text-neutral-800">👁 ZOOM</b> de Despachos lleva un punto <b className="font-medium text-red-700">rojo</b> si hay devoluciones y <b className="font-medium text-orange-600">naranja</b> si hay novedades. Si ya las viste, toca <b className="font-medium text-neutral-800">Ignorar novedades y devoluciones</b>: el punto se quita y solo vuelve si aparecen nuevas.</li>
           <li>Para contestarle al comprador, en Mensajes escribe <b className="font-medium text-neutral-800">#guia</b> o toca <b className="font-medium text-neutral-800">📦 Rastreo</b>: el texto sale listo para revisar y enviar.</li>
         </>}
         subtitle={consultando ? (avance && avance.total > 60 ? `Consultando ZOOM… ${avance.hechas} de ${avance.total}` : 'Consultando ZOOM…')
@@ -191,8 +202,8 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar guía, venta, destinatario u oficina"
-          className="input w-full sm:w-80 text-sm" />
+        <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar guía, venta, destinatario u oficina"
+          className="w-full sm:w-80 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
         {hayPunto && (
           <button type="button" onClick={ignorar} disabled={ignorando} className="btn-secondary text-sm">
             {ignorando ? 'Ignorando…' : 'Ignorar novedades y devoluciones'}

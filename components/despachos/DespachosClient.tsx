@@ -886,15 +886,20 @@ function ApartadosDelLote({ total, det }: { total: number; det?: { venta: string
   )
 }
 
-/** Botón «Estado ZOOM» (16-12, mig. 228): punto rojo si hay devoluciones, naranja si solo hay novedades (sin ignorar). */
+/** Botón «👁 ZOOM» = Estado ZOOM (16-12, mig. 228): punto rojo si hay devoluciones, naranja si solo hay novedades (sin ignorar). */
 function BotonEstadoZoom() {
   const { zoom_devueltos: d, zoom_novedades: n } = useAvisos()
   const punto = d > 0 ? { c: 'bg-red-500', t: `${d} devolución${d === 1 ? '' : 'es'} en ZOOM` }
     : n > 0 ? { c: 'bg-orange-400', t: `${n} novedad${n === 1 ? '' : 'es'} en ZOOM` } : null
+  const titulo = `Estado ZOOM de tus guías${punto ? `: ${punto.t}` : ''}`
   return (
-    <Link href="/despachos/rastreo" className="btn-secondary relative text-sm" title={punto?.t}>
-      Estado ZOOM<Nuevo clave="rastreo_zoom" />
-      {punto && <span className={`absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full ring-2 ring-white ${punto.c}`} aria-label={punto.t} />}
+    <Link href="/despachos/rastreo" className="btn-secondary relative inline-flex items-center gap-1.5 text-sm" title={titulo} aria-label={titulo}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]">
+        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+      ZOOM<Nuevo clave="rastreo_zoom" />
+      {punto && <span className={`absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full ring-2 ring-white ${punto.c}`} />}
     </Link>
   )
 }
