@@ -19,6 +19,8 @@ interface Jornada {
   closed_by: string | null
   lotes: number
   envios: number
+  /** 18-12: alguien marcó algo en «Pasar lista» (solo entonces sale el ícono). */
+  lista_usada?: boolean
 }
 interface EtiquetaLote { id: number; venta: string | null; guia: string | null; destinatario: string | null; reimpresion: boolean
   apartado?: 'espera' | 'cancelado' | 'enviada' | null }   // mig. 107
@@ -169,10 +171,11 @@ export default function DespachosHistorial({ inicial = null }: { inicial?: unkno
                       <span className="text-neutral-600">{j.envios} envío(s) · {j.lotes} lote(s)</span>
                       <span className="text-xs text-neutral-400">{j.closed_by ?? j.opened_by ?? ''}</span>
                       <span className="ml-auto flex flex-wrap items-center gap-2" onClick={e => e.stopPropagation()}>
-                        {/* 18-12 (mig. 229): lo que se marcó en «Pasar lista» (cerrada = solo lectura; abierta = la lista viva). */}
-                        <Link href={j.status === 'CERRADA' ? `/despachos/lista?jornada=${j.id}` : '/despachos/lista'}
+                        {/* 18-12 (mig. 229): lo que se marcó en «Pasar lista» (cerrada = solo lectura; abierta = la lista viva).
+                            Solo en las jornadas donde se usó la lista (el dueño: no ensuciar las viejas). */}
+                        {j.lista_usada && <Link href={j.status === 'CERRADA' ? `/despachos/lista?jornada=${j.id}` : '/despachos/lista'}
                           className="btn-secondary inline-flex items-center px-2 py-1 text-xs" title="Lista de la jornada: empacados, con falta y sin marcar"
-                          aria-label="Lista de la jornada"><IconoLista className="h-4 w-4" /></Link>
+                          aria-label="Lista de la jornada"><IconoLista className="h-4 w-4" /></Link>}
                         {j.status === 'CERRADA' && <BotonManifiestos jornadaId={j.id} transportistas={manifiestosDe(j)} />}
                       </span>
                     </div>

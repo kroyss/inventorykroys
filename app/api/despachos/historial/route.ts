@@ -44,6 +44,9 @@ export async function GET(req: NextRequest) {
                COALESCE((SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(j.manifest_agencias) k), '{}') AS manifiestos_agencias,
                uo.username AS opened_by, uc.username AS closed_by,
                COUNT(l.id)::int AS lotes,
+               -- 18-12 (mig. 229): ¿se usó «Pasar lista» en esta jornada? (el ícono de lista sale solo entonces)
+               EXISTS (SELECT 1 FROM despacho_etiquetas x JOIN despacho_lotes lx ON lx.id = x.lote_id
+                       WHERE lx.jornada_id = j.id AND x.lista_estado IS NOT NULL) AS lista_usada,
                COALESCE(SUM(l.label_count), 0)::int AS envios
         FROM despacho_jornadas j
         LEFT JOIN despacho_lotes l ON l.jornada_id = j.id AND l.status = 'GENERADO'

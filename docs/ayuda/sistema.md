@@ -1341,7 +1341,7 @@ sola cada 30 segundos, así ves lo que marca otra persona del equipo. Al pasar e
 (ej. 12 de 30 empacados); se pone verde cuando están todos y lleva un punto naranja si hay alguno con falta. **No es obligatorio:** si nadie marca nada, todo funciona igual. Si la empezaste y
 al **Cerrar jornada** quedan paquetes sin marcar o con falta, avisa antes («Revisar la lista» o «Cerrar igual»).
 La lista es **por jornada**, no por día: sigue ahí hasta que cierras la jornada, y la nueva empieza vacía. Las marcas no se
-borran: en **Historial**, cada jornada tiene el mismo **ícono de lista** (junto a Manifiestos) para ver (solo lectura) qué se marcó, quién, a qué hora, qué
+borran: en **Historial**, las jornadas **donde se usó la lista** tienen el mismo **ícono de lista** (junto a Manifiestos) para ver (solo lectura) qué se marcó, quién, a qué hora, qué
 quedó con falta y cuántos se cerraron sin marcar.
 
 **Video:** «Despachos».
@@ -2382,7 +2382,7 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
 - **Pasar lista:** paquetes de la jornada abierta en orden de venta; check Empacado (usuario y hora) o Falta algo con nota;
   mismo comprador agrupado («Compra 1 de N»); lote y hora de impresión; filtros y buscador; se actualiza cada 30 s; al
   cerrar jornada avisa si quedó a medias (no bloquea). Por jornada: las cerradas se ven en Historial con el ícono de lista
-  (solo lectura). El botón es solo el ícono (sin texto).
+  (solo lectura; solo en las jornadas donde se usó). El botón es solo el ícono (sin texto).
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la
   conversación para no repetir. **Vista previa** no manda nada. ML corta mensajes largos y rechaza links de Facebook.
