@@ -1327,7 +1327,8 @@ cambió). Las ignoradas siguen viéndose en sus filtros. Si ZOOM no responde, se
 al volver a entrar. Solo guías ZOOM (TEALCA aún no da acceso a su rastreo). Estado ZOOM está solo dentro de Despachos
 (no en el Inicio de Automatizaciones).
 
-**Pasar lista (18-12-2026):** botón **Pasar lista** junto a **Cerrar jornada**, para usarlo entre imprimir y cerrar.
+**Pasar lista (18-12-2026):** botón con el **ícono de lista** (portapapeles con check) junto a **Cerrar jornada**, para
+usarlo entre imprimir y cerrar.
 Muestra los paquetes que **salen hoy** (las guías impresas de la jornada abierta, sin las que están en espera o canceladas
 ni las reimpresiones) **en el orden de las ventas**, con comprador, venta, guía, productos (la cantidad de 2 o más en negro)
 y la nota. Al armar cada paquete tocas el cuadro de la izquierda y queda **Empacado** con tu usuario y la hora (tocarlo otra
@@ -1336,11 +1337,11 @@ comprador** salen juntas en un recuadro amarillo («2 compras de …, revisa si 
 **Compra 1 de 2**, **2 de 2**… (cada compra es una fila aparte, con su venta y su guía). Cada paquete dice de qué **lote**
 salió y a qué hora se imprimió. Arriba: barra de
 avance, filtros **Todos / Sin marcar / Falta algo / Empacados** y buscador (comprador, venta, guía o producto). Se actualiza
-sola cada 30 segundos, así ves lo que marca otra persona del equipo. El botón dice cuántos van (ej. **12/30**) y lleva un
-punto naranja si hay alguno con falta. **No es obligatorio:** si nadie marca nada, todo funciona igual. Si la empezaste y
+sola cada 30 segundos, así ves lo que marca otra persona del equipo. Al pasar el mouse sobre el botón dice cuántos van
+(ej. 12 de 30 empacados); se pone verde cuando están todos y lleva un punto naranja si hay alguno con falta. **No es obligatorio:** si nadie marca nada, todo funciona igual. Si la empezaste y
 al **Cerrar jornada** quedan paquetes sin marcar o con falta, avisa antes («Revisar la lista» o «Cerrar igual»).
 La lista es **por jornada**, no por día: sigue ahí hasta que cierras la jornada, y la nueva empieza vacía. Las marcas no se
-borran: en **Historial**, cada jornada tiene el botón **Lista** para ver (solo lectura) qué se marcó, quién, a qué hora, qué
+borran: en **Historial**, cada jornada tiene el mismo **ícono de lista** (junto a Manifiestos) para ver (solo lectura) qué se marcó, quién, a qué hora, qué
 quedó con falta y cuántos se cerraron sin marcar.
 
 **Video:** «Despachos».
@@ -2380,7 +2381,8 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   Para contestarle al comprador: #guia o Rastreo en Mensajes.
 - **Pasar lista:** paquetes de la jornada abierta en orden de venta; check Empacado (usuario y hora) o Falta algo con nota;
   mismo comprador agrupado («Compra 1 de N»); lote y hora de impresión; filtros y buscador; se actualiza cada 30 s; al
-  cerrar jornada avisa si quedó a medias (no bloquea). Por jornada: las cerradas se ven en Historial → Lista (solo lectura).
+  cerrar jornada avisa si quedó a medias (no bloquea). Por jornada: las cerradas se ven en Historial con el ícono de lista
+  (solo lectura). El botón es solo el ícono (sin texto).
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la
   conversación para no repetir. **Vista previa** no manda nada. ML corta mensajes largos y rechaza links de Facebook.

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePrimera } from '@/lib/primera'
 import Link from '@/components/ui/Link'
 import { PageHeader, EmptyState, Pagination } from '@/components/ui'
+import { IconoLista } from '@/components/despachos/PasarLista'
 import { BotonManifiestos, manifiestosDe } from '@/components/despachos/Manifiestos'
 
 interface Jornada {
@@ -170,7 +171,8 @@ export default function DespachosHistorial({ inicial = null }: { inicial?: unkno
                       <span className="ml-auto flex flex-wrap items-center gap-2" onClick={e => e.stopPropagation()}>
                         {/* 18-12 (mig. 229): lo que se marcó en «Pasar lista» (cerrada = solo lectura; abierta = la lista viva). */}
                         <Link href={j.status === 'CERRADA' ? `/despachos/lista?jornada=${j.id}` : '/despachos/lista'}
-                          className="btn-secondary text-xs" title="Lo que se marcó en Pasar lista: empacados, con falta y sin marcar">Lista</Link>
+                          className="btn-secondary inline-flex items-center px-2 py-1 text-xs" title="Lista de la jornada: empacados, con falta y sin marcar"
+                          aria-label="Lista de la jornada"><IconoLista className="h-4 w-4" /></Link>
                         {j.status === 'CERRADA' && <BotonManifiestos jornadaId={j.id} transportistas={manifiestosDe(j)} />}
                       </span>
                     </div>

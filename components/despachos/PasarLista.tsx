@@ -23,6 +23,17 @@ const FILTROS: { k: Filtro; t: string }[] = [
   { k: 'todos', t: 'Todos' }, { k: 'sin', t: 'Sin marcar' }, { k: 'falta', t: 'Falta algo' }, { k: 'ok', t: 'Empacados' },
 ]
 
+/** Ícono de la lista (portapapeles con check): botón de Despachos y de Historial (18-12, solo ícono). */
+export function IconoLista({ className = 'h-[18px] w-[18px]' }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+      <rect x="9" y="3" width="6" height="4" rx="1" />
+      <path d="m9 14 2 2 4-4" />
+    </svg>
+  )
+}
+
 const hora = (s: string) => new Date(s).toLocaleTimeString('es-VE', { hour: 'numeric', minute: '2-digit' })
 const fechaHora = (s: string) => new Date(s).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit' })
 const transportista = (p: Paquete) => p.carrier === 'AGENCIA' ? (p.agencia ?? 'Agencia') : p.carrier

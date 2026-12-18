@@ -9,6 +9,7 @@ import Link from '@/components/ui/Link'
 import { EmptyState } from '@/components/ui'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { Nuevo } from '@/components/ui/Nuevo'
+import { IconoLista } from '@/components/despachos/PasarLista'
 import { useAvisos } from '@/components/layout/Avisos'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { BotonManifiestos, manifiestosDe, type TransportistaManifiesto } from '@/components/despachos/Manifiestos'
@@ -909,7 +910,8 @@ function ApartadosDelLote({ total, det }: { total: number; det?: { venta: string
   )
 }
 
-/** «Pasar lista» (18-12, mig. 229): marca cada paquete Empacado / Falta algo antes de cerrar la jornada. */
+/** «Pasar lista» (18-12, mig. 229): marca cada paquete Empacado / Falta algo antes de cerrar la jornada.
+ *  18-12 (el dueño): solo el ícono, sin texto (más sencillo); el avance va en el título al pasar el mouse. */
 function BotonPasarLista({ lista }: { lista?: { total: number; ok: number; falta: number } }) {
   const l = lista ?? { total: 0, ok: 0, falta: 0 }
   const usada = l.ok + l.falta > 0
@@ -919,13 +921,9 @@ function BotonPasarLista({ lista }: { lista?: { total: number; ok: number; falta
     : 'Pasar lista: marca cada paquete antes de cerrar la jornada'
   return (
     <Link href="/despachos/lista" title={titulo} aria-label={titulo}
-      className={`btn-secondary relative inline-flex items-center gap-1.5 text-sm ${completa ? 'border-lime-300 text-lime-800' : ''}`}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]">
-        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-        <rect x="9" y="3" width="6" height="4" rx="1" />
-        <path d="m9 14 2 2 4-4" />
-      </svg>
-      Pasar lista{usada && <span className="tabular-nums text-neutral-500">{l.ok}/{l.total}</span>}<Nuevo clave="pasar_lista" />
+      className={`btn-secondary relative inline-flex items-center gap-1.5 px-2.5 text-sm ${completa ? 'border-lime-300 text-lime-800' : ''}`}>
+      <IconoLista />
+      <Nuevo clave="pasar_lista" />
       {l.falta > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-orange-400 ring-2 ring-white" />}
     </Link>
   )
