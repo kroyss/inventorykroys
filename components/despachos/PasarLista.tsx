@@ -11,12 +11,12 @@ import { useVistoNuevo } from '@/components/ui/Nuevo'
 
 type Estado = 'ok' | 'falta' | null
 interface Paquete {
-  id: number; venta: string | null; guia: string | null; carrier: string; agencia: string | null; lote_id: number
+  id: number; venta: string | null; guia: string | null; carrier: string; agencia: string | null; lote_id: number; impresa_at: string
   fecha_venta: string; comprador: string | null; apodo: string | null; nota: string | null
   items: { producto: string; cantidad: number }[]
   lista_estado: Estado; lista_nota: string | null; lista_at: string | null; lista_por: string | null
 }
-export interface DatosLista { jornada: { id: number; opened_at: string } | null; paquetes: Paquete[] }
+export interface DatosLista { jornada: { id: number; opened_at: string; closed_at: string | null; status: 'ABIERTA' | 'CERRADA' } | null; paquetes: Paquete[] }
 
 type Filtro = 'todos' | 'sin' | 'falta' | 'ok'
 const FILTROS: { k: Filtro; t: string }[] = [
@@ -27,7 +27,7 @@ const hora = (s: string) => new Date(s).toLocaleTimeString('es-VE', { hour: 'num
 const fechaHora = (s: string) => new Date(s).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit' })
 const transportista = (p: Paquete) => p.carrier === 'AGENCIA' ? (p.agencia ?? 'Agencia') : p.carrier
 
-export default function PasarLista({ inicial }: { inicial: DatosLista | null }) {
+export default function PasarLista({ inicial, jornadaId = null }: { inicial: DatosLista | null; jornadaId?: string | null }) {
   useVistoNuevo('pasar_lista')
   const [data, setData] = useState<DatosLista | null>(inicial)
   const [error, setError] = useState<string | null>(null)
@@ -36,24 +36,28 @@ export default function PasarLista({ inicial }: { inicial: DatosLista | null }) 
   const [guardando, setGuardando] = useState<number | null>(null)
   const [notaDe, setNotaDe] = useState<{ id: number; texto: string } | null>(null)
   const editando = useRef(false)
+  const cerrada = useRef(inicial?.jornada?.status === 'CERRADA')
+  const soloLectura = data?.jornada?.status === 'CERRADA'
+  useEffect(() => { cerrada.current = soloLectura }, [soloLectura])
   useEffect(() => { editando.current = notaDe !== null || guardando !== null }, [notaDe, guardando])
 
   const cargar = useCallback(async () => {
     try {
-      const res = await fetch('/api/despachos/lista', { cache: 'no-store' })
+      const res = await fetch(jornadaId ? `/api/despachos/lista?jornada=${jornadaId}` : '/api/despachos/lista', { cache: 'no-store' })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) { setError(body.error ?? 'No se pudo cargar la lista. Vuelve a intentar.'); return }
       setData(body)
     } catch {
       setError('Sin conexión: no se pudo actualizar la lista.')
     }
-  }, [])
+  }, [jornadaId])
 
   // Dos personas pueden marcar a la vez: se relee cada 30 s (salvo mientras escribes una nota o se guarda algo).
   useEffect(() => {
     // Si el servidor no alcanzó a traerla (tarda más de 1,5 s), se pide apenas se abre la pantalla.
     const primera = inicial ? null : setTimeout(() => { void cargar() }, 0)
-    const t = setInterval(() => { if (!editando.current && document.visibilityState === 'visible') void cargar() }, 30_000)
+    // Una jornada cerrada ya no cambia: no se relee.
+    const t = setInterval(() => { if (!cerrada.current && !editando.current && document.visibilityState === 'visible') void cargar() }, 30_000)
     return () => { clearInterval(t); if (primera) clearTimeout(primera) }
   }, [cargar, inicial])
 
@@ -86,6 +90,24 @@ export default function PasarLista({ inicial }: { inicial: DatosLista | null }) 
 
   // Número en el orden de las ventas (el mismo aunque se filtre) y grupos por comprador con más de una venta.
   const numero = useMemo(() => new Map(paquetes.map((p, i) => [p.id, i + 1])), [paquetes])
+  // «Compra 1 de 3» dentro del recuadro del mismo comprador (por venta, en el orden de las ventas).
+  const compraDe = useMemo(() => {
+    const clave = (p: Paquete) => (p.apodo ?? p.comprador ?? '').trim().toLowerCase()
+    const orden = new Map<string, string[]>()
+    for (const p of paquetes) {
+      const k = clave(p); if (!k) continue
+      const v = p.venta ?? String(p.id)
+      if (!orden.has(k)) orden.set(k, [])
+      if (!orden.get(k)!.includes(v)) orden.get(k)!.push(v)
+    }
+    const out = new Map<number, string>()
+    for (const p of paquetes) {
+      const lista = orden.get(clave(p))
+      if (lista && lista.length > 1) out.set(p.id, `Compra ${lista.indexOf(p.venta ?? String(p.id)) + 1} de ${lista.length}`)
+    }
+    return out
+  }, [paquetes])
+
   const bloques = useMemo(() => {
     const clave = (p: Paquete) => (p.apodo ?? p.comprador ?? '').trim().toLowerCase()
     const ventas = new Map<string, Set<string>>()
@@ -119,18 +141,21 @@ export default function PasarLista({ inicial }: { inicial: DatosLista | null }) 
   return (
     <div className="space-y-4">
       <EncabezadoInfo
-        title="Pasar lista"
+        title={soloLectura ? `Lista de la jornada #${data?.jornada?.id}` : 'Pasar lista'}
         info={<>
           <li>Aquí están los paquetes que <b className="font-medium text-neutral-800">salen hoy</b>: las guías impresas de la jornada abierta, en el orden de las ventas. No entran las que están en espera o canceladas ni las reimpresiones.</li>
           <li>Al armar cada paquete, toca el cuadro de la izquierda: queda <b className="font-medium text-neutral-800">Empacado</b> con tu usuario y la hora. Si le falta algo, toca <b className="font-medium text-neutral-800">Falta algo</b> y escribe qué falta.</li>
           <li>Las compras del <b className="font-medium text-neutral-800">mismo comprador</b> salen juntas en un recuadro amarillo: revisa si van en un solo paquete.</li>
           <li>No es obligatorio. Si empezaste la lista y al <b className="font-medium text-neutral-800">cerrar la jornada</b> queda algo sin marcar o con falta, el sistema te avisa antes (puedes cerrar igual).</li>
           <li>Se actualiza sola cada 30 segundos, así ves lo que marca otra persona del equipo.</li>
+          <li>Cada paquete dice de qué <b className="font-medium text-neutral-800">lote</b> salió y a qué hora se imprimió. La lista de una jornada ya cerrada se ve desde <b className="font-medium text-neutral-800">Historial</b> (botón Lista), solo para consultar.</li>
         </>}
         subtitle={data?.jornada
-          ? `Jornada abierta desde ${fechaHora(data.jornada.opened_at)} · ${ok} de ${total} empacados${falta ? ` · ${falta} con falta` : ''}`
+          ? `${soloLectura && data.jornada.closed_at ? `Cerrada el ${fechaHora(data.jornada.closed_at)} (solo lectura)` : `Jornada abierta desde ${fechaHora(data.jornada.opened_at)}`} · ${ok} de ${total} empacados${falta ? ` · ${falta} con falta` : ''}`
           : undefined}
-        actions={<Link href="/despachos" className="btn-secondary text-sm">Volver a Despachos</Link>}
+        actions={jornadaId
+          ? <Link href="/despachos/historial" className="btn-secondary text-sm">Volver al Historial</Link>
+          : <Link href="/despachos" className="btn-secondary text-sm">Volver a Despachos</Link>}
       />
 
       {error && <div role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
@@ -145,7 +170,8 @@ export default function PasarLista({ inicial }: { inicial: DatosLista | null }) 
             <div className="h-2 overflow-hidden rounded-full bg-neutral-100" aria-hidden="true">
               <div className={`h-full rounded-full transition-all ${ok === total ? 'bg-lime-500' : 'bg-neutral-800'}`} style={{ width: `${pct}%` }} />
             </div>
-            {ok === total && <p className="text-sm font-medium text-lime-800">Todos los paquetes están empacados. Ya puedes cerrar la jornada.</p>}
+            {ok === total && !soloLectura && <p className="text-sm font-medium text-lime-800">Todos los paquetes están empacados. Ya puedes cerrar la jornada.</p>}
+            {soloLectura && sin > 0 && <p className="text-sm text-neutral-600">{sin} paquete{sin === 1 ? '' : 's'} se cerraron sin marcar.</p>}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -174,6 +200,7 @@ export default function PasarLista({ inicial }: { inicial: DatosLista | null }) 
                 {bloques.map(b => {
                   const filas = b.filas.map(p => (
                     <FilaPaquete key={p.id} p={p} n={numero.get(p.id) ?? 0} guardando={guardando === p.id}
+                      compra={compraDe.get(p.id) ?? null} soloLectura={soloLectura}
                       nota={notaDe?.id === p.id ? notaDe.texto : null}
                       onCheck={() => marcar(p, p.lista_estado === 'ok' ? null : 'ok')}
                       onFalta={() => setNotaDe({ id: p.id, texto: p.lista_nota ?? '' })}
@@ -202,8 +229,8 @@ export default function PasarLista({ inicial }: { inicial: DatosLista | null }) 
   )
 }
 
-function FilaPaquete({ p, n, guardando, nota, onCheck, onFalta, onNota, onGuardarNota, onCancelarNota, onQuitarFalta }: {
-  p: Paquete; n: number; guardando: boolean; nota: string | null
+function FilaPaquete({ p, n, compra, soloLectura, guardando, nota, onCheck, onFalta, onNota, onGuardarNota, onCancelarNota, onQuitarFalta }: {
+  p: Paquete; n: number; compra: string | null; soloLectura: boolean; guardando: boolean; nota: string | null
   onCheck: () => void; onFalta: () => void; onNota: (t: string) => void
   onGuardarNota: () => void; onCancelarNota: () => void; onQuitarFalta: () => void
 }) {
@@ -212,7 +239,7 @@ function FilaPaquete({ p, n, guardando, nota, onCheck, onFalta, onNota, onGuarda
   const marco = p.lista_at ? `${p.lista_por ?? '—'} · ${hora(p.lista_at)}` : null
   return (
     <div className={`flex gap-3 rounded-xl border bg-white p-3 shadow-sm transition ${ok ? 'border-lime-300 bg-lime-50/50' : falta ? 'border-orange-300' : 'border-neutral-200'}`}>
-      <button type="button" onClick={onCheck} disabled={guardando}
+      <button type="button" onClick={onCheck} disabled={guardando || soloLectura}
         aria-pressed={ok} aria-label={ok ? `Quitar Empacado de la venta ${p.venta ?? ''}` : `Marcar Empacado la venta ${p.venta ?? ''}`}
         title={ok ? 'Quitar la marca' : 'Marcar como empacado'}
         className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 transition disabled:opacity-50 ${ok
@@ -225,9 +252,11 @@ function FilaPaquete({ p, n, guardando, nota, onCheck, onFalta, onNota, onGuarda
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="text-xs tabular-nums text-neutral-400">#{n}</span>
+          {compra && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">{compra}</span>}
           <span className="font-medium text-neutral-900">{p.comprador ?? p.apodo ?? 'Sin nombre'}</span>
           <span className="text-xs text-neutral-500">Venta {p.venta ?? '—'} · {transportista(p)} {p.guia ?? ''}</span>
         </div>
+        <p className="text-[11px] text-neutral-400">Lote #{p.lote_id} · impresa {fechaHora(p.impresa_at)}</p>
         <ul className="text-sm text-neutral-700">
           {p.items.map((i, k) => (
             <li key={k}>
@@ -254,14 +283,16 @@ function FilaPaquete({ p, n, guardando, nota, onCheck, onFalta, onNota, onGuarda
           <div className="flex flex-wrap items-center gap-2 pt-0.5 text-sm">
             <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800">Falta algo</span>
             <span className="text-orange-900">{p.lista_nota ?? 'sin detalle'}</span>
-            <button type="button" onClick={onFalta} className="text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-800">Editar</button>
-            <button type="button" onClick={onQuitarFalta} disabled={guardando} className="text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-800">Quitar</button>
+            {!soloLectura && <>
+              <button type="button" onClick={onFalta} className="text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-800">Editar</button>
+              <button type="button" onClick={onQuitarFalta} disabled={guardando} className="text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-800">Quitar</button>
+            </>}
           </div>
         ) : null}
         {marco && <p className="text-[11px] text-neutral-400">{ok ? 'Empacado' : 'Marcado'} por {marco}</p>}
       </div>
 
-      {!ok && !falta && nota === null && (
+      {!ok && !falta && nota === null && !soloLectura && (
         <button type="button" onClick={onFalta} className="btn-secondary h-fit shrink-0 px-2.5 py-1 text-xs">Falta algo</button>
       )}
     </div>

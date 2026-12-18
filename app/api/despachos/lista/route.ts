@@ -12,20 +12,25 @@ import { despachosForbidden } from '@/lib/despachos'
 
 const VENTA_NUM = `CASE WHEN e.venta ~ '^[0-9]{1,18}$' THEN e.venta::bigint END`
 
-/** GET /api/despachos/lista — paquetes de la jornada abierta, en el orden de las ventas. */
-export async function GET() {
+/** GET /api/despachos/lista[?jornada=ID] — paquetes de la jornada abierta (o de una cerrada, para verla desde
+ *  Historial; 18-12: solo lectura), en el orden de las ventas. */
+export async function GET(req: NextRequest) {
   const { session, db } = await getSessionDb()
   if (!session || !db) return unauthorized()
   const denied = despachosForbidden(session)
   if (denied) return denied
 
   try {
+    const pedida = req.nextUrl.searchParams.get('jornada') ?? null
+    if (pedida !== null && !/^\d{1,9}$/.test(pedida)) return NextResponse.json({ error: 'Jornada inválida' }, { status: 400 })
     const { rows: [jornada] } = await db.query(
-      `SELECT id, opened_at FROM despacho_jornadas WHERE status = 'ABIERTA'`)
+      `SELECT id, opened_at, closed_at, status FROM despacho_jornadas
+       WHERE ${pedida ? 'id = $1' : `status = 'ABIERTA'`}`, pedida ? [pedida] : [])
+    if (pedida && !jornada) return NextResponse.json({ error: 'No se encontró esa jornada' }, { status: 404 })
     if (!jornada) return NextResponse.json({ jornada: null, paquetes: [] })
 
     const { rows } = await db.query(
-      `SELECT e.id, e.venta, e.guia, e.carrier, e.agencia, l.id AS lote_id,
+      `SELECT e.id, e.venta, e.guia, e.carrier, e.agencia, l.id AS lote_id, l.generated_at AS impresa_at,
               COALESCE(o.fecha, s.created_at, l.generated_at) AS fecha_venta,
               COALESCE(NULLIF(o.comprador_nombre, ''), NULLIF(e.destinatario, ''), s.customer_name, o.comprador) AS comprador,
               COALESCE(o.comprador, s.customer_name, NULLIF(e.destinatario, '')) AS apodo,

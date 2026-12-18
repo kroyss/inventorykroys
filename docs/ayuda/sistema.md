@@ -1332,11 +1332,16 @@ Muestra los paquetes que **salen hoy** (las guías impresas de la jornada abiert
 ni las reimpresiones) **en el orden de las ventas**, con comprador, venta, guía, productos (la cantidad de 2 o más en negro)
 y la nota. Al armar cada paquete tocas el cuadro de la izquierda y queda **Empacado** con tu usuario y la hora (tocarlo otra
 vez lo desmarca). Si le falta algo, **Falta algo** y escribes qué falta (se edita o se quita). Las compras del **mismo
-comprador** salen juntas en un recuadro amarillo («2 compras de …, revisa si van en un solo paquete»). Arriba: barra de
+comprador** salen juntas en un recuadro amarillo («2 compras de …, revisa si van en un solo paquete») y cada una dice
+**Compra 1 de 2**, **2 de 2**… (cada compra es una fila aparte, con su venta y su guía). Cada paquete dice de qué **lote**
+salió y a qué hora se imprimió. Arriba: barra de
 avance, filtros **Todos / Sin marcar / Falta algo / Empacados** y buscador (comprador, venta, guía o producto). Se actualiza
 sola cada 30 segundos, así ves lo que marca otra persona del equipo. El botón dice cuántos van (ej. **12/30**) y lleva un
 punto naranja si hay alguno con falta. **No es obligatorio:** si nadie marca nada, todo funciona igual. Si la empezaste y
 al **Cerrar jornada** quedan paquetes sin marcar o con falta, avisa antes («Revisar la lista» o «Cerrar igual»).
+La lista es **por jornada**, no por día: sigue ahí hasta que cierras la jornada, y la nueva empieza vacía. Las marcas no se
+borran: en **Historial**, cada jornada tiene el botón **Lista** para ver (solo lectura) qué se marcó, quién, a qué hora, qué
+quedó con falta y cuántos se cerraron sin marcar.
 
 **Video:** «Despachos».
 
@@ -2374,7 +2379,8 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   «Ignorar novedades y devoluciones» hasta que aparezcan nuevas. Tocar una guía muestra su recorrido, Actualizar y Ver en ZOOM.
   Para contestarle al comprador: #guia o Rastreo en Mensajes.
 - **Pasar lista:** paquetes de la jornada abierta en orden de venta; check Empacado (usuario y hora) o Falta algo con nota;
-  mismo comprador agrupado; filtros y buscador; se actualiza cada 30 s; al cerrar jornada avisa si quedó a medias (no bloquea).
+  mismo comprador agrupado («Compra 1 de N»); lote y hora de impresión; filtros y buscador; se actualiza cada 30 s; al
+  cerrar jornada avisa si quedó a medias (no bloquea). Por jornada: las cerradas se ven en Historial → Lista (solo lectura).
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la
   conversación para no repetir. **Vista previa** no manda nada. ML corta mensajes largos y rechaza links de Facebook.

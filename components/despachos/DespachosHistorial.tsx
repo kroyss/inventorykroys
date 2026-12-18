@@ -167,7 +167,10 @@ export default function DespachosHistorial({ inicial = null }: { inicial?: unkno
                       {j.status === 'ABIERTA' && <span className="px-2 py-0.5 rounded-full text-[10px] bg-sky-100 text-sky-800">En curso</span>}
                       <span className="text-neutral-600">{j.envios} envío(s) · {j.lotes} lote(s)</span>
                       <span className="text-xs text-neutral-400">{j.closed_by ?? j.opened_by ?? ''}</span>
-                      <span className="ml-auto" onClick={e => e.stopPropagation()}>
+                      <span className="ml-auto flex flex-wrap items-center gap-2" onClick={e => e.stopPropagation()}>
+                        {/* 18-12 (mig. 229): lo que se marcó en «Pasar lista» (cerrada = solo lectura; abierta = la lista viva). */}
+                        <Link href={j.status === 'CERRADA' ? `/despachos/lista?jornada=${j.id}` : '/despachos/lista'}
+                          className="btn-secondary text-xs" title="Lo que se marcó en Pasar lista: empacados, con falta y sin marcar">Lista</Link>
                         {j.status === 'CERRADA' && <BotonManifiestos jornadaId={j.id} transportistas={manifiestosDe(j)} />}
                       </span>
                     </div>
