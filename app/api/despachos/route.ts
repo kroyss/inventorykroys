@@ -13,7 +13,7 @@ export async function GET() {
   if (denied) return denied
 
   try {
-    const [abierta, lotes, pendientes, cerradas] = await Promise.all([
+    const [abierta, lotes, pendientes, cerradas, lista] = await Promise.all([
       db.query(
         `SELECT j.id, j.opened_at, u.username AS opened_by
          FROM despacho_jornadas j LEFT JOIN users u ON u.id = j.opened_by
@@ -68,12 +68,22 @@ export async function GET() {
          WHERE j.status = 'CERRADA'
          ORDER BY j.closed_at DESC
          LIMIT 15`),
+      // 18-12 (mig. 229): «Pasar lista» de la jornada abierta (mismos paquetes que /api/despachos/lista).
+      db.query(
+        `SELECT COUNT(*)::int AS total,
+                COUNT(*) FILTER (WHERE e.lista_estado = 'ok')::int AS ok,
+                COUNT(*) FILTER (WHERE e.lista_estado = 'falta')::int AS falta
+         FROM despacho_etiquetas e
+         JOIN despacho_lotes l ON l.id = e.lote_id AND l.status = 'GENERADO'
+         JOIN despacho_jornadas j ON j.id = l.jornada_id AND j.status = 'ABIERTA'
+         WHERE e.impresa AND e.apartado IS NULL AND NOT e.reimpresion`),
     ])
 
     const jornada = abierta.rows[0]
       ? {
           ...abierta.rows[0],
           lotes: lotes.rows,
+          lista: lista.rows[0] ?? { total: 0, ok: 0, falta: 0 },
           total_envios: lotes.rows.reduce((s, l) => s + (l.label_count ?? 0) - (l.apartados ?? 0) - (l.entregas ?? 0), 0),
         }
       : null

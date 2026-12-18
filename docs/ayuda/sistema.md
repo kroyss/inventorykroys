@@ -1103,7 +1103,7 @@ banco, no el que escribió el comprador.
 
 ## 9. Despachos (Automatizaciones → Despachos) · Venezuela
 
-*Cómo lo pregunta la gente:* etiquetas, imprimir guías, guías ZOOM, guías TEALCA, PDF de MercadoEnvíos, 4 por hoja, impresora térmica, etiqueta 10x15, 4x6, una por hoja, lote, jornada, manifiesto, apartar, en espera, cancelar envío.
+*Cómo lo pregunta la gente:* pasar lista, checklist de paquetes, qué salió, paquete duplicado, se me olvidó un paquete, etiquetas, imprimir guías, guías ZOOM, guías TEALCA, PDF de MercadoEnvíos, 4 por hoja, impresora térmica, etiqueta 10x15, 4x6, una por hoja, lote, jornada, manifiesto, apartar, en espera, cancelar envío.
 
 Imprime las etiquetas de MercadoEnvíos (ZOOM / TEALCA) **4 por hoja A4** o **una por etiqueta en impresora térmica
 (10 × 15 cm)**, con la cantidad y la nota de cada paquete,
@@ -1324,7 +1324,19 @@ de Despachos lleva un punto **rojo** si hay devoluciones y **naranja** si no hay
 los últimos 30 días). Si ya las viste y no quieres el punto, en Estado ZOOM toca **Ignorar novedades y devoluciones** (pide
 confirmar): el punto se quita y vuelve a salir solo si aparece una novedad o devolución nueva (una guía nueva, o una cuyo estado en ZOOM
 cambió). Las ignoradas siguen viéndose en sus filtros. Si ZOOM no responde, se avisa cuántas guías no se pudieron consultar y se reintentan
-al volver a entrar. Solo guías ZOOM (TEALCA aún no da acceso a su rastreo).
+al volver a entrar. Solo guías ZOOM (TEALCA aún no da acceso a su rastreo). Estado ZOOM está solo dentro de Despachos
+(no en el Inicio de Automatizaciones).
+
+**Pasar lista (18-12-2026):** botón **Pasar lista** junto a **Cerrar jornada**, para usarlo entre imprimir y cerrar.
+Muestra los paquetes que **salen hoy** (las guías impresas de la jornada abierta, sin las que están en espera o canceladas
+ni las reimpresiones) **en el orden de las ventas**, con comprador, venta, guía, productos (la cantidad de 2 o más en negro)
+y la nota. Al armar cada paquete tocas el cuadro de la izquierda y queda **Empacado** con tu usuario y la hora (tocarlo otra
+vez lo desmarca). Si le falta algo, **Falta algo** y escribes qué falta (se edita o se quita). Las compras del **mismo
+comprador** salen juntas en un recuadro amarillo («2 compras de …, revisa si van en un solo paquete»). Arriba: barra de
+avance, filtros **Todos / Sin marcar / Falta algo / Empacados** y buscador (comprador, venta, guía o producto). Se actualiza
+sola cada 30 segundos, así ves lo que marca otra persona del equipo. El botón dice cuántos van (ej. **12/30**) y lleva un
+punto naranja si hay alguno con falta. **No es obligatorio:** si nadie marca nada, todo funciona igual. Si la empezaste y
+al **Cerrar jornada** quedan paquetes sin marcar o con falta, avisa antes («Revisar la lista» o «Cerrar igual»).
 
 **Video:** «Despachos».
 
@@ -2354,12 +2366,15 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   etiqueta y **Generar PDF** (4 por hoja A4, o 1 por página en «Térmica 10×15», se recuerda en el equipo; imprimir a «Tamaño real»). Una guía impresa no sale dos veces («Ya impresa»);
   **En espera** la aparta. Al final del día, **Cerrar jornada** → Manifiesto por transportista (y cola del Reportador); no baja nada solo: cada jornada cerrada tiene su botón **Manifiestos** para bajarlos. **Otra agencia** (MRW, Domesa…) se
   crea desde Mensajes y entra con su etiqueta y su manifiesto propio. **Estado ZOOM** (16-12): el estado en ZOOM de cada
-  guía impresa (se consulta al entrar), filtros por estado y el recorrido de cada guía.
+  guía impresa (se consulta al entrar), filtros por estado y el recorrido de cada guía. **Pasar lista** (18-12): junto a
+  Cerrar jornada, marca cada paquete Empacado o Falta algo antes de cerrar.
 - **Estado ZOOM:** guías ZOOM de los últimos 30 días con su estado en ZOOM, consultado al momento cada vez que se entra
   (solo las que no se entregaron, por tandas con avance). Sin procesar = ZOOM aún no recibe el paquete; Con novedad =
   retraso o retenido; Devueltos aparte. Punto rojo (devoluciones) / naranja (novedades) en el botón de Despachos, con
   «Ignorar novedades y devoluciones» hasta que aparezcan nuevas. Tocar una guía muestra su recorrido, Actualizar y Ver en ZOOM.
   Para contestarle al comprador: #guia o Rastreo en Mensajes.
+- **Pasar lista:** paquetes de la jornada abierta en orden de venta; check Empacado (usuario y hora) o Falta algo con nota;
+  mismo comprador agrupado; filtros y buscador; se actualiza cada 30 s; al cerrar jornada avisa si quedó a medias (no bloquea).
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la
   conversación para no repetir. **Vista previa** no manda nada. ML corta mensajes largos y rechaza links de Facebook.

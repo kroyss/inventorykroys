@@ -47,6 +47,8 @@ export const NUEVOS = {
   // 16-12 tarde: el botón pasó a «👁 ZOOM»; clave nueva para que la marca vuelva a salir hasta el primer clic.
   zoom_despachos: '2027-01-16',
   rastreo_mensajes: '2027-01-16',
+  // 18-12 (mig. 229): Despachos → «Pasar lista» (hasta el primer clic).
+  pasar_lista: '2027-01-18',
 } as const
 export type ClaveNuevo = keyof typeof NUEVOS
 

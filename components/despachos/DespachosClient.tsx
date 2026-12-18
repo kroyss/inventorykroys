@@ -3,6 +3,7 @@ import { AvisoEnEspera, BotonEnEspera, PanelEnEspera, useEnEspera, type Apartado
 import { PanelRetiros } from '@/components/despachos/Retiros'
 import PrimeraJornada from '@/components/despachos/PrimeraJornada'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { usePrimera } from '@/lib/primera'
 import Link from '@/components/ui/Link'
 import { EmptyState } from '@/components/ui'
@@ -57,7 +58,9 @@ interface LoteGenerado { id: number; generated_at: string; label_count: number; 
   ya_impreso: boolean; apartados: number
   apartados_det?: { venta: string | null; tipo: 'espera' | 'cancelado' | 'enviada'; quien: string | null }[] }   // ya_impreso: "Sale en el próximo manifiesto" de un apartado de otra jornada (sin PDF)
 interface Overview {
-  jornada: { id: number; opened_at: string; opened_by: string | null; lotes: LoteGenerado[]; total_envios: number } | null
+  jornada: { id: number; opened_at: string; opened_by: string | null; lotes: LoteGenerado[]; total_envios: number
+    /** 18-12 (mig. 229): «Pasar lista»: paquetes que salen hoy, empacados y con falta. */
+    lista?: { total: number; ok: number; falta: number } } | null
   pendientes: { id: number; created_at: string; created_by: string | null; etiquetas: number }[]
   cerradas: {
     id: number; opened_at: string; closed_at: string; total_envios: number; lotes: number
@@ -129,6 +132,7 @@ export interface DespachosInicial { ov: Overview | null; lotes: LoteDetalle[] | 
 
 export default function DespachosClient({ isAdmin, reportador, desdeML = false, conInventario = false, inicial = null }: { isAdmin: boolean; reportador: boolean; desdeML?: boolean; conInventario?: boolean; inicial?: DespachosInicial | null }) {
   const confirm = useConfirm()
+  const router = useRouter()
   const [data, setData]         = useState<Overview | null>(null)
   const [lotes, setLotes]       = useState<Record<number, LoteDetalle>>({})
   const [busy, setBusy]         = useState<string | null>(null)
@@ -330,6 +334,21 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
   }
 
   const cerrarJornada = async (forzar = false): Promise<void> => {
+    // 18-12 (mig. 229): si usaron «Pasar lista» y quedó algo sin marcar o con falta, se avisa antes (no bloquea).
+    const lista = data?.jornada?.lista
+    if (!forzar && lista && lista.ok + lista.falta > 0 && (lista.ok < lista.total)) {
+      const sinMarcar = lista.total - lista.ok - lista.falta
+      const partes = [
+        sinMarcar > 0 ? `${sinMarcar} paquete${sinMarcar === 1 ? '' : 's'} sin marcar` : null,
+        lista.falta > 0 ? `${lista.falta} con «Falta algo»` : null,
+      ].filter(Boolean).join(' y ')
+      const ir = await confirm({
+        title: 'La lista no está completa',
+        message: `En «Pasar lista» hay ${partes}. ¿Los revisas antes de cerrar? Si cierras igual, salen en el manifiesto como cualquier otro.`,
+        confirmText: 'Revisar la lista', cancelText: 'Cerrar igual',
+      })
+      if (ir) { router.push('/despachos/lista'); return }
+    }
     if (!forzar && !await confirm({
       title: 'Cerrar jornada',
       message: `Se genera el manifiesto (uno por transportista: Zoom / Tealca / cada agencia) con los ${data?.jornada?.total_envios ?? 0} envíos de la jornada y se cierra. No se baja nada solo: los manifiestos quedan guardados y los bajas con «Manifiestos» cuando los necesites.`,
@@ -457,9 +476,13 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-neutral-100">
           <h2 className="text-sm font-semibold text-neutral-800">Lotes impresos de la jornada</h2>
           {data.jornada && data.jornada.lotes.length > 0 && (
-            <button onClick={() => cerrarJornada()} disabled={busy === 'cerrar'} className="btn-primary text-sm">
-              {busy === 'cerrar' ? 'Generando…' : `Cerrar jornada → Manifiesto (${data.jornada.total_envios})`}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* 18-12 (mig. 229): entre imprimir y cerrar se pasa lista de los paquetes (opcional). */}
+              <BotonPasarLista lista={data.jornada.lista} />
+              <button onClick={() => cerrarJornada()} disabled={busy === 'cerrar'} className="btn-primary text-sm">
+                {busy === 'cerrar' ? 'Generando…' : `Cerrar jornada → Manifiesto (${data.jornada.total_envios})`}
+              </button>
+            </div>
           )}
         </div>
         {!data.jornada || data.jornada.lotes.length === 0
@@ -883,6 +906,28 @@ function ApartadosDelLote({ total, det }: { total: number; det?: { venta: string
       {esp.length > 0 && <div className="text-amber-700">⏸ {esp.length} en espera (no sale{esp.length === 1 ? '' : 'n'} hasta liberarla{s(esp.length)})</div>}
       {env.length > 0 && <div className="text-neutral-500">{env.length} ya enviada{s(env.length)} por fuera</div>}
     </div>
+  )
+}
+
+/** «Pasar lista» (18-12, mig. 229): marca cada paquete Empacado / Falta algo antes de cerrar la jornada. */
+function BotonPasarLista({ lista }: { lista?: { total: number; ok: number; falta: number } }) {
+  const l = lista ?? { total: 0, ok: 0, falta: 0 }
+  const usada = l.ok + l.falta > 0
+  const completa = usada && l.ok === l.total
+  const titulo = usada
+    ? `Pasar lista: ${l.ok} de ${l.total} empacados${l.falta ? `, ${l.falta} con falta` : ''}`
+    : 'Pasar lista: marca cada paquete antes de cerrar la jornada'
+  return (
+    <Link href="/despachos/lista" title={titulo} aria-label={titulo}
+      className={`btn-secondary relative inline-flex items-center gap-1.5 text-sm ${completa ? 'border-lime-300 text-lime-800' : ''}`}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px]">
+        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+        <rect x="9" y="3" width="6" height="4" rx="1" />
+        <path d="m9 14 2 2 4-4" />
+      </svg>
+      Pasar lista{usada && <span className="tabular-nums text-neutral-500">{l.ok}/{l.total}</span>}<Nuevo clave="pasar_lista" />
+      {l.falta > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-orange-400 ring-2 ring-white" />}
+    </Link>
   )
 }
 

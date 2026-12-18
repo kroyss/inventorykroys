@@ -1,0 +1,269 @@
+'use client'
+// Despachos → «Pasar lista» (18-12-2026, mig. 229) [VE]. Pedido de una clienta con mucho volumen y dos personas en la
+// tienda: antes de cerrar la jornada se marca cada paquete impreso, en el orden de las ventas: Empacado o Falta algo
+// (con nota), con quién y a qué hora. Las compras del mismo comprador salen juntas para revisar si van en un solo
+// paquete. No es obligatorio: si nadie marca, Despachos funciona igual (solo avisa al cerrar si la lista quedó a medias).
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from '@/components/ui/Link'
+import { EmptyState } from '@/components/ui'
+import { EncabezadoInfo } from '@/components/ui/Info'
+import { useVistoNuevo } from '@/components/ui/Nuevo'
+
+type Estado = 'ok' | 'falta' | null
+interface Paquete {
+  id: number; venta: string | null; guia: string | null; carrier: string; agencia: string | null; lote_id: number
+  fecha_venta: string; comprador: string | null; apodo: string | null; nota: string | null
+  items: { producto: string; cantidad: number }[]
+  lista_estado: Estado; lista_nota: string | null; lista_at: string | null; lista_por: string | null
+}
+export interface DatosLista { jornada: { id: number; opened_at: string } | null; paquetes: Paquete[] }
+
+type Filtro = 'todos' | 'sin' | 'falta' | 'ok'
+const FILTROS: { k: Filtro; t: string }[] = [
+  { k: 'todos', t: 'Todos' }, { k: 'sin', t: 'Sin marcar' }, { k: 'falta', t: 'Falta algo' }, { k: 'ok', t: 'Empacados' },
+]
+
+const hora = (s: string) => new Date(s).toLocaleTimeString('es-VE', { hour: 'numeric', minute: '2-digit' })
+const fechaHora = (s: string) => new Date(s).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit' })
+const transportista = (p: Paquete) => p.carrier === 'AGENCIA' ? (p.agencia ?? 'Agencia') : p.carrier
+
+export default function PasarLista({ inicial }: { inicial: DatosLista | null }) {
+  useVistoNuevo('pasar_lista')
+  const [data, setData] = useState<DatosLista | null>(inicial)
+  const [error, setError] = useState<string | null>(null)
+  const [filtro, setFiltro] = useState<Filtro>('todos')
+  const [buscar, setBuscar] = useState('')
+  const [guardando, setGuardando] = useState<number | null>(null)
+  const [notaDe, setNotaDe] = useState<{ id: number; texto: string } | null>(null)
+  const editando = useRef(false)
+  useEffect(() => { editando.current = notaDe !== null || guardando !== null }, [notaDe, guardando])
+
+  const cargar = useCallback(async () => {
+    try {
+      const res = await fetch('/api/despachos/lista', { cache: 'no-store' })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) { setError(body.error ?? 'No se pudo cargar la lista. Vuelve a intentar.'); return }
+      setData(body)
+    } catch {
+      setError('Sin conexión: no se pudo actualizar la lista.')
+    }
+  }, [])
+
+  // Dos personas pueden marcar a la vez: se relee cada 30 s (salvo mientras escribes una nota o se guarda algo).
+  useEffect(() => {
+    // Si el servidor no alcanzó a traerla (tarda más de 1,5 s), se pide apenas se abre la pantalla.
+    const primera = inicial ? null : setTimeout(() => { void cargar() }, 0)
+    const t = setInterval(() => { if (!editando.current && document.visibilityState === 'visible') void cargar() }, 30_000)
+    return () => { clearInterval(t); if (primera) clearTimeout(primera) }
+  }, [cargar, inicial])
+
+  const marcar = async (p: Paquete, estado: Estado, nota?: string) => {
+    setGuardando(p.id); setError(null)
+    try {
+      const res = await fetch('/api/despachos/lista', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: p.id, estado, ...(nota !== undefined ? { nota } : {}) }),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) { setError(body.error ?? 'No se guardó la marca. Vuelve a intentar.'); return false }
+      setData(d => d && { ...d, paquetes: d.paquetes.map(x => x.id === p.id
+        ? { ...x, lista_estado: body.lista_estado, lista_nota: body.lista_nota, lista_at: body.lista_at, lista_por: body.lista_por } : x) })
+      return true
+    } catch {
+      setError('Sin conexión: la marca no se guardó. Vuelve a intentar.')
+      return false
+    } finally {
+      setGuardando(null)
+    }
+  }
+
+  const paquetes = useMemo(() => data?.paquetes ?? [], [data])
+  const total = paquetes.length
+  const ok = paquetes.filter(p => p.lista_estado === 'ok').length
+  const falta = paquetes.filter(p => p.lista_estado === 'falta').length
+  const sin = total - ok - falta
+  const conteo: Record<Filtro, number> = { todos: total, sin, falta, ok }
+
+  // Número en el orden de las ventas (el mismo aunque se filtre) y grupos por comprador con más de una venta.
+  const numero = useMemo(() => new Map(paquetes.map((p, i) => [p.id, i + 1])), [paquetes])
+  const bloques = useMemo(() => {
+    const clave = (p: Paquete) => (p.apodo ?? p.comprador ?? '').trim().toLowerCase()
+    const ventas = new Map<string, Set<string>>()
+    for (const p of paquetes) {
+      const k = clave(p); if (!k) continue
+      if (!ventas.has(k)) ventas.set(k, new Set())
+      ventas.get(k)!.add(p.venta ?? String(p.id))
+    }
+    const q = buscar.trim().toLowerCase()
+    const pasa = (p: Paquete) =>
+      (filtro === 'todos' || (filtro === 'sin' ? !p.lista_estado : p.lista_estado === filtro)) &&
+      (!q || [p.comprador, p.apodo, p.venta, p.guia, ...p.items.map(i => i.producto)].some(v => v?.toLowerCase().includes(q)))
+    const out: { clave: string; grupo: boolean; filas: Paquete[] }[] = []
+    const vistos = new Map<string, number>()
+    for (const p of paquetes) {
+      const k = clave(p)
+      const grupo = !!k && (ventas.get(k)?.size ?? 0) > 1
+      if (grupo && vistos.has(k)) { out[vistos.get(k)!].filas.push(p); continue }
+      if (grupo) vistos.set(k, out.length)
+      out.push({ clave: grupo ? k : `p${p.id}`, grupo, filas: [p] })
+    }
+    return out.map(b => ({ ...b, todas: b.filas, filas: b.filas.filter(pasa) })).filter(b => b.filas.length > 0)
+  }, [paquetes, filtro, buscar])
+
+  const guardarNota = async (p: Paquete) => {
+    if (!notaDe) return
+    if (await marcar(p, 'falta', notaDe.texto)) setNotaDe(null)
+  }
+
+  const pct = total ? Math.round((ok / total) * 100) : 0
+  return (
+    <div className="space-y-4">
+      <EncabezadoInfo
+        title="Pasar lista"
+        info={<>
+          <li>Aquí están los paquetes que <b className="font-medium text-neutral-800">salen hoy</b>: las guías impresas de la jornada abierta, en el orden de las ventas. No entran las que están en espera o canceladas ni las reimpresiones.</li>
+          <li>Al armar cada paquete, toca el cuadro de la izquierda: queda <b className="font-medium text-neutral-800">Empacado</b> con tu usuario y la hora. Si le falta algo, toca <b className="font-medium text-neutral-800">Falta algo</b> y escribe qué falta.</li>
+          <li>Las compras del <b className="font-medium text-neutral-800">mismo comprador</b> salen juntas en un recuadro amarillo: revisa si van en un solo paquete.</li>
+          <li>No es obligatorio. Si empezaste la lista y al <b className="font-medium text-neutral-800">cerrar la jornada</b> queda algo sin marcar o con falta, el sistema te avisa antes (puedes cerrar igual).</li>
+          <li>Se actualiza sola cada 30 segundos, así ves lo que marca otra persona del equipo.</li>
+        </>}
+        subtitle={data?.jornada
+          ? `Jornada abierta desde ${fechaHora(data.jornada.opened_at)} · ${ok} de ${total} empacados${falta ? ` · ${falta} con falta` : ''}`
+          : undefined}
+        actions={<Link href="/despachos" className="btn-secondary text-sm">Volver a Despachos</Link>}
+      />
+
+      {error && <div role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+
+      {!data ? <p className="text-sm text-neutral-500">Cargando…</p>
+        : !data.jornada || total === 0 ? (
+          <EmptyState message={!data.jornada
+            ? 'No hay una jornada abierta. Cuando imprimas el primer lote, sus paquetes aparecen aquí.'
+            : 'Todavía no se imprimió ningún paquete en esta jornada.'} />
+        ) : <>
+          <div className="space-y-1.5">
+            <div className="h-2 overflow-hidden rounded-full bg-neutral-100" aria-hidden="true">
+              <div className={`h-full rounded-full transition-all ${ok === total ? 'bg-lime-500' : 'bg-neutral-800'}`} style={{ width: `${pct}%` }} />
+            </div>
+            {ok === total && <p className="text-sm font-medium text-lime-800">Todos los paquetes están empacados. Ya puedes cerrar la jornada.</p>}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+              {FILTROS.map(f => {
+                const activo = filtro === f.k
+                return (
+                  <button key={f.k} type="button" onClick={() => setFiltro(f.k)}
+                    className={`shrink-0 rounded-full border px-3 py-1 text-sm transition ${activo
+                      ? 'border-neutral-800 bg-neutral-800 text-white'
+                      : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'}`}>
+                    {f.t} <span className={activo ? 'text-neutral-300' : 'text-neutral-400'}>{conteo[f.k]}</span>
+                    {f.k === 'falta' && falta > 0 && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-orange-400 align-middle" />}
+                  </button>
+                )
+              })}
+            </div>
+            <input type="search" value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar comprador, venta, guía o producto"
+              className="ml-auto w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm placeholder:text-neutral-400 focus:border-neutral-500 focus:outline-none sm:w-72" />
+          </div>
+
+          {bloques.length === 0
+            ? <EmptyState message="Ningún paquete coincide con el filtro." />
+            : (
+              <div className="space-y-2">
+                {bloques.map(b => {
+                  const filas = b.filas.map(p => (
+                    <FilaPaquete key={p.id} p={p} n={numero.get(p.id) ?? 0} guardando={guardando === p.id}
+                      nota={notaDe?.id === p.id ? notaDe.texto : null}
+                      onCheck={() => marcar(p, p.lista_estado === 'ok' ? null : 'ok')}
+                      onFalta={() => setNotaDe({ id: p.id, texto: p.lista_nota ?? '' })}
+                      onNota={t => setNotaDe({ id: p.id, texto: t })}
+                      onGuardarNota={() => guardarNota(p)}
+                      onCancelarNota={() => setNotaDe(null)}
+                      onQuitarFalta={() => marcar(p, null)} />
+                  ))
+                  if (!b.grupo) return filas
+                  const nVentas = new Set(b.todas.map(p => p.venta ?? p.id)).size
+                  return (
+                    <div key={b.clave} className="space-y-2 rounded-xl border border-amber-300 bg-amber-50/60 p-2">
+                      <p className="px-1 text-sm text-amber-900">
+                        <b className="font-semibold">{nVentas} compras de {b.todas[0].comprador ?? b.todas[0].apodo}</b>
+                        {b.todas[0].apodo && b.todas[0].comprador && b.todas[0].apodo !== b.todas[0].comprador ? <span className="text-amber-800/80"> ({b.todas[0].apodo})</span> : null}
+                        {' '}· revisa si van en un solo paquete
+                      </p>
+                      {filas}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+        </>}
+    </div>
+  )
+}
+
+function FilaPaquete({ p, n, guardando, nota, onCheck, onFalta, onNota, onGuardarNota, onCancelarNota, onQuitarFalta }: {
+  p: Paquete; n: number; guardando: boolean; nota: string | null
+  onCheck: () => void; onFalta: () => void; onNota: (t: string) => void
+  onGuardarNota: () => void; onCancelarNota: () => void; onQuitarFalta: () => void
+}) {
+  const ok = p.lista_estado === 'ok'
+  const falta = p.lista_estado === 'falta'
+  const marco = p.lista_at ? `${p.lista_por ?? '—'} · ${hora(p.lista_at)}` : null
+  return (
+    <div className={`flex gap-3 rounded-xl border bg-white p-3 shadow-sm transition ${ok ? 'border-lime-300 bg-lime-50/50' : falta ? 'border-orange-300' : 'border-neutral-200'}`}>
+      <button type="button" onClick={onCheck} disabled={guardando}
+        aria-pressed={ok} aria-label={ok ? `Quitar Empacado de la venta ${p.venta ?? ''}` : `Marcar Empacado la venta ${p.venta ?? ''}`}
+        title={ok ? 'Quitar la marca' : 'Marcar como empacado'}
+        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 transition disabled:opacity-50 ${ok
+          ? 'border-lime-600 bg-lime-600 text-white' : 'border-neutral-300 bg-white text-transparent hover:border-neutral-500'}`}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+          <path d="m5 12 5 5L20 7" />
+        </svg>
+      </button>
+
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <span className="text-xs tabular-nums text-neutral-400">#{n}</span>
+          <span className="font-medium text-neutral-900">{p.comprador ?? p.apodo ?? 'Sin nombre'}</span>
+          <span className="text-xs text-neutral-500">Venta {p.venta ?? '—'} · {transportista(p)} {p.guia ?? ''}</span>
+        </div>
+        <ul className="text-sm text-neutral-700">
+          {p.items.map((i, k) => (
+            <li key={k}>
+              {i.cantidad >= 2
+                ? <b className="mr-1 inline-flex min-w-[1.5rem] justify-center rounded bg-neutral-900 px-1 font-semibold text-white">{i.cantidad}</b>
+                : <span className="mr-1 inline-block min-w-[1.5rem] text-center text-neutral-500">{i.cantidad}</span>}
+              {i.producto}
+            </li>
+          ))}
+          {p.items.length === 0 && <li className="text-neutral-400">Sin productos cargados</li>}
+        </ul>
+        {p.nota && <p className="text-xs text-amber-800">Nota: {p.nota}</p>}
+
+        {nota !== null ? (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <input autoFocus value={nota} maxLength={200} onChange={e => onNota(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') onGuardarNota(); if (e.key === 'Escape') onCancelarNota() }}
+              placeholder="¿Qué falta? (ej. el color rojo, 1 unidad)"
+              className="min-w-0 flex-1 rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm focus:border-neutral-500 focus:outline-none" />
+            <button type="button" onClick={onGuardarNota} disabled={guardando} className="btn-primary px-3 py-1.5 text-sm">{guardando ? 'Guardando…' : 'Guardar'}</button>
+            <button type="button" onClick={onCancelarNota} className="btn-secondary px-3 py-1.5 text-sm">Cancelar</button>
+          </div>
+        ) : falta ? (
+          <div className="flex flex-wrap items-center gap-2 pt-0.5 text-sm">
+            <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800">Falta algo</span>
+            <span className="text-orange-900">{p.lista_nota ?? 'sin detalle'}</span>
+            <button type="button" onClick={onFalta} className="text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-800">Editar</button>
+            <button type="button" onClick={onQuitarFalta} disabled={guardando} className="text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-800">Quitar</button>
+          </div>
+        ) : null}
+        {marco && <p className="text-[11px] text-neutral-400">{ok ? 'Empacado' : 'Marcado'} por {marco}</p>}
+      </div>
+
+      {!ok && !falta && nota === null && (
+        <button type="button" onClick={onFalta} className="btn-secondary h-fit shrink-0 px-2.5 py-1 text-xs">Falta algo</button>
+      )}
+    </div>
+  )
+}
