@@ -128,10 +128,17 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
       const msg = d.error ?? 'No se pudo crear la cuenta. Intenta de nuevo.'
       setError(msg); setLoading(false); anotar('error', { detalle: msg }); return
     }
-    paso.current.listo = true   // el registro lo anota el servidor
-    await eventoPixel('CompleteRegistration')   // Meta aprende quién se registra (sin datos personales)
     const usuario = String(d.usuario ?? '')
-    const s = usuario ? await signIn('credentials', { username: usuario, password: datos.clave, redirect: false }) : null
+    // 19-12: sin «usuario» la cuenta NO se creó (p. ej. el autorrelleno llenó la trampa «sitio» y el servidor
+    // contesta ok sin crear nada). Ni píxel ni «cuenta lista»: error en pantalla y en el embudo.
+    if (!usuario) {
+      const msg = 'No se pudo crear la cuenta. Intenta de nuevo.'
+      console.warn('[registro] el servidor respondió bien pero sin usuario: la cuenta no se creó')
+      setError(msg); setLoading(false); anotar('error', { detalle: 'Respuesta sin usuario: la cuenta no se creó' }); return
+    }
+    paso.current.listo = true   // el registro lo anota el servidor
+    await eventoPixel('CompleteRegistration')   // Meta aprende quién se registra (sin datos personales); solo con cuenta creada
+    const s = await signIn('credentials', { username: usuario, password: datos.clave, redirect: false })
     // Le mostramos con qué entra (no eligió usuario) y sigue solo. Navegación completa: la sesión se lee del servidor.
     setCreada({ usuario, correo: datos.correo.trim().toLowerCase() })
     setTimeout(() => window.location.assign(s?.ok ? '/' : '/login'), 4500)
