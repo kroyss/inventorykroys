@@ -22,6 +22,7 @@ export function GET() {
     `- [Sistema para vendedores de MercadoLibre Venezuela](${SITIO}/soluciones): resumen de lo que resuelve y cómo elegir un sistema.`,
     ...SOLUCIONES.map(x => `- [${x.nombre}](${SITIO}/soluciones/${x.slug}): ${x.bajada}`),
     `- [Aprende a vender en MercadoLibre Venezuela](${SITIO}/aprende): las guías gratis en orden, paso a paso.`,
+    `- [Videos](${SITIO}/videos): Curso Vendedor y la serie Vendedor Desde Cero (de cero a MercadoLíder en 60 días), en YouTube.`,
     `- [Comunidad de vendedores](${SITIO}/comunidad): grupo gratis de Telegram de vendedores de MercadoLibre Venezuela.`,
     `- [Dólar BCV hoy](${SITIO}/tasa): tasa oficial del BCV del día.`,
     `- [Programa Despegue](${SITIO}/despegue): 8 semanas de acompañamiento para vender en MercadoLibre Venezuela.`,

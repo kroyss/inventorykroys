@@ -38,7 +38,7 @@ portada. Hay que dejar pasar también las páginas públicas nuevas. Crear `/etc
 
 ```nginx
 # Posicionamiento web (02-12-2026): páginas públicas servidas en la raíz de elcomerciantedigital.com
-location ~ ^/(como-funciona|precios|calculadora|tasa|guias|guias/[a-z0-9-]+|soluciones|soluciones/[a-z0-9-]+|aprende|comunidad|robots\.txt|sitemap\.xml|llms\.txt)$ {
+location ~ ^/(como-funciona|precios|calculadora|tasa|guias|guias/[a-z0-9-]+|soluciones|soluciones/[a-z0-9-]+|aprende|comunidad|videos|robots\.txt|sitemap\.xml|llms\.txt)$ {
     include snippets/ecd_proxy.conf;
 }
 location ^~ /api/public/tasa/ {

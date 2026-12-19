@@ -25,7 +25,7 @@ export const REDES = [
 ]
 
 /** Páginas públicas del dominio raíz (van al sitemap; las guías se agregan aparte desde lib/guias.ts). */
-export const RUTAS_PUBLICAS = ['/', '/como-funciona', '/precios', '/guias', '/despegue', '/tasa', '/soluciones', '/aprende', '/comunidad'] as const
+export const RUTAS_PUBLICAS = ['/', '/como-funciona', '/precios', '/guias', '/despegue', '/tasa', '/soluciones', '/aprende', '/comunidad', '/videos'] as const
 /** Páginas públicas que viven solo en la app (formulario y legales): robots las deja leer, el resto de la app no. */
 export const RUTAS_APP_PUBLICAS = ['/registro', '/terminos', '/privacidad', '/fundadores', '/extension'] as const
 
@@ -81,4 +81,15 @@ export function ldMigas(items: { nombre: string; ruta: string }[]) {
 /** Script JSON-LD listo para meter en la página (el `<` se escapa para que nunca cierre la etiqueta). */
 export function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />
+}
+
+/** Video de YouTube en formato schema.org (19-12: así Google muestra la página con la miniatura y en la pestaña Videos). */
+export function ldVideo(v: { id: string; titulo: string; desc: string; fecha: string; seg?: number }) {
+  const d = v.seg ? `PT${Math.floor(v.seg / 60)}M${v.seg % 60}S` : undefined
+  return {
+    '@context': 'https://schema.org', '@type': 'VideoObject', name: v.titulo, description: v.desc || v.titulo,
+    thumbnailUrl: [`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`], uploadDate: v.fecha, ...(d ? { duration: d } : {}),
+    embedUrl: `https://www.youtube.com/embed/${v.id}`, inLanguage: 'es',
+    publisher: { '@type': 'Organization', name: NOMBRE, logo: { '@type': 'ImageObject', url: LOGO } },
+  }
 }

@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation'
 import { GUIAS, guiaPorSlug } from '@/lib/guias'
 import { metaPublica, JsonLd, ldMigas, ldPreguntas, SITIO, NOMBRE, LOGO } from '@/lib/seo'
 import { Cabecera, Pie, Bloques } from '@/components/publico/Marco'
+import { VideoYouTube } from '@/components/publico/VideoYouTube'
+import { videoPorId } from '@/lib/videos'
 
 // Una guía pública (02-12-2026). Solo existen las de lib/guias.ts (dynamicParams = false: cualquier otra da 404).
 export const dynamicParams = false
@@ -22,6 +24,7 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
   if (!g) notFound()
   const url = `${SITIO}/guias/${g.slug}`
   const otras = GUIAS.filter(x => x.slug !== g.slug).slice(0, 3)
+  const vids = (g.videos ?? []).map(videoPorId).filter(v => v !== undefined)
   const articulo = {
     '@context': 'https://schema.org', '@type': 'Article', headline: g.titulo, description: g.descripcion,
     datePublished: g.actualizada, dateModified: g.actualizada, inLanguage: 'es-VE', mainEntityOfPage: url,
@@ -46,6 +49,13 @@ export default async function GuiaPage({ params }: { params: Promise<{ slug: str
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lime-700">En corto</p>
             <p className="mt-2 leading-relaxed text-neutral-800">{g.resumen}</p>
           </div>
+          {/* 19-12: el video del mismo tema, arriba (Google muestra la guía con la miniatura). */}
+          {vids.length > 0 && (
+            <section className="mt-8 space-y-4">
+              <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-neutral-500">Míralo en video</h2>
+              {vids.map(v => <VideoYouTube key={v.id} v={v} />)}
+            </section>
+          )}
           {g.secciones.map(s => (
             <section key={s.h} className="mt-9 space-y-4">
               <h2 className="text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">{s.h}</h2>

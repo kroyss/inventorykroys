@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...SOLUCIONES.map(x => ({ url: u(`/soluciones/${x.slug}`), lastModified: hoy, changeFrequency: 'monthly' as const, priority: 0.8 })),
     { url: u('/aprende'), lastModified: hoy, changeFrequency: 'weekly', priority: 0.8 },
     { url: u('/comunidad'), lastModified: hoy, changeFrequency: 'monthly', priority: 0.6 },
+    { url: u('/videos'), lastModified: hoy, changeFrequency: 'weekly', priority: 0.7 },
     { url: u('/guias'), lastModified: hoy, changeFrequency: 'weekly', priority: 0.8 },
     ...GUIAS.map(g => ({ url: u(`/guias/${g.slug}`), lastModified: new Date(g.actualizada), changeFrequency: 'monthly' as const, priority: 0.7 })),
     { url: u('/despegue'), lastModified: hoy, changeFrequency: 'monthly', priority: 0.8 },

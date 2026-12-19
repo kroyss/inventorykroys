@@ -21,6 +21,8 @@ export interface Guia {
   secciones: Seccion[]
   preguntas: { p: string; r: string }[]
   accion: { texto: string; ruta: string; boton: string }
+  /** 19-12: videos de YouTube del mismo tema (ids de lib/videos.ts); van debajo del «En corto», con su marcado. */
+  videos?: string[]
 }
 
 const fmt = (n: number) => n.toLocaleString('de-DE')
@@ -37,7 +39,7 @@ export const GUIAS: Guia[] = [
     titulo: 'Cómo vender en MercadoLibre Venezuela: guía paso a paso',
     descripcion: 'Qué necesitas para empezar a vender en MercadoLibre Venezuela, cómo publicar, poner el precio, responder, despachar y cuidar tu reputación.',
     resumen: 'Para vender en MercadoLibre Venezuela necesitas una cuenta verificada, publicaciones completas (título claro, buenas fotos y ficha técnica), un precio que cubra la comisión y el envío, responder rápido y despachar a tiempo. Las primeras ventas construyen la reputación que después te da visibilidad.',
-    actualizada: '2026-12-02',
+    actualizada: '2026-12-19',
     lectura: 6,
     secciones: [
       { h: '1. Prepara tu cuenta', b: [
@@ -75,6 +77,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Puedo vender en MercadoLibre sin tener tienda física?', r: 'Sí. Muchos vendedores empiezan desde su casa con pocos productos y crecen a medida que suben las ventas y la reputación.' },
       { p: '¿Qué hago si no tengo ventas?', r: 'Revisa en este orden: que el producto tenga demanda, que el título tenga las palabras que la gente busca, que las fotos sean buenas, que el precio sea competitivo y que estés respondiendo rápido.' },
     ],
+    videos: ['0pnKn2Fgfvk', 'lK5Km9KvySI'],
     accion: { texto: '¿Empiezas de cero o tu cuenta está parada? El Programa Despegue te acompaña 8 semanas.', ruta: '/despegue', boton: 'Ver el Programa Despegue' },
   },
 
@@ -83,7 +86,7 @@ export const GUIAS: Guia[] = [
     titulo: 'Comisión de MercadoLibre Venezuela: cuánto te queda de cada venta',
     descripcion: 'Cómo calcular lo que realmente te queda al vender en MercadoLibre Venezuela: comisión, envío, tasa de cambio y costo del producto, con un ejemplo paso a paso.',
     resumen: 'De cada venta en MercadoLibre Venezuela te queda: el precio cobrado, menos la comisión de MercadoLibre (en las cuentas que manejamos ronda el 12 %), menos el envío que te toque, menos lo que te costó el producto. Si repones mercancía a una tasa distinta a la BCV, también hay que restar esa diferencia.',
-    actualizada: '2026-12-02',
+    actualizada: '2026-12-19',
     lectura: 5,
     secciones: [
       { h: 'La cuenta completa', b: [
@@ -116,6 +119,7 @@ export const GUIAS: Guia[] = [
       { p: '¿La comisión se cobra sobre el precio con descuento?', r: 'Se calcula sobre lo que paga el comprador, es decir, sobre el precio final después del descuento.' },
       { p: '¿Qué es la rentabilidad sobre costo?', r: 'Es lo que ganas por cada dólar que pusiste en mercancía: ganancia ÷ costo del producto. Si ganas $5 en un producto que te costó $10, tu rentabilidad es del 50 %.' },
     ],
+    videos: ['vtukSvpJ1tE'],
     accion: { texto: 'Rentabilidad real de cada producto, después de comisión, envío y cambio.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
@@ -124,7 +128,7 @@ export const GUIAS: Guia[] = [
     titulo: 'Envío gratis en MercadoLibre Venezuela: precio mínimo por peso (ZOOM y TEALCA)',
     descripcion: 'Tabla de precio mínimo por peso para el envío gratis en MercadoEnvíos Venezuela, la diferencia entre ZOOM y TEALCA, qué pasa si no llegas y cómo hacer promociones sin perderlo.',
     resumen: 'En MercadoEnvíos Venezuela el envío gratis depende del peso del paquete y del precio final: cada rango de peso tiene un precio mínimo, y ZOOM pide igual o más que TEALCA. Si el precio final (con descuento) queda por debajo del mínimo, la publicación pierde el envío gratis con esa empresa, y si no llega a ninguna, el comprador paga el envío al recibir (cobro a destino).',
-    actualizada: '2026-12-08',
+    actualizada: '2026-12-19',
     lectura: 6,
     secciones: [
       { h: 'Cómo funciona el envío gratis en MercadoEnvíos Venezuela', b: [
@@ -171,6 +175,7 @@ export const GUIAS: Guia[] = [
       { p: '¿El peso es el del producto o el del paquete?', r: 'El del paquete como sale despachado, con su empaque. Pesa siempre con la caja o la bolsa incluida.' },
       { p: '¿Cada cuánto cambia la tabla?', r: 'MercadoLibre la ajusta cada cierto tiempo. Esta es la que usamos desde octubre de 2026; si tu cuenta muestra otra, guíate por la de tu cuenta.' },
     ],
+    videos: ['YZFuVA-MFQo'],
     accion: { texto: 'Promociones en lote sin perder el envío gratis, con el plan Completo.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
@@ -212,7 +217,7 @@ export const GUIAS: Guia[] = [
     titulo: 'Cómo llegar a MercadoLíder en MercadoLibre Venezuela',
     descripcion: 'Qué mide la reputación de MercadoLibre, qué te baja el termómetro y qué hacer para llegar a MercadoLíder. Con un caso real: de cero a MercadoLíder en 60 días.',
     resumen: `Para llegar a MercadoLíder necesitas vender con constancia y mantener la reputación en verde: entregar a tiempo, no cancelar y tener pocos reclamos. Es posible hacerlo rápido: llevamos una cuenta nueva, con reputación gris, a MercadoLíder en ${CASO_FINAL.dias} días con más de ${CASO_FINAL.ventas} ventas.`,
-    actualizada: '2026-12-02',
+    actualizada: '2026-12-19',
     lectura: 5,
     secciones: [
       { h: 'Qué mira MercadoLibre', b: [
@@ -241,6 +246,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Qué baja más la reputación?', r: 'Los reclamos, las cancelaciones por falta de stock y las demoras en el despacho.' },
       { p: '¿Se recupera una reputación en rojo?', r: 'Sí: la reputación se calcula con las ventas recientes, así que vendiendo bien durante un tiempo vuelve a subir.' },
     ],
+    videos: ['3LD4Juc2o2M', 'rGK9ObP06sQ'],
     accion: { texto: '8 semanas de acompañamiento para que tu cuenta despegue.', ruta: '/despegue', boton: 'Ver el Programa Despegue' },
   },
 
@@ -328,7 +334,7 @@ export const GUIAS: Guia[] = [
     titulo: 'Cómo importar de China a Venezuela para vender en MercadoLibre',
     descripcion: 'Paso a paso para importar mercancía de China a Venezuela y revenderla: Alibaba o 1688, cómo cotizar, casillero o carga, costos que se suman y cómo saber si te deja ganancia.',
     resumen: 'Para importar de China a Venezuela y revender: elige un producto que ya se venda, cotiza con varios proveedores (Alibaba, 1688 o Made-in-China), pide muestras, decide si lo traes por casillero o como carga, suma todos los costos hasta tu depósito y recién ahí calcula el precio. La ganancia se decide antes de comprar, no después.',
-    actualizada: '2026-12-08',
+    actualizada: '2026-12-19',
     lectura: 7,
     secciones: [
       { h: '1. Elige el producto antes que el proveedor', b: [
@@ -377,6 +383,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Cuánto pago de impuestos por importar?', r: 'Depende del producto, el valor y la vía de entrada. Pregúntalo a tu courier o a un agente de aduanas antes de hacer el pedido.' },
       { p: '¿Puedo importar poca cantidad?', r: 'Sí. Para probar, puedes pedir pocas unidades por AliExpress o a un proveedor con pedido mínimo bajo, y traerlas por casillero.' },
     ],
+    videos: ['i8c5EndoOtY'],
     accion: { texto: 'Cada compra con sus costos, lo que está en camino y la ganancia real de cada producto.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
@@ -385,7 +392,7 @@ export const GUIAS: Guia[] = [
     titulo: 'Control de inventario en Excel: qué columnas usar y cuándo pasar a un sistema',
     descripcion: 'Cómo armar un control de inventario en Excel para tu negocio (columnas, entradas, salidas, stock mínimo) y las señales de que ya necesitas un sistema.',
     resumen: 'Un control de inventario en Excel necesita, como mínimo, una hoja de productos (código, nombre, costo, precio y stock mínimo) y una hoja de movimientos (fecha, producto, entrada o salida y cantidad). El stock de cada producto es la suma de las entradas menos las salidas. Sirve al empezar; cuando vendes por varios canales o tienes muchos productos, los errores se acumulan y conviene un sistema.',
-    actualizada: '2026-12-08',
+    actualizada: '2026-12-19',
     lectura: 5,
     secciones: [
       { h: 'Hoja 1: productos', b: [
@@ -425,6 +432,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Cada cuánto debo contar el inventario?', r: 'Al menos una vez al mes los productos que más se mueven. Las diferencias se cargan como ajuste, nunca borrando el número.' },
       { p: '¿Excel sirve para vender en MercadoLibre?', r: 'Sirve al empezar. Cuando tienes muchas ventas o vendes también por fuera, mantenerlo al día a mano se vuelve lento y aparecen diferencias con el stock de tus publicaciones.' },
     ],
+    videos: ['dttyKRxjiec'],
     accion: { texto: 'Tu stock sincronizado con MercadoLibre y la ganancia real de cada producto, sin copiar ventas a mano.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
@@ -649,6 +657,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Qué necesito para retirar en la oficina?', r: 'Normalmente la cédula del destinatario y el número de guía. Confirma con la agencia si va a retirar otra persona.' },
       { p: '¿Cuánto tarda un envío de ZOOM o TEALCA?', r: 'Depende de la ruta. Entre ciudades grandes suele llegar en pocos días hábiles; a zonas lejanas puede tardar más. El rastreo te dice en qué oficina va.' },
     ],
+    videos: ['ozc_2WXk9hU'],
     accion: { texto: '¿Vendes en MercadoLibre? Avisa la guía a cada comprador y encuentra los envíos trabados antes del reclamo.', ruta: '/soluciones/despachos-zoom-tealca', boton: 'Ver Despachos ZOOM y TEALCA' },
   },
 ]

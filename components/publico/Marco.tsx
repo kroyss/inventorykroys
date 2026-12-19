@@ -48,6 +48,7 @@ export function Pie() {
         <a href="/como-funciona" className="inline-block py-1.5 hover:text-neutral-800">Cómo funciona</a>
         <a href="/guias" className="inline-block py-1.5 hover:text-neutral-800">Guías</a>
         <a href="/aprende" className="inline-block py-1.5 hover:text-neutral-800">Aprende</a>
+        <a href="/videos" className="inline-block py-1.5 hover:text-neutral-800">Videos</a>
         <a href="/comunidad" className="inline-block py-1.5 hover:text-neutral-800">Comunidad</a>
         <a href="/tasa" className="inline-block py-1.5 hover:text-neutral-800">Tasa BCV</a>
         <a href="/precios" className="inline-block py-1.5 hover:text-neutral-800">Precios</a>

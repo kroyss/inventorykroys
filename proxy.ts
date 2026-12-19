@@ -50,8 +50,8 @@ export const config = {
   // pública del Programa Fundadores (solicitudes de vendedores sin cuenta). "despegue$": la del Programa Despegue (21-10). "inicio$": la de inicio de elcomerciantedigital.com (21-10). "registro$": la prueba gratis de 15 días (26-10). "precios$": planes y precios (27-10). "privacidad$"/"terminos$": páginas legales públicas (21-11, las pide Meta para la publicidad). "renovar$": Mi plan de la cuenta vencida, que no puede iniciar sesión (02-11). "extension(?:/.*)?$": todo lo de la
   // extensión de Chrome (link, política de privacidad), público: lo pide la Chrome Web Store. "como-funciona$",
   // "guias(?:/.*)?$" y "calculadora$" (redirige a como-funciona): páginas públicas (02-12, posicionamiento web; lib/seo.tsx).
-  // 19-12: "soluciones(?:/.*)?$", "aprende$" y "comunidad$" (páginas por función, ruta de aprendizaje y comunidad).
+  // 19-12: "soluciones(?:/.*)?$", "aprende$", "comunidad$" y "videos$" (19-12) (páginas por función, ruta de aprendizaje y comunidad).
   // "correo(?:/.*)?$": confirmar el correo y darse de baja de las novedades, desde el enlace del correo (10-12, mig. 219).
   // /api pasa aparte solo por el candado de "Ver como" (no pide sesión: cada ruta la chequea).
-  matcher: ['/((?!login|registro$|precios$|renovar$|fundadores$|despegue$|inicio$|privacidad$|terminos$|extension(?:/.*)?$|como-funciona$|calculadora$|guias(?:/.*)?$|soluciones(?:/.*)?$|aprende$|comunidad$|correo(?:/.*)?$|api|tasa(?:/.*)?$|_next/static|_next/image|.*\\.).*)', '/api/:path*'],
+  matcher: ['/((?!login|registro$|precios$|renovar$|fundadores$|despegue$|inicio$|privacidad$|terminos$|extension(?:/.*)?$|como-funciona$|calculadora$|guias(?:/.*)?$|soluciones(?:/.*)?$|aprende$|comunidad$|videos$|correo(?:/.*)?$|api|tasa(?:/.*)?$|_next/static|_next/image|.*\\.).*)', '/api/:path*'],
 }

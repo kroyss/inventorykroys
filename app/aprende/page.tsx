@@ -1,6 +1,7 @@
 import { GUIAS } from '@/lib/guias'
-import { metaPublica, JsonLd, ldMigas, SITIO, YOUTUBE, COMUNIDAD } from '@/lib/seo'
+import { metaPublica, JsonLd, ldMigas, SITIO, COMUNIDAD } from '@/lib/seo'
 import { Cabecera, Pie } from '@/components/publico/Marco'
+import { VIDEOS, miniatura, enlaceVideo, duracion } from '@/lib/videos'
 
 // /aprende (19-12-2026, posicionamiento web): para quien busca «curso» o «aprender a vender en MercadoLibre
 // Venezuela» (Google solo muestra cursos pagos de otros países). Es una RUTA: las guías gratis en orden, de empezar a
@@ -68,10 +69,31 @@ export default function AprendePage() {
           ))}
         </ol>
 
+        {/* 19-12: el Curso Vendedor del canal, en orden (todos los videos en /videos). */}
+        <section className="mt-12">
+          <h2 className="text-xl font-semibold tracking-tight text-neutral-900">El Curso Vendedor, en video</h2>
+          <p className="mt-1 text-sm text-neutral-600">Cinco clases gratis en YouTube: cuenta segura, publicar, fotos, propiedad intelectual y envíos.</p>
+          <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {VIDEOS.filter(v => v.serie === 'curso').reverse().map(v => (
+              <li key={v.id}>
+                <a href={enlaceVideo(v.id)} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-xl border border-neutral-200 bg-white transition hover:border-lime-400">
+                  <span className="relative block aspect-video bg-neutral-900">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={miniatura(v.id)} alt={v.titulo} width={480} height={360} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                    <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold text-white">{duracion(v.seg)}</span>
+                  </span>
+                  <span className="block p-3 text-sm font-medium leading-snug text-neutral-800 group-hover:text-lime-800">{v.titulo}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <a href="/videos" className="mt-4 inline-flex text-sm font-semibold text-lime-700 underline underline-offset-2">Ver todos los videos, incluida la serie Vendedor Desde Cero →</a>
+        </section>
+
         <section className="mt-12 grid gap-4 sm:grid-cols-3">
-          <a href={YOUTUBE} target="_blank" rel="noreferrer" className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-lime-400">
+          <a href="/videos" className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-lime-400">
             <p className="font-semibold text-neutral-900">Videos</p>
-            <p className="mt-1 text-sm leading-relaxed text-neutral-600">Nuestro canal de YouTube.</p>
+            <p className="mt-1 text-sm leading-relaxed text-neutral-600">El curso y la serie Desde Cero, gratis.</p>
           </a>
           <a href="/comunidad" className="rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-lime-400">
             <p className="font-semibold text-neutral-900">Comunidad</p>
