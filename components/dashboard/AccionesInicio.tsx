@@ -58,6 +58,19 @@ export default function AccionesInicio({ cfg, stock }: { cfg: AccionesInicioConf
     return () => { vivo = false }
   }, [cfg.compras, cfg.comprasEtapas])
 
+  // 19-12 (el dueño: «por despachar son 44, más nada»): con Despachos se cuenta lo que está metido ahí (envíos de la
+  // jornada abierta + En espera), el mismo número que muestra esa pantalla. Antes eran las ventas registradas sin guía,
+  // que se acumulaban (salieron por fuera y nadie las cerraba). Sin Despachos sigue el conteo de Ventas.
+  const [enDespachos, setEnDespachos] = useState<number | null>(null)
+  useEffect(() => {
+    if (!cfg.ventas || !cfg.despachos) return
+    let vivo = true
+    fetch('/api/despachos/por-despachar').then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))).then(j => {
+      if (vivo) setEnDespachos(typeof j?.total === 'number' ? j.total : 0)
+    }).catch(err => { console.warn('[inicio] no se pudo contar Por despachar', err); if (vivo) setEnDespachos(0) })
+    return () => { vivo = false }
+  }, [cfg.ventas, cfg.despachos])
+
   // 04-12 (el dueño): productos cuyas publicaciones pesan distinto en MercadoEnvíos (kit o pack vinculado como 1 unidad):
   // el sistema no elige el peso solo, avisa para que se corrija el vínculo.
   useEffect(() => {
@@ -73,7 +86,7 @@ export default function AccionesInicio({ cfg, stock }: { cfg: AccionesInicioConf
   const nombreProcesadas = cfg.despachos || (cfg.country === 'VE' && cfg.verificarPagos) ? 'Por despachar' : !cfg.verificarPagos ? 'Procesadas' : 'Por descargar'
   const itemsVentas: Item[] = [
     ...(cfg.porConfirmar ? [{ k: 'conf', label: 'Por confirmar', n: pc.datos ? pendientesPorConfirmar(pc.datos) : null, href: '/ventas?vista=confirmar', ayuda: 'Ventas de MercadoLibre que todavía no registraste' }] : []),
-    { k: 'desp', label: nombreProcesadas, n: ventas?.procesada ?? null, href: cfg.despachos ? '/despachos' : '/ventas?estado=PROCESADA', ayuda: cfg.despachos ? 'Ventas procesadas: falta generar la guía en Despachos' : 'Ventas procesadas' },
+    { k: 'desp', label: nombreProcesadas, n: cfg.despachos ? enDespachos : ventas?.procesada ?? null, href: cfg.despachos ? '/despachos' : '/ventas?estado=PROCESADA', ayuda: cfg.despachos ? 'Envíos de la jornada abierta en Despachos, más los que están en espera' : 'Ventas procesadas' },
     { k: 'borr', label: 'Borradores', n: ventas?.borrador ?? null, href: '/ventas?estado=BORRADOR', ayuda: 'Ventas sin terminar de cargar' },
   ]
   // Cada uno filtra por los MISMOS estados que cuenta /api/dashboard/reception-counts.

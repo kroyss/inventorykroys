@@ -1740,7 +1740,8 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   Compras ›, Inventario ›) lleva a esa sección; el botón **+** crea algo nuevo (al pasar el mouse dice «Nueva venta» /
   «Nueva compra»). Debajo salen **solo las tareas que tienen algo** (las que están en 0 no se muestran); cada una lleva a
   su lista:
-  - **Ventas:** Por confirmar · Por despachar (con Despachos lleva ahí; sin Despachos, «Procesadas» o «Por descargar») ·
+  - **Ventas:** Por confirmar · Por despachar (con Despachos = envíos de la jornada abierta + los que están En espera,
+    el mismo número que ves en Despachos, y lleva ahí; sin Despachos, «Procesadas» o «Por descargar») ·
     Borradores.
   - **Compras** (con permiso de Compras): con **compras por etapas**, Por finalizar · Compras en camino · Importaciones
     en camino con sus cajas (punto gris = dato, no tarea). Con **compras básicas** la compra nace finalizada, así que no
