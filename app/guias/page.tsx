@@ -18,6 +18,8 @@ export default function GuiasPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lime-700">Guías</p>
         <h1 className="mt-2 max-w-2xl text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl">Vender en MercadoLibre Venezuela, explicado claro</h1>
         <p className="mt-3 max-w-2xl text-neutral-600">Lo que aprendimos vendiendo y acompañando vendedores: cuentas reales, sin vueltas.</p>
+        {/* 19-12: las mismas guías en orden, de empezar a crecer (/aprende). */}
+        <a href="/aprende" className="mt-5 inline-flex items-center gap-2 rounded-xl border border-lime-400 bg-lime-50 px-4 py-2.5 text-sm font-semibold text-lime-800 transition hover:bg-lime-100">¿Empiezas de cero? Síguelas en orden, paso a paso →</a>
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {GUIAS.map(g => (
             <a key={g.slug} href={`/guias/${g.slug}`} className="group rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-lime-400 hover:shadow-sm">

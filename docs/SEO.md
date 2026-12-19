@@ -38,7 +38,7 @@ portada. Hay que dejar pasar también las páginas públicas nuevas. Crear `/etc
 
 ```nginx
 # Posicionamiento web (02-12-2026): páginas públicas servidas en la raíz de elcomerciantedigital.com
-location ~ ^/(como-funciona|precios|calculadora|tasa|guias|guias/[a-z0-9-]+|robots\.txt|sitemap\.xml|llms\.txt)$ {
+location ~ ^/(como-funciona|precios|calculadora|tasa|guias|guias/[a-z0-9-]+|soluciones|soluciones/[a-z0-9-]+|aprende|comunidad|robots\.txt|sitemap\.xml|llms\.txt)$ {
     include snippets/ecd_proxy.conf;
 }
 location ^~ /api/public/tasa/ {
@@ -106,3 +106,10 @@ sesión en cada red). Perfiles oficiales en `lib/seo.tsx` → `REDES` (van en `s
 Search Console → Rendimiento: búsquedas que traen impresiones. Las que tienen muchas impresiones y pocos clics →
 mejorar título/descripción. Las que aparecen en posición 8–20 → escribir más sobre ese tema o mejorar la guía.
 Resultados esperables: primeras apariciones en 2–6 semanas; tráfico fuerte en 3–6 meses.
+
+
+## 19-12-2026 — Páginas por función, ruta de aprendizaje y comunidad
+
+- `/soluciones` (sistema para vendedores) + `/soluciones/<slug>` (lib/soluciones.ts: IA, despachos ZOOM/TEALCA, inventario, pagos de MercadoEnvíos), `/aprende` (las guías en orden), `/comunidad` (grupo de Telegram) y la guía `como-rastrear-envio-zoom-tealca`.
+- Se agregaron a `RUTAS_PUBLICAS`, sitemap, llms.txt, proxy.ts y al snippet de nginx de la raíz (regex de arriba).
+- Chats (WhatsApp/Instagram/Messenger) NO tiene página: no está abierto a clientes hasta la revisión de Meta.

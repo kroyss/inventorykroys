@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
-import { GUIAS, guiaPorSlug, type Bloque } from '@/lib/guias'
+import { GUIAS, guiaPorSlug } from '@/lib/guias'
 import { metaPublica, JsonLd, ldMigas, ldPreguntas, SITIO, NOMBRE, LOGO } from '@/lib/seo'
-import { Cabecera, Pie, Texto } from '@/components/publico/Marco'
+import { Cabecera, Pie, Bloques } from '@/components/publico/Marco'
 
 // Una guía pública (02-12-2026). Solo existen las de lib/guias.ts (dynamicParams = false: cualquier otra da 404).
 export const dynamicParams = false
@@ -16,26 +16,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 const fecha = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-VE', { day: 'numeric', month: 'long', year: 'numeric' })
-
-function Bloques({ b }: { b: Bloque[] }) {
-  return <>{b.map((x, i) => {
-    if (typeof x === 'string') return <p key={i} className="leading-relaxed text-neutral-700"><Texto t={x} /></p>
-    if ('lista' in x) return (
-      <ul key={i} className="list-disc space-y-1.5 pl-5 text-neutral-700 marker:text-lime-600">
-        {x.lista.map((l, j) => <li key={j} className="leading-relaxed"><Texto t={l} /></li>)}
-      </ul>
-    )
-    if ('tabla' in x) return (
-      <div key={i} className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
-        <table className="w-full text-sm">
-          <thead className="bg-neutral-100 text-left text-neutral-600"><tr>{x.tabla.cab.map(c => <th key={c} className="px-4 py-2 font-semibold">{c}</th>)}</tr></thead>
-          <tbody>{x.tabla.filas.map((f, j) => <tr key={j} className="border-t border-neutral-100">{f.map((c, k) => <td key={k} className="px-4 py-2 tabular-nums text-neutral-800">{c}</td>)}</tr>)}</tbody>
-        </table>
-      </div>
-    )
-    return <p key={i} className="rounded-xl border border-lime-300 bg-lime-50 px-4 py-3 text-sm leading-relaxed text-neutral-800"><Texto t={x.nota} /></p>
-  })}</>
-}
 
 export default async function GuiaPage({ params }: { params: Promise<{ slug: string }> }) {
   const g = guiaPorSlug((await params).slug)

@@ -1,4 +1,5 @@
 import { GUIAS } from '@/lib/guias'
+import { SOLUCIONES } from '@/lib/soluciones'
 import { PLANES, PRECIO_DESDE } from '@/lib/planes'
 import { SITIO, APP, TELEGRAM, INSTAGRAM } from '@/lib/seo'
 
@@ -18,6 +19,10 @@ export function GET() {
     `- [Inicio](${SITIO}/): qué hacemos.`,
     `- [Planes y precios](${SITIO}/precios): ${PLANES.map(p => `${p.nombre} (${p.resumen.replace(/\.$/, '')})`).join('; ')}.`,
     `- [Cómo funciona](${SITIO}/como-funciona): cada parte del sistema con capturas (preguntas y mensajes con IA, calificaciones, guías ZOOM y TEALCA, reporte de guías, pagos de MercadoEnvíos, stock, inventario y Radar).`,
+    `- [Sistema para vendedores de MercadoLibre Venezuela](${SITIO}/soluciones): resumen de lo que resuelve y cómo elegir un sistema.`,
+    ...SOLUCIONES.map(x => `- [${x.nombre}](${SITIO}/soluciones/${x.slug}): ${x.bajada}`),
+    `- [Aprende a vender en MercadoLibre Venezuela](${SITIO}/aprende): las guías gratis en orden, paso a paso.`,
+    `- [Comunidad de vendedores](${SITIO}/comunidad): grupo gratis de Telegram de vendedores de MercadoLibre Venezuela.`,
     `- [Dólar BCV hoy](${SITIO}/tasa): tasa oficial del BCV del día.`,
     `- [Programa Despegue](${SITIO}/despegue): 8 semanas de acompañamiento para vender en MercadoLibre Venezuela.`,
     `- [Prueba gratis 15 días](${APP}/registro)`,

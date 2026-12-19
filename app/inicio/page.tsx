@@ -332,7 +332,10 @@ export default async function InicioPage() {
       <footer className="border-t border-neutral-200 py-6 text-center text-xs text-neutral-400">
         <nav className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-neutral-500">
           <a href="/como-funciona" className="inline-block py-1.5 hover:text-neutral-800">Cómo funciona</a>
+          <a href="/soluciones" className="inline-block py-1.5 hover:text-neutral-800">Soluciones</a>
           <a href="/guias" className="inline-block py-1.5 hover:text-neutral-800">Guías</a>
+          <a href="/aprende" className="inline-block py-1.5 hover:text-neutral-800">Aprende</a>
+          <a href="/comunidad" className="inline-block py-1.5 hover:text-neutral-800">Comunidad</a>
           <a href="/tasa" className="inline-block py-1.5 hover:text-neutral-800">Tasa BCV</a>
           <a href="/precios" className="inline-block py-1.5 hover:text-neutral-800">Precios</a>
           <a href="/despegue" className="inline-block py-1.5 hover:text-neutral-800">Programa Despegue</a>

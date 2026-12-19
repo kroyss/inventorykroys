@@ -116,7 +116,7 @@ export const GUIAS: Guia[] = [
       { p: '¿La comisión se cobra sobre el precio con descuento?', r: 'Se calcula sobre lo que paga el comprador, es decir, sobre el precio final después del descuento.' },
       { p: '¿Qué es la rentabilidad sobre costo?', r: 'Es lo que ganas por cada dólar que pusiste en mercancía: ganancia ÷ costo del producto. Si ganas $5 en un producto que te costó $10, tu rentabilidad es del 50 %.' },
     ],
-    accion: { texto: 'Rentabilidad real de cada producto, después de comisión, envío y cambio.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+    accion: { texto: 'Rentabilidad real de cada producto, después de comisión, envío y cambio.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
   {
@@ -171,7 +171,7 @@ export const GUIAS: Guia[] = [
       { p: '¿El peso es el del producto o el del paquete?', r: 'El del paquete como sale despachado, con su empaque. Pesa siempre con la caja o la bolsa incluida.' },
       { p: '¿Cada cuánto cambia la tabla?', r: 'MercadoLibre la ajusta cada cierto tiempo. Esta es la que usamos desde octubre de 2026; si tu cuenta muestra otra, guíate por la de tu cuenta.' },
     ],
-    accion: { texto: 'Promociones en lote sin perder el envío gratis, con el plan Completo.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+    accion: { texto: 'Promociones en lote sin perder el envío gratis, con el plan Completo.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
   {
@@ -204,7 +204,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Puedo dar mi número de teléfono en una pregunta de MercadoLibre?', r: 'No. MercadoLibre no permite datos de contacto en las preguntas. Después de la compra, la conversación sigue por los mensajes de la venta.' },
       { p: '¿Es seguro responder con IA?', r: 'Sí, si la IA responde solo con los datos de tu negocio y deja las preguntas dudosas para que las respondas tú. Lo importante es revisar cómo responde antes de dejarla sola.' },
     ],
-    accion: { texto: 'Mira cómo responde la IA las preguntas de tus cuentas, con los datos de tu negocio.', ruta: '/como-funciona#preguntas', boton: 'Ver cómo funciona' },
+    accion: { texto: 'Mira cómo responde la IA las preguntas de tus cuentas, con los datos de tu negocio.', ruta: '/soluciones/ia-para-mercadolibre', boton: 'Ver la IA para MercadoLibre' },
   },
 
   {
@@ -270,7 +270,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Puedo publicar en dólares en MercadoLibre Venezuela?', r: 'Sí. Lo habitual es publicar en dólares y cobrar el equivalente en bolívares a la tasa BCV del día.' },
       { p: '¿Con qué tasa calculo mi ganancia?', r: 'Con la tasa a la que realmente repones tu mercancía. Si calculas solo con la BCV y repones a otra, tu ganancia real será menor de lo que crees.' },
     ],
-    accion: { texto: 'Rentabilidad real de cada producto, después de comisión, envío y cambio.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+    accion: { texto: 'Rentabilidad real de cada producto, después de comisión, envío y cambio.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
   // ── 08-12-2026: guías salidas del barrido de Google Trends (docs/SEO-palabras.md). Regla del dueño: el Radar se
@@ -377,7 +377,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Cuánto pago de impuestos por importar?', r: 'Depende del producto, el valor y la vía de entrada. Pregúntalo a tu courier o a un agente de aduanas antes de hacer el pedido.' },
       { p: '¿Puedo importar poca cantidad?', r: 'Sí. Para probar, puedes pedir pocas unidades por AliExpress o a un proveedor con pedido mínimo bajo, y traerlas por casillero.' },
     ],
-    accion: { texto: 'Cada compra con sus costos, lo que está en camino y la ganancia real de cada producto.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+    accion: { texto: 'Cada compra con sus costos, lo que está en camino y la ganancia real de cada producto.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
   {
@@ -425,7 +425,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Cada cuánto debo contar el inventario?', r: 'Al menos una vez al mes los productos que más se mueven. Las diferencias se cargan como ajuste, nunca borrando el número.' },
       { p: '¿Excel sirve para vender en MercadoLibre?', r: 'Sirve al empezar. Cuando tienes muchas ventas o vendes también por fuera, mantenerlo al día a mano se vuelve lento y aparecen diferencias con el stock de tus publicaciones.' },
     ],
-    accion: { texto: 'Tu stock sincronizado con MercadoLibre y la ganancia real de cada producto, sin copiar ventas a mano.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+    accion: { texto: 'Tu stock sincronizado con MercadoLibre y la ganancia real de cada producto, sin copiar ventas a mano.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
   {
@@ -469,7 +469,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Necesito RIF para comprar al mayor?', r: 'Muchos mayoristas venden sin pedirlo, pero si quieres factura a tu nombre normalmente te lo piden. Pregunta al mayorista antes.' },
       { p: '¿Cuánto debo ganar al revender?', r: 'Depende del producto y la competencia. Lo importante es que, después de comisión, envío y costo, te quede una ganancia que valga tu tiempo. Mírala como rentabilidad sobre lo que invertiste.' },
     ],
-    accion: { texto: 'Qué reponer, cuánto y cuánto ganas de verdad con cada producto.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+    accion: { texto: 'Qué reponer, cuánto y cuánto ganas de verdad con cada producto.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
   {
@@ -510,7 +510,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Qué es el peso volumétrico?', r: 'Es un peso calculado según el tamaño de la caja. Si la caja es grande y liviana, te cobran por ese peso y no por el real.' },
       { p: '¿Conviene casillero para revender?', r: 'Sí para pocas cajas y productos livianos o de valor alto. Para volúmenes grandes suele convenir más la carga consolidada o el contenedor.' },
     ],
-    accion: { texto: 'Lo que pediste, lo que llegó y lo que ganas de cada producto.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+    accion: { texto: 'Lo que pediste, lo que llegó y lo que ganas de cada producto.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
   {
@@ -548,7 +548,7 @@ export const GUIAS: Guia[] = [
       { p: '¿Cuánto cobra Cashea a los comercios?', r: 'Cashea cobra una comisión por cada venta y una inversión inicial para afiliarse. Las cifras publicadas en 2025 iban del 3 % al 6 % según el rubro; confirma las vigentes directamente con Cashea.' },
       { p: '¿Puedo usar Cashea en MercadoLibre?', r: 'No: MercadoLibre tiene sus propias formas de pago. Cashea es para las ventas de tu propio negocio (tienda física o en línea) y algunos marketplaces que lo aceptan.' },
     ],
-    accion: { texto: 'Un solo stock para MercadoLibre, tu tienda, WhatsApp y redes.', ruta: '/como-funciona#inventario', boton: 'Ver cómo funciona' },
+    accion: { texto: 'Un solo stock para MercadoLibre, tu tienda, WhatsApp y redes.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
   {
@@ -594,6 +594,62 @@ export const GUIAS: Guia[] = [
       { p: '¿Qué es Dropi?', r: 'Es una de las plataformas de dropshipping que conectan vendedores con proveedores en Latinoamérica. Revisa si opera en tu zona y con qué tiempos de entrega antes de usarla.' },
     ],
     accion: { texto: '¿Empiezas de cero? El Programa Despegue te acompaña 8 semanas.', ruta: '/despegue', boton: 'Ver el Programa Despegue' },
+  },
+  // 19-12 (posicionamiento: «tealca» es la búsqueda más grande de lo nuestro, 211 y +66 % en Trends). Datos del rastreo
+  // ZOOM que usa el sistema (lib/rastreoZoom.ts); TEALCA solo lo público (su página de rastreo con el número de guía).
+  {
+    slug: 'como-rastrear-envio-zoom-tealca',
+    titulo: 'Cómo rastrear un envío ZOOM o TEALCA de MercadoLibre Venezuela',
+    descripcion: 'Dónde está el número de guía de tu compra o venta en MercadoLibre, cómo rastrearla en ZOOM o TEALCA y qué significa cada estado.',
+    resumen: 'Para rastrear un envío de MercadoLibre Venezuela necesitas el número de guía de la agencia (no el número de la venta). Con ZOOM lo consultas en zoom.red y con TEALCA en tealca.com. Si la guía no aparece, puede que el paquete todavía no se haya procesado en la oficina de origen: suele aparecer en unas horas.',
+    actualizada: '2026-12-19',
+    lectura: 5,
+    secciones: [
+      { h: 'Qué necesitas: el número de guía', b: [
+        'El número de la venta de MercadoLibre **no sirve** para rastrear. Lo que necesitas es el **número de guía** que genera la agencia (ZOOM o TEALCA) cuando se despacha el paquete.',
+        { lista: [
+          '**Si compraste:** el vendedor suele enviarte la guía por los mensajes de la venta. Si no la tienes, pídesela por ahí.',
+          '**Si vendiste:** la guía sale en la etiqueta que imprimes y en el portal de MercadoEnvíos.',
+        ] },
+      ] },
+      { h: 'Cómo rastrear en ZOOM', b: [
+        'Entra en la página de rastreo de ZOOM (zoom.red), escribe el número de guía y verás el recorrido completo del paquete: cada oficina por la que pasó, con fecha y hora, y la oficina de destino donde se retira.',
+      ] },
+      { h: 'Cómo rastrear en TEALCA', b: [
+        'Entra en tealca.com, busca la opción de rastreo y escribe el número de guía. Verás el estado del envío y su recorrido.',
+      ] },
+      { h: 'Qué significa cada estado', b: [
+        { tabla: { cab: ['Estado', 'Qué quiere decir'], filas: [
+          ['Sin procesar en origen', 'La guía se creó, pero el paquete todavía no se registró en la oficina. Pasa por unas horas, a veces hasta el día siguiente.'],
+          ['En tránsito', 'El paquete va camino a la oficina de destino.'],
+          ['En oficina de destino', 'Llegó: ya se puede retirar en esa oficina con la cédula del destinatario.'],
+          ['Entregado', 'El paquete se retiró o se entregó.'],
+          ['Con novedad', 'Algo lo detuvo: retraso, dirección o datos que revisar. Conviene llamar a la agencia.'],
+          ['Devuelto', 'El paquete vuelve a la oficina de origen.'],
+          ['No encontrada', 'El número está mal escrito o todavía no existe en el sistema de la agencia.'],
+        ] } },
+        { nota: 'Cada agencia usa sus propios nombres para los estados. La tabla agrupa los más comunes para que sepas qué está pasando.' },
+      ] },
+      { h: 'Si el paquete está trabado', b: [
+        { lista: [
+          '**Revisa la fecha del último movimiento:** si pasaron varios días sin cambios, ya vale la pena preguntar.',
+          '**Si compraste:** escríbele al vendedor por la venta; él puede reclamar a la agencia con sus datos.',
+          '**Si vendiste:** llama a la agencia con el número de guía antes de que el comprador abra un reclamo. Un aviso a tiempo al comprador cuida tu calificación.',
+          '**En oficina y sin retirar:** recuérdale al comprador que lo retire. Los paquetes que nadie busca terminan devueltos.',
+        ] },
+      ] },
+      { h: 'Para vendedores: menos «¿dónde está mi envío?»', b: [
+        'Esa pregunta llega todos los días. Se evita casi siempre mandando la guía apenas despachas y revisando los envíos que se quedan quietos antes de que el comprador pregunte.',
+        'Con [Despachos ZOOM y TEALCA](/soluciones/despachos-zoom-tealca) el sistema le escribe a cada comprador su guía por MercadoLibre y te muestra en qué va cada envío ZOOM, para encontrar los trabados a tiempo.',
+      ] },
+    ],
+    preguntas: [
+      { p: '¿Puedo rastrear con el número de venta de MercadoLibre?', r: 'No. ZOOM y TEALCA rastrean con su propio número de guía. Lo tiene el vendedor y suele enviarlo por los mensajes de la venta.' },
+      { p: '¿Por qué mi guía de ZOOM no aparece?', r: 'Lo más común es que el paquete todavía no se haya procesado en la oficina de origen: aparece en unas horas. Si pasa más de un día, revisa el número con el vendedor.' },
+      { p: '¿Qué necesito para retirar en la oficina?', r: 'Normalmente la cédula del destinatario y el número de guía. Confirma con la agencia si va a retirar otra persona.' },
+      { p: '¿Cuánto tarda un envío de ZOOM o TEALCA?', r: 'Depende de la ruta. Entre ciudades grandes suele llegar en pocos días hábiles; a zonas lejanas puede tardar más. El rastreo te dice en qué oficina va.' },
+    ],
+    accion: { texto: '¿Vendes en MercadoLibre? Avisa la guía a cada comprador y encuentra los envíos trabados antes del reclamo.', ruta: '/soluciones/despachos-zoom-tealca', boton: 'Ver Despachos ZOOM y TEALCA' },
   },
 ]
 

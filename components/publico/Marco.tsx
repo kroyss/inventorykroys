@@ -1,11 +1,13 @@
 import { LineaTitular } from '@/components/legal/PaginaLegal'
 import { SITIO, APP, REDES } from '@/lib/seo'
+import type { Bloque } from '@/lib/guias'
 
-// Cabecera y pie de las guías públicas (02-12-2026). Mismo estilo que /inicio y /precios.
+// Cabecera y pie de las guías públicas (02-12-2026; 19-12: + Soluciones, Aprende y Comunidad). Mismo estilo que /inicio y /precios.
 // Las páginas del sitio público van con ruta relativa (sirven igual en el dominio raíz y en la app); el inicio, el
 // login y el registro, con la dirección completa (viven en un dominio fijo).
 
 const MENU = [
+  { t: 'Soluciones', h: '/soluciones' },
   { t: 'Cómo funciona', h: '/como-funciona' },
   { t: 'Precios', h: '/precios' },
   { t: 'Guías', h: '/guias' },
@@ -42,8 +44,11 @@ export function Pie() {
     <footer className="border-t border-neutral-200 bg-white py-8 text-center text-xs text-neutral-500">
       <nav className="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-2 px-5 text-sm">
         <a href={`${SITIO}/`} className="inline-block py-1.5 hover:text-neutral-800">Inicio</a>
+        <a href="/soluciones" className="inline-block py-1.5 hover:text-neutral-800">Soluciones</a>
         <a href="/como-funciona" className="inline-block py-1.5 hover:text-neutral-800">Cómo funciona</a>
         <a href="/guias" className="inline-block py-1.5 hover:text-neutral-800">Guías</a>
+        <a href="/aprende" className="inline-block py-1.5 hover:text-neutral-800">Aprende</a>
+        <a href="/comunidad" className="inline-block py-1.5 hover:text-neutral-800">Comunidad</a>
         <a href="/tasa" className="inline-block py-1.5 hover:text-neutral-800">Tasa BCV</a>
         <a href="/precios" className="inline-block py-1.5 hover:text-neutral-800">Precios</a>
         <a href="/despegue" className="inline-block py-1.5 hover:text-neutral-800">Programa Despegue</a>
@@ -75,4 +80,25 @@ export function Texto({ t }: { t: string }) {
   }
   if (ultimo < t.length) partes.push(t.slice(ultimo))
   return <>{partes}</>
+}
+
+/** Párrafos, listas, tablas y notas de las guías y de las páginas de soluciones (antes vivía en la página de la guía). */
+export function Bloques({ b }: { b: Bloque[] }) {
+  return <>{b.map((x, i) => {
+    if (typeof x === 'string') return <p key={i} className="leading-relaxed text-neutral-700"><Texto t={x} /></p>
+    if ('lista' in x) return (
+      <ul key={i} className="list-disc space-y-1.5 pl-5 text-neutral-700 marker:text-lime-600">
+        {x.lista.map((l, j) => <li key={j} className="leading-relaxed"><Texto t={l} /></li>)}
+      </ul>
+    )
+    if ('tabla' in x) return (
+      <div key={i} className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+        <table className="w-full text-sm">
+          <thead className="bg-neutral-100 text-left text-neutral-600"><tr>{x.tabla.cab.map(c => <th key={c} className="px-4 py-2 font-semibold">{c}</th>)}</tr></thead>
+          <tbody>{x.tabla.filas.map((f, j) => <tr key={j} className="border-t border-neutral-100">{f.map((c, k) => <td key={k} className="px-4 py-2 tabular-nums text-neutral-800">{c}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    )
+    return <p key={i} className="rounded-xl border border-lime-300 bg-lime-50 px-4 py-3 text-sm leading-relaxed text-neutral-800"><Texto t={x.nota} /></p>
+  })}</>
 }

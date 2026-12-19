@@ -307,7 +307,10 @@ export default function ComoFuncionaPage() {
           <a href="https://elcomerciantedigital.com/" className="inline-block py-1.5 hover:text-neutral-800">Inicio</a>
           <a href="/precios" className="inline-block py-1.5 hover:text-neutral-800">Precios</a>
           <a href="/despegue" className="inline-block py-1.5 hover:text-neutral-800">Programa Despegue</a>
+          <a href="/soluciones" className="inline-block py-1.5 hover:text-neutral-800">Soluciones</a>
           <a href="/guias" className="inline-block py-1.5 hover:text-neutral-800">Guías</a>
+          <a href="/aprende" className="inline-block py-1.5 hover:text-neutral-800">Aprende</a>
+          <a href="/comunidad" className="inline-block py-1.5 hover:text-neutral-800">Comunidad</a>
           <a href="/tasa" className="inline-block py-1.5 hover:text-neutral-800">Tasa BCV</a>
         </nav>
         <nav aria-label="Redes" className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
