@@ -36,8 +36,9 @@ export default function IaClientesPanel({ embebido = false, onResumen }: {
   }, [])
   useEffect(() => {
     if (!filas || !onResumen) return
-    const n = filas.filter(f => f.preguntas?.modo === 'real' || f.mensajes?.encendido).length
-    onResumen(`${n} de ${filas.length} cliente${filas.length === 1 ? '' : 's'} con la IA encendida`)
+    const clientes = filas.filter(f => f.estado !== 'propietario')   // 18-12: tu equipo va en la lista pero no cuenta como cliente
+    const n = clientes.filter(f => f.preguntas?.modo === 'real' || f.mensajes?.encendido).length
+    onResumen(`${n} de ${clientes.length} cliente${clientes.length === 1 ? '' : 's'} con la IA encendida`)
   }, [filas, onResumen])
   if (error) return <p className="text-sm text-red-600">{error}</p>
   if (!filas) return <p className="text-sm text-neutral-500">Cargando…</p>
@@ -47,13 +48,14 @@ export default function IaClientesPanel({ embebido = false, onResumen }: {
   const uso = (f: Fila) => (f.preguntas?.total ?? 0) + (f.mensajes?.total ?? 0)
   const orden = [...filas].sort((a, b) => Number(!!on(b)) - Number(!!on(a)) || uso(b) - uso(a) || (b.creditos?.usados ?? 0) - (a.creditos?.usados ?? 0))
   const ver = soloEncendidas ? orden.filter(on) : orden
-  const encendidas = filas.filter(on).length
+  const clientes = filas.filter(f => f.estado !== 'propietario')
+  const encendidas = clientes.filter(on).length
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           {!embebido && <h2 className="text-base font-semibold text-neutral-900">IA automática por cliente</h2>}
-          <p className="text-sm text-neutral-500">Últimos 30 días. «Solas» = las que la IA mandó sin que nadie las viera. Primero las encendidas, de la que más la usa a la que menos. {encendidas} de {filas.length} la tienen encendida.</p>
+          <p className="text-sm text-neutral-500">Últimos 30 días. «Solas» = las que la IA mandó sin que nadie las viera. Primero las encendidas, de la que más la usa a la que menos. {encendidas} de {clientes.length} clientes la tienen encendida. Tu equipo va marcado, para comparar.</p>
         </div>
         <label className="flex items-center gap-2 text-sm text-neutral-600">
           <input type="checkbox" checked={soloEncendidas} onChange={e => setSoloEncendidas(e.target.checked)} /> Solo las encendidas
@@ -74,10 +76,10 @@ export default function IaClientesPanel({ embebido = false, onResumen }: {
           </thead>
           <tbody className="divide-y divide-neutral-100">
             {ver.map(f => (
-              <tr key={f.id}>
+              <tr key={f.id} className={f.estado === 'propietario' ? 'bg-amber-50/60' : undefined}>
                 <td className="px-3 py-2">
                   <p className="font-medium text-neutral-900">{f.nombre}</p>
-                  <p className="text-xs text-neutral-500">{f.estado === 'prueba' ? 'En prueba' : f.plan ?? f.estado}</p>
+                  <p className={`text-xs ${f.estado === 'propietario' ? 'font-medium text-amber-700' : 'text-neutral-500'}`}>{f.estado === 'propietario' ? 'Tu equipo' : f.estado === 'prueba' ? 'En prueba' : f.plan ?? f.estado}</p>
                 </td>
                 {f.error ? <td colSpan={6} className="px-3 py-2 text-xs text-red-600">{f.error}</td> : <>
                   <td className="px-3 py-2"><Estado on={f.preguntas!.modo === 'real'} prueba={f.preguntas!.modo === 'sombra'} desde={f.preguntas!.desde} /></td>

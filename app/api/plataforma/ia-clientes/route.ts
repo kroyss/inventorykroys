@@ -17,8 +17,9 @@ export async function GET() {
   try {
     const { rows: empresas } = await dbGlobal().query(
       `SELECT e.id, e.nombre, e.country, o.estado, o.plan FROM empresas e JOIN organizaciones o ON o.id = e.organizacion_id
-       WHERE e.is_active AND o.estado <> 'propietario' AND e.modulos && ARRAY['ia_automatica', 'mensajes_ia']
+       WHERE e.is_active AND e.modulos && ARRAY['ia_automatica', 'mensajes_ia']
        ORDER BY e.nombre`)
+    // 18-12 (el dueño): tu propio equipo (SolucionesMC, estado 'propietario') también va, para comparar porcentajes.
     // 12-11: de a 4 empresas a la vez (antes de a una: 2,7 s).
     const filas = await enTandas(empresas, e =>
       conEmpresa(e.id, e.country as Country, async db => {
