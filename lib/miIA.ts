@@ -288,7 +288,8 @@ function horaLegible(h: string) {
 export function cortesPorAgencia(d: NonNullable<MiIA['despacho']>, agencias: Agencia[]): { agencia: string; corte: string }[] {
   if (!d.corte || !d.cortes?.length) return []
   const propias = new Map(d.cortes.map(x => [x.agencia.toLowerCase(), x.corte]))
-  const lista = agencias.map(a => ({ agencia: a.nombre, corte: propias.get(a.nombre.toLowerCase()) ?? d.corte! }))
+  // Solo las de envío gratis (formulario de MercadoEnvíos: hoy ZOOM y TEALCA); cobro a destino (MRW…) no tiene este corte.
+  const lista = agencias.filter(a => a.gratis).map(a => ({ agencia: a.nombre, corte: propias.get(a.nombre.toLowerCase()) ?? d.corte! }))
   return new Set(lista.map(x => x.corte)).size > 1 ? lista : []
 }
 

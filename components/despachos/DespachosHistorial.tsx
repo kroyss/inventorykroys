@@ -19,8 +19,10 @@ interface Jornada {
   closed_by: string | null
   lotes: number
   envios: number
-  /** 18-12: alguien marcó algo en «Pasar lista» (solo entonces sale el ícono). */
+  /** 18-12: sale el ícono de lista (la actual, la anterior o una más vieja donde alguien marcó algo). */
   lista_usada?: boolean
+  /** 18-12: la actual y la anterior se pueden marcar; las demás, solo lectura. */
+  lista_editable?: boolean
 }
 interface EtiquetaLote { id: number; venta: string | null; guia: string | null; destinatario: string | null; reimpresion: boolean
   apartado?: 'espera' | 'cancelado' | 'enviada' | null }   // mig. 107
@@ -154,6 +156,11 @@ export default function DespachosHistorial({ inicial = null }: { inicial?: unkno
         </section>
       ) : (
         <section className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
+          {/* 18-12 (el dueño): nota sencilla de qué jornadas muestran la lista. */}
+          <p className="flex items-center gap-1.5 border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-xs text-neutral-500">
+            <IconoLista className="h-3.5 w-3.5 shrink-0" />
+            Lista de paquetes: en las 2 jornadas más recientes se puede ver y marcar; en las anteriores solo se ve si alguien la marcó.
+          </p>
           {loading ? <p className="px-4 py-8 text-center text-neutral-400 text-sm">Cargando…</p>
             : jornadas.length === 0 ? <EmptyState message="Todavía no hay jornadas." />
             : (
@@ -174,7 +181,7 @@ export default function DespachosHistorial({ inicial = null }: { inicial?: unkno
                         {/* 18-12 (mig. 229): lo que se marcó en «Pasar lista» (cerrada = solo lectura; abierta = la lista viva).
                             Solo en las jornadas donde se usó la lista (el dueño: no ensuciar las viejas). */}
                         {j.lista_usada && <Link href={j.status === 'CERRADA' ? `/despachos/lista?jornada=${j.id}` : '/despachos/lista'}
-                          className="btn-secondary inline-flex items-center px-2 py-1 text-xs" title="Lista de la jornada: empacados, con falta y sin marcar"
+                          className="btn-secondary inline-flex items-center px-2 py-1 text-xs" title={j.lista_editable ? 'Lista de la jornada: ver y marcar' : 'Lista de la jornada (solo lectura)'}
                           aria-label="Lista de la jornada"><IconoLista className="h-4 w-4" /></Link>}
                         {j.status === 'CERRADA' && <BotonManifiestos jornadaId={j.id} transportistas={manifiestosDe(j)} />}
                       </span>

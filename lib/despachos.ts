@@ -507,3 +507,9 @@ export function filasDeVentas(etiquetas: EtiquetaValidada[]): FilaVenta[] {
 // Error de Postgres por guía duplicada (índice uq_despacho_guia_impresa)
 export const esGuiaDuplicada = (err: unknown) =>
   (err as { code?: string; constraint?: string })?.code === '23505'
+
+// «Pasar lista» (18-12, el dueño): se marcan la jornada ABIERTA y la última CERRADA («la actual y la anterior»), por si se
+// corrobora después de generar el manifiesto (el manifiesto no cambia). Las más viejas: solo lectura, y en Historial solo
+// si alguien marcó algo.
+export const SQL_ULTIMA_CERRADA = `(SELECT id FROM despacho_jornadas WHERE status = 'CERRADA' ORDER BY closed_at DESC NULLS LAST, id DESC LIMIT 1)`
+export const SQL_LISTA_EDITABLE = (j: string) => `(${j}.status = 'ABIERTA' OR ${j}.id = ${SQL_ULTIMA_CERRADA})`

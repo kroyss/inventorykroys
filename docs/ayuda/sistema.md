@@ -549,7 +549,8 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
 - En **Despacho** hay que decir **cuándo sale el pedido** (el mismo día, al siguiente día hábil o a los N días hábiles
   de confirmado el pago y llenado el formulario). Sin eso el tema queda incompleto: es lo que la IA responde cuando
   preguntan cuánto tarda.
-- **Hora de corte por agencia (18-12-2026):** si despachas el mismo día y tienes 2 o más agencias en **Envío**, en
+- **Hora de corte por agencia (18-12-2026):** si despachas el mismo día y tienes 2 o más agencias de **envío gratis**
+  (las del formulario de MercadoEnvíos: hoy ZOOM y TEALCA; las de cobro a destino como MRW no cuentan) en **Envío**, en
   Despacho eliges **«La misma hora en todas las agencias»** (lo de siempre) o **«Una hora por agencia»** (ej. ZOOM antes de
   las 9:00 a. m. y TEALCA antes de las 3:00 p. m.). La IA usa la hora de la agencia que nombre el comprador; si no dice cuál,
   da las de cada una.
@@ -1348,9 +1349,11 @@ avance, filtros **Todos / Sin marcar / Falta algo / Empacados** y buscador (comp
 sola cada 30 segundos, así ves lo que marca otra persona del equipo. Al pasar el mouse sobre el botón dice cuántos van
 (ej. 12 de 30 empacados); se pone verde cuando están todos y lleva un punto naranja si hay alguno con falta. **No es obligatorio:** si nadie marca nada, todo funciona igual. Si la empezaste y
 al **Cerrar jornada** quedan paquetes sin marcar o con falta, avisa antes («Revisar la lista» o «Cerrar igual»).
-La lista es **por jornada**, no por día: sigue ahí hasta que cierras la jornada, y la nueva empieza vacía. Las marcas no se
-borran: en **Historial**, las jornadas **donde se usó la lista** tienen el mismo **ícono de lista** (junto a Manifiestos) para ver (solo lectura) qué se marcó, quién, a qué hora, qué
-quedó con falta y cuántos se cerraron sin marcar.
+La lista es **por jornada**. Se pueden ver y **marcar las 2 más recientes**: la **Actual** (abierta) y la **Anterior** (la
+última cerrada), con pestañas arriba. Así puedes corroborar después de generar el manifiesto (el manifiesto no cambia).
+Recién cerrada, el ícono de Despachos lleva a la anterior. Las marcas no se borran: en **Historial** el **ícono de lista**
+(junto a Manifiestos) sale en esas 2 y en las más viejas **solo si alguien las marcó** (solo lectura: qué se marcó, quién,
+a qué hora, qué quedó con falta y cuántos se cerraron sin marcar). El Historial lo dice en una nota arriba.
 
 **Video:** «Despachos».
 
@@ -2389,8 +2392,8 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   Para contestarle al comprador: #guia o Rastreo en Mensajes.
 - **Pasar lista:** paquetes de la jornada abierta en orden de venta; check Empacado (usuario y hora) o Falta algo con nota;
   mismo comprador agrupado («Compra 1 de N»); lote y hora de impresión; filtros y buscador; se actualiza cada 30 s; al
-  cerrar jornada avisa si quedó a medias (no bloquea). Por jornada: las cerradas se ven en Historial con el ícono de lista
-  (solo lectura; solo en las jornadas donde se usó). El botón es solo el ícono (sin texto).
+  cerrar jornada avisa si quedó a medias (no bloquea). Por jornada: se marcan la Actual y la Anterior (última
+  cerrada, pestañas); las más viejas, en Historial con el ícono solo si se marcaron (solo lectura). El botón es solo el ícono (sin texto).
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la
   conversación para no repetir. **Vista previa** no manda nada. ML corta mensajes largos y rechaza links de Facebook.

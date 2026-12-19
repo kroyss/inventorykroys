@@ -216,9 +216,10 @@ function Pantalla({ id, c, set, pais }: { id: string; c: Config; set: (f: (c: Co
           {c.despacho?.corte && <>si paga y llena el formulario antes de las <input type="time" value={c.despacho.corte} onChange={e => set(c => ({ ...c, despacho: { ...c.despacho, corte: e.target.value || null } }))}
             className="rounded-lg border border-neutral-300 px-2 py-1" /></>}
         </div>
-        {/* 18-12 (pedido de una clienta): hora distinta por agencia, opcional; solo con 2 o más agencias cargadas en Envío. */}
-        {c.despacho?.corte && (c.envio?.agencias?.length ?? 0) >= 2 && (() => {
-          const ags = c.envio!.agencias!
+        {/* 18-12 (pedido de una clienta): hora distinta por agencia, opcional. Solo las de envío gratis (el formulario de
+            MercadoEnvíos: hoy ZOOM y TEALCA); las de cobro a destino (MRW…) no pasan por ese formulario. Con 2 o más. */}
+        {c.despacho?.corte && (c.envio?.agencias ?? []).filter(a => a.gratis).length >= 2 && (() => {
+          const ags = (c.envio?.agencias ?? []).filter(a => a.gratis)
           const porAgencia = !!c.despacho?.cortes?.length
           const horaDe = (n: string) => c.despacho?.cortes?.find(x => x.agencia.toLowerCase() === n.toLowerCase())?.corte ?? c.despacho!.corte!
           const fijar = (n: string, h: string) => set(c => ({ ...c, despacho: { ...c.despacho, cortes: ags.map(a => ({ agencia: a.nombre,
@@ -238,7 +239,7 @@ function Pantalla({ id, c, set, pais }: { id: string; c: Config; set: (f: (c: Co
                         className="rounded-lg border border-neutral-300 bg-white px-2 py-1" />
                     </label>
                   ))}
-                  <p className="text-xs text-neutral-500">La IA usa la hora de la agencia que nombre el comprador; si no dice cuál, da las de cada una.</p>
+                  <p className="text-xs text-neutral-500">Solo las agencias de envío gratis por MercadoEnvíos (las del formulario). La IA usa la hora de la agencia que nombre el comprador; si no dice cuál, da las de cada una.</p>
                 </div>
               )}
             </div>

@@ -16,7 +16,13 @@ interface Paquete {
   items: { producto: string; cantidad: number }[]
   lista_estado: Estado; lista_nota: string | null; lista_at: string | null; lista_por: string | null
 }
-export interface DatosLista { jornada: { id: number; opened_at: string; closed_at: string | null; status: 'ABIERTA' | 'CERRADA' } | null; paquetes: Paquete[] }
+export interface DatosLista {
+  jornada: { id: number; opened_at: string; closed_at: string | null; status: 'ABIERTA' | 'CERRADA'; editable?: boolean } | null
+  paquetes: Paquete[]
+  /** 18-12: la jornada abierta y la última cerrada (las dos que se pueden marcar), para las pestañas. */
+  actual?: { id: number; opened_at: string } | null
+  anterior?: { id: number; closed_at: string } | null
+}
 
 type Filtro = 'todos' | 'sin' | 'falta' | 'ok'
 const FILTROS: { k: Filtro; t: string }[] = [
@@ -47,8 +53,10 @@ export default function PasarLista({ inicial, jornadaId = null }: { inicial: Dat
   const [guardando, setGuardando] = useState<number | null>(null)
   const [notaDe, setNotaDe] = useState<{ id: number; texto: string } | null>(null)
   const editando = useRef(false)
-  const cerrada = useRef(inicial?.jornada?.status === 'CERRADA')
-  const soloLectura = data?.jornada?.status === 'CERRADA'
+  // 18-12: la abierta y la última cerrada se marcan; las más viejas, solo lectura (y no se releen).
+  const cerrada = useRef(!!inicial?.jornada && inicial.jornada.editable === false)
+  const soloLectura = !!data?.jornada && data.jornada.editable === false
+  const esCerrada = data?.jornada?.status === 'CERRADA'
   useEffect(() => { cerrada.current = soloLectura }, [soloLectura])
   useEffect(() => { editando.current = notaDe !== null || guardando !== null }, [notaDe, guardando])
 
@@ -152,22 +160,41 @@ export default function PasarLista({ inicial, jornadaId = null }: { inicial: Dat
   return (
     <div className="space-y-4">
       <EncabezadoInfo
-        title={soloLectura ? `Lista de la jornada #${data?.jornada?.id}` : 'Pasar lista'}
+        title={esCerrada ? `Lista de la jornada #${data?.jornada?.id}` : 'Pasar lista'}
         info={<>
           <li>Aquí están los paquetes que <b className="font-medium text-neutral-800">salen hoy</b>: las guías impresas de la jornada abierta, en el orden de las ventas. No entran las que están en espera o canceladas ni las reimpresiones.</li>
           <li>Al armar cada paquete, toca el cuadro de la izquierda: queda <b className="font-medium text-neutral-800">Empacado</b> con tu usuario y la hora. Si le falta algo, toca <b className="font-medium text-neutral-800">Falta algo</b> y escribe qué falta.</li>
           <li>Las compras del <b className="font-medium text-neutral-800">mismo comprador</b> salen juntas en un recuadro amarillo: revisa si van en un solo paquete.</li>
           <li>No es obligatorio. Si empezaste la lista y al <b className="font-medium text-neutral-800">cerrar la jornada</b> queda algo sin marcar o con falta, el sistema te avisa antes (puedes cerrar igual).</li>
           <li>Se actualiza sola cada 30 segundos, así ves lo que marca otra persona del equipo.</li>
-          <li>Cada paquete dice de qué <b className="font-medium text-neutral-800">lote</b> salió y a qué hora se imprimió. La lista de una jornada ya cerrada se ve desde <b className="font-medium text-neutral-800">Historial</b> (botón Lista), solo para consultar.</li>
+          <li>Cada paquete dice de qué <b className="font-medium text-neutral-800">lote</b> salió y a qué hora se imprimió.</li>
+          <li>Se pueden marcar la jornada <b className="font-medium text-neutral-800">Actual</b> y la <b className="font-medium text-neutral-800">Anterior</b> (la última cerrada), por si quieres corroborar después de generar el manifiesto: el manifiesto no cambia. Las más viejas se ven desde <b className="font-medium text-neutral-800">Historial</b>, solo para consultar, si alguien las marcó.</li>
         </>}
         subtitle={data?.jornada
-          ? `${soloLectura && data.jornada.closed_at ? `Cerrada el ${fechaHora(data.jornada.closed_at)} (solo lectura)` : `Jornada abierta desde ${fechaHora(data.jornada.opened_at)}`} · ${ok} de ${total} empacados${falta ? ` · ${falta} con falta` : ''}`
+          ? `${esCerrada && data.jornada.closed_at ? `Cerrada el ${fechaHora(data.jornada.closed_at)}${soloLectura ? ' (solo lectura)' : ' · puedes seguir marcando; el manifiesto no cambia'}` : `Jornada abierta desde ${fechaHora(data.jornada.opened_at)}`} · ${ok} de ${total} empacados${falta ? ` · ${falta} con falta` : ''}`
           : undefined}
-        actions={jornadaId
+        actions={soloLectura
           ? <Link href="/despachos/historial" className="btn-secondary text-sm">Volver al Historial</Link>
           : <Link href="/despachos" className="btn-secondary text-sm">Volver a Despachos</Link>}
       />
+
+      {/* 18-12 (el dueño): pestañas «Actual» y «Anterior» (las dos que se pueden marcar). */}
+      {!soloLectura && data?.anterior && (
+        <div className="flex gap-1.5" role="tablist">
+          {[
+            { k: 'actual', t: 'Actual', href: '/despachos/lista', activo: data.jornada ? data.jornada.status === 'ABIERTA' : !jornadaId,
+              sub: data.actual ? null : 'sin jornada abierta' },
+            { k: 'anterior', t: 'Anterior', href: `/despachos/lista?jornada=${data.anterior.id}`, activo: data.jornada?.id === data.anterior.id,
+              sub: `cerrada ${fechaHora(data.anterior.closed_at)}` },
+          ].map(x => (
+            <Link key={x.k} href={x.href} role="tab" aria-selected={x.activo}
+              className={`rounded-full border px-3 py-1 text-sm transition ${x.activo
+                ? 'border-neutral-800 bg-neutral-800 text-white' : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'}`}>
+              {x.t}{x.sub && <span className={`ml-1.5 text-xs ${x.activo ? 'text-neutral-300' : 'text-neutral-400'}`}>{x.sub}</span>}
+            </Link>
+          ))}
+        </div>
+      )}
 
       {error && <div role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
 
@@ -181,8 +208,8 @@ export default function PasarLista({ inicial, jornadaId = null }: { inicial: Dat
             <div className="h-2 overflow-hidden rounded-full bg-neutral-100" aria-hidden="true">
               <div className={`h-full rounded-full transition-all ${ok === total ? 'bg-lime-500' : 'bg-neutral-800'}`} style={{ width: `${pct}%` }} />
             </div>
-            {ok === total && !soloLectura && <p className="text-sm font-medium text-lime-800">Todos los paquetes están empacados. Ya puedes cerrar la jornada.</p>}
-            {soloLectura && sin > 0 && <p className="text-sm text-neutral-600">{sin} paquete{sin === 1 ? '' : 's'} se cerraron sin marcar.</p>}
+            {ok === total && !esCerrada && <p className="text-sm font-medium text-lime-800">Todos los paquetes están empacados. Ya puedes cerrar la jornada.</p>}
+            {esCerrada && sin > 0 && <p className="text-sm text-neutral-600">{sin} paquete{sin === 1 ? '' : 's'} se cerraron sin marcar.</p>}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

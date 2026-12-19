@@ -476,6 +476,10 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
       <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-neutral-100">
           <h2 className="text-sm font-semibold text-neutral-800">Lotes impresos de la jornada</h2>
+          {/* 18-12 (el dueño): sin jornada en curso, el ícono lleva a la lista de la última cerrada (se puede seguir marcando). */}
+          {!(data.jornada && data.jornada.lotes.length > 0) && data.cerradas[0] && (
+            <BotonPasarLista href={`/despachos/lista?jornada=${data.cerradas[0].id}`} />
+          )}
           {data.jornada && data.jornada.lotes.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               {/* 18-12 (mig. 229): entre imprimir y cerrar se pasa lista de los paquetes (opcional). */}
@@ -912,15 +916,15 @@ function ApartadosDelLote({ total, det }: { total: number; det?: { venta: string
 
 /** «Pasar lista» (18-12, mig. 229): marca cada paquete Empacado / Falta algo antes de cerrar la jornada.
  *  18-12 (el dueño): solo el ícono, sin texto (más sencillo); el avance va en el título al pasar el mouse. */
-function BotonPasarLista({ lista }: { lista?: { total: number; ok: number; falta: number } }) {
+function BotonPasarLista({ lista, href = '/despachos/lista' }: { lista?: { total: number; ok: number; falta: number }; href?: string }) {
   const l = lista ?? { total: 0, ok: 0, falta: 0 }
   const usada = l.ok + l.falta > 0
   const completa = usada && l.ok === l.total
-  const titulo = usada
+  const titulo = href !== '/despachos/lista' ? 'Lista de la jornada anterior (ya cerrada): ver y marcar' : usada
     ? `Pasar lista: ${l.ok} de ${l.total} empacados${l.falta ? `, ${l.falta} con falta` : ''}`
     : 'Pasar lista: marca cada paquete antes de cerrar la jornada'
   return (
-    <Link href="/despachos/lista" title={titulo} aria-label={titulo}
+    <Link href={href} title={titulo} aria-label={titulo}
       className={`btn-secondary relative inline-flex items-center gap-1.5 px-2.5 text-sm ${completa ? 'border-lime-300 text-lime-800' : ''}`}>
       <IconoLista />
       <Nuevo clave="pasar_lista" />
