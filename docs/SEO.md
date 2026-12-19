@@ -113,3 +113,9 @@ Resultados esperables: primeras apariciones en 2–6 semanas; tráfico fuerte en
 - `/soluciones` (sistema para vendedores) + `/soluciones/<slug>` (lib/soluciones.ts: IA, despachos ZOOM/TEALCA, inventario, pagos de MercadoEnvíos), `/aprende` (las guías en orden), `/comunidad` (grupo de Telegram) y la guía `como-rastrear-envio-zoom-tealca`.
 - Se agregaron a `RUTAS_PUBLICAS`, sitemap, llms.txt, proxy.ts y al snippet de nginx de la raíz (regex de arriba).
 - Chats (WhatsApp/Instagram/Messenger) NO tiene página: no está abierto a clientes hasta la revisión de Meta.
+- **IndexNow (Bing, Yandex y otros; Google no lo usa):** clave pública `b6845396bee8b4602268e7285fe0d5c4`, servida por nginx en
+  `https://elcomerciantedigital.com/b6845396bee8b4602268e7285fe0d5c4.txt` (snippets/ecd_seo.conf; copia previa
+  /root/ecd_seo.conf.antes-soluciones). Al publicar páginas nuevas o cambiadas:
+  `curl -X POST https://api.indexnow.org/indexnow -H "Content-Type: application/json" -d '{"host":"elcomerciantedigital.com","key":"<clave>","keyLocation":"https://elcomerciantedigital.com/<clave>.txt","urlList":["https://elcomerciantedigital.com/…"]}'` → 200/202 = aceptado.
+  Primer envío 19-12: las 8 páginas nuevas + guías, cómo funciona, precios, inicio y sitemap (202).
+- Google: pedir la indexación a mano en Search Console (inspeccionar URL → Solicitar indexación).
