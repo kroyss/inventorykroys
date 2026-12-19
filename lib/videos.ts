@@ -2,7 +2,7 @@
 // Esta lista es la BASE (títulos, fecha y duración leídos del canal el 19-12). Los videos NUEVOS no hace falta
 // agregarlos: /videos lee el feed público del canal (lib/videosCanal.ts) y los suma solos. Aquí solo se agrega un
 // video cuando se quiere ponerlo dentro de una guía (Guia.videos en lib/guias.ts) o en una serie de /aprende.
-// Fuera a propósito: Rakuten (cashback) y «Cómo borrar la caché» (no son del tema del sitio). Los shorts no van.
+// Fuera a propósito: «Cómo borrar la caché» (no es del tema del sitio). Rakuten entró el 19-12 con la guía de ahorrar en compras. Los shorts no van.
 
 export const CANAL_ID = 'UCdvzmLA4djLtAv2MYV5HuFA'
 
@@ -61,6 +61,8 @@ export const VIDEOS: Video[] = [
     desc: '¿Sabías que tu reputación en Mercado Libre Venezuela afecta directamente cuántas personas ven tu producto? En este video analizamos casos reales: cómo un vendedor con baja reputación pierde exposición en las búsquedas, por qué sus ventas caen aunque tenga buen precio, y el tema que nadie habla — las calificaciones contradictorias y cómo destruyen tu historial sin que puedas hacer mucho.' },
   { id: 'vtukSvpJ1tE', titulo: 'Por qué los productos baratos en Mercado Libre Venezuela te pueden quebrar', fecha: '2026-08-08T04:58:00-07:00', seg: 606, serie: 'mas',
     desc: '¿Crees que vender productos baratos en Mercado Libre Venezuela es más fácil? En este video te muestro con números reales por qué un producto menor a $5 puede convertirse en una trampa que te hace trabajar gratis — o peor, perder dinero.' },
+  { id: '9gXgOaKSlK0', titulo: 'Rakuten: Gana Dinero de Regreso en tus Compras Online (Cashback REAL)', fecha: '2026-08-16T04:33:21-07:00', seg: 574, serie: 'mas',
+    desc: '¿Sabías que puedes recibir dinero de regreso cada vez que compras online? En este video te muestro cómo funciona Rakuten, una plataforma de cashback real — y te muestro los pagos reales que he recibido en mi cuenta.' },
   { id: 'i8c5EndoOtY', titulo: 'Alibaba Lens: Cómo Buscar Productos por IMAGEN y Encontrar Proveedores Reales', fecha: '2026-08-02T15:07:26-07:00', seg: 341, serie: 'mas',
     desc: '¿Buscas un producto en Alibaba escribiendo el nombre y te salen mil resultados que NO son lo que necesitas? En este video te muestro cómo usar la extensión Alibaba Lens para buscar por IMAGEN y encontrar el producto EXACTO, con sus proveedores reales, precios y cantidades mínimas.' },
   { id: '0Tjyy0PQX14', titulo: 'MercadoEnvíos Venezuela: Cómo se Calcula el Precio por Peso y Solicitar Activación a MercadoLibre', fecha: '2026-07-30T13:08:21-07:00', seg: 623, serie: 'mas',

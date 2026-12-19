@@ -348,6 +348,7 @@ export const GUIAS: Guia[] = [
           ['AliExpress / Temu', 'Compras al detal, de a pocas unidades', 'Sirven para probar o pedir muestras, no para revender con margen'],
         ] } },
         { nota: 'Precios en 1688 vienen en yuanes (CNY): conviértelos a dólares y súmale la comisión del agente antes de comparar.' },
+        'Cómo comprar en cada una (Alibaba, Taobao, 1688, Shein y Temu) y cómo pagar: [comprar en Alibaba, Taobao, Shein y Temu desde Venezuela](/guias/comprar-en-alibaba-taobao-shein-temu-desde-venezuela).',
       ] },
       { h: '3. Cotiza bien y pide muestra', b: [
         { lista: [
@@ -385,6 +386,107 @@ export const GUIAS: Guia[] = [
     ],
     videos: ['i8c5EndoOtY'],
     accion: { texto: 'Cada compra con sus costos, lo que está en camino y la ganancia real de cada producto.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
+  },
+
+  {
+    slug: 'comprar-en-alibaba-taobao-shein-temu-desde-venezuela',
+    titulo: 'Comprar en Alibaba, Taobao, Shein y Temu desde Venezuela: cómo llega y cómo se paga',
+    descripcion: 'Cómo comprar en Alibaba, Taobao, 1688, Shein y Temu desde Venezuela: si llega directo o con casillero, cómo pagar, cuánto tarda y cuál sirve para revender.',
+    resumen: 'Desde Venezuela puedes comprar en Alibaba, Taobao, 1688, Shein y Temu, pero no todas llegan igual: Shein y Temu son para comprar al detal y el envío directo, cuando la tienda lo ofrece, es lento; casi siempre conviene un casillero en Miami o en China. Alibaba es para comprar al mayor a fábricas y se paga dentro de la plataforma para quedar protegido. Taobao y 1688 están pensadas para China y casi siempre necesitas un agente de compras. Para revender, la cuenta se hace con el costo puesto en Venezuela, no con el precio de la página.',
+    actualizada: '2026-12-19',
+    lectura: 6,
+    secciones: [
+      { h: 'Cuál usar según lo que buscas', b: [
+        { tabla: { cab: ['Tienda', 'Para qué sirve', 'Cómo llega a Venezuela'], filas: [
+          ['Alibaba', 'Comprar al mayor a fábricas y mayoristas (pedido mínimo)', 'El proveedor envía a tu casillero o agente de carga; para volumen, carga consolidada'],
+          ['1688', 'Mayorista interno de China, precios más bajos', 'Casi siempre con agente de compras y casillero en China'],
+          ['Taobao', 'Compras al detal dentro de China, mucha variedad', 'Con agente de compras o casillero en China que junte tus pedidos'],
+          ['Shein', 'Ropa y accesorios al detal', 'Revisa en el pago si ofrece envío a Venezuela; si no, a un casillero en Miami'],
+          ['Temu', 'Artículos variados al detal, precios bajos', 'Revisa en el pago si acepta tu dirección; si no, a un casillero'],
+        ] } },
+        { nota: 'Qué países atiende cada tienda cambia seguido. Antes de comprar, pon tu dirección en el carrito y mira si la acepta y cuánto cobra de envío.' },
+      ] },
+      { h: 'Comprar en Alibaba desde Venezuela', b: [
+        { lista: [
+          'Busca el producto (si tienes una foto, búscalo **por imagen**: te muestra el producto exacto y sus proveedores; lo explico en el video de arriba).',
+          'Compara al menos 3 proveedores: años en la plataforma, valoraciones, pedido mínimo (MOQ) y si responde claro.',
+          'Pide el precio por cantidad, el peso y la medida de la caja, y una **muestra** antes del pedido grande.',
+          'Paga **dentro de Alibaba** (tarjeta, PayPal o transferencia, según lo que te ofrezca el pago). Así tu pedido queda cubierto por Trade Assurance, la protección de pagos de Alibaba. Si le pagas directo al proveedor por fuera, pierdes esa protección.',
+          'Como dirección de envío pon la de tu casillero o la de tu agente de carga.',
+        ] },
+        'El paso a paso completo para traer mercancía y calcular si te deja ganancia está en [cómo importar de China a Venezuela](/guias/como-importar-de-china-a-venezuela).',
+      ] },
+      { h: 'Comprar en Taobao o 1688 desde Venezuela', b: [
+        'Las dos están pensadas para compradores dentro de China: en chino, con pagos chinos y envíos dentro del país. Por eso la forma habitual es un **agente de compras**: tú le pasas los enlaces, él compra, recibe todo en su almacén, revisa, junta los paquetes y te los manda.',
+        { lista: [
+          'Pregunta cuánto cobra de comisión, si revisa la mercancía y si consolida varios pedidos en una sola caja.',
+          'Los precios vienen en yuanes (CNY): conviértelos a dólares y súmales la comisión antes de comparar.',
+          'Baterías, líquidos, cosméticos y alimentos suelen tener restricciones de envío: pregúntalo antes de comprar.',
+        ] },
+      ] },
+      { h: 'Comprar en Shein o Temu desde Venezuela', b: [
+        'Son tiendas al detal: precios bajos por unidad y muchas ofertas para cuentas nuevas. Si la tienda envía directo a Venezuela, suele tardar semanas y puede quedar retenido en aduana; con un **casillero en Miami** normalmente llega antes y lo puedes rastrear mejor.',
+        'Para revender sirven para **probar** un producto o pedir pocas unidades. Para tener margen en MercadoLibre, casi siempre te conviene comprar al mayor ([comprar al mayor para revender](/guias/comprar-al-mayor-para-revender)).',
+      ] },
+      { h: 'El costo real puesto en Venezuela', b: [
+        'Al precio de la página súmale: el envío hasta el casillero o el agente, la comisión del agente, el courier hasta Venezuela (por peso o volumen), los impuestos y el traslado final. Ese es tu costo real.',
+        'Cómo cobra un courier y qué es el peso volumétrico: [casillero para traer mercancía a Venezuela](/guias/casillero-para-traer-mercancia-a-venezuela). Y para pagar menos en cada compra: [cómo ahorrar en compras online desde Venezuela](/guias/ahorrar-en-compras-online-desde-venezuela).',
+      ] },
+    ],
+    preguntas: [
+      { p: '¿Se puede comprar en Alibaba desde Venezuela?', r: 'Sí. Te registras como comprador, contactas al proveedor, pagas dentro de Alibaba para quedar protegido y pones como dirección la de tu casillero o agente de carga, que lo trae a Venezuela.' },
+      { p: '¿Shein envía directo a Venezuela?', r: 'Depende del momento: pon tu dirección en el carrito y mira si la acepta. Cuando hay envío directo suele tardar varias semanas; muchos compradores usan un casillero en Miami para que llegue antes.' },
+      { p: '¿Cómo compro en Taobao desde Venezuela?', r: 'Lo más práctico es un agente de compras: le pasas los enlaces, compra por ti, junta los paquetes en su almacén de China y te los envía por courier.' },
+      { p: '¿Qué es mejor para revender, Alibaba o Shein?', r: 'Alibaba, porque compras al mayor a precio de fábrica. Shein y Temu sirven para probar un producto o comprar pocas unidades, pero el margen para revender suele ser muy corto.' },
+    ],
+    videos: ['i8c5EndoOtY'],
+    accion: { texto: 'Cada compra con sus costos, lo que está en camino y la ganancia real de cada producto.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
+  },
+
+  {
+    slug: 'ahorrar-en-compras-online-desde-venezuela',
+    titulo: 'Cómo ahorrar en compras online desde Venezuela: Rakuten, cupones y ofertas',
+    descripcion: 'Cómo ahorrar al comprar en línea desde Venezuela: dinero de regreso con Rakuten, cupones de Shein, Temu y Alibaba, fechas de ofertas y cómo cobrarlo.',
+    resumen: 'Para pagar menos en tus compras en línea desde Venezuela: usa Rakuten para recibir parte de lo que gastas de regreso (cashback) en tiendas afiliadas, aprovecha los cupones y descuentos de primera compra de cada tienda, junta tus compras en las temporadas de ofertas y consolida los paquetes en el casillero. Rakuten paga cada tres meses por PayPal o cheque, a partir de unos 5 dólares confirmados.',
+    actualizada: '2026-12-19',
+    lectura: 5,
+    secciones: [
+      { h: 'Rakuten: dinero de regreso en tus compras', b: [
+        'Rakuten es una plataforma de **cashback**: entras a la tienda desde Rakuten (su página o su extensión del navegador), compras normal y la tienda le paga una comisión a Rakuten, que te devuelve una parte. En el video de arriba muestro cómo se instala la extensión y pagos reales recibidos.',
+        { lista: [
+          'Crea tu cuenta e instala la extensión: te avisa cuando una tienda da cashback y lo activa con un clic.',
+          'El porcentaje cambia por tienda y por temporada; míralo antes de comprar.',
+          'El cashback queda **pendiente** hasta que la tienda confirma la compra (si devuelves el producto, se descuenta).',
+        ] },
+      ] },
+      { h: 'Cómo cobrar lo de Rakuten desde Venezuela', b: [
+        'Rakuten paga cada tres meses si tienes más de **$5,01 confirmados**, y puedes elegir **PayPal** o cheque. Desde Venezuela lo práctico es PayPal: un cheque de Estados Unidos es difícil de cobrar aquí. También deja canjear el saldo por tarjetas de regalo, según las que tenga disponibles para tu cuenta.',
+        { nota: 'Las condiciones de pago y las tiendas afiliadas las define Rakuten y pueden cambiar. Revísalas en su centro de ayuda antes de contar con ese dinero.' },
+      ] },
+      { h: 'Cupones y descuentos de cada tienda', b: [
+        { lista: [
+          '**Primera compra:** Shein, Temu y AliExpress suelen dar descuentos fuertes a cuentas nuevas. Úsalos en algo que de verdad necesites.',
+          '**Cupones dentro de la app:** casi siempre están en la propia tienda (sección de cupones o al pagar). Desconfía de páginas que prometen códigos «secretos».',
+          '**Alibaba:** negocia. Al pedir más cantidad baja el precio por unidad, y muchos proveedores descuentan la muestra del pedido grande.',
+          '**Envío gratis por monto:** a veces conviene completar el mínimo con algo útil en vez de pagar el envío.',
+        ] },
+      ] },
+      { h: 'Temporadas de ofertas', b: [
+        'Las rebajas grandes se concentran en fechas como el **11.11** (Día del Soltero, muy fuerte en tiendas chinas), el **Black Friday** y el **Cyber Monday** en noviembre, y las ofertas de fin de año. Si puedes esperar, planifica tus compras para esas fechas y júntalas en un solo envío.',
+      ] },
+      { h: 'Ahorra también en el envío', b: [
+        'Muchas veces el ahorro se va en el courier. **Consolida** varios paquetes en uno en el casillero y pide que quiten cajas de más: pagas menos peso volumétrico. Cómo cobra un casillero: [casillero para traer mercancía a Venezuela](/guias/casillero-para-traer-mercancia-a-venezuela).',
+        'Si compras para revender, lo que ahorras es ganancia: [comprar en Alibaba, Taobao, Shein y Temu desde Venezuela](/guias/comprar-en-alibaba-taobao-shein-temu-desde-venezuela).',
+      ] },
+    ],
+    preguntas: [
+      { p: '¿Rakuten funciona desde Venezuela?', r: 'Rakuten trabaja con tiendas en línea (sobre todo de Estados Unidos) y paga por PayPal o cheque. Muchos venezolanos lo usan comprando con dirección de casillero y cobrando por PayPal; confirma las condiciones vigentes en la ayuda de Rakuten.' },
+      { p: '¿Cuándo paga Rakuten?', r: 'Cada tres meses, si tienes más de $5,01 de cashback confirmado. El pago va por PayPal o cheque, según lo que elijas en tu cuenta.' },
+      { p: '¿Dónde consigo cupones de Shein o Temu?', r: 'En la propia app o página de la tienda: sección de cupones, descuentos de primera compra y promociones al pagar. Evita los sitios que piden datos a cambio de códigos.' },
+      { p: '¿Cuándo es más barato comprar en tiendas chinas?', r: 'En el 11.11 (11 de noviembre) y en Black Friday y Cyber Monday. Fuera de esas fechas también hay ofertas, pero menos fuertes.' },
+    ],
+    videos: ['9gXgOaKSlK0'],
+    accion: { texto: 'Si compras para revender: cada compra con sus costos y la ganancia real de cada producto.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
   },
 
   {

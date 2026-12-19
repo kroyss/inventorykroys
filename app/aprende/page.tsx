@@ -20,7 +20,7 @@ const ETAPAS: { t: string; d: string; guias: string[] }[] = [
   { t: 'Pon bien tus precios', d: 'Lo que cobra MercadoLibre y cómo publicar en dólares sin perder.',
     guias: ['comision-mercadolibre-venezuela', 'precio-en-dolares-mercadolibre-venezuela'] },
   { t: 'Consigue mercancía', d: 'Al mayor, importando o por casillero: cuánto sumar al costo.',
-    guias: ['comprar-al-mayor-para-revender', 'como-importar-de-china-a-venezuela', 'casillero-para-traer-mercancia-a-venezuela', 'dropshipping-en-venezuela'] },
+    guias: ['comprar-al-mayor-para-revender', 'como-importar-de-china-a-venezuela', 'casillero-para-traer-mercancia-a-venezuela', 'comprar-en-alibaba-taobao-shein-temu-desde-venezuela', 'ahorrar-en-compras-online-desde-venezuela', 'dropshipping-en-venezuela'] },
   { t: 'Envía bien', d: 'Envío gratis por peso y cómo seguir cada paquete.',
     guias: ['envio-gratis-mercadoenvios-venezuela', 'como-rastrear-envio-zoom-tealca'] },
   { t: 'Atiende y crece', d: 'Responde rápido, cuida tu reputación y ordena tu inventario.',
