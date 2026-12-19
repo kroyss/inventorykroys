@@ -549,6 +549,14 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
 - En **Despacho** hay que decir **cuándo sale el pedido** (el mismo día, al siguiente día hábil o a los N días hábiles
   de confirmado el pago y llenado el formulario). Sin eso el tema queda incompleto: es lo que la IA responde cuando
   preguntan cuánto tarda.
+- **Hora de corte por agencia (18-12-2026):** si despachas el mismo día y tienes 2 o más agencias en **Envío**, en
+  Despacho eliges **«La misma hora en todas las agencias»** (lo de siempre) o **«Una hora por agencia»** (ej. ZOOM antes de
+  las 9:00 a. m. y TEALCA antes de las 3:00 p. m.). La IA usa la hora de la agencia que nombre el comprador; si no dice cuál,
+  da las de cada una.
+- **Ciudad y zona** (Ubicación y retiro) admite hasta **100 letras** y muestra el contador mientras escribes. Sin dirección
+  exacta: la referencia para llegar va en «cómo se coordina el retiro», que solo sale en Mensajes.
+- Si algo de Mi IA no se puede guardar, el aviso dice **en palabras** qué tema y qué campo revisar (ej. «Ubicación y
+  retiro → ciudad y zona: admite hasta 100 letras (tienes 112)»).
 - En **Tono** eliges si la IA habla **como equipo** («tenemos») o **como persona** («tengo»). Nunca habla como alguien
   de afuera («según la descripción…»): si se le escapa, el sistema lo quita solo.
 - En **Si no sabe algo**, «verificarlo» ahora significa decir lo que sí sabe y **recomendarle al comprador verificarlo

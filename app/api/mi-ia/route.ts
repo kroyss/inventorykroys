@@ -4,7 +4,7 @@ import { sesionMiIA } from '@/lib/miIASesion'
 import { configIA } from '@/lib/iaAutomatica'
 import { esDuenoPlataforma } from '@/lib/empresa'
 import { tieneModulo } from '@/lib/modulos'
-import { EsquemaMiIA } from '@/lib/miIAEsquema'
+import { EsquemaMiIA, errorMiIA } from '@/lib/miIAEsquema'
 import { leerMiIA, MI_IA_KEY, textoMiIA, datoDeContacto } from '@/lib/miIA'
 import { CLAVE_AUTO, autoTodo } from '@/lib/mensajesIAPrueba'
 import type { Pool } from 'pg'
@@ -55,7 +55,10 @@ export async function PUT(req: NextRequest) {
   try {
     const cuerpo = await req.json()
     const p = Esquema.safeParse(cuerpo)
-    if (!p.success) return NextResponse.json({ error: p.error.message }, { status: 400 })
+    if (!p.success) {
+      console.warn('[mi-ia] no se guardó:', p.error.issues.map(i => `${i.path.join('.')} ${i.code}`).join(', '))
+      return NextResponse.json({ error: errorMiIA(p.error, cuerpo) }, { status: 400 })
+    }
     // 02-12: la lista «Correcciones de mi equipo» tal como la cargó el formulario (lib/miIAPruebas.ts, unirCorrecciones).
     const base = typeof cuerpo?.correccionesBase === 'string' ? cuerpo.correccionesBase : cuerpo?.correccionesBase === null ? null : undefined
     const { rows: [ant] } = await s.db.query(`SELECT value FROM app_settings WHERE key = $1`, [MI_IA_KEY])

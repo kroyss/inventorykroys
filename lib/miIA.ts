@@ -20,7 +20,9 @@ export interface MiIA {
   oferta?: { texto?: string; cuando?: 'siempre' | 'primera' | 'precio' }
   pago?: { tasa?: string; medios?: string[]; divisas?: { pct: number; medios?: string[] } | null }
   envio?: { agencias?: Agencia[]; minimo?: { precioMenor: number; unidades: number } | null }
-  despacho?: { dias?: string; corte?: string | null; sabados?: boolean; plazo?: number | null }   // plazo (10-11): días hábiles hasta que sale
+  despacho?: { dias?: string; corte?: string | null; sabados?: boolean; plazo?: number | null   // plazo (10-11): días hábiles hasta que sale
+    /** 18-12: hora de corte por agencia (vacío o sin = la misma `corte` para todas). */
+    cortes?: { agencia: string; corte: string }[] }
   /** retiroContacto / retiroComo (21-11, el dueño): teléfono o WhatsApp y cómo se coordina el retiro. SOLO en Mensajes
    *  (después de la compra, MLV lo permite); en Preguntas nunca (son públicas y ML borra los teléfonos). */
   ubicacion?: { zona?: string; decir?: boolean; retiro?: 'no' | 'acuerdo' | 'horario'; retiroHorario?: string; retiroContacto?: string; retiroComo?: string }
@@ -172,7 +174,7 @@ export function textoMiIA(c: MiIA, modulo: 'preguntas' | 'mensajes', consulta?: 
     destino.length && `${lista(destino)}: cobro a destino.`,
     e.minimo && `Productos de menos de $${e.minimo.precioMenor}: mínimo ${e.minimo.unidades} unidades para que se active el envío gratis. Dilo SIEMPRE al confirmar disponibilidad, precio o envío de esos productos, aunque no lo pregunten.`,
     limpio(d.dias) && `Despachamos ${limpio(d.dias)}${d.sabados === false ? ' (los sábados no)' : ''}.`,
-    d.corte ? `Si paga y llena el formulario antes de las ${d.corte}, sale el mismo día; si no, al siguiente día hábil.`
+    d.corte ? textoCorte(d, e.agencias ?? [])
       : d.plazo === 0 ? 'Sale el mismo día de confirmado el pago y llenado el formulario.'
       : d.plazo ? `Sale ${d.plazo === 1 ? 'al siguiente día hábil' : `a los ${d.plazo} días hábiles`} de confirmado el pago y llenado el formulario. Si preguntan cuándo sale o cuánto tarda, dilo así (el tiempo de la agencia no lo sabemos con exactitud).` : null,
   ])
@@ -271,4 +273,28 @@ export const MOTIVOS_CAMBIO: Record<MotivoCambio, { texto: string; prompt: strin
 }
 export function motivosCambio(cb: { motivos?: MotivoCambio[] }): MotivoCambio[] {
   return cb.motivos?.length ? cb.motivos : ['falla']
+}
+
+/** Hora del corte para leer (13:00 → «1:00 p. m.»; las horas viejas con am/pm quedan como están). */
+function horaLegible(h: string) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(h.trim())
+  if (!m) return h
+  const hh = Number(m[1]), mm = m[2]
+  return `${hh % 12 === 0 ? 12 : hh % 12}:${mm} ${hh < 12 ? 'a. m.' : 'p. m.'}`
+}
+
+/** 18-12: el corte del mismo día, uno para todas o uno por agencia (ZOOM antes de las 9:00, TEALCA antes de las 3:00 p. m.).
+ *  Solo cuentan las agencias que siguen cargadas en Envío; la que no tiene hora propia usa la general. */
+export function cortesPorAgencia(d: NonNullable<MiIA['despacho']>, agencias: Agencia[]): { agencia: string; corte: string }[] {
+  if (!d.corte || !d.cortes?.length) return []
+  const propias = new Map(d.cortes.map(x => [x.agencia.toLowerCase(), x.corte]))
+  const lista = agencias.map(a => ({ agencia: a.nombre, corte: propias.get(a.nombre.toLowerCase()) ?? d.corte! }))
+  return new Set(lista.map(x => x.corte)).size > 1 ? lista : []
+}
+
+function textoCorte(d: NonNullable<MiIA['despacho']>, agencias: Agencia[]) {
+  const cortes = cortesPorAgencia(d, agencias)
+  // Una sola hora: el texto de siempre, sin tocar (es lo que usan todos hoy).
+  if (!cortes.length) return `Si paga y llena el formulario antes de las ${d.corte}, sale el mismo día; si no, al siguiente día hábil.`
+  return `Sale el mismo día si paga y llena el formulario antes de la hora de corte de su agencia: ${cortes.map(x => `${x.agencia} antes de las ${horaLegible(x.corte)}`).join('; ')}; después de esa hora, sale al siguiente día hábil. Usa la hora de la agencia que nombre el comprador; si no dice cuál, da las horas de cada una.`
 }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePrimera } from '@/lib/primera'
 import type { MiIA as Config, Agencia, MotivoCambio } from '@/lib/miIA'
 import { MOTIVOS_CAMBIO, motivosCambio, TEMAS_MI_IA, temasFaltanMensajes } from '@/lib/miIA'
+import { ZONA_MAX } from '@/lib/miIAEsquema'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { useFrenos, FrenosCompartidos, EscapePreguntas, EscapeMensajes, type FrenosEstado } from '@/components/preguntas/FrenosIA'
 import { ResponderTodo } from '@/components/ia/ResponderTodo'
@@ -45,7 +46,8 @@ function resumen(id: string, c: Config): string {
       return [g.length ? `${lista(g)} gratis` : '', d.length ? `${lista(d)} cobro a destino` : '',
         c.envio?.minimo ? `mínimo ${c.envio.minimo.unidades} u. bajo $${c.envio.minimo.precioMenor}` : ''].filter(Boolean).join(' · ')
     }
-    case 'despacho': return [c.despacho?.dias, c.despacho?.corte ? `mismo día antes de las ${c.despacho.corte}` : c.despacho?.plazo === 0 ? 'sale el mismo día' : c.despacho?.plazo === 1 ? 'sale al siguiente día hábil' : c.despacho?.plazo ? `sale a los ${c.despacho.plazo} días hábiles` : 'falta: ¿cuándo sale?'].filter(Boolean).join(' · ')
+    case 'despacho': return [c.despacho?.dias, c.despacho?.corte ? (c.despacho.cortes?.length
+      ? `mismo día: ${c.despacho.cortes.map(x => `${x.agencia} antes de las ${x.corte}`).join(', ')}` : `mismo día antes de las ${c.despacho.corte}`) : c.despacho?.plazo === 0 ? 'sale el mismo día' : c.despacho?.plazo === 1 ? 'sale al siguiente día hábil' : c.despacho?.plazo ? `sale a los ${c.despacho.plazo} días hábiles` : 'falta: ¿cuándo sale?'].filter(Boolean).join(' · ')
     case 'ubicacion': return [c.ubicacion?.zona, c.ubicacion?.decir === false ? 'no decirlo' : '',
       c.ubicacion?.retiro === 'no' ? 'sin retiro' : c.ubicacion?.retiro === 'acuerdo' ? 'retiro previo acuerdo' : c.ubicacion?.retiro === 'horario' ? `retiro ${c.ubicacion.retiroHorario ?? ''}`.trim() : ''].filter(Boolean).join(' · ')
     case 'factura': return [c.factura?.tipo === 'fiscal' ? 'Factura fiscal' : c.factura?.tipo === 'nota' ? 'Nota de entrega' : c.factura?.tipo === 'no' ? 'Sin factura' : '',
@@ -214,6 +216,34 @@ function Pantalla({ id, c, set, pais }: { id: string; c: Config; set: (f: (c: Co
           {c.despacho?.corte && <>si paga y llena el formulario antes de las <input type="time" value={c.despacho.corte} onChange={e => set(c => ({ ...c, despacho: { ...c.despacho, corte: e.target.value || null } }))}
             className="rounded-lg border border-neutral-300 px-2 py-1" /></>}
         </div>
+        {/* 18-12 (pedido de una clienta): hora distinta por agencia, opcional; solo con 2 o más agencias cargadas en Envío. */}
+        {c.despacho?.corte && (c.envio?.agencias?.length ?? 0) >= 2 && (() => {
+          const ags = c.envio!.agencias!
+          const porAgencia = !!c.despacho?.cortes?.length
+          const horaDe = (n: string) => c.despacho?.cortes?.find(x => x.agencia.toLowerCase() === n.toLowerCase())?.corte ?? c.despacho!.corte!
+          const fijar = (n: string, h: string) => set(c => ({ ...c, despacho: { ...c.despacho, cortes: ags.map(a => ({ agencia: a.nombre,
+            corte: a.nombre === n ? h : (c.despacho?.cortes?.find(x => x.agencia.toLowerCase() === a.nombre.toLowerCase())?.corte ?? c.despacho!.corte!) })) } }))
+          return (
+            <div className="space-y-2 pt-1">
+              <div className="flex flex-wrap gap-2">
+                <Chip activo={!porAgencia} onClick={() => set(c => ({ ...c, despacho: { ...c.despacho, cortes: [] } }))}>La misma hora en todas las agencias</Chip>
+                <Chip activo={porAgencia} onClick={() => set(c => ({ ...c, despacho: { ...c.despacho, cortes: ags.map(a => ({ agencia: a.nombre, corte: c.despacho!.corte! })) } }))}>Una hora por agencia</Chip>
+              </div>
+              {porAgencia && (
+                <div className="space-y-1.5 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-sm text-neutral-700">
+                  {ags.map(a => (
+                    <label key={a.nombre} className="flex flex-wrap items-center gap-2">
+                      <span className="w-28 font-medium text-neutral-800">{a.nombre}</span> antes de las
+                      <input type="time" value={horaDe(a.nombre)} onChange={e => e.target.value && fijar(a.nombre, e.target.value)}
+                        className="rounded-lg border border-neutral-300 bg-white px-2 py-1" />
+                    </label>
+                  ))}
+                  <p className="text-xs text-neutral-500">La IA usa la hora de la agencia que nombre el comprador; si no dice cuál, da las de cada una.</p>
+                </div>
+              )}
+            </div>
+          )
+        })()}
       </Pregunta>
       {!c.despacho?.corte && <Pregunta t="¿Cuándo sale el pedido?" ayuda="Después de confirmado el pago y llenado el formulario. La IA lo dice cuando preguntan cuánto tarda.">
         <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-700">
@@ -227,8 +257,11 @@ function Pantalla({ id, c, set, pais }: { id: string; c: Config; set: (f: (c: Co
     </>
     case 'ubicacion': return <>
       <Pregunta t="¿En qué ciudad y zona estás?" ayuda="Sin dirección exacta: MercadoLibre no lo permite.">
-        <input value={c.ubicacion?.zona ?? ''} onChange={e => set(c => ({ ...c, ubicacion: { ...c.ubicacion, zona: e.target.value } }))} placeholder="Ej.: Mérida, Las Lomas"
+        <input value={c.ubicacion?.zona ?? ''} maxLength={ZONA_MAX} onChange={e => set(c => ({ ...c, ubicacion: { ...c.ubicacion, zona: e.target.value } }))} placeholder="Ej.: Mérida, Las Lomas"
           className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+        {/* 18-12: tope visible (antes 80 sin aviso y el error salía en código al guardar). */}
+        <p className={`-mt-1 text-right text-xs tabular-nums ${(c.ubicacion?.zona ?? '').length >= ZONA_MAX ? 'text-amber-700' : 'text-neutral-400'}`}>
+          {(c.ubicacion?.zona ?? '').length} / {ZONA_MAX}</p>
         <div className="flex gap-2">
           <Chip activo={c.ubicacion?.decir !== false} onClick={() => set(c => ({ ...c, ubicacion: { ...c.ubicacion, decir: true } }))}>Se puede decir</Chip>
           <Chip activo={c.ubicacion?.decir === false} onClick={() => set(c => ({ ...c, ubicacion: { ...c.ubicacion, decir: false } }))}>Mejor no decirlo</Chip>
