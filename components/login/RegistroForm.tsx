@@ -114,7 +114,15 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
       return
     }
     setLoading(true); setError('')
-    const r = await fetch('/api/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...datos, ...link.current }) })
+    // 19-12: si se cae la conexión el fetch lanza y el botón quedaba en «Creando tu cuenta…» para siempre.
+    let r: Response
+    try {
+      r = await fetch('/api/registro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...datos, ...link.current }) })
+    } catch (err) {
+      const msg = 'No se pudo crear la cuenta. Intenta de nuevo.'
+      console.warn('[registro] sin conexión al crear la cuenta', err)
+      setError(msg); setLoading(false); anotar('error', { detalle: `Sin conexión: ${msg}` }); return
+    }
     const d = await r.json().catch(() => ({}))
     if (!r.ok) {
       const msg = d.error ?? 'No se pudo crear la cuenta. Intenta de nuevo.'
