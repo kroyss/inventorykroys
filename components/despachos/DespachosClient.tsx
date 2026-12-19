@@ -341,7 +341,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
       const sinMarcar = lista.total - lista.ok - lista.falta
       const partes = [
         sinMarcar > 0 ? `${sinMarcar} paquete${sinMarcar === 1 ? '' : 's'} sin marcar` : null,
-        lista.falta > 0 ? `${lista.falta} con «Falta algo»` : null,
+        lista.falta > 0 ? `${lista.falta} con novedad` : null,
       ].filter(Boolean).join(' y ')
       const ir = await confirm({
         title: 'La lista no está completa',
@@ -921,7 +921,7 @@ function BotonPasarLista({ lista, href = '/despachos/lista' }: { lista?: { total
   const usada = l.ok + l.falta > 0
   const completa = usada && l.ok === l.total
   const titulo = href !== '/despachos/lista' ? 'Lista de la jornada anterior (ya cerrada): ver y marcar' : usada
-    ? `Pasar lista: ${l.ok} de ${l.total} empacados${l.falta ? `, ${l.falta} con falta` : ''}`
+    ? `Pasar lista: ${l.ok} de ${l.total} empacados${l.falta ? `, ${l.falta} con novedad` : ''}`
     : 'Pasar lista: marca cada paquete antes de cerrar la jornada'
   return (
     <Link href={href} title={titulo} aria-label={titulo}

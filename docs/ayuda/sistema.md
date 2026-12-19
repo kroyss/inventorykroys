@@ -1341,19 +1341,21 @@ usarlo entre imprimir y cerrar.
 Muestra los paquetes que **salen hoy** (las guías impresas de la jornada abierta, sin las que están en espera o canceladas
 ni las reimpresiones) **en el orden de las ventas**, con comprador, venta, guía, productos (la cantidad de 2 o más en negro)
 y la nota. Al armar cada paquete tocas el cuadro de la izquierda y queda **Empacado** con tu usuario y la hora (tocarlo otra
-vez lo desmarca). Si le falta algo, **Falta algo** y escribes qué falta (se edita o se quita). Las compras del **mismo
+vez lo desmarca). Si hay algo que revisar (falta un producto, una inconsistencia en la venta), tocas el **botón naranja**
+(debajo del verde): toda la fila queda naranja como **Con novedad**; la nota es opcional (**+ Nota**). Tocar otra vez el
+botón activo lo desmarca. Las compras del **mismo
 comprador** salen juntas en un recuadro amarillo («2 compras de …, revisa si van en un solo paquete») y cada una dice
 **Compra 1 de 2**, **2 de 2**… (cada compra es una fila aparte, con su venta y su guía). Cada paquete dice de qué **lote**
 salió y a qué hora se imprimió. Arriba: barra de
-avance, filtros **Todos / Sin marcar / Falta algo / Empacados** y buscador (comprador, venta, guía o producto). Se actualiza
+avance, filtros **Todos / Sin marcar / Con novedad / Empacados** y buscador (comprador, venta, guía o producto). Se actualiza
 sola cada 30 segundos, así ves lo que marca otra persona del equipo. Al pasar el mouse sobre el botón dice cuántos van
-(ej. 12 de 30 empacados); se pone verde cuando están todos y lleva un punto naranja si hay alguno con falta. **No es obligatorio:** si nadie marca nada, todo funciona igual. Si la empezaste y
-al **Cerrar jornada** quedan paquetes sin marcar o con falta, avisa antes («Revisar la lista» o «Cerrar igual»).
+(ej. 12 de 30 empacados); se pone verde cuando están todos y lleva un punto naranja si hay alguno con novedad. **No es obligatorio:** si nadie marca nada, todo funciona igual. Si la empezaste y
+al **Cerrar jornada** quedan paquetes sin marcar o con novedad, avisa antes («Revisar la lista» o «Cerrar igual»).
 La lista es **por jornada**. Se pueden ver y **marcar las 2 más recientes**: la **Actual** (abierta) y la **Anterior** (la
 última cerrada), con pestañas arriba. Así puedes corroborar después de generar el manifiesto (el manifiesto no cambia).
 Recién cerrada, el ícono de Despachos lleva a la anterior. Las marcas no se borran: en **Historial** el **ícono de lista**
 (junto a Manifiestos) sale en esas 2 y en las más viejas **solo si alguien las marcó** (solo lectura: qué se marcó, quién,
-a qué hora, qué quedó con falta y cuántos se cerraron sin marcar). El Historial lo dice en una nota arriba.
+a qué hora, qué quedó con novedad y cuántos se cerraron sin marcar). El Historial lo dice en una nota arriba.
 
 **Video:** «Despachos».
 
@@ -2384,13 +2386,14 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   **En espera** la aparta. Al final del día, **Cerrar jornada** → Manifiesto por transportista (y cola del Reportador); no baja nada solo: cada jornada cerrada tiene su botón **Manifiestos** para bajarlos. **Otra agencia** (MRW, Domesa…) se
   crea desde Mensajes y entra con su etiqueta y su manifiesto propio. **Estado ZOOM** (16-12): el estado en ZOOM de cada
   guía impresa (se consulta al entrar), filtros por estado y el recorrido de cada guía. **Pasar lista** (18-12): junto a
-  Cerrar jornada, marca cada paquete Empacado o Falta algo antes de cerrar.
+  Cerrar jornada, marca cada paquete Empacado (verde) o Con novedad (naranja) antes de cerrar.
 - **Estado ZOOM:** guías ZOOM de los últimos 30 días con su estado en ZOOM, consultado al momento cada vez que se entra
   (solo las que no se entregaron, por tandas con avance). Sin procesar = ZOOM aún no recibe el paquete; Con novedad =
   retraso o retenido; Devueltos aparte. Punto rojo (devoluciones) / naranja (novedades) en el botón de Despachos, con
   «Ignorar novedades y devoluciones» hasta que aparezcan nuevas. Tocar una guía muestra su recorrido, Actualizar y Ver en ZOOM.
   Para contestarle al comprador: #guia o Rastreo en Mensajes.
-- **Pasar lista:** paquetes de la jornada abierta en orden de venta; check Empacado (usuario y hora) o Falta algo con nota;
+- **Pasar lista:** paquetes de la jornada abierta en orden de venta; botón verde Empacado o naranja Con novedad (fila naranja,
+  nota opcional), con usuario y hora;
   mismo comprador agrupado («Compra 1 de N»); lote y hora de impresión; filtros y buscador; se actualiza cada 30 s; al
   cerrar jornada avisa si quedó a medias (no bloquea). Por jornada: se marcan la Actual y la Anterior (última
   cerrada, pestañas); las más viejas, en Historial con el ícono solo si se marcaron (solo lectura). El botón es solo el ícono (sin texto).
