@@ -647,6 +647,10 @@ Los mensajes de tus ventas en MercadoLibre (posventa), de todas tus cuentas, par
 - **Nota de la venta:** una nota interna que se guarda en MercadoLibre; **el comprador no la ve** (ej. «cambia a
   talla L», «garantía, espera fotos»). Va en una sola línea (sale corrida en la guía): **Enter la guarda**. En Pagos ME,
   «📝 Nota» abre directo para escribir y se cierra sola al guardar.
+  - **Si MercadoLibre no deja editar notas en tu cuenta** (desde dic-2026 lo hace con algunas cuentas, ni desde su propia
+    web): al editar, el sistema la **guarda como nota nueva** y aquí ves **solo la última**; al borrar, la quita del
+    sistema pero en MercadoLibre sigue. Te avisa con un mensaje. En MercadoLibre quedan todas (el comprador no las ve).
+    Es automático: cuando MercadoLibre vuelve a dejar, el sistema lo nota solo (lo prueba una vez al día) y edita normal.
 - **La nota de la IA:** cuando la respuesta de la IA deja algo pendiente («lo revisamos con el equipo», «le
   confirmamos»), un pedido especial o un reclamo, lo anota en la nota de la venta con los datos que dio el comprador
   (ej. «FACTURA - verificar: a nombre de … RIF …»). Es **una sola nota por venta que va sumando**: si después aparece

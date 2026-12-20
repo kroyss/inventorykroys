@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { apiError } from '@/lib/apiError'
 import { sesionPreguntas } from '@/lib/preguntasSesion'
 import { ErrorML } from '@/lib/ml'
-import { borrarNota, conexionDeVenta, copiarNotas, crearNota, editarNota, LARGO_NOTA, leerNotas, unirNotas, type NotaML } from '@/lib/notasML'
+import { AVISO_SOLO_CREAR, borrarNota, conexionDeVenta, copiarNotas, crearNota, editarNota, LARGO_NOTA, leerNotas, unirNotas, type NotaML } from '@/lib/notasML'
 
 // Notas de la venta en MercadoLibre, desde la conversación de Mensajes:
 //   GET    → las notas (y se actualiza la copia de la bandeja)
@@ -38,7 +38,7 @@ const aplicar = (notas: NotaML[], e: Esperado): NotaML[] =>
   : e.accion === 'editar' ? notas.map(n => n.id === e.id ? { ...n, texto: e.texto } : n)
   : notas.filter(n => n.id !== e.id)
 
-async function responder(db: import('pg').Pool, conexionId: number, pack: string, escribio = false, esperado?: Esperado) {
+async function responder(db: import('pg').Pool, conexionId: number, pack: string, escribio = false, esperado?: Esperado, aviso?: string) {
   let r: { notas: NotaML[]; error: string | null; pendiente?: boolean } = await leerNotas(db, conexionId, pack)
   for (let i = 0; esperado && i < 3 && !listo(r.notas, esperado); i++) {
     await new Promise(ok => setTimeout(ok, 1500))
@@ -48,7 +48,7 @@ async function responder(db: import('pg').Pool, conexionId: number, pack: string
   await copiarNotas(db, pack, r.notas)
   // Si la venta ya está cargada en el sistema, su nota queda igual a la de ML (la ve Despachos).
   if (escribio && !r.error) await db.query(`UPDATE sales SET notes = $2, updated_at = NOW() WHERE ml_order_number = $1`, [pack, unirNotas(r.notas)])
-  return NextResponse.json(r)
+  return NextResponse.json(aviso ? { ...r, aviso } : r)
 }
 
 export async function GET(_req: NextRequest, ctx: Ctx) {
@@ -70,6 +70,7 @@ async function escribir(req: NextRequest, ctx: Ctx, accion: 'crear' | 'editar' |
     if ('error' in c) return c.error
     const raw = await req.json().catch(() => ({}))
     let esperado: Esperado
+    let aviso: string | undefined
     try {
       if (accion === 'crear') {
         const { texto } = z.object({ texto: Texto }).parse(raw)
@@ -77,19 +78,26 @@ async function escribir(req: NextRequest, ctx: Ctx, accion: 'crear' | 'editar' |
         esperado = { accion, texto: texto.slice(0, LARGO_NOTA) }
       } else if (accion === 'editar') {
         const { id, fuente, texto } = z.object({ ...Ref, texto: Texto }).parse(raw)
-        await editarNota(c.db, c.conexionId, c.pack, { id, fuente }, texto)
-        esperado = { accion, id, texto: texto.slice(0, LARGO_NOTA) }
+        const r = await editarNota(c.db, c.conexionId, c.pack, { id, fuente }, texto)
+        // 20-12: cuenta donde ML solo deja crear → quedó como nota nueva (la anterior, oculta).
+        esperado = r === 'reemplazada' ? { accion: 'crear', texto: texto.slice(0, LARGO_NOTA) } : { accion, id, texto: texto.slice(0, LARGO_NOTA) }
+        if (r === 'reemplazada') aviso = AVISO_SOLO_CREAR.editar
       } else {
         const { id, fuente } = z.object(Ref).parse(raw)
-        await borrarNota(c.db, c.conexionId, c.pack, { id, fuente })
+        if (await borrarNota(c.db, c.conexionId, c.pack, { id, fuente }) === 'oculta') aviso = AVISO_SOLO_CREAR.borrar
         esperado = { accion, id }
       }
     } catch (e) {
       if (e instanceof z.ZodError) return NextResponse.json({ error: e.issues[0]?.message ?? e.message }, { status: 400 })
-      if (e instanceof ErrorML) return NextResponse.json({ error: e.message, detalle: e.datos }, { status: 502 })
+      // 20-12: 422, no 502: un rechazo de ML no es una caída nuestra (con 502 nginx probaba la otra copia y daba
+      // las dos por caídas 5 s para todos). Queda en el log.
+      if (e instanceof ErrorML) {
+        console.warn('[notas ML]', accion, c.pack, e.message)
+        return NextResponse.json({ error: e.message, detalle: e.datos }, { status: 422 })
+      }
       throw e
     }
-    return await responder(c.db, c.conexionId, c.pack, true, esperado)
+    return await responder(c.db, c.conexionId, c.pack, true, esperado, aviso)
   } catch (err) {
     return apiError(err)
   }

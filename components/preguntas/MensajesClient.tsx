@@ -942,6 +942,8 @@ export function NotasVenta({ pack, onCambio, onNotas, directo, onListo }: {
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [guardada, setGuardada] = useState(false)   // "✓ guardada" un momento, para que no quede la duda
+  // 20-12: en cuentas donde ML solo deja crear, se guardó como nota nueva (o se quitó solo del sistema): se avisa.
+  const [aviso, setAviso] = useState<string | null>(null)
   // ML todavía no mostraba el cambio (pendiente): se vuelve a leer sola a los pocos segundos.
   useEffect(() => {
     if (!datos?.pendiente) return
@@ -974,14 +976,17 @@ export function NotasVenta({ pack, onCambio, onNotas, directo, onListo }: {
   }, [pack])
 
   const enviar = async (method: 'POST' | 'PUT' | 'DELETE', body: object) => {
-    setGuardando(true); setError(null)
+    setGuardando(true); setError(null); setAviso(null)
     try {
       const r = await fetch(`/api/mensajes/${pack}/notas`, {
         method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       })
       const d = await r.json().catch(() => ({}))
       if (!r.ok) { setError(d.error ?? 'No se pudo guardar la nota'); return }
-      setDatos(d); setEditando(null); setGuardada(true); onCambio(); onNotas?.(unir(d.notas)); onListo?.()
+      setDatos(d); setEditando(null); setGuardada(true); onCambio(); onNotas?.(unir(d.notas))
+      // Con aviso no se cierra la ventanita (Pagos ME / Por confirmar): que se lea.
+      if (d.aviso) setAviso(d.aviso)
+      else onListo?.()
     } finally { setGuardando(false) }
   }
   const guardar = () => {
@@ -1026,6 +1031,7 @@ export function NotasVenta({ pack, onCambio, onNotas, directo, onListo }: {
       </button>
       {datos.error && <span className="text-[11px] text-neutral-400">No se pudieron leer las notas ({datos.error})</span>}
       {error && <span className="text-xs text-red-600">{error}</span>}
+      {aviso && <span className="text-xs text-amber-800" role="status">{aviso}</span>}
     </div>
   )
 
@@ -1062,6 +1068,9 @@ export function NotasVenta({ pack, onCambio, onNotas, directo, onListo }: {
           </span>}
         </div>
       ))}
+      {aviso && <p className="flex items-start gap-1.5 rounded-md bg-amber-50 border border-amber-200 px-2 py-1.5 text-xs text-amber-900" role="status">
+        <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 mt-px shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
+        <span>{aviso}</span></p>}
       {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
   )

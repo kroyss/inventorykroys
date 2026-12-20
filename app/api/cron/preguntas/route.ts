@@ -2,6 +2,7 @@ import { ventasDesdeML } from '@/lib/modulos'
 import { DIAS_INACTIVA, MINUTOS_INACTIVA, SQL_CUENTA_HABILITADA, SQL_CUENTA_SINCRONIZA } from '@/lib/cuenta'
 import { after, NextRequest, NextResponse } from 'next/server'
 import { conEmpresa, dbGlobal } from '@/lib/db'
+import { probarNotasSoloCrear } from '@/lib/notasML'
 import { revisarStockPendiente } from '@/lib/alertasStock'
 import { limpiarDespachos } from '@/lib/limpiezaDespachos'
 import { sincronizarEmpresa } from '@/lib/preguntas'
@@ -246,6 +247,8 @@ export async function GET(req: NextRequest) {
           for (const c of cuentas) await actualizarCatalogo(db, c.id)
           await importarHistorial(db)
           if (iaConfigurada() && e.habilitada) await generarFichasPendientes(db)   // gasta IA: solo al día
+          // 20-12 (mig 230): cuentas donde ML solo deja crear notas → una vez al día, ¿ya volvió a dejar editar?
+          await probarNotasSoloCrear(db).catch(err => console.error('[notas ML] prueba diaria', e.id, err instanceof Error ? err.message : err))
         })
       } catch (err) {
         console.error('[contexto IA]', e.id, err instanceof Error ? err.message : err)

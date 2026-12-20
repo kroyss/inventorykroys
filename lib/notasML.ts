@@ -34,7 +34,64 @@ export async function leerNotas(db: Pool, conexionId: number, venta: string) {
       if (!notas.some(x => x.id === String(n.id))) notas.push(aNota(n, 'pack'))
   } catch (e) { if (!(e instanceof ErrorML && e.status === 404)) errores.push(`pack: ${e instanceof Error ? e.message : e}`) }
   notas.sort((a, b) => a.fecha.localeCompare(b.fecha))
-  return { notas, error: notas.length === 0 && errores.length === 2 ? errores.join(' · ') : null }
+  const error = notas.length === 0 && errores.length === 2 ? errores.join(' · ') : null
+  // 20-12: en cuentas donde ML solo deja crear, las notas reemplazadas o «borradas» no se muestran (mig 230).
+  const ocultas = notas.length ? await idsOcultos(db, conexionId, venta) : null
+  return { notas: ocultas?.size ? notas.filter(n => !ocultas.has(n.id)) : notas, error }
+}
+
+// ── Cuentas donde MercadoLibre solo deja CREAR notas (20-12-2026, mig 230) ──────────────────────
+// Desde el 18-12 ML no deja editar ni borrar notas en algunas cuentas (ni desde su propia web): responde 403
+// «Segmented sales notes API authorization denied» (y 404 por la ruta de la orden). En esas cuentas el sistema
+// lleva la secuencia: editar = nota nueva + la anterior oculta; borrar = oculta (en ML sigue, el comprador no la ve).
+// La cuenta se marca sola con esa respuesta (cualquier otro error NO la marca) y una vez al día se prueba si ML
+// ya volvió a dejar (probarNotasSoloCrear): si sí, se desmarca sola. Las demás cuentas no cambian en nada.
+export const AVISO_SOLO_CREAR = {
+  editar: 'MercadoLibre no deja editar notas en esta cuenta: se guardó como nota nueva y en el sistema se ve solo la última (en MercadoLibre quedan las dos; el comprador no las ve).',
+  borrar: 'MercadoLibre no deja borrar notas en esta cuenta: se quitó del sistema, pero en MercadoLibre sigue (el comprador no la ve).',
+}
+const esSoloCrear = (e: unknown) => e instanceof ErrorML && e.status === 403 && /segmented/i.test(e.message)
+
+async function idsOcultos(db: Pool, conexionId: number, venta: string) {
+  try {
+    const { rows } = await db.query<{ nota_id: string }>(
+      `SELECT nota_id FROM ml_notas_ocultas WHERE conexion_id = $1 AND venta = $2`, [conexionId, venta])
+    return new Set(rows.map(r => r.nota_id))
+  } catch (e) {
+    console.error('[notas ML] no se pudieron leer las notas ocultas', venta, e instanceof Error ? e.message : e)
+    return null
+  }
+}
+
+async function cuentaSoloCrear(db: Pool, conexionId: number) {
+  const { rows: [c] } = await db.query(`SELECT notas_solo_crear_at IS NOT NULL AS sc FROM ml_conexiones WHERE id = $1`, [conexionId])
+  return !!c?.sc
+}
+
+async function marcarSoloCrear(db: Pool, conexionId: number, venta: string) {
+  const { rowCount } = await db.query(
+    `UPDATE ml_conexiones SET notas_solo_crear_at = NOW(), notas_probado_at = NOW() WHERE id = $1 AND notas_solo_crear_at IS NULL`, [conexionId])
+  if (rowCount) console.warn('[notas ML] cuenta', conexionId, 'venta', venta, ': MercadoLibre no deja editar ni borrar notas («Segmented sales notes API authorization denied»). Desde ahora se guardan como nota nueva.')
+}
+
+async function ocultarNota(db: Pool, conexionId: number, venta: string, notaId: string, motivo: 'reemplazada' | 'borrada') {
+  await db.query(
+    `INSERT INTO ml_notas_ocultas (conexion_id, venta, nota_id, motivo) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
+    [conexionId, venta, notaId, motivo])
+}
+
+/** Cambia (o borra) la nota en ML. Por la orden; si ML dice que no existe, por el pack. Lanza el error de ML. */
+async function tocarEnML(db: Pool, conexionId: number, venta: string, nota: Pick<NotaML, 'id' | 'fuente'>, metodo: 'PUT' | 'DELETE', texto?: string) {
+  const body = metodo === 'PUT' ? { note: (texto ?? '').slice(0, LARGO_NOTA) } : undefined
+  const porPack = () => mlFetch(db, conexionId, `/packs/${venta}/notes/${nota.id}`, { method: metodo, body, headers: X_PUBLIC })
+  if (nota.fuente === 'pack') { await porPack(); return }
+  try {
+    await mlFetch(db, conexionId, `/orders/${venta}/notes/${nota.id}`, { method: metodo, body })
+  } catch (e) {
+    if (!(e instanceof ErrorML && e.status === 404)) throw e
+    // 20-12: en las cuentas «segmentadas» la orden responde 404 y el pack dice por qué. Si el pack tampoco, el error original.
+    try { await porPack() } catch (e2) { throw esSoloCrear(e2) ? e2 : e }
+  }
 }
 
 /** Crea una nota (en la orden; si no existe como orden, en el pack). */
@@ -48,15 +105,50 @@ export async function crearNota(db: Pool, conexionId: number, venta: string, tex
   }
 }
 
-export async function editarNota(db: Pool, conexionId: number, venta: string, nota: Pick<NotaML, 'id' | 'fuente'>, texto: string) {
-  const body = { note: texto.slice(0, LARGO_NOTA) }
-  if (nota.fuente === 'pack') await mlFetch(db, conexionId, `/packs/${venta}/notes/${nota.id}`, { method: 'PUT', body, headers: X_PUBLIC })
-  else await mlFetch(db, conexionId, `/orders/${venta}/notes/${nota.id}`, { method: 'PUT', body })
+/** Cambia una nota. En una cuenta donde ML solo deja crear: crea una nota nueva y oculta la anterior ('reemplazada'). */
+export async function editarNota(db: Pool, conexionId: number, venta: string, nota: Pick<NotaML, 'id' | 'fuente'>, texto: string): Promise<'editada' | 'reemplazada'> {
+  if (!await cuentaSoloCrear(db, conexionId)) {
+    try { await tocarEnML(db, conexionId, venta, nota, 'PUT', texto); return 'editada' }
+    catch (e) { if (!esSoloCrear(e)) throw e; await marcarSoloCrear(db, conexionId, venta) }
+  }
+  await crearNota(db, conexionId, venta, texto)
+  if (nota.id !== 'pendiente') await ocultarNota(db, conexionId, venta, nota.id, 'reemplazada')
+  return 'reemplazada'
 }
 
-export async function borrarNota(db: Pool, conexionId: number, venta: string, nota: Pick<NotaML, 'id' | 'fuente'>) {
-  if (nota.fuente === 'pack') await mlFetch(db, conexionId, `/packs/${venta}/notes/${nota.id}`, { method: 'DELETE', headers: X_PUBLIC })
-  else await mlFetch(db, conexionId, `/orders/${venta}/notes/${nota.id}`, { method: 'DELETE' })
+/** Borra una nota. En una cuenta donde ML solo deja crear: la oculta en el sistema ('oculta'; en ML sigue). */
+export async function borrarNota(db: Pool, conexionId: number, venta: string, nota: Pick<NotaML, 'id' | 'fuente'>): Promise<'borrada' | 'oculta'> {
+  if (!await cuentaSoloCrear(db, conexionId)) {
+    try { await tocarEnML(db, conexionId, venta, nota, 'DELETE'); return 'borrada' }
+    catch (e) { if (!esSoloCrear(e)) throw e; await marcarSoloCrear(db, conexionId, venta) }
+  }
+  if (nota.id !== 'pendiente') await ocultarNota(db, conexionId, venta, nota.id, 'borrada')
+  return 'oculta'
+}
+
+/** Una vez al día por cuenta marcada: re-guarda en ML su última nota visible con el MISMO texto (no cambia nada).
+ *  Si ML la acepta, ya volvió a dejar editar → se quita la marca (lo ya ocultado sigue oculto). Lo usa el cron. */
+export async function probarNotasSoloCrear(db: Pool) {
+  const { rows: cuentas } = await db.query<{ id: number; nickname: string }>(
+    `SELECT id, nickname FROM ml_conexiones
+     WHERE estado = 'activa' AND notas_solo_crear_at IS NOT NULL
+       AND (notas_probado_at IS NULL OR notas_probado_at < NOW() - INTERVAL '20 hours')`)
+  for (const c of cuentas) {
+    await db.query(`UPDATE ml_conexiones SET notas_probado_at = NOW() WHERE id = $1`, [c.id])
+    try {
+      const { rows: [o] } = await db.query<{ venta: string }>(
+        `SELECT venta FROM ml_notas_ocultas WHERE conexion_id = $1 ORDER BY creado_at DESC LIMIT 1`, [c.id])
+      if (!o) continue
+      const { notas, error } = await leerNotas(db, c.id, o.venta)
+      const ultima = notas[notas.length - 1]
+      if (error || !ultima) continue
+      await tocarEnML(db, c.id, o.venta, ultima, 'PUT', ultima.texto)
+      await db.query(`UPDATE ml_conexiones SET notas_solo_crear_at = NULL WHERE id = $1`, [c.id])
+      console.log('[notas ML] cuenta', c.nickname, ': MercadoLibre volvió a dejar editar notas; se edita normal otra vez')
+    } catch (e) {
+      if (!esSoloCrear(e)) console.warn('[notas ML] prueba diaria', c.nickname, e instanceof Error ? e.message : e)
+    }
+  }
 }
 
 /** Texto único de las notas (para la copia en la bandeja y para Ventas). */
