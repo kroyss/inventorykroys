@@ -248,7 +248,8 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
             </p>
             {xs[0] && (
               <p className="mt-1.5 rounded-lg bg-white px-3 py-2 text-xs text-neutral-700 ring-1 ring-inset ring-neutral-200">
-                <span className="text-neutral-400">Ejemplo: </span>{textos[xs[0].orden] ?? xs[0].texto}
+                <span className="text-neutral-500">Así le llega a <b className="text-neutral-800">{xs[0].nombre ?? xs[0].nick ?? 'Comprador'}</b> (a cada uno le llega con su nombre y el link de su venta): </span>
+                {textos[xs[0].orden] ?? xs[0].texto}
               </p>
             )}
             {items.length > xs.length && <p className="mt-1 text-xs text-amber-800">{items.length - xs.length} quedaron sin texto y no van.</p>}
@@ -292,7 +293,7 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
         )}
         {ejemplo && plantilla === null && (
           <div className="mt-2 rounded-lg bg-white px-3 py-2 text-xs text-neutral-700 ring-1 ring-inset ring-sky-200">
-            <span className="font-medium text-neutral-500">El mensaje que va a cada uno (con su nombre y el link de su venta): </span>
+            <span className="text-neutral-500">Así le llega a <b className="text-neutral-800">{ejemplo.nombre ?? ejemplo.nick ?? 'Comprador'}</b> (a cada uno le llega con su nombre y el link de su venta): </span>
             {ejemplo.texto}
           </div>
         )}
