@@ -730,7 +730,7 @@ lo que guardas en un lado lo usan las dos IA. Las Respuestas rápidas de Mensaje
   después de 2 días, aparece para pedírsela. **Nada se envía solo:** revisas el texto y lo envías, una vez por
   venta. Arriba ves **una sola vez el mensaje que va** a cada comprador (con su nombre y el link de su venta) y
   **Cambiar el texto**; la explicación completa está en **¿Cómo funciona?**. Cada venta es un renglón (cuenta, comprador,
-  producto): con **✎** ves o cambias el texto de esa venta y la puedes mandar con **Enviar solo esta**; con **✕** la
+  producto), con su botón **Enviar** para mandarla sola: con **✎** ves o cambias el texto de esa venta y la puedes mandar con **Enviar solo esta**; con **✕** la
   sacas sin enviar nada. Dentro de cada bloque van agrupadas por plazo: **Último día para calificar** (abierto),
   **Quedan 2 o 3 días** y **Con más tiempo** (plegados: tócalos para abrirlos). La lista viene en dos bloques:
   - **Listas para enviar:** el comprador nunca te escribió (tus mensajes automáticos, como el de la guía, no cuentan), no hay nada que revisar. Con **Enviar las N** se las
@@ -741,7 +741,8 @@ lo que guardas en un lado lo usan las dos IA. Las Respuestas rápidas de Mensaje
     quieres pedírsela a alguna, sácala antes con ✕. Solo una tanda a la vez por empresa: si otra persona ya la
     lanzó, ves ese mismo avance. Las cuentas que tienes ocultas (ojos) no se envían.
   - **Revisa antes:** el comprador te escribió después de comprar (💬). Ábrelo por si hubo un problema y envíala
-    aparte, una por una.
+    con **Enviar**, o todas juntas con su propio **Enviar las N** (te avisa que esos compradores escribieron, para que
+    saques antes con ✕ los que tuvieron algún problema). Cada bloque se manda por separado.
 
 **Problemas comunes:**
 - *«MercadoLibre moderó el mensaje»:* ML bloqueó el texto (puede pasar con links externos, redes sociales o

@@ -99,7 +99,7 @@ export async function detenerLote(db: Pick<Pool, 'query'>) {
 
 /** Corre la tanda venta por venta anotando el avance. Nunca lanza: los errores quedan en el avance y en el log. */
 export async function correrLote(db: Pool, empresaId: number, p: ProgresoLote,
-  items: { orden: string; texto: string; nombre: string }[], cuentas: string[] | null) {
+  items: { orden: string; texto: string; nombre: string }[], cuentas: string[] | null, soloListas = true) {
   const guardar = () => db.query(`UPDATE app_settings SET value = $2, updated_at = NOW() WHERE key = $1`, [CLAVE, JSON.stringify(p)])
   try {
     for (const [i, it] of items.entries()) {
@@ -107,7 +107,7 @@ export async function correrLote(db: Pool, empresaId: number, p: ProgresoLote,
       const { rows: [r] } = await db.query(`SELECT value::jsonb ->> 'detener' AS d FROM app_settings WHERE key = $1`, [CLAVE])
       if (r?.d === 'true') { p.detenida = true; break }
       try {
-        const res = await pedirUna(db, it.orden, it.texto, p.por, { soloListas: true, cuentas })
+        const res = await pedirUna(db, it.orden, it.texto, p.por, { soloListas, cuentas })
         if ('ok' in res) p.enviadas++
         else if ('omitida' in res) p.omitidas++
         else p.fallas.push({ orden: it.orden, nombre: it.nombre, motivo: res.error })

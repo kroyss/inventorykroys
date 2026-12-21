@@ -8,6 +8,8 @@ export const BOTONES_USO: Record<string, string> = {
   pedir_cal_confirmar: 'Pedir calificación: confirmó Enviar las N',
   pedir_cal_detener: 'Pedir calificación: Detener el envío',
   pedir_cal_enviar_una: 'Pedir calificación: Enviar solo esta (con ✎)',
+  pedir_cal_enviar_revisar: 'Pedir calificación: Enviar las N de «Revisa antes»',
+  pedir_cal_confirmar_revisar: 'Pedir calificación: confirmó Enviar las N de «Revisa antes»',
   lista_check: 'Pasar lista: marcar como listo',
   lista_novedad: 'Pasar lista: anotar novedad',
   lista_falta: 'Pasar lista: anotar que falta',

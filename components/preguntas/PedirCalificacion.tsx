@@ -49,7 +49,7 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
   const [enviando, setEnviando] = useState<string | null>(null)
   const [plantilla, setPlantilla] = useState<string | null>(null)       // editor del texto de la empresa
   const [lote, setLote] = useState<Lote | null>(null)                   // la tanda «Enviar las N» (en curso o la última)
-  const [confirmar, setConfirmar] = useState(false)
+  const [confirmar, setConfirmar] = useState<'listas' | 'revisar' | null>(null)   // qué bloque se está por mandar en tanda
   const [loteVisto, setLoteVisto] = useState<string | null>(null)      // resumen cerrado (por su inicio)
   const [abiertos, setAbiertos] = useState<Record<string, boolean>>({}) // grupos por plazo abiertos/plegados a mano
   const [comoFunciona, setComoFunciona] = useState(false)
@@ -116,14 +116,16 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
 
   const listas = useMemo(() => (d?.lista ?? []).filter(p => !p.con_mensajes), [d])
   const revisar = useMemo(() => (d?.lista ?? []).filter(p => p.con_mensajes), [d])
-  const aEnviar = listas.filter(p => (textos[p.orden] ?? p.texto).trim().length >= 10)
-  const porCuenta = Object.entries(aEnviar.reduce<Record<string, number>>((a, p) => ({ ...a, [p.cuenta]: (a[p.cuenta] ?? 0) + 1 }), {}))
+  const conTexto = (xs: Pedible[]) => xs.filter(p => (textos[p.orden] ?? p.texto).trim().length >= 10)
+  const porCuenta = (xs: Pedible[]) => Object.entries(xs.reduce<Record<string, number>>((a, p) => ({ ...a, [p.cuenta]: (a[p.cuenta] ?? 0) + 1 }), {}))
 
-  const enviarTodas = async () => {
-    setConfirmar(false); setError(null)
+  // 21-12 (el dueño): «Enviar las N» en los dos bloques; en «Revisa antes» solo si el cliente lo elige (avisa que escribieron).
+  const enviarTodas = async (bloque: 'listas' | 'revisar') => {
+    const xs = conTexto(bloque === 'listas' ? listas : revisar)
+    setConfirmar(null); setError(null)
     const r = await fetch('/api/mensajes/pedir-calificacion', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lote: aEnviar.map(p => ({ orden: p.orden, texto: (textos[p.orden] ?? p.texto).trim(), nombre: p.nombre ?? p.nick ?? 'Comprador' })) }),
+      body: JSON.stringify({ conMensajes: bloque === 'revisar', lote: xs.map(p => ({ orden: p.orden, texto: (textos[p.orden] ?? p.texto).trim(), nombre: p.nombre ?? p.nick ?? 'Comprador' })) }),
     }).catch(() => null)
     const j = r ? await r.json().catch(() => ({})) : {}
     if (!r?.ok) { setError(j.error ?? 'No se pudo empezar el envío. Vuelve a intentarlo.'); return }
@@ -162,11 +164,10 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
           </div>
           <div className="flex shrink-0 items-center gap-1">
             {p.con_mensajes && <LoQueSeHablo numero={p.pack} compacto etiqueta="💬" className="!px-2" />}
-            {p.con_mensajes && (
-              <button type="button" onClick={() => enviar(p)} disabled={bloqueada || enviando === p.orden || !texto.trim()} className={`btn-primary ${BTN}`}>
-                {enviando === p.orden ? 'Enviando…' : 'Enviar'}
-              </button>
-            )}
+            {/* 21-12: Enviar de a una también en «Listas para enviar», para quien prefiere ir una por una. */}
+            <button type="button" onClick={() => enviar(p)} disabled={bloqueada || enviando === p.orden || !texto.trim()} className={`btn-primary ${BTN}`}>
+              {enviando === p.orden ? 'Enviando…' : 'Enviar'}
+            </button>
             <button type="button" onClick={() => setEditando(abierto ? null : p.orden)} disabled={bloqueada} title={abierto ? 'Cerrar' : 'Ver o cambiar el texto de esta venta'}
               aria-label={abierto ? 'Cerrar' : 'Ver o cambiar el texto'} className={`btn-secondary ${BTN} !px-2 ${abierto ? '!border-emerald-300 !text-emerald-700' : ''}`}>
               {abierto ? '✓' : '✎'}
@@ -215,6 +216,53 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
         </div>
       )
     })
+  }
+
+  // Un bloque con su «Enviar las N», la confirmación y las ventas por plazo.
+  const bloque = (id: 'listas' | 'revisar', items: Pedible[], titulo: string, ayuda: string) => {
+    const xs = conTexto(items), cuentas = porCuenta(xs)
+    const n = xs.length === 1 ? 'la única' : `las ${xs.length}`
+    return (
+      <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-neutral-100 bg-neutral-50 px-4 py-2.5">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">{titulo} · {items.length}</h2>
+            <p className="text-xs text-neutral-500">{ayuda}</p>
+          </div>
+          {!corriendo && xs.length > 0 && confirmar !== id && (
+            <button type="button" onClick={() => setConfirmar(id)} data-uso={id === 'listas' ? 'pedir_cal_enviar_todas' : 'pedir_cal_enviar_revisar'}
+              className={id === 'listas' ? 'btn-primary !px-4 !py-2 text-sm' : 'btn-secondary !px-4 !py-2 text-sm'}>
+              Enviar {n}
+            </button>
+          )}
+        </div>
+        {confirmar === id && !corriendo && (
+          <div className={`border-b px-4 py-3 text-sm ${id === 'listas' ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950' : 'border-amber-200 bg-amber-50 text-amber-950'}`}>
+            {id === 'revisar' && (
+              <p className="mb-1.5 font-medium">Estos compradores te escribieron. Si alguno tuvo un problema, pedirle la calificación puede salir mal: revisa con 💬 los que dudes y sácalos con ✕ antes.</p>
+            )}
+            <p>
+              Se le pide la calificación a <b>{xs.length} comprador{xs.length === 1 ? '' : 'es'}</b>
+              {cuentas.length > 1 && <> · {cuentas.map(([c, k]) => `${c} ${k}`).join(' · ')}</>}, cada uno con su nombre y el link
+              de su venta. Se envían de a una, en unos {Math.max(1, Math.ceil(xs.length * 1.8 / 60))} min.
+            </p>
+            {xs[0] && (
+              <p className="mt-1.5 rounded-lg bg-white px-3 py-2 text-xs text-neutral-700 ring-1 ring-inset ring-neutral-200">
+                <span className="text-neutral-400">Ejemplo: </span>{textos[xs[0].orden] ?? xs[0].texto}
+              </p>
+            )}
+            {items.length > xs.length && <p className="mt-1 text-xs text-amber-800">{items.length - xs.length} quedaron sin texto y no van.</p>}
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" onClick={() => enviarTodas(id)} data-uso={id === 'listas' ? 'pedir_cal_confirmar' : 'pedir_cal_confirmar_revisar'} className={`btn-primary ${BTN}`}>
+                Enviar {n}
+              </button>
+              <button type="button" onClick={() => setConfirmar(null)} className={`btn-secondary ${BTN}`}>Cancelar</button>
+            </div>
+          </div>
+        )}
+        {porPlazo(id, items, corriendo)}
+      </div>
+    )
   }
 
   const ejemplo = listas[0] ?? revisar[0]
@@ -322,55 +370,8 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
         </div>
       ) : (
         <>
-          {listas.length > 0 && (
-            <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-neutral-100 bg-neutral-50 px-4 py-2.5">
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Listas para enviar · {listas.length}</h2>
-                  <p className="text-xs text-neutral-500">El comprador nunca te escribió: no hay nada que revisar.</p>
-                </div>
-                {!corriendo && aEnviar.length > 0 && !confirmar && (
-                  <button type="button" onClick={() => setConfirmar(true)} data-uso="pedir_cal_enviar_todas" className="btn-primary !px-4 !py-2 text-sm">
-                    Enviar {aEnviar.length === 1 ? 'la única' : `las ${aEnviar.length}`}
-                  </button>
-                )}
-              </div>
-              {confirmar && !corriendo && (
-                <div className="border-b border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-950">
-                  <p>
-                    Se le pide la calificación a <b>{aEnviar.length} comprador{aEnviar.length === 1 ? '' : 'es'}</b>
-                    {porCuenta.length > 1 && <> · {porCuenta.map(([c, n]) => `${c} ${n}`).join(' · ')}</>}, cada uno con su nombre y el link
-                    de su venta. Se envían de a una, en unos {Math.max(1, Math.ceil(aEnviar.length * 1.8 / 60))} min.
-                  </p>
-                  {aEnviar[0] && (
-                    <p className="mt-1.5 rounded-lg bg-white px-3 py-2 text-xs text-neutral-700 ring-1 ring-inset ring-emerald-200">
-                      <span className="text-neutral-400">Ejemplo: </span>{textos[aEnviar[0].orden] ?? aEnviar[0].texto}
-                    </p>
-                  )}
-                  {listas.length > aEnviar.length && (
-                    <p className="mt-1 text-xs text-amber-800">{listas.length - aEnviar.length} quedaron sin texto y no van.</p>
-                  )}
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <button type="button" onClick={enviarTodas} data-uso="pedir_cal_confirmar" className={`btn-primary ${BTN}`}>
-                      Enviar {aEnviar.length === 1 ? 'la única' : `las ${aEnviar.length}`}
-                    </button>
-                    <button type="button" onClick={() => setConfirmar(false)} className={`btn-secondary ${BTN}`}>Cancelar</button>
-                  </div>
-                </div>
-              )}
-              {porPlazo('listas', listas, corriendo)}
-            </div>
-          )}
-
-          {revisar.length > 0 && (
-            <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-              <div className="border-b border-neutral-100 bg-neutral-50 px-4 py-2.5">
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Revisa antes · {revisar.length}</h2>
-                <p className="text-xs text-neutral-500">El comprador te escribió después de comprar: abre 💬 por si hubo algún problema y envíala aparte.</p>
-              </div>
-              {porPlazo('revisar', revisar, false)}
-            </div>
-          )}
+          {listas.length > 0 && bloque('listas', listas, 'Listas para enviar', 'El comprador nunca te escribió: no hay nada que revisar.')}
+          {revisar.length > 0 && bloque('revisar', revisar, 'Revisa antes', 'El comprador te escribió después de comprar: abre 💬 por si hubo algún problema. Puedes enviarlas una por una o todas juntas.')}
         </>
       )}
 

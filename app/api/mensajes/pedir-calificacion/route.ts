@@ -63,6 +63,8 @@ const NoPedir = z.object({ orden: z.string().regex(/^\d{5,20}$/), no_pedir: z.bo
 const Lote = z.object({
   lote: z.array(z.object({ orden: z.string().regex(/^\d{5,20}$/), texto: z.string().trim().min(10).max(350), nombre: z.string().max(120) }))
     .min(1).max(LOTE_MAX),
+  // 21-12 (el dueño): también «Revisa antes» en tanda, si el cliente lo elige (las del comprador que escribió).
+  conMensajes: z.boolean().optional(),
 })
 
 export async function POST(req: NextRequest) {
@@ -86,7 +88,7 @@ export async function POST(req: NextRequest) {
       if (!p) return NextResponse.json({ ok: true, enCurso: true, lote: await leerLote(s.db) })
       const cv = await leerCuentaVista(s.db, s.session.user)
       const { empresaId, country } = s.session.user
-      after(() => conEmpresa(empresaId, country as Country, db => correrLote(db, empresaId, p, l.data.lote, cv?.nicknames ?? null))
+      after(() => conEmpresa(empresaId, country as Country, db => correrLote(db, empresaId, p, l.data.lote, cv?.nicknames ?? null, !l.data.conMensajes))
         .catch(e => console.error('[pedir calificación] no arrancó la tanda', empresaId, e)))
       return NextResponse.json({ ok: true, lote: p })
     }
