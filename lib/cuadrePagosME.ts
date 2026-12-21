@@ -8,6 +8,7 @@
 // esa sí se escapó o se cobró fuera de MercadoEnvíos. Una sola vez por venta (me_seguimiento.avisado_at, mig. 194).
 // Solo cuentas cuya extensión informa lo que salta (1.3.9+, `modo`); la 1.3.6 lee los 7 días completos
 // cada vez y no puede dejar ventas atrás. No toca nada en MercadoLibre ni en el portal.
+import { anotarAuto } from '@/lib/uso'
 import { conEmpresa, dbGlobal } from '@/lib/db'
 import { chatsDuenoPlataforma } from '@/lib/registro'
 import { enviarTelegram, esc } from '@/lib/telegram'
@@ -32,6 +33,7 @@ export async function cuadrePagosME(opciones: { avisar?: boolean; empresa?: numb
   const out: CuadreCuenta[] = []
   const siguen: CuadreCuenta[] = []
   for (const e of empresas) {
+    anotarAuto('cuadre_pagos_me', e.id, { siempre: true })   // gestor de eventos (mig. 232)
     try {
       const filas = await conEmpresa(e.id, e.country as Country, async db => {
         const { rows: all } = await db.query(

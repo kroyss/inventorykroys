@@ -1,3 +1,4 @@
+import { anotarAuto } from '@/lib/uso'
 import { ventasDesdeML } from '@/lib/modulos'
 import { DIAS_INACTIVA, MINUTOS_INACTIVA, SQL_CUENTA_HABILITADA, SQL_CUENTA_SINCRONIZA } from '@/lib/cuenta'
 import { after, NextRequest, NextResponse } from 'next/server'
@@ -190,7 +191,7 @@ export async function GET(req: NextRequest) {
     for (const e of activas.filter(x => x.msg_ia)) {
       try {
         const r = await conEmpresa(e.id, e.country as Country, db => procesarMensajesIA(db, e.country, !ventasDesdeML(e), !e.propietaria, e.id))
-        if (r) console.log('[mensajes ia]', e.id, r)
+        if (r) { console.log('[mensajes ia]', e.id, r); anotarAuto('mensajes_ia', e.id, { items: r.enviadas, fallos: r.errores }) }
       } catch (err) {
         console.error('[mensajes ia]', e.id, err instanceof Error ? err.message : err)
       }
@@ -200,10 +201,10 @@ export async function GET(req: NextRequest) {
     for (const e of activas) {
       try {
         const r = await conEmpresa(e.id, e.country as Country, db => calificarAutomatico(db, ventasDesdeML(e)))
-        if (r) console.log('[calificacion automatica]', e.id, r)
+        if (r) { console.log('[calificacion automatica]', e.id, r); anotarAuto('calificaciones_auto', e.id, { items: r.calificadas, fallos: r.errores }) }
         // No concretadas (23-10, solo si la empresa lo prendió): red de seguridad el día 6, antes de que ML las concrete.
         const nc = await conEmpresa(e.id, e.country as Country, db => noConcretadasAutomaticas(db, ventasDesdeML(e)))
-        if (nc) console.log('[no concretadas automaticas]', e.id, nc)
+        if (nc) { console.log('[no concretadas automaticas]', e.id, nc); anotarAuto('no_concretadas_auto', e.id, { items: nc.calificadas, fallos: nc.errores }) }
       } catch (err) {
         console.error('[calificacion automatica]', e.id, err instanceof Error ? err.message : err)
       }

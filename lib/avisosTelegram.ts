@@ -11,6 +11,7 @@
 // terminar); cada cosa se avisa UNA vez (avisos_enviados); varias juntas van en un solo mensaje.
 // Primero solo la organización de la plataforma; a los demás cuando se prenda en Plataforma.
 // Lo llama el cron de preguntas (cada minuto). Tablas: migración 089.
+import { anotarAuto } from '@/lib/uso'
 import { lineaTelegramInventario } from '@/lib/pruebaInventario'
 import type { Pool } from 'pg'
 import { conEmpresa, dbGlobal } from '@/lib/db'
@@ -879,6 +880,7 @@ export async function enviarAvisosTelegram() {
   }
   // Limpieza: lo mandado hace más de 30 días ya no hace falta para no repetir.
   if (new Date().getMinutes() === 0) await dbGlobal().query(`DELETE FROM avisos_enviados WHERE enviado_at < NOW() - INTERVAL '30 days'`).catch(() => {})
+  anotarAuto('avisos_telegram', null, { items: enviados })   // gestor de eventos (mig. 232)
   return enviados ? { enviados } : null
 }
 

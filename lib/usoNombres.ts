@@ -2,6 +2,23 @@
 // servidor: lo usan las pantallas de Plataforma. Una pantalla NUEVA sale sola con su dirección (/algo); agregarla aquí
 // solo le pone un nombre más lindo. Un momento clave nuevo SÍ hay que agregarlo a ACCIONES_USO (si no, se descarta).
 
+/** Nombre lindo de los botones con data-uso="clave" (opcional: sin nombre se muestra la clave). */
+export const BOTONES_USO: Record<string, string> = {}
+
+/** Automatizaciones que anotan con anotarAuto (lib/uso.ts). Una nueva se agrega aquí (sin nombre sale su clave). */
+export const AUTOMATICAS_USO: Record<string, string> = {
+  preguntas_rapidas: 'Respuestas rápidas automáticas (Preguntas)',
+  preguntas_ia: 'IA automática de Preguntas',
+  mensajes_ia: 'IA automática de Mensajes',
+  calificaciones_auto: 'Calificación automática de ventas',
+  no_concretadas_auto: 'No concretadas automáticas',
+  cuadre_pagos_me: 'Cuadre diario de Pagos ME',
+  aviso_ml_venta: 'Aviso de ML: venta nueva',
+  aviso_ml_pregunta: 'Aviso de ML: pregunta nueva',
+  avisos_telegram: 'Avisos por Telegram',
+  tasas_cron: 'Actualización automática de tasas',
+}
+
 /** Momentos clave que se aceptan (lib/usoCliente.ts anotarUso). Lo que no está aquí no se guarda. */
 export const ACCIONES_USO: Record<string, string> = {
   ayuda_soporte: 'Abrió Ayuda → Soporte',
@@ -13,7 +30,8 @@ export const ACCIONES_USO: Record<string, string> = {
   cuenta_vista_todas: 'Volvió a ver todas las cuentas de ML',
 }
 
-const PANTALLAS: [string, string][] = [
+/** Pantallas conocidas del sistema (para «Nunca usado» y los nombres). Una pantalla NUEVA se agrega aquí. */
+export const PANTALLAS: [string, string][] = [
   ['/automatizaciones', 'Automatiza · Inicio'],
   ['/preguntas', 'Preguntas'], ['/mensajes', 'Mensajes'], ['/chats', 'Redes'], ['/calificaciones', 'Calificaciones'], ['/reputacion', 'Reputación'],
   ['/alertas-stock', 'Stock'], ['/pagos-me', 'Pagos ME'], ['/despachos', 'Despachos'], ['/reportador', 'Reportador'],
@@ -40,6 +58,12 @@ const RADAR_FILTROS: Record<string, string> = {
 /** «/reportes?tab=envios» → «Reportes · envios»; un momento clave → su frase. */
 export function nombreUso(tipo: string, clave: string): string {
   if (tipo === 'accion') return ACCIONES_USO[clave] ?? clave
+  if (tipo === 'clic' || tipo === 'boton') {
+    const i = clave.indexOf('#')
+    const ruta = i < 0 ? clave : clave.slice(0, i)
+    const b = i < 0 ? '' : clave.slice(i + 1)
+    return `${nombreUso('vista', ruta)} → ${b.startsWith('@') ? (BOTONES_USO[b.slice(1)] ?? b.slice(1)) : `«${b}»`}`
+  }
   if (tipo === 'radar') {
     if (clave.startsWith('filtro:')) { const k = clave.slice(7); return `Radar · filtro ${RADAR_FILTROS[k] ?? k}` }
     return `Radar · ${RADAR_PANTALLAS[clave] ?? clave}`

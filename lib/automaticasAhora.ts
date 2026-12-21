@@ -4,6 +4,7 @@
 // automática, en ese momento. El cron hace lo mismo cada minuto como respaldo (avisos perdidos).
 // Candado por empresa (advisory lock de Postgres): el aviso y el cron nunca corren esto a la vez para la misma empresa
 // (las respuestas rápidas no tienen reserva propia; la IA sí). Si está tomado, se sale: el que lo tiene ya las procesa.
+import { anotarAuto } from '@/lib/uso'
 import type { Pool } from 'pg'
 import { responderAutomaticas } from '@/lib/automaticasPreguntas'
 import { procesarIAAutomatica } from '@/lib/iaAutomatica'
@@ -14,6 +15,9 @@ export async function responderAlInstante(db: Pool, empresaId: number, country: 
   try {
     const rapidas = await responderAutomaticas(db)
     const ia = iaAuto ? await procesarIAAutomatica(db, empresaId, country) : null
+    // Gestor de eventos (mig. 232): lo que hicieron las respuestas automáticas en esta pasada.
+    anotarAuto('preguntas_rapidas', empresaId, { items: rapidas?.publicadas, fallos: rapidas?.fallas })
+    if (ia && 'solas' in ia) anotarAuto('preguntas_ia', empresaId, { items: (ia.solas ?? 0) + (ia.publicadas ?? 0), fallos: ia.fallas ?? 0 })
     return { rapidas, ia }
   } finally {
     await db.query(`SELECT pg_advisory_unlock(hashtext('auto_preguntas'), $1)`, [empresaId]).catch(() => {})

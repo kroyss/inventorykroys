@@ -7,6 +7,7 @@
 //   si los avisos dejan de llegar del todo (avisosCaidos) el Mensaje al comprar vuelve a traer ventas cada 5 min.
 // ml_notificaciones es global; la cuenta (ml_conexiones, por empresa con RLS) se busca empresa por empresa y se guarda
 // en memoria unos minutos.
+import { anotarAuto } from '@/lib/uso'
 import { conEmpresa, dbGlobal } from '@/lib/db'
 import { mlFetch } from '@/lib/ml'
 import { traerOrden } from '@/lib/calificacionesML'
@@ -49,6 +50,7 @@ const leidas = new Map<string, number>()
 export async function procesarVentaNotificada(id: number, mlUserId: string | null, resource: string | null) {
   const orden = resource?.match(/^\/orders\/(\d+)$/)?.[1]
   if (process.env.APP_ENV === 'staging' || !mlUserId || !orden) return
+  anotarAuto('aviso_ml_venta', null, { items: 1 })   // gestor de eventos (mig. 232)
   const ahora = Date.now()
   if ((leidas.get(orden) ?? 0) > ahora - RELEER_SEG * 1000) return
   leidas.set(orden, ahora)
@@ -106,6 +108,7 @@ function repetido(clave: string) {
 export async function procesarPreguntaNotificada(id: number, mlUserId: string | null, resource: string | null) {
   const pregunta = resource?.match(/^\/questions\/(\d+)$/)?.[1]
   if (process.env.APP_ENV === 'staging' || !mlUserId || !pregunta || repetido(`q${pregunta}`)) return
+  anotarAuto('aviso_ml_pregunta', null, { items: 1 })   // gestor de eventos (mig. 232)
   let detalle: Record<string, unknown>
   try {
     const c = await cuentaDe(mlUserId)

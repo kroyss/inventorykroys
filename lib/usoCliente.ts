@@ -1,5 +1,5 @@
 // Quién usa qué (06-12-2026): manda al servidor sin esperar respuesta (sendBeacon). Nunca frena ni rompe la pantalla.
-export function enviarUso(datos: { t: 'vista'; p: string; q: string } | { t: 'accion'; k: string }) {
+export function enviarUso(datos: { t: 'vista'; p: string; q: string } | { t: 'accion'; k: string } | { t: 'clics'; c: [string, string, number][] } | { t: 'catalogo'; c: [string, string][] }) {
   try {
     const cuerpo = JSON.stringify(datos)
     if (navigator.sendBeacon?.('/api/uso', new Blob([cuerpo], { type: 'application/json' }))) return
