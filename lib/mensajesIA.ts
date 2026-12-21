@@ -15,6 +15,7 @@ import { fichasActivas } from '@/lib/fichasIA'
 import { COUNTRY_TZ } from '@/lib/tz'
 import { AJUSTES_2212, AJUSTES_MENSAJE } from '@/lib/iaAjustes'
 import { lineaDiaDespacho } from '@/lib/diaDespacho'
+import { textoVariantesVenta, variantesDe, type VariacionML } from '@/lib/variantesML'
 import { contextoFotos, fichaDeAtributos, lineasFotos, type FotoML } from '@/lib/fotosIA'
 
 // 23-11 (marcas Mal del dueño): «en la dirección no me deja avanzar», «no se termina de enviar el formulario», «no pude
@@ -105,12 +106,13 @@ const HERRAMIENTA = {
       reclamo: { type: ['string', 'null'], description: 'Si es devolución, garantía, reemplazo, reembolso, producto dañado/defectuoso, incompleto o envío equivocado: resumen corto. Si no, null.' },
       pendiente: { type: ['string', 'null'], description: 'Si la respuesta deja algo pendiente para el equipo: lo que pidió el comprador con sus datos exactos (máx. 160 caracteres). Si no, null.' },
       pendiente_tema: { type: ['string', 'null'], enum: ['FACTURA', 'CAMBIO', 'PAGO', 'DATOS', 'ENVIO', 'OTRO', null], description: 'Tema del pendiente, o null.' },
+      contradiccion: { type: ['string', 'null'], description: 'Si tu respuesta usa un dato del producto que en los DATOS aparece de dos maneras que no cuadran y ninguna regla dice cuál manda: cuál es, en una frase corta. Si las VARIANTES o las notas del vendedor ya lo resuelven, o tu respuesta no usa ese dato: null.' },
       // 06-12 (el dueño: «que la IA entienda qué quiso decir»): con esto los frenos de palabras dudosas («cancelar»,
       // «captura», «no me aparece») solo frenan si la IA también entendió pago o reclamo (lib/mensajesIAPrueba.ts).
       intenciones: { type: 'array', items: { type: 'string', enum: [...INTENCIONES] },
         description: 'Qué hace el comprador en lo que escribió AHORA (una o varias): avisa_pago = dice que YA pagó o transfirió, o manda comprobante/capture/referencia; pide_datos_pago = pide los datos o cómo pagar (en Venezuela y Colombia «cancelar» también es PAGAR: «datos para cancelar», «cómo cancelo» = pide_datos_pago); reclamo = algo llegó mal, no funciona, falta algo, pide devolución, garantía o reembolso, o le cobraron de más; cancelar_compra = quiere anular la compra o ya no la quiere; despedida = solo agradece, confirma o se despide («ok», «perfecto», «gracias»); consulta = pregunta o pide algo; otro = lo demás.' },
     },
-    required: ['respuesta', 'confianza', 'falta_dato', 'pedido_especial', 'reclamo', 'pendiente', 'pendiente_tema', 'intenciones'],
+    required: ['respuesta', 'confianza', 'falta_dato', 'pedido_especial', 'reclamo', 'pendiente', 'pendiente_tema', 'contradiccion', 'intenciones'],
   },
 }
 
@@ -124,7 +126,9 @@ export interface BorradorMensaje { respuesta: string; confianza: 'alta' | 'media
   /** 22-11: lo que la respuesta deja pendiente para el equipo (va a la nota de la venta). */
   pendiente?: string | null; pendiente_tema?: TemaPendiente | null
   /** 06-12: qué hace el comprador según la IA (null = no lo dijo: los frenos de palabras dudosas frenan como antes). */
-  intenciones?: Intencion[] | null }
+  intenciones?: Intencion[] | null
+  /** 22-12: la respuesta usa un dato que en los DATOS aparece de dos maneras distintas (la revisa el equipo). */
+  contradiccion?: string | null }
 
 // conInventario = false: la empresa trabaja "todo desde MercadoLibre" (sin ventas cargadas): el
 // estado sale de la venta en ML y NO se le dice a la IA que "no está cargada" (sería falso).
@@ -195,6 +199,7 @@ export async function borradorMensaje(db: Pool, conexionId: number, sellerId: nu
   }
   // Producto: ficha técnica (catálogo), descripción (ML) y ficha de conocimiento (lo que el
   // vendedor ya respondió). Para preguntas post-venta de uso, contenido o compatibilidad.
+  const atributosVariante = new Set<string>()   // «color», «talla»… con lista de variantes: ahí no hay contradicción posible
   for (const it of (venta?.items ?? []).slice(0, 3)) {
     const { rows: [cat] } = await db.query(`SELECT ficha FROM ml_catalogo WHERE item_id = $1`, [it.id])
     const { rows: [fc] } = fichasActivas()
@@ -205,15 +210,22 @@ export async function borradorMensaje(db: Pool, conexionId: number, sellerId: nu
     const desc = await mlFetch<{ plain_text?: string }>(db, conexionId, `/items/${it.id}/description`)
       .then(d => d.plain_text?.trim() || null).catch(() => null)
     // Fotos (mig 146): una vez por publicación; misma huella que Preguntas (ficha de los atributos en vivo).
-    const pub = await mlFetch<{ attributes?: { name: string; value_name: string | null }[]; pictures?: FotoML[] }>(
-      db, conexionId, `/items/${it.id}?attributes=attributes,pictures`).catch(() => null)
+    const pub = await mlFetch<{ status?: string; attributes?: { name: string; value_name: string | null }[]; pictures?: FotoML[]; variations?: VariacionML[] }>(
+      db, conexionId, `/items/${it.id}?attributes=status,attributes,pictures,variations`).catch(() => null)
     const fotos = pub ? await contextoFotos(db, conexionId, it.id,
       { titulo: it.titulo, ficha: fichaDeAtributos(pub.attributes), descripcion: desc, fotos: pub.pictures ?? [] }) : null
     const lf = lineasFotos(fotos)
+    // 22-12 (caso bolso: la descripción decía «negro, amarillo/verde» y quedaban azul-negro y rojo-negro): las variantes con
+    // su stock en ML, como en Preguntas. Mandan sobre la descripción, la ficha y las fotos (regla en lib/iaAjustes.ts).
+    const lista = AJUSTES_2212 && pub?.variations ? await variantesDe(db, it.id, pub.variations) : []
+    const variantes = textoVariantesVenta(lista, it.variante, !pub?.status || pub.status === 'active',
+      (pub?.variations ?? []).findIndex(v => String(v.id) === String(it.variacion)))
+    if (lista.length) for (const v of pub?.variations ?? []) for (const a of v.attribute_combinations ?? []) if (a.name) atributosVariante.add(a.name.toLowerCase().split(' ')[0])
     const { rows: notasItem } = await db.query(`SELECT texto FROM ml_item_notas WHERE item_id = $1 ORDER BY created_at DESC LIMIT 20`, [it.id])
-    if (!cat?.ficha && !fc?.texto && !desc && !lf.length && !notasItem.length) continue
+    if (!cat?.ficha && !fc?.texto && !desc && !lf.length && !notasItem.length && !variantes) continue
     L.push(`\nPRODUCTO "${it.titulo}":`)
     if (it.variante) L.push(`(Las fotos, la ficha y la descripción son de TODA la publicación y pueden mostrar otras variantes; este comprador compró: ${it.variante}.)`)
+    if (variantes) L.push(variantes)
     if (cat?.ficha) L.push(`Ficha: ${cat.ficha}`)
     if (desc) L.push(`Descripción: ${desc.slice(0, 2500)}`)
     L.push(...lf)
@@ -312,6 +324,8 @@ export async function borradorMensaje(db: Pool, conexionId: number, sellerId: nu
   if (correccion) L.push(`\n────────\nTU BORRADOR ANTERIOR:\n${correccion.anterior || '(vacío)'}\n\nPOR QUÉ NO SE ENVIÓ:\n- ${correccion.problemas.join('\n- ')}`)
   const llamar = () => llamarClaude<BorradorMensaje>({ para: correccion ? 'Mensajes: corrector' : 'Mensajes: respuesta', sistema: SISTEMA + (AJUSTES_2212 ? AJUSTES_MENSAJE : '') + (correccion ? CORRECCION_MENSAJE : ''), contenido: L.join('\n'), herramienta: HERRAMIENTA, modelo: MODELO_SIMPLE })
   const { resultado: b, uso, modelo } = await llamar().catch(() => llamar())
+  // «Los colores no cuadran con la descripción»: ya lo resuelven las VARIANTES (mandan), no hace falta una persona.
+  if (typeof b.contradiccion === 'string' && [...atributosVariante].some(a => b.contradiccion!.toLowerCase().includes(a))) b.contradiccion = null
   return {
     respuesta: String(b.respuesta ?? '').trim().slice(0, 350),
     confianza: ['alta', 'media', 'baja'].includes(b.confianza) ? b.confianza : 'baja',
@@ -321,6 +335,7 @@ export async function borradorMensaje(db: Pool, conexionId: number, sellerId: nu
     pendiente: typeof b.pendiente === 'string' && b.pendiente.trim() ? b.pendiente.trim().slice(0, 200) : null,
     pendiente_tema: (['FACTURA', 'CAMBIO', 'PAGO', 'DATOS', 'ENVIO', 'OTRO'] as const).find(t => t === b.pendiente_tema) ?? null,
     intenciones: leerIntenciones(b.intenciones),
+    contradiccion: typeof b.contradiccion === 'string' && b.contradiccion.trim() && !/^(null|ningun[oa]|no( hay)?)\b\.?$/i.test(b.contradiccion.trim()) ? b.contradiccion.trim().slice(0, 200) : null,
     uso, modelo, ejemplos: ejemplos.sugerencias.length,
     contexto: L.slice(0, correccion ? L.length - 1 : L.length).join('\n'),
   }

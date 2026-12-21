@@ -177,7 +177,7 @@ async function notaVerificar(db: Pool, conexionId: number, pack: string, nuevas:
 const DEJA_PENDIENTE = /\b(lo|la|los|las) (verificamos|revisamos|coordinamos|consultamos|chequeamos)\b|\b(le|te) (confirmamos|avisamos|respondemos|informamos)\b|con el equipo/i
 
 /** Por qué NO saldría sola (vacío = saldría sola). */
-export function motivosMensaje(b: { respuesta: string; confianza: string; falta_dato: string | null; pedido_especial?: string | null; reclamo?: string | null; intenciones?: Intencion[] | null }, comprador: string, persona: string[] = [], vendedor = ''): string[] {
+export function motivosMensaje(b: { respuesta: string; confianza: string; falta_dato: string | null; pedido_especial?: string | null; reclamo?: string | null; intenciones?: Intencion[] | null; contradiccion?: string | null }, comprador: string, persona: string[] = [], vendedor = ''): string[] {
   const m: string[] = []
   if (b.pedido_especial) m.push(`${PEDIDO_ESPECIAL}: ${b.pedido_especial}`)
   // 23-11: sin «cancelar» si dice que ya hizo otra compra; sin «no me carga» si es el formulario que no avanza.
@@ -192,6 +192,8 @@ export function motivosMensaje(b: { respuesta: string; confianza: string; falta_
   if (tema) m.push(`Tema que en Mi IA marcaste para una persona (${tema})`)
   if (!b.respuesta) { if (b.confianza !== 'alta') m.push('La IA no propuso respuesta'); return m }
   if (b.confianza !== 'alta') m.push(`Confianza ${b.confianza}${b.falta_dato ? `: ${b.falta_dato}` : ''}`)
+  // 22-12: no lo libera el verificador (que ve el dato escrito en algún lado) ni lo reescribe el corrector.
+  if (b.contradiccion) m.push(`Los datos de la publicación no cuadran: ${b.contradiccion}`)
   if (MONTO.test(b.respuesta) && montoInventado(b.respuesta, vendedor)) m.push('Da un monto en bolívares o un estimado')
   if (NEGATIVA.test(b.respuesta)) m.push('Dice que no hay: lo confirma una persona')
   const p = problemasDelTexto(b.respuesta, 'mensaje')

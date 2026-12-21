@@ -31,3 +31,14 @@ export const textoVariantes = (vs: Variante[]) => vs.length
   ? `VARIANTES (disponibles = lo que se puede vender de cada una; confirma una variante solo si alcanza para lo que pide):\n`
     + vs.map(v => `- ${v.nombre} → disponibles: ${v.disponibles}`).join('\n')
   : ''
+
+/** Post-venta (22-12): las mismas variantes, con la que compró marcada (ya es suya aunque diga 0) y lo que se puede ofrecer
+ *  hoy ya resuelto, para que la IA no lo saque de una descripción vieja. `indice` = posición de la comprada en la lista (por
+ *  el id de la variación: la venta y la publicación pueden escribir el nombre en otro orden). */
+export function textoVariantesVenta(vs: Variante[], comprada: string | null | undefined, activa: boolean, indice = -1) {
+  if (!vs.length) return ''
+  const hay = activa ? vs.filter(v => v.disponibles > 0).map(v => v.nombre) : []
+  return `VARIANTES (las ÚNICAS que existen, con lo que queda en MercadoLibre):\n`
+    + vs.map((v, i) => `- ${v.nombre} → disponibles: ${v.disponibles}${i === indice ? ' (es la que COMPRÓ: ya es suya y le llega, diga lo que diga el disponible)' : ''}`).join('\n')
+    + `${comprada ? `\nLA QUE COMPRÓ (${comprada}) ya es suya y le llega aunque no quede para vender: nunca le digas que no hay de esa.` : ''}\nDISPONIBLES HOY PARA OFRECER: ${hay.length ? hay.join(' | ') : activa ? 'ninguna' : 'ninguna (la publicación está pausada)'}. Si la descripción, la ficha o las fotos nombran otros colores, tallas o modelos, están viejas: no las uses.`
+}

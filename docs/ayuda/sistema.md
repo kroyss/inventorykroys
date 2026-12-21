@@ -446,6 +446,10 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
   - **Lo que tu equipo ya prometió en el chat manda:** si alguien ya le dijo «sale el lunes», la IA respeta ese día; si
     ya pasó y no consta el despacho, te lo deja a ti.
   - **A un «gracias» u «ok»** contesta solo una frase corta.
+  - **Los colores, tallas y modelos salen de las variantes de la publicación**, con lo que queda de cada una en
+    MercadoLibre. Mandan sobre la descripción: si la descripción quedó vieja y nombra un color que ya no está o está
+    en 0, la IA no lo ofrece. Si otro dato de la publicación no cuadra (la ficha dice una medida y la descripción otra)
+    y la respuesta lo usa, el mensaje no sale solo: lo revisa tu equipo («Los datos de la publicación no cuadran»).
   - Un aviso de pago de una venta que MercadoLibre ya muestra pagada ya no se frena (sí se frena si habla de un pago
     aparte: embalaje, diferencia, divisas, otro banco).
 - **Para encender la IA en Mensajes hacen falta 3 datos más** (Preguntas no los pide): **Datos para pagar** (o «No, los
