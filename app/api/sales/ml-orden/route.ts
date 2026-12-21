@@ -3,6 +3,7 @@ import { apiError } from '@/lib/apiError'
 import { getSessionDb, unauthorized } from '@/lib/session'
 import { tieneModulo } from '@/lib/modulos'
 import { ventaParaFormulario } from '@/lib/ventasML'
+import { tipoEnvioVenta } from '@/lib/despachosML'
 
 // GET /api/sales/ml-orden?numero=2000018737735322 → comprador y productos de esa venta en
 // MercadoLibre, para llenar el formulario de Ventas (nombre del cliente; productos sugeridos por
@@ -53,7 +54,9 @@ export async function GET(req: NextRequest) {
       if (kit) return { ...i, producto: null, opciones: [], unidades: 1, kit }
       return { ...i, producto: segura && opciones.length === 1 ? opciones[0] : null, opciones, unidades, kit: null }
     })
-    return NextResponse.json({ cuenta: v.cuenta, comprador: v.comprador, fecha: v.fecha, items })
+    // 21-12 [CO]: tipo de envío de ML (self_service = Flex) para marcar Flex solo. Venezuela no consulta nada.
+    const envio = session.user.country === 'CO' ? await tipoEnvioVenta(db, numero, v.cuenta) : null
+    return NextResponse.json({ cuenta: v.cuenta, comprador: v.comprador, fecha: v.fecha, items, envio })
   } catch (err) {
     return apiError(err)
   }

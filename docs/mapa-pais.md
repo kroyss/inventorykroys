@@ -67,7 +67,9 @@ La lógica sirve para los dos, pero algo adentro **asume Venezuela**. Hoy CO no 
 |---|---|
 | TRM, Ajustes CO, simulador | `app/api/rates/co/*`, `components/tasas/TasasCoClient*`, `lib/coPricing.ts`, `lib/localCost.ts` |
 | Venta pagada en ML (`PAGO_ML`) | `lib/calificacionesML.ts`, `lib/porConfirmar.ts` |
-| A futuro: ventas automáticas desde ML, Full/Flex, ganancia real por orden | por construir (fases 2 y 3 de la propuesta) |
+| Despachos ML (Flex / drop-off, módulo `despachos_ml`, mig. 231) | `app/(main)/despachos-ml`, `app/api/despachos-ml/*`, `lib/despachosML*.ts`, `components/despachos/DespachosML.tsx`, `services/etiquetas/flex_co.py` (`/armar-ml`) |
+| Flex detectado al registrar venta | `app/api/sales/ml-orden` (`envio`), `components/ventas/VentasForm.tsx` |
+| A futuro: ventas automáticas desde ML, ganancia real por orden | por construir (fases 2 y 3 de la propuesta) |
 
 **Cómo se separa un país en el código:** `session.user.country` (`'VE' | 'CO'`) o `ml_conexiones.site_id` (`'MLV' | 'MCO'`). **Nunca** por el estado de la orden: en MLV también hay órdenes `paid`.
 

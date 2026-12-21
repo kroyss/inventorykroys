@@ -35,6 +35,8 @@ export const PERMISOS = {
   ver_calificaciones: { tipo: 'seccion', nombre: 'Calificaciones', usuario: true, modulo: 'preguntas' },
   ver_despachos:      { tipo: 'seccion', nombre: 'Despachos', usuario: true, modulo: 'despachos', soloVE: true },
   ver_reportador:     { tipo: 'seccion', nombre: 'Reportador', usuario: true, modulo: 'reportador', soloVE: true },
+  // 21-12 [CO] (mig. 231): Despachos de Colombia (etiquetas Flex y drop-off de ML). Solo con el módulo despachos_ml.
+  ver_despachos_ml:   { tipo: 'seccion', nombre: 'Despachos (Flex y drop-off)', usuario: true, modulo: 'despachos_ml' },
   ver_stock:          { tipo: 'seccion', nombre: 'Stock (publicaciones por agotarse)', usuario: true, modulo: 'alertas_stock' },
   ver_aprendizaje:    { tipo: 'seccion', nombre: 'Aprendizaje', usuario: true },
   // 14-12: Chats / Redes (Instagram y Messenger por la vía oficial de Meta). Conectar páginas pide además «Conectar cuentas».
@@ -154,7 +156,7 @@ const SECCION_DE_RUTA: [string, Permiso][] = [
   ['/reportes', 'ver_reportes'], ['/finanzas', 'ver_finanzas'], ['/preguntas', 'ver_preguntas'],
   ['/mensajes', 'ver_mensajes'], ['/calificaciones', 'ver_calificaciones'], ['/despachos', 'ver_despachos'],
   ['/reportador', 'ver_reportador'], ['/alertas-stock', 'ver_stock'], ['/aprendizaje', 'ver_aprendizaje'],
-  ['/vincular-ml', 'vincular_ml'], ['/chats', 'ver_chats'],
+  ['/vincular-ml', 'vincular_ml'], ['/chats', 'ver_chats'], ['/despachos-ml', 'ver_despachos_ml'],
 ]
 const SOLO_ADMIN = ['/tasas', '/usuarios', '/plataforma']
 

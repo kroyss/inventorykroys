@@ -124,6 +124,36 @@ def etiqueta_agencia(body: AgenciaIn):
     return {"pdf": _b64(pdf)}
 
 
+class ProductoML(BaseModel):
+    nombre: str
+    cantidad: int = 1
+
+
+class EtiquetaML(BaseModel):
+    pdf: str  # base64: la etiqueta tal como la entrega ML
+    venta: str = ""
+    productos: list[ProductoML] = []
+    nota: str = ""
+
+
+class ArmarMLIn(BaseModel):
+    etiquetas: list[EtiquetaML]
+
+
+@app.post("/armar-ml")
+def armar_ml(body: ArmarMLIn):
+    """[CO] Etiquetas Flex / drop-off de MercadoLibre Colombia: 4 por hoja A4 con productos y nota debajo (flex_co.py).
+    No usa ni cambia el armado de Venezuela."""
+    import flex_co
+    try:
+        pdf, paginas = flex_co.armar([_bytes(e.pdf) for e in body.etiquetas],
+                                     [{"venta": e.venta, "nota": e.nota,
+                                       "productos": [p.model_dump() for p in e.productos]} for e in body.etiquetas])
+    except Exception as e:  # PDF de ML corrupto o vacío
+        raise HTTPException(400, f"No se pudo armar el PDF: {e}")
+    return {"pdf": _b64(pdf), "paginas": paginas}
+
+
 @app.get("/salud")
 def salud():
     return {"ok": True, "pymupdf": fitz.VersionBind}

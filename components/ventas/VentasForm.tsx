@@ -34,8 +34,13 @@ interface Props {
   procesaDirecto?: boolean            // VE sin "verificar_pagos" (Inventario simple): se crea y se procesa
 }
 
+// 21-12 [CO]: nombre de cada tipo de envío de ML.
+const ENVIO_ML: Record<string, string> = { self_service: 'Flex', fulfillment: 'Full', drop_off: 'Drop-off', xd_drop_off: 'Drop-off', cross_docking: 'Colecta' }
+
 interface MlVenta {
   cuenta: string
+  /** 21-12 [CO]: tipo de envío en ML (self_service = Flex, fulfillment = Full, drop_off…). En VE siempre null. */
+  envio?: string | null
   comprador: { nombre: string | null; nick: string | null }
   fecha?: string | null
   items: {
@@ -112,6 +117,7 @@ export default function VentasForm({ editing, products, country, onClose, onSave
   // vacío) y lo que compró (con botón para agregar los productos que tienen su código ML cargado).
   // Sin cuentas conectadas la API responde 404 y no se muestra nada: todo sigue manual.
   const [ml, setMl] = useState<{ numero: string; venta: MlVenta | null; buscando: boolean } | null>(null)
+  const flexSolo = country === 'CO' && !editing   // 21-12 [CO]: venta nueva de Colombia: Flex lo dice ML
   const numeroCompleto = !isLocal && orderNumber.trim() !== '' && !mlOrderError(country, orderNumber)
   useEffect(() => {
     if (!numeroCompleto) return
@@ -126,11 +132,13 @@ export default function VentasForm({ editing, products, country, onClose, onSave
           setMl({ numero, venta: d, buscando: false })
           const nombre = d?.comprador.nombre ?? d?.comprador.nick
           if (nombre) setCustomer(c => (c.trim() ? c : nombre))
+          // 21-12 [CO]: Flex se marca solo con lo que dice ML (se puede cambiar a mano). VE no trae `envio`.
+          if (flexSolo && d?.envio) setIsFlex(d.envio === 'self_service')
         })
         .catch(() => { if (vivo) setMl({ numero, venta: null, buscando: false }) })
     }, 500)
     return () => { vivo = false; clearTimeout(t) }
-  }, [numeroCompleto, orderNumber])
+  }, [numeroCompleto, orderNumber, flexSolo])
   // Pagos MercadoEnvíos (módulo pagos_me): el pago que trajo el vigilante para este número, lo
   // busca <PagoDeVenta> (sin el módulo no muestra nada). "✓ Pago correcto" (2026-10-11): al guardar,
   // el pago queda válido, la venta PROCESADA (descuenta stock) y su guía entra a Despachos.
@@ -437,6 +445,12 @@ Revísala en el detalle que se abre ahora.`)
                 </label>
               )}
             </div>
+          )}
+          {country === 'CO' && !isLocal && ml?.venta?.envio && (
+            <p className="-mt-1 text-xs text-neutral-500">
+              Detectado en MercadoLibre: <b>{ENVIO_ML[ml.venta.envio] ?? ml.venta.envio}</b>
+              {(ml.venta.envio === 'self_service') !== isFlex && <span className="text-amber-700"> · lo cambiaste a mano</span>}
+            </p>
           )}
 
           {puedeApartar && (

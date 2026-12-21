@@ -80,6 +80,7 @@ const MORE_AUTO: NavItem[] = [
   // Pagos ME primero, antes que Despachos (23-10); solo con las ventas de ML (como en el menú de arriba).
   { href: '/pagos-me',         label: 'Pagos ME',   icon: 'pagos',      countries: ['VE'] },
   { href: '/despachos',        label: 'Despachos',  icon: 'despachos',  countries: ['VE'] },
+  { href: '/despachos-ml',     label: 'Despachos',  icon: 'despachos',  countries: ['CO'] },   // 21-12 [CO]
   { href: '/calificaciones',   label: 'Calificaciones', icon: 'calificaciones', countries: ['VE', 'CO'] },
   { href: '/reportador',       label: 'Reportador', icon: 'reportador', countries: ['VE'] },
   { href: '/dashboard',        label: 'Inventario', icon: 'inventario', countries: ['VE', 'CO'] },

@@ -69,6 +69,9 @@ export const MODULOS = {
   // cambia Por confirmar, Pagos ME, la IA…): todo lo que pregunta por «inventario» sigue igual. Fase 2 = prender «inventario».
   // En prueba solo en DEMO y EmpresaPruebas. (La clave queda negocio_ml para no tocar la base.)
   negocio_ml:         'Inventario Básico (viene con Automatizaciones, 03-12): el espacio Inventario con lo que se llena solo desde MercadoLibre (Inicio, Reportes, Publicaciones), sin registrar ventas ni stock',
+  // 21-12 [CO] (migración 231): Despachos de Colombia. Las etiquetas Flex y drop-off las entrega la API de ML; el sistema
+  // les agrega el producto interno, la cantidad y la nota (4 por hoja). Solo empresas de Colombia (la página lo exige).
+  despachos_ml:       'Despachos ML (Colombia): etiquetas Flex y drop-off de MercadoLibre con el producto, la cantidad y la nota, 4 por hoja, en tandas',
   precio_vs_ml:       'Precio vs sistema: el precio de cada publicación de ML contra el precio con exceso del sistema, y ponerlo en ML por la cola (VE, con inventario)',
   // 10-12 (migración 221): Publicaciones → Marketplace. Llevar publicaciones de ML a Facebook Marketplace con la extensión
   // «Asistente de Marketplace» (llena el formulario; la persona toca Publicar). En prueba solo SolucionesMC VE.
@@ -90,6 +93,7 @@ export const MODULO_DE_RUTA: Record<string, Modulo> = {
   '/reportes':   'inventario',
   '/tasas':      'inventario',
   '/despachos': 'despachos',
+  '/despachos-ml': 'despachos_ml',   // 21-12 [CO]
   '/reportador': 'reportador',
   '/facturas':  'facturas',
   '/finanzas':  'finanzas',

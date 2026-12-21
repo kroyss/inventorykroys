@@ -31,6 +31,8 @@ const allLinks: { href: string; label: string; countries: Country[]; espacio?: E
   { href: '/pagos-me',         label: 'Pagos ME',   countries: ['VE'],       espacio: 'automatizaciones', soloDesdeML: true },
   { href: '/despachos',        label: 'Despachos',  countries: ['VE'],       espacio: 'automatizaciones' },
   { href: '/reportador',       label: 'Reportador', countries: ['VE'],       espacio: 'automatizaciones' },
+  // 21-12 [CO]: Despachos de Colombia (Flex y drop-off). Mismo nombre en el menú; otra pantalla (la de VE no se toca).
+  { href: '/despachos-ml',     label: 'Despachos',  countries: ['CO'],       espacio: 'automatizaciones' },
   { href: '/preguntas',        label: 'Preguntas',  countries: ['VE', 'CO'], espacio: 'automatizaciones' },
   { href: '/mensajes',         label: 'Mensajes',   countries: ['VE', 'CO'], espacio: 'automatizaciones' },
   { href: '/calificaciones',   label: 'Calificaciones', countries: ['VE', 'CO'], espacio: 'automatizaciones' },
