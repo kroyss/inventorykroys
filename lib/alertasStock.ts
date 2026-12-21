@@ -84,7 +84,7 @@ export async function umbralStock(db: Pool) {
 }
 
 /** Ids de las publicaciones de un estado (scan: sin el tope de 1.000 de la búsqueda normal). */
-export async function idsDe(db: Pool, conexionId: number, sellerId: number, estado: 'active' | 'paused') {
+export async function idsDe(db: Pool, conexionId: number, sellerId: number, estado: 'active' | 'paused', max?: number) {
   const ids: string[] = []
   let scroll: string | null = null
   for (let vuelta = 0; vuelta < 200; vuelta++) {
@@ -93,6 +93,7 @@ export async function idsDe(db: Pool, conexionId: number, sellerId: number, esta
     const lote = r.results ?? []
     if (!lote.length) break
     ids.push(...lote)
+    if (max && ids.length >= max) return ids.slice(0, max)
     scroll = r.scroll_id ?? null
     if (!scroll) break
   }
