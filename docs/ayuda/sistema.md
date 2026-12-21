@@ -734,7 +734,7 @@ lo que guardas en un lado lo usan las dos IA. Las Respuestas rápidas de Mensaje
   sacas sin enviar nada. Dentro de cada bloque van agrupadas por plazo: **Último día para calificar** (abierto),
   **Quedan 2 o 3 días** y **Con más tiempo** (plegados: tócalos para abrirlos). La lista viene en dos bloques:
   - **Listas para enviar:** el comprador nunca te escribió (tus mensajes automáticos, como el de la guía, no cuentan), no hay nada que revisar. Con **Enviar las N** se las
-    mandas a todas de una vez: confirmas (dice cuántas van por cuenta y muestra un ejemplo del texto) y se envían de a
+    mandas a todas de una vez: confirmas en una línea (cuántas van por cuenta y cuánto tarda; el texto es el que ves arriba) y se envían de a
     una, espaciadas, en segundo plano: ves «Enviando 37 de 140» con una barra, puedes salir de la pantalla y sigue, y
     **Detener** frena lo que falta. Al terminar dice cuántas se enviaron y, si alguna no se pudo, cuál y por qué
     (siguen en la lista para enviarlas de nuevo). Si a alguna le cambiaste el texto con ✎, va con tu texto; si no

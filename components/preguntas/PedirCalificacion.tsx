@@ -241,23 +241,18 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
             {id === 'revisar' && (
               <p className="mb-1.5 font-medium">Estos compradores te escribieron. Si alguno tuvo un problema, pedirle la calificación puede salir mal: revisa con 💬 los que dudes y sácalos con ✕ antes.</p>
             )}
-            <p>
-              Se le pide la calificación a <b>{xs.length} comprador{xs.length === 1 ? '' : 'es'}</b>
-              {cuentas.length > 1 && <> · {cuentas.map(([c, k]) => `${c} ${k}`).join(' · ')}</>}, cada uno con su nombre y el link
-              de su venta. Se envían de a una, en unos {Math.max(1, Math.ceil(xs.length * 1.8 / 60))} min.
-            </p>
-            {xs[0] && (
-              <p className="mt-1.5 rounded-lg bg-white px-3 py-2 text-xs text-neutral-700 ring-1 ring-inset ring-neutral-200">
-                <span className="text-neutral-500">Así le llega a <b className="text-neutral-800">{xs[0].nombre ?? xs[0].nick ?? 'Comprador'}</b> (a cada uno le llega con su nombre y el link de su venta): </span>
-                {textos[xs[0].orden] ?? xs[0].texto}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p className="min-w-0 flex-1">
+                ¿Le pides la calificación a <b>{xs.length} comprador{xs.length === 1 ? '' : 'es'}</b>
+                {cuentas.length > 1 && <> ({cuentas.map(([c, k]) => `${c} ${k}`).join(' · ')})</>}? Tarda unos {Math.max(1, Math.ceil(xs.length * 1.8 / 60))} min.
+                {items.length > xs.length && <span className="ml-1 text-xs text-amber-800">{items.length - xs.length} quedaron sin texto y no van.</span>}
               </p>
-            )}
-            {items.length > xs.length && <p className="mt-1 text-xs text-amber-800">{items.length - xs.length} quedaron sin texto y no van.</p>}
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" onClick={() => enviarTodas(id)} data-uso={id === 'listas' ? 'pedir_cal_confirmar' : 'pedir_cal_confirmar_revisar'} className={`btn-primary ${BTN}`}>
-                Enviar {n}
-              </button>
-              <button type="button" onClick={() => setConfirmar(null)} className={`btn-secondary ${BTN}`}>Cancelar</button>
+              <div className="flex shrink-0 gap-2">
+                <button type="button" onClick={() => enviarTodas(id)} data-uso={id === 'listas' ? 'pedir_cal_confirmar' : 'pedir_cal_confirmar_revisar'} className={`btn-primary ${BTN}`}>
+                  Enviar
+                </button>
+                <button type="button" onClick={() => setConfirmar(null)} className={`btn-secondary ${BTN}`}>Cancelar</button>
+              </div>
             </div>
           </div>
         )}
