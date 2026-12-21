@@ -514,11 +514,14 @@ export async function vigilarCampanas(db: Pool) {
   await db.query(
     `INSERT INTO app_settings (key, value) VALUES ('promociones_vigilancia_at', $1)
      ON CONFLICT (empresa_id, key) DO UPDATE SET value = EXCLUDED.value`, [new Date().toISOString()])
-  const { rows: cuentas } = await db.query(`SELECT id FROM ml_conexiones WHERE estado = 'activa' ORDER BY id`)
+  // «releer»: fotos que quedaron a medias el 21-12 (límite de 95 s ya quitado). Al releerlas la nota se borra sola.
+  const { rows: cuentas } = await db.query(
+    `SELECT id, EXISTS (SELECT 1 FROM ml_promociones_cache p WHERE p.conexion_id = c.id AND p.error LIKE 'Se comprobó el precio vigente%') AS releer
+     FROM ml_conexiones c WHERE estado = 'activa' ORDER BY id`)
   let nuevas = 0
   for (const c of cuentas) {
     const n = await actualizarCampanas(db, c.id)
-    if (n.length) {
+    if (n.length || c.releer) {
       nuevas += n.length
       const f = await actualizarPromociones(db, c.id)
       await actualizarCampanas(db, c.id)
