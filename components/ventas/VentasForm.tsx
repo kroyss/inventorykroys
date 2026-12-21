@@ -788,7 +788,7 @@ Revísala en el detalle que se abre ahora.`)
                 {busy ? 'Guardando…' : pagoOk ? 'Crear y procesar' : 'Guardar borrador'}
               </button>
               {!pagoOk && procesaDirecto && (
-                <button onClick={() => save('procesar')} disabled={busy || noCustomer || items.length === 0 || !!orderDup || !!orderNumErr || hasInsufficientStock || hasInvalidQty} className="btn-primary text-sm">
+                <button data-uso="ventas_crear_procesar" onClick={() => save('procesar')} disabled={busy || noCustomer || items.length === 0 || !!orderDup || !!orderNumErr || hasInsufficientStock || hasInvalidQty} className="btn-primary text-sm">
                   {busy ? 'Guardando…' : 'Crear y procesar'}
                 </button>
               )}

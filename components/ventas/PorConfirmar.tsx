@@ -469,7 +469,7 @@ function ChipVerificar({ texto, monto, quien, haciendo, onElegir }: {
             ¿El pago{monto != null ? <> de <b>Bs {usd(monto)}</b></> : ''}{quien ? <> de {quien}</> : ''} llegó bien?
           </span>
           <span className="mt-2.5 flex flex-wrap items-center gap-2">
-            <button type="button" disabled={haciendo} onClick={() => elegir('valido')} className="btn-primary px-3 py-1 text-xs disabled:opacity-50">
+            <button type="button" data-uso="pago_correcto" disabled={haciendo} onClick={() => elegir('valido')} className="btn-primary px-3 py-1 text-xs disabled:opacity-50">
               {haciendo ? 'Guardando…' : '✓ Sí, verificado'}</button>
             <button type="button" disabled={haciendo} onClick={() => elegir('invalido')} className="btn-secondary px-3 py-1 text-xs text-red-700 disabled:opacity-50">✗ Inválido</button>
             <button type="button" onClick={() => setAbierto(false)} className="text-xs text-neutral-500 underline">cancelar</button>
@@ -665,8 +665,8 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
       {sinInventario ? (
         f.pago?.verificacion === 'pendiente' ? (
           <div className="flex gap-2 self-start sm:self-center">
-            <button type="button" onClick={() => verificar('valido')} disabled={haciendo} className="btn-primary text-sm whitespace-nowrap">✓ Pago correcto</button>
-            <button type="button" onClick={() => verificar('invalido')} disabled={haciendo} className="btn-secondary text-sm whitespace-nowrap text-red-700">✗ Inválido</button>
+            <button type="button" data-uso="pago_correcto" onClick={() => verificar('valido')} disabled={haciendo} className="btn-primary text-sm whitespace-nowrap">✓ Pago correcto</button>
+            <button type="button" data-uso="pago_invalido" onClick={() => verificar('invalido')} disabled={haciendo} className="btn-secondary text-sm whitespace-nowrap text-red-700">✗ Inválido</button>
           </div>
         ) : f.pago?.verificacion === 'valido' ? (
           <div className="flex flex-col items-end gap-1 self-start sm:self-center">
@@ -681,8 +681,8 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
         // Cliente con inventario (25-10): primero el pago (como en Pagos ME), y se puede registrar igual.
         <div className="flex flex-col items-end gap-1 self-start sm:self-center">
           <div className="flex gap-2">
-            <button type="button" onClick={() => verificar('valido')} disabled={haciendo} className="btn-primary text-sm whitespace-nowrap">✓ Pago correcto</button>
-            <button type="button" onClick={() => verificar('invalido')} disabled={haciendo} className="btn-secondary text-sm whitespace-nowrap text-red-700">✗ Inválido</button>
+            <button type="button" data-uso="pago_correcto" onClick={() => verificar('valido')} disabled={haciendo} className="btn-primary text-sm whitespace-nowrap">✓ Pago correcto</button>
+            <button type="button" data-uso="pago_invalido" onClick={() => verificar('invalido')} disabled={haciendo} className="btn-secondary text-sm whitespace-nowrap text-red-700">✗ Inválido</button>
           </div>
           <button type="button" onClick={() => onConfirmar(f.numero)} className="text-[11px] text-neutral-500 underline hover:text-neutral-800">Registrar venta</button>
         </div>

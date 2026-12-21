@@ -512,7 +512,7 @@ function PermisosUsuario({ u, disponibles, predeterminado, onCancelar, onGuardad
         </button>
         <div className="flex gap-2">
           <button onClick={onCancelar} className="btn-secondary text-sm">Cancelar</button>
-          <button onClick={guardar} disabled={guardando} className="btn-primary text-sm">{guardando ? 'Guardando…' : 'Guardar permisos'}</button>
+          <button data-uso="usuarios_guardar_permisos" onClick={guardar} disabled={guardando} className="btn-primary text-sm">{guardando ? 'Guardando…' : 'Guardar permisos'}</button>
         </div>
       </div>
     </section>

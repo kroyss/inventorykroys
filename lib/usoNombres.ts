@@ -26,6 +26,16 @@ export const BOTONES_USO: Record<string, string> = {
   banco_aprobar: 'Comprobador de pagos: Aprobar uno',
   vincular_confirmar: 'Vincular con ML: Vincular',
   vincular_abrir: 'Vincular con ML: abrir Vincular publicación',
+  preg_enviar_lote: 'Preguntas/Mensajes: Enviar las listas en lote',
+  preg_enviar: 'Preguntas/Mensajes: Enviar respuesta',
+  preg_rapida: 'Preguntas/Mensajes: usar respuesta rápida',
+  ventas_procesar: 'Ventas: Procesar',
+  ventas_verificar_pago: 'Ventas: Verificar pago',
+  ventas_reabrir: 'Ventas: Reabrir',
+  ventas_crear_procesar: 'Ventas: Crear y procesar',
+  pago_correcto: 'Por confirmar: Pago correcto',
+  pago_invalido: 'Por confirmar: Pago inválido',
+  usuarios_guardar_permisos: 'Usuarios: Guardar permisos',
   despml_bajar: 'Despachos ML: Bajar etiquetas',
 }
 

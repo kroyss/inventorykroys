@@ -804,11 +804,11 @@ export default function VentasClient({ products: initialProducts, userRole, coun
                   <button onClick={() => { setEditing(selected); setShowForm(true) }} className="btn-secondary text-sm">Editar</button>
                   {selected.ml_order_number.startsWith('LOCAL-') ? (
                     // LOCAL: salta a entregada (descuenta inventario) en un paso
-                    <button onClick={() => doAction('PAGO_VERIFICADO')} disabled={busy || !canAdvance} className="btn-primary text-sm">
+                    <button data-uso="ventas_verificar_pago" onClick={() => doAction('PAGO_VERIFICADO')} disabled={busy || !canAdvance} className="btn-primary text-sm">
                       {country === 'CO' || directoVE ? 'Entregar' : 'Verificar y entregar'}
                     </button>
                   ) : directoVE ? (
-                    <button onClick={() => doAction('PROCESADA')} disabled={busy || !canAdvance} className="btn-primary text-sm">Procesar</button>
+                    <button data-uso="ventas_procesar" onClick={() => doAction('PROCESADA')} disabled={busy || !canAdvance} className="btn-primary text-sm">Procesar</button>
                   ) : country === 'CO' ? (
                     // CO: sin verificar pago. El FLEX se marca al crear la venta:
                     // FLEX → PROCESADA (espera Excel); no FLEX → DESCARGADA directo
@@ -818,17 +818,17 @@ export default function VentasClient({ products: initialProducts, userRole, coun
                       {selected.is_flex ? 'Procesar (FLEX)' : 'Procesar → Descargada'}
                     </button>
                   ) : (
-                    <button onClick={() => doAction('PAGO_VERIFICADO')} disabled={busy || !canAdvance} className="btn-primary text-sm">Verificar pago</button>
+                    <button data-uso="ventas_verificar_pago" onClick={() => doAction('PAGO_VERIFICADO')} disabled={busy || !canAdvance} className="btn-primary text-sm">Verificar pago</button>
                   )}
                 </>
               )}
               {!['BORRADOR','REABIERTA'].includes(selected.status) && (
                 // Gris claro (22-10): es una vuelta atrás poco frecuente, no la acción principal; antes de reabrir, el aviso.
-                <button onClick={() => setAvisoReabrir(true)} disabled={busy}
+                <button data-uso="ventas_reabrir" onClick={() => setAvisoReabrir(true)} disabled={busy}
                   className="rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-1.5 text-sm font-medium text-neutral-600 hover:border-neutral-300 hover:bg-neutral-200 disabled:opacity-50">Reabrir</button>
               )}
               {selected.status === 'PAGO_VERIFICADO' && (
-                <button onClick={() => doAction('PROCESADA')} disabled={busy || !canAdvance} className="btn-primary text-sm">Procesar</button>
+                <button data-uso="ventas_procesar" onClick={() => doAction('PROCESADA')} disabled={busy || !canAdvance} className="btn-primary text-sm">Procesar</button>
               )}
               {['PROCESADA','DESCARGADA','DESCARGADA_LOCAL'].includes(selected.status) && (
                 <button onClick={() => { setAvisoAjuste(null); setCorrigePedido(true) }} disabled={busy}

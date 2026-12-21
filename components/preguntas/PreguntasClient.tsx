@@ -427,7 +427,7 @@ export default function PreguntasClient({ isAdmin, puedeCuentas, puedeReponer, i
                         ? <>Publicando {enviandoLote.hechas} de {enviandoLote.total}…</>
                         : <><b>{listas.length}</b> pregunta{listas.length === 1 ? '' : 's'} con respuesta sugerida, ya escrita abajo. Revísalas de un vistazo; las que cambies no entran.</>}
                     </span>
-                    <button onClick={enviarLote} disabled={!!enviandoLote || !listas.length} className="btn-primary text-sm whitespace-nowrap">
+                    <button data-uso="preg_enviar_lote" onClick={enviarLote} disabled={!!enviandoLote || !listas.length} className="btn-primary text-sm whitespace-nowrap">
                       Enviar las {listas.length} sugeridas
                     </button>
                   </div>
@@ -633,7 +633,7 @@ function TarjetaPendiente({ p, esAdmin, verAvisosInternos, iaLista, plantillas, 
             return { pl, i, aplica, condicionada, probable, grupo: probable ? 0 : aplica && condicionada ? 1 : aplica ? 2 : 3 }
           }).sort((a, b) => a.grupo - b.grupo || a.i - b.i).map(({ pl, i, aplica, condicionada, probable }) => {
             return (
-              <button key={pl.id ?? i} type="button" onClick={() => { usar(rellenarVariables(pl.texto, { producto: p.item_titulo, precio: precioUSD(p), tasa }).texto, 'rapida', pl.id); setMeta({ confianza: null, falta: null, web: false }) }}
+              <button key={pl.id ?? i} type="button" data-uso="preg_rapida" onClick={() => { usar(rellenarVariables(pl.texto, { producto: p.item_titulo, precio: precioUSD(p), tasa }).texto, 'rapida', pl.id); setMeta({ confianza: null, falta: null, web: false }) }}
                 title={`${probable ? (sug ? 'Es la sugerida que ya está escrita en el cuadro.\n\n' : 'La más probable para esta pregunta, según tus respuestas anteriores.\n\n') : ''}${pl.texto}\n\nPara ${condicionPlantilla(pl)}`}
                 className={`shrink-0 whitespace-nowrap max-w-[12rem] truncate px-2.5 py-1 text-xs rounded-full border transition-colors ${
                   probable ? 'bg-sky-50 border-sky-400 text-sky-900 ring-2 ring-sky-100 font-medium hover:bg-sky-100'
@@ -662,7 +662,7 @@ function TarjetaPendiente({ p, esAdmin, verAvisosInternos, iaLista, plantillas, 
           title="Para preguntas imprudentes u ofensivas: la quita de la publicación en MercadoLibre">
           {eliminando ? 'Eliminando…' : 'Eliminar'}
         </button>
-        <button onClick={enviar} disabled={enviando || !texto.trim() || problemas.length > 0} className="btn-primary text-sm ml-auto">
+        <button data-uso="preg_enviar" onClick={enviar} disabled={enviando || !texto.trim() || problemas.length > 0} className="btn-primary text-sm ml-auto">
           {enviando ? 'Publicando…' : 'Publicar respuesta'}
         </button>
       </footer>
