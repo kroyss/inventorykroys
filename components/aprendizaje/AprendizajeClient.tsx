@@ -146,7 +146,7 @@ export function Reproductor({ video, onAvance }: {
 
     const cuerpo = () => {
       if (!player) return null
-      const duracion = Math.round(player.getDuration() || 0)
+      const duracion = Math.round(player.getDuration?.() || 0)
       if (duracion <= 0) return null
       return { video_id: video.id, visto_seg: Math.floor(visto), duracion_seg: duracion,
                posicion_seg: Math.floor(player.getCurrentTime?.() ?? 0) }
@@ -203,7 +203,7 @@ export function Reproductor({ video, onAvance }: {
         if (player.getPlayerState?.() === window.YT.PlayerState.PLAYING) {
           const d = t - ultimo
           if (ultimo >= 0 && d > 0 && d <= 2.5) visto += d    // avance normal (hasta 2x): un salto no suma
-          const duracion = player.getDuration() || 0
+          const duracion = player.getDuration?.() || 0
           if (duracion > 0) visto = Math.min(visto, duracion)
           if (++cuenta % 5 === 0) guardar()
         }

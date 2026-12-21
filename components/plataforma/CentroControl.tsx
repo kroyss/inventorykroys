@@ -99,7 +99,7 @@ export default function CentroControl() {
           )}
 
           <p className="text-xs text-neutral-400">
-            Verde: sin errores ni fallos. Ámbar: errores abiertos o algún fallo de automatización. Rojo: errores nuevos o la mitad de las pasadas fallando. Gris: sin uso en el período.
+            Verde: sin errores ni fallos. Ámbar: errores abiertos o algún fallo de automatización. Rojo: errores nuevos graves (del servidor, de ML o de una automatización, repetidos 3 veces o más, o en 2 empresas o más) o la mitad de las pasadas fallando. Un error de navegador aislado queda en ámbar. Gris: sin uso en el período.
             El uso cuenta solo clientes (no tus empresas ni las internas); automatizaciones y errores cuentan todo. Registra desde el 21-12-2026
             {r && r.pantallasSinVisitas > 0 ? ` · ${r.pantallasSinVisitas} pantallas sin visitas (detalle en Quién usa qué → Nunca usado)` : ''}.
           </p>
@@ -131,7 +131,7 @@ function Tarjeta({ t, onErrores }: { t: TarjetaSalud; onErrores: (id: string) =>
             {a.fallos > 0 && <span className="text-red-700"> · {a.fallos} {a.fallos === 1 ? 'fallo' : 'fallos'}</span>} · {hace(a.ultima)}
           </p>
         ))}
-        {t.errores.abiertos > 0 && <p className="text-neutral-600">{num(t.errores.veces)} {t.errores.veces === 1 ? 'vez' : 'veces'} · último {t.errores.ultima ? hace(t.errores.ultima) : ''}</p>}
+        {t.errores.abiertos > 0 && <p className="text-neutral-600">Error: {num(t.errores.veces)} {t.errores.veces === 1 ? 'vez' : 'veces'} · último {t.errores.ultima ? hace(t.errores.ultima) : ''}</p>}
         {t.sinVisitas.length > 0 && t.visitas + t.clics > 0 && <p className="truncate text-neutral-400" title={t.sinVisitas.join(', ')}>Sin visitas: {t.sinVisitas.join(', ')}</p>}
       </div>
     </>

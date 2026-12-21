@@ -14,7 +14,7 @@ export interface TarjetaSalud {
   id: string; nombre: string; producto: Producto; estado: EstadoSalud; motivo: string
   empresas: number; personas: number; visitas: number; clics: number
   autos: { clave: string; pasadas: number; hizo: number; fallos: number; ultima: string }[]
-  errores: { nuevos: number; abiertos: number; veces: number; ultima: string | null }
+  errores: { nuevos: number; graves: number; abiertos: number; veces: number; ultima: string | null }
   sinVisitas: string[]
 }
 
@@ -54,9 +54,15 @@ export async function GET(req: NextRequest) {
         `SELECT clave, SUM(ejecuciones)::int AS pasadas, SUM(items)::int AS hizo, SUM(fallos)::int AS fallos, MAX(ultima) AS ultima
          FROM uso_automaticos WHERE dia >= ${desde} GROUP BY clave`, [dias]),
       db.query(
-        `SELECT modulo, COUNT(*) FILTER (WHERE estado = 'nuevo')::int AS nuevos, COUNT(*) FILTER (WHERE estado IN ('nuevo', 'visto'))::int AS abiertos,
-                COALESCE(SUM(veces) FILTER (WHERE estado IN ('nuevo', 'visto')), 0)::int AS veces, MAX(ultima) FILTER (WHERE estado IN ('nuevo', 'visto')) AS ultima
-         FROM errores_grupos WHERE ultima >= NOW() - make_interval(days => $1) GROUP BY modulo`, [dias]),
+        // «Grave» = lo que pone el módulo en rojo: viene del servidor, de MercadoLibre, de una automatización o del Radar, se repitió
+        // 3 veces o más, o afecta a 2 o más empresas. Un error de navegador visto una vez (p. ej. un video que no cargó) no lo es.
+        `SELECT g.modulo, COUNT(*) FILTER (WHERE g.estado = 'nuevo')::int AS nuevos,
+                COUNT(*) FILTER (WHERE g.estado = 'nuevo' AND (g.origen <> 'navegador' OR g.veces >= 3 OR x.n >= 2))::int AS graves,
+                COUNT(*) FILTER (WHERE g.estado IN ('nuevo', 'visto'))::int AS abiertos,
+                COALESCE(SUM(g.veces) FILTER (WHERE g.estado IN ('nuevo', 'visto')), 0)::int AS veces, MAX(g.ultima) FILTER (WHERE g.estado IN ('nuevo', 'visto')) AS ultima
+         FROM errores_grupos g
+         LEFT JOIN LATERAL (SELECT COUNT(*)::int AS n FROM errores_empresas q WHERE q.huella = g.huella AND q.empresa_id <> 0) x ON true
+         WHERE g.ultima >= NOW() - make_interval(days => $1) GROUP BY g.modulo`, [dias]),
     ])
 
     const visitadas = vistas.rows.map(r => r.ruta as string)
@@ -69,13 +75,14 @@ export async function GET(req: NextRequest) {
         id, nombre: m.nombre, producto: m.producto, estado: 'verde', motivo: '',
         empresas: r?.empresas ?? u?.empresas ?? 0, personas: r?.personas ?? u?.personas ?? 0, visitas: r?.visitas ?? u?.visitas ?? 0, clics: u?.clics ?? 0,
         autos: a.map(x => ({ clave: x.clave, pasadas: x.pasadas, hizo: x.hizo, fallos: x.fallos, ultima: x.ultima })),
-        errores: { nuevos: e?.nuevos ?? 0, abiertos: e?.abiertos ?? 0, veces: e?.veces ?? 0, ultima: e?.ultima ?? null },
+        errores: { nuevos: e?.nuevos ?? 0, graves: e?.graves ?? 0, abiertos: e?.abiertos ?? 0, veces: e?.veces ?? 0, ultima: e?.ultima ?? null },
         sinVisitas: (m.rutas ?? []).filter(p => !visitadas.some(v => v === p || v.startsWith(p + '/'))),
       }
       const pasadas = a.reduce((s, x) => s + x.pasadas, 0), fallos = a.reduce((s, x) => s + x.fallos, 0)
       const hayUso = t.visitas + t.clics + pasadas > 0
-      if (t.errores.nuevos > 0) { t.estado = 'rojo'; t.motivo = `${t.errores.nuevos} ${t.errores.nuevos === 1 ? 'error nuevo' : 'errores nuevos'}` }
+      if (t.errores.graves > 0) { t.estado = 'rojo'; t.motivo = `${t.errores.graves} ${t.errores.graves === 1 ? 'error nuevo' : 'errores nuevos'}` }
       else if (pasadas > 0 && fallos * 2 >= pasadas) { t.estado = 'rojo'; t.motivo = `Fallan ${fallos} de ${pasadas} pasadas automáticas` }
+      else if (t.errores.nuevos > 0) { t.estado = 'ambar'; t.motivo = `${t.errores.nuevos} ${t.errores.nuevos === 1 ? 'error nuevo, aislado' : 'errores nuevos, aislados'}` }
       else if (t.errores.abiertos > 0) { t.estado = 'ambar'; t.motivo = `${t.errores.abiertos} ${t.errores.abiertos === 1 ? 'error abierto' : 'errores abiertos'}` }
       else if (fallos > 0) { t.estado = 'ambar'; t.motivo = `${fallos} ${fallos === 1 ? 'fallo' : 'fallos'} en ${pasadas} pasadas` }
       else if (!hayUso) { t.estado = 'gris'; t.motivo = 'Sin uso en el período' }
