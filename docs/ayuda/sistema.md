@@ -1396,6 +1396,8 @@ despachar. Las de **Full** no salen: esas las despacha ML desde su bodega. En Ve
   aviso en ámbar con la cuenta y la venta (se reintenta al actualizar).
 - Al **registrar una venta** de MercadoLibre en Colombia, **Venta FLEX** se marca sola según lo que dice ML («Detectado
   en MercadoLibre: Flex / Full / Drop-off»); se puede cambiar a mano.
+- Una venta **Flex** procesada queda en **Procesada** (por despachar) y el detalle trae **Nueva** para seguir cargando
+  ventas sin cerrar la ficha.
 
 ---
 

@@ -838,7 +838,8 @@ export default function VentasClient({ products: initialProducts, userRole, coun
               {['PROCESADA','DESCARGADA','DESCARGADA_LOCAL'].includes(selected.status) && (
                 <button onClick={() => setSelected(null)} className="btn-secondary text-sm">Salir</button>
               )}
-              {['DESCARGADA','DESCARGADA_LOCAL'].includes(selected.status) && (
+              {/* 21-12 [CO]: una FLEX procesada queda en PROCESADA (espera despacho): también lleva «Nueva» para seguir cargando. VE igual que antes. */}
+              {(['DESCARGADA','DESCARGADA_LOCAL'].includes(selected.status) || (country === 'CO' && selected.status === 'PROCESADA')) && (
                 <button onClick={() => { setSelected(null); setEditing(null); setShowForm(true) }} className="btn-primary text-sm">Nueva</button>
               )}
             </div>
