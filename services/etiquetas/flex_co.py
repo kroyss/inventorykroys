@@ -16,7 +16,7 @@ from despacho_core import (CELL_GAP_PT, PAGE_MARGIN_PT, TEXT_FONT, TEXT_SIZE, aj
                            compute_grid, envolver_lineas)
 
 SCALE_CAP = 0.85          # la etiqueta de ML (~9 x 15 cm) entra al ~80 % en la celda; nunca se agranda
-FRANJA_PT = 64            # alto reservado debajo de cada etiqueta para productos y nota
+FRANJA_PT = 24            # reserva debajo de la etiqueta por si el texto no cabe en su blanco (drop-off, muchos productos)
 LINEA_PT = 11
 MAX_LINEAS = 4            # productos; si hay más: "... y N producto(s) más (ver sistema)"
 MARGEN_TEXTO_PT = 4
@@ -34,6 +34,12 @@ def recuadro_etiqueta(page):
     for img in page.get_image_info():
         caja |= fitz.Rect(img["bbox"])
     return (caja if not caja.is_empty else page.rect) & page.rect
+
+
+def ultimo_texto(page, clip):
+    """Borde de abajo de la última línea de texto de ML dentro del recuadro (None si no hay texto)."""
+    ys = [b[3] for b in page.get_text("blocks") if fitz.Rect(b[:4]).intersects(clip) and b[3] <= clip.y1 and str(b[4]).strip()]
+    return max(ys) if ys else None
 
 
 def _colocar(src_w, src_h, celda):
@@ -66,17 +72,22 @@ def armar(etiquetas, datos):
             dest = _colocar(clip.width, clip.height, arriba)
             hoja.show_pdf_page(dest, src, 0, clip=clip)
 
-            # Franja de abajo: productos (cantidad resaltada con 2 o más) y nota.
+            # 21-12 (el dueño): productos y nota en el blanco de la guía, dejando una línea libre debajo de la última
+            # línea de ML (el destinatario en Flex). Si no hay blanco (o no hay texto), van debajo de la etiqueta.
             ancho = dest.width - 2 * MARGEN_TEXTO_PT
             x = dest.x0 + MARGEN_TEXTO_PT
-            y = dest.y1 + LINEA_PT + 1
+            fin = ultimo_texto(sp, clip)
+            escala = dest.height / clip.height
+            y = dest.y1 + LINEA_PT + 1 if fin is None else dest.y0 + (fin - clip.y0) * escala + 2 * LINEA_PT
             lineas = [cantidad.linea_producto(int(p.get("cantidad") or 1), clip_text(str(p.get("nombre") or "").strip()))
                       for p in (d.get("productos") or [])] or ["(sin productos: ver la venta " + str(d.get("venta") or "") + ")"]
             if len(lineas) > MAX_LINEAS:
                 ocultos = len(lineas) - (MAX_LINEAS - 1)
                 lineas = lineas[:MAX_LINEAS - 1] + [f"... y {ocultos} producto(s) mas (ver sistema)"]
             nota = (d.get("nota") or "").strip()
-            cabe = MAX_LINEAS - (1 if nota else 0)
+            # Nunca pasar el borde de la celda (debajo empieza la etiqueta de la hoja siguiente o el margen).
+            hasta = int((celda.y1 - y) // LINEA_PT) + 1
+            cabe = max(1, min(MAX_LINEAS, hasta) - (1 if nota else 0))
             lineas, fs = ajustar_lineas(envolver_lineas(lineas, ancho, max_lineas=cabe), ancho)
             for k, linea in enumerate(lineas[:cabe]):
                 cantidad.dibujar_linea(hoja, (x, y + k * LINEA_PT), linea, fs)

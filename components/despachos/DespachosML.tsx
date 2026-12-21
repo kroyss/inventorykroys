@@ -32,6 +32,7 @@ function Fila({ f, marcada, onMarcar }: { f: FilaDespacho; marcada: boolean; onM
           {cancelada && <Chip tono="rojo">Cancelada en ML: no la envíes</Chip>}
           {f.impresa && !cancelada && <Chip tono="gris" title={`Bajada ${hora(f.impresa)}`}>Impresa · tanda {f.tanda}</Chip>}
           {!f.impresa && f.subestado === 'printed' && <Chip tono="ambar" title="Se imprimió desde el panel de MercadoLibre, no desde aquí">Impresa en ML</Chip>}
+          {f.difiereML && <Chip tono="rojo" title={f.difiereML}>No coincide con Ventas</Chip>}
           {!f.registrada && <Chip tono="ambar" title="Todavía no está registrada en Ventas (no se descontó del inventario)">Sin registrar</Chip>}
           <span>{f.cuenta}</span><span>·</span><span className="num">#{f.venta}</span>
           {f.comprador && <><span>·</span><span className="truncate">{f.comprador}</span></>}
@@ -46,6 +47,7 @@ function Fila({ f, marcada, onMarcar }: { f: FilaDespacho; marcada: boolean; onM
             </li>
           ))}
         </ul>
+        {f.difiereML && <p className="text-xs text-red-700">{f.difiereML}</p>}
         {f.nota && <p className="text-xs text-neutral-600"><span className="font-medium">Nota:</span> {f.nota}</p>}
       </div>
     </li>
@@ -117,7 +119,7 @@ export default function DespachosML() {
         </>}
         info={<div className="space-y-1.5 text-sm">
           <p>Aquí salen las ventas <b>Flex</b> y <b>drop-off</b> de todas tus cuentas que MercadoLibre tiene listas para despachar. Las de Full no salen: las despacha ML.</p>
-          <p><b>Bajar etiquetas</b> pide a ML las etiquetas marcadas y les agrega debajo <b>tu nombre del producto</b> (si la publicación está vinculada), la <b>cantidad</b> (resaltada con 2 o más) y la <b>nota</b> de la venta. Salen 4 por hoja.</p>
+          <p><b>Bajar etiquetas</b> pide a ML las etiquetas marcadas y les agrega <b>tu nombre del producto</b> (si la publicación está vinculada), la <b>cantidad</b> (resaltada con 2 o más) y la <b>nota</b> de la venta. Salen 4 por hoja.</p>
           <p>Cada bajada es una <b>tanda</b>: puedes bajar varias veces al día y volver a descargar el PDF de una tanda. Para reimprimir una sola etiqueta, márcala en «Ya impresas» y bájala otra vez.</p>
           <p>Al bajarla, ML la marca como impresa (igual que desde su panel). Si una venta se cancela después de imprimirla, sale en rojo.</p>
         </div>} />

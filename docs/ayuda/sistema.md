@@ -1384,9 +1384,11 @@ despachar. Las de **Full** no salen: esas las despacha ML desde su bodega. En Ve
 - **Por imprimir:** las que todavía no tienen etiqueta. Cada una muestra el tipo (Flex / Drop-off), la cuenta, el
   número de venta, el comprador, los productos con **tu nombre del producto** (si la publicación está vinculada; si no,
   el título de ML con **⚠ sin vincular**), la cantidad y la nota de la venta. **Sin registrar** = todavía no está en
-  Ventas (no se descontó del inventario). Vienen marcadas.
+  Ventas (no se descontó del inventario). **No coincide con Ventas** (en rojo) = registraste otra cantidad que la de
+  ML: la etiqueta lleva la de ML; si Ventas está mal, corrígela con **Corregir pedido**. Vienen marcadas.
 - **Bajar etiquetas (N):** pide a ML las etiquetas marcadas y arma un PDF con **4 por hoja (A4)**: la etiqueta de ML tal
-  cual (el QR no se toca) y debajo los productos, la **cantidad** (con 2 o más va resaltada: ❷ DOS) y la nota. Cada
+  cual (el QR no se toca) y, en el blanco de la guía (una línea debajo del destinatario), los productos, la **cantidad**
+  (con 2 o más va resaltada: ❷ DOS) y la nota. La cantidad es la de MercadoLibre. Cada
   bajada es una **tanda** y el PDF se descarga solo. Al bajarla, ML la marca como impresa, igual que desde su panel.
 - **Ya impresas, por despachar:** lo impreso que todavía no salió. Para **reimprimir** una sola, márcala y vuelve a
   bajar. **Impresa en ML** = se imprimió desde el panel de MercadoLibre, no desde aquí.
@@ -2439,9 +2441,9 @@ pantalla. Algunas líneas salen solo si tu empresa tiene ese módulo o tu usuari
   cerrar jornada avisa si quedó a medias (no bloquea). Por jornada: se marcan la Actual y la Anterior (última
   cerrada, pestañas); las más viejas, en Historial con el ícono solo si se marcaron (solo lectura). El botón es solo el ícono (sin texto).
 - **Despachos (Colombia):** ventas Flex y drop-off de todas las cuentas listas para despachar (Full no sale, la despacha
-  ML). **Bajar etiquetas** arma un PDF 4 por hoja con la etiqueta de ML y debajo tu producto, la cantidad y la nota; cada
+  ML). **Bajar etiquetas** arma un PDF 4 por hoja con la etiqueta de ML y en su blanco tu producto, la cantidad y la nota; cada
   bajada es una tanda (se baja varias veces al día y se reimprime). Al bajarla, ML la marca impresa. Rojo = cancelada
-  después de imprimir: no la envíes.
+  después de imprimir (no la envíes) o «No coincide con Ventas» (otra cantidad registrada: Corregir pedido).
 - **Reportador:** reporta las guías impresas en Despachos al cerrar la jornada (las de TEALCA, al escribir la guía
   final); lo impreso directo en ML no se entera. Trabaja en el servidor (se puede cerrar la pantalla) y revisa la
   conversación para no repetir. **Vista previa** no manda nada. ML corta mensajes largos y rechaza links de Facebook.

@@ -124,18 +124,44 @@ export async function productosDe(db: Pool, filas: LineaML[][]): Promise<Product
   }))
 }
 
+// 21-12 (el dueño): la etiqueta lleva lo que compró el comprador en ML (con el producto interno si está vinculado). Si la
+// venta ya está registrada en Ventas con otras cantidades, se AVISA (caso real: se registraron 2 y en ML era 1): así
+// se corrige el registro (Corregir pedido) antes de que el inventario quede mal.
+interface FilaProductos { venta: string; ordenes: string[]; productos: LineaML[] }
+export interface ProductosEnvio { productos: ProductoEtiqueta[]; difiereML: string | null }
+
+export async function productosEnvios(db: Pool, filas: FilaProductos[]): Promise<ProductosEnvio[]> {
+  const deML = await productosDe(db, filas.map(f => f.productos))
+  const numeros = [...new Set(filas.flatMap(f => [f.venta, ...f.ordenes]))]
+  const { rows } = numeros.length ? await db.query(
+    `SELECT s.ml_order_number AS numero, SUM(si.quantity)::int AS unidades
+     FROM sales s JOIN sale_items si ON si.sale_id = s.id
+     WHERE s.ml_order_number = ANY($1::text[]) GROUP BY s.ml_order_number`, [numeros]) : { rows: [] }
+  return filas.map((f, i) => {
+    const nums = new Set([f.venta, ...f.ordenes])
+    const reg = rows.filter(r => nums.has(r.numero))
+    if (!reg.length) return { productos: deML[i], difiereML: null }
+    const tVentas = reg.reduce((a, r) => a + (r.unidades as number), 0)
+    const tML = deML[i].reduce((a, p) => a + p.cantidad, 0)
+    return { productos: deML[i], difiereML: tVentas !== tML
+      ? `En Ventas registraste ${tVentas} u. y en MercadoLibre son ${tML} u. La etiqueta lleva lo de MercadoLibre: si Ventas está mal, corrígela con «Corregir pedido».`
+      : null }
+  })
+}
+
 // ── Lista de la pantalla ──────────────────────────────────────────────────────────────────────────────────────
 export interface FilaDespacho {
   shipment: string; venta: string; cuenta: string; tipo: string; nombreTipo: string
   estado: string | null; subestado: string | null; fecha: string; comprador: string | null
   productos: ProductoEtiqueta[]; nota: string | null
   impresa: string | null; tanda: number | null; registrada: boolean
+  difiereML: string | null
 }
 
 export async function listar(db: Pool) {
   const { rows } = await db.query(
     `SELECT e.shipment_id::text AS shipment, e.venta, x.nickname AS cuenta, e.tipo, e.estado, e.subestado,
-            e.fecha_venta AS fecha, e.productos, e.impresa_at, e.tanda_id,
+            e.fecha_venta AS fecha, e.productos, e.ordenes::text[] AS ordenes, e.impresa_at, e.tanda_id,
             (SELECT COALESCE(o.comprador_nombre, o.comprador) FROM ml_ordenes o WHERE o.id = e.orden_id) AS comprador,
             COALESCE(NULLIF(c.notas, ''), (SELECT NULLIF(o.notas, '') FROM ml_ordenes o WHERE o.id = e.orden_id)) AS nota,
             s.id IS NOT NULL AS registrada
@@ -148,11 +174,12 @@ export async function listar(db: Pool) {
        AND (e.estado IN ('pending', 'handling', 'ready_to_ship')
             OR (e.impresa_at > NOW() - INTERVAL '3 days' AND e.estado = 'cancelled'))
      ORDER BY e.fecha_venta`, [TIPOS_DESPACHO])
-  const prods = await productosDe(db, rows.map(r => r.productos as LineaML[]))
+  const prods = await productosEnvios(db, rows as FilaProductos[])
   const filas: FilaDespacho[] = rows.map((r, i) => ({
     shipment: r.shipment, venta: r.venta, cuenta: r.cuenta, tipo: r.tipo, nombreTipo: NOMBRE_TIPO[r.tipo] ?? r.tipo,
     estado: r.estado, subestado: r.subestado, fecha: r.fecha, comprador: r.comprador ?? null,
-    productos: prods[i], nota: r.nota ?? null, impresa: r.impresa_at, tanda: r.tanda_id, registrada: !!r.registrada,
+    productos: prods[i].productos, difiereML: prods[i].difiereML,
+    nota: r.nota ?? null, impresa: r.impresa_at, tanda: r.tanda_id, registrada: !!r.registrada,
   }))
   const { rows: tandas } = await db.query(
     `SELECT t.id, t.cantidad, t.created_at, COALESCE(NULLIF(u.full_name, ''), u.username) AS por
@@ -181,7 +208,7 @@ async function etiquetaPdf(db: Pool, conexionId: number, shipment: string): Prom
 
 export async function bajarTanda(db: Pool, shipments: string[], userId: number) {
   const { rows } = await db.query(
-    `SELECT e.shipment_id::text AS shipment, e.conexion_id, e.venta, e.productos, x.nickname AS cuenta,
+    `SELECT e.shipment_id::text AS shipment, e.conexion_id, e.venta, e.productos, e.ordenes::text[] AS ordenes, x.nickname AS cuenta,
             COALESCE(NULLIF(c.notas, ''), (SELECT NULLIF(o.notas, '') FROM ml_ordenes o WHERE o.id = e.orden_id)) AS nota
      FROM despachos_ml_envios e
      JOIN ml_conexiones x ON x.id = e.conexion_id
@@ -190,7 +217,7 @@ export async function bajarTanda(db: Pool, shipments: string[], userId: number) 
      ORDER BY e.fecha_venta`, [shipments, TIPOS_DESPACHO])
   const errores: string[] = shipments.filter(s => !rows.some(r => r.shipment === s))
     .map(s => `Envío ${s}: ya no está listo para despachar (despachado o cancelado en ML)`)
-  const prods = await productosDe(db, rows.map(r => r.productos as LineaML[]))
+  const prods = (await productosEnvios(db, rows as FilaProductos[])).map(p => p.productos)
   const listas: { r: typeof rows[number]; pdf: Buffer; productos: ProductoEtiqueta[] }[] = []
   for (const [i, r] of rows.entries()) {
     try {
