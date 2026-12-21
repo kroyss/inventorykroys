@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { anotarUso } from '@/lib/usoCliente'
 import { useRouter } from 'next/navigation'
 import { GRUPOS, EVENTO_ACTUALIZADO, EVENTO_ABRIR, type Grupo } from '@/lib/actualizarGrupos'
-import type { EstadoGrupo } from '@/lib/actualizarCentral'
+import type { EstadoGrupo, Progreso } from '@/lib/actualizarCentral'
 import { vistoNuevo } from '@/components/ui/Nuevo'
 
 const def = (g: Grupo) => GRUPOS.find(x => x.id === g)!
@@ -32,7 +32,31 @@ export function IconoActualizar({ girando = false, className = 'w-4 h-4' }: { gi
   )
 }
 
-type Linea = { estado: 'corriendo' | 'ok' | 'error'; msg?: string }
+// 'aldia' (21-12): no se releyó porque estaba recién actualizado (antes salía «listo» sin haber traído nada).
+type Linea = { estado: 'corriendo' | 'ok' | 'error' | 'aldia'; msg?: string }
+const FORZAR_MIN = 2   // = lib/actualizarCentral.ts (el ↻ de una línea relee si pasaron 2 min)
+const EN_SEGUNDO_PLANO: Grupo[] = ['publicaciones', 'promociones']
+const enCurso = (p?: Progreso & { cortada?: boolean }) => !!p && !p.fin && !p.cortada
+/** Lo que quedó de una actualización en segundo plano: ok, o el error de cada cuenta que falló / se cortó. */
+function finDe(p: Progreso & { cortada?: boolean }): Linea {
+  if (p.cortada) return { estado: 'error', msg: 'Se cortó antes de terminar (se reinició el sistema). Vuelve a intentarlo.' }
+  const malas = p.cuentas.filter(c => c.estado === 'error')
+  return malas.length ? { estado: 'error', msg: malas.map(c => `${c.nombre}: ${c.msg ?? 'error'}`).join(' · ') } : { estado: 'ok' }
+}
+
+/** El avance cuenta por cuenta: «PIKEKE ✓ · SOLUCIONES_MC … · VAPERK». */
+function Avance({ p }: { p: Progreso }) {
+  return (
+    <span className="flex flex-wrap gap-x-2 gap-y-0.5">
+      {p.cuentas.map(c => (
+        <span key={c.id} className={`inline-flex items-center gap-1 ${c.estado === 'ok' ? 'text-emerald-700' : c.estado === 'error' ? 'text-red-600' : c.estado === 'corriendo' ? 'text-sky-700' : 'text-neutral-400'}`}>
+          {c.estado === 'corriendo' ? <IconoActualizar girando className="h-3 w-3" /> : c.estado === 'ok' ? '✓' : c.estado === 'error' ? '!' : '·'}
+          {c.nombre}
+        </span>
+      ))}
+    </span>
+  )
+}
 
 export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
   const router = useRouter()
@@ -42,6 +66,7 @@ export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
   const [, setTic] = useState(0)            // re-dibuja los «hace X min»
   const caja = useRef<HTMLDivElement>(null)
   const esperandoME = useRef(false)
+  const siguiendo = useRef(new Set<Grupo>())
 
   const leer = useCallback(async () => {
     const r = await fetch('/api/actualizar', { cache: 'no-store' }).catch(() => null)
@@ -104,14 +129,42 @@ export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
   const meOcupado = !!estado?.find(x => x.grupo === 'pagosme')?.ocupado
   useEffect(() => { if (meOcupado) seguirME() }, [meOcupado, seguirME])
 
-  const correr = useCallback(async (g: Grupo) => {
+  // Publicaciones y Promociones (21-12): corren en el servidor en segundo plano; se mira el avance cada 3 s hasta que
+  // terminan (como mucho ~16 min: a los 15 el servidor la da por cortada).
+  const seguirFondo = useCallback(async (g: Grupo) => {
+    if (siguiendo.current.has(g)) return
+    siguiendo.current.add(g)
+    try {
+      for (let i = 0; i < 330; i++) {
+        await new Promise(r => setTimeout(r, 3000))
+        const gs = await leer()
+        if (!gs) continue                       // una lectura fallida (red) no corta el seguimiento
+        const p = gs.find(x => x.grupo === g)?.progreso
+        if (p && enCurso(p)) continue
+        if (p) { setLineas(l => ({ ...l, [g]: finDe(p) })); avisar(g) }
+        else setLineas(l => ({ ...l, [g]: { estado: 'error', msg: 'No se pudo seguir el avance. Mira la hora de la línea en un rato.' } }))
+        return
+      }
+    } finally { siguiendo.current.delete(g) }
+  }, [leer, avisar])
+
+  const correr = useCallback(async (g: Grupo, forzar = false) => {
     anotarUso('actualizar_ml')
     setLineas(l => ({ ...l, [g]: { estado: 'corriendo' } }))
-    const r = await fetch('/api/actualizar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ grupo: g }) })
+    const r = await fetch('/api/actualizar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ grupo: g, forzar }) })
       .catch(() => null)
-    const d = r ? await r.json().catch(() => null) as { ok?: boolean; errores?: string[]; error?: string; pedido?: number; omitido?: boolean } | null : null
+    const d = r ? await r.json().catch(() => null) as { ok?: boolean; errores?: string[]; error?: string; pedido?: number; omitido?: boolean; at?: string | null; progreso?: Progreso; enCurso?: boolean } | null : null
     if (!r?.ok || !d) {
       setLineas(l => ({ ...l, [g]: { estado: 'error', msg: d?.error ?? 'No se pudo actualizar. Prueba de nuevo en un rato.' } }))
+      return
+    }
+    if (d.omitido && g !== 'pagosme') {
+      setLineas(l => ({ ...l, [g]: { estado: 'aldia', msg: `Ya estaba al día (${hace(d.at ?? null)}): no hizo falta traerlo de nuevo` } }))
+      return
+    }
+    if (d.progreso || d.enCurso) {
+      await leer()
+      await seguirFondo(g)
       return
     }
     if (g === 'pagosme' && d.pedido && !d.omitido) {
@@ -123,11 +176,20 @@ export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
     setLineas(l => ({ ...l, [g]: d.ok ? { estado: 'ok' } : { estado: 'error', msg: (d.errores ?? []).join(' · ') || 'Hubo un error' } }))
     await leer()
     avisar(g)
-  }, [leer, seguirME, avisar])
+  }, [leer, seguirME, avisar, seguirFondo])
+
+  // Si al abrir ya hay una en segundo plano (la pidió otra persona, u otra pestaña), se la sigue.
+  const fondoCorriendo = (estado ?? []).filter(e => EN_SEGUNDO_PLANO.includes(e.grupo) && enCurso(e.progreso)).map(e => e.grupo).join(',')
+  useEffect(() => {
+    if (!fondoCorriendo) return
+    // La línea ya se ve «corriendo» por el avance del servidor (corriendo()); aquí solo se la sigue hasta el final.
+    for (const g of fondoCorriendo.split(',') as Grupo[]) seguirFondo(g)
+  }, [fondoCorriendo, seguirFondo])
 
   if (!grupos.length || !estado?.length) return null
 
   const corriendo = (g: Grupo) => lineas[g]?.estado === 'corriendo' || (g === 'pagosme' && !!estado.find(x => x.grupo === 'pagosme')?.ocupado)
+    || enCurso(estado.find(x => x.grupo === g)?.progreso)
   const viejo = (e: EstadoGrupo, min: number) => edadMin(e.at) >= min
   const pendientesTodo = estado.filter(e => !corriendo(e.grupo) && viejo(e, def(e.grupo).todoMin))
   const atrasado = estado.some(e => !corriendo(e.grupo) && viejo(e, def(e.grupo).atrasadoMin))
@@ -173,7 +235,10 @@ export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
               const l = lineas[e.grupo]
               const corre = corriendo(e.grupo)
               const atras = !corre && viejo(e, d.atrasadoMin)
-              const puede = !corre && viejo(e, d.refrescarMin)
+              // 21-12: el ↻ de la línea relee a propósito si pasaron 2 min (antes recién a los 10-30 min: si acababas
+              // de cambiar algo en MercadoLibre no había cómo traerlo). Pagos ME sigue con su tiempo.
+              const puede = !corre && viejo(e, e.grupo === 'pagosme' ? d.refrescarMin : FORZAR_MIN)
+              const prog = e.progreso
               return (
                 <li key={e.grupo} className="flex items-start gap-3 px-4 py-2.5">
                   <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
@@ -182,15 +247,17 @@ export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
                   </span>
                   <div className="min-w-0 flex-1" title={d.detalle}>
                     <p className="text-sm text-neutral-800">{d.nombre}</p>
-                    <p className={`text-xs ${l?.estado === 'error' ? 'text-red-600' : 'text-neutral-500'}`}>
+                    <div className={`text-xs ${l?.estado === 'error' ? 'text-red-600' : 'text-neutral-500'}`}>
                       {corre
-                        ? (e.grupo === 'pagosme' && e.sinPC ? 'Esperando a tu PC: abre el programa de Pagos ME' : e.grupo === 'pagosme' ? 'La PC de Pagos ME lo está trayendo (1 a 3 min)…' : 'Actualizando…')
+                        ? (e.grupo === 'pagosme' && e.sinPC ? 'Esperando a tu PC: abre el programa de Pagos ME' : e.grupo === 'pagosme' ? 'La PC de Pagos ME lo está trayendo (1 a 3 min)…'
+                          : prog && enCurso(prog) && prog.cuentas.length > 1 ? <Avance p={prog} /> : 'Actualizando…')
                         : l?.estado === 'error' ? l.msg
+                        : l?.estado === 'aldia' ? <span className="text-neutral-600">{l.msg}</span>
                         : <>{hace(e.at)}{l?.estado === 'ok' && <span className="text-emerald-600"> · listo</span>}</>}
-                    </p>
+                    </div>
                   </div>
                   {puede && (
-                    <button type="button" onClick={() => correr(e.grupo)} title={`Actualizar solo ${d.nombre.toLowerCase()}`}
+                    <button type="button" onClick={() => correr(e.grupo, true)} title={`Actualizar solo ${d.nombre.toLowerCase()}`}
                       className="mt-0.5 rounded-full p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-800">
                       <IconoActualizar className="h-4 w-4" />
                       <span className="sr-only">Actualizar {d.nombre}</span>

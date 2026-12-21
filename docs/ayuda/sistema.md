@@ -93,7 +93,13 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
 - Las líneas: **Ventas** · **Preguntas y mensajes** · **Publicaciones y stock** (Mis publicaciones, Stock, Stock vs
   inventario, Importar) · **Promociones** · **Pagos, guías y pesos** (lo trae el programa de Pagos ME en tu PC, 1 a 3 min).
 - **Actualizar todo** trae solo lo que no está al día (Promociones, que es lo más pesado, entra si tiene más de 6 h).
-- Cada línea tiene su **↻** cuando hace falta, para traer solo eso (por ejemplo solo Pagos antes de despachar).
+- Cada línea tiene su **↻** para traer solo eso (por ejemplo solo Pagos antes de despachar). Sirve también si acabas
+  de cambiar algo en MercadoLibre: relee si pasaron **2 minutos** desde la última vez (Pagos ME, 10). Si estaba
+  recién actualizado, la línea lo dice («Ya estaba al día») en vez de «listo».
+- **Publicaciones y stock** y **Promociones** se actualizan **en segundo plano** y muestran el avance **cuenta por
+  cuenta** (✓ la que terminó, ! la que falló con su motivo). No importa cuánto tarde: no se corta. Si otra persona ya
+  la está actualizando, ves ese mismo avance en vez de arrancar otra. Si el sistema se reinicia en medio, la línea
+  dice «Se cortó antes de terminar» y la vuelves a tocar.
 - Se ve solo lo que tu cuenta tiene encendido y tus permisos dejan ver. Si el programa de Pagos ME no está abierto,
   la línea lo dice («abre el programa de Pagos ME») y lo demás se actualiza igual.
 - Puedes cerrar el panel y seguir: las pantallas se ponen al día solas al terminar.
