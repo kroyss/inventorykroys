@@ -18,6 +18,7 @@ import AvisoColaML from '@/components/layout/AvisoColaML'
 import AvisoLlegada from '@/components/layout/AvisoLlegada'
 import RegistroUso from '@/components/layout/RegistroUso'
 import RegistroClics from '@/components/layout/RegistroClics'
+import RegistroErrores from '@/components/layout/RegistroErrores'
 import CuentaVistaAviso from '@/components/layout/CuentaVistaAviso'
 import { Suspense } from 'react'
 import { esDuenoPlataforma } from '@/lib/empresa'
@@ -65,6 +66,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       {/* 06-12: Quién usa qué (Plataforma): anota cada pantalla en segundo plano. Suspense: lee ?tab= de la URL. */}
       <Suspense><RegistroUso /></Suspense>
       <RegistroClics />
+      <RegistroErrores />
       {/* Lo que se está mandando a MercadoLibre en segundo plano (lib/colaML.ts). */}
       <AvisoColaML />
       {/* 24-11: «Entró mercancía» después de recibir: lo pausado o en 0 en ML que ya tiene inventario. */}

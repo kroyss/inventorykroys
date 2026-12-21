@@ -106,7 +106,7 @@ export async function anotarClics(empresaId: number, userId: number, lote: [stri
 }
 
 // ── Automatizaciones: cuántas veces corrió cada una (mig. 232, uso_automaticos) ─────────────────────────────────────
-// anotarAuto('ia_preguntas', empresaId, { items: solas, fallos }) desde donde la automatización termina una pasada.
+// anotarAuto('preguntas_ia', empresaId, { items: solas, fallos }) desde donde la automatización termina una pasada.
 // Se junta en memoria y se escribe UNA vez cada 30 s (un solo INSERT para todo lo acumulado): el cron de cada minuto
 // no suma carga. Solo anotar cuando la pasada HIZO algo (items o fallos > 0) o es una corrida diaria (siempre: true);
 // una pasada vacía no se cuenta. Nunca lanza ni espera. Lo que quede sin escribir al reiniciar se pierde (es medición).

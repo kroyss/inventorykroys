@@ -11,6 +11,7 @@
 // terminar); cada cosa se avisa UNA vez (avisos_enviados); varias juntas van en un solo mensaje.
 // Primero solo la organización de la plataforma; a los demás cuando se prenda en Plataforma.
 // Lo llama el cron de preguntas (cada minuto). Tablas: migración 089.
+import { errorAuto } from '@/lib/errores'
 import { anotarAuto } from '@/lib/uso'
 import { lineaTelegramInventario } from '@/lib/pruebaInventario'
 import type { Pool } from 'pg'
@@ -242,6 +243,7 @@ async function mandar(d: Destinatario, e: EmpresaAvisos, tipo: string, refs: str
       await liberar(d.user_id, e.id, tipo, nuevas)
     }
     console.error('[avisos telegram]', d.user_id, tipo, err instanceof Error ? err.message : err)
+    errorAuto('avisos_telegram', err, null)
     return false
   }
 }
@@ -876,6 +878,7 @@ export async function enviarAvisosTelegram() {
       })
     } catch (err) {
       console.error('[avisos telegram]', e.id, err instanceof Error ? err.message : err)
+      errorAuto('avisos_telegram', err, e.id)
     }
   }
   // Limpieza: lo mandado hace más de 30 días ya no hace falta para no repetir.

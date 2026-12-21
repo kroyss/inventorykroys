@@ -14,3 +14,8 @@
 - **Automatización nueva** (cron, IA, aviso, tarea de fondo): al terminar cada pasada llamar `anotarAuto('clave', empresaId, { items, fallos })` (`lib/uso.ts`; solo anota si hizo algo, junta en memoria y escribe cada 30 s) y agregar la clave a `AUTOMATICAS_USO` en `lib/usoNombres.ts`. Tabla `uso_automaticos` (mig 232).
 - Catálogo vivo: `RegistroClics` también anota (una vez por pantalla y día por navegador, tipo `boton`) qué botones se muestran; «Nunca usado» cruza eso con los clics.
 - Sin pesar: nada de llamadas por clic; `RegistroClics` junta y manda un lote cada 30 s. No agregar otro registro paralelo.
+
+**Centro de control · Errores y catálogo (REGLA 21-12-2026, mig 233):** `lib/catalogoModulos.ts` es la ÚNICA fuente de producto → módulo → pantallas/automatizaciones. Todo lo nuevo se declara ahí y se verifica con `npm run verificar:catalogo` (correrlo antes de commitear, igual que `tsc`).
+- Pantalla nueva → sus `rutas` en el módulo que corresponda (o un módulo nuevo). Automatización nueva → su clave en `autos` + su nombre en `AUTOMATICAS_USO`.
+- Errores: todo pasa por `lib/errores.ts` (`registrarError`, `errorAuto(clave, err, empresaId)`); nunca un `console.error` suelto en una automatización sin `errorAuto`. Los 500 de API ya entran solos por `apiError`; los errores de ML (401/429/5xx) por `mlFetch`; los del navegador por `RegistroErrores` y `app/(main)/error.tsx`; los del Radar por `radar_error_anotar`.
+- Se ven en Plataforma → Negocio → Errores. Se agrupan por huella (mensaje sin números), en lote cada 30 s, tope 300 huellas nuevas/hora, retención 90 días. No guardar datos de clientes en el mensaje (`limpiarTexto` ya quita correos, tokens y números largos).

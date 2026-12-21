@@ -12,6 +12,7 @@
 //     anterior. Dos renovaciones a la vez desconectan la cuenta → se serializan con
 //     SELECT … FOR UPDATE sobre la fila de la conexión;
 //   - no hay cabeceras de rate limit: ante un 429 se reintenta con espera creciente.
+import { registrarError } from '@/lib/errores'
 import { createCipheriv, createDecipheriv, randomBytes } from 'crypto'
 import type { Pool } from 'pg'
 import type { Country } from '@/lib/types'
@@ -185,6 +186,9 @@ export async function mlFetch<T = unknown>(db: Pool, conexionId: number, ruta: s
     if ((r.status === 429 || r.status >= 500) && intento < 3) { await espera(800 * 2 ** intento); continue }
     const d = await r.json().catch(() => null)
     if (!r.ok) {
+      // Centro de control (mig. 233): solo lo que apunta a una falla real (token, límite, caída de ML), no los 400/403/404 de siempre.
+      if (r.status === 401 || r.status === 429 || r.status >= 500)
+        registrarError({ origen: 'ml', modulo: 'ml_api', ruta: `ml:${(init?.method ?? 'GET')} ${ruta.split('?')[0].replace(/\/(MLV|MCO)?\d+/g, '/#')}`, mensaje: `MercadoLibre respondió ${r.status}` })
       const msg = (d as { message?: string; error?: string } | null)?.message ?? (d as { error?: string } | null)?.error ?? ''
       throw new ErrorML(r.status, d, `MercadoLibre respondió ${r.status}${msg ? `: ${msg}` : ''}`)
     }

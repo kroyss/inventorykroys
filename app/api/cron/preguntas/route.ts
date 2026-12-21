@@ -1,3 +1,4 @@
+import { errorAuto } from '@/lib/errores'
 import { anotarAuto } from '@/lib/uso'
 import { ventasDesdeML } from '@/lib/modulos'
 import { DIAS_INACTIVA, MINUTOS_INACTIVA, SQL_CUENTA_HABILITADA, SQL_CUENTA_SINCRONIZA } from '@/lib/cuenta'
@@ -94,6 +95,7 @@ export async function GET(req: NextRequest) {
       if (r) console.log('[cola ml]', r)
     } catch (err) {
       console.error('[cola ml]', err instanceof Error ? err.message : err)
+      errorAuto('cola_ml', err, null)
     }
   })
   // Correos (mig. 219, lib/correo.ts): avisos de vencimiento (desde las 9 a. m.) y la cola (avisos primero, después
@@ -120,6 +122,7 @@ export async function GET(req: NextRequest) {
       if (r) console.log('[avisos telegram]', r)
     } catch (err) {
       console.error('[avisos telegram]', err instanceof Error ? err.message : err)
+      errorAuto('avisos_telegram', err, null)
     }
     // Corte de Fundadores sin MercadoLibre conectado (lib/fundadoresCorte.ts): una sola vez, el lunes 19/10 a las 23:00.
     try {
@@ -127,6 +130,7 @@ export async function GET(req: NextRequest) {
       if (r) console.log('[corte fundadores]', r)
     } catch (err) {
       console.error('[corte fundadores]', err instanceof Error ? err.message : err)
+      errorAuto('sistema', err, null)
     }
     // Planes pagados (lib/planesCuenta.ts): el día después de plan_hasta la cuenta queda pausada (motivo 'plan').
     try {
@@ -134,6 +138,7 @@ export async function GET(req: NextRequest) {
       if (r) console.log('[planes vencidos]', r)
     } catch (err) {
       console.error('[planes vencidos]', err instanceof Error ? err.message : err)
+      errorAuto('sistema', err, null)
     }
     // Prueba de Inventario (mig. 193): el día después del fin, sin plan Completo, se apaga el módulo (datos guardados).
     try {
@@ -141,6 +146,7 @@ export async function GET(req: NextRequest) {
       if (r) console.log('[prueba inventario vencida]', r)
     } catch (err) {
       console.error('[prueba inventario vencida]', err instanceof Error ? err.message : err)
+      errorAuto('sistema', err, null)
     }
     // Prueba de Automatizaciones (mig. 213): el día después del fin, sin contratar, vuelve a Esencial y se quitan los créditos que sobraron.
     try {
@@ -148,12 +154,14 @@ export async function GET(req: NextRequest) {
       if (r) console.log('[prueba automatizaciones cerrada]', r)
     } catch (err) {
       console.error('[prueba automatizaciones cerrada]', err instanceof Error ? err.message : err)
+      errorAuto('sistema', err, null)
     }
     for (const e of sincronizadas.filter(x => x.stock)) {
       try {
         await conEmpresa(e.id, e.country as Country, db => revisarStockPendiente(db))
       } catch (err) {
         console.error('[alertas stock]', e.id, err instanceof Error ? err.message : err)
+        errorAuto('stock', err, e.id)
       }
     }
     // Vende de más (lib/vendeDeMas.ts, 16-11): cada 10 min por empresa con inventario, relee de ML lo que parece vender sin
@@ -163,6 +171,7 @@ export async function GET(req: NextRequest) {
         await conEmpresa(e.id, e.country as Country, db => revisarSiToca(db, e.country))
       } catch (err) {
         console.error('[vende de más]', e.id, err instanceof Error ? err.message : err)
+        errorAuto('stock', err, e.id)
       }
       // «No volver a pedir» (17-11, lib/noReponer.ts): los marcados que se terminaron de vender se desactivan solos.
       if (e.habilitada) try {
@@ -170,6 +179,7 @@ export async function GET(req: NextRequest) {
         if (n.length) console.log('[no reponer]', e.id, n)
       } catch (err) {
         console.error('[no reponer]', e.id, err instanceof Error ? err.message : err)
+        errorAuto('stock', err, e.id)
       }
     }
     // Respuestas automáticas (lib/automaticasPreguntas.ts): solo las respuestas rápidas que el
@@ -182,6 +192,7 @@ export async function GET(req: NextRequest) {
         if (r && (r.rapidas || r.ia)) console.log('[respuestas automaticas]', e.id, r)
       } catch (err) {
         console.error('[respuestas automaticas]', e.id, err instanceof Error ? err.message : err)
+        errorAuto('preguntas_rapidas', err, e.id)
       }
     }
     // Mensajes con IA (lib/mensajesIAPrueba.ts, mig 145): la propietaria, borrador de cada mensaje nuevo (prueba interna);
@@ -194,6 +205,7 @@ export async function GET(req: NextRequest) {
         if (r) { console.log('[mensajes ia]', e.id, r); anotarAuto('mensajes_ia', e.id, { items: r.enviadas, fallos: r.errores }) }
       } catch (err) {
         console.error('[mensajes ia]', e.id, err instanceof Error ? err.message : err)
+        errorAuto('mensajes_ia', err, e.id)
       }
     }
     // Calificación automática de las concretadas (lib/calificacionesAuto.ts): solo empresas que la
@@ -207,6 +219,7 @@ export async function GET(req: NextRequest) {
         if (nc) { console.log('[no concretadas automaticas]', e.id, nc); anotarAuto('no_concretadas_auto', e.id, { items: nc.calificadas, fallos: nc.errores }) }
       } catch (err) {
         console.error('[calificacion automatica]', e.id, err instanceof Error ? err.message : err)
+        errorAuto('calificaciones_auto', err, e.id)
       }
     }
     // Promociones (migración 097): campañas nuevas de ML cada 6 h, empresas de VE con Promociones (prendido a mano, o
@@ -218,6 +231,7 @@ export async function GET(req: NextRequest) {
         if (r?.nuevas) console.log('[promociones]', e.id, r)
       } catch (err) {
         console.error('[promociones]', e.id, err instanceof Error ? err.message : err)
+        errorAuto('promociones', err, e.id)
       }
     }
     // Recordatorios de pago (lib/recordatoriosPago.ts): solo empresas con Pagos ME que los prendieron;
@@ -228,6 +242,7 @@ export async function GET(req: NextRequest) {
         if (r) console.log('[recordatorios pago]', e.id, r)
       } catch (err) {
         console.error('[recordatorios pago]', e.id, err instanceof Error ? err.message : err)
+        errorAuto('sistema', err, e.id)
       }
     }
     // Mensaje al comprar (lib/mensajeAlComprar.ts, mig 118): solo las empresas que lo prendieron; una vez por venta.
@@ -237,6 +252,7 @@ export async function GET(req: NextRequest) {
         if (r) console.log('[mensaje al comprar]', e.id, r)
       } catch (err) {
         console.error('[mensaje al comprar]', e.id, err instanceof Error ? err.message : err)
+        errorAuto('sistema', err, e.id)
       }
     }
     // Contexto de la IA (lib/catalogoML.ts, lib/fichasIA.ts): catálogo cada 6 h por cuenta, el
@@ -249,10 +265,11 @@ export async function GET(req: NextRequest) {
           await importarHistorial(db)
           if (iaConfigurada() && e.habilitada) await generarFichasPendientes(db)   // gasta IA: solo al día
           // 20-12 (mig 230): cuentas donde ML solo deja crear notas → una vez al día, ¿ya volvió a dejar editar?
-          await probarNotasSoloCrear(db).catch(err => console.error('[notas ML] prueba diaria', e.id, err instanceof Error ? err.message : err))
+          await probarNotasSoloCrear(db).catch(err => { console.error('[notas ML] prueba diaria', e.id, err instanceof Error ? err.message : err); errorAuto('sistema', err, e.id) })
         })
       } catch (err) {
         console.error('[contexto IA]', e.id, err instanceof Error ? err.message : err)
+        errorAuto('preguntas_ia', err, e.id)
       }
     }
     // Limpieza de PDF viejos de Despachos: una vez al día (la primera pasada que lo logra marcar).
@@ -269,6 +286,7 @@ export async function GET(req: NextRequest) {
           if (r.archivos) console.log('[limpieza despachos]', e.id, r)
         } catch (err) {
           console.error('[limpieza despachos]', e.id, err instanceof Error ? err.message : err)
+          errorAuto('sistema', err, e.id)
         }
       }
     }
@@ -279,7 +297,7 @@ export async function GET(req: NextRequest) {
         `INSERT INTO plataforma_ajustes (key, value) VALUES ('cuadre_pagos_me_at', NOW()::text)
          ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
          WHERE plataforma_ajustes.value::timestamptz < NOW() - INTERVAL '20 hours'`)
-      if (toca) await cuadrePagosME().catch(err => console.error('[cuadre pagos me]', err instanceof Error ? err.message : err))
+      if (toca) await cuadrePagosME().catch(err => { console.error('[cuadre pagos me]', err instanceof Error ? err.message : err); errorAuto('cuadre_pagos_me', err, null) })
     }
   })
   return NextResponse.json({ ok: true, resultado })

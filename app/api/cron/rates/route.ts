@@ -1,3 +1,4 @@
+import { errorAuto } from '@/lib/errores'
 import { anotarAuto } from '@/lib/uso'
 import { NextRequest, NextResponse } from 'next/server'
 import { refreshVERate, refreshCORate } from '@/lib/ratesRefresh'
@@ -30,6 +31,7 @@ export async function GET(req: NextRequest) {
   try { result.ve = await refreshVERate() } catch (e) { result.ve = { error: e instanceof Error ? e.message : String(e) } }
   try { result.co = await refreshCORate() } catch (e) { result.co = { error: e instanceof Error ? e.message : String(e) } }
 
+  for (const r of [result.ve, result.co]) if (r && typeof r === 'object' && 'error' in r) errorAuto('tasas_cron', String((r as { error: unknown }).error), null)
   anotarAuto('tasas_cron', null, { siempre: true, fallos: [result.ve, result.co].filter(x => x && typeof x === 'object' && 'error' in x).length })
   return NextResponse.json(result)
 }

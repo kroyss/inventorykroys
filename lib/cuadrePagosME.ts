@@ -8,6 +8,7 @@
 // esa sí se escapó o se cobró fuera de MercadoEnvíos. Una sola vez por venta (me_seguimiento.avisado_at, mig. 194).
 // Solo cuentas cuya extensión informa lo que salta (1.3.9+, `modo`); la 1.3.6 lee los 7 días completos
 // cada vez y no puede dejar ventas atrás. No toca nada en MercadoLibre ni en el portal.
+import { errorAuto } from '@/lib/errores'
 import { anotarAuto } from '@/lib/uso'
 import { conEmpresa, dbGlobal } from '@/lib/db'
 import { chatsDuenoPlataforma } from '@/lib/registro'
@@ -91,6 +92,7 @@ export async function cuadrePagosME(opciones: { avisar?: boolean; empresa?: numb
       siguen.push(...agrupar(e, filas.sig))
     } catch (err) {
       console.error('[cuadre pagos me]', e.id, err instanceof Error ? err.message : err)
+      errorAuto('cuadre_pagos_me', err, e.id)
     }
   }
   if (out.length) console.log('[cuadre pagos me] a seguimiento:', out.map(c => `${c.empresa_id}/${c.nickname}: ${c.ventas.length}`).join(' · '))
