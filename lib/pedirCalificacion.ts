@@ -44,7 +44,9 @@ export const SQL_PEDIBLES = `
   SELECT o.id::text AS orden, COALESCE(o.pack_id, o.id)::text AS pack, x.nickname AS cuenta, o.fecha,
          COALESCE(NULLIF(o.comprador_nombre, ''), NULLIF(c.comprador_nombre, '')) AS nombre, o.comprador AS nick, o.productos,
          ${HASTA_DIAS} - (CURRENT_DATE - o.fecha::date) AS dias_restantes,
-         c.pack_id IS NOT NULL AND c.ultimo_at IS NOT NULL AS con_mensajes
+         -- 21-12: «el comprador escribió» = hay un mensaje SUYO (antes contaba cualquier conversación, y los mensajes
+         -- automáticos del vendedor —gracias por tu compra, la guía— dejaban vacío «Listas para enviar»).
+         EXISTS (SELECT 1 FROM ml_mensajes m WHERE m.empresa_id = o.empresa_id AND m.pack_id = COALESCE(o.pack_id, o.id) AND NOT m.propio) AS con_mensajes
   FROM ml_ordenes o
   JOIN ml_conexiones x ON x.id = o.conexion_id AND x.estado = 'activa'
   LEFT JOIN ml_conversaciones c ON c.pack_id = COALESCE(o.pack_id, o.id)

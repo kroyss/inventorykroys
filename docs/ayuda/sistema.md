@@ -729,7 +729,7 @@ lo que guardas en un lado lo usan las dos IA. Las Respuestas rápidas de Mensaje
 - **Pedir calificación:** cuando calificaste una venta como concretada y positiva y el comprador no te calificó
   después de 2 días, aparece para pedírsela. **Nada se envía solo:** revisas el texto y lo envías, una vez por
   venta. La lista viene en dos bloques:
-  - **Listas para enviar:** el comprador nunca te escribió, no hay nada que revisar. Con **Enviar las N** se las
+  - **Listas para enviar:** el comprador nunca te escribió (tus mensajes automáticos, como el de la guía, no cuentan), no hay nada que revisar. Con **Enviar las N** se las
     mandas a todas de una vez: confirmas (dice cuántas van por cuenta y muestra un ejemplo del texto) y se envían de a
     una, espaciadas, en segundo plano: ves «Enviando 37 de 140» con una barra, puedes salir de la pantalla y sigue, y
     **Detener** frena lo que falta. Al terminar dice cuántas se enviaron y, si alguna no se pudo, cuál y por qué
