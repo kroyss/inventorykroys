@@ -1,21 +1,22 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { z } from 'zod'
 import { apiError } from '@/lib/apiError'
 import { sesionPreguntas } from '@/lib/preguntasSesion'
 import { forbidden } from '@/lib/session'
 import { puede } from '@/lib/permisos'
-import { esDemo } from '@/lib/demo'
-import { ErrorML } from '@/lib/ml'
-import { responderHilo } from '@/lib/mensajesML'
-import { problemasDelTexto } from '@/lib/preguntasTexto'
-import { registrarOrigen } from '@/lib/respuestasOrigen'
+import { conEmpresa } from '@/lib/db'
+import type { Country } from '@/lib/types'
 import { leerCuentaVista, soloCuenta } from '@/lib/cuentaVista'
 import { armarTexto, DESDE_DIAS, HASTA_DIAS, SQL_PEDIBLES, TEXTO_INICIAL, textoPedido } from '@/lib/pedirCalificacion'
+import { correrLote, detenerLote, leerLote, LOTE_MAX, pedirUna, tomarLote } from '@/lib/pedirCalificacionLote'
 
 // Mensajes → "Pedir calificación" (lib/pedirCalificacion.ts). Manual: nada se envía solo.
 //   GET  (?contar=1: solo cuántas)      → las ventas donde conviene pedirla, con el texto ya armado
 //   POST { orden, texto }               → lo envía por la mensajería de ML y la marca pedida
 //   POST { orden, no_pedir: true }      → la saca de la lista sin mandar nada
+//   POST { lote: [{orden, texto, nombre}] } → «Enviar las N» (21-12): las envía en segundo plano (lib/pedirCalificacionLote.ts)
+//   POST { detener: true }              → frena la tanda en curso
+//   GET  ?lote=1                        → el avance de la tanda
 //   PUT  { texto }                      → cambia el texto de la empresa (Configurar automatizaciones)
 
 async function acceso() {
@@ -31,6 +32,7 @@ export async function GET(req: NextRequest) {
   try {
     // 08-12 (mig. 216): «Qué cuentas ver» (ojos, mig. 217) → solo las de esa (lib/cuentaVista.ts).
     const cv = await leerCuentaVista(s.db, s.session.user)
+    if (req.nextUrl.searchParams.get('lote')) return NextResponse.json({ lote: await leerLote(s.db) })
     if (req.nextUrl.searchParams.get('contar')) {
       const { rows: [r] } = await s.db.query(`SELECT COUNT(*)::int AS n FROM (${SQL_PEDIBLES}) t WHERE ($1::text[] IS NULL OR t.cuenta = ANY($1::text[]))`, [cv?.nicknames ?? null])
       return NextResponse.json({ n: r.n })
@@ -49,6 +51,7 @@ export async function GET(req: NextRequest) {
       lista: rows.map(r => ({ ...r, texto: armarTexto(plantilla, r, pais) })),
       pedidas, plantilla, inicial: TEXTO_INICIAL, desde: DESDE_DIAS, hasta: HASTA_DIAS,
       puedeEditar: puede(s.session.user, 'automatizaciones_config'),
+      lote: await leerLote(s.db),
     })
   } catch (err) {
     return apiError(err)
@@ -57,6 +60,10 @@ export async function GET(req: NextRequest) {
 
 const Enviar = z.object({ orden: z.string().regex(/^\d{5,20}$/), texto: z.string().trim().min(10).max(350) })
 const NoPedir = z.object({ orden: z.string().regex(/^\d{5,20}$/), no_pedir: z.boolean() })
+const Lote = z.object({
+  lote: z.array(z.object({ orden: z.string().regex(/^\d{5,20}$/), texto: z.string().trim().min(10).max(350), nombre: z.string().max(120) }))
+    .min(1).max(LOTE_MAX),
+})
 
 export async function POST(req: NextRequest) {
   const s = await acceso()
@@ -68,32 +75,29 @@ export async function POST(req: NextRequest) {
       await s.db.query(`UPDATE ml_ordenes SET cal_no_pedir = $2 WHERE id = $1`, [np.data.orden, np.data.no_pedir])
       return NextResponse.json({ ok: true })
     }
+    if (body && typeof body === 'object' && 'detener' in body) {
+      return NextResponse.json({ ok: true, detenida: await detenerLote(s.db) })
+    }
+    const userId = Number(s.session.user.id)
+    const l = Lote.safeParse(body)
+    if (l.success) {
+      // «Enviar las N»: una tanda a la vez por empresa; si otra persona ya la lanzó, se ve ese avance.
+      const p = await tomarLote(s.db, l.data.lote.length, userId)
+      if (!p) return NextResponse.json({ ok: true, enCurso: true, lote: await leerLote(s.db) })
+      const cv = await leerCuentaVista(s.db, s.session.user)
+      const { empresaId, country } = s.session.user
+      after(() => conEmpresa(empresaId, country as Country, db => correrLote(db, empresaId, p, l.data.lote, cv?.nicknames ?? null))
+        .catch(e => console.error('[pedir calificación] no arrancó la tanda', empresaId, e)))
+      return NextResponse.json({ ok: true, lote: p })
+    }
     const r = Enviar.safeParse(body)
     if (!r.success) return NextResponse.json({ error: r.error.issues[0]?.message ?? 'Datos inválidos' }, { status: 400 })
-    const { orden, texto } = r.data
-    const problemas = problemasDelTexto(texto, 'mensaje')
-    if (problemas.length) return NextResponse.json({ error: `MercadoLibre rechazaría este mensaje: ${problemas.join(' · ')}` }, { status: 422 })
-
-    // Sigue siendo pedible (no la pidió otro mientras tanto, no calificó, no escribió).
-    const { rows: [v] } = await s.db.query(`SELECT * FROM (${SQL_PEDIBLES}) t WHERE orden = $1`, [orden])
-    if (!v) return NextResponse.json({ error: 'Ya no está para pedir: alguien la pidió, el comprador calificó o escribió' }, { status: 409 })
-    const { rows: [o] } = await s.db.query(`SELECT conexion_id FROM ml_ordenes WHERE id = $1`, [orden])
-
-    if (!(await esDemo(s.db))) {
-      // La conversación de la venta (puede no existir si el comprador nunca escribió): como Ventas → "Lo que se habló".
-      await s.db.query(
-        `INSERT INTO ml_conversaciones (pack_id, conexion_id, productos, comprador_nick, comprador_nombre)
-         VALUES ($1::bigint, $2, $3, $4, $5) ON CONFLICT (empresa_id, pack_id) DO NOTHING`,
-        [v.pack, o.conexion_id, v.productos, v.nick, v.nombre])
-      try {
-        await responderHilo(s.db, o.conexion_id, v.pack, texto)
-      } catch (e) {
-        if (e instanceof ErrorML) return NextResponse.json({ error: `MercadoLibre no lo dejó enviar: ${e.message}` }, { status: 502 })
-        throw e
-      }
-      await registrarOrigen(s.db, { modulo: 'mensajes', ref: v.pack, texto, usuarioId: s.session.user.id })
+    const res = await pedirUna(s.db, r.data.orden, r.data.texto, userId)
+    if ('omitida' in res) return NextResponse.json({ error: res.omitida }, { status: 409 })
+    if ('error' in res) {
+      console.warn('[pedir calificación]', r.data.orden, res.error)
+      return NextResponse.json({ error: res.error }, { status: res.status })
     }
-    await s.db.query(`UPDATE ml_ordenes SET cal_pedida_at = NOW(), cal_pedida_por = $2 WHERE id = $1`, [orden, Number(s.session.user.id)])
     return NextResponse.json({ ok: true })
   } catch (err) {
     return apiError(err)

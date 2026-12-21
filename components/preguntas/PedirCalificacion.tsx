@@ -1,11 +1,14 @@
 'use client'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LoQueSeHablo } from '@/components/ventas/PagoYContexto'
 import { Cargando, EmptyState } from '@/components/ui'
 
 // Mensajes → "Pedir calificación" (lib/pedirCalificacion.ts): A MANO. Ventas que calificamos concretada
 // y positiva y el comprador todavía no, dentro de su plazo y sin mensajes suyos sin responder. Cada
 // una con el texto ya armado (nombre + link para calificar): se revisa y se envía, una vez por venta.
+// 21-12 (Repuestos Antares con 153 pendientes): dos bloques. «Listas para enviar» (el comprador nunca escribió)
+// con un botón «Enviar las N» que las manda en segundo plano, espaciadas, con avance y Detener
+// (lib/pedirCalificacionLote.ts); «Revisa antes» (💬, el comprador escribió) siguen una por una.
 
 interface Pedible {
   orden: string; pack: string; cuenta: string; fecha: string; nombre: string | null; nick: string | null
@@ -15,7 +18,13 @@ interface Pedida {
   orden: string; pack: string; cuenta: string; productos: string | null; nombre: string | null
   pedida_at: string; pedida_por: string | null; ya_califico: boolean; rating: string | null
 }
-interface Datos { lista: Pedible[]; pedidas: Pedida[]; plantilla: string; inicial: string; desde: number; hasta: number; puedeEditar: boolean }
+interface Falla { orden: string; nombre: string; motivo: string }
+interface Lote {
+  inicio: string; fin: string | null; total: number; enviadas: number; omitidas: number; fallas: Falla[]
+  detener?: boolean; detenida?: boolean; cortada?: boolean
+}
+interface Datos { lista: Pedible[]; pedidas: Pedida[]; plantilla: string; inicial: string; desde: number; hasta: number; puedeEditar: boolean; lote: Lote | null }
+const enCurso = (l: Lote | null) => !!l && !l.fin && !l.cortada
 
 const BTN = '!px-2.5 !py-1 text-xs'
 const NOMBRE: Record<string, string> = { positive: 'positiva', neutral: 'neutral', negative: 'negativa' }
@@ -31,14 +40,37 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
   const [textos, setTextos] = useState<Record<string, string>>({})     // texto editado por venta
   const [enviando, setEnviando] = useState<string | null>(null)
   const [plantilla, setPlantilla] = useState<string | null>(null)       // editor del texto de la empresa
+  const [lote, setLote] = useState<Lote | null>(null)                   // la tanda «Enviar las N» (en curso o la última)
+  const [confirmar, setConfirmar] = useState(false)
+  const [loteVisto, setLoteVisto] = useState<string | null>(null)      // resumen cerrado (por su inicio)
 
   const cargar = useCallback(async () => {
     const r = await fetch('/api/mensajes/pedir-calificacion', { cache: 'no-store' })
     const j = await r.json().catch(() => ({}))
     if (!r.ok) { setError(j.error ?? 'No se pudo cargar'); return }
-    setD(j); setError(null)
+    setD(j); setLote(j.lote ?? null); setError(null)
   }, [])
   useEffect(() => { cargar() }, [cargar])
+
+  // Mientras corre la tanda: se mira el avance cada 3 s y cada 9 s se relee la lista (las enviadas salen solas).
+  const corriendo = enCurso(lote)
+  useEffect(() => {
+    if (!corriendo) return
+    let vivo = true
+    ;(async () => {
+      for (let i = 1; vivo && i <= 400; i++) {
+        await new Promise(r => setTimeout(r, 3000))
+        const r = await fetch('/api/mensajes/pedir-calificacion?lote=1', { cache: 'no-store' }).catch(() => null)
+        const j = r?.ok ? await r.json().catch(() => null) : null
+        if (!j) continue                                   // un fallo de red: se sigue mirando
+        if (!vivo) break
+        setLote(j.lote ?? null)
+        if (!enCurso(j.lote ?? null)) { await cargar(); onCambio?.(); break }
+        if (i % 3 === 0) await cargar()
+      }
+    })()
+    return () => { vivo = false }
+  }, [corriendo, cargar, onCambio])
 
   const enviar = async (p: Pedible) => {
     setEnviando(p.orden); setError(null)
@@ -71,8 +103,84 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
     setPlantilla(null); setTextos({}); await cargar()
   }
 
+  const listas = useMemo(() => (d?.lista ?? []).filter(p => !p.con_mensajes), [d])
+  const revisar = useMemo(() => (d?.lista ?? []).filter(p => p.con_mensajes), [d])
+  const aEnviar = listas.filter(p => (textos[p.orden] ?? p.texto).trim().length >= 10)
+  const porCuenta = Object.entries(aEnviar.reduce<Record<string, number>>((a, p) => ({ ...a, [p.cuenta]: (a[p.cuenta] ?? 0) + 1 }), {}))
+
+  const enviarTodas = async () => {
+    setConfirmar(false); setError(null)
+    const r = await fetch('/api/mensajes/pedir-calificacion', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lote: aEnviar.map(p => ({ orden: p.orden, texto: (textos[p.orden] ?? p.texto).trim(), nombre: p.nombre ?? p.nick ?? 'Comprador' })) }),
+    }).catch(() => null)
+    const j = r ? await r.json().catch(() => ({})) : {}
+    if (!r?.ok) { setError(j.error ?? 'No se pudo empezar el envío. Vuelve a intentarlo.'); return }
+    setEditando(null); setLote(j.lote ?? null)
+  }
+
+  const detener = async () => {
+    const r = await fetch('/api/mensajes/pedir-calificacion', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ detener: true }),
+    }).catch(() => null)
+    if (!r?.ok) setError('No se pudo detener. Vuelve a intentarlo.')
+    else setLote(l => l && { ...l, detener: true })
+  }
+
   if (!d) return error ? <p className="text-sm text-red-600">{error}</p> : <Cargando />
   const calificaron = d.pedidas.filter(p => p.ya_califico).length
+  const resumen = lote && !corriendo && lote.inicio !== loteVisto ? lote : null
+
+  const fila = (p: Pedible, bloqueada: boolean) => {
+    const abierto = editando === p.orden
+    const texto = textos[p.orden] ?? p.texto
+    return (
+      // Fila compacta (2026-10-15): datos en 2 líneas y el mensaje en una sola, con los botones al lado
+      // (antes una columna de 4 botones apilados hacía cada venta el doble de alta).
+      <li key={p.orden} className={`px-4 py-2.5 ${bloqueada ? 'opacity-60' : ''}`}>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">{p.cuenta}</span>
+          <span className="truncate text-sm font-medium text-neutral-900">{p.nombre ?? p.nick ?? 'Comprador'}</span>
+          {p.nombre && p.nick && <span className="text-xs text-neutral-400">@{p.nick}</span>}
+          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.dias_restantes <= 1 ? 'bg-red-50 text-red-700' : 'bg-neutral-100 text-neutral-600'}`}>
+            {p.dias_restantes <= 1 ? 'Último día para calificar' : `Le quedan ${p.dias_restantes} días`}
+          </span>
+        </div>
+        <p className="mt-0.5 truncate text-xs text-neutral-600" title={`${p.productos ?? ''} · la calificaste concretada y positiva`}>
+          {p.productos}<span className="text-neutral-400"> · compró {hace(p.fecha)} · venta {p.pack}</span>
+        </p>
+        <div className="mt-1.5 flex flex-col gap-1.5 sm:flex-row sm:items-start">
+          {abierto ? (
+            <div className="min-w-0 flex-1">
+              <textarea value={texto} onChange={e => setTextos(t => ({ ...t, [p.orden]: e.target.value.slice(0, 350) }))} rows={3} autoFocus
+                className="w-full resize-y rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+              <p className="text-right text-[11px] text-neutral-400">{texto.length}/350</p>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setEditando(p.orden)} disabled={bloqueada} title={`${texto}\n\n(toca para editarlo)`}
+              className="min-w-0 flex-1 truncate rounded-lg bg-neutral-50 px-2.5 py-1.5 text-left text-xs text-neutral-700 ring-1 ring-inset ring-neutral-200 hover:ring-neutral-300">
+              {texto}
+            </button>
+          )}
+          <div className="flex shrink-0 items-center gap-1">
+            <button type="button" onClick={() => enviar(p)} disabled={bloqueada || enviando === p.orden || !texto.trim()} className={`btn-primary ${BTN} min-w-[4.5rem]`}>
+              {enviando === p.orden ? 'Enviando…' : 'Enviar'}
+            </button>
+            {/* La conversación en una ventana, como en Ventas → "Lo que se habló": ver si hubo un problema antes de pedir. */}
+            {p.con_mensajes && <LoQueSeHablo numero={p.pack} compacto etiqueta="💬" className="!px-2" />}
+            <button type="button" onClick={() => setEditando(abierto ? null : p.orden)} disabled={bloqueada} title={abierto ? 'Listo' : 'Editar texto'} aria-label={abierto ? 'Listo' : 'Editar texto'}
+              className={`btn-secondary ${BTN} !px-2 ${abierto ? '!border-emerald-300 !text-emerald-700' : ''}`}>
+              {abierto ? '✓' : '✎'}
+            </button>
+            <button type="button" onClick={() => noPedir(p)} disabled={bloqueada || enviando === p.orden} title="No pedir: sacarla de la lista sin mandar nada" aria-label="No pedir"
+              className={`btn-secondary ${BTN} !px-2 !text-neutral-400 hover:!border-red-300 hover:!bg-red-50 hover:!text-red-700`}>
+              ✕
+            </button>
+          </div>
+        </div>
+      </li>
+    )
+  }
 
   return (
     <div className="space-y-4">
@@ -80,7 +188,8 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
         <p>
           Ventas que <b>calificaste concretada y positiva</b> y el comprador <b>todavía no te calificó</b>. En MercadoLibre Venezuela
           el comprador tiene unos {d.hasta} días desde la compra: aquí aparecen desde el día {d.desde}. No salen las que tienen un
-          mensaje del comprador sin responder. <b>Nada se envía solo</b>: revisas el texto y lo envías, una vez por venta.
+          mensaje del comprador sin responder. <b>Nada se envía solo</b>: revisas el texto y lo envías, una vez por venta. Las que
+          están <b>listas para enviar</b> (el comprador nunca te escribió) las mandas todas juntas con <b>Enviar las N</b>.
         </p>
         <p className="mt-1 text-xs text-sky-800">
           <b>💬</b> aparece solo si el comprador te escribió después de comprar: ábrelo para ver si hubo algún problema antes de pedirle
@@ -112,68 +221,106 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
 
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
-      <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-baseline gap-2 border-b border-neutral-100 bg-neutral-50 px-4 py-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Para pedir hoy</h2>
-          <span className="text-xs text-neutral-400">{d.lista.length} venta{d.lista.length === 1 ? '' : 's'} · la que menos plazo le queda, primero</span>
+      {/* Avance de «Enviar las N» (corre en el servidor: se puede salir de la pantalla y sigue). */}
+      {lote && corriendo && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3" role="status" aria-live="polite">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" aria-hidden="true" />
+            <p className="text-sm font-medium text-emerald-900">
+              {lote.detener ? 'Deteniendo…' : `Enviando ${Math.min(lote.enviadas + lote.omitidas + lote.fallas.length + 1, lote.total)} de ${lote.total}`}
+            </p>
+            <span className="text-xs text-emerald-800">Puedes seguir trabajando: sigue aunque salgas de aquí.</span>
+            {!lote.detener && (
+              <button type="button" onClick={detener} data-uso="pedir_cal_detener" className={`btn-secondary ${BTN} ml-auto`}>Detener</button>
+            )}
+          </div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-emerald-100">
+            <div className="h-full rounded-full bg-emerald-600 transition-all"
+              style={{ width: `${Math.round((lote.enviadas + lote.omitidas + lote.fallas.length) / Math.max(1, lote.total) * 100)}%` }} />
+          </div>
         </div>
-        {d.lista.length === 0 ? (
+      )}
+
+      {/* Cómo terminó la última tanda (se cierra con ✕). */}
+      {resumen && (
+        <div className={`rounded-xl border px-4 py-3 text-sm ${resumen.fallas.length || resumen.cortada ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`} role="status">
+          <div className="flex items-start gap-2">
+            <p className="flex-1">
+              <b>{resumen.enviadas} enviada{resumen.enviadas === 1 ? '' : 's'}</b>
+              {resumen.fallas.length > 0 && <> · <b>{resumen.fallas.length} no se pudieron</b></>}
+              {resumen.omitidas > 0 && <> · {resumen.omitidas} ya no estaban para pedir (calificaron, escribieron o las pidió otra persona)</>}
+              {resumen.cortada && <>. <b>Se cortó antes de terminar</b> (se reinició el sistema): las que faltan siguen en la lista, vuelve a tocar Enviar.</>}
+              {resumen.detenida && <>. La detuviste: las que faltan siguen en la lista.</>}
+            </p>
+            <button type="button" onClick={() => setLoteVisto(resumen.inicio)} aria-label="Cerrar" className="text-current opacity-60 hover:opacity-100">✕</button>
+          </div>
+          {resumen.fallas.length > 0 && (
+            <ul className="mt-1.5 space-y-0.5 text-xs">
+              {resumen.fallas.slice(0, 20).map(f => <li key={f.orden}><b>{f.nombre}</b> (venta {f.orden}): {f.motivo}</li>)}
+              {resumen.fallas.length > 20 && <li>… y {resumen.fallas.length - 20} más.</li>}
+              <li className="pt-0.5">Siguen en la lista: puedes enviarlas de nuevo con <b>Enviar</b>.</li>
+            </ul>
+          )}
+        </div>
+      )}
+
+      {d.lista.length === 0 ? (
+        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
           <EmptyState message="Nada para pedir ahora. Aparecen solas cuando una venta calificada como positiva cumple 2 días sin que el comprador te califique." />
-        ) : (
-          <ul className="divide-y divide-neutral-100">
-            {d.lista.map(p => {
-              const abierto = editando === p.orden
-              const texto = textos[p.orden] ?? p.texto
-              return (
-                // Fila compacta (2026-10-15): datos en 2 líneas y el mensaje en una sola, con los botones al lado
-                // (antes una columna de 4 botones apilados hacía cada venta el doble de alta).
-                <li key={p.orden} className="px-4 py-2.5">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">{p.cuenta}</span>
-                    <span className="truncate text-sm font-medium text-neutral-900">{p.nombre ?? p.nick ?? 'Comprador'}</span>
-                    {p.nombre && p.nick && <span className="text-xs text-neutral-400">@{p.nick}</span>}
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.dias_restantes <= 1 ? 'bg-red-50 text-red-700' : 'bg-neutral-100 text-neutral-600'}`}>
-                      {p.dias_restantes <= 1 ? 'Último día para calificar' : `Le quedan ${p.dias_restantes} días`}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 truncate text-xs text-neutral-600" title={`${p.productos ?? ''} · la calificaste concretada y positiva`}>
-                    {p.productos}<span className="text-neutral-400"> · compró {hace(p.fecha)} · venta {p.pack}</span>
+        </div>
+      ) : (
+        <>
+          {listas.length > 0 && (
+            <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-neutral-100 bg-neutral-50 px-4 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Listas para enviar · {listas.length}</h2>
+                  <p className="text-xs text-neutral-500">El comprador nunca te escribió: no hay nada que revisar. La que menos plazo le queda, primero.</p>
+                </div>
+                {!corriendo && aEnviar.length > 0 && !confirmar && (
+                  <button type="button" onClick={() => setConfirmar(true)} data-uso="pedir_cal_enviar_todas" className="btn-primary !px-4 !py-2 text-sm">
+                    Enviar {aEnviar.length === 1 ? 'la única' : `las ${aEnviar.length}`}
+                  </button>
+                )}
+              </div>
+              {confirmar && !corriendo && (
+                <div className="border-b border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-950">
+                  <p>
+                    Se le pide la calificación a <b>{aEnviar.length} comprador{aEnviar.length === 1 ? '' : 'es'}</b>
+                    {porCuenta.length > 1 && <> · {porCuenta.map(([c, n]) => `${c} ${n}`).join(' · ')}</>}, cada uno con su nombre y el link
+                    de su venta. Se envían de a una, en unos {Math.max(1, Math.ceil(aEnviar.length * 1.8 / 60))} min.
                   </p>
-                  <div className="mt-1.5 flex flex-col gap-1.5 sm:flex-row sm:items-start">
-                    {abierto ? (
-                      <div className="min-w-0 flex-1">
-                        <textarea value={texto} onChange={e => setTextos(t => ({ ...t, [p.orden]: e.target.value.slice(0, 350) }))} rows={3} autoFocus
-                          className="w-full resize-y rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
-                        <p className="text-right text-[11px] text-neutral-400">{texto.length}/350</p>
-                      </div>
-                    ) : (
-                      <button type="button" onClick={() => setEditando(p.orden)} title={`${texto}\n\n(toca para editarlo)`}
-                        className="min-w-0 flex-1 truncate rounded-lg bg-neutral-50 px-2.5 py-1.5 text-left text-xs text-neutral-700 ring-1 ring-inset ring-neutral-200 hover:ring-neutral-300">
-                        {texto}
-                      </button>
-                    )}
-                    <div className="flex shrink-0 items-center gap-1">
-                      <button type="button" onClick={() => enviar(p)} disabled={enviando === p.orden || !texto.trim()} className={`btn-primary ${BTN} min-w-[4.5rem]`}>
-                        {enviando === p.orden ? 'Enviando…' : 'Enviar'}
-                      </button>
-                      {/* La conversación en una ventana, como en Ventas → "Lo que se habló": ver si hubo un problema antes de pedir. */}
-                      {p.con_mensajes && <LoQueSeHablo numero={p.pack} compacto etiqueta="💬" className="!px-2" />}
-                      <button type="button" onClick={() => setEditando(abierto ? null : p.orden)} title={abierto ? 'Listo' : 'Editar texto'} aria-label={abierto ? 'Listo' : 'Editar texto'}
-                        className={`btn-secondary ${BTN} !px-2 ${abierto ? '!border-emerald-300 !text-emerald-700' : ''}`}>
-                        {abierto ? '✓' : '✎'}
-                      </button>
-                      <button type="button" onClick={() => noPedir(p)} disabled={enviando === p.orden} title="No pedir: sacarla de la lista sin mandar nada" aria-label="No pedir"
-                        className={`btn-secondary ${BTN} !px-2 !text-neutral-400 hover:!border-red-300 hover:!bg-red-50 hover:!text-red-700`}>
-                        ✕
-                      </button>
-                    </div>
+                  {aEnviar[0] && (
+                    <p className="mt-1.5 rounded-lg bg-white px-3 py-2 text-xs text-neutral-700 ring-1 ring-inset ring-emerald-200">
+                      <span className="text-neutral-400">Ejemplo: </span>{textos[aEnviar[0].orden] ?? aEnviar[0].texto}
+                    </p>
+                  )}
+                  {listas.length > aEnviar.length && (
+                    <p className="mt-1 text-xs text-amber-800">{listas.length - aEnviar.length} quedaron sin texto y no van.</p>
+                  )}
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button type="button" onClick={enviarTodas} data-uso="pedir_cal_confirmar" className={`btn-primary ${BTN}`}>
+                      Enviar {aEnviar.length === 1 ? 'la única' : `las ${aEnviar.length}`}
+                    </button>
+                    <button type="button" onClick={() => setConfirmar(false)} className={`btn-secondary ${BTN}`}>Cancelar</button>
                   </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
+                </div>
+              )}
+              <ul className="divide-y divide-neutral-100">{listas.map(p => fila(p, corriendo))}</ul>
+            </div>
+          )}
+
+          {revisar.length > 0 && (
+            <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+              <div className="border-b border-neutral-100 bg-neutral-50 px-4 py-2.5">
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Revisa antes · {revisar.length}</h2>
+                <p className="text-xs text-neutral-500">El comprador te escribió después de comprar: abre 💬 por si hubo algún problema y envíala aparte.</p>
+              </div>
+              <ul className="divide-y divide-neutral-100">{revisar.map(p => fila(p, false))}</ul>
+            </div>
+          )}
+        </>
+      )}
 
       {d.pedidas.length > 0 && (
         <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">

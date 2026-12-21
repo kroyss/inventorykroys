@@ -3,7 +3,11 @@
 // solo le pone un nombre más lindo. Un momento clave nuevo SÍ hay que agregarlo a ACCIONES_USO (si no, se descarta).
 
 /** Nombre lindo de los botones con data-uso="clave" (opcional: sin nombre se muestra la clave). */
-export const BOTONES_USO: Record<string, string> = {}
+export const BOTONES_USO: Record<string, string> = {
+  pedir_cal_enviar_todas: 'Pedir calificación: Enviar las N',
+  pedir_cal_confirmar: 'Pedir calificación: confirmó Enviar las N',
+  pedir_cal_detener: 'Pedir calificación: Detener el envío',
+}
 
 /** Automatizaciones que anotan con anotarAuto (lib/uso.ts). Una nueva se agrega aquí (sin nombre sale su clave). */
 export const AUTOMATICAS_USO: Record<string, string> = {
@@ -17,6 +21,7 @@ export const AUTOMATICAS_USO: Record<string, string> = {
   aviso_ml_pregunta: 'Aviso de ML: pregunta nueva',
   avisos_telegram: 'Avisos por Telegram',
   tasas_cron: 'Actualización automática de tasas',
+  pedir_calificacion_lote: 'Pedir calificación: envío de varias (Enviar las N)',
 }
 
 /** Momentos clave que se aceptan (lib/usoCliente.ts anotarUso). Lo que no está aquí no se guarda. */

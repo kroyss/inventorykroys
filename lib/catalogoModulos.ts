@@ -28,7 +28,7 @@ export interface ModuloCat {
 export const MODULOS_CAT: Record<string, ModuloCat> = {
   // ── Automatizaciones ──
   preguntas:      { nombre: 'Preguntas', producto: 'automatizaciones', rutas: ['/preguntas', '/automatizaciones'], autos: ['preguntas_rapidas', 'preguntas_ia', 'aviso_ml_pregunta'] },
-  mensajes:       { nombre: 'Mensajes', producto: 'automatizaciones', rutas: ['/mensajes', '/chats'], autos: ['mensajes_ia'] },
+  mensajes:       { nombre: 'Mensajes', producto: 'automatizaciones', rutas: ['/mensajes', '/chats'], autos: ['mensajes_ia', 'pedir_calificacion_lote'] },
   calificaciones: { nombre: 'Calificaciones', producto: 'automatizaciones', rutas: ['/calificaciones', '/reputacion'], autos: ['calificaciones_auto', 'no_concretadas_auto'] },
   mi_ia:          { nombre: 'Mi IA', producto: 'automatizaciones', rutas: ['/mi-ia'] },
   stock:          { nombre: 'Stock', producto: 'automatizaciones', rutas: ['/alertas-stock', '/publicaciones'], autos: ['promociones', 'stock'] },

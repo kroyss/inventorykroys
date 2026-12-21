@@ -717,7 +717,16 @@ lo que guardas en un lado lo usan las dos IA. Las Respuestas rápidas de Mensaje
   te escribió hace menos de 24 h. Si le contestaste y no volvió a escribir en 24 h, se le sigue recordando.
 - **Pedir calificación:** cuando calificaste una venta como concretada y positiva y el comprador no te calificó
   después de 2 días, aparece para pedírsela. **Nada se envía solo:** revisas el texto y lo envías, una vez por
-  venta.
+  venta. La lista viene en dos bloques:
+  - **Listas para enviar:** el comprador nunca te escribió, no hay nada que revisar. Con **Enviar las N** se las
+    mandas a todas de una vez: confirmas (dice cuántas van por cuenta y muestra un ejemplo del texto) y se envían de a
+    una, espaciadas, en segundo plano: ves «Enviando 37 de 140» con una barra, puedes salir de la pantalla y sigue, y
+    **Detener** frena lo que falta. Al terminar dice cuántas se enviaron y, si alguna no se pudo, cuál y por qué
+    (siguen en la lista para enviarlas de nuevo). Si a alguna le cambiaste el texto con ✎, va con tu texto; si no
+    quieres pedírsela a alguna, sácala antes con ✕. Solo una tanda a la vez por empresa: si otra persona ya la
+    lanzó, ves ese mismo avance. Las cuentas que tienes ocultas (ojos) no se envían.
+  - **Revisa antes:** el comprador te escribió después de comprar (💬). Ábrelo por si hubo un problema y envíala
+    aparte, una por una.
 
 **Problemas comunes:**
 - *«MercadoLibre moderó el mensaje»:* ML bloqueó el texto (puede pasar con links externos, redes sociales o
