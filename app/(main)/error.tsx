@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import { enviarError } from '@/lib/usoCliente'
 
 // Centro de control (mig. 233): si una pantalla falla al dibujarse, en vez de la página de error genérica se avisa con
-// calma, se puede reintentar y el fallo queda anotado (Plataforma → Negocio → Errores). Solo cambia el caso que antes
+// calma, se puede reintentar y el fallo queda anotado (Plataforma → Centro de control → Errores). Solo cambia el caso que antes
 // terminaba en pantalla rota.
 export default function ErrorDePantalla({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => { enviarError(error.message || 'Error al dibujar la pantalla', error.stack) }, [error])

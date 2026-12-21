@@ -6,7 +6,7 @@
 
 **Nada falla en silencio:** si algo no se guarda, se descarta o se recorta, se avisa en pantalla y queda en el log (regla 13 de `docs/TRASPASO.md`).
 
-**Gestor de eventos (REGLA 21-12-2026):** todo lo nuevo que se haga entra al gestor de eventos («Quién usa qué», Plataforma → Negocio), porque servirá para depurar qué se usa y qué no.
+**Gestor de eventos (REGLA 21-12-2026):** todo lo nuevo que se haga entra al gestor de eventos («Quién usa qué», Plataforma → Centro de control), porque servirá para depurar qué se usa y qué no.
 - Pantalla nueva: se registra sola; agregarla a `PANTALLAS` de `lib/usoNombres.ts` (así sale en «Nunca usado»).
 - Botón importante nuevo: ponerle `data-uso="clave"` (nombre fijo; `BOTONES_USO` en `lib/usoNombres.ts` le da nombre lindo). Los botones sin `data-uso` se cuentan solos por su texto, salvo en tablas/listas repetidas y en pantallas con texto de compradores (`SOLO_EXPLICITO` en `components/layout/RegistroClics.tsx`).
 - Momento clave (acción de fondo, no un clic): `anotarUso('clave')` + la clave en `ACCIONES_USO`.
@@ -18,4 +18,5 @@
 **Centro de control · Errores y catálogo (REGLA 21-12-2026, mig 233):** `lib/catalogoModulos.ts` es la ÚNICA fuente de producto → módulo → pantallas/automatizaciones. Todo lo nuevo se declara ahí y se verifica con `npm run verificar:catalogo` (correrlo antes de commitear, igual que `tsc`).
 - Pantalla nueva → sus `rutas` en el módulo que corresponda (o un módulo nuevo). Automatización nueva → su clave en `autos` + su nombre en `AUTOMATICAS_USO`.
 - Errores: todo pasa por `lib/errores.ts` (`registrarError`, `errorAuto(clave, err, empresaId)`); nunca un `console.error` suelto en una automatización sin `errorAuto`. Los 500 de API ya entran solos por `apiError`; los errores de ML (401/429/5xx) por `mlFetch`; los del navegador por `RegistroErrores` y `app/(main)/error.tsx`; los del Radar por `radar_error_anotar`.
-- Se ven en Plataforma → Negocio → Errores. Se agrupan por huella (mensaje sin números), en lote cada 30 s, tope 300 huellas nuevas/hora, retención 90 días. No guardar datos de clientes en el mensaje (`limpiarTexto` ya quita correos, tokens y números largos).
+- Se ven en Plataforma → Centro de control → Errores. Se agrupan por huella (mensaje sin números), en lote cada 30 s, tope 300 huellas nuevas/hora, retención 90 días. No guardar datos de clientes en el mensaje (`limpiarTexto` ya quita correos, tokens y números largos).
+- **Tarjetas de salud (Plataforma → Centro de control → Resumen, `/api/plataforma/salud`):** una por módulo del catálogo, con semáforo (verde sano · ámbar errores abiertos o algún fallo · rojo errores nuevos o la mitad de las pasadas fallando · gris sin uso). Un módulo nuevo del catálogo aparece solo; para que su tarjeta diga algo útil, que sus pantallas estén en `rutas` y sus automatizaciones usen `anotarAuto`/`errorAuto`.

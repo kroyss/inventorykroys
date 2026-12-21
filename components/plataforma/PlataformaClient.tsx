@@ -23,6 +23,7 @@ import Segmentos from './Segmentos'
 import SeccionPlegable from '@/components/ui/SeccionPlegable'
 import FranjaClientes from './FranjaClientes'
 import NegocioPanel from './NegocioPanel'
+import CentroControl from './CentroControl'
 import { Icono, Punto, Pliegue, type NombreIcono } from './Iconos'
 import { soloRadar as soloRadarModulos } from '@/lib/modulos'
 import { DIAS_PRUEBA, ETIQUETA_ESTADO, estadoEfectivo, type EstadoCuenta } from '@/lib/cuenta'
@@ -159,8 +160,8 @@ function FraseCuenta({ e, hoy, corta = false }: { e: Empresa; hoy: string; corta
 }
 
 // 28-11 (Fase 2): pestañas de Plataforma y de la ficha, con su nombre en la dirección.
-type Vista = 'uso' | 'negocio' | 'soporte' | 'programas' | 'novedades' | 'interno'
-const VISTA_URL: Record<Vista, string> = { uso: 'clientes', negocio: 'negocio', soporte: 'soporte', programas: 'ofertas', novedades: 'comunicacion', interno: 'interno' }
+type Vista = 'uso' | 'negocio' | 'control' | 'soporte' | 'programas' | 'novedades' | 'interno'
+const VISTA_URL: Record<Vista, string> = { uso: 'clientes', negocio: 'negocio', control: 'control', soporte: 'soporte', programas: 'ofertas', novedades: 'comunicacion', interno: 'interno' }
 // 30-11 (el dueño): la ficha pasó de pestañas a secciones plegables con su estado en una línea (como Mi cuenta).
 // ?ficha= sigue abriendo esa sección ('resumen' = Cuenta), así que los enlaces guardados siguen sirviendo.
 type TabFicha = 'resumen' | 'uso' | 'contacto' | 'plan' | 'modulos' | 'personas' | 'historial' | 'acciones'
@@ -490,7 +491,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
       {/* En celular las pestañas no caben: se deslizan de lado dentro de su línea (antes ensanchaban la página). */}
       <div role="tablist" aria-label="Secciones de Plataforma" className="flex gap-1 shadow-[inset_0_-1px_0_#e5e5e5] overflow-x-auto [scrollbar-width:none]">
         {/* 14-11: el número gris = cuántos; el rojo = algo por atender (pagos por revisar, casos de soporte abiertos). */}
-        {([['uso', 'Clientes', empresas.length ? clientesActivos : null, pendientes.pagos], ['negocio', 'Negocio', null, 0],
+        {([['uso', 'Clientes', empresas.length ? clientesActivos : null, pendientes.pagos], ['negocio', 'Negocio', null, 0], ['control', 'Centro de control', null, 0],
            ['soporte', 'Soporte', null, pendientes.casos], ['programas', 'Ofertas', null, 0],
            ['novedades', 'Comunicación', null, 0], ['interno', 'Interno', null, 0]] as const).map(([v, t, n, alerta]) => (
           <button key={v} role="tab" aria-selected={vista === v} onClick={() => setVista(v)}
@@ -503,6 +504,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
       </div>
 
       {vista === 'negocio' ? <NegocioPanel onPagos={() => { setPestanaPagos('pagados'); setVerPagos(true) }} />
+        : vista === 'control' ? <CentroControl />
         : vista === 'soporte' ? <SoportePanel inicial={casoSoporte} />
         : vista === 'novedades' ? <>
           <Segmentos etiqueta="Comunicación" valor={novedadesSub} onCambio={setNovedadesSub} items={[

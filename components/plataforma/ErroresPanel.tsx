@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { MODULOS_CAT, PRODUCTOS, nombreModulo, productoDe, type Producto } from '@/lib/catalogoModulos'
 
-// Plataforma → Negocio → Errores (21-12-2026, el dueño, mig. 233): Centro de control · Fase 1.
+// Plataforma → Centro de control → Errores (21-12-2026, el dueño, mig. 233): Centro de control · Fase 1.
 // Los errores del servidor, del navegador, de MercadoLibre, de las automatizaciones y del Radar, AGRUPADOS: qué falla, dónde,
 // cuántas veces, qué empresas afecta y desde cuándo. Lo nuevo y lo que reapareció va arriba. Sale de /api/plataforma/errores.
 
@@ -21,7 +21,7 @@ const hace = (iso: string) => {
   return m < 1 ? 'ahora' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`
 }
 
-function Seg<T extends string | number>({ valor, onCambio, opciones }: { valor: T; onCambio: (v: T) => void; opciones: [T, string][] }) {
+export function Seg<T extends string | number>({ valor, onCambio, opciones }: { valor: T; onCambio: (v: T) => void; opciones: [T, string][] }) {
   return (
     <div className="inline-flex rounded-lg bg-neutral-100 p-0.5">
       {opciones.map(([k, t]) => (
@@ -32,7 +32,7 @@ function Seg<T extends string | number>({ valor, onCambio, opciones }: { valor: 
   )
 }
 
-export function ErroresPanel() {
+export function ErroresPanel({ modulo = null, onQuitarModulo }: { modulo?: string | null; onQuitarModulo?: () => void }) {
   const [dias, setDias] = useState(30)
   const [estado, setEstado] = useState<'abiertos' | 'resueltos' | 'todos'>('abiertos')
   const [producto, setProducto] = useState<Producto | 'todo'>('todo')
@@ -54,7 +54,7 @@ export function ErroresPanel() {
     else setAviso((await r.json().catch(() => null))?.error ?? 'No se pudo guardar el cambio. Intenta de nuevo.')
   }, [])
 
-  const grupos = useMemo(() => (d?.grupos ?? []).filter(g => producto === 'todo' || productoDe(g.modulo) === producto), [d, producto])
+  const grupos = useMemo(() => (d?.grupos ?? []).filter(g => (producto === 'todo' || productoDe(g.modulo) === producto) && (!modulo || g.modulo === modulo)), [d, producto, modulo])
   const porProducto = useMemo(() => {
     const m = new Map<string, number>()
     for (const g of d?.grupos ?? []) if (g.estado === 'nuevo' || g.estado === 'visto') m.set(productoDe(g.modulo), (m.get(productoDe(g.modulo)) ?? 0) + 1)
@@ -90,6 +90,10 @@ export function ErroresPanel() {
         })}
       </div>
 
+      {modulo && (
+        <p className="text-sm text-neutral-700">Mostrando solo <b className="font-semibold">{nombreModulo(modulo)}</b>{' '}
+          {onQuitarModulo && <button type="button" onClick={onQuitarModulo} className="text-xs text-neutral-500 underline hover:text-neutral-800">Ver todos los módulos</button>}</p>
+      )}
       {aviso && <p role="alert" className="text-sm text-red-700">{aviso}</p>}
       {d === undefined ? <div className="h-24 animate-pulse rounded-lg bg-neutral-100" />
         : d === null ? <p className="text-sm text-red-700">No se pudo cargar. Recarga la página.</p>
