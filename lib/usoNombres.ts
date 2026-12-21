@@ -7,6 +7,22 @@ export const BOTONES_USO: Record<string, string> = {
   pedir_cal_enviar_todas: 'Pedir calificación: Enviar las N',
   pedir_cal_confirmar: 'Pedir calificación: confirmó Enviar las N',
   pedir_cal_detener: 'Pedir calificación: Detener el envío',
+  lista_check: 'Pasar lista: marcar como listo',
+  lista_novedad: 'Pasar lista: anotar novedad',
+  lista_falta: 'Pasar lista: anotar que falta',
+  desp_cerrar_jornada: 'Despachos: Cerrar jornada',
+  desp_revalidar: 'Despachos: Revalidar lote',
+  desp_descartar_lote: 'Despachos: Descartar lote',
+  desp_generar: 'Despachos: Generar etiquetas',
+  desp_apartar: 'Despachos: Apartar de un despacho',
+  desp_validacion_manual: 'Despachos: Validación manual de pago',
+  desp_validacion_deshacer: 'Despachos: Deshacer validación manual',
+  desp_reimprimir: 'Despachos: Reimprimir',
+  desp_quitar: 'Despachos: Quitar de un lote',
+  desp_csv_viejo: 'Despachos: CSV para el Reportador viejo',
+  despml_actualizar: 'Despachos ML: Actualizar',
+  calif_calificar: 'Calificaciones: Calificar las N',
+  despml_bajar: 'Despachos ML: Bajar etiquetas',
 }
 
 /** Automatizaciones que anotan con anotarAuto (lib/uso.ts). Una nueva se agrega aquí (sin nombre sale su clave). */

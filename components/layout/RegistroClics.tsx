@@ -53,6 +53,24 @@ function etiquetaDe(origen: Element, ruta: string): string | null {
   return t
 }
 
+/** Opciones (interruptores, casillas, listas y botones de opción): se anota QUE se cambió, nunca el valor. El nombre sale de
+ *  data-uso, o del aria-label / <label> / name del control. Prefijo «opción:» para distinguirlo de un clic. */
+const OPCIONES = 'input[type="checkbox"], input[type="radio"], select, [role="switch"], [role="checkbox"]'
+function etiquetaOpcion(origen: EventTarget | null, ruta: string): string | null {
+  if (!(origen instanceof Element)) return null
+  const c = origen.closest(OPCIONES)
+  if (!c || c.closest('[data-uso-ignorar]')) return null
+  const dado = (c.closest('[data-uso]')?.getAttribute('data-uso')) ?? ''
+  if (dado) return CLAVE_OK.test(dado) ? `@${dado}` : null
+  if (SOLO_EXPLICITO.some(r => ruta === r || ruta.startsWith(r + '/'))) return null
+  if (c.closest('tbody, [role="row"], [role="gridcell"]')) return null
+  const id = c.getAttribute('id')
+  const lbl = (c.getAttribute('aria-label') || (id ? document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent : '') || c.closest('label')?.textContent || c.getAttribute('name') || '')
+  let t = String(lbl).replace(/\s+/g, ' ').trim().toLowerCase()
+  if (!t || t.length > 32 || /\d{3,}|@|https?:/.test(t)) return null
+  return 'opción: ' + t.replace(/\d+/g, '#')
+}
+
 const CAT_MAX = 80
 
 /** Catálogo vivo: los botones que se ven en esta pantalla, UNA vez por pantalla y día en este navegador. Sirve para
@@ -63,9 +81,9 @@ function catalogar(ruta: string) {
     const llave = `uso_cat:${ruta}`
     if (localStorage.getItem(llave) === hoy) return
     const unicos = new Set<string>()
-    for (const el of Array.from(document.querySelectorAll(`${CANDIDATOS}, [data-uso]`)).slice(0, 400)) {
+    for (const el of Array.from(document.querySelectorAll(`${CANDIDATOS}, ${OPCIONES}, [data-uso]`)).slice(0, 400)) {
       if ((el as HTMLElement).offsetParent === null && getComputedStyle(el).position !== 'fixed') continue   // oculto
-      const e = etiquetaDe(el, ruta)
+      const e = etiquetaDe(el, ruta) ?? etiquetaOpcion(el, ruta)
       if (e) unicos.add(e)
       if (unicos.size >= CAT_MAX) break
     }
@@ -115,13 +133,27 @@ export default function RegistroClics() {
         if (!timer) timer = setTimeout(enviar, ENVIO_MS)
       } catch { /* nunca debe romper un clic */ }
     }
+    const alCambiar = (e: Event) => {
+      try {
+        const ruta = window.location.pathname
+        const etq = etiquetaOpcion(e.target, ruta)
+        if (!etq) return
+        const k = `${ruta}\t${etq}`
+        if (!cola.has(k) && !vistos.has(k) && vistos.size >= MAX_DISTINTOS) return
+        vistos.add(k)
+        cola.set(k, (cola.get(k) ?? 0) + 1)
+        if (!timer) timer = setTimeout(enviar, ENVIO_MS)
+      } catch { /* nunca debe romper un cambio */ }
+    }
     const alOcultar = () => { if (document.visibilityState === 'hidden') enviar() }
 
     document.addEventListener('click', alClic, { capture: true, passive: true })
+    document.addEventListener('change', alCambiar, { capture: true, passive: true })
     document.addEventListener('visibilitychange', alOcultar)
     window.addEventListener('pagehide', enviar)
     return () => {
       document.removeEventListener('click', alClic, { capture: true })
+      document.removeEventListener('change', alCambiar, { capture: true })
       document.removeEventListener('visibilitychange', alOcultar)
       window.removeEventListener('pagehide', enviar)
       enviar()

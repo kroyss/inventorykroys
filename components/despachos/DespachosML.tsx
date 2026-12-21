@@ -112,8 +112,8 @@ export default function DespachosML() {
     <div className="space-y-4">
       <EncabezadoInfo title="Despachos" subtitle="Etiquetas Flex y drop-off de MercadoLibre con tu producto, la cantidad y la nota, 4 por hoja."
         actions={<>
-          <button type="button" className="btn-secondary" onClick={cargar} disabled={cargando}>{cargando ? 'Actualizando…' : 'Actualizar'}</button>
-          <button type="button" className="btn-primary" onClick={bajar} disabled={bajando || !elegidas.length}>
+          <button type="button" data-uso="despml_actualizar" className="btn-secondary" onClick={cargar} disabled={cargando}>{cargando ? 'Actualizando…' : 'Actualizar'}</button>
+          <button type="button" data-uso="despml_bajar" className="btn-primary" onClick={bajar} disabled={bajando || !elegidas.length}>
             {bajando ? 'Bajando etiquetas…' : `Bajar etiquetas${elegidas.length ? ` (${elegidas.length})` : ''}`}
           </button>
         </>}

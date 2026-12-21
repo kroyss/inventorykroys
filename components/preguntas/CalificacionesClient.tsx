@@ -257,7 +257,7 @@ export default function CalificacionesClient({ isAdmin, despachaVE = false, inic
               <span className="ml-auto text-sm text-neutral-600">{aCalificar.length} marcadas</span>
               {corriendo
                 ? <button onClick={() => { parar.current = true }} className="btn-ghost text-sm text-red-600">Detener</button>
-                : <button onClick={calificar} disabled={aCalificar.length === 0} className="btn-primary text-sm">Calificar {aCalificar.length}</button>}
+                : <button data-uso="calif_calificar" onClick={calificar} disabled={aCalificar.length === 0} className="btn-primary text-sm">Calificar {aCalificar.length}</button>}
             </div>
           )}
 

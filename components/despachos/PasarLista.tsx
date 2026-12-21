@@ -288,7 +288,7 @@ function FilaPaquete({ p, n, compra, soloLectura, guardando, nota, onCheck, onNo
     <div className={`flex gap-3 rounded-xl border p-3 shadow-sm transition ${ok ? 'border-lime-300 bg-lime-50/60' : novedad ? 'border-orange-400 bg-orange-50' : 'border-neutral-200 bg-white'}`}>
       {/* Dos botones: verde = empacado, naranja = con novedad (hay algo que revisar). Tocar el activo lo desmarca. */}
       <div className="flex shrink-0 flex-col gap-1.5">
-        <button type="button" onClick={onCheck} disabled={guardando || soloLectura}
+        <button type="button" data-uso="lista_check" onClick={onCheck} disabled={guardando || soloLectura}
           aria-pressed={ok} aria-label={ok ? `Quitar Empacado de la venta ${venta}` : `Marcar Empacado la venta ${venta}`}
           title={ok ? 'Quitar la marca' : 'Empacado'}
           className={`flex h-9 w-9 items-center justify-center rounded-lg border-2 transition disabled:opacity-50 ${ok
@@ -297,7 +297,7 @@ function FilaPaquete({ p, n, compra, soloLectura, guardando, nota, onCheck, onNo
             <path d="m5 12 5 5L20 7" />
           </svg>
         </button>
-        <button type="button" onClick={onNovedad} disabled={guardando || soloLectura}
+        <button type="button" data-uso="lista_novedad" onClick={onNovedad} disabled={guardando || soloLectura}
           aria-pressed={novedad} aria-label={novedad ? `Quitar Con novedad de la venta ${venta}` : `Marcar Con novedad la venta ${venta}`}
           title={novedad ? 'Quitar la marca' : 'Con novedad: hay algo que revisar'}
           className={`flex h-9 w-9 items-center justify-center rounded-lg border-2 transition disabled:opacity-50 ${novedad
@@ -343,7 +343,7 @@ function FilaPaquete({ p, n, compra, soloLectura, guardando, nota, onCheck, onNo
         ) : novedad && (p.lista_nota || !soloLectura) ? (
           <p className="text-sm text-orange-900">
             {p.lista_nota}
-            {!soloLectura && <button type="button" onClick={onFalta} className={`${p.lista_nota ? 'ml-2 ' : ''}text-xs text-orange-800/80 underline underline-offset-2 hover:text-orange-900`}>
+            {!soloLectura && <button type="button" data-uso="lista_falta" onClick={onFalta} className={`${p.lista_nota ? 'ml-2 ' : ''}text-xs text-orange-800/80 underline underline-offset-2 hover:text-orange-900`}>
               {p.lista_nota ? 'Editar nota' : '+ Nota'}</button>}
           </p>
         ) : null}

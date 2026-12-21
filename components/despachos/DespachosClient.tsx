@@ -484,7 +484,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
             <div className="flex flex-wrap items-center gap-2">
               {/* 18-12 (mig. 229): entre imprimir y cerrar se pasa lista de los paquetes (opcional). */}
               <BotonPasarLista lista={data.jornada.lista} />
-              <button onClick={() => cerrarJornada()} disabled={busy === 'cerrar'} className="btn-primary text-sm">
+              <button data-uso="desp_cerrar_jornada" onClick={() => cerrarJornada()} disabled={busy === 'cerrar'} className="btn-primary text-sm">
                 {busy === 'cerrar' ? 'Generando…' : `Cerrar jornada → Manifiesto (${data.jornada.total_envios})`}
               </button>
             </div>
@@ -571,7 +571,7 @@ function FilaJornada({ j, onCsv }: { j: Overview['cerradas'][number]; onCsv: () 
           ? <span className="space-x-2">{partes}</span>
           : <span className="text-neutral-400">{j.reimpresiones ? 'Solo reimpresiones: nada que reportar' : '—'}</span>}
         {MOSTRAR_CSV_VIEJO && j.a_reportar > 0 && (
-          <button onClick={onCsv} className="ml-2 text-neutral-400 underline" title="Solo para usar el Reportador viejo (.exe con CSV)">CSV viejo</button>
+          <button data-uso="desp_csv_viejo" onClick={onCsv} className="ml-2 text-neutral-400 underline" title="Solo para usar el Reportador viejo (.exe con CSV)">CSV viejo</button>
         )}
       </td>
       <td className="px-4 py-2 text-neutral-500">{j.closed_by ?? '—'}</td>
@@ -720,8 +720,8 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
 
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button onClick={onRevalidar} className="btn-secondary h-9 py-0" title={desdeML ? 'Volver a buscar las ventas y las notas en MercadoLibre' : 'Volver a cruzar con las ventas (p.ej. después de cargar una venta que faltaba)'}>↻ Revalidar</button>
-          <button onClick={onDescartar} title="Tira todo el lote: no se imprime y no queda en ninguna pantalla" className="btn-secondary h-9 py-0">Descartar</button>
+          <button data-uso="desp_revalidar" onClick={onRevalidar} className="btn-secondary h-9 py-0" title={desdeML ? 'Volver a buscar las ventas y las notas en MercadoLibre' : 'Volver a cruzar con las ventas (p.ej. después de cargar una venta que faltaba)'}>↻ Revalidar</button>
+          <button data-uso="desp_descartar_lote" onClick={onDescartar} title="Tira todo el lote: no se imprime y no queda en ninguna pantalla" className="btn-secondary h-9 py-0">Descartar</button>
           <div role="radiogroup" aria-label="Formato del PDF" className="inline-flex h-9 overflow-hidden rounded-lg border border-neutral-300 bg-white text-sm shadow-sm">
               {FORMATOS.map(f => (
                 <button key={f.id} type="button" role="radio" aria-checked={formato === f.id} disabled={generando}
@@ -732,7 +732,7 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
                 </button>
               ))}
           </div>
-          <button onClick={onGenerar} disabled={generando || lote.imprimibles === 0} className="btn-primary h-9 py-0">
+          <button data-uso="desp_generar" onClick={onGenerar} disabled={generando || lote.imprimibles === 0} className="btn-primary h-9 py-0">
             {generando ? 'Generando y verificando…' : `Generar PDF (${lote.imprimibles})`}
           </button>
         </div>
@@ -811,7 +811,7 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
                       : <span className={`inline-block px-2 py-0.5 rounded-full ${ui.cls}`}>{ui.label}</span>}
                     {e.detalle && !e.apartado && <div className="text-neutral-500 mt-0.5">{e.detalle}</div>}
                     {!e.apartado && e.venta && (
-                      <button onClick={() => onApartar(e)} className="mt-1 block text-neutral-500 underline hover:text-neutral-800" title="Sacarlo de este despacho sin perderlo">
+                      <button data-uso="desp_apartar" onClick={() => onApartar(e)} className="mt-1 block text-neutral-500 underline hover:text-neutral-800" title="Sacarlo de este despacho sin perderlo">
                         Apartar…
                       </button>
                     )}
@@ -841,20 +841,20 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
                     )}
                     {/* Pagos ME: despachar con el pago sin verificar queda registrado (quién). */}
                     {e.estado === 'PAGO' && (
-                      <button onClick={() => onForzarPago(e, true)} className="mt-1 block text-amber-800 underline hover:text-amber-950">
+                      <button data-uso="desp_validacion_manual" onClick={() => onForzarPago(e, true)} className="mt-1 block text-amber-800 underline hover:text-amber-950">
                         Despachar igual
                       </button>
                     )}
                     {e.pago?.forzado_por && (
                       <div className="mt-0.5 text-amber-700">
                         Pago sin verificar: despacha {e.pago.forzado_por}{' '}
-                        <button onClick={() => onForzarPago(e, false)} className="underline">deshacer</button>
+                        <button data-uso="desp_validacion_deshacer" onClick={() => onForzarPago(e, false)} className="underline">deshacer</button>
                       </div>
                     )}
                     {e.pago?.verificacion === 'valido' && <div className="mt-0.5 text-green-700">✓ Pago verificado</div>}
                     {/* 12-11: guía que ya salió en otro lote → reimprimirla a propósito, o deshacerlo. */}
                     {!e.apartado && e.estado === 'YA_IMPRESA' && (
-                      <button onClick={() => onReimprimir(e, true)} className="mt-1 block text-amber-800 underline hover:text-amber-950"
+                      <button data-uso="desp_reimprimir" onClick={() => onReimprimir(e, true)} className="mt-1 block text-amber-800 underline hover:text-amber-950"
                         title="Se imprimió mal o se dañó la etiqueta: imprimirla otra vez en este lote">
                         Reimprimir igual
                       </button>
@@ -868,7 +868,7 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
                     {!e.apartado && !IMPRIMIBLE[e.estado] && (quitando === e.id ? (
                       <span className="mt-1 flex items-center gap-2">
                         <span className="text-neutral-600">¿Quitar del lote?</span>
-                        <button onClick={() => { setQuitando(null); onQuitar(e) }} className="font-medium text-red-700 underline">Sí, quitar</button>
+                        <button data-uso="desp_quitar" onClick={() => { setQuitando(null); onQuitar(e) }} className="font-medium text-red-700 underline">Sí, quitar</button>
                         <button onClick={() => setQuitando(null)} className="text-neutral-500 underline">No</button>
                       </span>
                     ) : (
