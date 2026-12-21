@@ -728,7 +728,11 @@ lo que guardas en un lado lo usan las dos IA. Las Respuestas rápidas de Mensaje
   te escribió hace menos de 24 h. Si le contestaste y no volvió a escribir en 24 h, se le sigue recordando.
 - **Pedir calificación:** cuando calificaste una venta como concretada y positiva y el comprador no te calificó
   después de 2 días, aparece para pedírsela. **Nada se envía solo:** revisas el texto y lo envías, una vez por
-  venta. La lista viene en dos bloques:
+  venta. Arriba ves **una sola vez el mensaje que va** a cada comprador (con su nombre y el link de su venta) y
+  **Cambiar el texto**; la explicación completa está en **¿Cómo funciona?**. Cada venta es un renglón (cuenta, comprador,
+  producto): con **✎** ves o cambias el texto de esa venta y la puedes mandar con **Enviar solo esta**; con **✕** la
+  sacas sin enviar nada. Dentro de cada bloque van agrupadas por plazo: **Último día para calificar** (abierto),
+  **Quedan 2 o 3 días** y **Con más tiempo** (plegados: tócalos para abrirlos). La lista viene en dos bloques:
   - **Listas para enviar:** el comprador nunca te escribió (tus mensajes automáticos, como el de la guía, no cuentan), no hay nada que revisar. Con **Enviar las N** se las
     mandas a todas de una vez: confirmas (dice cuántas van por cuenta y muestra un ejemplo del texto) y se envían de a
     una, espaciadas, en segundo plano: ves «Enviando 37 de 140» con una barra, puedes salir de la pantalla y sigue, y

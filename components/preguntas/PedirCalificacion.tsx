@@ -9,6 +9,8 @@ import { Cargando, EmptyState } from '@/components/ui'
 // 21-12 (Repuestos Antares con 153 pendientes): dos bloques. «Listas para enviar» (el comprador nunca escribió)
 // con un botón «Enviar las N» que las manda en segundo plano, espaciadas, con avance y Detener
 // (lib/pedirCalificacionLote.ts); «Revisa antes» (💬, el comprador escribió) siguen una por una.
+// 21-12 (el dueño: «una lista eterna, todos dicen lo mismo»): el mensaje se muestra UNA vez arriba; cada venta es un
+// renglón (el texto solo se abre con ✎) y van agrupadas por plazo, con los grupos de más tiempo plegados.
 
 interface Pedible {
   orden: string; pack: string; cuenta: string; fecha: string; nombre: string | null; nick: string | null
@@ -27,6 +29,12 @@ interface Datos { lista: Pedible[]; pedidas: Pedida[]; plantilla: string; inicia
 const enCurso = (l: Lote | null) => !!l && !l.fin && !l.cortada
 
 const BTN = '!px-2.5 !py-1 text-xs'
+// Grupos por plazo: el último día arriba y abierto; los que tienen más tiempo, plegados.
+const GRUPOS = [
+  { id: 'ultimo', titulo: 'Último día para calificar', es: (n: number) => n <= 1 },
+  { id: 'pocos', titulo: 'Quedan 2 o 3 días', es: (n: number) => n >= 2 && n <= 3 },
+  { id: 'mas', titulo: 'Con más tiempo', es: (n: number) => n >= 4 },
+] as const
 const NOMBRE: Record<string, string> = { positive: 'positiva', neutral: 'neutral', negative: 'negativa' }
 const hace = (f: string) => {
   const d = Math.floor((Date.now() - new Date(f).getTime()) / 86_400_000)
@@ -43,6 +51,9 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
   const [lote, setLote] = useState<Lote | null>(null)                   // la tanda «Enviar las N» (en curso o la última)
   const [confirmar, setConfirmar] = useState(false)
   const [loteVisto, setLoteVisto] = useState<string | null>(null)      // resumen cerrado (por su inicio)
+  const [abiertos, setAbiertos] = useState<Record<string, boolean>>({}) // grupos por plazo abiertos/plegados a mano
+  const [comoFunciona, setComoFunciona] = useState(false)
+  const [todasPedidas, setTodasPedidas] = useState(false)
 
   const cargar = useCallback(async () => {
     const r = await fetch('/api/mensajes/pedir-calificacion', { cache: 'no-store' })
@@ -134,42 +145,30 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
   const fila = (p: Pedible, bloqueada: boolean) => {
     const abierto = editando === p.orden
     const texto = textos[p.orden] ?? p.texto
+    const propio = textos[p.orden] !== undefined && textos[p.orden] !== p.texto
     return (
-      // Fila compacta (2026-10-15): datos en 2 líneas y el mensaje en una sola, con los botones al lado
-      // (antes una columna de 4 botones apilados hacía cada venta el doble de alta).
-      <li key={p.orden} className={`px-4 py-2.5 ${bloqueada ? 'opacity-60' : ''}`}>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">{p.cuenta}</span>
-          <span className="truncate text-sm font-medium text-neutral-900">{p.nombre ?? p.nick ?? 'Comprador'}</span>
-          {p.nombre && p.nick && <span className="text-xs text-neutral-400">@{p.nick}</span>}
-          <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.dias_restantes <= 1 ? 'bg-red-50 text-red-700' : 'bg-neutral-100 text-neutral-600'}`}>
-            {p.dias_restantes <= 1 ? 'Último día para calificar' : `Le quedan ${p.dias_restantes} días`}
-          </span>
-        </div>
-        <p className="mt-0.5 truncate text-xs text-neutral-600" title={`${p.productos ?? ''} · la calificaste concretada y positiva`}>
-          {p.productos}<span className="text-neutral-400"> · compró {hace(p.fecha)} · venta {p.pack}</span>
-        </p>
-        <div className="mt-1.5 flex flex-col gap-1.5 sm:flex-row sm:items-start">
-          {abierto ? (
-            <div className="min-w-0 flex-1">
-              <textarea value={texto} onChange={e => setTextos(t => ({ ...t, [p.orden]: e.target.value.slice(0, 350) }))} rows={3} autoFocus
-                className="w-full resize-y rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
-              <p className="text-right text-[11px] text-neutral-400">{texto.length}/350</p>
-            </div>
-          ) : (
-            <button type="button" onClick={() => setEditando(p.orden)} disabled={bloqueada} title={`${texto}\n\n(toca para editarlo)`}
-              className="min-w-0 flex-1 truncate rounded-lg bg-neutral-50 px-2.5 py-1.5 text-left text-xs text-neutral-700 ring-1 ring-inset ring-neutral-200 hover:ring-neutral-300">
-              {texto}
-            </button>
-          )}
+      // Un renglón por venta (21-12): el texto es el mismo para todas y se ve arriba; aquí solo se abre con ✎.
+      <li key={p.orden} className={`px-4 py-2 ${bloqueada ? 'opacity-60' : ''}`}>
+        <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 sm:flex-nowrap">
+            <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">{p.cuenta}</span>
+            <span className="shrink-0 truncate text-sm font-medium text-neutral-900 sm:max-w-[14rem]" title={p.nick ? `@${p.nick}` : undefined}>
+              {p.nombre ?? p.nick ?? 'Comprador'}
+            </span>
+            <span className="w-full min-w-0 truncate text-xs text-neutral-500 sm:w-auto sm:flex-1" title={`${p.productos ?? ''} · compró ${hace(p.fecha)} · venta ${p.pack}`}>
+              {p.productos}
+            </span>
+            {propio && <span className="shrink-0 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700">texto propio</span>}
+          </div>
           <div className="flex shrink-0 items-center gap-1">
-            <button type="button" onClick={() => enviar(p)} disabled={bloqueada || enviando === p.orden || !texto.trim()} className={`btn-primary ${BTN} min-w-[4.5rem]`}>
-              {enviando === p.orden ? 'Enviando…' : 'Enviar'}
-            </button>
-            {/* La conversación en una ventana, como en Ventas → "Lo que se habló": ver si hubo un problema antes de pedir. */}
             {p.con_mensajes && <LoQueSeHablo numero={p.pack} compacto etiqueta="💬" className="!px-2" />}
-            <button type="button" onClick={() => setEditando(abierto ? null : p.orden)} disabled={bloqueada} title={abierto ? 'Listo' : 'Editar texto'} aria-label={abierto ? 'Listo' : 'Editar texto'}
-              className={`btn-secondary ${BTN} !px-2 ${abierto ? '!border-emerald-300 !text-emerald-700' : ''}`}>
+            {p.con_mensajes && (
+              <button type="button" onClick={() => enviar(p)} disabled={bloqueada || enviando === p.orden || !texto.trim()} className={`btn-primary ${BTN}`}>
+                {enviando === p.orden ? 'Enviando…' : 'Enviar'}
+              </button>
+            )}
+            <button type="button" onClick={() => setEditando(abierto ? null : p.orden)} disabled={bloqueada} title={abierto ? 'Cerrar' : 'Ver o cambiar el texto de esta venta'}
+              aria-label={abierto ? 'Cerrar' : 'Ver o cambiar el texto'} className={`btn-secondary ${BTN} !px-2 ${abierto ? '!border-emerald-300 !text-emerald-700' : ''}`}>
               {abierto ? '✓' : '✎'}
             </button>
             <button type="button" onClick={() => noPedir(p)} disabled={bloqueada || enviando === p.orden} title="No pedir: sacarla de la lista sin mandar nada" aria-label="No pedir"
@@ -178,24 +177,77 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
             </button>
           </div>
         </div>
+        {abierto && (
+          <div className="mt-2 space-y-1.5">
+            <textarea value={texto} onChange={e => setTextos(t => ({ ...t, [p.orden]: e.target.value.slice(0, 350) }))} rows={3} autoFocus
+              className="w-full resize-y rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => enviar(p)} disabled={bloqueada || enviando === p.orden || !texto.trim()} data-uso="pedir_cal_enviar_una" className={`btn-primary ${BTN}`}>
+                {enviando === p.orden ? 'Enviando…' : 'Enviar solo esta'}
+              </button>
+              {propio && <button type="button" onClick={() => setTextos(t => { const x = { ...t }; delete x[p.orden]; return x })} className={`btn-ghost ${BTN}`}>Volver al texto de todas</button>}
+              <span className="text-[11px] text-neutral-400">
+                compró {hace(p.fecha)} · venta {p.pack} · {texto.length}/350
+                {!p.con_mensajes && ' · si la cambias y no la envías ahora, va con este texto en «Enviar las N»'}
+              </span>
+            </div>
+          </div>
+        )}
       </li>
     )
   }
 
+  // Un bloque (listas o revisar) partido por plazo; el primer grupo con ventas abre solo, el resto plegado.
+  const porPlazo = (bloque: string, items: Pedible[], bloqueada: boolean) => {
+    const grupos = GRUPOS.map(g => ({ ...g, items: items.filter(p => g.es(p.dias_restantes)) })).filter(g => g.items.length)
+    return grupos.map((g, k) => {
+      const clave = `${bloque}-${g.id}`
+      const abierto = abiertos[clave] ?? k === 0
+      return (
+        <div key={clave} className="border-t border-neutral-100 first:border-t-0">
+          <button type="button" onClick={() => setAbiertos(a => ({ ...a, [clave]: !abierto }))} aria-expanded={abierto}
+            className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-neutral-700 hover:bg-neutral-50">
+            <span className={`inline-block transition-transform ${abierto ? 'rotate-90' : ''}`} aria-hidden="true">›</span>
+            <span className={g.id === 'ultimo' ? 'text-red-700' : ''}>{g.titulo}</span>
+            <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] text-neutral-600">{g.items.length}</span>
+          </button>
+          {abierto && <ul className="divide-y divide-neutral-100 border-t border-neutral-100">{g.items.map(p => fila(p, bloqueada))}</ul>}
+        </div>
+      )
+    })
+  }
+
+  const ejemplo = listas[0] ?? revisar[0]
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-sky-200 bg-sky-50/60 px-4 py-3 text-sm text-sky-900">
         <p>
-          Ventas que <b>calificaste concretada y positiva</b> y el comprador <b>todavía no te calificó</b>. En MercadoLibre Venezuela
-          el comprador tiene unos {d.hasta} días desde la compra: aquí aparecen desde el día {d.desde}. No salen las que tienen un
-          mensaje del comprador sin responder. <b>Nada se envía solo</b>: revisas el texto y lo envías, una vez por venta. Las que
-          están <b>listas para enviar</b> (el comprador nunca te escribió) las mandas todas juntas con <b>Enviar las N</b>.
+          Compradores que <b>todavía no te calificaron</b>. Nada se envía solo: las <b>listas para enviar</b> las mandas todas
+          juntas con <b>Enviar las N</b>.{' '}
+          <button type="button" onClick={() => setComoFunciona(v => !v)} aria-expanded={comoFunciona} className="text-xs font-medium text-sky-800 underline underline-offset-2">
+            {comoFunciona ? 'Ocultar' : '¿Cómo funciona?'}
+          </button>
         </p>
-        <p className="mt-1 text-xs text-sky-800">
-          <b>💬</b> aparece solo si el comprador te escribió después de comprar: ábrelo para ver si hubo algún problema antes de pedirle
-          la calificación. Si nunca te escribió, no hay conversación que revisar y el saludo va sin nombre (MercadoLibre da el nombre
-          real solo cuando el comprador escribe).
-        </p>
+        {comoFunciona && (
+          <div className="mt-1.5 space-y-1 text-xs text-sky-800">
+            <p>
+              Aparecen las ventas que calificaste concretada y positiva. En MercadoLibre Venezuela el comprador tiene unos {d.hasta} días
+              desde la compra: aquí salen desde el día {d.desde}, la que menos plazo le queda primero. No salen las que tienen un mensaje
+              del comprador sin responder. Se pide una sola vez por venta.
+            </p>
+            <p>
+              <b>Listas para enviar</b>: el comprador nunca te escribió (tus mensajes automáticos no cuentan). <b>Revisa antes</b>: te
+              escribió después de comprar; abre 💬 por si hubo un problema y envíala aparte. Con ✎ ves o cambias el texto de una venta;
+              con ✕ la sacas sin enviar nada.
+            </p>
+          </div>
+        )}
+        {ejemplo && plantilla === null && (
+          <div className="mt-2 rounded-lg bg-white px-3 py-2 text-xs text-neutral-700 ring-1 ring-inset ring-sky-200">
+            <span className="font-medium text-neutral-500">El mensaje que va a cada uno (con su nombre y el link de su venta): </span>
+            {ejemplo.texto}
+          </div>
+        )}
         {d.puedeEditar && plantilla === null && (
           <button type="button" onClick={() => setPlantilla(d.plantilla)} className="mt-1.5 text-xs font-medium text-sky-800 hover:underline underline-offset-2">
             Cambiar el texto
@@ -275,7 +327,7 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-neutral-100 bg-neutral-50 px-4 py-2.5">
                 <div className="min-w-0 flex-1">
                   <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Listas para enviar · {listas.length}</h2>
-                  <p className="text-xs text-neutral-500">El comprador nunca te escribió: no hay nada que revisar. La que menos plazo le queda, primero.</p>
+                  <p className="text-xs text-neutral-500">El comprador nunca te escribió: no hay nada que revisar.</p>
                 </div>
                 {!corriendo && aEnviar.length > 0 && !confirmar && (
                   <button type="button" onClick={() => setConfirmar(true)} data-uso="pedir_cal_enviar_todas" className="btn-primary !px-4 !py-2 text-sm">
@@ -306,7 +358,7 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
                   </div>
                 </div>
               )}
-              <ul className="divide-y divide-neutral-100">{listas.map(p => fila(p, corriendo))}</ul>
+              {porPlazo('listas', listas, corriendo)}
             </div>
           )}
 
@@ -316,7 +368,7 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
                 <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Revisa antes · {revisar.length}</h2>
                 <p className="text-xs text-neutral-500">El comprador te escribió después de comprar: abre 💬 por si hubo algún problema y envíala aparte.</p>
               </div>
-              <ul className="divide-y divide-neutral-100">{revisar.map(p => fila(p, false))}</ul>
+              {porPlazo('revisar', revisar, false)}
             </div>
           )}
         </>
@@ -332,7 +384,7 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
             </span>
           </div>
           <ul className="divide-y divide-neutral-100">
-            {d.pedidas.map(p => (
+            {(todasPedidas ? d.pedidas : d.pedidas.slice(0, 10)).map(p => (
               <li key={p.orden} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-xs">
                 <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">{p.cuenta}</span>
                 <span className="font-medium text-neutral-800">{p.nombre ?? 'Comprador'}</span>
@@ -344,6 +396,11 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
               </li>
             ))}
           </ul>
+          {d.pedidas.length > 10 && (
+            <button type="button" onClick={() => setTodasPedidas(v => !v)} className="w-full border-t border-neutral-100 px-4 py-2 text-xs font-medium text-neutral-600 hover:bg-neutral-50">
+              {todasPedidas ? 'Ver menos' : `Ver las ${d.pedidas.length}`}
+            </button>
+          )}
         </div>
       )}
     </div>
