@@ -248,7 +248,7 @@ export default function ComprobarBanco({ onAprobados }: { onAprobados: () => voi
                     <span className="text-sm font-semibold text-neutral-900">{abierto[g.k] ? '▾' : '▸'} {g.t} ({lista.length})</span>
                     <span className="ml-2 text-xs text-neutral-500">{g.ayuda}</span>
                   </button>
-                  {g.k === 'seguro' && <button disabled={ocupado} onClick={() => aprobar(lista)} className="btn-primary ml-auto text-xs disabled:opacity-50">Aprobar los {lista.length}</button>}
+                  {g.k === 'seguro' && <button data-uso="banco_aprobar_todos" disabled={ocupado} onClick={() => aprobar(lista)} className="btn-primary ml-auto text-xs disabled:opacity-50">Aprobar los {lista.length}</button>}
                 </div>
                 {abierto[g.k] && (
                   <ul className="divide-y divide-neutral-100 border-t border-neutral-100 bg-white text-sm">
@@ -334,7 +334,7 @@ function FilaResultado({ r, pendientes, aprobable, ocupado, onAprobar }: {
       <div className="flex items-center gap-2 sm:justify-end">
         {p.comprobante && <BotonComprobante pagoId={p.id} venta={p.venta}
           datos={{ monto: p.monto_pagado, totalOrden: p.total_orden, banco: p.banco_emisor, referencia: p.referencia, metodo: p.metodo_pago }} />}
-        {aprobable && <button disabled={ocupado} onClick={onAprobar} className="btn-secondary text-xs disabled:opacity-50">Aprobar</button>}
+        {aprobable && <button data-uso="banco_aprobar" disabled={ocupado} onClick={onAprobar} className="btn-secondary text-xs disabled:opacity-50">Aprobar</button>}
       </div>
     </li>
   )

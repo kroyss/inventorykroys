@@ -450,7 +450,7 @@ Si no es exactamente el mismo (modelo, medida, color), toca «No» y usa «Es ot
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <input list="vml-productos" value={texto} onChange={e => setTexto(e.target.value)} autoFocus placeholder="Buscar producto por nombre o código…"
             className="min-w-[16rem] flex-1 rounded border border-neutral-300 px-2 py-1 text-sm" />
-          <button disabled={!elegido || ocupado} onClick={() => elegido && vincularA(elegido)} className="btn-primary text-xs disabled:opacity-50">Vincular</button>
+          <button data-uso="vincular_confirmar" disabled={!elegido || ocupado} onClick={() => elegido && vincularA(elegido)} className="btn-primary text-xs disabled:opacity-50">Vincular</button>
           <button onClick={() => { setModo('nada'); setTexto('') }} className="btn-ghost text-xs">Cancelar</button>
         </div>
       )}
@@ -685,7 +685,7 @@ function ProductosSinPub({ lista, quedan, onMas, filas, pedir, onVinculado }: {
                 <span className="font-mono text-xs text-neutral-500">{p.code}</span> <span className="font-medium text-neutral-800">{p.name}</span>
               </div>
               <span className="text-xs text-neutral-500">stock <b className="text-neutral-800">{p.stock}</b> · vendidas 6 m <b className="text-neutral-800">{p.ventas6m}</b></span>
-              <button onClick={() => { setAbierto(abierto === p.id ? null : p.id); setTexto('') }} className="btn-secondary text-xs">Vincular publicación…</button>
+              <button data-uso="vincular_abrir" onClick={() => { setAbierto(abierto === p.id ? null : p.id); setTexto('') }} className="btn-secondary text-xs">Vincular publicación…</button>
             </div>
             {abierto === p.id && (
               <div className="mt-2 flex flex-wrap items-center gap-2">

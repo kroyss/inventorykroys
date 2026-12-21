@@ -22,6 +22,10 @@ export const BOTONES_USO: Record<string, string> = {
   desp_csv_viejo: 'Despachos: CSV para el Reportador viejo',
   despml_actualizar: 'Despachos ML: Actualizar',
   calif_calificar: 'Calificaciones: Calificar las N',
+  banco_aprobar_todos: 'Comprobador de pagos: Aprobar los N seguros',
+  banco_aprobar: 'Comprobador de pagos: Aprobar uno',
+  vincular_confirmar: 'Vincular con ML: Vincular',
+  vincular_abrir: 'Vincular con ML: abrir Vincular publicación',
   despml_bajar: 'Despachos ML: Bajar etiquetas',
 }
 
@@ -37,6 +41,9 @@ export const AUTOMATICAS_USO: Record<string, string> = {
   aviso_ml_pregunta: 'Aviso de ML: pregunta nueva',
   avisos_telegram: 'Avisos por Telegram',
   tasas_cron: 'Actualización automática de tasas',
+  alertas_errores: 'Alerta por Telegram de errores graves',
+  cola_ml: 'Cola de tareas hacia MercadoLibre',
+  correos: 'Correos a usuarios (cola)',
   pedir_calificacion_lote: 'Pedir calificación: envío de varias (Enviar las N)',
 }
 

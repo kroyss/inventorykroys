@@ -55,7 +55,7 @@ export const MODULOS_CAT: Record<string, ModuloCat> = {
   // ── Plataforma y sistema ──
   ml_api:         { nombre: 'API de MercadoLibre', producto: 'plataforma', autos: ['cola_ml'] },
   cuenta:         { nombre: 'Cuenta, plan y usuarios', producto: 'plataforma', rutas: ['/mi-plan', '/mi-cuenta', '/usuarios', '/novedades', '/aprendizaje'], autos: ['correos'] },
-  panel:          { nombre: 'Panel de Plataforma y Demo', producto: 'plataforma', rutas: ['/plataforma', '/demo'] },
+  panel:          { nombre: 'Panel de Plataforma y Demo', producto: 'plataforma', rutas: ['/plataforma', '/demo'], autos: ['alertas_errores'] },
   sistema:        { nombre: 'Sistema (sin módulo claro)', producto: 'plataforma' },
 }
 

@@ -23,6 +23,7 @@ import { mlConfigurado } from '@/lib/ml'
 import { esDemoEmpresa } from '@/lib/demo'
 import { rellenarInventarioDemo } from '@/lib/demoInventario'
 import { enviarAvisosTelegram } from '@/lib/avisosTelegram'
+import { alertarErroresGraves } from '@/lib/alertasErrores'
 import { revisarSiToca } from '@/lib/vendeDeMas'
 import { desactivarNoReponer } from '@/lib/noReponer'
 import { corteFundadores } from '@/lib/fundadoresCorte'
@@ -92,7 +93,10 @@ export async function GET(req: NextRequest) {
   after(async () => {
     try {
       const r = await procesarColaML()
-      if (r) console.log('[cola ml]', r)
+      if (r) {
+        console.log('[cola ml]', r)
+        if ('hechas' in r && (r.hechas || r.errores)) anotarAuto('cola_ml', 0, { items: r.hechas, fallos: r.errores })
+      }
     } catch (err) {
       console.error('[cola ml]', err instanceof Error ? err.message : err)
       errorAuto('cola_ml', err, null)
@@ -107,9 +111,13 @@ export async function GET(req: NextRequest) {
       const s = await resumenSemanal()   // solo los sábados desde las 9 a. m. (mig. 220)
       if (s) console.log('[correos resumen semanal]', s)
       const r = await procesarCorreos()
-      if (r) console.log('[correos]', r)
+      if (r) {
+        console.log('[correos]', r)
+        if ('enviados' in r && (r.enviados || r.errores)) anotarAuto('correos', 0, { items: r.enviados, fallos: r.errores })
+      }
     } catch (err) {
       console.error('[CORREO] cron', err instanceof Error ? err.message : err)
+      errorAuto('correos', err, null)
     }
   })
   // Alertas de stock: una cuenta por empresa y por pasada, si pasó la hora (lib/alertasStock.ts).
@@ -124,6 +132,8 @@ export async function GET(req: NextRequest) {
       console.error('[avisos telegram]', err instanceof Error ? err.message : err)
       errorAuto('avisos_telegram', err, null)
     }
+    // Alerta al dueño de errores graves nuevos (lib/alertasErrores.ts): una vez cada 10 min como máximo.
+    try { await alertarErroresGraves() } catch (err) { errorAuto('alertas_errores', err, null) }
     // Corte de Fundadores sin MercadoLibre conectado (lib/fundadoresCorte.ts): una sola vez, el lunes 19/10 a las 23:00.
     try {
       const r = await corteFundadores()
