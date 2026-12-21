@@ -11,7 +11,6 @@
 import type { Pool } from 'pg'
 import { mlFetch, leerItems } from '@/lib/ml'
 import { idsDe } from '@/lib/alertasStock'
-import { errorAuto } from '@/lib/errores'
 
 export interface CampanaML {
   id: string
@@ -46,13 +45,11 @@ export interface FotoPromociones { campanas: CampanaML[]; items: ItemML[] }
 
 const POR_PAGINA_CAMPANA = 49        // ML: "limit must be lower than 50"
 const MAX_ITEMS = 10000   // publicaciones activas por cuenta (vendedores grandes); antes 2000 por offset
-const PRESUPUESTO_MS = 95_000   // la ruta vive 120 s: el repaso uno a uno se corta antes y lo dice
 
 const num = (v: unknown) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v))
 
 /** Lee todo de ML para una cuenta y lo guarda. Devuelve la foto (o lanza el error de ML). */
 export async function actualizarPromociones(db: Pool, conexionId: number): Promise<FotoPromociones> {
-  const inicio = Date.now()
   const { rows: [c] } = await db.query(`SELECT ml_user_id FROM ml_conexiones WHERE id = $1`, [conexionId])
   if (!c) throw new Error('Cuenta no encontrada')
   const uid = c.ml_user_id
@@ -102,12 +99,9 @@ export async function actualizarPromociones(db: Pool, conexionId: number): Promi
 
   // 4) La verdad la da el precio vigente de cada publicación (2026-10-16): el listado de cada campaña tarda en
   //    enterarse de quién entró o salió. De a 8 en paralelo.
-  // Primero las que aparecen en alguna campaña (las más probables); en cuentas enormes el resto puede no alcanzar el tiempo.
-  const lista = [...items.values()].sort((a, b) => b.promos.length - a.promos.length)
-  let revisadas = 0
+  // Sin límite de tiempo (21-12): se revisan TODAS. El servidor propio no corta la petición y un tope dejaba cuentas sin comprobar.
+  const lista = [...items.values()]
   for (let i = 0; i < lista.length; i += 8) {
-    if (Date.now() - inicio > PRESUPUESTO_MS) break
-    revisadas = Math.min(lista.length, i + 8)
     await Promise.all(lista.slice(i, i + 8).map(async it => {
       const v = await precioVigente(db, conexionId, it.id)
       if (!v) return
@@ -120,18 +114,10 @@ export async function actualizarPromociones(db: Pool, conexionId: number): Promi
   }
 
   const foto: FotoPromociones = { campanas, items: lista }
-  const faltaron = lista.length - Math.max(revisadas, 0)
   await db.query(
     `INSERT INTO ml_promociones_cache (conexion_id, datos, error, actualizado_at) VALUES ($1, $2, NULL, NOW())
      ON CONFLICT (empresa_id, conexion_id) DO UPDATE SET datos = EXCLUDED.datos, error = NULL, actualizado_at = NOW()`,
     [conexionId, JSON.stringify(foto)])
-  if (faltaron > 0 && revisadas < lista.length) {
-    // Nada falla en silencio: se avisa en la cuenta y en el Centro de control (Stock · promociones).
-    const nota = `Se comprobó el precio vigente de ${revisadas} de ${lista.length} publicaciones (se acabó el tiempo); las demás se muestran con lo que dicen las campañas.`
-    console.warn('[promociones]', conexionId, nota)
-    errorAuto('promociones', new Error('Promociones: cuenta muy grande, no alcanzó el tiempo para comprobar todas las publicaciones'), null)
-    await db.query(`UPDATE ml_promociones_cache SET error = $2 WHERE conexion_id = $1`, [conexionId, nota]).catch(() => {})
-  }
   return foto
 }
 
