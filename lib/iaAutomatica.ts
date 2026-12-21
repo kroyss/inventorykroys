@@ -18,6 +18,7 @@ import { automaticasPausadas } from '@/lib/automaticasPreguntas'
 import { simularEconomica, type DecisionEco } from '@/lib/iaEconomica'
 import { fraseEscapePreguntas, leerFrenos, motivosFrenos, MOTIVO_TOPE } from '@/lib/iaFrenos'
 import { SIN_CONFIRMAR, compatibilidadRespaldada, preguntaDeVehiculo, sinTildes } from '@/lib/iaCompatibilidad'
+import { AJUSTES_PREG } from '@/lib/iaAjustes'
 
 export type ModoIA = 'apagado' | 'sombra' | 'real'
 // todo (10-11, el dueño): «Responder todo» = activa SIN modo seguro: publica también lo que los frenos dejarían para revisar
@@ -150,7 +151,9 @@ export function motivosRevisar(b: { respuesta: string; confianza: string; falta_
   // 04-11 (el dueño): habla como un tercero ("la publicación no especifica"), no como el equipo.
   if (TERCERO.test(b.respuesta)) m.push('Habla como un tercero («la publicación indica…»)')
   if (PROMESA.test(b.respuesta)) m.push('Promete verificar o confirmar después: lo responde una persona')
-  if (MONTO.test(b.respuesta)) m.push('Da un monto en bolívares o un estimado: lo confirma una persona')
+  // 22-12 (medido: el equipo mandó igual 12 de 22): con el verificador conforme (la conversión sale de PRECIO EN MERCADOLIBRE
+  // AHORA), un monto en Bs no frena. Solo si pasa su prueba (IA_AJUSTES_PREG).
+  if (MONTO.test(b.respuesta) && !(AJUSTES_PREG && v2 && b.verificacion === 'ok' && !/aproximad/i.test(b.respuesta))) m.push('Da un monto en bolívares o un estimado: lo confirma una persona')
   if (MUCHAS.test(pregunta)) m.push('Pide muchas unidades: lo coordina una persona')
   if (POSVENTA.test(pregunta)) m.push(MOTIVO_POSVENTA)
   if (DIVISA.test(pregunta)) m.push('Pregunta precio en divisa: lo contesta una persona')

@@ -4,6 +4,7 @@
 // busca cada una en los mismos datos que vio la IA; si alguna no está escrita, o falta contestar una parte, el borrador
 // baja a confianza "baja" (lo revisa una persona y nunca saldría solo). Solo se verifican los de confianza alta/media.
 import { llamarClaude, MODELO_SIMPLE, type LlamadaIA } from '@/lib/ia'
+import { AJUSTES_2212, AJUSTES_PREG, AJUSTES_VERIF_MENSAJE, AJUSTES_VERIF_PREGUNTA } from '@/lib/iaAjustes'
 
 const SISTEMA = `Verificas un BORRADOR de respuesta a una pregunta de MercadoLibre Venezuela antes de que se publique solo, sin que lo revise una persona. Tu trabajo es encontrar cualquier cosa afirmada que NO esté escrita en los DATOS.
 
@@ -133,7 +134,7 @@ async function verificarV3(datos: string, pregunta: string, borrador: string, mo
   const { resultado: r, uso, modelo } = await llamarClaude<{
     afirmaciones?: { afirmacion: string; donde: string; respaldada: boolean; tipo?: string }[]; principal_sin_contestar?: boolean; que_falta?: string
   }>({
-    para: 'Preguntas: verificador', sistema: SISTEMA + SISTEMA_V2_EXTRA + SISTEMA_V3_EXTRA, herramienta: HERRAMIENTA_V3, modelo: modeloV, maxTokens: 900,
+    para: 'Preguntas: verificador', sistema: SISTEMA + SISTEMA_V2_EXTRA + SISTEMA_V3_EXTRA + (AJUSTES_PREG ? AJUSTES_VERIF_PREGUNTA : ''), herramienta: HERRAMIENTA_V3, modelo: modeloV, maxTokens: 900,
     contenido: `DATOS:\n${datos}\n\n────────\nPREGUNTA: ${pregunta}\n\nBORRADOR A VERIFICAR:\n${borrador}`,
   })
   if (!esLista(r.afirmaciones)) return { ok: false, motivo: 'El verificador no respondió bien: lo revisa una persona', llamada: { modelo, uso } }
@@ -230,7 +231,7 @@ export async function verificarMensaje(datos: string, comprador: string, borrado
     afirmaciones?: { afirmacion: string; donde: string; respaldada: boolean; tipo?: string }[]; principal_sin_contestar?: boolean; que_falta?: string
     no_encaja?: string | null
   }>({
-    para: 'Mensajes: verificador', sistema: SISTEMA_MENSAJE + SISTEMA_MENSAJE_ENCAJE + SISTEMA_MENSAJE_FIN, herramienta: HERRAMIENTA_MENSAJE, modelo: modeloV, maxTokens: 900,
+    para: 'Mensajes: verificador', sistema: SISTEMA_MENSAJE + SISTEMA_MENSAJE_ENCAJE + (AJUSTES_2212 ? AJUSTES_VERIF_MENSAJE : '') + SISTEMA_MENSAJE_FIN, herramienta: HERRAMIENTA_MENSAJE, modelo: modeloV, maxTokens: 900,
     contenido: `DATOS:\n${datos}\n\n────────\nLO ÚLTIMO QUE ESCRIBIÓ EL COMPRADOR: ${comprador || '(solo mandó un adjunto)'}\n\nBORRADOR A VERIFICAR:\n${borrador}`,
   })
   if (!esLista(r.afirmaciones)) return { ok: false, motivo: 'El verificador no respondió bien: lo revisa una persona', llamada: { modelo, uso } }

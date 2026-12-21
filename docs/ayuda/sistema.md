@@ -437,6 +437,17 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
   compra): si el comprador pide retirar, la IA le confirma que se puede, le recuerda la opción de envío y le da ese
   contacto, copiado exacto. **En Preguntas nunca da teléfonos** (son públicas): sigue diciendo que al comprar recibe
   los datos.
+- **Mejoras de la IA en Mensajes (22-12-2026, para todos):** todas las empresas usan la misma IA de Mensajes, con el
+  control de calidad completo (un segundo repaso revisa cada respuesta antes de mandarla y corrige las que tienen un
+  problema de forma). Además:
+  - **El día de envío lo calcula el sistema** con la hora de corte y los días de despacho de Mi IA → Despacho: a «listo
+    el pago» o «ya llené el formulario» contesta con el día concreto («sale mañana martes»). Si cerca hay un feriado o
+    los días no se entienden, no da día. Por ahora solo Venezuela.
+  - **Lo que tu equipo ya prometió en el chat manda:** si alguien ya le dijo «sale el lunes», la IA respeta ese día; si
+    ya pasó y no consta el despacho, te lo deja a ti.
+  - **A un «gracias» u «ok»** contesta solo una frase corta.
+  - Un aviso de pago de una venta que MercadoLibre ya muestra pagada ya no se frena (sí se frena si habla de un pago
+    aparte: embalaje, diferencia, divisas, otro banco).
 - **Para encender la IA en Mensajes hacen falta 3 datos más** (Preguntas no los pide): **Datos para pagar** (o «No, los
   mando yo»), **Embalaje** (Sí o No) y, si hay retiro en persona, **el contacto para el retiro**. Si ya la tenías
   encendida no se apaga: Mi IA muestra «Para la IA en Mensajes falta…» con **Completarlo →** hasta que los llenes.

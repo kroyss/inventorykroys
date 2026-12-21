@@ -9,6 +9,7 @@
 import type { Pool } from 'pg'
 import { borradorMensaje, FORM_TRABADO, OTRA_COMPRA, type Intencion, type OpcionesMensaje, type TemaPendiente } from '@/lib/mensajesIA'
 import { verificarMensaje } from '@/lib/verificadorIA'
+import { AJUSTES_2212, PAGADA_EN_ML, PAGO_APARTE } from '@/lib/iaAjustes'
 import type { LlamadaIA } from '@/lib/ia'
 import { textoPlano } from '@/lib/mensajesML'
 import { costoDe, cupoIA, registrarUso, iaConfigurada } from '@/lib/ia'
@@ -204,6 +205,8 @@ const ARREGLABLE_MSG = /^(Confianza (baja|media)|La IA no propuso respuesta|Dice
 export const CORREGIR_MENSAJES = false
 export const mensajeCorregible = (motivos: string[]) => motivos.length > 0 && motivos.every(m => ARREGLABLE_MSG.test(m))
 
+/** 22-12: '1' = esta empresa vuelve a la versión anterior de Mensajes (interruptor de emergencia, sin subir código). */
+export const CLAVE_V1 = 'mensajes_ia_v1'
 /** Lo llama el cron cada minuto. `cliente` = no es la propietaria (solo encendido y con créditos). */
 export async function procesarMensajesIA(db: Pool, country: string, conInventario: boolean, cliente = false, empresaId = 0) {
   if (!iaConfigurada()) return null
@@ -237,6 +240,7 @@ export async function procesarMensajesIA(db: Pool, country: string, conInventari
   const frenos = real ? await leerFrenos(db) : null
   let listos = 0, errores = 0, enviadas = 0, escapes = 0
   const tono = leerMiIA(mi?.value)?.tono
+  const v1 = cliente && (await db.query(`SELECT 1 FROM app_settings WHERE key = $1 AND value = '1'`, [CLAVE_V1])).rows.length > 0
   for (const r of rows) {
     try {
       // 28-11: «ok», «gracias», «agradecido» → texto fijo sin IA (o nada si ya nos despedimos). Solo en modo real y dentro
@@ -252,9 +256,11 @@ export async function procesarMensajesIA(db: Pool, country: string, conInventari
         if (k) { enviadas += k.enviada; listos++; continue }
       }
       // 21-11 (el dueño: «hazlo y a producción para mi equipo»): la propietaria usa Mensajes v2 (preguntas previas,
-      // ejemplos por paso, verificador, corrector, frenos de forma y acuses con nota). Los clientes siguen como antes.
-      if (!cliente) {
-        const x = await procesarV2(db, r, country, conInventario, persona, tono, frenos, real, todo)
+      // ejemplos por paso, verificador, corrector, frenos de forma y acuses con nota).
+      // 22-12 (el dueño, medido con 408 casos: clientes de ~45 % a ~61 % solos y frena errores que la v1 mandaba): TODOS
+      // usan la v2. Interruptor por empresa para volver a la anterior sin subir código: app_settings 'mensajes_ia_v1' = '1'.
+      if (!cliente || !v1) {
+        const x = await procesarV2(db, r, country, conInventario, persona, tono, frenos, real, todo, cliente)
         enviadas += x.enviada; escapes += x.escape; listos++
         continue
       }
@@ -433,7 +439,10 @@ const ROBOT = /no est[aá] en (mis|los|nuestros) datos|seg[uú]n (los|mis) datos
 const DICE_PAGADO = /ya est[aá] pagad|compra (ya )?(est[aá] )?pagad|su pago (ya )?(figura|aparece|est[aá] registrad|qued[oó] registrad|est[aá] en mercado ?env)|pago ya (est[aá] )?(registrad|en mercado ?env|figura|aparece)/i
 // «ya realizo el pago», «ahorita le transfiero» = VA a pagar (en Venezuela «ya realizo» suele ser «ahora lo hago»): no hay
 // nada que acusar todavía.
-const VA_A_PAGAR = /ya (le )?(realizo|hago|pago|transfiero|deposito)\b|ahorita (le )?(pago|transfiero|hago|realizo)|voy a (pagar|transferir|hacer el pago|realizar el pago)|en un (rato|momento) (le )?(pago|transfiero)/i
+const VA_A_PAGAR = /ya (le )?(realizo|hago|pago|transfiero|deposito)\b|ahorita (le )?(pago|transfiero|hago|realizo)|voy a (pagar|transferir|hacer el pago|realizar el pago)|en un (rato|momento) (le )?(pago|transfiero)|en breve|m[aá]s tarde|apenas (pague|pueda)|cuando (pague|pueda)|diferencia|c[oó]mo (puedo|hago|le) (pag|transf|complet)/i
+// 22-12: «sale el lunes, como le indicamos» solo vale si el vendedor ya dio un día (si no, la IA lo inventa).
+const COMO_DIJIMOS = /,? (tal )?como (se )?(le|te|lo) (indicamos|dijimos|comentamos|informamos|indic[oó])/i
+const DIA_DICHO = /\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|ma[nñ]ana|hoy|d[ií]a h[aá]bil)\b/i
 const PROMETE = /\ble (compartimos|enviamos|mandamos|pasamos|env[ií]o|comparto|mando|paso)\b[^.]{0,40}(contacto|n[uú]mero|tel[eé]fono|foto|link|enlace|whats)/i
 const LLEGADA = /(tarda|tardan|demora|demoran|llega|llegan|llegar[ií]a|recibe|recibir[ií]a)\b[^.]{0,50}\b(\d+|uno|dos|tres|cuatro|cinco)\s*(a|-|y|o)?\s*(\d+|dos|tres|cuatro|cinco)?\s*d[ií]as|normalmente (tarda|llega|demora)/i
 const LLEGADA_DIAS = /\b\d+\s*(a|-|y)?\s*\d*\s*d[ií]as/i
@@ -545,9 +554,9 @@ export async function textosHasta(db: Pool, pack: string, hasta: string) {
 
 type FilaMensaje = { id: string; pack_id: string; conexion_id: number; mensaje_at: Date | string; seller: string | number }
 const NL = '\n'
-/** Un mensaje del automático con la v2 (solo la propietaria). Guarda, deja notas, envía y usa la frase de escape igual que antes. */
+/** Un mensaje del automático con la v2 (desde el 22-12, todas las empresas). Guarda, deja notas, envía y usa la frase de escape igual que antes. */
 async function procesarV2(db: Pool, r: FilaMensaje, country: string, conInventario: boolean, persona: string[],
-  tono: { saludo?: string; despedida?: string } | undefined, frenos: Awaited<ReturnType<typeof leerFrenos>> | null, real: boolean, todo: boolean) {
+  tono: { saludo?: string; despedida?: string } | undefined, frenos: Awaited<ReturnType<typeof leerFrenos>> | null, real: boolean, todo: boolean, cliente = false) {
   let comprador = '', vendedor = ''
   const textos = async () => {
     const { rows: msgs } = await db.query(`SELECT propio, texto FROM ml_mensajes WHERE pack_id = $1 ORDER BY fecha DESC LIMIT 10`, [r.pack_id])
@@ -559,7 +568,8 @@ async function procesarV2(db: Pool, r: FilaMensaje, country: string, conInventar
   const e = await evaluarMensajeV2(db, { conexionId: r.conexion_id, seller: Number(r.seller), pack: r.pack_id, country, conInventario,
     comprador, persona, vendedor, mensajeAt: new Date(r.mensaje_at).toISOString(), tono, textos })
   const b = e.b, motivos = [...e.motivos]
-  await registrarUso(db, 'simulacion', e.llamadas, null)
+  // Clientes: 1 crédito por mensaje, igual que antes (todas las llamadas de la v2 van en una sola fila de ia_uso).
+  await registrarUso(db, cliente ? 'mensajes' : 'simulacion', e.llamadas, null)
   let topeOHorario: string[] = []
   if (frenos) {
     const { rows: [cv] } = await db.query(`SELECT comprador_id::text FROM ml_conversaciones WHERE pack_id = $1`, [r.pack_id])
@@ -659,6 +669,9 @@ export async function evaluarMensajeV2(db: Pool, a: { conexionId: number; seller
   const pedidoAnotado = await hayPedidoAnotado(db, a.pack, a.mensajeAt)
   const evaluar = async (b: BorradorV2) => {
     llamadas.push({ modelo: b.modelo, uso: b.uso })
+    // 22-12 (2ª prueba): «como le indicamos» solo si el vendedor ya habló de un día en la conversación; si no, se quita.
+    if (AJUSTES_2212 && b.respuesta && COMO_DIJIMOS.test(b.respuesta) && !DIA_DICHO.test(textoPlano(a.vendedor)))
+      b.respuesta = b.respuesta.replace(COMO_DIJIMOS, '')
     // 21-11: un monto que cuadra con el TOTAL de la venta o con el embalaje de Mi IA tampoco es inventado.
     const montosOk = b.contexto.split('\n').filter(l => /^(TOTAL DE LA VENTA|- Embalaje OPCIONAL)/.test(l)).join('\n')
     let m = motivosMensaje(b, a.comprador, a.persona, `${a.vendedor}\n${montosOk}`)
@@ -667,6 +680,8 @@ export async function evaluarMensajeV2(db: Pool, a: { conexionId: number; seller
     // 06-12: o la IA entendió que pide los datos («necesito el pago móvil para concretar») y no que ya pagó.
     const pideDatos = PIDE_DATOS.test(a.comprador) || (!!b.intenciones?.includes('pide_datos_pago') && !b.intenciones.includes('avisa_pago'))
     if (pideDatos && /Datos para pagar \(cópialos EXACTOS/.test(b.contexto)) m = m.filter(x => !x.startsWith('Habla de un pago'))
+    // 22-12: avisa que pagó la compra o llenó el formulario y ML ya la muestra pagada → no frena por eso.
+    if (AJUSTES_2212 && PAGADA_EN_ML.test(b.contexto) && !PAGO_APARTE.test(textoPlano(a.comprador))) m = m.filter(x => !x.startsWith('Habla de un pago'))
     // Nunca dar un pago aparte por recibido o confirmado (eso lo hace una persona viendo la cuenta).
     // 23-11: el comprobante que no pudo subir a MercadoEnvíos (la IA le manda la guía del vendedor) y el «ya pagué 3» de una
     // compra por debajo del mínimo (la IA le dice que vuelva a ofertar) los contesta la IA; el pago queda anotado en la venta.

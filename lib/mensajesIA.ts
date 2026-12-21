@@ -13,6 +13,8 @@ import { mlFetch } from '@/lib/ml'
 import { sinEnteraVieja } from '@/lib/vinculoEntero'
 import { fichasActivas } from '@/lib/fichasIA'
 import { COUNTRY_TZ } from '@/lib/tz'
+import { AJUSTES_2212, AJUSTES_MENSAJE } from '@/lib/iaAjustes'
+import { lineaDiaDespacho } from '@/lib/diaDespacho'
 import { contextoFotos, fichaDeAtributos, lineasFotos, type FotoML } from '@/lib/fotosIA'
 
 // 23-11 (marcas Mal del dueño): «en la dirección no me deja avanzar», «no se termina de enviar el formulario», «no pude
@@ -282,6 +284,12 @@ export async function borradorMensaje(db: Pool, conexionId: number, sellerId: nu
   // Hoy (07-11): para decir el día de envío según los días de despacho de las POLÍTICAS.
   const tz = COUNTRY_TZ[country as 'VE' | 'CO'] ?? COUNTRY_TZ.VE
   L.push(`\nHOY: ${new Intl.DateTimeFormat('es-VE', { timeZone: tz, weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(hasta ? new Date(hasta) : new Date())}`)
+  // 22-12: el día de despacho lo calcula el sistema (lib/diaDespacho.ts) con HOY y Mi IA → Despacho; null = no se da.
+  if (AJUSTES_2212) {
+    const { rows: [mi] } = await db.query(`SELECT value FROM app_settings WHERE key = $1`, [MI_IA_KEY])
+    const linea = lineaDiaDespacho(leerMiIA(mi?.value)?.despacho, country, tz, hasta ? new Date(hasta) : new Date())
+    if (linea) L.push(linea)
+  }
   if (opciones.preguntasPrevias) {
     const tope = hasta ? new Date(Date.parse(hasta) + 1000).toISOString() : new Date().toISOString()
     const { rows: previas } = await db.query(
@@ -302,7 +310,7 @@ export async function borradorMensaje(db: Pool, conexionId: number, sellerId: nu
 
   // 08-11 (el dueño): Haiku 5.5 escribe los mensajes (antes Sonnet, ~20× más caro). Un reintento si falla.
   if (correccion) L.push(`\n────────\nTU BORRADOR ANTERIOR:\n${correccion.anterior || '(vacío)'}\n\nPOR QUÉ NO SE ENVIÓ:\n- ${correccion.problemas.join('\n- ')}`)
-  const llamar = () => llamarClaude<BorradorMensaje>({ para: correccion ? 'Mensajes: corrector' : 'Mensajes: respuesta', sistema: SISTEMA + (correccion ? CORRECCION_MENSAJE : ''), contenido: L.join('\n'), herramienta: HERRAMIENTA, modelo: MODELO_SIMPLE })
+  const llamar = () => llamarClaude<BorradorMensaje>({ para: correccion ? 'Mensajes: corrector' : 'Mensajes: respuesta', sistema: SISTEMA + (AJUSTES_2212 ? AJUSTES_MENSAJE : '') + (correccion ? CORRECCION_MENSAJE : ''), contenido: L.join('\n'), herramienta: HERRAMIENTA, modelo: MODELO_SIMPLE })
   const { resultado: b, uso, modelo } = await llamar().catch(() => llamar())
   return {
     respuesta: String(b.respuesta ?? '').trim().slice(0, 350),
