@@ -62,6 +62,9 @@ export async function GET(req: NextRequest) {
      WHERE e.is_active AND 'preguntas' = ANY(e.modulos) AND ${SQL_CUENTA_SINCRONIZA} ORDER BY e.id`)
   const resultado: Record<number, unknown> = {}
   const sincronizadas: typeof todas = []
+  // 21-12 (el dueño): una cuenta VENCIDA (solo se sigue leyendo por el margen de pago) y sin uso hace más de DIAS_INACTIVA días
+  // no gasta las lecturas pesadas de ML (stock, promociones, catálogo): si alguien vuelve a entrar o paga, se retoman solas.
+  const conLecturasPesadas = (x: { habilitada?: boolean; inactiva?: boolean }) => !!x.habilitada || !x.inactiva
   // Cada empresa con conEmpresa (se devuelve la conexión al terminar con ESA empresa), NUNCA dbEmpresa:
   // dbEmpresa la retiene hasta el final del request y con más empresas que conexiones del pool (10)
   // el cron se quedaba esperando una que nunca llegaba y bloqueaba la app entera (13-10, 18 empresas).
@@ -166,7 +169,7 @@ export async function GET(req: NextRequest) {
       console.error('[prueba automatizaciones cerrada]', err instanceof Error ? err.message : err)
       errorAuto('sistema', err, null)
     }
-    for (const e of sincronizadas.filter(x => x.stock)) {
+    for (const e of sincronizadas.filter(x => x.stock && conLecturasPesadas(x))) {
       try {
         await conEmpresa(e.id, e.country as Country, db => revisarStockPendiente(db))
       } catch (err) {
@@ -235,7 +238,7 @@ export async function GET(req: NextRequest) {
     // Promociones (migración 097): campañas nuevas de ML cada 6 h, empresas de VE con Promociones (prendido a mano, o
     // incluido con el Inventario o el Inventario Básico: 03-12, antes solo con los dos marcados = solo SolucionesMC).
     // De ahí sale el aviso por Telegram de campaña nueva o por cerrar.
-    for (const e of sincronizadas.filter(x => x.promociones && x.country === 'VE')) {
+    for (const e of sincronizadas.filter(x => x.promociones && x.country === 'VE' && conLecturasPesadas(x))) {
       try {
         const r = await conEmpresa(e.id, e.country as Country, db => vigilarCampanas(db))
         if (r?.nuevas) console.log('[promociones]', e.id, r)
@@ -271,8 +274,10 @@ export async function GET(req: NextRequest) {
       try {
         await conEmpresa(e.id, e.country as Country, async db => {
           const { rows: cuentas } = await db.query(`SELECT id FROM ml_conexiones WHERE estado = 'activa' ORDER BY id`)
-          for (const c of cuentas) await actualizarCatalogo(db, c.id)
-          await importarHistorial(db)
+          if (conLecturasPesadas(e)) {
+            for (const c of cuentas) await actualizarCatalogo(db, c.id)
+            await importarHistorial(db)
+          }
           if (iaConfigurada() && e.habilitada) await generarFichasPendientes(db)   // gasta IA: solo al día
           // 20-12 (mig 230): cuentas donde ML solo deja crear notas → una vez al día, ¿ya volvió a dejar editar?
           await probarNotasSoloCrear(db).catch(err => { console.error('[notas ML] prueba diaria', e.id, err instanceof Error ? err.message : err); errorAuto('sistema', err, e.id) })
