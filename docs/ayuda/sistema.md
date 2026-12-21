@@ -792,7 +792,7 @@ Lo que vendiste en los últimos 30 días y se **agotó** o está **por agotarse*
   sigue siendo lo que se agota. Al abrirlo, cada una dice «Llegó mercancía hace … · OC-…», se activa como siempre o con
   **Ahora no** sale hasta la próxima entrada. **Ver en Mis publicaciones →** abre el filtro «Para activar» (cada variante
   y cada cuenta como está en ML).
-- **Revisar ya:** con **↻ Actualizar** (arriba, junto a Novedades), línea Publicaciones y stock (se puede cada 10 minutos). Además se revisa sola cada hora.
+- **Revisar ya:** con **↻ Actualizar** (arriba, junto a Novedades), línea Publicaciones y stock (relee si pasaron 2 minutos). Además se revisa sola cada hora.
 - Si la empresa lleva Inventario, cada fila muestra cuánto tienes en inventario y un botón «usar» para ponerlo
   como stock nuevo, y arriba el botón **Comparar con inventario →**: aquí ves **lo que dice MercadoLibre**; compararlo
   con tu inventario y arreglarlo en un clic está en **Publicaciones → Stock vs inventario** (dos pantallas a propósito).
@@ -1350,8 +1350,8 @@ al volver a entrar. Solo guías ZOOM (TEALCA aún no da acceso a su rastreo). Es
 usarlo entre imprimir y cerrar.
 Muestra los paquetes que **salen hoy** (las guías impresas de la jornada abierta, sin las que están en espera o canceladas
 ni las reimpresiones) **en el orden de las ventas**, con comprador, venta, guía, productos (la cantidad de 2 o más en negro)
-y la nota. Al armar cada paquete tocas el cuadro de la izquierda y queda **Empacado** con tu usuario y la hora (tocarlo otra
-vez lo desmarca). Si hay algo que revisar (falta un producto, una inconsistencia en la venta), tocas el **botón naranja**
+y la nota. Al armar cada paquete tocas el cuadro de la izquierda y queda **Empacado** con tu usuario y la hora de Venezuela (tocarlo otra
+vez lo desmarca; un segundo toque seguido, en menos de 2 segundos, no desmarca: así un doble toque en el celular no la quita). Si hay algo que revisar (falta un producto, una inconsistencia en la venta), tocas el **botón naranja**
 (debajo del verde): toda la fila queda naranja como **Con novedad**; la nota es opcional (**+ Nota**). Tocar otra vez el
 botón activo lo desmarca. Las compras del **mismo
 comprador** salen juntas en un recuadro amarillo («2 compras de …, revisa si van en un solo paquete») y cada una dice

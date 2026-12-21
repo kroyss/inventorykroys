@@ -40,8 +40,12 @@ export function IconoLista({ className = 'h-[18px] w-[18px]' }: { className?: st
   )
 }
 
-const hora = (s: string) => new Date(s).toLocaleTimeString('es-VE', { hour: 'numeric', minute: '2-digit' })
-const fechaHora = (s: string) => new Date(s).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit' })
+// 21-12: en hora de Venezuela (Despachos es VE), no la del navegador: desde Colombia salía una hora menos.
+const hora = (s: string) => new Date(s).toLocaleTimeString('es-VE', { timeZone: 'America/Caracas', hour: 'numeric', minute: '2-digit' })
+const fechaHora = (s: string) => new Date(s).toLocaleString('es-VE', { timeZone: 'America/Caracas', day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit' })
+/** 21-12: un segundo toque a menos de esto de haber marcado NO desmarca (doble toque en el celular marcaba y desmarcaba). */
+const DOBLE_TOQUE_MS = 2000
+const ahora = () => Date.now()   // solo en los toques (el lint lo confunde con el render)
 const transportista = (p: Paquete) => p.carrier === 'AGENCIA' ? (p.agencia ?? 'Agencia') : p.carrier
 
 export default function PasarLista({ inicial, jornadaId = null }: { inicial: DatosLista | null; jornadaId?: string | null }) {
@@ -80,7 +84,10 @@ export default function PasarLista({ inicial, jornadaId = null }: { inicial: Dat
     return () => { clearInterval(t); if (primera) clearTimeout(primera) }
   }, [cargar, inicial])
 
+  const marcadoEn = useRef(new Map<number, number>())
   const marcar = async (p: Paquete, estado: Estado, nota?: string) => {
+    const antes = marcadoEn.current.get(p.id)
+    if (estado === null && antes && ahora() - antes < DOBLE_TOQUE_MS) return false
     setGuardando(p.id); setError(null)
     try {
       const res = await fetch('/api/despachos/lista', {
@@ -89,6 +96,7 @@ export default function PasarLista({ inicial, jornadaId = null }: { inicial: Dat
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) { setError(body.error ?? 'No se guardó la marca. Vuelve a intentar.'); return false }
+      if (estado) marcadoEn.current.set(p.id, ahora()); else marcadoEn.current.delete(p.id)
       setData(d => d && { ...d, paquetes: d.paquetes.map(x => x.id === p.id
         ? { ...x, lista_estado: body.lista_estado, lista_nota: body.lista_nota, lista_at: body.lista_at, lista_por: body.lista_por } : x) })
       return true
