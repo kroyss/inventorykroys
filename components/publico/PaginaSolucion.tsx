@@ -97,7 +97,7 @@ export function PaginaSolucion({ s }: { s: Solucion }) {
             <div className="mt-3 divide-y divide-neutral-100">
               {s.preguntas.map(x => (
                 <details key={x.p} className="group py-3">
-                  <summary className="cursor-pointer list-none text-sm font-medium text-neutral-900">
+                  <summary className="flex min-h-11 items-center cursor-pointer list-none text-sm font-medium text-neutral-900">
                     <span className="mr-2 inline-block text-lime-600 transition group-open:rotate-90">›</span>{x.p}
                   </summary>
                   <p className="mt-2 pl-5 text-sm leading-relaxed text-neutral-600">{x.r}</p>
