@@ -16,8 +16,7 @@ interface Vacacion {
   problemas: { item_id: string; titulo: string | null; mensaje: string | null }[]
 }
 interface Datos { cuentas: { id: number; nickname: string; activas: number; preguntas: number; con_full: boolean }[]; vacaciones: Vacacion[] }
-interface Full { full: number; pausar: number; conDeposito: number; sinLeer: number; muestra: { up: string; titulo: string; cantidad: number } | null }
-type Deposito = 'dejar' | 'cero' | 'pausar'
+interface Full { full: number; pausar: number; conDeposito: number; sinLeer: number }
 
 const n0 = (n: number) => n.toLocaleString('es-VE')
 const pubs = (n: number) => `${n0(n)} publicaci${n === 1 ? 'ón' : 'ones'}`
@@ -79,9 +78,9 @@ function FechaHora({ valor, onCambio, tz }: { valor: string; onCambio: (v: strin
     </span>
   )
 }
-const textoFull = (f: Full | 'mal' | undefined, deposito: boolean) => !f ? 'Revisando cuáles están en Full…'
+const textoFull = (f: Full | 'mal' | undefined) => !f ? 'Revisando cuáles están en Full…'
   : f === 'mal' ? 'No se pudo revisar cuáles están en Full; se vuelve a mirar al pausar.'
-  : `${n0(f.full + (deposito ? 0 : f.conDeposito))} en Full siguen activas · ${n0(f.pausar + (deposito ? f.conDeposito : 0))} se pausan${f.sinLeer ? ` · ${n0(f.sinLeer)} sin poder revisar` : ''}`
+  : `${n0(f.pausar)} se pausan · ${n0(f.full + f.conDeposito)} en Full siguen activas${f.conDeposito ? `, ${n0(f.conDeposito)} con tu depósito en 0` : ''}${f.sinLeer ? ` · ${n0(f.sinLeer)} sin poder revisar` : ''}`
 const completa = (v: string) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)
 
 function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio }: {
@@ -97,8 +96,6 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
   const preguntas = elegidas.reduce((s, c) => s + c.preguntas, 0)
   // [CO] Las de Full las despacha MercadoLibre: siguen activas. Se lee de ML al abrir para decirlo antes de confirmar.
   const [pausarFull, setPausarFull] = useState(false)
-  const [deposito, setDeposito] = useState<Deposito>('dejar')   // qué hacer con las de Full que también tienen stock en su depósito
-  const pausarDeposito = deposito === 'pausar'
   const [full, setFull] = useState<Record<number, Full | 'mal'>>({})
   const conFull = cuentas.filter(c => c.con_full).map(c => c.id).join(',')
   useEffect(() => {
@@ -113,12 +110,11 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
     })()
     return () => { vivo = false }
   }, [conFull])
-  const conDeposito = elegidas.reduce((s, c) => { const f = full[c.id]; return s + (f && f !== 'mal' ? f.conDeposito : 0) }, 0)
-  const aPausar = elegidas.reduce((s, c) => { const f = full[c.id]; return s + (f && f !== 'mal' && !pausarFull ? f.pausar + (deposito !== 'dejar' ? f.conDeposito : 0) : c.activas) }, 0)
+  const aPausar = elegidas.reduce((s, c) => { const f = full[c.id]; return s + (f && f !== 'mal' && !pausarFull ? f.pausar + f.conDeposito : c.activas) }, 0)
   const cerrar = () => { if (!enviando) onCerrar() }
   const empezar = async () => {
     setEnviando(true); setError(null)
-    try { setRes(await mandar({ accion: 'iniciar', cuentas: elegidas.map(c => c.id), regreso: programar ? regreso : null, pausarFull, deposito })); onCambio() }
+    try { setRes(await mandar({ accion: 'iniciar', cuentas: elegidas.map(c => c.id), regreso: programar ? regreso : null, pausarFull })); onCambio() }
     catch (e) { setError((e as Error).message) }
     setEnviando(false)
   }
@@ -135,7 +131,7 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
         falla ? <div className="space-y-3 text-sm text-neutral-600"><p>No se pudieron cargar tus cuentas.</p><button type="button" onClick={onReintentar} className="btn-secondary !px-3 !py-1.5">Reintentar</button></div>
           : <div className="h-24 animate-pulse rounded-lg bg-neutral-100" />
       ) : <>
-        <p className="text-sm text-neutral-600">{conFull ? 'Pausa las publicaciones activas que despachas tú y las recuerda; las que están en Full siguen vendiendo.' : 'Pausa todas las publicaciones que están activas ahora y las recuerda.'} Cuando vuelvas se reactivan <b className="font-medium text-neutral-800">solo esas</b>: las que ya tenías pausadas siguen pausadas.</p>
+        <p className="text-sm text-neutral-600">{conFull ? 'Pausa tus publicaciones activas y las recuerda.' : 'Pausa todas las publicaciones que están activas ahora y las recuerda.'} Cuando vuelvas se reactivan <b className="font-medium text-neutral-800">solo esas</b>: las que ya tenías pausadas siguen pausadas.</p>
         <fieldset className="space-y-1.5">
           <legend className="mb-1 text-sm font-medium text-neutral-800">Cuentas</legend>
           {cuentas.map(c => (
@@ -143,28 +139,23 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
               <input type="checkbox" checked={!fuera.has(c.id)} onChange={() => setFuera(s => { const n = new Set(s); if (n.has(c.id)) n.delete(c.id); else n.add(c.id); return n })} />
               <span className="min-w-0 flex-1 truncate">{c.nickname}</span>
               <span className="num text-xs text-neutral-500">{n0(c.activas)} activa{c.activas === 1 ? '' : 's'}</span>
-              {c.con_full && !pausarFull && <span className="basis-full pl-6 text-xs text-neutral-500">{textoFull(full[c.id], pausarDeposito)}</span>}
+              {c.con_full && !pausarFull && <span className="basis-full pl-6 text-xs text-neutral-500">{textoFull(full[c.id])}</span>}
             </label>
           ))}
-          {conDeposito > 0 && !pausarFull && (
-            <div role="radiogroup" aria-label="Las de Full con stock en tu depósito" className="space-y-1.5 rounded-lg bg-neutral-50 px-3 py-2 text-sm">
-              <p className="text-neutral-800">{n0(conDeposito)} de Full también tienen stock en tu depósito<span className="block text-xs text-neutral-500">Te puede caer una venta para despachar tú: por Flex o si se agota lo de Full.</span></p>
-              {([['dejar', 'Dejarlas como están', null], ['cero', 'Poner mi depósito en 0', 'Venden solo lo que está en Full. Al volver se repone lo que había.'], ['pausar', 'Pausarlas', null]] as const).map(([k, t, ayuda]) => (
-                <label key={k} className="flex cursor-pointer items-start gap-2">
-                  <input type="radio" name="deposito" className="mt-0.5" checked={deposito === k} onChange={() => setDeposito(k)} data-uso={`vacaciones_deposito_${k}`} />
-                  <span>{t}{ayuda && <span className="block text-xs text-neutral-500">{ayuda}</span>}</span>
-                </label>
-              ))}
-              {deposito === 'cero' && <ProbarUna cuentas={elegidas} full={full} />}
-            </div>
-          )}
-          {conFull && (
-            <label className="flex cursor-pointer items-start gap-2 px-1 pt-1 text-sm">
-              <input type="checkbox" className="mt-0.5" checked={pausarFull} onChange={() => setPausarFull(x => !x)} data-uso="vacaciones_pausar_full" />
-              <span>Pausar también las de Full<span className="block text-xs text-neutral-500">Normalmente no hace falta: las despacha MercadoLibre.</span></span>
-            </label>
-          )}
         </fieldset>
+        {conFull && (
+          <fieldset className="space-y-2 text-sm">
+            <legend className="mb-1 font-medium text-neutral-800">¿Qué quieres pausar?</legend>
+            <label className="flex cursor-pointer items-start gap-2">
+              <input type="radio" name="que" className="mt-0.5" checked={!pausarFull} onChange={() => setPausarFull(false)} data-uso="vacaciones_solo_mio" />
+              <span>Solo lo que despacho yo<span className="block text-xs text-neutral-500">Las de Full siguen vendiendo lo que está en Full y tu depósito pasa a 0. Al volver se reactiva y se repone todo como estaba.</span></span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-2">
+              <input type="radio" name="que" className="mt-0.5" checked={pausarFull} onChange={() => setPausarFull(true)} data-uso="vacaciones_pausar_full" />
+              <span>Todo, también las de Full<span className="block text-xs text-neutral-500">Se pausan todas las activas y no se toca ningún stock. Al volver se reactivan las mismas.</span></span>
+            </label>
+          </fieldset>
+        )}
         <fieldset className="space-y-2 text-sm">
           <legend className="mb-1 font-medium text-neutral-800">¿Cuándo vuelves?</legend>
           <label className="flex cursor-pointer items-center gap-2"><input type="radio" name="regreso" checked={!programar} onChange={() => setProgramar(false)} /> Las reactivo yo, cuando quiera</label>
@@ -186,32 +177,11 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
         <div className="flex justify-end gap-2">
           <button type="button" onClick={cerrar} disabled={enviando} className="btn-secondary !px-3 !py-1.5">Cancelar</button>
           <button type="button" onClick={empezar} disabled={enviando || !elegidas.length || (programar && !completa(regreso))} data-uso="vacaciones_empezar" className="btn-primary text-sm disabled:opacity-50">
-            {enviando ? 'Leyendo tus activas…' : conFull && !pausarFull ? 'Pausar las que despacho yo' : 'Pausar todo'}
+            {enviando ? 'Leyendo tus activas…' : conFull && !pausarFull ? 'Pausar lo que despacho yo' : 'Pausar todo'}
           </button>
         </div>
       </>}
     </Ventana>
-  )
-}
-
-/** [CO] Antes de hacerlo con todas: pone en 0 el depósito de una sola y lo repone enseguida. */
-function ProbarUna({ cuentas, full }: { cuentas: Datos['cuentas']; full: Record<number, Full | 'mal'> }) {
-  const [estado, setEstado] = useState<null | 'probando' | { ok: boolean; texto: string }>(null)
-  const c = cuentas.find(x => { const f = full[x.id]; return f && f !== 'mal' && f.muestra })
-  const f = c && full[c.id]
-  const m = f && f !== 'mal' ? f.muestra : null
-  if (!c || !m) return null
-  const probar = async () => {
-    setEstado('probando')
-    try { const r = await mandar({ accion: 'probar', cuenta: c.id, up: m.up }); setEstado({ ok: r.ok, texto: r.ok ? r.detalle : r.error }) }
-    catch (e) { setEstado({ ok: false, texto: (e as Error).message }) }
-  }
-  return (
-    <div className="space-y-1 border-t border-neutral-200 pt-2">
-      <button type="button" onClick={probar} disabled={estado === 'probando'} data-uso="vacaciones_probar_una" className="btn-secondary !px-3 !py-1.5 text-sm disabled:opacity-50">{estado === 'probando' ? 'Probando…' : 'Probar con una'}</button>
-      <p className="text-xs text-neutral-500">{m.titulo} ({c.nickname}): {n0(m.cantidad)} u. en tu depósito → 0 → {n0(m.cantidad)}.</p>
-      {estado && estado !== 'probando' && <p role="status" className={`text-sm ${estado.ok ? 'text-emerald-800' : 'text-red-700'}`}>{estado.ok ? '✓' : '✗'} {estado.texto}</p>}
-    </div>
   )
 }
 

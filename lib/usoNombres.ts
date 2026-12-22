@@ -43,11 +43,8 @@ export const BOTONES_USO: Record<string, string> = {
   vacaciones_abrir: 'Modo vacaciones: abrir',
   vacaciones_empezar: 'Modo vacaciones: Pausar todo',
   vacaciones_volver: 'Modo vacaciones: Reactivar ahora',
-  vacaciones_deposito_dejar: 'Modo vacaciones: dejar las de Full con depósito',
-  vacaciones_deposito_cero: 'Modo vacaciones: poner mi depósito en 0',
-  vacaciones_deposito_pausar: 'Modo vacaciones: pausar las de Full con depósito',
-  vacaciones_probar_una: 'Modo vacaciones: Probar el depósito con una',
-  vacaciones_pausar_full: 'Modo vacaciones: Pausar también las de Full',
+  vacaciones_solo_mio: 'Modo vacaciones: solo lo que despacho yo',
+  vacaciones_pausar_full: 'Modo vacaciones: todo, también las de Full',
   vacaciones_programar: 'Modo vacaciones: programar o cambiar el regreso',
   vacaciones_reintentar: 'Modo vacaciones: Reintentar las que fallaron',
 }

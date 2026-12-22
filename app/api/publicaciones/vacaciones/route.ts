@@ -4,23 +4,20 @@ import { sesionVacaciones } from '@/lib/preguntasSesion'
 import { apiError } from '@/lib/apiError'
 import { activasDe, cerrarVacaciones, iniciarVacaciones, reintentarVacaciones, volverVacaciones } from '@/lib/vacacionesML'
 import { cuentaConFull, repartirFull } from '@/lib/fullCO'
-import { probarDeposito } from '@/lib/depositoFull'
 
 // Modo vacaciones (22-12, mig 235, lib/vacacionesML.ts). Permiso: editar publicaciones.
 //   GET  → cada cuenta conectada (activas según el catálogo, preguntas sin responder) y sus vacaciones en curso o
 //          recién terminadas sin ver, con lo que no se pudo. Todas las cuentas, también las ocultas con los ojos.
 //          ?full=<cuenta> [CO]: lee de ML cuántas siguen activas por estar en Full y cuántas se pausan.
-//          y una muestra para «Probar con una» (depósito en 0 y de vuelta, mig 239).
 //   POST → iniciar · volver · programar (poner, cambiar o quitar la fecha) · reintentar · visto
 const HORA = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, 'Fecha no válida')
 const id = z.number().int().positive()
 const Body = z.discriminatedUnion('accion', [
-  z.object({ accion: z.literal('iniciar'), cuentas: z.array(id).min(1, 'Elige al menos una cuenta').max(50), regreso: HORA.nullable(), pausarFull: z.boolean().optional(), deposito: z.enum(['dejar', 'cero', 'pausar']).optional() }),
+  z.object({ accion: z.literal('iniciar'), cuentas: z.array(id).min(1, 'Elige al menos una cuenta').max(50), regreso: HORA.nullable(), pausarFull: z.boolean().optional() }),
   z.object({ accion: z.literal('volver'), id }),
   z.object({ accion: z.literal('programar'), id, regreso: HORA.nullable() }),
   z.object({ accion: z.literal('reintentar'), id }),
   z.object({ accion: z.literal('visto'), id }),
-  z.object({ accion: z.literal('probar'), cuenta: id, up: z.string().regex(/^[A-Z0-9]{5,30}$/) }),
 ])
 
 export async function GET(req: NextRequest) {
@@ -32,9 +29,7 @@ export async function GET(req: NextRequest) {
       const { rows: [c] } = await s.db.query(`SELECT id, ml_user_id FROM ml_conexiones WHERE id = $1 AND estado = 'activa'`, [Number(pedida) || 0])
       if (!c || !await cuentaConFull(s.db, c.id)) return NextResponse.json({ error: 'Esa cuenta no tiene Full' }, { status: 404 })
       const r = await repartirFull(s.db, c.id, await activasDe(s.db, c.id, c.ml_user_id), true)
-      return NextResponse.json({ full: r.full.length, pausar: r.pausar.length, conDeposito: r.conDeposito.length, sinLeer: r.sinLeer.length,
-        // La de menos unidades que además tiene stock en Full: así no se queda sin vender ni un segundo.
-        muestra: r.depositos.filter(d => d.enFull > 0).sort((a, b) => a.cantidad - b.cantidad)[0] ?? null })
+      return NextResponse.json({ full: r.full.length, pausar: r.pausar.length, conDeposito: r.conDeposito.length, sinLeer: r.sinLeer.length })
     }
     await cerrarVacaciones(s.db)
     const { rows: cuentas } = await s.db.query(
@@ -88,9 +83,9 @@ export async function POST(req: NextRequest) {
           if (!items.length) { errores.push({ cuenta: c.nickname, error: 'No tiene publicaciones activas' }); continue }
           // [CO] Las de Full las despacha ML: siguen activas, salvo que haya pedido pausarlas también. VE: todas a pausar.
           const f = b.pausarFull ? { full: [], conDeposito: [], pausar: items, sinLeer: [], depositos: [] }
-            : await repartirFull(s.db, c.id, items, b.deposito === 'pausar' || b.deposito === 'cero')
-          // Las de Full con stock también en su depósito: se pausan, o siguen activas con ese depósito en 0.
-          const cero = !b.pausarFull && b.deposito === 'cero' ? f.depositos : null
+            : await repartirFull(s.db, c.id, items, true)
+          // Las de Full con stock también en su depósito siguen activas con ese depósito en 0 (mig 239): nada le cae a él.
+          const cero = b.pausarFull || !await cuentaConFull(s.db, c.id) ? null : f.depositos   // VE: siempre null
           const pausar = cero ? f.pausar : [...f.pausar, ...f.conDeposito]
           const siguen = f.full.length + (cero ? f.conDeposito.length : 0)
           if (!pausar.length && !cero?.length) {
@@ -98,7 +93,7 @@ export async function POST(req: NextRequest) {
               : 'Todas sus activas están en Full: no hay nada que pausar' })
             continue
           }
-          const v = await iniciarVacaciones(s.db, c, pausar, b.regreso, usuario, { activas: siguen, pausar: !!b.pausarFull, deposito: b.deposito === 'pausar', sinLeer: f.sinLeer, cero })
+          const v = await iniciarVacaciones(s.db, c, pausar, b.regreso, usuario, { activas: siguen, pausar: !!b.pausarFull, deposito: false, sinLeer: f.sinLeer, cero })
           hechas.push({ cuenta: c.nickname, total: v.total, full: siguen, sinLeer: f.sinLeer.length, depositos: cero?.length ?? 0 })
         } catch (e) {
           console.error('[vacaciones iniciar]', c.nickname, e)
@@ -113,13 +108,6 @@ export async function POST(req: NextRequest) {
       const { rowCount } = await s.db.query(
         `UPDATE ml_vacaciones SET regreso_at = $2::timestamp::timestamptz WHERE id = $1 AND estado = 'activa'`, [b.id, b.regreso])
       return rowCount ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'Estas vacaciones ya terminaron o ya se están reactivando' }, { status: 409 })
-    }
-    if (b.accion === 'probar') {
-      const { rows: [c] } = await s.db.query(
-        `SELECT k.id, EXISTS (SELECT 1 FROM ml_vacaciones v WHERE v.conexion_id = k.id AND v.estado <> 'terminada') AS ya FROM ml_conexiones k WHERE k.id = $1 AND k.estado = 'activa'`, [b.cuenta])
-      if (!c || !await cuentaConFull(s.db, c.id)) return NextResponse.json({ error: 'Esa cuenta no tiene Full' }, { status: 404 })
-      if (c.ya) return NextResponse.json({ error: 'La cuenta está en modo vacaciones: prueba cuando vuelvas' }, { status: 409 })
-      return NextResponse.json(await probarDeposito(s.db, c.id, b.up, usuario))
     }
     if (b.accion === 'visto') {
       await s.db.query(`UPDATE ml_vacaciones SET visto_at = NOW() WHERE id = $1 AND estado = 'terminada'`, [b.id])
