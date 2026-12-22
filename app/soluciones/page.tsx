@@ -123,7 +123,7 @@ export default function SolucionesPage() {
           <div className="mt-4 divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-white">
             {PREGUNTAS.map(x => (
               <details key={x.p} className="group px-5 py-4">
-                <summary className="cursor-pointer list-none font-medium text-neutral-900">
+                <summary className="flex min-h-11 items-center cursor-pointer list-none font-medium text-neutral-900">
                   <span className="mr-2 inline-block text-lime-600 transition group-open:rotate-90">›</span>{x.p}
                 </summary>
                 <p className="mt-2 pl-5 text-sm leading-relaxed text-neutral-700">{x.r}</p>
