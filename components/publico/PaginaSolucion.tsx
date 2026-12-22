@@ -2,31 +2,16 @@ import { GUIAS } from '@/lib/guias'
 import { SOLUCIONES, type Solucion } from '@/lib/soluciones'
 import { APP, JsonLd, ldMigas, ldPreguntas, TELEGRAM } from '@/lib/seo'
 import { Cabecera, Pie, Bloques } from '@/components/publico/Marco'
+import Escena from '@/components/publico/Escenas'
 
 // Una página de /soluciones (19-12-2026). Mismo estilo que /como-funciona: portada oscura, lo que hace con su
-// captura (cuenta Demo), el detalle, lo que no hace, preguntas, guías relacionadas y las otras soluciones.
+// ilustración (Escenas; sin pantallas reales), el detalle, lo que no hace, preguntas, guías relacionadas y las otras soluciones.
 
 const check = 'M20 6 9 17l-5-5'
 const equis = 'M18 6 6 18M6 6l12 12'
 function Icono({ d, className = 'h-4 w-4' }: { d: string; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-  )
-}
-
-/** Captura con su WebP (la mitad de peso) y el PNG de respaldo. */
-export function Captura({ img, alt }: { img: string; alt: string }) {
-  return (
-    <figure className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
-      <div className="flex gap-1.5 border-b border-neutral-100 px-3 py-2" aria-hidden="true">
-        <span className="h-2.5 w-2.5 rounded-full bg-neutral-200" /><span className="h-2.5 w-2.5 rounded-full bg-neutral-200" /><span className="h-2.5 w-2.5 rounded-full bg-neutral-200" />
-      </div>
-      <picture>
-        <source srcSet={img.replace(/\.png$/, '.webp')} type="image/webp" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img} alt={alt} width={1360} height={860} loading="lazy" decoding="async" className="block h-auto w-full" />
-      </picture>
-    </figure>
   )
 }
 
@@ -70,7 +55,7 @@ export function PaginaSolucion({ s }: { s: Solucion }) {
               </li>
             ))}
           </ul>
-          <Captura img={s.img} alt={`${s.nombre} en El Comerciante Digital`} />
+          <Escena id={s.escena} />
         </section>
 
         <div className="max-w-3xl space-y-10">

@@ -7,7 +7,7 @@ import { dbGlobal } from '@/lib/db'
 import { metaPublica, JsonLd, ldOrganizacion } from '@/lib/seo'
 import { cifrasPublicas } from '@/lib/cifrasPublicas'
 import Contador from '@/components/publico/Contador'
-import ChatEjemplo from '@/components/publico/ChatEjemplo'
+import Escena, { type EscenaId } from '@/components/publico/Escenas'
 import DemoPortada from '@/components/publico/DemoPortada'
 import BotonFijo from '@/components/publico/BotonFijo'
 
@@ -53,14 +53,13 @@ function Icono({ d, className = 'h-5 w-5' }: { d: string; className?: string }) 
   )
 }
 
-// Antes y ahora. `a` = su sección en /como-funciona. Capturas de la cuenta Demo; la de Preguntas es una conversación de
-// ejemplo hecha aquí mismo.
-const CAMBIOS: { t: string; antes: string; ahora: string; img?: string; alt?: string; zoom?: string; a: string }[] = [
-  { t: 'Tus pagos llegan solos', a: 'pagos-me', img: '/manual/automatizaciones/pagosme', alt: 'Pagos MercadoEnvíos con el pago, el comprobante y la guía de cada venta', zoom: 'max-sm:-top-[117%]',
+// Antes y ahora. `a` = su sección en /como-funciona. Sin pantallas reales: ilustraciones (Escenas).
+const CAMBIOS: { t: string; antes: string; ahora: string; escena: EscenaId; a: string }[] = [
+  { t: 'Tus pagos llegan solos', a: 'pagos-me', escena: 'pagos',
     antes: 'Entrabas al portal a buscar cada pago y cada comprobante.', ahora: 'El pago, el comprobante y la guía de cada venta te esperan en una lista. Tú solo confirmas.' },
-  { t: 'Nadie se queda sin respuesta', a: 'preguntas',
+  { t: 'Nadie se queda sin respuesta', a: 'preguntas', escena: 'preguntas',
     antes: 'Respondías de noche, o perdías la venta.', ahora: 'La IA responde con los datos de tu negocio. Tú decides cuándo está encendida.' },
-  { t: 'Cada comprador recibe su guía', a: 'reportador', img: '/manual/automatizaciones/reportador', alt: 'Reportador con las guías listas para enviar a cada comprador', zoom: 'max-sm:-top-[73%]',
+  { t: 'Cada comprador recibe su guía', a: 'reportador', escena: 'guia',
     antes: 'Copiabas y pegabas los números de guía, uno por uno.', ahora: 'Se le escribe a cada comprador por MercadoLibre, aunque cierres la pantalla.' },
 ]
 const TAMBIEN = [
@@ -153,22 +152,14 @@ export default async function InicioPage() {
           <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-neutral-900 [text-wrap:balance] sm:text-4xl">Lo que te quitaba el día, ahora se hace solo.</h2>
           <div className="mt-8 space-y-12 sm:mt-12 sm:space-y-16">
             {CAMBIOS.map((c, i) => (
-              <div key={c.t} className={`grid items-center gap-6 lg:gap-12 ${i % 2 ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]'}`}>
+              <div key={c.t} className={`grid items-center gap-6 lg:gap-12 ${i % 2 ? 'lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]'}`}>
                 <div className={i % 2 ? 'lg:order-last' : ''}>
                   <h3 className="text-2xl font-semibold tracking-tight text-neutral-900">{c.t}</h3>
                   <p className="mt-3 leading-relaxed text-neutral-500"><b className="font-semibold text-neutral-600">Antes:</b> {c.antes}</p>
                   <p className="mt-2 leading-relaxed text-neutral-900"><b className="font-semibold text-lime-700">Ahora:</b> {c.ahora}</p>
                   <a href={`/como-funciona#${c.a}`} className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-lime-700 hover:text-lime-800">Ver cómo funciona <span aria-hidden="true">→</span></a>
                 </div>
-                {c.img ? (
-                  <picture className="relative block overflow-hidden rounded-2xl max-sm:aspect-[4/3] border border-neutral-200 bg-white shadow-lg shadow-neutral-900/5">
-                    <source srcSet={`${c.img}.webp`} type="image/webp" />
-
-                    <img src={`${c.img}.png`} alt={c.alt} width={1360} height={860} loading="lazy" decoding="async" className={`block h-auto w-full max-sm:absolute max-sm:-left-[12%] max-sm:w-[283%] max-sm:max-w-none ${c.zoom ?? ''}`} />
-                  </picture>
-                ) : (
-                  <ChatEjemplo />
-                )}
+                <Escena id={c.escena} />
               </div>
             ))}
           </div>

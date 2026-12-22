@@ -1,3 +1,4 @@
+import type { EscenaId } from '@/components/publico/Escenas'
 import type { Bloque } from '@/lib/guias'
 import { CREDITOS_PRUEBA, CUOTAS_IA, CUENTAS_INCLUIDAS, ESCALONES } from '@/lib/planes'
 import { MODO_COMPLETO, INVENTARIO_BASICO } from '@/lib/modoCompleto'
@@ -25,8 +26,8 @@ export interface Solucion {
   bajada: string
   /** Desde qué plan (texto corto). */
   plan: string
-  /** Captura de la cuenta Demo (public/manual/…; con su .webp al lado). */
-  img: string
+  /** Ilustración (components/publico/Escenas.tsx); 22-12: sin pantallas reales en lo público. */
+  escena: EscenaId
   puntos: Punto[]
   secciones: { h: string; b: Bloque[] }[]
   noHace: string[]
@@ -46,7 +47,7 @@ export const SOLUCIONES: Solucion[] = [
     h1: 'IA para MercadoLibre Venezuela que responde con los datos de tu negocio',
     bajada: 'Responde sola las preguntas y los mensajes que sabe contestar, a cualquier hora, y te deja a ti lo dudoso. Hecha para vender en Venezuela: tasa BCV, ZOOM y TEALCA, retiro y pago.',
     plan: `Responde sola desde Automatizaciones · ${precio('automatizaciones')}/mes`,
-    img: '/manual/automatizaciones/preguntas.png',
+    escena: 'preguntas',
     puntos: [
       { t: 'Responde con lo tuyo', d: 'Lee la publicación y lo que cargas en «Mi IA»: cómo despachas, cómo cobras, garantía, horarios y retiro. No inventa lo que no está.' },
       { t: 'Una segunda revisión', d: 'Antes de enviar, otra revisión busca cada dato de la respuesta en la publicación. Si algo no está escrito, no sale sola: te avisa qué revisar.' },
@@ -101,7 +102,7 @@ export const SOLUCIONES: Solucion[] = [
     h1: 'Despachos ZOOM y TEALCA sin errores para tus ventas de MercadoLibre',
     bajada: 'Etiquetas con lo que va en cada paquete, el manifiesto del día, la guía avisada a cada comprador y el estado de tus envíos ZOOM, todo en un solo lugar.',
     plan: `Desde Esencial · ${precio('esencial')}/mes · Venezuela`,
-    img: '/manual/automatizaciones/despachos.png',
+    escena: 'etiqueta',
     puntos: [
       { t: 'Etiquetas que dicen qué va', d: 'Cada etiqueta de MercadoEnvíos con los productos, la cantidad y la nota del paquete. Si van 2 o más unidades, la cantidad sale bien grande.' },
       { t: 'A4 o impresora térmica', d: '4 etiquetas por hoja A4, o una por etiqueta en impresora térmica de 10 × 15 cm.' },
@@ -141,7 +142,7 @@ export const SOLUCIONES: Solucion[] = [
     h1: 'Inventario conectado a MercadoLibre, sin cuaderno ni Excel',
     bajada: 'Tu stock real, tus ventas de MercadoLibre y las de tienda o WhatsApp, tus compras y la ganancia de cada venta, al día y en un solo lugar.',
     plan: `Completo desde ${precio('completo')}/mes · Básico con Automatizaciones`,
-    img: '/manual/inventario/inventario.png',
+    escena: 'inventario',
     puntos: MODO_COMPLETO.slice(0, 4).map(([t, d]) => ({ t, d: d.charAt(0).toUpperCase() + d.slice(1) })),
     secciones: [
       { h: 'Todo lo que trae el Inventario Completo', b: [
@@ -176,7 +177,7 @@ export const SOLUCIONES: Solucion[] = [
     h1: 'Pagos de MercadoEnvíos verificados en minutos',
     bajada: 'Los pagos y comprobantes de tus ventas llegan solos desde el portal de MercadoEnvíos. Los verificas uno tras otro y las guías pasan directo a despachos.',
     plan: `Desde Automatizaciones · ${precio('automatizaciones')}/mes · Venezuela`,
-    img: '/manual/automatizaciones/pagosme.png',
+    escena: 'pagos',
     puntos: [
       { t: 'Pagos y comprobantes solos', d: 'Se traen desde el portal de MercadoEnvíos, de todas tus cuentas, sin entrar orden por orden.' },
       { t: 'Verificas de corrido', d: 'Un pago tras otro, con su comprobante a la vista.' },

@@ -3,16 +3,15 @@ import { CREDITOS_PRUEBA, CUENTAS_INCLUIDAS } from '@/lib/planes'
 import { metaPublica, JsonLd, ldMigas, ldPreguntas, APP, TELEGRAM, REDES } from '@/lib/seo'
 import { ETIQUETA_INVENTARIO, INVENTARIO_BASICO, TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
 import BotonFijo from '@/components/publico/BotonFijo'
-import ChatEjemplo from '@/components/publico/ChatEjemplo'
+import Escena, { type EscenaId } from '@/components/publico/Escenas'
 import NavPartes from '@/components/publico/NavPartes'
-import Recorte, { type Zona } from '@/components/publico/Recorte'
 
 // «Cómo funciona» (02-12-2026, posicionamiento web; pedido del dueño: UNA sola página que explique el sistema, en vez
 // de una por servicio). Mismo estilo que /inicio y /precios. Textos sacados del manual (docs/ayuda/sistema.md) y de
-// lib/planes.ts: nada que el sistema no haga. Capturas = las del manual (cuenta Demo, public/manual/).
+// lib/planes.ts: nada que el sistema no haga. Sin pantallas reales: ilustraciones (Escenas).
 // Sin login (proxy.ts: "como-funciona$"); en la raíz la deja pasar nginx (snippets/ecd_seo.conf).
 // 22-12 (el dueño: «mejora sustancial»): contado como el recorrido de UNA venta (6 momentos) y después lo del negocio;
-// lo principal a la vista (`corto`) y el resto en «Ver más detalles»; índice fijo arriba; capturas recortadas (Recorte).
+// lo principal a la vista (`corto`) y el resto en «Ver más detalles»; índice fijo arriba; ilustraciones de una misma venta (Escenas).
 // La portada y precios enlazan a cada sección por su id (#preguntas, #pagos-me, #inventario, #radar…).
 
 export const metadata = metaPublica({
@@ -38,10 +37,10 @@ function Icono({ d, className = 'h-5 w-5' }: { d: string; className?: string }) 
   )
 }
 
-interface Modulo { id: string; t: string; nav: string; momento?: string; plan: string; d: string; corto: string[]; x: string[]; img?: string; m?: Zona; z?: Zona; nota?: string }
+interface Modulo { id: string; t: string; nav: string; momento?: string; plan: string; d: string; corto: string[]; x: string[]; escena?: EscenaId; nota?: string }
 
 const MODULOS: Modulo[] = [
-  { id: 'preguntas', t: 'Preguntas con IA', nav: 'Preguntas', momento: 'Te preguntan', plan: 'Desde Esencial · responde sola en Automatizaciones',
+  { id: 'preguntas', escena: 'preguntas', t: 'Preguntas con IA', nav: 'Preguntas', momento: 'Te preguntan', plan: 'Desde Esencial · responde sola en Automatizaciones',
     d: 'Todas las preguntas sin responder de todas tus cuentas, en una sola lista.',
     corto: ['La IA propone la respuesta y revisa cada dato en tu publicación', 'Si la enciendes, responde sola lo que sabe y te deja lo dudoso'],
     x: [
@@ -50,7 +49,7 @@ const MODULOS: Modulo[] = [
       'Antes de mostrarla, una segunda revisión busca cada dato en la publicación; si algo no está escrito, te avisa qué revisar',
       'Respuestas automáticas: la IA responde sola lo que sabe y te deja a ti lo dudoso (la prendes tú; usa créditos de IA)',
     ], },
-  { id: 'pagos-me', t: 'Pagos MercadoEnvíos', nav: 'Pagos', momento: 'Te pagan', plan: 'Desde Automatizaciones · Venezuela',
+  { id: 'pagos-me', escena: 'pagos', t: 'Pagos MercadoEnvíos', nav: 'Pagos', momento: 'Te pagan', plan: 'Desde Automatizaciones · Venezuela',
     d: 'Los pagos de MercadoEnvíos llegan solos, con su comprobante, y las guías también.',
     corto: ['El pago y su comprobante llegan solos', 'Los compruebas con el estado de cuenta de tu banco'],
     x: [
@@ -59,8 +58,8 @@ const MODULOS: Modulo[] = [
       'Comprobación con el estado de cuenta de tu banco',
       'Las guías pasan directo a Despachos',
     ],
-    img: '/manual/automatizaciones/pagosme', m: [60, 425, 480, 360], z: [56, 376, 760, 480] },
-  { id: 'despachos', t: 'Guías ZOOM y TEALCA', nav: 'Guías', momento: 'Despachas', plan: 'Desde Esencial · Venezuela',
+    },
+  { id: 'despachos', escena: 'etiqueta', t: 'Guías ZOOM y TEALCA', nav: 'Guías', momento: 'Despachas', plan: 'Desde Esencial · Venezuela',
     d: 'Imprime las etiquetas de MercadoEnvíos con lo que va en cada paquete y arma el manifiesto del día.',
     corto: ['Etiquetas con los productos de cada paquete', 'El manifiesto del día, al cerrar la jornada'],
     x: [
@@ -68,16 +67,16 @@ const MODULOS: Modulo[] = [
       'Cada etiqueta con los productos, la cantidad y la nota del paquete; si van 2 o más unidades, la cantidad sale bien grande para no equivocarte',
       'El manifiesto al cerrar la jornada',
     ],
-    img: '/manual/automatizaciones/despachos', m: [56, 466, 520, 300], z: [56, 466, 760, 310] },
-  { id: 'reportador', t: 'Reporte de guías', nav: 'Reporte', momento: 'Avisas la guía', plan: 'Desde Esencial · Venezuela',
+    },
+  { id: 'reportador', escena: 'guia', t: 'Reporte de guías', nav: 'Reporte', momento: 'Avisas la guía', plan: 'Desde Esencial · Venezuela',
     d: 'Le escribe a cada comprador su número de guía por MercadoLibre, después de cerrar la jornada.',
     corto: ['Revisas el mensaje una vez y sale para cada comprador', 'No le repite la guía a nadie'],
     x: [
       'Tú revisas el mensaje una vez y el sistema lo manda a cada comprador',
       'Antes de cada envío revisa la conversación para no repetirle la guía a nadie',
     ],
-    img: '/manual/automatizaciones/reportador', m: [60, 262, 500, 340], z: [56, 262, 760, 500] },
-  { id: 'mensajes', t: 'Mensajes', nav: 'Mensajes', momento: 'Te escriben', plan: 'Desde Esencial · con IA en Automatizaciones',
+    },
+  { id: 'mensajes', escena: 'mensajes', t: 'Mensajes', nav: 'Mensajes', momento: 'Te escriben', plan: 'Desde Esencial · con IA en Automatizaciones',
     d: 'Los mensajes de tus ventas, de todas tus cuentas, para que ninguno quede sin respuesta.',
     corto: ['Ves la compra y la guía junto a cada conversación', 'Respuestas rápidas y, desde Automatizaciones, con IA'],
     x: [
@@ -85,8 +84,8 @@ const MODULOS: Modulo[] = [
       'Respuestas rápidas guardadas y, desde Automatizaciones, respuestas con IA',
       'Mensaje al comprador nuevo y recordatorio de pago, si los prendes',
     ],
-    img: '/manual/automatizaciones/mensajes', m: [56, 250, 496, 372], z: [56, 250, 496, 440] },
-  { id: 'calificaciones', t: 'Calificaciones', nav: 'Calificaciones', momento: 'Calificas', plan: 'Desde Esencial',
+    },
+  { id: 'calificaciones', escena: 'calificar', t: 'Calificaciones', nav: 'Calificaciones', momento: 'Calificas', plan: 'Desde Esencial',
     d: 'Tus ventas sin calificar, cruzadas con el sistema para saber cuáles se concretaron.',
     corto: ['El sistema sabe cuáles se concretaron por tus guías', 'Calificas muchas de una vez'],
     x: [
@@ -94,8 +93,8 @@ const MODULOS: Modulo[] = [
       'Calificas en lote, sin abrir venta por venta',
       'Tu reputación a la vista',
     ],
-    img: '/manual/automatizaciones/calificaciones', m: [764, 256, 540, 400], z: [444, 256, 860, 520] },
-  { id: 'stock', t: 'Stock y avisos por Telegram', nav: 'Stock', plan: 'Desde Esencial',
+    },
+  { id: 'stock', escena: 'stock', t: 'Stock y avisos por Telegram', nav: 'Stock', plan: 'Desde Esencial',
     d: 'Lo que vendiste y se agotó o está por agotarse en MercadoLibre, y avisos de lo que MercadoLibre no te avisa.',
     corto: ['Ves lo agotado y lo que está por agotarse, por variante', 'Te avisa por Telegram'],
     x: [
@@ -103,13 +102,13 @@ const MODULOS: Modulo[] = [
       'Reactivas publicaciones pausadas en lote',
       'Avisos en tu Telegram: pregunta sin responder, cuenta desconectada y más; cada persona del equipo elige los suyos',
     ],
-    img: '/manual/automatizaciones/stock', m: [60, 205, 560, 400], z: [56, 205, 720, 420] },
-  { id: 'inventario', t: 'Inventario', nav: 'Inventario', plan: ETIQUETA_INVENTARIO,
+    },
+  { id: 'inventario', escena: 'inventario', t: 'Inventario', nav: 'Inventario', plan: ETIQUETA_INVENTARIO,
     d: 'Tu stock, tus ventas y tus ganancias al día, sin cuaderno ni Excel.',
     corto: ['Tu stock real, sincronizado con MercadoLibre', 'La ganancia real de cada venta', 'Qué reponer y cuánto'],
     x: [...TITULOS_MODO_COMPLETO],   // 05-12: la lista única del Modo Completo (lib/modoCompleto.ts)
     nota: `Con Automatizaciones ya tienes el Inventario Básico: ${INVENTARIO_BASICO.split(': ')[1]}. Lo de arriba es el Completo.`,
-    img: '/manual/inventario/inventario', m: [56, 268, 560, 410], z: [56, 268, 760, 500] },
+    },
   { id: 'radar', t: 'Radar de Oportunidades', nav: 'Radar', plan: 'Gratis en Automatizaciones y Completo · o aparte',
     d: 'Qué se vende en MercadoLibre Venezuela, a qué precio real y qué está creciendo.',
     corto: ['Lo más vendido, categoría por categoría', 'Tendencias validadas con Google Trends', 'Competencia y señales de demanda'],
@@ -189,7 +188,7 @@ export default function ComoFuncionaPage() {
             {!m.momento && MODULOS[n - 1]?.momento && (
               <h2 className="mb-10 border-t border-neutral-200 pt-12 text-3xl font-semibold tracking-tight text-neutral-900 [text-wrap:balance] sm:mb-14 sm:pt-16 sm:text-4xl">Y lo que sostiene tu negocio</h2>
             )}
-            <div className={`grid gap-6 lg:items-center lg:gap-12 ${n % 2 ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]'}`}>
+            <div className={`grid gap-6 lg:items-center lg:gap-12 ${n % 2 ? 'lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]'}`}>
               <div className={n % 2 ? 'lg:order-last' : ''}>
                 {m.momento && (
                   <p className="flex items-center gap-2.5 text-sm font-semibold text-neutral-900">
@@ -217,10 +216,9 @@ export default function ComoFuncionaPage() {
                 )}
                 <p className={`mt-3 text-sm text-neutral-500 ${m.id === 'radar' ? '' : 'hidden sm:block'}`}>{m.plan}</p>
               </div>
-              {m.img && m.m && m.z ? <Recorte img={m.img} alt={`${m.t} en El Comerciante Digital (cuenta de demostración)`} m={m.m} d={m.z} />
-                : m.id === 'preguntas' ? <ChatEjemplo />
+              {m.escena ? <Escena id={m.escena} />
                 : (
-                  <div className="rounded-3xl bg-neutral-950 p-6 text-white sm:p-10">
+                  <div className="flex flex-col items-start justify-center rounded-3xl bg-neutral-950 p-6 text-white sm:min-h-[27rem] sm:p-10">
                     <p className="text-2xl font-semibold tracking-tight [text-wrap:balance] sm:text-3xl">Busca qué vender antes de comprar mercancía.</p>
                     <p className="mt-2 text-sm text-neutral-300">{m.nota}</p>
                     <a href={RADAR_REGISTRO} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl border border-lime-400/60 px-5 py-2.5 text-sm font-semibold text-lime-400 transition hover:bg-lime-400/10">Probar el Radar gratis</a>
