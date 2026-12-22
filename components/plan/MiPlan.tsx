@@ -313,13 +313,13 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
                   </dl>
                 )}
                 <p className="text-sm text-neutral-600">1 crédito = 1 respuesta de la IA (pregunta o mensaje). Los que compras <b>no vencen</b>.</p>
-                <div className="grid gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {RECARGAS_IA.map((r, i) => (
                     <button key={r.creditos} type="button" onClick={() => setPaquete(i)}
                       className={`text-left rounded-lg border px-3 py-2 ${paquete === i ? 'border-sky-400 bg-sky-50' : 'border-neutral-200 hover:border-neutral-300'}`}>
                       <p className="text-sm font-semibold num">{r.creditos.toLocaleString('de-DE')} créditos</p>
                       <p className="text-sm num">{fmtUsd(r.precio)}</p>
-                      <p className="text-xs text-neutral-500">{fmtUsd(r2(r.precio / r.creditos * 100))} cada 100</p>
+                      <p className="text-xs text-neutral-500">${(r.precio / r.creditos).toLocaleString('de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} por crédito</p>
                     </button>
                   ))}
                 </div>

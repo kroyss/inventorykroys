@@ -107,11 +107,12 @@ export const CREDITOS_PRUEBA = 500
  *  todos; al aprobar el pago se prende Inventario (modulosDelPlan). La prueba de 15 días sigue siendo a mano (Plataforma). */
 export const PLANES_PROXIMAMENTE: readonly string[] = []
 
-// 22-12 (el dueño): bajan de $4/$15/$35 a $3/$10/$23.
+// 22-12 (el dueño): 500 $4 · 2.000 $12 · 5.000 $25 · 10.000 $40 (nuevo). Antes $4/$15/$35 (y $3/$10/$23 unas horas).
 export const RECARGAS_IA = [
-  { creditos: 500, precio: 3 },
-  { creditos: 2000, precio: 10 },
-  { creditos: 5000, precio: 23 },
+  { creditos: 500, precio: 4 },
+  { creditos: 2000, precio: 12 },
+  { creditos: 5000, precio: 25 },
+  { creditos: 10000, precio: 40 },
 ] as const
 /** El paquete chico (el que se nombra en textos cortos). */
 export const RECARGA_IA = RECARGAS_IA[0]

@@ -227,7 +227,7 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
   - Si **mejoras el plan** a mitad de período, recibes la diferencia por los días que te quedan. Si bajas, al renovar
     recibes los del plan menor.
   - Si tu plan vence sin pago, los del plan se pierden y los guardados te esperan para cuando vuelvas.
-  - **Recargas** (no vencen): 500 por $3, 2.000 por $10, 5.000 por $23. Se compran en **Mi plan → Créditos de IA**,
+  - **Recargas** (no vencen): 500 por $4, 2.000 por $12, 5.000 por $25, 10.000 por $40. Se compran en **Mi plan → Créditos de IA**,
     igual que se paga el plan (Pago Móvil + captura); al confirmar el pago se suman a los guardados y llega aviso.
   - El contador (en Preguntas y Mensajes) dice cuántos te quedan. Cuando queda el **10%** y cuando **se acaban** sale un
     aviso arriba en el sistema y le llega un Telegram al administrador (con el botón Recargar, que abre Mi plan directo en **Créditos de IA**; si la cuenta está vencida abre en Plan,
@@ -266,7 +266,7 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
      línea por línea de dónde sale el total (precio de lista del plan, descuento, cuentas extra, Radar PRO) y su
      equivalente en bolívares: son las mismas líneas que quedan registradas en el cobro. Los **Fundadores** ven su precio
      de lista tachado y su descuento (−20% mensual, −30% trimestral), con
-     el recordatorio de que lo conservan mientras renueven a tiempo. En Créditos de IA, «cada 100» es lo que cuestan 100 créditos. El link **«¿Qué es el Radar?»** abre una ventanita con lo que es y
+     el recordatorio de que lo conservan mientras renueven a tiempo. En Créditos de IA, cada paquete dice cuánto sale cada crédito. El link **«¿Qué es el Radar?»** abre una ventanita con lo que es y
      lo que trae cada plan.
      Con un plan activo, arriba eliges **qué pagar**: **Renovar plan**, **Agregar Radar PRO** (1 mes, $6) o
      **Mejorar mi plan** (pasar a uno más caro desde hoy: pagas solo la diferencia por mes, con el mismo descuento que
