@@ -806,7 +806,7 @@ Usuarios → Permisos (no viene por defecto).
   - **«Meta está revisando la app»** (en la tarjeta de las páginas): hasta que Meta la apruebe, los mensajes de clientes
     por Instagram y Messenger no entran aquí; hay que revisarlos en esas apps.
   - **«Instagram no entrega sus mensajes»** (debajo de esa cuenta): tiene apagado el acceso. Se enciende en la app de
-    Instagram: Configuración → Mensajes y respuestas a historias → Controles de mensajes → Permitir acceso a los mensajes.
+    Instagram: Configuración → Mensajes y respuestas a historias → Solicitudes de mensajes → Permitir acceso a los mensajes.
     El aviso se quita solo a los pocos minutos.
   - **«Marketplace detenido»** (arriba, solo con el módulo Marketplace): la PC está sin sesión de Facebook, con una
     verificación pendiente, en pausa o apagada. **Resolver** lleva a Publicaciones → Marketplace → Mensajes.

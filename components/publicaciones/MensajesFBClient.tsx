@@ -587,7 +587,7 @@ function TarjetaMeta({ meta, ocupado, onDesconectar, onElegir, enChats }: {
                 {p.ig_cerrado && (
                   <p className="mt-1 text-xs text-amber-800">
                     <b className="font-medium">Instagram no entrega sus mensajes.</b> Enciéndelo en la app: Configuración → Mensajes y
-                    respuestas a historias → Controles de mensajes → Permitir acceso a los mensajes.
+                    respuestas a historias → Solicitudes de mensajes → Permitir acceso a los mensajes.
                   </p>
                 )}
               </div>
