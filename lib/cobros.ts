@@ -170,7 +170,7 @@ function mejoraDesde(o: { plan: string; escalon: number | string; ciclo: string 
 
 // ── Situación de la cuenta ("Mi plan") ───────────────────────────────────────────────────────────────────────────
 export interface CobroFila {
-  id: number; plan: string; escalon: number; ciclo: string; radar_pro: boolean; monto_usd: number; metodo: Metodo
+  id: number; plan: string; escalon: number; ciclo: string; radar_pro: boolean; monto_usd: number | null; metodo: Metodo
   tasa_bcv: number | null; monto_bs: number | null; referencia: string; fecha_pago: string; estado: 'revision' | 'aprobado' | 'rechazado'
   motivo: string | null; creado_at: string; revisado_at: string | null; tiene_comprobante: boolean; hasta: string | null; tipo: TipoCobro
 }
@@ -264,6 +264,7 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
   const proDesde = o.radar_pro_hasta && o.radar_pro_hasta >= hoy ? o.radar_pro_hasta : hoy
   const inicioPlan = [o.plan_hasta, o.estado === 'prueba' ? o.prueba_hasta : null, hoy]
     .filter((f): f is string => !!f && f >= hoy).sort().pop()!
+  const historial = (cobros as CobroFila[]).map(k => k.estado === 'revision' ? k : { ...k, monto_usd: null, monto_bs: null, tasa_bcv: null })
   return {
     organizacion: o.nombre, estado, fundador: !!o.fundador,
     plan: conPlan ? o.plan : null, escalon: conPlan ? Number(o.escalon) : null, ciclo: o.ciclo ?? null,
@@ -284,7 +285,8 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
     soloRadar: !!o.solo_radar,
     radarMes: radarMesDe(o.radar_mes_hasta, hoy),
     tasaBcv: tasa, datos,
-    ultimo: (cobros[0] as CobroFila | undefined) ?? null, anteriores: cobros.slice(1) as CobroFila[],
+    // 22-12 (el dueño): el historial no lleva montos; solo el pago que está en revisión.
+    ultimo: historial[0] ?? null, anteriores: historial.slice(1),
   }
 }
 

@@ -237,7 +237,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
       {s.ultimo && (s.ultimo.estado === 'revision' ? (
         <section className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           <p className="font-semibold">⏳ Tu pago está en revisión</p>
-          <p className="mt-1">{titulo(s.ultimo)} · {fmtUsd(s.ultimo.monto_usd)}{s.ultimo.monto_bs ? ` (${fmtBs(s.ultimo.monto_bs)})` : ''} · {METODO[s.ultimo.metodo]} ref. {s.ultimo.referencia}</p>
+          <p className="mt-1">{titulo(s.ultimo)}{s.ultimo.monto_usd != null ? ` · ${fmtUsd(s.ultimo.monto_usd)}` : ''}{s.ultimo.monto_bs ? ` (${fmtBs(s.ultimo.monto_bs)})` : ''} · {METODO[s.ultimo.metodo]} ref. {s.ultimo.referencia}</p>
           <p className="mt-1 text-xs">Lo confirmamos a mano en el banco y te avisamos. {acceso ? 'Al aprobarlo tu cuenta se reactiva sola y vuelves a entrar normal.' : 'Mientras tanto tu cuenta sigue funcionando.'}</p>
         </section>
       ) : s.ultimo.estado === 'rechazado' ? (
@@ -249,7 +249,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
       ) : (
         <section className="rounded-xl border border-lime-200 bg-lime-50 px-4 py-3 text-sm text-lime-900">
           <p className="font-semibold">✓ Pago aprobado</p>
-          <p className="mt-1">{titulo(s.ultimo)} · {fmtUsd(s.ultimo.monto_usd)} · {METODO[s.ultimo.metodo]} ref. {s.ultimo.referencia}{s.ultimo.hasta ? ` · activo hasta el ${ddmm(s.ultimo.hasta)}` : ''}</p>
+          <p className="mt-1">{titulo(s.ultimo)} · {METODO[s.ultimo.metodo]} ref. {s.ultimo.referencia}{s.ultimo.hasta ? ` · activo hasta el ${ddmm(s.ultimo.hasta)}` : ''}</p>
         </section>
       ))}
 
@@ -604,14 +604,14 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
         </div>
       )}
 
-      {/* Anteriores */}
+      {/* Anteriores. 22-12 (el dueño): sin monto; quien quiera verlo abre la captura. Tampoco viaja en la respuesta (lib/cobros.ts). */}
       {(s.anteriores.length > 0 || (s.ultimo && s.ultimo.estado !== 'revision')) && (
         <details className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm">
           <summary className="cursor-pointer text-neutral-600">Pagos anteriores</summary>
           <ul className="mt-2 space-y-1">
             {[...(s.ultimo ? [s.ultimo] : []), ...s.anteriores].map(k => (
               <li key={k.id} className="flex flex-wrap justify-between gap-2 border-b border-neutral-100 py-1 last:border-0">
-                <span>{ddmm(k.fecha_pago)} · {titulo(k)} · {fmtUsd(k.monto_usd)} · {METODO[k.metodo]} ref. {k.referencia}</span>
+                <span>{ddmm(k.fecha_pago)} · {titulo(k)} · {METODO[k.metodo]} ref. {k.referencia}</span>
                 <span className={k.estado === 'aprobado' ? 'text-lime-700' : k.estado === 'rechazado' ? 'text-red-700' : 'text-amber-700'}>
                   {k.estado === 'aprobado' ? 'Aprobado' : k.estado === 'rechazado' ? 'Rechazado' : 'En revisión'}
                   {k.tiene_comprobante && <a href={comprobante(k)} target="_blank" rel="noopener noreferrer" className="ml-2 text-sky-700 hover:underline">captura</a>}

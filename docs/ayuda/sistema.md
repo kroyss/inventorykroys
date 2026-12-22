@@ -266,7 +266,7 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
      línea por línea de dónde sale el total (precio de lista del plan, descuento, cuentas extra, Radar PRO) y su
      equivalente en bolívares: son las mismas líneas que quedan registradas en el cobro. Los **Fundadores** ven su precio
      de lista tachado y su descuento (−20% mensual, −30% trimestral), con
-     el recordatorio de que lo conservan mientras renueven a tiempo. En Créditos de IA, cada paquete dice cuánto sale cada crédito. El link **«¿Qué es el Radar?»** abre una ventanita con lo que es y
+     el recordatorio de que lo conservan mientras renueven a tiempo. Abajo, «Pagos anteriores» muestra la fecha, el plan, la referencia y el estado de cada pago; el monto se ve en la captura. En Créditos de IA, cada paquete dice cuánto sale cada crédito. El link **«¿Qué es el Radar?»** abre una ventanita con lo que es y
      lo que trae cada plan.
      Con un plan activo, arriba eliges **qué pagar**: **Renovar plan**, **Agregar Radar PRO** (1 mes, $6) o
      **Mejorar mi plan** (pasar a uno más caro desde hoy: pagas solo la diferencia por mes, con el mismo descuento que
