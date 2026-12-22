@@ -149,6 +149,11 @@ export async function cambiarEstadoML(db: Pool, item: string, estado: 'active' |
     try { await mlFetch(db, conexionId, `/items/${item}`, { method: 'PUT', body: { status: estado } }) } catch (e) { error = motivoML(e) }
     try { despues = await leerPublicacion(db, conexionId, item) } catch { /* sin releer */ }
   }
+  // 22-12: ML a veces responde error (409 «conflict») y el cambio sí quedó hecho: manda lo que se lee después.
+  if (error && despues?.estado === estado) {
+    console.warn('[estado ML] respondió error pero quedó', estado, item, error.slice(0, 160))
+    error = undefined
+  }
   const final = demo ? estado : despues?.estado ?? null
   if (!error && final && final !== estado) {
     error = estado === 'paused' ? 'MercadoLibre la sigue mostrando activa: revísala en MercadoLibre'
