@@ -105,8 +105,9 @@ export async function reportarLote(db: Pool, opciones: { simular: boolean; limit
   const { rows } = simular
     ? await db.query(baseSql, [opciones.limite, RESERVA_HORAS, excluir])
     : await db.query(
-        `UPDATE despacho_etiquetas t SET reporte_tomado_por = NULL, reporte_tomado_at = NOW()
-         FROM (${baseSql} FOR UPDATE OF e SKIP LOCKED) s
+        // WITH MATERIALIZED: se calcula una sola vez y respeta el LIMIT (ver lib/colaML.ts, 22-12).
+        `WITH s AS MATERIALIZED (${baseSql} FOR UPDATE OF e SKIP LOCKED)
+         UPDATE despacho_etiquetas t SET reporte_tomado_por = NULL, reporte_tomado_at = NOW() FROM s
          WHERE t.id = s.id
          RETURNING t.id, s.venta, s.guia, s.carrier, s.agencia, s.remitente, s.cuenta_venta, s.file_path, s.sha256, s.archivos_borrados_at, s.despachada_at`,
         [opciones.limite, RESERVA_HORAS, excluir])

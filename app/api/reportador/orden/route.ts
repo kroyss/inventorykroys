@@ -27,10 +27,11 @@ export async function GET(req: NextRequest) {
     await db.query(`UPDATE reportador_equipos SET actividad = NULL, actividad_at = NULL WHERE id = $1`, [equipo.id])
 
     const { rows: [orden] } = await db.query(
-      `UPDATE reportador_ordenes o SET estado = 'EN_CURSO', tomada_at = NOW()
-       FROM (SELECT id FROM reportador_ordenes
+      // WITH MATERIALIZED: se calcula una sola vez y respeta el LIMIT (ver lib/colaML.ts, 22-12).
+      `WITH s AS MATERIALIZED (SELECT id FROM reportador_ordenes
              WHERE equipo_id = $1 AND estado = 'PENDIENTE'
-             ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED) s
+             ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED)
+       UPDATE reportador_ordenes o SET estado = 'EN_CURSO', tomada_at = NOW() FROM s
        WHERE o.id = s.id
        RETURNING o.id, o.origen,
                  (SELECT COALESCE(u.full_name, u.username) FROM users u WHERE u.id = o.created_by) AS pedida_por`,

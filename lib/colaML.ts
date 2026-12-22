@@ -99,11 +99,14 @@ async function procesarEmpresa(db: Pool, grupos: { con: number | null; cupo: num
       const conCupo = grupos.filter(g => g.cupo > 0)
       if (!conCupo.length) return null
       const g = conCupo[turno++ % conCupo.length]
+      // 22-12: la elegida va en un WITH MATERIALIZED, que se calcula UNA vez. Como subconsulta en el FROM, según el plan
+      // que eligiera Postgres se repetía por cada fila (con SKIP LOCKED daba otra cada vez) y tomaba todas de golpe: se
+      // procesaba una y las demás quedaban «procesando» 10 minutos (Modo vacaciones de CO: 1 de 39).
       const { rows: [it] } = await db.query(
-        `UPDATE ml_pub_lote_items i SET estado = 'procesando', tomado_at = NOW()
-         FROM (SELECT i2.lote_id, i2.item_id FROM ml_pub_lote_items i2 JOIN ml_pub_lotes l ON l.id = i2.lote_id
+        `WITH x AS MATERIALIZED (SELECT i2.lote_id, i2.item_id FROM ml_pub_lote_items i2 JOIN ml_pub_lotes l ON l.id = i2.lote_id
                WHERE ${SQL_TOMABLE.replace(/\bi\./g, 'i2.')} AND i2.conexion_id IS NOT DISTINCT FROM $1
-               ORDER BY l.creado_at, i2.item_id LIMIT 1 FOR UPDATE OF i2 SKIP LOCKED) x
+               ORDER BY l.creado_at, i2.item_id LIMIT 1 FOR UPDATE OF i2 SKIP LOCKED)
+         UPDATE ml_pub_lote_items i SET estado = 'procesando', tomado_at = NOW() FROM x
          WHERE i.lote_id = x.lote_id AND i.item_id = x.item_id
          RETURNING i.lote_id::int, i.item_id, i.datos, i.intentos`, [g.con])
       if (!it) { g.cupo = 0; continue }

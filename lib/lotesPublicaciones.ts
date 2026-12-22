@@ -122,10 +122,11 @@ export function precioNuevo(actual: number, p: ParametrosPrecio, moneda: string)
 async function tomar(db: Pool, tipo: 'escribir' | 'leer') {
   await db.query(`UPDATE ml_pub_lote_items SET estado = 'pendiente', tomado_at = NULL WHERE estado = 'procesando' AND tomado_at < NOW() - INTERVAL '10 minutes'`)
   const { rows } = await db.query(
-    `UPDATE ml_pub_lote_items i SET estado = 'procesando', tomado_at = NOW()
-     FROM (SELECT i2.lote_id, i2.item_id FROM ml_pub_lote_items i2 JOIN ml_pub_lotes l ON l.id = i2.lote_id
+    // WITH MATERIALIZED: se calcula una sola vez y respeta el LIMIT (ver lib/colaML.ts, 22-12).
+    `WITH x AS MATERIALIZED (SELECT i2.lote_id, i2.item_id FROM ml_pub_lote_items i2 JOIN ml_pub_lotes l ON l.id = i2.lote_id
            WHERE i2.estado = 'pendiente' AND l.estado = 'en_curso' AND (l.tipo = 'leer') = $1
-           ORDER BY l.creado_at, i2.item_id LIMIT $2 FOR UPDATE OF i2 SKIP LOCKED) x
+           ORDER BY l.creado_at, i2.item_id LIMIT $2 FOR UPDATE OF i2 SKIP LOCKED)
+     UPDATE ml_pub_lote_items i SET estado = 'procesando', tomado_at = NOW() FROM x
      WHERE i.lote_id = x.lote_id AND i.item_id = x.item_id
      RETURNING i.lote_id::int, i.item_id, i.datos`, [tipo === 'leer', tipo === 'leer' ? POR_PASADA_LEER : POR_PASADA_ESCRIBIR])
   return rows as { lote_id: number; item_id: string; datos: Record<string, unknown> }[]
