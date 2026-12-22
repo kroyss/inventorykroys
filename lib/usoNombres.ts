@@ -4,6 +4,7 @@
 
 /** Nombre lindo de los botones con data-uso="clave" (opcional: sin nombre se muestra la clave). */
 export const BOTONES_USO: Record<string, string> = {
+  redes_marketplace_resolver: 'Redes: Resolver (Marketplace detenido)',
   pedir_cal_enviar_todas: 'Pedir calificación: Enviar las N',
   pedir_cal_confirmar: 'Pedir calificación: confirmó Enviar las N',
   pedir_cal_detener: 'Pedir calificación: Detener el envío',

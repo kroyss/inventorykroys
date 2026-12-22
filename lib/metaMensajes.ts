@@ -6,6 +6,7 @@
 import { createHmac, timingSafeEqual } from 'crypto'
 import type { Pool } from 'pg'
 import { cifrar, descifrar } from '@/lib/ml'
+import { esDemo } from '@/lib/demo'
 import { avisarMarketplace, botonMensajes, corto, esc } from '@/lib/marketplacePC'
 
 export const GRAPH = `https://graph.facebook.com/${process.env.META_GRAPH_VERSION || 'v24.0'}`
@@ -65,7 +66,11 @@ export function firmaValida(cuerpo: string, firma: string | null) {
 }
 
 // ── Conexión (varias páginas por empresa, cada una con su Instagram unido) ──────
-export interface PaginaConectada { page_id: string; nombre: string; instagram: string | null; ultimo_evento_at: string | null }
+export interface PaginaConectada {
+  page_id: string; nombre: string; instagram: string | null; ultimo_evento_at: string | null
+  /** 22-12: el Instagram tiene apagado «Permitir acceso a los mensajes» (Meta no entrega ninguno de esa cuenta). */
+  ig_cerrado: boolean
+}
 export interface PaginaElegible { id: string; nombre: string; ig_usuario: string | null; conectada: boolean }
 export interface EstadoMeta {
   configurada: boolean          // el servidor tiene la app de Meta (META_APP_ID / META_APP_SECRET)
@@ -73,6 +78,36 @@ export interface EstadoMeta {
   /** Tras «Conectar con Facebook» (hasta 1 h): las páginas de la persona, para elegir cuáles conectar. */
   elegibles: PaginaElegible[] | null
   error: string | null
+  /** 22-12: Meta todavía no aprueba la app (META_WA_EN_REVISION=1): solo entrega mensajes de personas con rol en ella. */
+  enRevision: boolean
+}
+
+// ¿El Instagram de la página tiene apagado el acceso a los mensajes? Se le pregunta a Meta y se recuerda (la pantalla se
+// refresca cada 15 s): 10 min si está bien, 1 min si está apagado, para que el aviso se vaya pronto al encenderlo.
+const SUB_IG_CERRADO = 2534041
+const accesoIg = new Map<string, { cerrado: boolean; hasta: number }>()
+const consultandoIg = new Map<string, Promise<void>>()
+async function consultarIg(pageId: string, tokenCifrado: string) {
+  let cerrado = false
+  try {
+    await graph(`${pageId}/conversations`, { token: descifrar(tokenCifrado), query: { platform: 'instagram', fields: 'id', limit: '1' } })
+  } catch (err) {
+    cerrado = err instanceof ErrorMeta && err.subcodigo === SUB_IG_CERRADO
+    if (!cerrado) console.warn('[meta] no pude revisar el acceso a mensajes de Instagram', pageId, err instanceof Error ? err.message : err)
+  }
+  accesoIg.set(pageId, { cerrado, hasta: Date.now() + (cerrado ? 60_000 : 600_000) })
+}
+/** Lo último que se sabe; si venció se vuelve a consultar sin frenar la pantalla más de `esperaMs`. */
+export async function igCerrado(pageId: string, tokenCifrado: string, esperaMs = 1200) {
+  const g = accesoIg.get(pageId)
+  if (g && g.hasta > Date.now()) return g.cerrado
+  let p = consultandoIg.get(pageId)
+  if (!p) {
+    p = consultarIg(pageId, tokenCifrado).finally(() => consultandoIg.delete(pageId))
+    consultandoIg.set(pageId, p)
+  }
+  await Promise.race([p, new Promise(r => setTimeout(r, esperaMs))])
+  return accesoIg.get(pageId)?.cerrado ?? false
 }
 
 interface CuentaMeta { id: string; name: string; access_token: string; instagram_business_account?: { id: string; username?: string } }
@@ -87,8 +122,15 @@ async function cuentas(userToken: string) {
 export async function estadoMeta(db: Pool): Promise<EstadoMeta> {
   const configurada = configMeta().lista
   const { rows } = await db.query(
-    `SELECT page_id, page_nombre AS nombre, ig_usuario AS instagram, ultimo_evento_at FROM meta_paginas ORDER BY id`)
-  const paginas = rows.map(r => ({ ...r, ultimo_evento_at: r.ultimo_evento_at ? new Date(r.ultimo_evento_at).toISOString() : null }))
+    `SELECT page_id, page_nombre, ig_usuario, ultimo_evento_at, page_token FROM meta_paginas ORDER BY id`)
+  // La Demo es la que mira el revisor de Meta: ahí no van estos avisos.
+  const demo = await esDemo(db)
+  // Campo por campo: el token de la página nunca sale del servidor.
+  const paginas: PaginaConectada[] = await Promise.all(rows.map(async r => ({
+    page_id: r.page_id, nombre: r.page_nombre, instagram: r.ig_usuario,
+    ultimo_evento_at: r.ultimo_evento_at ? new Date(r.ultimo_evento_at).toISOString() : null,
+    ig_cerrado: !demo && !!r.ig_usuario && await igCerrado(r.page_id, r.page_token),
+  })))
   const { rows: [l] } = await db.query(`SELECT user_token FROM meta_login WHERE creado_at > NOW() - INTERVAL '1 hour'`)
   let elegibles: PaginaElegible[] | null = null
   let error: string | null = null
@@ -102,7 +144,7 @@ export async function estadoMeta(db: Pool): Promise<EstadoMeta> {
       console.error('[meta] leer páginas', err instanceof Error ? err.message : err)
     }
   }
-  return { configurada, paginas, elegibles, error }
+  return { configurada, paginas, elegibles, error, enRevision: !demo && process.env.META_WA_EN_REVISION === '1' }
 }
 
 /** Regreso de Facebook Login: código → token de la persona (largo). Si tiene UNA sola página se conecta sola; si tiene

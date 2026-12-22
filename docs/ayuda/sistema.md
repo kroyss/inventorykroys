@@ -802,6 +802,14 @@ Usuarios → Permisos (no viene por defecto).
   página** y **Desconectar** son por página; al desconectar, los chats que ya están quedan.
 - El Instagram tiene que ser **profesional** (empresa o creador), estar unido a su página y tener activado «Permitir
   acceso a los mensajes» (Instagram → Configuración → Mensajes → Herramientas conectadas).
+- **Si no llegan mensajes**, Redes dice por qué:
+  - **«Meta está revisando la app»** (en la tarjeta de las páginas): hasta que Meta la apruebe, los mensajes de clientes
+    por Instagram y Messenger no entran aquí; hay que revisarlos en esas apps.
+  - **«Instagram no entrega sus mensajes»** (debajo de esa cuenta): tiene apagado el acceso. Se enciende en la app de
+    Instagram: Configuración → Mensajes y respuestas a historias → Controles de mensajes → Permitir acceso a los mensajes.
+    El aviso se quita solo a los pocos minutos.
+  - **«Marketplace detenido»** (arriba, solo con el módulo Marketplace): la PC está sin sesión de Facebook, con una
+    verificación pendiente, en pausa o apagada. **Resolver** lleva a Publicaciones → Marketplace → Mensajes.
 - Meta deja responder hasta **24 horas** después del último mensaje del cliente; pasado eso sale el aviso de responder
   desde Instagram o Messenger. Si el cliente vuelve a escribir, se puede responder de nuevo en Redes.
 - **WhatsApp:** botón **«Conectar WhatsApp»** (permiso «Conectar cuentas»): abre la ventana de Meta, donde se elige la

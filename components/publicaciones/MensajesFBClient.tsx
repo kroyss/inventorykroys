@@ -7,6 +7,7 @@
 // 14-12: el mismo componente es la pantalla «Chats» (modo 'chats', /api/chats, módulo chats): sin la tarjeta de la PC ni
 // nada de Marketplace, salvo que la empresa tenga también ese módulo (entonces sus chats aparecen en la lista).
 // 14-12 (mig. 226, lib/whatsapp.ts): WhatsApp en Redes (tarjeta para conectar el número + plantillas).
+import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { vistoNuevo } from '@/components/ui/Nuevo'
@@ -53,7 +54,10 @@ async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
 }
 const json = (method: string, body: unknown): RequestInit => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
-export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { inicial: MensajesFBRespuesta | null; modo?: 'marketplace' | 'chats' }) {
+export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeMarketplace = false }: {
+  inicial: MensajesFBRespuesta | null; modo?: 'marketplace' | 'chats'
+  puedeMarketplace?: boolean   // en Redes: la persona puede entrar a Marketplace → Mensajes a resolverlo
+}) {
   const enChats = modo === 'chats'
   const api = enChats ? '/api/chats' : '/api/marketplace/mensajes'
   const [pc, setPc] = useState<EstadoPC | null>(inicial?.pc ?? null)
@@ -262,6 +266,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace' }: { in
 
       {!enChats && <TarjetaPC pc={pc} extension={extension} extOk={extOk} estaPC={estaPC} ocupado={ocupado}
         onAccion={accionPC} onConectar={conectarEstaPC} onAbrirChat={abrir} />}
+      {enChats && pc && <AvisoPC pc={pc} puedeResolver={puedeMarketplace} />}
       <TarjetaMeta meta={meta} ocupado={ocupado} onDesconectar={desconectarMeta} onElegir={elegirPagina} enChats={enChats} />
       {enChats && <TarjetaWA wa={wa} onCambio={cargar} onAviso={setAviso} />}
 
@@ -441,6 +446,28 @@ function LineaAhora({ pc }: { pc: EstadoPC }) {
   )
 }
 
+/** 22-12: en Redes no está la tarjeta de la PC; si Marketplace está detenido se dice en una línea (antes solo se leía
+ *  «Nada por responder» mientras no llegaba nada). */
+function AvisoPC({ pc, puedeResolver }: { pc: EstadoPC; puedeResolver: boolean }) {
+  if (!pc.conectada) return null
+  const [motivo, desde] =
+    pc.estado === 'sin_sesion' ? ['Facebook cerró la sesión en la PC', pc.estado_at]
+    : pc.estado === 'verificacion' ? ['Facebook pidió una verificación en la PC', pc.estado_at]
+    : pc.pausada ? ['la PC está en pausa', null]
+    : pc.apagada ? ['la PC no responde', pc.latido_at]
+    : [null, null]
+  if (!motivo) return null
+  return (
+    <div role="status" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      <span className="min-w-0"><b className="font-medium">Marketplace detenido:</b> {motivo}{desde ? ` (${hace(desde)})` : ''}.</span>
+      {puedeResolver
+        ? <Link href="/publicaciones/marketplace/mensajes" data-uso="redes_marketplace_resolver"
+            className="shrink-0 rounded-lg border border-amber-300 bg-white px-3 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100">Resolver</Link>
+        : <span className="text-xs text-amber-800">Avísale a un administrador.</span>}
+    </div>
+  )
+}
+
 function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar, onAbrirChat }: {
   pc: EstadoPC | null; extension: string; extOk: boolean; estaPC: boolean; ocupado: string | null
   onAccion: (a: 'resuelto' | 'pausar' | 'reanudar' | 'revisar' | 'desconectar') => void; onConectar: () => void
@@ -557,6 +584,12 @@ function TarjetaMeta({ meta, ocupado, onDesconectar, onElegir, enChats }: {
               <div className="min-w-0 text-sm text-neutral-800">
                 <b>{p.nombre}</b>{p.instagram ? <> · Instagram <b>@{p.instagram}</b></> : <span className="text-amber-700"> · sin Instagram unido a esta página</span>}
                 <p className="text-[11px] text-neutral-500">Último mensaje recibido {hace(p.ultimo_evento_at)}</p>
+                {p.ig_cerrado && (
+                  <p className="mt-1 text-xs text-amber-800">
+                    <b className="font-medium">Instagram no entrega sus mensajes.</b> Enciéndelo en la app: Configuración → Mensajes y
+                    respuestas a historias → Controles de mensajes → Permitir acceso a los mensajes.
+                  </p>
+                )}
               </div>
               <button onClick={() => onDesconectar(p.page_id, p.nombre)} disabled={!!ocupado}
                 className="rounded px-2 py-1 text-xs text-neutral-500 underline hover:text-neutral-700 disabled:opacity-50">
@@ -565,6 +598,12 @@ function TarjetaMeta({ meta, ocupado, onDesconectar, onElegir, enChats }: {
             </li>
           ))}
         </ul>
+      )}
+
+      {hay && meta.enRevision && (
+        <p className="mt-2 text-xs text-neutral-600">
+          Meta está revisando la app: los mensajes de tus clientes entrarán aquí cuando la apruebe. Mientras tanto, revísalos en Instagram y Messenger.
+        </p>
       )}
 
       {porElegir.length > 0 && (
