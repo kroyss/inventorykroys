@@ -18,7 +18,7 @@ function Check({ className = 'h-4 w-4' }: { className?: string }) {
   return <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
 }
 function Sello({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <p className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-lime-950/20 ${className}`}><Check className="h-4 w-4 text-lime-400" />{children}</p>
+  return <span className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-lime-950/20 ${className}`}><Check className="h-4 w-4 text-lime-400" />{children}</span>
 }
 const Compra = ({ v = '' }: { v?: string }) => <p className={`text-sm text-neutral-500 ${v}`}>2 × Corneta Bluetooth</p>
 
