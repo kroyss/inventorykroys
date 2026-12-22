@@ -3,8 +3,9 @@ import { TELEGRAM_DESPEGUE } from '@/lib/despegue'
 import { connection } from 'next/server'
 import { currentDate } from '@/lib/tz'
 import {
-  precioRadarMes, CREDITOS_PRUEBA, CUENTA_EXTRA, CUOTAS_IA, CUENTAS_INCLUIDAS, DESCUENTO_TRIMESTRAL, ESCALONES, PLANES, PRECIO_DESDE, RADAR_PRO, RECARGA_IA, RECARGAS_IA,
+  precioRadarMes, CREDITOS_PRUEBA, CUENTA_EXTRA, CUOTAS_IA, CUENTAS_INCLUIDAS, DESCUENTO_TRIMESTRAL, ESCALONES, NOTA_CREDITOS, PLANES, PRECIO_DESDE, RADAR_PRO, RECARGA_IA, RECARGAS_IA,
 } from '@/lib/planes'
+import PlanesPorVentas from '@/components/publico/PlanesPorVentas'
 import { metaPublica, JsonLd, ldPreguntas, APP, SITIO, NOMBRE } from '@/lib/seo'
 
 // 02-12 (posicionamiento web): canónica en la raíz + datos del producto y de las preguntas (lib/seo.tsx).
@@ -41,7 +42,7 @@ const PREGUNTAS = [
   { p: '¿Qué pasa si un mes vendo más?',
     r: 'Nada se bloquea. Cada mes tu escalón sale de las ventas del mes anterior: si vendiste más, pasas al siguiente; si vendiste menos, bajas.' },
   { p: '¿Qué son los créditos de IA?',
-    r: `Cada respuesta de la IA (una pregunta o un mensaje) usa un crédito. Las respuestas rápidas y las parecidas no gastan. La prueba gratis trae ${CREDITOS_PRUEBA} y tu plan incluye más con cada pago, según el plan y tus ventas. Los del plan se usan primero y vencen al terminar el período que pagaste. Los de la prueba y los que compras no vencen. Si se te acaban, recargas desde ${RECARGA_IA.creditos} por $${RECARGA_IA.precio}.` },
+    r: `Cada respuesta de la IA (una pregunta o un mensaje) usa un crédito. Las respuestas rápidas y las parecidas no gastan. La prueba gratis trae ${CREDITOS_PRUEBA} y tu plan trae más cada mes, que se renuevan con cada pago y vencen al terminar el período que pagaste. Los de la prueba y los que compras no vencen. Si se te acaban, recargas desde ${RECARGA_IA.creditos} por $${RECARGA_IA.precio}.` },
   { p: '¿Qué trae el Radar?',
     r: `Con los planes Automatizaciones y Completo tienes el Radar de Oportunidades Gratis todos los días: los productos que más se venden en MercadoLibre con su precio real, buscador y tu lista de productos investigados. Radar PRO (sellos, filtros, productos nuevos del mes, competencia y tendencias) es todos los días por $${RADAR_PRO.precio} al mes, y el primer mes va de regalo solo en tu primer plan: después se agrega al renovar a precio completo, sin descuento.` },
   { p: '¿Cómo pago?',
@@ -100,36 +101,13 @@ export default async function PreciosPage() {
       <main className="mx-auto max-w-5xl space-y-12 px-5 py-10 sm:space-y-14 sm:px-8 sm:py-14">
         {/* ── Planes ── */}
         <section>
-          <ul className="grid gap-4 lg:grid-cols-3">
-            {PLANES.map(p => (
-              <li key={p.id} className={`relative flex flex-col rounded-2xl border bg-white p-5 sm:p-6 ${p.destacado ? 'border-lime-400 shadow-[0_0_50px_-20px_rgba(163,230,53,0.7)]' : 'border-neutral-200'}`}>
-                {p.destacado && (
-                  <span className="absolute -top-3 left-5 rounded-full bg-lime-400 px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-950">Recomendado</span>
-                )}
-                <p className="text-lg font-semibold text-neutral-900">{p.nombre}</p>
-                <p className="mt-1 text-sm text-neutral-500">{p.resumen}</p>
-                <p className="mt-4 flex items-baseline gap-1.5">
-                  <span className="text-xs text-neutral-500">desde</span>
-                  <span className="text-3xl font-semibold tracking-tight text-neutral-900">${ESCALONES[0].precios[p.id]}</span>
-                  <span className="text-sm text-neutral-500">/mes</span>
-                </p>
-                {p.base && <p className="mt-4 text-sm font-medium text-neutral-900">{p.base}</p>}
-                <ul className={`${p.base ? 'mt-2' : 'mt-4'} flex-1 space-y-2`}>
-                  {p.incluye.map(x => (
-                    <li key={x} className="flex gap-2 text-sm text-neutral-700">
-                      <Icono d={I.check} className="mt-0.5 h-4 w-4 shrink-0 text-lime-600" />{x}
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
+          <PlanesPorVentas />
         </section>
 
         {/* ── Precio según ventas ── */}
         <section>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime-700">Precio según tus ventas</p>
-          <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">Pagas según cuánto vendes.</h2>
+          <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">Todos los precios.</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600">Ventas al mes de todas tus cuentas, sin las canceladas. Precio en dólares, pagadero en bolívares a tasa BCV.</p>
           <div className="mt-5 overflow-x-auto rounded-2xl border border-neutral-200 bg-white">
             <table className="w-full min-w-[560px] text-sm">
@@ -157,10 +135,10 @@ export default async function PreciosPage() {
         {/* ── Créditos de IA (22-12, mig. 234): los del plan vencen con el período; los comprados no ── */}
         <section className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime-700">Créditos de IA</p>
-          <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">Tu plan ya los incluye.</h2>
+          <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">Tu plan los incluye cada mes.</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600">
             1 crédito = 1 respuesta de la IA, a una pregunta o a un mensaje. Las respuestas rápidas y las parecidas no gastan.
-            Primero se usan los de tu plan y después los guardados.
+            {NOTA_CREDITOS}
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-neutral-200 p-4">
@@ -189,7 +167,7 @@ export default async function PreciosPage() {
           <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
             <p className="font-semibold text-neutral-900">Incluido en todos los planes</p>
             <ul className="mt-3 space-y-2">
-              {[`${CUENTAS_INCLUIDAS} cuentas de MercadoLibre`, 'Usuarios ilimitados para tu equipo', 'Prueba gratis de 15 días', 'Sin permanencia'].map(x => (
+              {[`${CUENTAS_INCLUIDAS} cuentas de MercadoLibre`, 'Créditos de IA cada mes', 'Usuarios ilimitados para tu equipo', 'Prueba gratis de 15 días', 'Sin permanencia'].map(x => (
                 <li key={x} className="flex gap-2 text-sm text-neutral-700"><Icono d={I.check} className="mt-0.5 h-4 w-4 shrink-0 text-lime-600" />{x}</li>
               ))}
             </ul>

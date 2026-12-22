@@ -201,12 +201,13 @@ export interface CupoIA {
   /** 'mes': cuándo se renuevan (YYYY-MM-DD); 'saldo': null. */
   renueva: string | null
   /** 'saldo' (mig. 234): los del plan (vence = último día que sirven, YYYY-MM-DD) y los que no vencen. */
-  plan?: { quedan: number; total: number; vence: string } | null
+  plan?: { quedan: number; total: number; vence: string; lotes: { quedan: number; vence: string }[] } | null
   guardados?: number
   /** 'saldo': todo lo recibido hasta hoy. Cambia con cada entrega: es la marca para avisar una sola vez por saldo. */
   recibidos?: number
 }
 /** Fin de un día de Caracas (UTC−4 fijo): el instante en que deja de servir lo que vence ese día. */
+const diaDe = (fin: number) => new Date(fin - 864e5 - 4 * 3600e3).toISOString().slice(0, 10)
 const finDelDia = (dia: string) => Date.parse(`${dia}T00:00:00-04:00`) + 864e5
 
 export async function cupoIA(db: Pool, empresaId: number): Promise<CupoIA> {
@@ -238,7 +239,7 @@ export async function cupoIA(db: Pool, empresaId: number): Promise<CupoIA> {
   return {
     // limite = de cuánto se mide el 10% del aviso: con créditos del plan, su cuota + lo guardado; si no, todo lo recibido.
     usados, limite: plan ? plan.total + guardados : usados + quedan, quedan, agotado: quedan <= 0, periodo: 'saldo', renueva: null,
-    plan: plan ? { quedan: plan.quedan, total: plan.total, vence: new Date(plan.hasta - 864e5 - 4 * 3600e3).toISOString().slice(0, 10) } : null,
+    plan: plan ? { quedan: plan.quedan, total: plan.total, vence: diaDe(plan.hasta), lotes: plan.lotes.map(l => ({ quedan: l.quedan, vence: diaDe(l.hasta) })) } : null,
     guardados, recibidos: entregas.reduce((a, x) => a + Math.max(0, x.creditos), 0),
   }
 }
@@ -249,7 +250,7 @@ const mil = (n: number) => n.toLocaleString('de-DE')
 /** Cómo funcionan, en palabras; encaja después de «Tus créditos …». */
 export const renuevaTexto = (c: Pick<CupoIA, 'periodo' | 'renueva' | 'plan' | 'guardados'>) =>
   c.periodo === 'saldo'
-    ? c.plan ? `del plan (${mil(c.plan.quedan)}) vencen el ${ddmm(c.plan.vence)} y se usan primero; los comprados o guardados (${mil(c.guardados ?? 0)}) no vencen`
+    ? c.plan ? `del plan (${mil(c.plan.quedan)}) ${c.plan.lotes.length > 1 ? `vencen por partes, los primeros ${mil(c.plan.lotes[0].quedan)} el` : 'vencen el'} ${ddmm(c.plan.vence)} y se usan primero; los comprados o guardados (${mil(c.guardados ?? 0)}) no vencen`
       : 'no vencen: los usas cuando quieras y se suman con las recargas'
     : c.renueva ? `se renuevan el ${ddmm(c.renueva)}` : 'se renuevan cada mes'
 
@@ -268,4 +269,18 @@ export async function usoDelMes(db: Pool) {
      FROM ia_uso WHERE fecha >= date_trunc('month', NOW()) GROUP BY modulo`)
   const total = rows.reduce((a, r) => a + r.costo, 0)
   return { total, borradores: rows.filter(r => !['fichas', 'revisor', 'simulacion'].includes(r.modulo)).reduce((a, r) => a + r.borradores, 0), porModulo: rows }
+}
+
+/** 22-12 (el dueño): créditos del plan que vencen en 3 días o menos (null = nada que avisar). Menos de 20 no se avisa, ni con
+ *  un pago del plan en revisión (la fecha se corre sola mientras lo confirmamos, lib/planesCuenta.ts). */
+export const DIAS_AVISO_VENCEN = 3
+export async function creditosPorVencer(c: CupoIA, empresaId: number): Promise<{ quedan: number; vence: string; dias: number } | null> {
+  const l = c.plan?.lotes[0]
+  if (!l || l.quedan < 20) return null
+  const dias = Math.ceil((finDelDia(l.vence) - Date.now()) / 864e5) - 1
+  if (dias > DIAS_AVISO_VENCEN) return null
+  const { rowCount } = await dbGlobal().query(
+    `SELECT 1 FROM organizacion_cobros k JOIN empresas e ON e.organizacion_id = k.organizacion_id
+     WHERE e.id = $1 AND k.estado = 'revision' AND k.tipo = 'plan' LIMIT 1`, [empresaId])
+  return rowCount ? null : { ...l, dias }
 }

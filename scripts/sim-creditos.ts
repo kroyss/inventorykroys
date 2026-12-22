@@ -21,6 +21,7 @@ ok('se acaba el plan → guardados', calc([G(800), P(1000, 10, 40)], [[15, 1300]
 ok('vence el plan: guardados intactos', calc([G(800), P(1000, 10, 40)], [[15, 300]], 41), [null, 800])
 ok('después de vencer sale de guardados', calc([G(800), P(1000, 10, 40)], [[15, 300], [45, 100]], 50), [null, 700])
 ok('renueva antes: conviven, gasta la que vence antes', calc([P(1000, 10, 40), P(1000, 35, 70)], [[15, 300], [36, 200]], 37), [1500, 0])
+ok('renueva antes: cada parte con su fecha', repartir([P(1000, 10, 40), P(1000, 35, 70)], [0, 500, 0, 0, 0], 37).plan?.lotes, [{ quedan: 500, hasta: 40 }, { quedan: 1000, hasta: 70 }])
 ok('al vencer la vieja queda la nueva entera', calc([P(1000, 10, 40), P(1000, 35, 70)], [[15, 300], [36, 200]], 41), [1000, 0])
 ok('renueva tarde: cuota nueva completa', calc([G(50), P(1000, 10, 40), P(1000, 60, 90)], [[15, 900]], 61), [1000, 50])
 ok('recarga con plan vigente', calc([P(500, 10, 40), G(500, 20)], [[15, 500], [25, 100]], 30), [0, 400])

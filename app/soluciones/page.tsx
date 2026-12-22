@@ -1,5 +1,5 @@
 import { SOLUCIONES } from '@/lib/soluciones'
-import { PLANES, ESCALONES, PRECIO_DESDE, CUENTAS_INCLUIDAS } from '@/lib/planes'
+import { PLANES, CUOTAS_IA, ESCALONES, PRECIO_DESDE, CUENTAS_INCLUIDAS } from '@/lib/planes'
 import { metaPublica, JsonLd, ldMigas, ldPreguntas, APP, SITIO } from '@/lib/seo'
 import { Cabecera, Pie } from '@/components/publico/Marco'
 
@@ -25,7 +25,7 @@ const PREGUNTAS = [
   { p: '¿Qué es un sistema para vendedores de MercadoLibre?', r: 'Un programa que se conecta a tus cuentas de MercadoLibre y te ayuda con el trabajo de todos los días: responder preguntas y mensajes, despachar, calificar, controlar el stock y saber cuánto ganas.' },
   { p: '¿Necesito instalar algo?', r: 'No: funciona en el navegador, en la computadora o el celular. Solo Pagos MercadoEnvíos usa un programa en una computadora con Chrome.' },
   { p: '¿Es parte de MercadoLibre?', r: 'No. Es un sistema independiente que se conecta a tu cuenta de MercadoLibre con tu permiso.' },
-  { p: '¿Cuánto cuesta?', r: `Desde $${PRECIO_DESDE} al mes, según el plan y cuánto vendes. Puedes probarlo 15 días gratis.` },
+  { p: '¿Cuánto cuesta?', r: `Desde $${PRECIO_DESDE} al mes, según el plan y cuánto vendes, con créditos de IA incluidos cada mes. Puedes probarlo 15 días gratis.` },
 ]
 
 export default function SolucionesPage() {
@@ -100,6 +100,7 @@ export default function SolucionesPage() {
                 <p className="font-semibold text-neutral-900">{p.nombre}</p>
                 <p className="mt-1 text-2xl font-semibold text-neutral-900">desde ${emprende[p.id]}<span className="text-sm font-normal text-neutral-500">/mes</span></p>
                 <p className="mt-2 text-sm leading-relaxed text-neutral-600">{p.resumen}</p>
+                <p className="mt-2 text-sm font-medium text-neutral-700">Desde {CUOTAS_IA[p.id][0].toLocaleString('de-DE')} créditos de IA al mes</p>
               </div>
             ))}
           </div>

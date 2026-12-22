@@ -198,7 +198,7 @@ export interface SituacionPlan {
   /** Créditos de IA que le quedan (saldo de su empresa principal); null = sin límite o no se pudo leer. */
   saldoIA: number | null
   /** 22-12 (mig. 234): de esos, los del plan (con su vencimiento) y los que no vencen. */
-  creditosPlan: { quedan: number; total: number; vence: string } | null; creditosGuardados: number
+  creditosPlan: NonNullable<CupoIA['plan']> | null; creditosGuardados: number
   opciones: OpcionPlan[]; planSugerido: Plan['id']
   radarPro: { precio: number; regalo: boolean }   // regalo: el 1er plan con Radar trae 1 mes PRO (una sola vez en la vida)
   /** Radar PRO aparte (06-11): 1 mes cuando quiera, con plan activo que traiga Radar. null = no se puede ahora. */

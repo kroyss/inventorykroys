@@ -1,7 +1,7 @@
 import { LineaTitular } from '@/components/legal/PaginaLegal'
 import { connection } from 'next/server'
 import { COMUNIDAD_TELEGRAM, cifrasRadar, TELEGRAM_DESPEGUE, PRECIO, PRECIO_DESPUES, CASO_FINAL } from '@/lib/despegue'
-import { CREDITOS_PRUEBA, ESCALONES, PLANES, PRECIO_DESDE, RADAR_PRO, precioRadarMes } from '@/lib/planes'
+import { CREDITOS_PRUEBA, CUOTAS_IA, ESCALONES, PLANES, PRECIO_DESDE, RADAR_PRO, precioRadarMes } from '@/lib/planes'
 import { currentDate } from '@/lib/tz'
 import { dbGlobal } from '@/lib/db'
 import { metaPublica, JsonLd, ldOrganizacion } from '@/lib/seo'
@@ -192,7 +192,7 @@ export default async function InicioPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime-700">Planes</p>
               <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">Desde ${PRECIO_DESDE} al mes.</h2>
               <p className="mt-1 text-sm text-neutral-500">Precio fijo en bolívares a tasa BCV, sin porcentaje de tus ventas.</p>
-              <p className="mt-1 text-sm text-neutral-500">Prueba gratis con {CREDITOS_PRUEBA} créditos de IA; tu plan incluye más cada mes.</p>
+              <p className="mt-1 text-sm text-neutral-500">Prueba gratis con {CREDITOS_PRUEBA} créditos de IA; tu plan trae más cada mes.</p>
             </div>
             <a href={PRECIOS} className="inline-flex items-center gap-2 rounded-xl bg-neutral-950 px-5 py-3 text-sm font-semibold text-lime-400 transition hover:bg-neutral-800">
               Ver planes y precios <span aria-hidden="true">→</span>
@@ -206,6 +206,7 @@ export default async function InicioPage() {
                   <span className="text-sm text-neutral-500">desde <b className="text-neutral-900">${ESCALONES[0].precios[p.id]}</b></span>
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-neutral-500">{p.resumen}</p>
+                <p className="mt-2 text-sm font-medium text-neutral-700">Desde {CUOTAS_IA[p.id][0].toLocaleString('de-DE')} créditos de IA al mes</p>
               </li>
             ))}
           </ul>

@@ -1,5 +1,5 @@
 import type { Bloque } from '@/lib/guias'
-import { CREDITOS_PRUEBA, CUENTAS_INCLUIDAS, ESCALONES } from '@/lib/planes'
+import { CREDITOS_PRUEBA, CUOTAS_IA, CUENTAS_INCLUIDAS, ESCALONES } from '@/lib/planes'
 import { MODO_COMPLETO, INVENTARIO_BASICO } from '@/lib/modoCompleto'
 
 // Páginas por función (/soluciones, 19-12-2026, posicionamiento web; el dueño: «haz todo de manera estratégica»).
@@ -87,7 +87,7 @@ export const SOLUCIONES: Solucion[] = [
     preguntas: [
       { p: '¿La IA responde sola todas las preguntas?', r: 'No todas: responde sola las que puede contestar con los datos de la publicación y de tu negocio. Las dudosas te las deja a ti, con el motivo.' },
       { p: '¿Sirve para varias cuentas de MercadoLibre?', r: `Sí. Las preguntas y mensajes de todas tus cuentas llegan al mismo lugar. Los planes incluyen ${CUENTAS_INCLUIDAS} cuentas.` },
-      { p: '¿Cuánto cuesta?', r: `La IA respondiendo sola viene con el plan Automatizaciones, desde ${precio('automatizaciones')} al mes según tus ventas, y usa créditos de IA que trae cada plan. La prueba de 15 días es gratis.` },
+      { p: '¿Cuánto cuesta?', r: `La IA respondiendo sola viene con el plan Automatizaciones, desde ${precio('automatizaciones')} al mes según tus ventas, e incluye desde ${CUOTAS_IA.automatizaciones[0]} créditos de IA cada mes. Si se acaban, recargas más, y esas no vencen. La prueba de 15 días es gratis.` },
       { p: '¿Puedo revisar antes de que mande algo?', r: 'Sí. Sin las respuestas automáticas prendidas, la IA solo te propone la respuesta y tú decides si la mandas.' },
     ],
     guias: ['responder-preguntas-mercadolibre', 'como-ser-mercadolider', 'como-vender-en-mercadolibre-venezuela'],

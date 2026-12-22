@@ -8,7 +8,7 @@
 export interface Entrega { creditos: number; /** epoch ms */ desde: number; /** epoch ms, ya no sirve desde aquí; null = no vence */ hasta: number | null }
 export interface Reparto {
   /** Lo que queda y lo que traían las entregas del plan vigentes; hasta = la que vence primero con saldo (o la última). */
-  plan: { quedan: number; total: number; hasta: number } | null
+  plan: { quedan: number; total: number; hasta: number; /** cada entrega vigente con saldo, la que vence antes primero */ lotes: { quedan: number; hasta: number }[] } | null
   /** Lo que queda de lo que no vence. */
   guardados: number
 }
@@ -41,6 +41,7 @@ export function repartir(entregas: Entrega[], usos: number[], ahora: number): Re
   return {
     plan: vivas.length ? {
       quedan: vivas.reduce((a, e) => a + e.queda, 0), total: vivas.reduce((a, e) => a + e.creditos, 0),
+      lotes: vivas.filter(e => e.queda > 0).map(e => ({ quedan: e.queda, hasta: e.hasta })),
       hasta: (vivas.find(e => e.queda > 0) ?? vivas[vivas.length - 1]).hasta,
     } : null,
     guardados: Math.max(0, guardados - fuera),

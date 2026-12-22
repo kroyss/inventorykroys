@@ -28,6 +28,8 @@ export default function Terminos() {
         <ul className="list-disc pl-5 space-y-1">
           <li>Los planes y sus precios están publicados en <a href="/precios" className="text-emerald-700 underline">Precios</a>.</li>
           <li>Se paga por mes, cuando tú lo decides, desde «Mi plan». Nunca te cobramos sin que tú hagas el pago.</li>
+          <li>Cada pago de tu plan incluye créditos de IA, que vencen al terminar el período pagado. Los que compras aparte
+            no vencen.</li>
           <li>Puedes dejar de usar el sistema cuando quieras: basta con no renovar.</li>
         </ul>
       </Seccion>

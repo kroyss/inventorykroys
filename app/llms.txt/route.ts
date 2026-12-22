@@ -1,6 +1,6 @@
 import { GUIAS } from '@/lib/guias'
 import { SOLUCIONES } from '@/lib/soluciones'
-import { PLANES, PRECIO_DESDE } from '@/lib/planes'
+import { CUOTAS_IA, PLANES, PRECIO_DESDE } from '@/lib/planes'
 import { SITIO, APP, TELEGRAM, INSTAGRAM } from '@/lib/seo'
 
 // /llms.txt (02-12-2026, posicionamiento web): resumen del sitio para asistentes de IA (ChatGPT, Perplexity, Gemini…),
@@ -13,7 +13,7 @@ export function GET() {
     '',
     '> Herramientas y acompañamiento para vendedores de MercadoLibre Venezuela: preguntas y mensajes con IA, calificaciones, guías ZOOM y TEALCA, pagos de MercadoEnvíos, inventario, Radar de Oportunidades y el Programa Despegue. No es parte de MercadoLibre.',
     '',
-    `Planes desde $${PRECIO_DESDE}/mes, cobrados en bolívares a tasa BCV, sin porcentaje de las ventas. Prueba gratis de 15 días. Soporte por Telegram.`,
+    `Planes desde $${PRECIO_DESDE}/mes, cobrados en bolívares a tasa BCV, sin porcentaje de las ventas. Cada plan incluye créditos de IA todos los meses (de ${CUOTAS_IA.esencial[0]} a ${CUOTAS_IA.completo[CUOTAS_IA.completo.length - 1]} según el plan y las ventas); las recargas no vencen. Prueba gratis de 15 días. Soporte por Telegram.`,
     '',
     '## Páginas',
     `- [Inicio](${SITIO}/): qué hacemos.`,

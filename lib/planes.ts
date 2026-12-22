@@ -14,7 +14,6 @@ export const PLANES: Plan[] = [
     resumen: 'Todo lo del día a día de tus ventas, en un solo lugar.',
     incluye: [
       'Preguntas con IA y tus propias respuestas',
-      'Créditos de IA incluidos cada mes',
       'Todos tus mensajes en una sola bandeja',
       'Calificaciones en lote',
       'Alertas de stock y avisos por Telegram',
@@ -28,7 +27,6 @@ export const PLANES: Plan[] = [
     base: 'Todo lo de Esencial, más:',
     incluye: [
       'Respuestas automáticas con IA en preguntas y mensajes (las activas tú; usan tus créditos de IA)',
-      '5 veces más créditos de IA cada mes que Esencial',
       'Pagos MercadoEnvíos: pagos y comprobantes llegan solos, listos para verificar',
       'Comprobación con el estado de cuenta de tu banco',
       'Las guías pasan directo a despachos',
@@ -42,7 +40,6 @@ export const PLANES: Plan[] = [
     resumen: 'Todo, más el inventario completo: tu stock real, tus compras y la ganancia de cada venta.',
     base: 'Todo lo de Automatizaciones, más:',
     incluye: [
-      'El doble de créditos de IA cada mes que Automatizaciones',
       // 05-12 (el dueño): la misma lista del Modo Completo en todo el sistema (lib/modoCompleto.ts).
       ...TITULOS_MODO_COMPLETO,   // (las promociones en lote ya vienen con el Básico de Automatizaciones)
     ],
@@ -89,6 +86,8 @@ export const CUOTAS_IA: Record<Plan['id'], readonly number[]> = {
   automatizaciones: [500, 1000, 1500, 2500],
   completo: [1000, 2000, 3000, 5000],
 }
+/** La explicación corta, igual en todas las pantallas. */
+export const NOTA_CREDITOS = 'Se renuevan con cada pago de tu plan. Si se acaban, recargas más, y esas no vencen.'
 export const mesesDe = (ciclo: string | null | undefined) => (ciclo === 'trimestral' ? 3 : 1)
 /** Créditos que trae un pago de plan. */
 export const creditosPago = (plan: Plan['id'], escalon: number, ciclo: string | null | undefined) =>

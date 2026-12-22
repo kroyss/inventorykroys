@@ -2,7 +2,7 @@
 // Crea una organización de prueba, simula el paso del tiempo corriendo fechas hacia atrás y la borra al final.
 import { aprobarCobro, rechazarCobro, situacionPlan } from '../lib/cobros'
 import { conEmpresa, dbGlobal } from '../lib/db'
-import { cupoIA } from '../lib/ia'
+import { creditosPorVencer, cupoIA } from '../lib/ia'
 import { creditosMejora } from '../lib/planes'
 import { vencerPlanes } from '../lib/planesCuenta'
 import { gastoIAClientes } from '../lib/alertaGastoIA'
@@ -18,6 +18,7 @@ async function main() {
   const { rows: [e] } = await db.query(`INSERT INTO empresas (organizacion_id, nombre, country, modulos, ia_limite_mes, ia_saldo_desde) VALUES ($1, 'ZZ prueba creditos 234', 'VE', ARRAY['preguntas'], 100, NOW() - INTERVAL '1 hour') RETURNING id`, [org])
   const emp = Number(e.id)
   const cupo = async () => { const c = await conEmpresa(emp, 'VE', d => cupoIA(d, emp)); return [c.plan?.quedan ?? null, c.guardados] }
+  const aviso = async () => { const v = await conEmpresa(emp, 'VE', async d => creditosPorVencer(await cupoIA(d, emp), emp)); return v ? [v.quedan, v.dias] : null }
   const usar = (n: number) => conEmpresa(emp, 'VE', d => d.query(`INSERT INTO ia_uso (modulo, modelo) SELECT 'mensajes', 'prueba' FROM generate_series(1, $1::int)`, [n]))
   const pasar = async (dias: number) => {
     await db.query(`UPDATE ia_creditos SET fecha = fecha - $2 * INTERVAL '1 day', vence = vence - $2::int WHERE empresa_id = $1`, [emp, dias])
@@ -44,7 +45,9 @@ async function main() {
     ok('aprobar dos veces no duplica', await aprobarCobro(k, adm.id).then(() => 'duplicó', () => 'rechazado'), 'rechazado')
     let d = (await org1()).dias as number
     const { rows: [v1] } = await db.query(`SELECT min(vence) - (NOW() AT TIME ZONE 'America/Caracas')::date AS d FROM ia_creditos WHERE empresa_id = $1 AND motivo = 'cuota'`, [emp])
-    await pasar(v1.d); ok('último día del primer período: todavía sirven', await cupo(), [1700, 400])
+    ok('lejos de vencer: sin aviso', await aviso(), null)
+    await pasar(v1.d - 3); ok('3 días antes: avisa solo los que vencen', await aviso(), [700, 3])
+    await pasar(3); ok('último día: avisa 0 días', await aviso(), [700, 0]); ok('último día del primer período: todavía sirven', await cupo(), [1700, 400])
     await pasar(1); ok('al día siguiente vencen los viejos', await cupo(), [1000, 400])
     d = (await org1()).dias
     const up = await reportar('upgrade', 'completo', 'mensual'); await aprobarCobro(up, adm.id)
@@ -63,6 +66,7 @@ async function main() {
     const rev = await reportar('plan', 'automatizaciones', 'mensual'); await vencerPlanes()
     await pasar(1); await db.query(`UPDATE organizacion_cobros SET creado_at = creado_at - INTERVAL '1 day' WHERE id = $1`, [rev]); await vencerPlanes()
     ok('vencido con pago en revisión: sigue activo y con sus créditos', [(await org1()).estado, await cupo()], ['activo', [2800, 500]])
+    ok('en revisión no avisa', await aviso(), null)
     await usar(100); await rechazarCobro(rev, 'prueba', adm.id); await vencerPlanes()
     ok('pago rechazado: se pausa y deja de ser Fundador', [(await org1()).estado, (await org1()).fundador], ['vencido', false])
     await pasar(2); ok('los del plan vencen; los guardados siguen', await cupo(), [null, 500])

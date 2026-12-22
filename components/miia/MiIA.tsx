@@ -578,7 +578,7 @@ function Prueba({ tipo, encendida, todo = false, onCambio, abrir, quedan: quedan
       </div>
 
       {encendida === null && <div className="rounded-lg bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
-        Las respuestas automáticas vienen con los planes <b>Automatizaciones</b> y <b>Completo</b>. <a href="/mi-plan" className="text-sky-700">Ver Mi plan →</a></div>}
+        Las respuestas automáticas vienen con los planes <b>Automatizaciones</b> y <b>Completo</b>, con créditos de IA incluidos cada mes. <a href="/mi-plan" className="text-sky-700">Ver Mi plan →</a></div>}
 
       {encendida === false && faltan.length > 0 && <p className="text-xs text-amber-900 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2">
         Para encenderla, primero completa Mi IA. Te {faltan.length === 1 ? 'falta 1 tema' : `faltan ${faltan.length} temas`}: <b>{faltan.join(', ')}</b>.

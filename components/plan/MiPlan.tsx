@@ -5,7 +5,7 @@
 // `acceso`: entra desde /renovar (cuenta vencida, sin sesión) con el acceso firmado de /api/mi-plan/entrar.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CobroFila, SituacionPlan } from '@/lib/cobros'
-import { RECARGAS_IA, pierdeAlBajar, ganaAlSubir, planSiguiente } from '@/lib/planes'
+import { NOTA_CREDITOS, RECARGAS_IA, pierdeAlBajar, ganaAlSubir, planSiguiente } from '@/lib/planes'
 import QueEsRadar from './QueEsRadar'
 
 const fmtUsd = (n: number) => `$${n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`
@@ -65,6 +65,10 @@ function Lista({ items, cls }: { items: string[]; cls: string }) {
 // en prueba (todavía sin plan) deja marcado el Radar PRO junto al plan. Desde Modo Completo (ya usó la prueba) llega con
 // ?compra=completo: con plan activo abre «Mejorar mi plan» → Completo; sin plan deja elegido el plan Completo.
 const mil = (n: number) => n.toLocaleString('de-DE')
+const mayus = (t: string) => t[0].toUpperCase() + t.slice(1)
+/** Si renovó antes hay dos entregas vigentes con fechas distintas: se dice cuánto vence en cada una. */
+const venceTxt = (p: { vence: string; lotes: { quedan: number; vence: string }[] }) =>
+  p.lotes.length > 1 ? p.lotes.map(l => `${mil(l.quedan)} vencen el ${ddmm(l.vence)}`).join(' y ') : `vencen el ${ddmm(p.vence)}`
 
 export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: 'radar_pro' | 'completo' | 'recarga' }) {
   const [s, setS] = useState<SituacionPlan | null>(null)
@@ -215,7 +219,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
         {/* 22-12 (mig. 234): los dos saldos de créditos de IA. */}
         {!s.soloRadar && s.saldoIA != null && (s.creditosPlan || s.creditosGuardados > 0) && (
           <span className="basis-full text-xs text-neutral-600">
-            Créditos de IA: {s.creditosPlan && <><b className="num">{mil(s.creditosPlan.quedan)}</b> de tu plan (vencen el {ddmm(s.creditosPlan.vence)})</>}
+            Créditos de IA: {s.creditosPlan && <><b className="num">{mil(s.creditosPlan.quedan)}</b> de tu plan ({venceTxt(s.creditosPlan)})</>}
             {s.creditosPlan && s.creditosGuardados > 0 && ' · '}
             {s.creditosGuardados > 0 && <><b className="num">{mil(s.creditosGuardados)}</b> guardados (no vencen)</>}
           </span>
@@ -298,7 +302,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
                   <dl className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 text-sm">
                     {s.creditosPlan && (
                       <div className="flex items-baseline justify-between gap-3 px-3 py-2">
-                        <dt className="text-neutral-700">De tu plan <span className="block text-xs text-neutral-500">Vencen el {ddmm(s.creditosPlan.vence)}. Con tu próximo pago recibes otros.</span></dt>
+                        <dt className="text-neutral-700">De tu plan <span className="block text-xs text-neutral-500">{mayus(venceTxt(s.creditosPlan))}. Se renuevan con cada pago de tu plan.</span></dt>
                         <dd className="whitespace-nowrap num"><b>{mil(s.creditosPlan.quedan)}</b> <span className="text-neutral-500">de {mil(s.creditosPlan.total)}</span></dd>
                       </div>
                     )}
@@ -364,6 +368,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
                 <div className="min-w-0">
                   <p className="text-[15px] font-semibold text-neutral-900">{op.nombre}</p>
                   <p className="mt-0.5 text-xs text-neutral-600">{op.resumen}</p>
+                  <p className="mt-0.5 text-xs font-medium text-neutral-700 num">{mil(op.creditosMes)} créditos de IA al mes incluidos</p>
                   <button type="button" onClick={() => setCambiarPlan(true)} className="mt-1.5 text-xs font-medium text-sky-700 hover:underline">Cambiar plan</button>
                 </div>
                 <div className="shrink-0 text-right">
@@ -459,7 +464,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
             {/* 22-12 (mig. 234): los créditos de IA que trae este pago y hasta cuándo. */}
             {op.creditosMes > 0 && (
               <p className="text-xs text-neutral-600">
-                Con este pago recibes <b className="num text-neutral-800">{mil(op.creditosMes * meses)} créditos de IA</b>. Se usan primero y vencen al terminar {ciclo === 'trimestral' ? 'los 3 meses' : 'el mes'} de tu plan; los comprados o guardados no vencen.
+                Con este pago recibes <b className="num text-neutral-800">{mil(op.creditosMes * meses)} créditos de IA</b> para usar en {ciclo === 'trimestral' ? 'los 3 meses' : 'el mes'}. {NOTA_CREDITOS}
               </p>
             )}
             {/* Regalo del primer plan: 1 mes de Radar PRO. */}

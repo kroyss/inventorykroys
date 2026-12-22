@@ -362,7 +362,7 @@ export default function PreguntasClient({ isAdmin, puedeCuentas, puedeReponer, i
               <div className="max-w-xl rounded-xl border border-neutral-200 bg-white p-5 shadow-sm space-y-2">
                 <h2 className="font-semibold text-neutral-900">Respuesta automática con IA</h2>
                 <p className="text-sm text-neutral-600">La IA contesta sola las preguntas y los mensajes en que está segura, a toda hora; lo delicado queda escrito para tu equipo.</p>
-                <p className="text-sm text-neutral-600">Disponible en los planes <b>Automatizaciones</b> y <b>Completo</b>.</p>
+                <p className="text-sm text-neutral-600">Disponible en los planes <b>Automatizaciones</b> y <b>Completo</b>, con créditos de IA incluidos cada mes.</p>
                 <a href="/mi-plan" className="inline-block px-4 py-2 rounded-lg bg-neutral-900 text-white text-sm">Ver Mi plan</a>
               </div>
             )}

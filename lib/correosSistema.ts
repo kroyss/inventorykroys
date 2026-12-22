@@ -7,7 +7,7 @@
 // Todo pasa por la cola (lib/correo.ts): cada aviso sale una sola vez por (tipo, clave).
 import { dbGlobal } from '@/lib/db'
 import { ORGANIZACION_PLATAFORMA } from '@/lib/empresa'
-import { PLANES } from '@/lib/planes'
+import { PLANES, creditosPago, type Plan } from '@/lib/planes'
 import { esc, urlSistema } from '@/lib/telegram'
 import { empujarCola, encolarCorreo, tokenCorreo, urlConfirmar } from '@/lib/correo'
 
@@ -79,13 +79,19 @@ async function adminsConCorreo(orgId: number) {
   return rows as { id: number; full_name: string | null; email: string }[]
 }
 
+/** 22-12: lo que recibe al renovar el mismo plan. */
+const creditosDe = (o: { plan: string | null; escalon: number | null; ciclo: string | null }) => {
+  const n = o.plan && o.escalon != null ? creditosPago(o.plan as Plan['id'], o.escalon, o.ciclo) : 0
+  return n ? ` Al renovar recibes ${n.toLocaleString('de-DE')} créditos de IA nuevos.` : ''
+}
+
 /** Vence en 3 días y venció ayer. La llama el cron de preguntas; manda desde las 9 de la mañana (Caracas). */
 export async function avisarVencimientos() {
   const hora = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Caracas', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
   if (hora < 9 || hora >= 21) return null
   const { rows } = await dbGlobal().query(
     `WITH hoy AS (SELECT (NOW() AT TIME ZONE 'America/Caracas')::date AS d)
-     SELECT o.id, o.nombre, o.plan, x.tipo, x.que, to_char(x.fecha, 'YYYY-MM-DD') AS fecha
+     SELECT o.id, o.nombre, o.plan, o.escalon, o.ciclo, x.tipo, x.que, to_char(x.fecha, 'YYYY-MM-DD') AS fecha
      FROM organizaciones o, hoy,
      LATERAL (VALUES
        ('vence',  'prueba', CASE WHEN o.estado = 'prueba' AND o.prueba_hasta = hoy.d + 3 THEN o.prueba_hasta END),
@@ -104,8 +110,8 @@ export async function avisarVencimientos() {
       ? {
         asunto: prueba ? `Tu prueba gratis termina el ${f}` : `Tu plan vence el ${f}`,
         parrafos: [prueba
-          ? `La prueba gratis de <b>${esc(o.nombre)}</b> termina el <b>${f}</b>. Para seguir sin cortes, elige tu plan y paga por Pago Móvil desde Mi plan.`
-          : `El plan ${esc(nombrePlan(o.plan))} de <b>${esc(o.nombre)}</b> vence el <b>${f}</b>. Puedes renovarlo desde ya en Mi plan: el nuevo período empieza cuando termine el actual.`],
+          ? `La prueba gratis de <b>${esc(o.nombre)}</b> termina el <b>${f}</b>. Para seguir sin cortes, elige tu plan y paga por Pago Móvil desde Mi plan. Todos los planes incluyen créditos de IA cada mes.`
+          : `El plan ${esc(nombrePlan(o.plan))} de <b>${esc(o.nombre)}</b> vence el <b>${f}</b>. Puedes renovarlo desde ya en Mi plan: el nuevo período empieza cuando termine el actual.${creditosDe(o)}`],
         boton: { texto: 'Ver Mi plan', url: urlSistema('/mi-plan') },
       }
       : {

@@ -222,6 +222,8 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
     período que pagaste** y no se acumulan con los del siguiente.
   - Si **renuevas antes**, recibes los nuevos de inmediato; los que te quedaban sirven hasta su fecha y se usan primero.
   - Si reportaste el pago a tiempo y sigue en revisión, tus créditos del plan siguen funcionando mientras lo confirmamos.
+  - **Aviso antes de que venzan:** si te quedan créditos del plan (20 o más), 3 días antes el administrador ve una línea
+    gris arriba en el sistema y recibe un aviso por Telegram, una sola vez por fecha.
   - Si **mejoras el plan** a mitad de período, recibes la diferencia por los días que te quedan. Si bajas, al renovar
     recibes los del plan menor.
   - Si tu plan vence sin pago, los del plan se pierden y los guardados te esperan para cuando vuelvas.
