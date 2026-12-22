@@ -181,14 +181,14 @@ export default function ComoFuncionaPage() {
 
       <NavPartes partes={PARTES} />
 
-      <main className="mx-auto max-w-6xl space-y-12 px-5 py-10 sm:space-y-24 sm:px-8 sm:py-20">
+      <main className="mx-auto max-w-6xl space-y-10 px-5 py-8 sm:space-y-12 sm:px-8 sm:py-12">
         {/* ── El recorrido de una venta y, después, lo del negocio ── */}
         {MODULOS.map((m, n) => (
           <section key={m.id} id={m.id} className="scroll-mt-20">
             {!m.momento && MODULOS[n - 1]?.momento && (
-              <h2 className="mb-10 border-t border-neutral-200 pt-12 text-3xl font-semibold tracking-tight text-neutral-900 [text-wrap:balance] sm:mb-14 sm:pt-16 sm:text-4xl">Y lo que sostiene tu negocio</h2>
+              <h2 className="mb-8 border-t border-neutral-200 pt-10 text-3xl font-semibold tracking-tight text-neutral-900 [text-wrap:balance] sm:pt-12 sm:text-4xl">Y lo que sostiene tu negocio</h2>
             )}
-            <div className={`grid gap-6 lg:items-center lg:gap-12 ${n % 2 ? 'lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]'}`}>
+            <div className="grid gap-5 lg:grid-cols-2 lg:items-center lg:gap-12">
               <div className={n % 2 ? 'lg:order-last' : ''}>
                 {m.momento && (
                   <p className="flex items-center gap-2.5 text-sm font-semibold text-neutral-900">
@@ -218,7 +218,7 @@ export default function ComoFuncionaPage() {
               </div>
               {m.escena ? <Escena id={m.escena} />
                 : (
-                  <div className="flex flex-col items-start justify-center rounded-3xl bg-neutral-950 p-6 text-white sm:min-h-[27rem] sm:p-10">
+                  <div className="flex flex-col items-start justify-center rounded-3xl bg-neutral-950 p-6 text-white sm:min-h-[21rem] sm:p-10">
                     <p className="text-2xl font-semibold tracking-tight [text-wrap:balance] sm:text-3xl">Busca qué vender antes de comprar mercancía.</p>
                     <p className="mt-2 text-sm text-neutral-300">{m.nota}</p>
                     <a href={RADAR_REGISTRO} className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl border border-lime-400/60 px-5 py-2.5 text-sm font-semibold text-lime-400 transition hover:bg-lime-400/10">Probar el Radar gratis</a>
