@@ -5,7 +5,7 @@
 // stock, se pregunta a ML si está en Full para no intentarlo y explicar por qué.
 // Venezuela NO pasa por aquí: toda función sale de inmediato si la cuenta es MLV (allá no existe Full).
 import type { Pool } from 'pg'
-import { mlFetch, leerItems } from '@/lib/ml'
+import { mlFetch, leerItems, ErrorML } from '@/lib/ml'
 
 export const MENSAJE_FULL = 'Está en Full: el stock lo maneja MercadoLibre y cambia cuando envías mercancía a Full. No se puede cambiar desde aquí.'
 
@@ -91,4 +91,35 @@ export async function ponerStockDeposito(db: Pool, conexionId: number, item: str
     console.error('[full co] stock depósito', item, e instanceof Error ? e.message : e)
     return { ok: false, error: `MercadoLibre no dejó cambiar el stock de tu depósito (${e instanceof Error ? e.message : 'error'})` }
   }
+}
+
+export interface ReparteFull { full: string[]; pausar: string[]; conDeposito: number; sinLeer: string[] }
+
+/** 22-12 [CO] Modo vacaciones: cuáles siguen activas (solo Full: las despacha ML) y cuáles se pausan (las que despacha el
+ *  vendedor, y las de Full con stock TAMBIÉN en su depósito: le puede caer una venta a él). Lo que ML no dejó leer va en
+ *  sinLeer: no se adivina. En Venezuela todas a pausar, sin preguntar nada a ML. */
+export async function repartirFull(db: Pool, conexionId: number, ids: string[]): Promise<ReparteFull> {
+  const r: ReparteFull = { full: [], pausar: [], conDeposito: 0, sinLeer: [] }
+  if (!await cuentaConFull(db, conexionId)) return { ...r, pausar: ids }
+  const mirar = async (id: string) => {
+    try {
+      const it = await mlFetch<{ shipping?: { logistic_type?: string }; user_product_id?: string; variations?: { user_product_id?: string }[] }>(
+        db, conexionId, `/items/${encodeURIComponent(id)}?attributes=shipping,user_product_id,variations`)
+      if (it.shipping?.logistic_type !== 'fulfillment') { r.pausar.push(id); return }
+      const ups = [...new Set([it.user_product_id, ...(it.variations ?? []).map(v => v.user_product_id)].filter((u): u is string => !!u))]
+      for (const up of ups) {
+        let ubic: Ubicacion[] = []
+        try { ubic = (await mlFetch<{ locations?: Ubicacion[] }>(db, conexionId, `/user-products/${encodeURIComponent(up)}/stock`)).locations ?? [] }
+        catch (e) { if (!(e instanceof ErrorML) || e.status !== 404) throw e }   // 404 = sin stock distribuido: solo Full
+        if (ubic.some(u => u.type !== 'meli_facility' && (u.quantity ?? 0) > 0)) { r.pausar.push(id); r.conDeposito++; return }
+      }
+      r.full.push(id)
+    } catch (e) {
+      console.error('[full co] vacaciones, sin leer', id, e instanceof Error ? e.message : e)
+      r.sinLeer.push(id)
+    }
+  }
+  const cola = [...ids]
+  await Promise.all(Array.from({ length: 5 }, async () => { for (let id = cola.shift(); id; id = cola.shift()) await mirar(id) }))
+  return r
 }

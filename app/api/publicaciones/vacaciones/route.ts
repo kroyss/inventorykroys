@@ -3,33 +3,42 @@ import { z } from 'zod'
 import { sesionVacaciones } from '@/lib/preguntasSesion'
 import { apiError } from '@/lib/apiError'
 import { activasDe, cerrarVacaciones, iniciarVacaciones, reintentarVacaciones, volverVacaciones } from '@/lib/vacacionesML'
+import { cuentaConFull, repartirFull } from '@/lib/fullCO'
 
 // Modo vacaciones (22-12, mig 235, lib/vacacionesML.ts). Permiso: editar publicaciones.
 //   GET  → cada cuenta conectada (activas según el catálogo, preguntas sin responder) y sus vacaciones en curso o
 //          recién terminadas sin ver, con lo que no se pudo. Todas las cuentas, también las ocultas con los ojos.
+//          ?full=<cuenta> [CO]: lee de ML cuántas siguen activas por estar en Full y cuántas se pausan.
 //   POST → iniciar · volver · programar (poner, cambiar o quitar la fecha) · reintentar · visto
 const HORA = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, 'Fecha no válida')
 const id = z.number().int().positive()
 const Body = z.discriminatedUnion('accion', [
-  z.object({ accion: z.literal('iniciar'), cuentas: z.array(id).min(1, 'Elige al menos una cuenta').max(50), regreso: HORA.nullable() }),
+  z.object({ accion: z.literal('iniciar'), cuentas: z.array(id).min(1, 'Elige al menos una cuenta').max(50), regreso: HORA.nullable(), pausarFull: z.boolean().optional() }),
   z.object({ accion: z.literal('volver'), id }),
   z.object({ accion: z.literal('programar'), id, regreso: HORA.nullable() }),
   z.object({ accion: z.literal('reintentar'), id }),
   z.object({ accion: z.literal('visto'), id }),
 ])
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const s = await sesionVacaciones()
   if ('error' in s) return s.error
   try {
+    const pedida = req.nextUrl.searchParams.get('full')
+    if (pedida) {
+      const { rows: [c] } = await s.db.query(`SELECT id, ml_user_id FROM ml_conexiones WHERE id = $1 AND estado = 'activa'`, [Number(pedida) || 0])
+      if (!c || !await cuentaConFull(s.db, c.id)) return NextResponse.json({ error: 'Esa cuenta no tiene Full' }, { status: 404 })
+      const r = await repartirFull(s.db, c.id, await activasDe(s.db, c.id, c.ml_user_id))
+      return NextResponse.json({ full: r.full.length, pausar: r.pausar.length, conDeposito: r.conDeposito, sinLeer: r.sinLeer.length })
+    }
     await cerrarVacaciones(s.db)
     const { rows: cuentas } = await s.db.query(
-      `SELECT k.id, k.nickname,
+      `SELECT k.id, k.nickname, (k.site_id IS NOT NULL AND k.site_id <> 'MLV') AS con_full,
               (SELECT COUNT(*)::int FROM ml_catalogo c WHERE c.conexion_id = k.id AND c.estado = 'active') AS activas,
               (SELECT COUNT(*)::int FROM ml_preguntas q WHERE q.conexion_id = k.id AND q.estado = 'UNANSWERED') AS preguntas
        FROM ml_conexiones k WHERE k.estado = 'activa' ORDER BY k.nickname`)
     const { rows: vacaciones } = await s.db.query(
-      `SELECT v.id, v.conexion_id, v.cuenta, v.estado, v.inicio_at, v.regreso_at, v.vuelta_at, v.fin_at,
+      `SELECT v.id, v.conexion_id, v.cuenta, v.estado, v.inicio_at, v.regreso_at, v.vuelta_at, v.fin_at, v.full_activas,
               to_char(v.regreso_at, 'YYYY-MM-DD"T"HH24:MI') AS regreso, (v.vuelta_at IS NOT NULL AND v.vuelta_por IS NULL) AS volvio_sola,
               COALESCE(u.full_name, u.username) AS por, x.*
        FROM ml_vacaciones v LEFT JOIN users u ON u.id = v.inicio_por
@@ -64,13 +73,21 @@ export async function POST(req: NextRequest) {
       const { rows: cuentas } = await s.db.query(
         `SELECT k.id, k.nickname, k.ml_user_id, EXISTS (SELECT 1 FROM ml_vacaciones v WHERE v.conexion_id = k.id AND v.estado <> 'terminada') AS ya
          FROM ml_conexiones k WHERE k.id = ANY($1::int[]) AND k.estado = 'activa' ORDER BY k.nickname`, [b.cuentas])
-      const hechas: { cuenta: string; total: number }[] = [], errores: { cuenta: string; error: string }[] = []
+      const hechas: { cuenta: string; total: number; full: number; sinLeer: number }[] = [], errores: { cuenta: string; error: string }[] = []
       for (const c of cuentas) {
         if (c.ya) { errores.push({ cuenta: c.nickname, error: 'Ya está en modo vacaciones o volviendo' }); continue }
         try {
           const items = await activasDe(s.db, c.id, c.ml_user_id)
           if (!items.length) { errores.push({ cuenta: c.nickname, error: 'No tiene publicaciones activas' }); continue }
-          hechas.push({ cuenta: c.nickname, total: (await iniciarVacaciones(s.db, c, items, b.regreso, usuario)).total })
+          // [CO] Las de Full las despacha ML: siguen activas, salvo que haya pedido pausarlas también. VE: todas a pausar.
+          const f = b.pausarFull ? { full: [], pausar: items, sinLeer: [] } : await repartirFull(s.db, c.id, items)
+          if (!f.pausar.length) {
+            errores.push({ cuenta: c.nickname, error: f.sinLeer.length ? 'MercadoLibre no dejó ver cuáles están en Full: no se pausó nada. Prueba de nuevo'
+              : 'Todas sus activas están en Full: no hay nada que pausar' })
+            continue
+          }
+          const v = await iniciarVacaciones(s.db, c, f.pausar, b.regreso, usuario, { activas: f.full.length, pausar: !!b.pausarFull, sinLeer: f.sinLeer })
+          hechas.push({ cuenta: c.nickname, total: v.total, full: f.full.length, sinLeer: f.sinLeer.length })
         } catch (e) {
           console.error('[vacaciones iniciar]', c.nickname, e)
           errores.push({ cuenta: c.nickname, error: (e as { code?: string }).code === '23505' ? 'Ya está en modo vacaciones o volviendo'

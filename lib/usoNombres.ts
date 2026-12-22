@@ -43,6 +43,7 @@ export const BOTONES_USO: Record<string, string> = {
   vacaciones_abrir: 'Modo vacaciones: abrir',
   vacaciones_empezar: 'Modo vacaciones: Pausar todo',
   vacaciones_volver: 'Modo vacaciones: Reactivar ahora',
+  vacaciones_pausar_full: 'Modo vacaciones: Pausar también las de Full',
   vacaciones_programar: 'Modo vacaciones: programar o cambiar el regreso',
   vacaciones_reintentar: 'Modo vacaciones: Reintentar las que fallaron',
 }

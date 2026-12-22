@@ -9,6 +9,7 @@ import { errorAuto } from '@/lib/errores'
 import { anotarAuto } from '@/lib/uso'
 
 export const MOTIVO_VACACIONES = 'Modo vacaciones'
+const SIN_SABER_FULL = 'MercadoLibre no dejó ver si está en Full: sigue activa. Prueba con Reintentar'
 
 /** Mensaje si la cuenta está de vacaciones (no se activa nada), o null. Volviendo ya no bloquea. */
 export async function cuentaDeVacaciones(db: Pick<Pool, 'query'>, conexionId: number): Promise<string | null> {
@@ -37,13 +38,20 @@ async function encolar(db: Pool, v: { id: number; conexion_id: number; cuenta: s
     { estado, motivo: MOTIVO_VACACIONES, vacaciones: v.id }, items.map(item => ({ item, conexionId: v.conexion_id })), usuarioId)
 }
 
-/** Guarda la foto y manda a pausar. `regreso` = 'YYYY-MM-DDTHH:mm' en la hora del país de la empresa. */
-export async function iniciarVacaciones(db: Pool, c: { id: number; nickname: string }, items: string[], regreso: string | null, usuarioId: number | null) {
+/** Guarda la foto y manda a pausar. `regreso` = 'YYYY-MM-DDTHH:mm' en la hora del país de la empresa.
+ *  22-12 [CO]: `full` = lo que se decidió con las de Full (repartirFull, lib/fullCO.ts); las sinLeer quedan a la vista. */
+export async function iniciarVacaciones(db: Pool, c: { id: number; nickname: string }, items: string[], regreso: string | null, usuarioId: number | null,
+  full: { activas: number; pausar: boolean; sinLeer: string[] } = { activas: 0, pausar: false, sinLeer: [] }) {
   return transaccion(db, async () => {
     const { rows: [v] } = await db.query(
-      `INSERT INTO ml_vacaciones (conexion_id, cuenta, inicio_por, regreso_at) VALUES ($1, $2, $3, $4::timestamp::timestamptz)
-       RETURNING id, conexion_id, cuenta`, [c.id, c.nickname, usuarioId, regreso])
+      `INSERT INTO ml_vacaciones (conexion_id, cuenta, inicio_por, regreso_at, full_activas, pausar_full)
+       VALUES ($1, $2, $3, $4::timestamp::timestamptz, $5, $6)
+       RETURNING id, conexion_id, cuenta`, [c.id, c.nickname, usuarioId, regreso, full.activas, full.pausar])
     await db.query(`INSERT INTO ml_vacaciones_items (vacacion_id, item_id) SELECT $1, unnest($2::text[])`, [v.id, items])
+    if (full.sinLeer.length) {
+      await db.query(`INSERT INTO ml_vacaciones_items (vacacion_id, item_id, estado, mensaje) SELECT $1, unnest($2::text[]), 'no_pausada', $3`,
+        [v.id, full.sinLeer, SIN_SABER_FULL])
+    }
     const lote = await encolar(db, v, 'paused', items, usuarioId)
     await db.query(`UPDATE ml_vacaciones SET lote_pausar = $2 WHERE id = $1`, [v.id, lote])
     return { id: v.id as number, lote, total: items.length }
@@ -79,6 +87,14 @@ export async function volverVacaciones(db: Pool, id: number, usuarioId: number |
 
 /** Reintenta las que fallaron: al pausar (sigue de vacaciones) o al volver (ya terminó). */
 export async function reintentarVacaciones(db: Pool, id: number, usuarioId: number | null) {
+  // [CO] Al pausar, primero se vuelve a mirar cuáles están en Full (fuera de la transacción: renovar el token abre una).
+  const { rows: [antes] } = await db.query(`SELECT conexion_id, estado, pausar_full FROM ml_vacaciones WHERE id = $1`, [id])
+  let full: string[] = [], sinLeer: string[] = []
+  if (antes?.estado === 'activa' && !antes.pausar_full) {
+    const { rows } = await db.query(`SELECT item_id FROM ml_vacaciones_items WHERE vacacion_id = $1 AND estado = 'no_pausada'`, [id])
+    const { repartirFull } = await import('@/lib/fullCO')
+    ;({ full, sinLeer } = await repartirFull(db, antes.conexion_id, rows.map(r => r.item_id)))
+  }
   return transaccion(db, async () => {
     const { rows: [v] } = await db.query(`SELECT id, conexion_id, cuenta, estado FROM ml_vacaciones WHERE id = $1 FOR UPDATE`, [id])
     if (!v || v.estado === 'volviendo') return { error: 'Todavía se está reactivando: espera a que termine' } as const
@@ -87,9 +103,15 @@ export async function reintentarVacaciones(db: Pool, id: number, usuarioId: numb
       const { rows: [otra] } = await db.query(`SELECT 1 FROM ml_vacaciones WHERE conexion_id = $1 AND estado <> 'terminada'`, [v.conexion_id])
       if (otra) return { error: `${v.cuenta} ya está otra vez en modo vacaciones` } as const
     }
+    if (pausar && full.length) {   // están en Full: siguen activas, no hay nada que pausar ni reactivar
+      const { rowCount } = await db.query(`DELETE FROM ml_vacaciones_items WHERE vacacion_id = $1 AND estado = 'no_pausada' AND item_id = ANY($2::text[])`, [id, full])
+      await db.query(`UPDATE ml_vacaciones SET full_activas = full_activas + $2 WHERE id = $1`, [id, rowCount ?? 0])
+    }
     const { rows } = await db.query(
-      `UPDATE ml_vacaciones_items SET estado = $2, mensaje = NULL WHERE vacacion_id = $1 AND estado = $3 RETURNING item_id`,
-      [id, pausar ? 'pendiente' : 'volviendo', pausar ? 'no_pausada' : 'no_reactivada'])
+      `UPDATE ml_vacaciones_items SET estado = $2, mensaje = NULL WHERE vacacion_id = $1 AND estado = $3 AND item_id <> ALL($4::text[]) RETURNING item_id`,
+      [id, pausar ? 'pendiente' : 'volviendo', pausar ? 'no_pausada' : 'no_reactivada', sinLeer])
+    if (!rows.length && sinLeer.length) return { error: 'MercadoLibre sigue sin dejar ver si están en Full: prueba en unos minutos' } as const
+    if (!rows.length && full.length) return { lote: null, total: 0 } as const
     if (!rows.length) return { error: 'No hay nada que reintentar' } as const
     const lote = await encolar(db, v, pausar ? 'paused' : 'active', rows.map(r => r.item_id), usuarioId)
     await db.query(pausar ? `UPDATE ml_vacaciones SET lote_pausar = $2 WHERE id = $1`
