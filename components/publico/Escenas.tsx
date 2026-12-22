@@ -150,7 +150,7 @@ const Inventario = () => (
     <div className="flex items-center gap-4 p-5">
       <Foto id={CORNETA} className="h-20 w-20 rounded-2xl" />
       <div className="min-w-0 flex-1"><p className="text-lg font-semibold leading-snug text-neutral-950">Corneta Bluetooth</p><p className="text-sm text-neutral-500">Quedan 3</p></div>
-      <div aria-hidden="true" className="hidden h-14 items-end gap-1 min-[380px]:flex">{MESES.map((m, i) => <span key={i} className={`w-2 rounded-sm ${i === MESES.length - 1 ? 'bg-lime-500' : 'bg-neutral-200'}`} style={{ height: `${m}%` }} />)}</div>
+      <div aria-hidden="true" className="hidden h-14 items-end gap-1 sm:flex">{MESES.map((m, i) => <span key={i} className={`w-2 rounded-sm ${i === MESES.length - 1 ? 'bg-lime-500' : 'bg-neutral-200'}`} style={{ height: `${m}%` }} />)}</div>
     </div>
     <dl className="grid grid-cols-2 divide-x divide-neutral-100 border-t border-neutral-100">
       <div className="p-5"><dt className="text-sm text-neutral-500">Te queda por venta</dt><dd className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-neutral-950">$4,20</dd></div>
@@ -173,7 +173,7 @@ const ESCENAS: Record<EscenaId, { t: string; c: () => ReactNode }> = {
 export default function Escena({ id }: { id: EscenaId }) {
   const { t, c: Contenido } = ESCENAS[id]
   return (
-    <figure aria-label={t} className="relative flex min-h-[21rem] items-center justify-center overflow-hidden rounded-3xl bg-lime-100 px-4 pb-10 pt-8 sm:min-h-[27rem] sm:px-10 sm:py-12">
+    <figure aria-label={t} className="relative flex min-h-[17rem] items-center justify-center overflow-hidden rounded-3xl bg-lime-100 px-4 pb-9 pt-6 sm:min-h-[27rem] sm:px-10 sm:py-12">
       <Contenido />
       <figcaption className="absolute bottom-3 right-4 text-xs text-lime-900/80">Ejemplo</figcaption>
     </figure>
