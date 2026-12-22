@@ -93,8 +93,9 @@ sesión en cada red). Perfiles oficiales en `lib/seo.tsx` → `REDES` (van en `s
 
 - **Perfiles con enlace al sitio** (uno por sitio, datos reales): YouTube, TikTok, Facebook (página), Instagram (al
   levantarse la restricción), LinkedIn (página de empresa), Telegram (ya está).
-- **Directorios que sí sirven en Latinoamérica:** SaaSHub y AlternativeTo (gratis), Capterra/GetApp en español
-  (gratis listar). Product Hunt solo si se lanza algo grande (público en inglés).
+- **Directorios de software (revisado 22-12-2026 en sus propias reglas): NO sirven.** SaaSHub no acepta productos que no
+  estén en inglés; AlternativeTo exige inglés, rechaza lo hecho para un solo país y sus enlaces son nofollow. No insistir.
+- **Hecho 22-12:** la página de Facebook «Comerciante Digital» tiene la web con descripción en Información → Enlaces.
 - **Comunidades:** grupos de Facebook de vendedores de MercadoLibre Venezuela, r/vzla. Regla: aportar (responder dudas
   con la calculadora o una guía), no pegar publicidad. Leer las reglas de cada grupo antes de compartir enlaces.
 - **Testimonios reales** con permiso de cada cliente, en la portada (no inventados, ver regla de textos).
