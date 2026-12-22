@@ -268,11 +268,11 @@ async function avisosDe(db: Pool, e: EmpresaAvisos, d: Destinatario, multi: bool
     const c = await cupoIA(db, e.id).catch(() => null)
     const nivel = c ? nivelCreditos(c) : null
     if (c && nivel) {
-      const total = c.limite ?? 0
+      const total = c.recibidos ?? c.limite ?? 0
       if (await mandar(d, e, nivel === 'agotado' ? 'ia_creditos_0' : 'ia_creditos_10', [String(total)],
         nivel === 'agotado'
           ? `${cab}🔴 <b>Se acabaron tus créditos de IA</b>\n\nLa IA ya no propone respuestas ni responde sola. Las respuestas rápidas y las parecidas siguen funcionando. Recarga en Mi plan (no vencen).`
-          : `${cab}🟠 <b>Te quedan ${n(c.quedan ?? 0)} créditos de IA</b>\n\nEs el 10% de lo que tenías. Cuando se acaben, la IA deja de responder. Puedes recargar en Mi plan (no vencen).`,
+          : `${cab}🟠 <b>Te quedan ${n(c.quedan ?? 0)} créditos de IA</b>\n\nEs el 10% o menos de lo que tenías. Cuando se acaben, la IA deja de responder. Puedes recargar en Mi plan (no vencen).`,
         [[{ texto: '💳 Recargar créditos', url: urlSistema('/mi-plan?compra=recarga') }]])) enviados++
     }
   }

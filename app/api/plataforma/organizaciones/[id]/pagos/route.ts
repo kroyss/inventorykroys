@@ -89,17 +89,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     // reportados en Mi plan (lib/cobros.ts registrarPlan, 02-11).
     if (b.hasta < hoy) return NextResponse.json({ error: 'La fecha "pagado hasta" ya pasó' }, { status: 400 })
     const client = await db.connect()
-    let bienvenida = false
+    let bienvenida = false, creditos = 0
     try {
       await client.query('BEGIN')
-      ;({ bienvenida } = await registrarPlan(client, org, b, Number(por)))
+      ;({ bienvenida, creditos } = await registrarPlan(client, org, b, Number(por)))
       await client.query('COMMIT')
     } catch (e) {
       await client.query('ROLLBACK').catch(() => {})
       throw e
     } finally { client.release() }
     return NextResponse.json({ ok: true, mensaje: `Plan activo hasta el ${b.hasta.split('-').reverse().join('/')}.`
-      + (bienvenida ? ` Incluye Radar PRO hasta el ${sumarMeses(hoy, 1).split('-').reverse().join('/')} (bienvenida).` : '') })
+      + (bienvenida ? ` Incluye Radar PRO hasta el ${sumarMeses(hoy, 1).split('-').reverse().join('/')} (bienvenida).` : '')
+      + (creditos ? ` Recibe ${creditos.toLocaleString('de-DE')} créditos de IA hasta esa fecha.` : '') })
   } catch (err) {
     if (err instanceof z.ZodError) return NextResponse.json({ error: err.issues[0]?.message }, { status: 400 })
     return apiError(err)

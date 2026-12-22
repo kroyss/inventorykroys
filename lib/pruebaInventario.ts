@@ -8,7 +8,7 @@
 //  · Avisos: línea gris con los días que quedan; desde 3 días antes, ámbar con el monto para pasar a Completo; en
 //    Telegram, en el resumen diario (una línea, no un mensaje aparte).
 //  · Pasar a Completo: la diferencia de plan por los días que le quedan al plan, contados DESDE QUE TERMINA LA PRUEBA
-//    (pagar antes no le quita días gratis). Con su descuento: Fundador 30 % (único, no se suma) o trimestral 10 %.
+//    (pagar antes no le quita días gratis). Con su descuento: Fundador 20 % mensual / 30 % trimestral (no se suma) o trimestral 10 %.
 //  · Si termina sin Completo: al día siguiente se apaga el módulo; los datos quedan guardados (60 días prometidos).
 //  · 30-11 (el dueño): las cuentas EN PRUEBA la ven solas (sin «Ofrecer Inventario») en los últimos 7 a 2 días de su
 //    prueba, dentro del aviso de la cuenta (AvisoCuenta), y su Inventario vence EL MISMO DÍA que la prueba de la cuenta

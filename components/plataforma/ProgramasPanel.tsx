@@ -2,7 +2,7 @@
 import InventarioBasicoTodos from './InventarioBasicoTodos'
 import { useState } from 'react'
 import Segmentos from './Segmentos'
-import { ESCALONES, PLANES, PLANES_PROXIMAMENTE, RECARGAS_IA, CREDITOS_PRUEBA, CUENTAS_INCLUIDAS, CUENTA_EXTRA,
+import { ESCALONES, PLANES, PLANES_PROXIMAMENTE, RECARGAS_IA, CREDITOS_PRUEBA, CUOTAS_IA, CUENTAS_INCLUIDAS, CUENTA_EXTRA,
   DESCUENTO_TRIMESTRAL, DESCUENTO_FUNDADOR, RADAR_PRO, precioRadarMes } from '@/lib/planes'
 import { VisitasRegistro } from './ResumenPanel'
 import DespegueCard from './DespegueCard'
@@ -40,21 +40,19 @@ export default function ProgramasPanel({ hoy, visitas }: { hoy: string; visitas:
                     {p.nombre}{PLANES_PROXIMAMENTE.includes(p.id) && <span className="ml-1 text-[10px] text-amber-700">próximamente</span>}
                   </th>
                 ))}
-                <th className="px-4 py-2.5 font-medium text-right whitespace-nowrap" title="Se regalan una sola vez, con el primer plan">Créditos IA</th>
               </tr>
             </thead>
             <tbody>
-              {ESCALONES.map(e => (
+              {ESCALONES.map((e, i) => (
                 <tr key={e.ventas} className="border-b border-neutral-100 last:border-0">
                   <td className="px-4 py-2 text-neutral-800 whitespace-nowrap">{e.ventas}{e.nombre && <span className="ml-1 text-xs text-neutral-400">{e.nombre}</span>}</td>
-                  {PLANES.map(p => <td key={p.id} className="px-3 py-2 text-right num">{usd(e.precios[p.id])}</td>)}
-                  <td className="px-4 py-2 text-right num text-neutral-600">{e.creditos.toLocaleString('de-DE')}</td>
+                  {PLANES.map(p => <td key={p.id} className="px-3 py-2 text-right num">{usd(e.precios[p.id])}<span className="block text-xs text-neutral-500">{CUOTAS_IA[p.id][i].toLocaleString('de-DE')} créd.</span></td>)}
                 </tr>
               ))}
             </tbody>
           </table>
           <p className="px-4 py-2 text-xs text-neutral-400 border-t border-neutral-100">
-            {CUENTAS_INCLUIDAS} cuentas de ML incluidas, cada extra {usd(CUENTA_EXTRA)} · trimestral −{DESCUENTO_TRIMESTRAL}% · Fundadores −{DESCUENTO_FUNDADOR}% de por vida (no se suman)
+            {CUENTAS_INCLUIDAS} cuentas de ML incluidas, cada extra {usd(CUENTA_EXTRA)} · trimestral −{DESCUENTO_TRIMESTRAL}% · Fundadores −{DESCUENTO_FUNDADOR.mensual}% mensual y −{DESCUENTO_FUNDADOR.trimestral}% trimestral (no se suman) · créditos de IA por mes, vencen con el período pagado
           </p>
         </div>
 

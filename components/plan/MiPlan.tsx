@@ -64,6 +64,8 @@ function Lista({ items, cls }: { items: string[]; cls: string }) {
 // 05-12 (el dueño): desde el Radar («Agregar PRO») llega con ?compra=radar_pro: con plan activo abre «Agregar Radar PRO»;
 // en prueba (todavía sin plan) deja marcado el Radar PRO junto al plan. Desde Modo Completo (ya usó la prueba) llega con
 // ?compra=completo: con plan activo abre «Mejorar mi plan» → Completo; sin plan deja elegido el plan Completo.
+const mil = (n: number) => n.toLocaleString('de-DE')
+
 export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: 'radar_pro' | 'completo' | 'recarga' }) {
   const [s, setS] = useState<SituacionPlan | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -148,14 +150,14 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
   const bs = s.tasaBcv ? Math.round(total * s.tasaBcv * 100) / 100 : null
   const enRevision = s.ultimo?.estado === 'revision'
   const comprobante = (k: CobroFila) => `/api/mi-plan/comprobante/${k.id}${acceso ? `?acceso=${encodeURIComponent(acceso)}` : ''}`
-  // Precio por mes según el ciclo elegido y lo que se ahorra con el trimestral (Fundadores: su −30% ya está en el mensual).
+  // Precio por mes según el ciclo elegido y lo que se ahorra con el trimestral (Fundadores: −20% mensual, −30% trimestral).
   const porMes = (o: { mensual: number; trimestral: number }) => r2(ciclo === 'trimestral' ? o.trimestral / 3 : o.mensual)
   const ahorro = r2(op.mensual * 3 - op.trimestral)
   const pctAhorro = op.mensual > 0 ? Math.round(ahorro / (op.mensual * 3) * 100) : 0
   const meses = ciclo === 'trimestral' ? 3 : 1
   const descCiclo = op.desc[ciclo]
-  // Fundador: su −30% es mayor que el −10% del trimestral (no se suman), así que el que aplica es el suyo.
-  const esDescFundador = s.fundador && descCiclo === op.desc.mensual && descCiclo > 0
+  // Fundador: su descuento nunca es menor que el trimestral (no se suman), así que el que aplica es el suyo.
+  const esDescFundador = s.fundador && descCiclo > 0
   const listaMes = r2(op.base + op.extrasMes)
   // Diferencia real por mes (su escalón, su ciclo y su descuento de Fundador) contra su plan.
   const difMes = opBase ? r2(porMes(op) - porMes(opBase)) : 0
@@ -209,7 +211,15 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
         {textoDias && (
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${dias! <= 3 ? 'bg-amber-100 text-amber-900' : 'bg-neutral-100 text-neutral-600'}`}>{textoDias}</span>
         )}
-        {s.fundador && <span className="text-xs bg-lime-100 text-lime-800 rounded-full px-2.5 py-0.5 font-semibold">Fundador −30%</span>}
+        {s.fundador && <span className="text-xs bg-lime-100 text-lime-800 rounded-full px-2.5 py-0.5 font-semibold">Fundador −{op.desc.mensual}% mensual · −{op.desc.trimestral}% trimestral</span>}
+        {/* 22-12 (mig. 234): los dos saldos de créditos de IA. */}
+        {!s.soloRadar && s.saldoIA != null && (s.creditosPlan || s.creditosGuardados > 0) && (
+          <span className="basis-full text-xs text-neutral-600">
+            Créditos de IA: {s.creditosPlan && <><b className="num">{mil(s.creditosPlan.quedan)}</b> de tu plan (vencen el {ddmm(s.creditosPlan.vence)})</>}
+            {s.creditosPlan && s.creditosGuardados > 0 && ' · '}
+            {s.creditosGuardados > 0 && <><b className="num">{mil(s.creditosGuardados)}</b> guardados (no vencen)</>}
+          </span>
+        )}
         {/* 21-11 (mig. 193): la prueba de Inventario corriendo; para seguir, «Mejorar mi plan» → Completo. */}
         {s.inventarioPruebaHasta && s.plan !== 'completo' && s.inventarioPruebaHasta >= hoyLocal() && (
           <span className="basis-full text-xs text-sky-900">
@@ -284,8 +294,21 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
             )}
             {tipo === 'recarga' && (
               <div className="space-y-2">
-                {s.saldoIA != null && <p className="text-sm text-neutral-800">Te quedan <b className="num">{s.saldoIA.toLocaleString('de-DE')} créditos</b>.</p>}
-                <p className="text-sm text-neutral-600">1 crédito = 1 respuesta de la IA (pregunta o mensaje). <b>No vencen</b> y se suman a los que tengas.</p>
+                {s.saldoIA != null && (
+                  <dl className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 text-sm">
+                    {s.creditosPlan && (
+                      <div className="flex items-baseline justify-between gap-3 px-3 py-2">
+                        <dt className="text-neutral-700">De tu plan <span className="block text-xs text-neutral-500">Vencen el {ddmm(s.creditosPlan.vence)}. Con tu próximo pago recibes otros.</span></dt>
+                        <dd className="whitespace-nowrap num"><b>{mil(s.creditosPlan.quedan)}</b> <span className="text-neutral-500">de {mil(s.creditosPlan.total)}</span></dd>
+                      </div>
+                    )}
+                    <div className="flex items-baseline justify-between gap-3 px-3 py-2">
+                      <dt className="text-neutral-700">Comprados o guardados <span className="block text-xs text-neutral-500">No vencen.{s.creditosPlan ? ' Se usan cuando se acaban los de tu plan.' : ''}</span></dt>
+                      <dd className="num"><b>{mil(s.creditosGuardados)}</b></dd>
+                    </div>
+                  </dl>
+                )}
+                <p className="text-sm text-neutral-600">1 crédito = 1 respuesta de la IA (pregunta o mensaje). Los que compras <b>no vencen</b>.</p>
                 <div className="grid gap-2 sm:grid-cols-3">
                   {RECARGAS_IA.map((r, i) => (
                     <button key={r.creditos} type="button" onClick={() => setPaquete(i)}
@@ -326,6 +349,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
                       <li key={i} className="flex justify-between gap-3"><span>{l.texto}</span><span className="num whitespace-nowrap">{l.usd < 0 ? '−' : ''}{fmtUsd(Math.abs(l.usd))}</span></li>
                     ))}
                   </ul>
+                  {mej.creditos > 0 && <p className="mt-1 text-xs text-emerald-900">Recibes <b className="num">{mil(mej.creditos)} créditos de IA</b> más, para usar hasta el {ddmm(s.vence)}.</p>}
                   <p className="mt-1 text-xs text-neutral-600">Tu plan sigue venciendo el {ddmm(s.vence)}; ahí renuevas ya con {mej.nombre}. Para bajar de plan, elige el otro al renovar.</p>
                 </div>
               </div>
@@ -358,6 +382,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
                     {pronto && <span className="absolute -top-2.5 right-2 rounded-full bg-neutral-500 px-2 py-0.5 text-[10px] font-bold text-white">Próximamente</span>}
                     <p className="text-sm font-semibold">{o.nombre}{s.plan === o.id ? <span className="ml-1 text-xs font-normal text-neutral-500">(tu plan)</span> : null}</p>
                     <p className="num"><span className="text-base font-bold">{fmtUsd(porMes(o))}</span><span className="text-xs text-neutral-500">/mes</span></p>
+                    <p className="text-xs font-medium text-neutral-700 num">{mil(o.creditosMes)} créditos de IA al mes</p>
                     <p className="text-xs text-neutral-500 mt-1">{o.resumen}</p>
                   </button>
                   )
@@ -412,7 +437,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
                   <button key={c} type="button" role="radio" aria-checked={sel} onClick={() => setCiclo(c)}
                     className={`relative rounded-xl border-2 px-3 py-2.5 text-left transition ${sel ? 'border-sky-500 bg-sky-50 ring-2 ring-sky-100' : 'border-neutral-200 bg-white hover:border-neutral-300'}`}>
                     {c === 'trimestral' && ahorro > 0 && (
-                      <span className="absolute -top-2.5 right-2 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">−{pctAhorro}%</span>
+                      <span className="absolute -top-2.5 right-2 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">−{s.fundador ? op.desc.trimestral : pctAhorro}%</span>
                     )}
                     <p className={`text-xs font-semibold ${sel ? 'text-sky-800' : 'text-neutral-500'}`}>{c === 'mensual' ? 'Mensual' : 'Trimestral'}</p>
                     <p className="num">
@@ -422,22 +447,26 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
                     <p className="text-[11px] leading-snug text-neutral-500">
                       {c === 'mensual'
                         ? (s.fundador && op.desc.mensual > 0 ? <>Pagas mes a mes · <span className="font-semibold text-lime-700">−{op.desc.mensual}% Fundador</span></> : 'Pagas mes a mes')
-                        : <>{fmtUsd(op.trimestral)} cada 3 meses{ahorro > 0
-                          ? <> · <span className="font-semibold text-emerald-700">ahorras {fmtUsd(ahorro)}</span></>
-                          : esDescFundador ? <> · <span className="font-semibold text-lime-700">−{op.desc.trimestral}% Fundador</span></> : null}</>}
+                        : <>{fmtUsd(op.trimestral)} cada 3 meses
+                          {s.fundador && op.desc.trimestral > 0 && <> · <span className="font-semibold text-lime-700">−{op.desc.trimestral}% Fundador</span></>}
+                          {ahorro > 0 && <> · <span className="font-semibold text-emerald-700">ahorras {fmtUsd(ahorro)}</span></>}</>}
                     </p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-neutral-700"><b className="num">{mil(op.creditosMes * (c === 'trimestral' ? 3 : 1))}</b> créditos de IA{c === 'trimestral' ? ' de una vez' : ''}</p>
                   </button>
                 )
               })}
             </div>
-            {/* Regalos del primer plan (créditos de IA, mig. 156 · 1 mes de Radar PRO) en un solo bloque. */}
-            {(s.creditosPrimerPlan > 0 || (op.radar && s.radarPro.regalo)) && (
+            {/* 22-12 (mig. 234): los créditos de IA que trae este pago y hasta cuándo. */}
+            {op.creditosMes > 0 && (
+              <p className="text-xs text-neutral-600">
+                Con este pago recibes <b className="num text-neutral-800">{mil(op.creditosMes * meses)} créditos de IA</b>. Se usan primero y vencen al terminar {ciclo === 'trimestral' ? 'los 3 meses' : 'el mes'} de tu plan; los comprados o guardados no vencen.
+              </p>
+            )}
+            {/* Regalo del primer plan: 1 mes de Radar PRO. */}
+            {op.radar && s.radarPro.regalo && (
               <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-lime-50 px-4 py-3">
                 <p className="text-xs font-semibold text-emerald-900">🎁 Tu primer plan incluye de regalo</p>
                 <ul className="mt-1.5 space-y-1 text-xs text-neutral-700">
-                  {s.creditosPrimerPlan > 0 && (
-                    <li className="flex gap-1.5"><span className="text-emerald-600">✓</span><span><b className="num">{s.creditosPrimerPlan.toLocaleString('de-DE')} créditos de IA</b> · no vencen y se suman a los que tengas</span></li>
-                  )}
                   {op.radar && s.radarPro.regalo && (
                     <li className="flex gap-1.5"><span className="text-emerald-600">✓</span><span><b>1 mes de Radar PRO</b> todos los días · <QueEsRadar /></span></li>
                   )}
@@ -480,10 +509,10 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
                 </span>
               </div>
             </div>
-            {/* 12-11 (el dueño): el Fundador conserva el −30% mientras renueve a tiempo (lib/planesCuenta.ts lo quita al pausarse). */}
+            {/* 12-11 (el dueño): el Fundador conserva su descuento mientras renueve a tiempo (lib/planesCuenta.ts lo quita al pausarse). */}
             {tipo === 'plan' && esDescFundador && (
               <p className="text-[11px] leading-snug text-neutral-400">
-                <b className="font-semibold text-neutral-500">Importante:</b> Conservas tu −{descCiclo}% Fundador mientras renueves a tiempo. Si tu plan vence sin pago, dejas de ser Fundador y pierdes el beneficio.
+                <b className="font-semibold text-neutral-500">Importante:</b> Conservas tu descuento de Fundador (−{op.desc.mensual}% mensual, −{op.desc.trimestral}% trimestral) mientras renueves a tiempo. Si tu plan vence sin pago, dejas de ser Fundador y pierdes el beneficio.
               </p>
             )}
           </section>

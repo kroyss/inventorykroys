@@ -12,6 +12,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import type { Pool } from 'pg'
 import { dbGlobal } from '@/lib/db'
+import { cortes, repartir, type Entrega } from '@/lib/creditosIA'
 
 export const MODELO_IA = process.env.PREGUNTAS_MODELO ?? 'claude-sonnet-5-5'
 // 06-11-2026 (el dueño, tras comparar 272 preguntas): Haiku 5.5 reemplaza a Haiku 4.5 en TODO el sistema (borradores
@@ -188,9 +189,9 @@ export function nivelCreditos(c: Pick<CupoIA, 'periodo' | 'limite' | 'quedan'>):
   return c.quedan <= c.limite * AVISO_CREDITOS_PCT ? 'poco' : null
 }
 
-/** 09-11-2026 (el dueño, mig. 156): los créditos son UN SALDO que no vence.
- *   · 'saldo' → clientes: lo otorgado en ia_creditos (prueba 500, primer plan según escalón una sola vez, recargas,
- *               regalos) − lo usado desde empresas.ia_saldo_desde. No se renueva ni vence.
+/** 22-12-2026 (el dueño, mig. 234): los clientes tienen DOS saldos (el reparto, en lib/creditosIA.ts):
+ *   · 'saldo' → clientes: los del plan (llegan con cada pago, vencen con el período, se usan primero) y los guardados
+ *               (prueba, recargas, regalos y lo de antes: no vencen). Lo usado cuenta desde empresas.ia_saldo_desde.
  *   · 'mes'   → la propietaria: su tope por mes calendario (ia_limite_mes).
  *  ia_limite_mes NULL = sin límite (en clientes cualquier número = usa su saldo; el valor ya no importa). */
 export type PeriodoIA = 'saldo' | 'mes'
@@ -199,34 +200,57 @@ export interface CupoIA {
   periodo: PeriodoIA
   /** 'mes': cuándo se renuevan (YYYY-MM-DD); 'saldo': null. */
   renueva: string | null
+  /** 'saldo' (mig. 234): los del plan (vence = último día que sirven, YYYY-MM-DD) y los que no vencen. */
+  plan?: { quedan: number; total: number; vence: string } | null
+  guardados?: number
+  /** 'saldo': todo lo recibido hasta hoy. Cambia con cada entrega: es la marca para avisar una sola vez por saldo. */
+  recibidos?: number
 }
+/** Fin de un día de Caracas (UTC−4 fijo): el instante en que deja de servir lo que vence ese día. */
+const finDelDia = (dia: string) => Date.parse(`${dia}T00:00:00-04:00`) + 864e5
 
 export async function cupoIA(db: Pool, empresaId: number): Promise<CupoIA> {
   const { rows: [e] } = await dbGlobal().query(
     `SELECT e.ia_limite_mes AS limite, e.ia_saldo_desde AS desde, o.estado = 'propietario' AS propietaria,
-            (SELECT COALESCE(SUM(c.creditos), 0) FROM ia_creditos c WHERE c.empresa_id = e.id)::int AS otorgados
+            (SELECT COALESCE(json_agg(json_build_object('creditos', c.creditos, 'desde', extract(epoch FROM c.fecha) * 1000,
+                      'vence', to_char(c.vence, 'YYYY-MM-DD'))), '[]') FROM ia_creditos c WHERE c.empresa_id = e.id) AS entregas
      FROM empresas e JOIN organizaciones o ON o.id = e.organizacion_id WHERE e.id = $1`, [empresaId])
   const mes = !e || e.limite == null || e.propietaria
-  const { rows: [u] } = await db.query(
-    `SELECT COALESCE(SUM(1 + busquedas), 0)::int AS usados FROM ia_uso
-     WHERE modulo IN ('preguntas', 'mensajes') AND fecha >= COALESCE($1::timestamptz, date_trunc('month', NOW()))`,
-    [mes ? null : (e.desde ?? '-infinity')])
-  const usados: number = u.usados
+  const entregas: Entrega[] = mes ? [] : (e.entregas as { creditos: number; desde: number; vence: string | null }[])
+    .map(x => ({ creditos: Number(x.creditos), desde: Number(x.desde), hasta: x.vence ? finDelDia(x.vence) : null }))
+  const c = cortes(entregas)
+  // El uso por tramo entre cortes (sin entregas con vencimiento, un solo tramo: el 0).
+  const { rows } = await db.query(
+    `SELECT width_bucket(fecha, $2::timestamptz[]) AS tramo, COALESCE(SUM(1 + busquedas), 0)::int AS usados FROM ia_uso
+     WHERE modulo IN ('preguntas', 'mensajes') AND fecha >= COALESCE($1::timestamptz, date_trunc('month', NOW())) GROUP BY 1`,
+    [mes ? null : (e.desde ?? '-infinity'), c.length ? c.map(t => new Date(t).toISOString()) : ['infinity']])
+  const usados: number = rows.reduce((a, r) => a + r.usados, 0)
   if (!e || e.limite == null) return { usados, limite: null, quedan: null, agotado: false, periodo: 'mes', renueva: null }
   if (e.propietaria) {
     const quedan = Math.max(0, Number(e.limite) - usados)
     const h = new Date(); const sig = new Date(Date.UTC(h.getFullYear(), h.getMonth() + 1, 1)).toISOString().slice(0, 10)
     return { usados, limite: Number(e.limite), quedan, agotado: quedan <= 0, periodo: 'mes', renueva: sig }
   }
-  const quedan = Math.max(0, Number(e.otorgados) - usados)
-  return { usados, limite: usados + quedan, quedan, agotado: quedan <= 0, periodo: 'saldo', renueva: null }
+  const usos = Array<number>(c.length + 1).fill(0)
+  for (const r of rows) usos[Number(r.tramo)] = r.usados
+  const { plan, guardados } = repartir(entregas, usos, Date.now())
+  const quedan = (plan?.quedan ?? 0) + guardados
+  return {
+    // limite = de cuánto se mide el 10% del aviso: con créditos del plan, su cuota + lo guardado; si no, todo lo recibido.
+    usados, limite: plan ? plan.total + guardados : usados + quedan, quedan, agotado: quedan <= 0, periodo: 'saldo', renueva: null,
+    plan: plan ? { quedan: plan.quedan, total: plan.total, vence: new Date(plan.hasta - 864e5 - 4 * 3600e3).toISOString().slice(0, 10) } : null,
+    guardados, recibidos: entregas.reduce((a, x) => a + Math.max(0, x.creditos), 0),
+  }
 }
 
 const ddmm = (f: string) => f.split('-').reverse().slice(0, 2).join('/')
 
+const mil = (n: number) => n.toLocaleString('de-DE')
 /** Cómo funcionan, en palabras; encaja después de «Tus créditos …». */
-export const renuevaTexto = (c: Pick<CupoIA, 'periodo' | 'renueva'>) =>
-  c.periodo === 'saldo' ? 'no vencen: los usas cuando quieras y se suman con las recargas'
+export const renuevaTexto = (c: Pick<CupoIA, 'periodo' | 'renueva' | 'plan' | 'guardados'>) =>
+  c.periodo === 'saldo'
+    ? c.plan ? `del plan (${mil(c.plan.quedan)}) vencen el ${ddmm(c.plan.vence)} y se usan primero; los comprados o guardados (${mil(c.guardados ?? 0)}) no vencen`
+      : 'no vencen: los usas cuando quieras y se suman con las recargas'
     : c.renueva ? `se renuevan el ${ddmm(c.renueva)}` : 'se renuevan cada mes'
 
 export const mensajeCupoAgotado = (c: CupoIA) =>

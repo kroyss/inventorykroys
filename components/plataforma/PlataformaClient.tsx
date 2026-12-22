@@ -741,7 +741,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                 <div className="flex items-center justify-between gap-3 border-t border-neutral-100 pt-3">
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Créditos de IA</h3>
-                  <p className="text-xs text-neutral-400">Vacío = sin límite. Con un número, el cliente usa su saldo (no vence; se suma en Plan y pagos → Recargar, $0 = regalo). En tu empresa, el número es el tope del mes.</p>
+                  <p className="text-xs text-neutral-400">Vacío = sin límite. Con un número, el cliente usa sus créditos: los del plan (vencen con el período pagado) y los guardados (no vencen; se suman en Plan y pagos → Recargar, $0 = regalo). En tu empresa, el número es el tope del mes.</p>
                 </div>
                 <LimiteIA key={`${sel.id}-${sel.ia_limite_mes}`} valor={sel.ia_limite_mes} onGuardar={v => actualizar(sel, { ia_limite_mes: v })} />
                 </div>

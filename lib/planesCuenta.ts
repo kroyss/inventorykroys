@@ -10,6 +10,16 @@ import { chatsDuenoPlataforma } from '@/lib/registro'
 import { enviarTelegram, esc } from '@/lib/telegram'
 
 export async function vencerPlanes() {
+  // 22-12 (mig. 234): plan vencido con el pago en revisión → la cuenta sigue, y sus créditos del plan también: se corren
+  // hasta mañana en cada pasada (con un día de margen no hay hueco a medianoche) y dejan de correrse al revisar el pago.
+  await dbGlobal().query(
+    `UPDATE ia_creditos c SET vence = (NOW() AT TIME ZONE 'America/Caracas')::date + 1
+     FROM empresas e JOIN organizaciones o ON o.id = e.organizacion_id
+     WHERE c.empresa_id = e.id AND c.motivo = 'cuota' AND c.vence >= o.plan_hasta
+       AND c.vence <= (NOW() AT TIME ZONE 'America/Caracas')::date
+       AND o.estado = 'activo' AND o.plan_hasta <= (NOW() AT TIME ZONE 'America/Caracas')::date
+       AND EXISTS (SELECT 1 FROM organizacion_cobros k WHERE k.organizacion_id = o.id AND k.estado = 'revision' AND k.tipo = 'plan'
+                     AND (k.creado_at AT TIME ZONE 'America/Caracas')::date <= o.plan_hasta)`)
   const { rows } = await dbGlobal().query(
     `WITH v AS (
        UPDATE organizaciones o SET estado = 'vencido', motivo_pausa = 'plan', pausa_fecha = o.plan_hasta, fundador = false

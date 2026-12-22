@@ -14,6 +14,7 @@ import { mensajeAlComprar } from '@/lib/mensajeAlComprar'
 import { responderAlInstante } from '@/lib/automaticasAhora'
 import { procesarMensajesIA } from '@/lib/mensajesIAPrueba'
 import { vencerPlanes } from '@/lib/planesCuenta'
+import { alertaGastoIA } from '@/lib/alertaGastoIA'
 import { vencerPruebasInventario } from '@/lib/pruebaInventario'
 import { cerrarPruebasAutomatizaciones } from '@/lib/pruebaAutomatizaciones'
 import { actualizarCatalogo, importarHistorial } from '@/lib/catalogoML'
@@ -151,6 +152,14 @@ export async function GET(req: NextRequest) {
       if (r) console.log('[planes vencidos]', r)
     } catch (err) {
       console.error('[planes vencidos]', err instanceof Error ? err.message : err)
+      errorAuto('sistema', err, null)
+    }
+    // Gasto de IA de los clientes (22-12, lib/alertaGastoIA.ts): aviso al dueño si pasa del 20 % de lo que queda en el mes.
+    try {
+      const r = await alertaGastoIA()
+      if (r) console.log('[alerta gasto IA]', r)
+    } catch (err) {
+      console.error('[alerta gasto IA]', err instanceof Error ? err.message : err)
       errorAuto('sistema', err, null)
     }
     // Prueba de Inventario (mig. 193): el día después del fin, sin plan Completo, se apaga el módulo (datos guardados).

@@ -9,11 +9,11 @@ export const avisarUsoIA = () => window.dispatchEvent(new Event('uso-ia'))
 export const CREDITOS_TXT = '1 crédito'
 export const CREDITOS_WEB_TXT = 'hasta 4 créditos'
 const AYUDA_CREDITOS = 'Cada «Proponer con IA» usa 1 crédito, se use o no la respuesta. Las respuestas parecidas y las rápidas no gastan créditos.'
-/** Cómo funcionan (mig. 156): saldo que no vence (clientes) o tope por mes (la propietaria). */
+/** Cómo funcionan (mig. 234): los del plan vencen y los guardados no (clientes), o tope por mes (la propietaria). */
 const ayuda = (u: { renueva?: string }) =>
   `${AYUDA_CREDITOS}${u.renueva ? ` Tus créditos ${u.renueva}.` : ''}`
 
-/** Créditos de IA: el cliente ve su saldo (no vence, mig. 156); la propietaria, "usados de su tope del mes";
+/** Créditos de IA: el cliente ve su saldo (el detalle, al pasar el mouse); la propietaria, "usados de su tope del mes";
  *  el dueño de la plataforma (sin límite) ve además lo que costaron. */
 export function UsoIA() {
   const [uso, setUso] = useState<{ total?: number; creditos: number; limite: number | null; quedan?: number | null; periodo?: 'saldo' | 'mes'; renueva?: string } | null>(null)
@@ -32,7 +32,7 @@ export function UsoIA() {
     const ambar = quedan <= 0 ? 'text-red-700' : quedan <= uso.limite * 0.1 ? 'text-amber-700' : 'text-neutral-500'
     if (uso.periodo === 'saldo') return (
       <span className={`text-xs whitespace-nowrap ${ambar}`} title={ayuda(uso)}>
-        Créditos IA: te quedan <b className="num">{quedan.toLocaleString('de-DE')}</b> · no vencen
+        Créditos IA: te quedan <b className="num">{quedan.toLocaleString('de-DE')}</b>
       </span>
     )
     return (

@@ -3,7 +3,7 @@ import { TELEGRAM_DESPEGUE } from '@/lib/despegue'
 import { connection } from 'next/server'
 import { currentDate } from '@/lib/tz'
 import {
-  precioRadarMes, CREDITOS_PRUEBA, CUENTA_EXTRA, CUENTAS_INCLUIDAS, DESCUENTO_TRIMESTRAL, ESCALONES, PLANES, PRECIO_DESDE, RADAR_PRO, RECARGA_IA, RECARGAS_IA,
+  precioRadarMes, CREDITOS_PRUEBA, CUENTA_EXTRA, CUOTAS_IA, CUENTAS_INCLUIDAS, DESCUENTO_TRIMESTRAL, ESCALONES, PLANES, PRECIO_DESDE, RADAR_PRO, RECARGA_IA, RECARGAS_IA,
 } from '@/lib/planes'
 import { metaPublica, JsonLd, ldPreguntas, APP, SITIO, NOMBRE } from '@/lib/seo'
 
@@ -41,7 +41,7 @@ const PREGUNTAS = [
   { p: '¿Qué pasa si un mes vendo más?',
     r: 'Nada se bloquea. Cada mes tu escalón sale de las ventas del mes anterior: si vendiste más, pasas al siguiente; si vendiste menos, bajas.' },
   { p: '¿Qué son los créditos de IA?',
-    r: `Cada respuesta de la IA (una pregunta o un mensaje) usa un crédito. Las respuestas rápidas y las parecidas no gastan. La prueba gratis trae ${CREDITOS_PRUEBA}, y tu primer plan te regala más según tus ventas, una sola vez. Los créditos no vencen: se suman y los usas cuando quieras. Si se te acaban, recargas desde ${RECARGA_IA.creditos} por $${RECARGA_IA.precio}.` },
+    r: `Cada respuesta de la IA (una pregunta o un mensaje) usa un crédito. Las respuestas rápidas y las parecidas no gastan. La prueba gratis trae ${CREDITOS_PRUEBA} y tu plan incluye más con cada pago, según el plan y tus ventas. Los del plan se usan primero y vencen al terminar el período que pagaste. Los de la prueba y los que compras no vencen. Si se te acaban, recargas desde ${RECARGA_IA.creditos} por $${RECARGA_IA.precio}.` },
   { p: '¿Qué trae el Radar?',
     r: `Con los planes Automatizaciones y Completo tienes el Radar de Oportunidades Gratis todos los días: los productos que más se venden en MercadoLibre con su precio real, buscador y tu lista de productos investigados. Radar PRO (sellos, filtros, productos nuevos del mes, competencia y tendencias) es todos los días por $${RADAR_PRO.precio} al mes, y el primer mes va de regalo solo en tu primer plan: después se agrega al renovar a precio completo, sin descuento.` },
   { p: '¿Cómo pago?',
@@ -137,43 +137,41 @@ export default async function PreciosPage() {
                 <tr>
                   <th className="px-4 py-3 text-left font-medium">Ventas al mes</th>
                   {PLANES.map(p => <th key={p.id} className={`px-4 py-3 text-right font-medium ${p.destacado ? 'text-lime-800' : ''}`}>{p.nombre}</th>)}
-                  <th className="px-4 py-3 text-right font-medium">Créditos IA de regalo</th>
                 </tr>
               </thead>
               <tbody>
-                {ESCALONES.map(e => (
+                {ESCALONES.map((e, i) => (
                   <tr key={e.ventas} className="border-t border-neutral-100">
                     <td className="px-4 py-3 text-neutral-900">{e.ventas}{e.nombre && <span className="ml-2 rounded-full bg-lime-100 px-2 py-0.5 text-[11px] font-semibold text-lime-800">{e.nombre}</span>}</td>
                     {PLANES.map(p => (
-                      <td key={p.id} className={`px-4 py-3 text-right font-semibold tabular-nums ${p.destacado ? 'bg-lime-50/60 text-neutral-900' : 'text-neutral-800'}`}>${e.precios[p.id]}</td>
+                      <td key={p.id} className={`px-4 py-3 text-right font-semibold tabular-nums ${p.destacado ? 'bg-lime-50/60 text-neutral-900' : 'text-neutral-800'}`}>${e.precios[p.id]}<span className="block whitespace-nowrap text-xs font-normal text-neutral-500">{CUOTAS_IA[p.id][i].toLocaleString('de-DE')} créditos IA</span></td>
                     ))}
-                    <td className="px-4 py-3 text-right tabular-nums text-neutral-700">{e.creditos.toLocaleString('de-DE')}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-sm text-neutral-500">Los créditos de IA se regalan una sola vez, con tu primer plan, y son iguales en los tres planes. <b className="text-neutral-700">No vencen</b>: se suman a los de tu prueba y a tus recargas. 1 crédito = 1 respuesta de la IA, a pregunta o a mensaje.</p>
+          <p className="mt-3 text-sm text-neutral-500">Precio y créditos de IA <b className="text-neutral-700">por mes</b>. Si pagas trimestral, recibes los créditos de los 3 meses de una vez. 1 crédito = 1 respuesta de la IA, a pregunta o a mensaje.</p>
         </section>
 
-        {/* ── Créditos de IA (09-11, mig. 156): un saldo que no vence ── */}
+        {/* ── Créditos de IA (22-12, mig. 234): los del plan vencen con el período; los comprados no ── */}
         <section className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime-700">Créditos de IA</p>
-          <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">Un solo saldo que no vence.</h2>
+          <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">Tu plan ya los incluye.</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600">
             1 crédito = 1 respuesta de la IA, a una pregunta o a un mensaje. Las respuestas rápidas y las parecidas no gastan.
-            Los créditos se suman y los usas cuando quieras.
+            Primero se usan los de tu plan y después los guardados.
           </p>
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-neutral-200 p-4">
               <p className="text-sm text-neutral-500">Prueba gratis</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-900">{CREDITOS_PRUEBA}</p>
-              <p className="text-xs text-neutral-500">créditos de regalo</p>
+              <p className="text-xs text-neutral-500">créditos para probar · no vencen</p>
             </div>
             <div className="rounded-xl border border-lime-300 bg-lime-50/60 p-4">
-              <p className="text-sm text-neutral-500">Tu primer plan</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-900">hasta {ESCALONES[ESCALONES.length - 1].creditos.toLocaleString('de-DE')}</p>
-              <p className="text-xs text-neutral-500">de regalo según tus ventas, una sola vez</p>
+              <p className="text-sm text-neutral-500">Con tu plan, cada mes</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-900">{CUOTAS_IA.esencial[0]} a {CUOTAS_IA.completo[CUOTAS_IA.completo.length - 1].toLocaleString('de-DE')}</p>
+              <p className="text-xs text-neutral-500">según tu plan y tus ventas · vencen al terminar el período pagado</p>
             </div>
             <div className="rounded-xl border border-neutral-200 p-4">
               <p className="text-sm text-neutral-500">Recargas (no vencen)</p>

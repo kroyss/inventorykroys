@@ -1,6 +1,6 @@
 // Planes y precios de El Comerciante Digital (27-10-2026, definidos por el dueño). Única fuente: los muestran
 // /precios y el cuadro del inicio. Precio = plan (qué herramientas) × escalón (ventas al mes de todas sus cuentas,
-// sin las canceladas); los créditos de IA de bienvenida van por escalón. Fundadores: 30% de por vida sobre su casilla (no se muestra en la página pública).
+// sin las canceladas); los créditos de IA de cada mes van por plan y escalón (CUOTAS_IA). Fundadores: −20% mensual / −30% trimestral sobre su casilla (no se muestra en la página pública).
 // Reglas internas (no van en la página): escalón exacto, mes a mes, por las ventas del último mes cerrado (25-11:
 // sin margen ni regla de 2 meses); créditos de IA = UN saldo que no vence (09-11, mig. 156: prueba 500, primer plan según escalón una sola vez, recargas); la cuenta se pausa al día siguiente del vencimiento (aviso 3 días antes; no se pausa si reportó su pago en Mi plan antes de vencer, mig. 141) y los datos se guardan 60 días.
 
@@ -14,6 +14,7 @@ export const PLANES: Plan[] = [
     resumen: 'Todo lo del día a día de tus ventas, en un solo lugar.',
     incluye: [
       'Preguntas con IA y tus propias respuestas',
+      'Créditos de IA incluidos cada mes',
       'Todos tus mensajes en una sola bandeja',
       'Calificaciones en lote',
       'Alertas de stock y avisos por Telegram',
@@ -27,6 +28,7 @@ export const PLANES: Plan[] = [
     base: 'Todo lo de Esencial, más:',
     incluye: [
       'Respuestas automáticas con IA en preguntas y mensajes (las activas tú; usan tus créditos de IA)',
+      '5 veces más créditos de IA cada mes que Esencial',
       'Pagos MercadoEnvíos: pagos y comprobantes llegan solos, listos para verificar',
       'Comprobación con el estado de cuenta de tu banco',
       'Las guías pasan directo a despachos',
@@ -40,6 +42,7 @@ export const PLANES: Plan[] = [
     resumen: 'Todo, más el inventario completo: tu stock real, tus compras y la ganancia de cada venta.',
     base: 'Todo lo de Automatizaciones, más:',
     incluye: [
+      'El doble de créditos de IA cada mes que Automatizaciones',
       // 05-12 (el dueño): la misma lista del Modo Completo en todo el sistema (lib/modoCompleto.ts).
       ...TITULOS_MODO_COMPLETO,   // (las promociones en lote ya vienen con el Básico de Automatizaciones)
     ],
@@ -68,17 +71,31 @@ export function planSiguiente(desde: string | null | undefined, disponibles?: re
   return sig && (disponibles ? disponibles.includes(sig.id) : !PLANES_PROXIMAMENTE.includes(sig.id)) ? sig.id : null
 }
 
-/** Escalones por ventas al mes (todas tus cuentas, sin canceladas): precio en USD de cada plan y créditos de IA de
- *  BIENVENIDA. 09-11 (el dueño): los créditos se dan UNA sola vez, con el primer plan que contrata (como el mes de Radar
- *  PRO); no vencen, se acumulan con las recargas y no se vuelven a dar al renovar, cambiar de plan o reactivar. */
+/** Escalones por ventas al mes (todas tus cuentas, sin canceladas): precio en USD de cada plan. */
 // 12-11 (el dueño): Completo 15/23/33/45 (antes 14/20/27/35); Automatizaciones 301–1.000 $23 (antes 22) y +1.000 $35
-// (antes 30); Esencial +1.000 $27 (antes 25); créditos de regalo de +1.000: 2.500 (antes 2.000).
-export const ESCALONES: { nombre?: string; ventas: string; creditos: number; precios: Record<Plan['id'], number> }[] = [
-  { nombre: 'Emprende', ventas: 'Hasta 50', creditos: 500, precios: { esencial: 8, automatizaciones: 10, completo: 15 } },
-  { ventas: '51 a 300', creditos: 1000, precios: { esencial: 12, automatizaciones: 15, completo: 23 } },
-  { ventas: '301 a 1.000', creditos: 1500, precios: { esencial: 18, automatizaciones: 23, completo: 33 } },
-  { ventas: 'Más de 1.000', creditos: 2500, precios: { esencial: 27, automatizaciones: 35, completo: 45 } },
+// (antes 30); Esencial +1.000 $27 (antes 25).
+export const ESCALONES: { nombre?: string; ventas: string; precios: Record<Plan['id'], number> }[] = [
+  { nombre: 'Emprende', ventas: 'Hasta 50', precios: { esencial: 8, automatizaciones: 10, completo: 15 } },
+  { ventas: '51 a 300', precios: { esencial: 12, automatizaciones: 15, completo: 23 } },
+  { ventas: '301 a 1.000', precios: { esencial: 18, automatizaciones: 23, completo: 33 } },
+  { ventas: 'Más de 1.000', precios: { esencial: 27, automatizaciones: 35, completo: 45 } },
 ]
+
+/** 22-12 (el dueño, mig. 234): créditos de IA que trae cada plan POR MES, por escalón. Llegan con cada pago (el trimestral,
+ *  los 3 meses juntos) y vencen al terminar el período pagado; se usan antes que los comprados, que no vencen. Reemplaza
+ *  el regalo único del primer plan (09-11). El arranque está en scripts/creditos-arranque-234.sql (mismos montos). */
+export const CUOTAS_IA: Record<Plan['id'], readonly number[]> = {
+  esencial: [100, 200, 300, 500],
+  automatizaciones: [500, 1000, 1500, 2500],
+  completo: [1000, 2000, 3000, 5000],
+}
+export const mesesDe = (ciclo: string | null | undefined) => (ciclo === 'trimestral' ? 3 : 1)
+/** Créditos que trae un pago de plan. */
+export const creditosPago = (plan: Plan['id'], escalon: number, ciclo: string | null | undefined) =>
+  (CUOTAS_IA[plan]?.[escalon] ?? 0) * mesesDe(ciclo)
+/** Créditos que suma pasar a un plan mayor a mitad de período: la diferencia por mes × los días que quedan / 30. */
+export const creditosMejora = (actual: string, nuevo: Plan['id'], escalon: number, dias: number) =>
+  Math.max(0, Math.round(((CUOTAS_IA[nuevo]?.[escalon] ?? 0) - (CUOTAS_IA[actual as Plan['id']]?.[escalon] ?? 0)) * dias / 30))
 
 export const PRECIO_DESDE = Math.min(...ESCALONES.flatMap(e => Object.values(e.precios)))
 export const CUENTAS_INCLUIDAS = 2
@@ -91,10 +108,11 @@ export const CREDITOS_PRUEBA = 500
  *  todos; al aprobar el pago se prende Inventario (modulosDelPlan). La prueba de 15 días sigue siendo a mano (Plataforma). */
 export const PLANES_PROXIMAMENTE: readonly string[] = []
 
+// 22-12 (el dueño): bajan de $4/$15/$35 a $3/$10/$23.
 export const RECARGAS_IA = [
-  { creditos: 500, precio: 4 },
-  { creditos: 2000, precio: 15 },
-  { creditos: 5000, precio: 35 },
+  { creditos: 500, precio: 3 },
+  { creditos: 2000, precio: 10 },
+  { creditos: 5000, precio: 23 },
 ] as const
 /** El paquete chico (el que se nombra en textos cortos). */
 export const RECARGA_IA = RECARGAS_IA[0]
@@ -116,7 +134,13 @@ export const MODULOS_PLAN: Record<Plan['id'], readonly string[]> = {
 }
 /** ¿El plan trae el Radar? */
 export const planConRadar = (plan: string | null | undefined) => !!plan && (MODULOS_PLAN[plan as Plan['id']] ?? []).includes('radar')
-export const DESCUENTO_FUNDADOR = 30
+/** 22-12 (el dueño): Fundador −20% mensual y −30% trimestral (antes −30% en los dos). Vale desde su próximo pago. */
+export const DESCUENTO_FUNDADOR = { mensual: 20, trimestral: 30 } as const
+/** El descuento del plan: el mayor entre el de Fundador y el trimestral (no se suman). */
+export const descuentoPlan = (fundador: boolean, ciclo: string | null | undefined) => {
+  const c = ciclo === 'trimestral' ? 'trimestral' : 'mensual'
+  return Math.max(fundador ? DESCUENTO_FUNDADOR[c] : 0, c === 'trimestral' ? DESCUENTO_TRIMESTRAL : 0)
+}
 export const RADAR_PRO = { precio: 6 }        // Radar PRO, por mes (1er mes gratis al contratar). 05-12: todos los días (antes solo fin de semana)
 /** Radar mensual (09-11, mig. 159): para quien quiere SOLO el Radar. PRO todos los días del mes pagado. Solo mensual.
  *  Promoción: −50% para los pagos reportados hasta el 30-11-2026 (hora de Venezuela). */
@@ -132,8 +156,8 @@ export function montoPlan(plan: Plan['id'], escalon: number, ciclo: 'mensual' | 
   // El descuento (fundador o trimestral, no se suman) es solo del plan: cuentas extra, Radar PRO y recargas van completos.
   const base = ESCALONES[escalon]?.precios[plan] ?? 0
   const extras = Math.max(0, cuentasExtra) * CUENTA_EXTRA
-  const meses = ciclo === 'trimestral' ? 3 : 1
-  const descuento = Math.max(fundador ? DESCUENTO_FUNDADOR : 0, ciclo === 'trimestral' ? DESCUENTO_TRIMESTRAL : 0)
+  const meses = mesesDe(ciclo)
+  const descuento = descuentoPlan(fundador, ciclo)
   return { base, extras, meses, descuento, total: Math.round(base * meses * (100 - descuento) + extras * meses * 100) / 100 }
 }
 

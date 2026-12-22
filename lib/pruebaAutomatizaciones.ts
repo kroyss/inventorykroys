@@ -55,9 +55,10 @@ export async function activarPruebaAutomatizaciones(org: number, userId: number)
     await client.query(`UPDATE organizaciones SET autom_prueba_hasta = plan_hasta WHERE id = $1`, [org])
     await prenderModulosPrueba(client, org)
     await client.query(
-      `INSERT INTO ia_creditos (empresa_id, motivo, creditos, nota, por)
-       SELECT id, 'prueba_autom', $2, $3, $4 FROM empresas WHERE organizacion_id = $1`,
-      [org, CREDITOS_PRUEBA_AUTOM, `Prueba de Automatizaciones hasta ${o.plan_hasta}`, userId])
+      // 22-12 (mig. 234): vencen solos con la prueba (vence); si contrata, al cerrarla se vuelven permanentes.
+      `INSERT INTO ia_creditos (empresa_id, motivo, creditos, vence, nota, por)
+       SELECT id, 'prueba_autom', $2, $5::date, $3, $4 FROM empresas WHERE organizacion_id = $1`,
+      [org, CREDITOS_PRUEBA_AUTOM, `Prueba de Automatizaciones hasta ${o.plan_hasta}`, userId, o.plan_hasta])
     await client.query(`INSERT INTO organizacion_eventos (organizacion_id, tipo, detalle, por) VALUES ($1, 'prueba_autom', $2, $3)`,
       [org, `Prueba de Automatizaciones hasta ${o.plan_hasta} (+${CREDITOS_PRUEBA_AUTOM} créditos de IA)`, userId])
     await client.query('COMMIT')
@@ -94,13 +95,13 @@ export async function cerrarPruebasAutomatizaciones() {
       const { rows: emps } = await dbGlobal().query(
         `SELECT e.id, e.country,
                 (SELECT COALESCE(SUM(c.creditos), 0) FROM ia_creditos c WHERE c.empresa_id = e.id AND c.motivo = 'prueba_autom'
-                   AND c.creditos > 0 AND c.id > COALESCE((SELECT MAX(c2.id) FROM ia_creditos c2 WHERE c2.empresa_id = e.id
+                   AND c.vence IS NULL AND c.creditos > 0 AND c.id > COALESCE((SELECT MAX(c2.id) FROM ia_creditos c2 WHERE c2.empresa_id = e.id
                      AND c2.motivo = 'prueba_autom' AND c2.creditos < 0), 0))::int AS dados
          FROM empresas e WHERE e.organizacion_id = $1`, [o.id])
       for (const e of emps) {
         if (!e.dados) continue
         const c = await conEmpresa(e.id, e.country as Country, db => cupoIA(db, e.id))
-        const n = Math.min(Number(e.dados), c.quedan ?? 0)
+        const n = Math.min(Number(e.dados), c.guardados ?? 0)
         if (n > 0) quitar.push({ id: e.id, n })
       }
     }
@@ -118,6 +119,10 @@ export async function cerrarPruebasAutomatizaciones() {
           `INSERT INTO ia_creditos (empresa_id, motivo, creditos, nota) VALUES ($1, 'prueba_autom', $2, 'Fin de la prueba: los créditos que sobraron no se acumulan')`,
           [q.id, -q.n])
       }
+      else await client.query(
+        `UPDATE ia_creditos SET vence = NULL WHERE motivo = 'prueba_autom' AND vence IS NOT NULL
+           AND vence = (SELECT autom_prueba_hasta FROM organizaciones WHERE id = $1)
+           AND empresa_id IN (SELECT id FROM empresas WHERE organizacion_id = $1)`, [o.id])
       await client.query(`UPDATE organizaciones SET autom_prueba_hasta = NULL WHERE id = $1`, [o.id])
       await client.query(`INSERT INTO organizacion_eventos (organizacion_id, tipo, detalle) VALUES ($1, 'prueba_autom_fin', $2)`,
         [o.id, contrato ? `Fin de la prueba de Automatizaciones: contrató ${o.plan}`

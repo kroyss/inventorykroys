@@ -147,7 +147,7 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   quedan (y en Mi plan); **3 días antes** el aviso pasa a ámbar con el monto para pasar a Completo, y llega una línea en
   tu resumen diario de Telegram. **Para seguir:** Mi plan → **Mejorar mi plan** → Completo: pagas la diferencia entre tu
   plan y Completo **solo por los días que le quedan a tu plan, contados desde que termina la prueba** (pagar antes no te
-  quita días gratis), con tu descuento (Fundador −30 %, que no se suma con el trimestral; o trimestral −10 %). En tu
+  quita días gratis), con tu descuento (Fundador −20 % mensual o −30 % trimestral; los demás, trimestral −10 %). En tu
   próxima renovación pagas Completo. **Si no sigues**, al día siguiente del fin se apaga solo y vuelves al Inventario
   Básico; tus datos (productos, movimientos) se guardan 60 días: si pasas a Completo en ese tiempo, vuelve todo. **Si tu
   plan vence durante la prueba** y no lo renuevas, se pausa toda la cuenta como siempre (datos guardados); si lo
@@ -180,12 +180,12 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
 Los precios están en app.elcomerciantedigital.com/precios. Hay tres planes, y el precio depende de cuántas
 ventas haces al mes (sumando todas tus cuentas, sin canceladas):
 
-| Ventas al mes | Esencial | Automatizaciones | Completo | Créditos IA de regalo (1er plan) |
-|---|---|---|---|---|
-| Hasta 50 | $8 | $10 | $15 | 500 |
-| 51 a 300 | $12 | $15 | $23 | 1.000 |
-| 301 a 1.000 | $18 | $23 | $33 | 1.500 |
-| Más de 1.000 | $27 | $35 | $45 | 2.500 |
+| Ventas al mes | Esencial | Automatizaciones | Completo |
+|---|---|---|---|
+| Hasta 50 | $8 | $10 | $15 |
+| 51 a 300 | $12 | $15 | $23 |
+| 301 a 1.000 | $18 | $23 | $33 |
+| Más de 1.000 | $27 | $35 | $45 |
 
 - **Esencial:** Preguntas con IA, Mensajes, Calificaciones, Stock + avisos por Telegram, guías ZOOM/TEALCA
   (Despachos) y Reporte de guías (Reportador).
@@ -201,23 +201,38 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
   100 créditos (no se suman a los que sobraron de la anterior). Mientras la tienes, Mi plan te sugiere Automatizaciones.
 - **Completo:** lo anterior + Inventario, vincular publicaciones de ML, pesos y precios (rentabilidad real), Promociones y reportes (top de vendidos, stock con aviso de reposición y sugerencias de compra).
 - Incluye 2 cuentas de MercadoLibre; cada cuenta extra +$3. Usuarios ilimitados. Pago trimestral −10%
-  (Fundadores: −30% mensual o trimestral, no se suman). El descuento es solo del plan: cuentas extra,
-  Radar PRO y recargas de IA van a precio completo. El Fundador conserva el 30% mientras renueve a tiempo: si su mes gratis o
+  (Fundadores: −20% mensual o −30% trimestral, desde el 22-12-2026; no se suman). El descuento es solo del plan: cuentas extra,
+  Radar PRO y recargas de IA van a precio completo. El Fundador conserva su descuento mientras renueve a tiempo: si su mes gratis o
   su plan vence sin pago (ni pago reportado antes de vencer), la cuenta se pausa y deja de ser Fundador; al volver paga precio normal. Se puede pagar en bolívares a tasa BCV.
 - **Créditos de IA:** cada respuesta de la IA usa 1 crédito: «Proponer con IA» y cada respuesta automática, en
   Preguntas o en Mensajes. Las respuestas rápidas, las parecidas y las que el sistema ya aprendió son **gratis**.
-  Los créditos son **un solo saldo que no vence**: se suman y se usan cuando quieras.
-  - La **prueba gratis** trae **500 créditos**.
-  - El **primer plan** que contratas regala créditos según tus ventas: 500, 1.000, 1.500 o 2.500 (tabla de arriba),
-    **una sola vez**. Renovar, cambiar de plan, pausar o reactivar no vuelve a dar créditos; lo que te quede sigue ahí.
-  - **Recargas** (no vencen): 500 por $4, 2.000 por $15, 5.000 por $35. Se compran en **Mi plan → Créditos de IA**,
-    igual que se paga el plan (Pago Móvil + captura); al confirmar el pago se suman al saldo y llega aviso.
+  Desde el 22-12-2026 hay **dos saldos**: los **de tu plan** y los **guardados** (los de la prueba, los que compras y los que
+  ya tenías). Primero se usan los del plan y, cuando se acaban, los guardados.
+  - La **prueba gratis** trae **500 créditos**, que no vencen.
+  - **Tu plan trae créditos cada mes**, según el plan y tus ventas:
+
+    | Ventas al mes | Esencial | Automatizaciones | Completo |
+    |---|---|---|---|
+    | Hasta 50 | 100 | 500 | 1.000 |
+    | 51 a 300 | 200 | 1.000 | 2.000 |
+    | 301 a 1.000 | 300 | 1.500 | 3.000 |
+    | Más de 1.000 | 500 | 2.500 | 5.000 |
+
+  - Llegan **cuando confirmamos tu pago**. Si pagas **trimestral**, recibes los 3 meses de una vez. **Vencen al terminar el
+    período que pagaste** y no se acumulan con los del siguiente.
+  - Si **renuevas antes**, recibes los nuevos de inmediato; los que te quedaban sirven hasta su fecha y se usan primero.
+  - Si reportaste el pago a tiempo y sigue en revisión, tus créditos del plan siguen funcionando mientras lo confirmamos.
+  - Si **mejoras el plan** a mitad de período, recibes la diferencia por los días que te quedan. Si bajas, al renovar
+    recibes los del plan menor.
+  - Si tu plan vence sin pago, los del plan se pierden y los guardados te esperan para cuando vuelvas.
+  - **Recargas** (no vencen): 500 por $3, 2.000 por $10, 5.000 por $23. Se compran en **Mi plan → Créditos de IA**,
+    igual que se paga el plan (Pago Móvil + captura); al confirmar el pago se suman a los guardados y llega aviso.
   - El contador (en Preguntas y Mensajes) dice cuántos te quedan. Cuando queda el **10%** y cuando **se acaban** sale un
     aviso arriba en el sistema y le llega un Telegram al administrador (con el botón Recargar, que abre Mi plan directo en **Créditos de IA**; si la cuenta está vencida abre en Plan,
     porque primero hay que pagar el plan). El aviso es corto («Sin créditos de IA: la IA dejó de responder sola» o «Te
     quedan X créditos de IA») y al final trae **¿Dudas?** (chat de Soporte o Telegram). Si se acaban, la IA deja
     de responder (también la automática) hasta que recargues; las respuestas rápidas y parecidas siguen.
-  - Mi plan → Créditos de IA muestra cuántos te quedan.
+  - Mi plan → Créditos de IA muestra cuántos te quedan de tu plan, cuándo vencen y cuántos tienes guardados.
 - **Radar de Oportunidades:** los planes **Automatizaciones y Completo** traen el **Radar Gratis todos los días** (Esencial no) (catálogo con precio real, buscador
   y cabina). **Radar PRO** (sellos, filtros, productos nuevos del mes, Competencia, Tendencias) es **todos los días** (desde el 05-12-2026; antes solo sábado y domingo) por **+$6 al mes**; el primer mes de PRO va de regalo **solo una vez, en tu primer plan**
   (si renuevas, o suspendes y vuelves, ya no). Los demás meses se pagan ($6 cada uno, sin descuento): al pagar el plan
@@ -244,11 +259,11 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
      aparece el interruptor **Inventario | Automatiza** junto al logo; si después renuevas con un plan menor, Inventario se
      apaga (tus datos se guardan).
      Puedes elegir **mensual** o **trimestral (−10%)**: cada opción muestra el precio por mes y, en el trimestral, cuánto
-     pagas cada 3 meses y cuánto ahorras. Los regalos del primer plan (créditos de IA y 1 mes de Radar PRO) salen juntos
+     pagas cada 3 meses y cuánto ahorras. Debajo dice cuántos créditos de IA recibes con ese pago. El regalo del primer plan (1 mes de Radar PRO) sale
      en un recuadro. Debajo puedes marcar **Sumar Radar PRO** para los meses que no cubre el regalo. El **Resumen** muestra
      línea por línea de dónde sale el total (precio de lista del plan, descuento, cuentas extra, Radar PRO) y su
      equivalente en bolívares: son las mismas líneas que quedan registradas en el cobro. Los **Fundadores** ven su precio
-     de lista tachado y el −30% Fundador (el trimestral les cuesta lo mismo por mes: el −30% ya es mayor que el −10%), con
+     de lista tachado y su descuento (−20% mensual, −30% trimestral), con
      el recordatorio de que lo conservan mientras renueven a tiempo. En Créditos de IA, «cada 100» es lo que cuestan 100 créditos. El link **«¿Qué es el Radar?»** abre una ventanita con lo que es y
      lo que trae cada plan.
      Con un plan activo, arriba eliges **qué pagar**: **Renovar plan**, **Agregar Radar PRO** (1 mes, $6) o

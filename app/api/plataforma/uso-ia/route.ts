@@ -77,7 +77,8 @@ export async function GET(req: NextRequest) {
     const conUso = new Set(detalle.map(d => d.empresa_id))
     await enTandas(empresas.filter(e => conUso.has(e.id)), async e => {
       const c = await conEmpresa(e.id, e.country as Country, db => cupoIA(db, e.id)).catch(() => null)
-      e.creditos = c?.usados ?? null
+      // 22-12 (mig. 234): con créditos del plan, lo gastado del saldo de ahora (no lo acumulado de siempre).
+      e.creditos = !c ? null : c.limite != null && c.quedan != null ? c.limite - c.quedan : c.usados
       if (c) e.limite = c.limite
     })
     const hoy = currentDate()

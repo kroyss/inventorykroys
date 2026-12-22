@@ -20,14 +20,14 @@ import { compare } from 'bcryptjs'
 import { conEmpresa, dbGlobal } from '@/lib/db'
 import { ORGANIZACION_PLATAFORMA } from '@/lib/empresa'
 import { estadoEfectivo, type EstadoCuenta } from '@/lib/cuenta'
-import { CUENTAS_INCLUIDAS, CUENTA_EXTRA, DESCUENTO_FUNDADOR, DESCUENTO_TRIMESTRAL, ESCALONES, MODULOS_CONTROLADOS, MODULOS_PLAN, PLANES, PLANES_PROXIMAMENTE, RADAR_PRO, RECARGAS_IA, montoPlan, planConRadar, precioRadarMes, sumarMeses, type Plan } from '@/lib/planes'
+import { CUENTAS_INCLUIDAS, CUENTA_EXTRA, CUOTAS_IA, ESCALONES, MODULOS_CONTROLADOS, MODULOS_PLAN, PLANES, PLANES_PROXIMAMENTE, RADAR_PRO, RECARGAS_IA, creditosMejora, creditosPago, descuentoPlan, montoPlan, planConRadar, precioRadarMes, sumarMeses, type Plan } from '@/lib/planes'
 import { soloRadar } from '@/lib/modulos'
 import { currentDate } from '@/lib/tz'
 import { UPLOAD_DIR } from '@/lib/uploads'
 import { chatsDuenoPlataforma } from '@/lib/registro'
 import { enviarFotoTelegram, enviarTelegram, enviarTelegramId, ENTORNO, esc, telegramConfigurado, urlSistema } from '@/lib/telegram'
 import type { Country } from '@/lib/types'
-import { cupoIA } from '@/lib/ia'
+import { cupoIA, type CupoIA } from '@/lib/ia'
 import { prenderModulosPrueba } from '@/lib/pruebaAutomatizaciones'
 import { correoPago } from '@/lib/correosSistema'
 
@@ -120,9 +120,8 @@ const fmt = (n: number) => `${n.toLocaleString('de-DE', { maximumFractionDigits:
 const nombrePlan = (p: string) => PLANES.find(x => x.id === p)?.nombre ?? p
 const ddmm = (f: string) => f.split('-').reverse().join('/')
 const diasEntre = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000)
-const descuentoDe = (fundador: boolean, ciclo: string | null) =>
-  Math.max(fundador ? DESCUENTO_FUNDADOR : 0, ciclo === 'trimestral' ? DESCUENTO_TRIMESTRAL : 0)
-const nombreDescuento = (fundador: boolean, d: number) => `Descuento ${fundador && d === DESCUENTO_FUNDADOR ? 'Fundador' : 'trimestral'} −${d}%`
+// El de Fundador nunca es menor que el trimestral (lib/planes.ts), así que en un Fundador el que aplica es el suyo.
+const nombreDescuento = (fundador: boolean, d: number) => `Descuento ${fundador ? 'Fundador' : 'trimestral'} −${d}%`
 
 /** Líneas de un pago de plan: el plan por meses, el descuento (solo el plan), cuentas extra y Radar PRO (cobros viejos). */
 export function desglosePlan(plan: string, escalon: number, ciclo: 'mensual' | 'trimestral', fundador: boolean, cuentasExtra: number, radarUsd = 0): Linea[] {
@@ -136,6 +135,8 @@ export function desglosePlan(plan: string, escalon: number, ciclo: 'mensual' | '
 }
 
 export interface Mejora { plan: Plan['id']; nombre: string; monto: number; dias: number; lineas: Linea[]
+  /** Créditos de IA del plan que suma por los días que quedan (22-12, mig. 234). */
+  creditos: number
   /** Desde qué día se cobra (hoy, o el fin de la prueba de Inventario si pasa a Completo durante ella: mig. 193). */
   desde: string }
 
@@ -147,13 +148,13 @@ export function calcularMejora(actual: string, nuevo: Plan['id'], escalon: numbe
   const dias = diasEntre(hoy, hasta)
   if (!(pn > pa) || dias < 1) return null
   const dif = pn - pa
-  const d = descuentoDe(fundador, ciclo)
+  const d = descuentoPlan(fundador, ciclo)
   const mes = r2(dif * (100 - d) / 100)
   const monto = Math.max(0.01, r2(mes * dias / 30))
   const lineas: Linea[] = [{ texto: `Diferencia ${nombrePlan(actual)} → ${nombrePlan(nuevo)}: ${fmt(pn)} − ${fmt(pa)} = ${fmt(dif)}/mes`, usd: dif }]
   if (d) lineas.push({ texto: nombreDescuento(fundador, d), usd: r2(mes - dif) })
   lineas.push({ texto: `Solo los ${dias} días que le quedan al plan (hasta el ${ddmm(hasta)}) de 30`, usd: r2(monto - mes) })
-  return { plan: nuevo, nombre: nombrePlan(nuevo), monto, dias, lineas, desde: hoy }
+  return { plan: nuevo, nombre: nombrePlan(nuevo), monto, dias, lineas, desde: hoy, creditos: creditosMejora(actual, nuevo, escalon, dias) }
 }
 
 /** 21-11 (mig. 193): la mejora a Completo durante la prueba de Inventario se cobra desde que la prueba termina (pagar
@@ -182,6 +183,8 @@ export interface OpcionPlan {
   id: Plan['id']; nombre: string; resumen: string; mensual: number; trimestral: number; radar: boolean
   /** 12-11: para el resumen tipo factura de Mi plan: precio de lista por mes, cuentas extra por mes y el descuento de cada ciclo. */
   base: number; extrasMes: number; desc: { mensual: number; trimestral: number }
+  /** 22-12 (mig. 234): créditos de IA que trae por mes en su escalón (el trimestral, los 3 meses juntos). */
+  creditosMes: number
 }
 export interface SituacionPlan {
   organizacion: string; estado: EstadoCuenta; fundador: boolean
@@ -194,8 +197,8 @@ export interface SituacionPlan {
   escalonSugerido: number; escalonNombre: string
   /** Créditos de IA que le quedan (saldo de su empresa principal); null = sin límite o no se pudo leer. */
   saldoIA: number | null
-  /** Créditos de IA que suma el PRIMER plan (escalón sugerido); 0 si ya los recibió (mig. 156: una sola vez). */
-  creditosPrimerPlan: number
+  /** 22-12 (mig. 234): de esos, los del plan (con su vencimiento) y los que no vencen. */
+  creditosPlan: { quedan: number; total: number; vence: string } | null; creditosGuardados: number
   opciones: OpcionPlan[]; planSugerido: Plan['id']
   radarPro: { precio: number; regalo: boolean }   // regalo: el 1er plan con Radar trae 1 mes PRO (una sola vez en la vida)
   /** Radar PRO aparte (06-11): 1 mes cuando quiera, con plan activo que traiga Radar. null = no se puede ahora. */
@@ -236,9 +239,7 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
     dbGlobal().query(`${SELECT_COBRO} WHERE k.organizacion_id = $1 ORDER BY k.creado_at DESC LIMIT 12`, [orgId]),
   ])
   const { rows: [emp] } = await dbGlobal().query(`SELECT id, country FROM empresas WHERE organizacion_id = $1 ORDER BY id LIMIT 1`, [orgId])
-  const saldoIA = emp ? await conEmpresa(emp.id, emp.country as Country, db => cupoIA(db, emp.id)).then(c => c.quedan).catch(() => null) : null
-  const { rows: [yaPlan] } = await dbGlobal().query(
-    `SELECT 1 FROM ia_creditos c JOIN empresas e ON e.id = c.empresa_id WHERE e.organizacion_id = $1 AND c.motivo = 'plan' LIMIT 1`, [orgId])
+  const cupo = emp ? await conEmpresa(emp.id, emp.country as Country, db => cupoIA(db, emp.id)).catch((e): CupoIA | null => { console.error('[mi plan créditos]', e instanceof Error ? e.message : e); return null }) : null
   const escalon = escalonSugerido(vMes)
   const cuentasExtra = Math.max(0, cuentas - CUENTAS_INCLUIDAS)
   const opciones = PLANES.map(p => ({
@@ -248,6 +249,7 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
     base: montoPlan(p.id, escalon, 'mensual', false, cuentasExtra).base,
     extrasMes: montoPlan(p.id, escalon, 'mensual', false, cuentasExtra).extras,
     desc: { mensual: montoPlan(p.id, escalon, 'mensual', !!o.fundador).descuento, trimestral: montoPlan(p.id, escalon, 'trimestral', !!o.fundador).descuento },
+    creditosMes: CUOTAS_IA[p.id][escalon] ?? 0,
   }))
   // 21-11 (mig. 193): con un plan en «Próximamente», igual lo puede contratar quien tiene la oferta de Inventario, su prueba o ya lo paga.
   const conCompleto = !!o.inventario_oferta || !!o.inventario_prueba_hasta || o.plan === 'completo'
@@ -268,7 +270,8 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
     vence: estado === 'activo' ? o.plan_hasta : o.estado === 'prueba' ? o.prueba_hasta : o.plan_hasta,
     radarProHasta: o.radar_pro_hasta,
     ventasMes: vMes, ventasMesAnt: vAnt, mes: mesPasado(), cuentas, conectadas, cuentasExtra, sinML: !conectadas && estado === 'vencido',
-    escalonSugerido: escalon, escalonNombre: ESCALONES[escalon]?.ventas ?? '', saldoIA, creditosPrimerPlan: yaPlan ? 0 : ESCALONES[escalon]?.creditos ?? 0,
+    escalonSugerido: escalon, escalonNombre: ESCALONES[escalon]?.ventas ?? '', saldoIA: cupo?.quedan ?? null,
+    creditosPlan: cupo?.plan ?? null, creditosGuardados: cupo?.guardados ?? 0,
     opciones, planSugerido,
     // 04-11 (el dueño): el mes de regalo es UNA vez, en el primer plan con Radar (radar_pro_hasta vacío = nunca lo tuvo).
     // Suspender y volver, o renovar, ya no lo trae: se paga aparte a precio completo (sin descuento de Fundador ni
@@ -416,8 +419,8 @@ async function avisarDueno(id: number, archivo: Reporte['archivo']) {
 /**
  * Registra un plan pagado (Plataforma → Plan y pagos y la aprobación de un cobro): estado activo, plan, escalón,
  * ciclo, pagado hasta, módulos del plan y créditos del escalón. El primer plan con Radar trae 1 mes de PRO de regalo.
- * Créditos de IA (09-11, mig. 156): el PRIMER plan suma al saldo los créditos de su escalón, una sola vez (el índice
- * único uq_ia_creditos_plan lo asegura); renovar, cambiar de plan o reactivar no vuelve a dar.
+ * Créditos de IA (22-12, mig. 234): CADA pago trae la cuota de su plan (trimestral: 3 meses juntos), que vence con el
+ * período pagado. Si renueva antes, las dos quedan vigentes y se usa primero la que vence antes.
  */
 export async function registrarPlan(client: PoolClient, org: number, b: {
   plan: Plan['id']; escalon: number; ciclo: 'mensual' | 'trimestral'; hasta: string; monto: number; nota?: string | null; desde?: string
@@ -440,12 +443,18 @@ export async function registrarPlan(client: PoolClient, org: number, b: {
     [org, b.monto, b.plan, b.escalon, b.ciclo, desde, b.hasta, b.nota || null, por])
   await client.query(`INSERT INTO organizacion_eventos (organizacion_id, tipo, detalle, por) VALUES ($1, $2, $3, $4)`,
     [org, o.estado === 'activo' ? 'renovada' : 'activa', `${b.plan} hasta ${b.hasta}`, por])
+  const creditos = creditosPago(b.plan, b.escalon, b.ciclo)
+  await entregarCuota(client, org, creditos, b.hasta, Number(p.id), `${nombrePlan(b.plan)} ${b.ciclo}`, por)
+  return { pagoId: Number(p.id), bienvenida, creditos }
+}
+
+/** Créditos del plan (mig. 234) → a la empresa principal de la organización, como las recargas. Una vez por pago. */
+async function entregarCuota(client: PoolClient, org: number, creditos: number, vence: string, pagoId: number, nota: string, por: number | null) {
+  if (!(creditos > 0)) return
   await client.query(
-    `INSERT INTO ia_creditos (empresa_id, motivo, creditos, pago_id, nota, por)
-     SELECT e.id, 'plan', $2, $3, 'Primer plan', $4 FROM empresas e
-     WHERE e.organizacion_id = $1 AND NOT EXISTS (SELECT 1 FROM ia_creditos c WHERE c.empresa_id = e.id AND c.motivo = 'plan')
-     ON CONFLICT DO NOTHING`, [org, ESCALONES[b.escalon].creditos, p.id, por])
-  return { pagoId: Number(p.id), bienvenida }
+    `INSERT INTO ia_creditos (empresa_id, motivo, creditos, vence, pago_id, nota, por)
+     SELECT id, 'cuota', $2, $3::date, $4, $5, $6 FROM empresas WHERE organizacion_id = $1 ORDER BY id LIMIT 1
+     ON CONFLICT DO NOTHING`, [org, creditos, vence, pagoId, nota, por])
 }
 
 /** Módulos del plan (los que controla el plan se reemplazan; los demás quedan). ia_limite_mes = usa su saldo (mig. 156). */
@@ -480,6 +489,9 @@ async function modulosDelPlan(client: PoolClient, org: number, plan: Plan['id'])
      WHERE e.organizacion_id = $1 AND o.id = $1 AND NOT o.interna AND 'inventario' = ANY(e.modulos)
        AND EXISTS (SELECT 1 FROM organizacion_pagos p WHERE p.organizacion_id = $1 AND p.plan = 'completo')`, [org])
 }
+
+const textoCuota = (n: number, hasta: string) =>
+  n > 0 ? ` Recibiste <b>${n.toLocaleString('de-DE')} créditos de IA</b> para usar hasta esa fecha (${ddmm(hasta)}).` : ''
 
 export async function aprobarCobro(id: number, por: number) {
   const client = await dbGlobal().connect()
@@ -576,10 +588,14 @@ export async function aprobarCobro(id: number, por: number) {
         [k.organizacion_id, k.usd, k.plan, k.escalon, k.ciclo, hoy, o.plan_hasta, `${o.plan} → ${k.plan} · ${metodoRef}`, por])
       await client.query(`INSERT INTO organizacion_eventos (organizacion_id, tipo, detalle, por) VALUES ($1, 'cambio_plan', $2, $3)`,
         [k.organizacion_id, `${o.plan} → ${k.plan} hasta ${o.plan_hasta}`, por])
+      // 22-12 (mig. 234): la diferencia de créditos por los mismos días que se cobraron (desde el día que reportó el pago).
+      const desdeMejora = (k.detalle as Detalle | null)?.desde ?? hoy
+      const creditos = creditosMejora(o.plan, k.plan, Number(k.escalon), diasEntre(desdeMejora, o.plan_hasta))
+      await entregarCuota(client, k.organizacion_id, creditos, o.plan_hasta, Number(p.id), `${nombrePlan(o.plan)} → ${nombrePlan(k.plan)}`, por)
       await fechas(hoy, o.plan_hasta); await cerrar(Number(p.id))
       await client.query('COMMIT')
       resultado = { org: k.organizacion_id, userId: k.user_id, hasta: o.plan_hasta, plan: k.plan,
-        mensaje: `✅ <b>Pago aprobado</b>\nYa tienes el plan ${esc(nombrePlan(k.plan))}, activo hasta el <b>${ddmm(o.plan_hasta)}</b>. ¡Gracias!` }
+        mensaje: `✅ <b>Pago aprobado</b>\nYa tienes el plan ${esc(nombrePlan(k.plan))}, activo hasta el <b>${ddmm(o.plan_hasta)}</b>.${textoCuota(creditos, o.plan_hasta)} ¡Gracias!` }
       avisarCliente(resultado.userId, resultado.mensaje, { tipo: 'pago_aprobado', clave: `k${id}` })
       return resultado
     }
@@ -589,7 +605,7 @@ export async function aprobarCobro(id: number, por: number) {
     // La prueba vale hasta su último día inclusive: el plan cuenta desde ese día, igual que una renovación.
     const base = [k.plan_hasta, k.prueba_hasta, hoy].filter((f): f is string => !!f && f >= hoy).sort().pop()!
     const hasta = sumarMeses(base, meses)
-    const { pagoId, bienvenida } = await registrarPlan(client, k.organizacion_id, {
+    const { pagoId, bienvenida, creditos } = await registrarPlan(client, k.organizacion_id, {
       plan: k.plan, escalon: k.escalon, ciclo: k.ciclo, hasta, monto: k.usd, desde: base,
       nota: `${metodoRef}${k.radar_pro ? ' (incluye Radar PRO)' : ''}`,
     }, por)
@@ -608,7 +624,7 @@ export async function aprobarCobro(id: number, por: number) {
     await cerrar(pagoId)
     await client.query('COMMIT')
     resultado = { org: k.organizacion_id, userId: k.user_id, hasta, plan: k.plan,
-      mensaje: `✅ <b>Pago aprobado</b>\nTu plan ${esc(nombrePlan(k.plan))} está activo hasta el <b>${ddmm(hasta)}</b>. ¡Gracias!` }
+      mensaje: `✅ <b>Pago aprobado</b>\nTu plan ${esc(nombrePlan(k.plan))} está activo hasta el <b>${ddmm(hasta)}</b>.${textoCuota(creditos, hasta)} ¡Gracias!` }
   } catch (e) {
     await client.query('ROLLBACK').catch(() => {})
     throw e

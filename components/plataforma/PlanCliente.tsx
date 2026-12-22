@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
-import { ESCALONES, PLANES, RADAR_PRO, RECARGA_IA, RECARGAS_IA, montoPlan, planConRadar, precioRadarMes, sumarMeses, type Plan } from '@/lib/planes'
+import { ESCALONES, PLANES, RADAR_PRO, RECARGA_IA, RECARGAS_IA, creditosPago, montoPlan, planConRadar, precioRadarMes, sumarMeses, type Plan } from '@/lib/planes'
 
 // Plataforma → ficha del cliente → Plan y pagos (01-11-2026, migración 138): activar o renovar el plan (módulos y
 // créditos del escalón salen solos), recargar créditos de IA, Radar PRO y el historial de pagos.
@@ -69,7 +69,7 @@ export default function PlanCliente({ d, hoy, onCambio, onError }: { d: DatosPla
           </div>}
           <div className="text-neutral-600">{planConRadar(d.plan) ? <>Radar: Gratis{radarVigente ? <> · <b>PRO todos los días</b> hasta el {ddmmaa(d.radar_pro_hasta!)}</> : ''}</> : 'Sin Radar (Esencial)'}</div>
         </div>
-      ) : <p className="text-xs text-neutral-500">Sin plan todavía. Al activarlo pasa a «Pagando», se prenden los módulos del plan y los créditos de su escalón. Automatizaciones y Completo traen el Radar Gratis y 1 mes de Radar PRO (todos los días) de regalo; Esencial no trae Radar.</p>}
+      ) : <p className="text-xs text-neutral-500">Sin plan todavía. Al activarlo pasa a «Pagando», se prenden los módulos del plan y los créditos de IA del plan. Automatizaciones y Completo traen el Radar Gratis y 1 mes de Radar PRO (todos los días) de regalo; Esencial no trae Radar.</p>}
 
       <div className="flex flex-wrap gap-1.5">
         {d.estado !== 'propietario' && <button onClick={() => setAbierto(abierto === 'plan' ? null : 'plan')} className="btn-primary text-xs">{d.plan ? 'Registrar pago / renovar' : 'Activar plan'}</button>}
@@ -103,19 +103,19 @@ export default function PlanCliente({ d, hoy, onCambio, onError }: { d: DatosPla
           </label>
           <label className="block">Ventas al mes (escalón)
             <select value={f.escalon} onChange={e => setF({ ...f, escalon: Number(e.target.value) })} className="mt-0.5 w-full border border-neutral-300 rounded px-2 py-1 bg-white">
-              {ESCALONES.map((e, i) => <option key={i} value={i}>{e.nombre ? `${e.nombre} · ` : ''}{e.ventas} · {usd(e.precios[f.plan])} · {e.creditos} créditos IA (solo 1er plan)</option>)}
+              {ESCALONES.map((e, i) => <option key={i} value={i}>{e.nombre ? `${e.nombre} · ` : ''}{e.ventas} · {usd(e.precios[f.plan])} · {creditosPago(f.plan, i, f.ciclo).toLocaleString('de-DE')} créditos IA</option>)}
             </select>
           </label>
           <div className="flex flex-wrap gap-3">
             {(['mensual', 'trimestral'] as const).map(c => (
-              <label key={c} className="flex items-center gap-1"><input type="radio" checked={f.ciclo === c} onChange={() => setF({ ...f, ciclo: c })} />{c === 'mensual' ? 'Mensual' : 'Trimestral (−10%)'}</label>
+              <label key={c} className="flex items-center gap-1"><input type="radio" checked={f.ciclo === c} onChange={() => setF({ ...f, ciclo: c })} />{c === 'mensual' ? 'Mensual' : d.fundador ? 'Trimestral (−30%)' : 'Trimestral (−10%)'}</label>
             ))}
             <label className="flex items-center gap-1">Cuentas ML extra
               <input type="number" min={0} value={f.extras} onChange={e => setF({ ...f, extras: Number(e.target.value) || 0 })} className="w-12 border border-neutral-300 rounded px-1 py-0.5" />
             </label>
           </div>
           <p className="text-neutral-600">
-            {usd(calc.base)}/mes × {calc.meses}{calc.descuento ? ` − ${calc.descuento}%${d.fundador && calc.descuento === 30 ? ' Fundador' : ''}` : ''}{calc.extras ? ` + ${usd(calc.extras)}/mes cuentas extra` : ''} = <b className="text-neutral-900">{usd(calc.total)}</b>
+            {usd(calc.base)}/mes × {calc.meses}{calc.descuento ? ` − ${calc.descuento}%${d.fundador ? ' Fundador' : ''}` : ''}{calc.extras ? ` + ${usd(calc.extras)}/mes cuentas extra` : ''} = <b className="text-neutral-900">{usd(calc.total)}</b>
           </p>
           <div className="flex flex-wrap gap-3">
             <label className="block">Pagado hasta
@@ -126,6 +126,7 @@ export default function PlanCliente({ d, hoy, onCambio, onError }: { d: DatosPla
             </label>
           </div>
           <input value={f.nota} onChange={e => setF({ ...f, nota: e.target.value })} placeholder="Nota (opcional): forma de pago, referencia…" className="w-full border border-neutral-300 rounded px-2 py-1" />
+          <p className="text-neutral-600">Recibe <b>{creditosPago(f.plan, f.escalon, f.ciclo).toLocaleString('de-DE')} créditos de IA</b>, que vencen el {ddmmaa(hasta ?? hastaPlan)}.</p>
           <p className="text-neutral-500">Al día siguiente del vencimiento la cuenta se pausa sola; 3 días antes le llega el aviso en el sistema y por Telegram.</p>
           <button disabled={guardando} onClick={() => enviar({ tipo: 'plan', plan: f.plan, escalon: f.escalon, ciclo: f.ciclo, hasta: hasta ?? hastaPlan, monto: f.monto ? num(f.monto) : calc.total, nota: f.nota })}
             className="btn-primary text-xs">{guardando ? 'Guardando…' : 'Guardar pago'}</button>
