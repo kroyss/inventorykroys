@@ -219,9 +219,9 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
         {/* 22-12 (mig. 234): los dos saldos de créditos de IA. */}
         {!s.soloRadar && s.saldoIA != null && (s.creditosPlan || s.creditosGuardados > 0) && (
           <span className="basis-full text-xs text-neutral-600">
-            Créditos de IA: {s.creditosPlan && <><b className="num">{mil(s.creditosPlan.quedan)}</b> de tu plan ({venceTxt(s.creditosPlan)})</>}
+            Créditos de IA: {s.creditosPlan && <><b className="num">{mil(s.creditosPlan.quedan)}</b> de {s.estado === 'prueba' ? 'tu prueba' : 'tu plan'} ({venceTxt(s.creditosPlan)})</>}
             {s.creditosPlan && s.creditosGuardados > 0 && ' · '}
-            {s.creditosGuardados > 0 && <><b className="num">{mil(s.creditosGuardados)}</b> guardados (no vencen)</>}
+            {s.creditosGuardados > 0 && <><b className="num">{mil(s.creditosGuardados)}</b> de recargas (no vencen)</>}
           </span>
         )}
         {/* 21-11 (mig. 193): la prueba de Inventario corriendo; para seguir, «Mejorar mi plan» → Completo. */}
@@ -298,22 +298,22 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
             )}
             {tipo === 'recarga' && (
               <div className="space-y-2">
-                {s.saldoIA != null && (
+                {s.saldoIA != null && (s.creditosPlan || s.creditosGuardados > 0) && (
                   <dl className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 text-sm">
                     {s.creditosPlan && (
                       <div className="flex items-baseline justify-between gap-3 px-3 py-2">
-                        <dt className="text-neutral-700">De tu plan <span className="block text-xs text-neutral-500">{mayus(venceTxt(s.creditosPlan))}. Se renuevan con cada pago de tu plan.</span></dt>
+                        <dt className="text-neutral-700">{s.estado === 'prueba' ? 'De tu prueba' : 'De tu plan'} <span className="block text-xs text-neutral-500">{mayus(venceTxt(s.creditosPlan))}. {s.estado === 'prueba' ? 'Con tu plan recibes nuevos en cada pago.' : 'Se renuevan con cada pago de tu plan.'}</span></dt>
                         <dd className="whitespace-nowrap num"><b>{mil(s.creditosPlan.quedan)}</b> <span className="text-neutral-500">de {mil(s.creditosPlan.total)}</span></dd>
                       </div>
                     )}
-                    <div className="flex items-baseline justify-between gap-3 px-3 py-2">
-                      <dt className="text-neutral-700">Comprados o guardados <span className="block text-xs text-neutral-500">No vencen.{s.creditosPlan ? ' Se usan cuando se acaban los de tu plan.' : ''}</span></dt>
+                    {s.creditosGuardados > 0 && <div className="flex items-baseline justify-between gap-3 px-3 py-2">
+                      <dt className="text-neutral-700">De recargas <span className="block text-xs text-neutral-500">No vencen.{s.creditosPlan ? ' Se usan cuando se acaban los de tu plan.' : ''}</span></dt>
                       <dd className="num"><b>{mil(s.creditosGuardados)}</b></dd>
-                    </div>
+                    </div>}
                   </dl>
                 )}
                 <p className="text-sm text-neutral-600">1 crédito = 1 respuesta de la IA (pregunta o mensaje). Los que compras <b>no vencen</b>.</p>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="grid gap-2 sm:grid-cols-3">
                   {RECARGAS_IA.map((r, i) => (
                     <button key={r.creditos} type="button" onClick={() => setPaquete(i)}
                       className={`text-left rounded-lg border px-3 py-2 ${paquete === i ? 'border-sky-400 bg-sky-50' : 'border-neutral-200 hover:border-neutral-300'}`}>

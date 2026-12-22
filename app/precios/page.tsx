@@ -42,7 +42,7 @@ const PREGUNTAS = [
   { p: '¿Qué pasa si un mes vendo más?',
     r: 'Nada se bloquea. Cada mes tu escalón sale de las ventas del mes anterior: si vendiste más, pasas al siguiente; si vendiste menos, bajas.' },
   { p: '¿Qué son los créditos de IA?',
-    r: `Cada respuesta de la IA (una pregunta o un mensaje) usa un crédito. Las respuestas rápidas y las parecidas no gastan. La prueba gratis trae ${CREDITOS_PRUEBA} y tu plan trae más cada mes, que se renuevan con cada pago y vencen al terminar el período que pagaste. Los de la prueba y los que compras no vencen. Si se te acaban, recargas desde ${RECARGA_IA.creditos} por $${RECARGA_IA.precio}.` },
+    r: `Cada respuesta de la IA (una pregunta o un mensaje) usa un crédito. Las respuestas rápidas y las parecidas no gastan. La prueba gratis trae ${CREDITOS_PRUEBA} y tu plan trae más cada mes, que se renuevan con cada pago y vencen al terminar el período que pagaste. Los que compras no vencen. Si se te acaban, recargas desde ${RECARGA_IA.creditos} por $${RECARGA_IA.precio}.` },
   { p: '¿Qué trae el Radar?',
     r: `Con los planes Automatizaciones y Completo tienes el Radar de Oportunidades Gratis todos los días: los productos que más se venden en MercadoLibre con su precio real, buscador y tu lista de productos investigados. Radar PRO (sellos, filtros, productos nuevos del mes, competencia y tendencias) es todos los días por $${RADAR_PRO.precio} al mes, y el primer mes va de regalo solo en tu primer plan: después se agrega al renovar a precio completo, sin descuento.` },
   { p: '¿Cómo pago?',
@@ -144,7 +144,7 @@ export default async function PreciosPage() {
             <div className="rounded-xl border border-neutral-200 p-4">
               <p className="text-sm text-neutral-500">Prueba gratis</p>
               <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-900">{CREDITOS_PRUEBA}</p>
-              <p className="text-xs text-neutral-500">créditos para probar · no vencen</p>
+              <p className="text-xs text-neutral-500">créditos para usar en los 15 días</p>
             </div>
             <div className="rounded-xl border border-lime-300 bg-lime-50/60 p-4">
               <p className="text-sm text-neutral-500">Con tu plan, cada mes</p>

@@ -190,8 +190,8 @@ export function nivelCreditos(c: Pick<CupoIA, 'periodo' | 'limite' | 'quedan'>):
 }
 
 /** 22-12-2026 (el dueño, mig. 234): los clientes tienen DOS saldos (el reparto, en lib/creditosIA.ts):
- *   · 'saldo' → clientes: los del plan (llegan con cada pago, vencen con el período, se usan primero) y los guardados
- *               (prueba, recargas, regalos y lo de antes: no vencen). Lo usado cuenta desde empresas.ia_saldo_desde.
+ *   · 'saldo' → clientes: los del plan (llegan con cada pago, vencen con el período, se usan primero; igual los
+ *               de la prueba) y los de recargas (no vencen). Lo usado cuenta desde empresas.ia_saldo_desde.
  *   · 'mes'   → la propietaria: su tope por mes calendario (ia_limite_mes).
  *  ia_limite_mes NULL = sin límite (en clientes cualquier número = usa su saldo; el valor ya no importa). */
 export type PeriodoIA = 'saldo' | 'mes'
@@ -250,8 +250,8 @@ const mil = (n: number) => n.toLocaleString('de-DE')
 /** Cómo funcionan, en palabras; encaja después de «Tus créditos …». */
 export const renuevaTexto = (c: Pick<CupoIA, 'periodo' | 'renueva' | 'plan' | 'guardados'>) =>
   c.periodo === 'saldo'
-    ? c.plan ? `del plan (${mil(c.plan.quedan)}) ${c.plan.lotes.length > 1 ? `vencen por partes, los primeros ${mil(c.plan.lotes[0].quedan)} el` : 'vencen el'} ${ddmm(c.plan.vence)} y se usan primero; los comprados o guardados (${mil(c.guardados ?? 0)}) no vencen`
-      : 'no vencen: los usas cuando quieras y se suman con las recargas'
+    ? c.plan ? `(${mil(c.plan.quedan)}) ${c.plan.lotes.length > 1 ? `vencen por partes, los primeros ${mil(c.plan.lotes[0].quedan)} el` : 'vencen el'} ${ddmm(c.plan.vence)} y se usan primero${c.guardados ? `; los de recargas (${mil(c.guardados)}) no vencen` : ''}`
+      : c.guardados ? 'son de recargas y no vencen' : 'llegan con cada pago de tu plan; las recargas no vencen'
     : c.renueva ? `se renuevan el ${ddmm(c.renueva)}` : 'se renuevan cada mes'
 
 export const mensajeCupoAgotado = (c: CupoIA) =>
@@ -272,7 +272,8 @@ export async function usoDelMes(db: Pool) {
 }
 
 /** 22-12 (el dueño): créditos del plan que vencen en 3 días o menos (null = nada que avisar). Menos de 20 no se avisa, ni con
- *  un pago del plan en revisión (la fecha se corre sola mientras lo confirmamos, lib/planesCuenta.ts). */
+ *  un pago del plan en revisión (la fecha se corre sola mientras lo confirmamos, lib/planesCuenta.ts), ni en la prueba
+ *  (ya sale cuándo termina). Solo dentro del sistema: por Telegram se avisa al 10 % y al agotarse (el dueño, 22-12). */
 export const DIAS_AVISO_VENCEN = 3
 export async function creditosPorVencer(c: CupoIA, empresaId: number): Promise<{ quedan: number; vence: string; dias: number } | null> {
   const l = c.plan?.lotes[0]
@@ -280,7 +281,8 @@ export async function creditosPorVencer(c: CupoIA, empresaId: number): Promise<{
   const dias = Math.ceil((finDelDia(l.vence) - Date.now()) / 864e5) - 1
   if (dias > DIAS_AVISO_VENCEN) return null
   const { rowCount } = await dbGlobal().query(
-    `SELECT 1 FROM organizacion_cobros k JOIN empresas e ON e.organizacion_id = k.organizacion_id
-     WHERE e.id = $1 AND k.estado = 'revision' AND k.tipo = 'plan' LIMIT 1`, [empresaId])
-  return rowCount ? null : { ...l, dias }
+    `SELECT 1 FROM empresas e JOIN organizaciones o ON o.id = e.organizacion_id
+     WHERE e.id = $1 AND o.estado = 'activo'
+       AND NOT EXISTS (SELECT 1 FROM organizacion_cobros k WHERE k.organizacion_id = o.id AND k.estado = 'revision' AND k.tipo = 'plan')`, [empresaId])
+  return rowCount ? { ...l, dias } : null
 }

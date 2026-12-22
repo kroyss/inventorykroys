@@ -206,9 +206,9 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
   su plan vence sin pago (ni pago reportado antes de vencer), la cuenta se pausa y deja de ser Fundador; al volver paga precio normal. Se puede pagar en bolívares a tasa BCV.
 - **Créditos de IA:** cada respuesta de la IA usa 1 crédito: «Proponer con IA» y cada respuesta automática, en
   Preguntas o en Mensajes. Las respuestas rápidas, las parecidas y las que el sistema ya aprendió son **gratis**.
-  Desde el 22-12-2026 hay **dos saldos**: los **de tu plan** y los **guardados** (los de la prueba, los que compras y los que
-  ya tenías). Primero se usan los del plan y, cuando se acaban, los guardados.
-  - La **prueba gratis** trae **500 créditos**, que no vencen.
+  Desde el 22-12-2026 hay **dos saldos**: los **de tu plan** (o de tu prueba), que vencen, y los **de recargas**, que no
+  vencen. Primero se usan los del plan y, cuando se acaban, los de recargas.
+  - La **prueba gratis** trae **500 créditos**, que vencen cuando termina la prueba.
   - **Tu plan trae créditos cada mes**, según el plan y tus ventas:
 
     | Ventas al mes | Esencial | Automatizaciones | Completo |
@@ -223,18 +223,18 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
   - Si **renuevas antes**, recibes los nuevos de inmediato; los que te quedaban sirven hasta su fecha y se usan primero.
   - Si reportaste el pago a tiempo y sigue en revisión, tus créditos del plan siguen funcionando mientras lo confirmamos.
   - **Aviso antes de que venzan:** si te quedan créditos del plan (20 o más), 3 días antes el administrador ve una línea
-    gris arriba en el sistema y recibe un aviso por Telegram, una sola vez por fecha.
+    gris arriba en el sistema. Por Telegram se avisa cuando queda el 10 % o menos y cuando se acaban.
   - Si **mejoras el plan** a mitad de período, recibes la diferencia por los días que te quedan. Si bajas, al renovar
     recibes los del plan menor.
-  - Si tu plan vence sin pago, los del plan se pierden y los guardados te esperan para cuando vuelvas.
-  - **Recargas** (no vencen): 500 por $4, 2.000 por $12, 5.000 por $25, 10.000 por $40. Se compran en **Mi plan → Créditos de IA**,
-    igual que se paga el plan (Pago Móvil + captura); al confirmar el pago se suman a los guardados y llega aviso.
+  - Si tu plan vence sin pago, los del plan se pierden y los de recargas te esperan para cuando vuelvas.
+  - **Recargas** (no vencen): 500 por $4, 2.000 por $12, 5.000 por $25. Se compran en **Mi plan → Créditos de IA**,
+    igual que se paga el plan (Pago Móvil + captura); al confirmar el pago se suman a tus recargas y llega aviso.
   - El contador (en Preguntas y Mensajes) dice cuántos te quedan. Cuando queda el **10%** y cuando **se acaban** sale un
     aviso arriba en el sistema y le llega un Telegram al administrador (con el botón Recargar, que abre Mi plan directo en **Créditos de IA**; si la cuenta está vencida abre en Plan,
     porque primero hay que pagar el plan). El aviso es corto («Sin créditos de IA: la IA dejó de responder sola» o «Te
     quedan X créditos de IA») y al final trae **¿Dudas?** (chat de Soporte o Telegram). Si se acaban, la IA deja
     de responder (también la automática) hasta que recargues; las respuestas rápidas y parecidas siguen.
-  - Mi plan → Créditos de IA muestra cuántos te quedan de tu plan, cuándo vencen y cuántos tienes guardados.
+  - Mi plan → Créditos de IA muestra cuántos te quedan de tu plan, cuándo vencen y, si compraste, cuántos tienes de recargas.
 - **Radar de Oportunidades:** los planes **Automatizaciones y Completo** traen el **Radar Gratis todos los días** (Esencial no) (catálogo con precio real, buscador
   y cabina). **Radar PRO** (sellos, filtros, productos nuevos del mes, Competencia, Tendencias) es **todos los días** (desde el 05-12-2026; antes solo sábado y domingo) por **+$6 al mes**; el primer mes de PRO va de regalo **solo una vez, en tu primer plan**
   (si renuevas, o suspendes y vuelves, ya no). Los demás meses se pagan ($6 cada uno, sin descuento): al pagar el plan

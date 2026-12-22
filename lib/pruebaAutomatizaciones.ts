@@ -55,7 +55,7 @@ export async function activarPruebaAutomatizaciones(org: number, userId: number)
     await client.query(`UPDATE organizaciones SET autom_prueba_hasta = plan_hasta WHERE id = $1`, [org])
     await prenderModulosPrueba(client, org)
     await client.query(
-      // 22-12 (mig. 234): vencen solos con la prueba (vence); si contrata, al cerrarla se vuelven permanentes.
+      // 22-12 (mig. 234): vencen solos con la prueba (vence), contrate o no.
       `INSERT INTO ia_creditos (empresa_id, motivo, creditos, vence, nota, por)
        SELECT id, 'prueba_autom', $2, $5::date, $3, $4 FROM empresas WHERE organizacion_id = $1`,
       [org, CREDITOS_PRUEBA_AUTOM, `Prueba de Automatizaciones hasta ${o.plan_hasta}`, userId, o.plan_hasta])
@@ -119,10 +119,6 @@ export async function cerrarPruebasAutomatizaciones() {
           `INSERT INTO ia_creditos (empresa_id, motivo, creditos, nota) VALUES ($1, 'prueba_autom', $2, 'Fin de la prueba: los créditos que sobraron no se acumulan')`,
           [q.id, -q.n])
       }
-      else await client.query(
-        `UPDATE ia_creditos SET vence = NULL WHERE motivo = 'prueba_autom' AND vence IS NOT NULL
-           AND vence = (SELECT autom_prueba_hasta FROM organizaciones WHERE id = $1)
-           AND empresa_id IN (SELECT id FROM empresas WHERE organizacion_id = $1)`, [o.id])
       await client.query(`UPDATE organizaciones SET autom_prueba_hasta = NULL WHERE id = $1`, [o.id])
       await client.query(`INSERT INTO organizacion_eventos (organizacion_id, tipo, detalle) VALUES ($1, 'prueba_autom_fin', $2)`,
         [o.id, contrato ? `Fin de la prueba de Automatizaciones: contrató ${o.plan}`

@@ -1,6 +1,6 @@
 // Reparto de los créditos de IA (22-12-2026, migración 234). Dos saldos:
 //   · del plan   → cada entrega vence al terminar su período (ia_creditos.vence); se usan primero, la que vence antes.
-//   · guardados  → comprados, regalados y los que ya se tenían: no vencen; se usan cuando no queda ninguno del plan.
+//   · guardados  → los de recargas: no vencen; se usan cuando no queda ninguno del plan ni de la prueba.
 // No se marca nada al gastar: el saldo se calcula de lo entregado y de lo usado EN CADA TRAMO de tiempo (ia_uso), así una
 // respuesta solo puede salir de una entrega que ya existía y no había vencido en ese momento.
 // Sin entregas con vencimiento da lo mismo que antes (mig. 156): todo lo otorgado menos todo lo usado.

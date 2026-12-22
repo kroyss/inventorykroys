@@ -32,7 +32,17 @@ async function main() {
   const org1 = async () => (await db.query(`SELECT estado, plan, fundador, plan_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date AS dias FROM organizaciones WHERE id = $1`, [org])).rows[0]
   try {
     await db.query(`INSERT INTO ia_creditos (empresa_id, motivo, creditos, nota) VALUES ($1, 'prueba', 500, 'prueba')`, [emp])
-    ok('prueba gratis: 500 sin vencimiento', await cupo(), [null, 500])
+    const venceP = async () => (await db.query(`SELECT c.vence - o.prueba_hasta AS d FROM ia_creditos c, organizaciones o WHERE c.empresa_id = $1 AND c.motivo = 'prueba' AND o.id = $2`, [emp, org])).rows[0].d
+    await vencerPlanes(); ok('prueba gratis: 500 que vencen con la prueba', [await cupo(), await venceP()], [[500, 0], 0])
+    await db.query(`UPDATE organizaciones SET prueba_hasta = prueba_hasta + 3 WHERE id = $1`, [org]); await vencerPlanes()
+    ok('le extienden la prueba: la fecha la sigue', await venceP(), 0)
+    ok('en la prueba no avisa que vencen', await aviso(), null)
+    await pasar(8); const rp = await reportar('plan', 'automatizaciones', 'mensual'); await vencerPlanes(); await pasar(1)
+    await db.query(`UPDATE organizacion_cobros SET creado_at = creado_at - INTERVAL '1 day' WHERE id = $1`, [rp]); await vencerPlanes()
+    ok('prueba terminada con pago en revisión: siguen sirviendo', await cupo(), [500, 0])
+    await rechazarCobro(rp, 'prueba', adm.id); await vencerPlanes(); ok('prueba terminada sin pagar: vencen', await cupo(), [null, 0])
+    // Para lo que sigue, los 500 hacen de recarga (no vencen) y la prueba vuelve a estar vigente.
+    await db.query(`UPDATE ia_creditos SET vence = NULL, motivo = 'regalo' WHERE empresa_id = $1`, [emp]); await db.query(`UPDATE organizaciones SET prueba_hasta = CURRENT_DATE + 5, fundador = true WHERE id = $1`, [org])
     await usar(100); await pasar(1)
     await aprobarCobro(await reportar('plan', 'automatizaciones', 'mensual'), adm.id)
     ok('paga durante la prueba: 1.000 del plan + 400 guardados', await cupo(), [1000, 400])

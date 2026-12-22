@@ -34,7 +34,7 @@ import {
 import type { Country, UserRole } from '@/lib/types'
 import { resumenAtencion, cambio, textoMinutos } from '@/lib/resumenAtencion'
 import { leerReputacion } from '@/lib/reputacionML'
-import { creditosPorVencer, cupoIA, nivelCreditos } from '@/lib/ia'
+import { cupoIA, nivelCreditos } from '@/lib/ia'
 import { leerEstadoVende } from '@/lib/vendeDeMas'
 
 // ── Mensajes de cierre (25-10) ─────────────────────────────────────────────
@@ -264,28 +264,16 @@ async function avisosDe(db: Pool, e: EmpresaAvisos, d: Destinatario, multi: bool
 
   // Créditos de IA (09-11, el dueño): al admin, cuando queda el 10% y cuando se acaban. Una vez por nivel y por saldo
   // recibido (ref = total recibido): una recarga lo reinicia. Sin horario de silencio: si se acaban, la IA se detiene.
-  const cupo = d.role === 'admin' ? await cupoIA(db, e.id).catch(err => { console.error('[avisos telegram] créditos', e.id, err instanceof Error ? err.message : err); return null }) : null
   if (d.role === 'admin') {
-    const c = cupo
+    const c = await cupoIA(db, e.id).catch(err => { console.error('[avisos telegram] créditos', e.id, err instanceof Error ? err.message : err); return null })
     const nivel = c ? nivelCreditos(c) : null
     if (c && nivel) {
       const total = c.recibidos ?? c.limite ?? 0
       if (await mandar(d, e, nivel === 'agotado' ? 'ia_creditos_0' : 'ia_creditos_10', [String(total)],
         nivel === 'agotado'
-          ? `${cab}🔴 <b>Se acabaron tus créditos de IA</b>\n\nLa IA ya no propone respuestas ni responde sola. Las respuestas rápidas y las parecidas siguen funcionando. Recarga en Mi plan (no vencen).`
-          : `${cab}🟠 <b>Te quedan ${n(c.quedan ?? 0)} créditos de IA</b>\n\nEs el 10% o menos de lo que tenías. Cuando se acaben, la IA deja de responder. Puedes recargar en Mi plan (no vencen).`,
+          ? `${cab}🔴 <b>Se acabaron tus créditos de IA</b>\n\nLa IA ya no propone respuestas ni responde sola. Las respuestas rápidas y las parecidas siguen funcionando. Recarga en Mi plan (las recargas no vencen).`
+          : `${cab}🟠 <b>Te quedan ${n(c.quedan ?? 0)} créditos de IA</b>\n\nEs el 10% o menos de lo que tenías. Cuando se acaben, la IA deja de responder. Puedes recargar en Mi plan (las recargas no vencen).`,
         [[{ texto: '💳 Recargar créditos', url: urlSistema('/mi-plan?compra=recarga') }]])) enviados++
-    }
-  }
-
-  // Créditos del plan por vencer (22-12, el dueño): 3 días antes, una vez por fecha, de día.
-  if (d.role === 'admin' && !silencio && hora >= 9 && hora < 21) {
-    const v = cupo ? await creditosPorVencer(cupo, e.id) : null
-    if (v) {
-      const f = v.vence.split('-').reverse().slice(0, 2).join('/')
-      if (await mandar(d, e, 'ia_creditos_vencen', [v.vence],
-        `${cab}⏳ <b>Te quedan ${n(v.quedan)} créditos de IA de tu plan hasta el ${f}</b>\n\nÚsalos en Preguntas o Mensajes antes de esa fecha. Con cada pago de tu plan recibes otros; los que compras aparte no vencen.`,
-        [[{ texto: '💬 Ir a Preguntas', url: urlSistema('/preguntas') }]])) enviados++
     }
   }
 

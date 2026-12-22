@@ -20,6 +20,18 @@ export async function vencerPlanes() {
        AND o.estado = 'activo' AND o.plan_hasta <= (NOW() AT TIME ZONE 'America/Caracas')::date
        AND EXISTS (SELECT 1 FROM organizacion_cobros k WHERE k.organizacion_id = o.id AND k.estado = 'revision' AND k.tipo = 'plan'
                      AND (k.creado_at AT TIME ZONE 'America/Caracas')::date <= o.plan_hasta)`)
+  // 22-12 (el dueño: solo lo comprado queda sin vencer): los 500 de la prueba vencen con ella. La fecha de la prueba se mueve
+  // (al conectar ML, si el dueño la extiende), así que se sigue aquí. Con el pago reportado a tiempo y en revisión, igual
+  // que arriba. Al pagar (estado 'activo') queda la última fecha.
+  await dbGlobal().query(
+    `UPDATE ia_creditos c SET vence = x.vence
+     FROM (SELECT e.id AS empresa_id, CASE WHEN EXISTS (
+               SELECT 1 FROM organizacion_cobros k WHERE k.organizacion_id = o.id AND k.estado = 'revision' AND k.tipo = 'plan'
+                 AND (k.creado_at AT TIME ZONE 'America/Caracas')::date <= o.prueba_hasta)
+             THEN GREATEST(o.prueba_hasta, (NOW() AT TIME ZONE 'America/Caracas')::date + 1) ELSE o.prueba_hasta END AS vence
+           FROM organizaciones o JOIN empresas e ON e.organizacion_id = o.id
+           WHERE o.estado = 'prueba' AND o.prueba_hasta IS NOT NULL AND NOT o.interna) x
+     WHERE c.empresa_id = x.empresa_id AND c.motivo = 'prueba' AND c.vence IS DISTINCT FROM x.vence`)
   const { rows } = await dbGlobal().query(
     `WITH v AS (
        UPDATE organizaciones o SET estado = 'vencido', motivo_pausa = 'plan', pausa_fecha = o.plan_hasta, fundador = false

@@ -55,12 +55,12 @@ export async function crearCuenta(client: PoolClient, d: DatosAlta) {
   // se ve "Créditos IA: N de 100", como lo ve un cliente; si hace falta se sube en la base).
   const demo = d.alta === 'demo'
   const { rows: [emp] } = await client.query(
-    // 09-11 (mig. 156): créditos = saldo que no vence desde hoy (ia_saldo_desde). ia_limite_mes no NULL = usa saldo.
+    // 09-11 (mig. 156): el uso de créditos cuenta desde hoy (ia_saldo_desde). ia_limite_mes no NULL = usa saldo.
     `INSERT INTO empresas (organizacion_id, nombre, country, modulos, ia_limite_mes, ia_saldo_desde) VALUES ($1, $2, $3, $4, $5, NOW()) RETURNING id`,
     // 03-12 (el dueño): el Inventario Básico (negocio_ml) viene con Automatizaciones y Completo (05-12: no con Esencial).
     [org.id, d.nombre, d.country, conBasico(demo ? ['despachos', 'reportador', 'preguntas', 'alertas_stock'] : d.modulos, demo),
      d.alta === 'radar' ? 0 : 100])
-  // Prueba gratis (y altas manuales, Fundador, Demo): 500 créditos una sola vez. Solo Radar: nada.
+  // Prueba gratis (y altas manuales, Fundador, Demo): 500 créditos una sola vez; vencen con la prueba (la fecha la pone y la sigue vencerPlanes). Solo Radar: nada.
   if (d.alta !== 'radar') await client.query(
     `INSERT INTO ia_creditos (empresa_id, motivo, creditos, nota) VALUES ($1, 'prueba', $2, 'Prueba gratis')`, [emp.id, CREDITOS_PRUEBA])
   const { rows: [user] } = await client.query(

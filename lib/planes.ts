@@ -2,7 +2,7 @@
 // /precios y el cuadro del inicio. Precio = plan (qué herramientas) × escalón (ventas al mes de todas sus cuentas,
 // sin las canceladas); los créditos de IA de cada mes van por plan y escalón (CUOTAS_IA). Fundadores: −20% mensual / −30% trimestral sobre su casilla (no se muestra en la página pública).
 // Reglas internas (no van en la página): escalón exacto, mes a mes, por las ventas del último mes cerrado (25-11:
-// sin margen ni regla de 2 meses); créditos de IA = UN saldo que no vence (09-11, mig. 156: prueba 500, primer plan según escalón una sola vez, recargas); la cuenta se pausa al día siguiente del vencimiento (aviso 3 días antes; no se pausa si reportó su pago en Mi plan antes de vencer, mig. 141) y los datos se guardan 60 días.
+// sin margen ni regla de 2 meses); créditos de IA (22-12, mig. 234): 500 en la prueba y una cuota con cada pago, que vencen con su período; solo las recargas no vencen; la cuenta se pausa al día siguiente del vencimiento (aviso 3 días antes; no se pausa si reportó su pago en Mi plan antes de vencer, mig. 141) y los datos se guardan 60 días.
 
 import { INVENTARIO_BASICO, TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
 
@@ -107,12 +107,11 @@ export const CREDITOS_PRUEBA = 500
  *  todos; al aprobar el pago se prende Inventario (modulosDelPlan). La prueba de 15 días sigue siendo a mano (Plataforma). */
 export const PLANES_PROXIMAMENTE: readonly string[] = []
 
-// 22-12 (el dueño): 500 $4 · 2.000 $12 · 5.000 $25 · 10.000 $40 (nuevo). Antes $4/$15/$35 (y $3/$10/$23 unas horas).
+// 22-12 (el dueño): 500 $4 · 2.000 $12 · 5.000 $25 (antes $4/$15/$35; y $3/$10/$23 unas horas). Sin paquete de 10.000: deja muy poco.
 export const RECARGAS_IA = [
   { creditos: 500, precio: 4 },
   { creditos: 2000, precio: 12 },
   { creditos: 5000, precio: 25 },
-  { creditos: 10000, precio: 40 },
 ] as const
 /** El paquete chico (el que se nombra en textos cortos). */
 export const RECARGA_IA = RECARGAS_IA[0]
