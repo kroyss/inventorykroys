@@ -1,3 +1,4 @@
+import { esDemo } from '@/lib/demo'
 import { NextResponse } from 'next/server'
 import { getSessionDb } from '@/lib/session'
 import { tieneModulo } from '@/lib/modulos'
@@ -44,7 +45,7 @@ export async function sesionVacaciones() {
 export async function sesionMarketplace() {
   const s = await sesionPublicaciones()
   if ('error' in s) return s
-  if (!tieneModulo(s.session.user, 'marketplace_fb')) {
+  if (!tieneModulo(s.session.user, 'marketplace_fb') || await esDemo(s.db)) {   // Demo: nunca (ver sesionChats)
     return { error: NextResponse.json({ error: 'Tu empresa no tiene el módulo Marketplace' }, { status: 403 }) } as const
   }
   return s
@@ -61,7 +62,8 @@ export async function sesionChats() {
   if (!puede(session.user, 'ver_chats')) {
     return { error: NextResponse.json({ error: 'No tienes permiso para ver los Chats (lo da un administrador en Usuarios)' }, { status: 403 }) } as const
   }
-  return { session, db, conMarketplace: tieneModulo(session.user, 'marketplace_fb') } as const
+  // 22-12 (el dueño): candado. La Demo es la que ve el revisor de Meta: nunca Marketplace, aunque alguien le prenda el módulo.
+  return { session, db, conMarketplace: tieneModulo(session.user, 'marketplace_fb') && !(await esDemo(db)) } as const
 }
 
 /** Conectar páginas de Facebook / Instagram: desde Chats o desde Marketplace → Mensajes, con el permiso «Conectar cuentas». */
