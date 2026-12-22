@@ -1,5 +1,5 @@
 // Central de actualización (18-11, el dueño: «traer pesos, traer guías, traer publicaciones… todas las secciones tienen
-// un botón»). UN botón arriba, junto a Novedades, con un panel por grupo. Este archivo sirve al cliente y al servidor
+// un botón»). UN botón arriba, junto a la campana, con un panel por grupo. Este archivo sirve al cliente y al servidor
 // (sin base de datos): qué grupos hay, cuándo se consideran viejos y el evento que avisa a las pantallas.
 import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import { puede } from '@/lib/permisos'

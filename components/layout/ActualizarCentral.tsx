@@ -1,5 +1,5 @@
 'use client'
-// Central de actualización (18-11, el dueño): UN botón arriba, junto a Novedades, en todas las pantallas (también en el
+// Central de actualización (18-11, el dueño): UN botón arriba, junto a la campana, en todas las pantallas (también en el
 // teléfono). Abre un panel con cada grupo y su antigüedad; «Actualizar todo» trae solo lo viejo y cada línea tiene su ↻
 // cuando hace falta. Reemplaza los botones sueltos de traer (lib/actualizarGrupos.ts, lib/actualizarCentral.ts).
 import { useCallback, useEffect, useRef, useState } from 'react'

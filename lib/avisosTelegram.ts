@@ -14,6 +14,8 @@
 import { errorAuto } from '@/lib/errores'
 import { anotarAuto } from '@/lib/uso'
 import { lineaTelegramInventario } from '@/lib/pruebaInventario'
+import { enAviso } from '@/lib/diasHabiles'
+import { currentDate } from '@/lib/tz'
 import type { Pool } from 'pg'
 import { conEmpresa, dbGlobal } from '@/lib/db'
 import { ORGANIZACION_PLATAFORMA } from '@/lib/empresa'
@@ -719,21 +721,22 @@ async function resumenDiario(db: Pool, e: EmpresaAvisos, d: Destinatario, disp: 
 }
 
 /** Los últimos días de la prueba gratis (2026-10-15): la franja del sistema solo la ve quien entra; esto le
- *  llega aunque no entre. Mismas cuentas que components/layout/AvisoCuenta.tsx (hora Caracas); mientras
+ *  llega aunque no entre. Mismas cuentas que lib/avisosCuenta.ts (hora Caracas): desde 3 días HÁBILES antes (lib/diasHabiles.ts); mientras
  *  la prueba espera la conexión de ML no se avisa. */
-const AVISAR_FIN_PRUEBA_DIAS = 3
+const MAX_DIAS_AVISO = 5   // 3 días hábiles son como mucho 5 corridos; el corte exacto lo da enAviso
+const enPlazo = (vence: string, quedan: number) => quedan < 0 || enAviso(vence, currentDate())
 /** Hasta cuándo puede entrar: la prueba o el plan pagado (mig 138). */
 // Interna (mig. 172): no vence → sin aviso.
 const SQL_VENCE = `CASE WHEN o.interna THEN NULL WHEN o.estado = 'prueba' THEN o.prueba_hasta WHEN o.estado = 'activo' THEN o.plan_hasta END`
 async function finDePrueba(empresaId: number) {
   const { rows: [o] } = await dbGlobal().query(
-    `SELECT o.estado, o.fundador, o.prueba_dias, to_char(${SQL_VENCE}, 'DD/MM') AS hasta,
+    `SELECT o.estado, o.fundador, o.prueba_dias, to_char(${SQL_VENCE}, 'DD/MM') AS hasta, to_char(${SQL_VENCE}, 'YYYY-MM-DD') AS vence,
             ${SQL_VENCE} - (NOW() AT TIME ZONE 'America/Caracas')::date AS quedan
      FROM empresas e JOIN organizaciones o ON o.id = e.organizacion_id
      WHERE e.id = $1 AND ${SQL_VENCE} IS NOT NULL`, [empresaId])
   if (!o) return null
   const quedan = Number(o.quedan)
-  if (quedan < 0 || quedan > AVISAR_FIN_PRUEBA_DIAS) return null
+  if (quedan < 0 || !enAviso(o.vence, currentDate())) return null
   // Plan pagado (mig 138): al día siguiente del vencimiento la cuenta se pausa sola (lib/planesCuenta.ts).
   if (o.estado === 'activo') return `⏳ <b>Tu plan vence ${quedan === 0 ? 'hoy' : quedan === 1 ? 'mañana' : `el ${o.hasta}`}</b>: renuévalo en Menú → Mi plan para seguir sin cortes`
   if (o.prueba_dias != null && quedan >= o.prueba_dias) return null
@@ -741,10 +744,10 @@ async function finDePrueba(empresaId: number) {
   return `⏳ <b>${que} termina ${quedan === 0 ? 'hoy' : quedan === 1 ? 'mañana' : `el ${o.hasta}`}</b>: elige tu plan y págalo en Menú → Mi plan para seguir sin cortes`
 }
 
-/** Para el dueño de la plataforma: pruebas que vencen en 3 días o vencieron hace 3 días o menos (hora Caracas). */
+/** Para el dueño de la plataforma: pruebas que vencen en 3 días hábiles o vencieron hace 3 días o menos (hora Caracas). */
 async function clientesPorVencer() {
   const { rows } = await dbGlobal().query(
-    `SELECT o.nombre, o.fundador, o.estado, to_char(${SQL_VENCE}, 'DD/MM') AS hasta,
+    `SELECT o.nombre, o.fundador, o.estado, to_char(${SQL_VENCE}, 'DD/MM') AS hasta, to_char(${SQL_VENCE}, 'YYYY-MM-DD') AS vence,
             ${SQL_VENCE} - (NOW() AT TIME ZONE 'America/Caracas')::date AS quedan,
             EXISTS (SELECT 1 FROM telegram_usuarios t
                     JOIN usuario_empresas ue ON ue.user_id = t.user_id AND ue.role = 'admin'
@@ -754,8 +757,8 @@ async function clientesPorVencer() {
      FROM organizaciones o
      WHERE o.id <> $1 AND o.estado IN ('prueba', 'activo') AND ${SQL_VENCE} IS NOT NULL
        AND ${SQL_VENCE} - (NOW() AT TIME ZONE 'America/Caracas')::date BETWEEN -3 AND $3
-     ORDER BY ${SQL_VENCE}, o.nombre`, [ORGANIZACION_PLATAFORMA, ENTORNO, AVISAR_FIN_PRUEBA_DIAS])
-  return rows.map(r => {
+     ORDER BY ${SQL_VENCE}, o.nombre`, [ORGANIZACION_PLATAFORMA, ENTORNO, MAX_DIAS_AVISO])
+  return rows.filter(r => enPlazo(r.vence, Number(r.quedan))).map(r => {
     const q = Number(r.quedan)
     const cuando = q < 0 ? `<b>venció ${q === -1 ? 'ayer' : `hace ${-q} días`}</b> (${r.hasta}) · ¿sigue o se cierra?`
       : q === 0 ? `<b>vence hoy</b> (${r.hasta})` : q === 1 ? `vence mañana (${r.hasta})` : `vence en ${q} días (${r.hasta})`
@@ -767,13 +770,13 @@ async function clientesPorVencer() {
 /** 18-11 (el dueño): el Radar mensual (solo Radar) también vence; mismas fechas que el plan (3 días antes a 3 después). */
 async function radarMesPorVencer() {
   const { rows } = await dbGlobal().query(
-    `SELECT o.nombre, to_char(o.radar_mes_hasta, 'DD/MM') AS hasta,
+    `SELECT o.nombre, to_char(o.radar_mes_hasta, 'DD/MM') AS hasta, to_char(o.radar_mes_hasta, 'YYYY-MM-DD') AS vence,
             o.radar_mes_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date AS quedan
      FROM organizaciones o
      WHERE o.id <> $1 AND NOT o.interna AND o.radar_mes_hasta IS NOT NULL
        AND o.radar_mes_hasta - (NOW() AT TIME ZONE 'America/Caracas')::date BETWEEN -3 AND $2
-     ORDER BY o.radar_mes_hasta, o.nombre`, [ORGANIZACION_PLATAFORMA, AVISAR_FIN_PRUEBA_DIAS])
-  return rows.map(r => {
+     ORDER BY o.radar_mes_hasta, o.nombre`, [ORGANIZACION_PLATAFORMA, MAX_DIAS_AVISO])
+  return rows.filter(r => enPlazo(r.vence, Number(r.quedan))).map(r => {
     const q = Number(r.quedan)
     const cuando = q < 0 ? `<b>venció ${q === -1 ? 'ayer' : `hace ${-q} días`}</b> (${r.hasta}) · quedó en solo lectura`
       : q === 0 ? `<b>vence hoy</b> (${r.hasta})` : q === 1 ? `vence mañana (${r.hasta})` : `vence en ${q} días (${r.hasta})`

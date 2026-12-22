@@ -1,4 +1,4 @@
-// Novedades (migración 095): lo que mejoramos en el sistema, en el megáfono de la barra (components/layout/
+// Novedades (migración 095): lo que mejoramos en el sistema, en la campana de la barra (components/layout/
 // NovedadesNav.tsx) y en "Más" → Novedades en el celular. Las escribe el dueño en Plataforma → Interno.
 // Cada empresa ve las de los módulos que tiene (o las de todos); el puntito sale con lo publicado
 // después de la última vez que esa persona abrió el panel (users.novedades_vistas_at).

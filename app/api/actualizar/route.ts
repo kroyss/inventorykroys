@@ -8,7 +8,7 @@ import { conEmpresa } from '@/lib/db'
 import type { Country } from '@/lib/types'
 import { tieneModulo } from '@/lib/modulos'
 
-// Central de actualización (18-11, botón de arriba junto a Novedades; lib/actualizarGrupos.ts).
+// Central de actualización (18-11, botón de arriba junto a la campana; lib/actualizarGrupos.ts).
 //   GET  → cuándo quedó al día cada grupo que esta persona puede actualizar
 //   POST { grupo, forzar? } → actualiza ese grupo (no relee lo que ya está al día; `forzar` = el ↻ de la línea:
 //   relee si pasaron 2 min). Publicaciones y Promociones quedan corriendo en segundo plano (21-12): responde al

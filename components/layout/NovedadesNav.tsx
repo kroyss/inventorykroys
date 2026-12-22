@@ -4,20 +4,25 @@ import { useEffect, useRef, useState } from 'react'
 import Link from '@/components/ui/Link'
 import { usePathname } from 'next/navigation'
 import type { Novedad } from '@/lib/novedades'
+import type { AvisoCuenta } from '@/lib/avisosCuentaTipos'
+import { EVENTO_ABRIR_AVISOS, useAvisosCuenta } from './AvisosCuenta'
+import { PieDudas, TituloSeccion, TuCuenta } from './PanelAvisos'
 
-// Novedades (migración 095): megáfono de trazo junto al libro de Aprendizaje, con un puntito verde cuando
-// hay algo que esta persona no vio. Abre un panel con la lista; al abrirlo se dan por vistas. En el
-// celular la barra no lo muestra: va en "Más" → Novedades (app/(main)/novedades).
+// Avisos y novedades (22-12; antes el megáfono de Novedades, migración 095): UNA campana en la barra, en el mismo lugar. Arriba
+// «Tu cuenta» (lo pendiente, si hay), abajo las novedades. Un solo punto: ROJO si hay algo por resolver (se va al resolverlo, no
+// al abrir) o VERDE si solo hay una novedad sin ver (se va al abrir). En el celular va en «Más» → Avisos y novedades.
 
-export function Megafono({ className = 'w-4 h-4' }: { className?: string }) {
+export function Campana({ className = 'w-4 h-4' }: { className?: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round"
       strokeLinejoin="round" className={`shrink-0 ${className}`}>
-      <path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z" />
-      <path d="M17 9a4 4 0 0 1 0 6" /><path d="M19.5 6.5a8 8 0 0 1 0 11" />
+      <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" /><path d="M10 20a2.2 2.2 0 0 0 4 0" />
     </svg>
   )
 }
+
+/** Lo que pide acción (punto rojo): urgente o por vencer. */
+export const porResolver = (avisos: AvisoCuenta[]) => avisos.some(a => a.nivel !== 'info')
 
 const fechaCorta = (f: string) => {
   const [y, m, d] = f.split('-').map(Number)
@@ -68,9 +73,11 @@ function Filas({ items, onIr }: { items: Novedad[]; onIr?: () => void }) {
 
 export default function NovedadesNav() {
   const pathname = usePathname()
+  const { avisos, refrescar } = useAvisosCuenta()
   const [datos, setDatos] = useState<{ items: Novedad[]; nuevas: number } | null>(null)
   const [abierto, setAbierto] = useState(false)
   const caja = useRef<HTMLDivElement>(null)
+  const cerrar = () => { setAbierto(false); setDatos(d => d && { ...d, items: d.items.map(i => ({ ...i, nueva: false })) }) }
 
   useEffect(() => {
     let vivo = true
@@ -80,47 +87,48 @@ export default function NovedadesNav() {
 
   useEffect(() => {
     if (!abierto) return
-    const fuera = (e: MouseEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false) }
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false) }
+    const fuera = (e: MouseEvent) => { if (!caja.current?.contains(e.target as Node)) cerrar() }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') cerrar() }
     document.addEventListener('mousedown', fuera)
     document.addEventListener('keydown', esc)
     return () => { document.removeEventListener('mousedown', fuera); document.removeEventListener('keydown', esc) }
   }, [abierto])
 
-  if (!datos || datos.items.length === 0) return null
+  // «y 1 más» de la franja y de la tarjeta.
+  useEffect(() => {
+    const abrir = () => setAbierto(true)
+    window.addEventListener(EVENTO_ABRIR_AVISOS, abrir)
+    return () => window.removeEventListener(EVENTO_ABRIR_AVISOS, abrir)
+  }, [])
 
-  const abrir = () => {
-    const a = !abierto
-    setAbierto(a)
-    // Se dan por vistas al abrir; el "Nuevo" de cada una se mantiene mientras el panel está abierto.
-    if (a && datos.nuevas > 0) {
-      olvidar('novedades')
-      fetch('/api/novedades/vistas', { method: 'POST' }).catch(() => {})
-      setDatos({ ...datos, nuevas: 0 })
-    }
-    if (!a) setDatos(d => d && { ...d, items: d.items.map(i => ({ ...i, nueva: false })) })
-  }
+  // Se dan por vistas al abrir; el «Nuevo» de cada una se mantiene hasta cerrar el panel.
+  const nuevas = datos?.nuevas ?? 0
+  useEffect(() => { if (abierto) refrescar() }, [abierto, refrescar])
+  useEffect(() => {
+    if (!abierto || !nuevas) return
+    olvidar('novedades')
+    fetch('/api/novedades/vistas', { method: 'POST' }).then(r => { if (r.ok) setDatos(d => d && { ...d, nuevas: 0 }) }).catch(() => {})
+  }, [abierto, nuevas])
 
+  const pendiente = porResolver(avisos)
+  const titulo = pendiente ? 'Avisos: tienes algo por resolver' : nuevas ? `Avisos y novedades: ${nuevas} sin ver` : 'Avisos y novedades'
   return (
     <div ref={caja} className="relative hidden md:block shrink-0">
-      <button type="button" onClick={abrir} aria-haspopup="dialog" aria-expanded={abierto}
-        title={datos.nuevas ? `Novedades: ${datos.nuevas} sin ver` : 'Novedades'}
+      <button type="button" onClick={() => (abierto ? cerrar() : setAbierto(true))} data-uso="avisos_campana" aria-haspopup="dialog" aria-expanded={abierto} title={titulo}
         className={`relative flex items-center rounded-full p-1.5 transition-colors ${abierto ? 'bg-neutral-100 text-neutral-900' : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'}`}>
-        <Megafono />
-        {datos.nuevas > 0 && <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-lime-500 ring-2 ring-white" />}
-        <span className="sr-only">Novedades</span>
+        <Campana />
+        {(pendiente || nuevas > 0) && <span className={`absolute top-1 right-1 w-2 h-2 rounded-full ring-2 ring-white ${pendiente ? 'bg-red-500' : 'bg-lime-500'}`} />}
+        <span className="sr-only">{titulo}</span>
       </button>
       {abierto && (
-        <div role="dialog" aria-label="Novedades"
+        <div role="dialog" aria-label="Avisos y novedades"
           className="absolute right-0 top-full mt-1.5 w-80 bg-white border border-neutral-200 rounded-xl shadow-lg z-30 overflow-hidden">
-          <div className="flex items-center gap-2 px-4 py-2.5 border-b border-neutral-100">
-            <Megafono className="w-4 h-4 text-neutral-500" />
-            <span className="text-sm font-semibold text-neutral-800">Novedades</span>
-            <span className="text-xs text-neutral-400">lo que mejoramos</span>
-          </div>
           <div className="max-h-[60vh] overflow-y-auto">
-            <ListaNovedades items={datos.items} onIr={() => setAbierto(false)} />
+            <TuCuenta avisos={avisos} onIr={cerrar} />
+            <TituloSeccion>Novedades</TituloSeccion>
+            {datos ? <ListaNovedades items={datos.items} onIr={cerrar} /> : <p className="px-4 py-6 text-sm text-neutral-400">Cargando…</p>}
           </div>
+          <PieDudas avisos={avisos} />
         </div>
       )}
     </div>

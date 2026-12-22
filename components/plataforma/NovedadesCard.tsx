@@ -4,7 +4,7 @@ import { Pliegue } from './Iconos'
 import { MODULOS } from '@/lib/modulos'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 
-// Plataforma → Interno → Novedades (migración 095): lo que ven los clientes en el megáfono de la barra.
+// Plataforma → Interno → Novedades (migración 095): lo que ven los clientes en la campana de la barra.
 // Los borradores no los ve nadie; "Publicar" los muestra con el puntito a quien todavía no los vio.
 
 interface Novedad {
@@ -60,7 +60,7 @@ export default function NovedadesCard() {
 
   const publicarTodas = async () => {
     const ids = (lista ?? []).filter(n => !n.publicada_at).map(n => n.id)
-    if (!ids.length || !await confirmar({ title: 'Publicar borradores', message: `Se publican los ${ids.length} borradores: los clientes los verán en el megáfono.`, confirmText: 'Publicar' })) return
+    if (!ids.length || !await confirmar({ title: 'Publicar borradores', message: `Se publican los ${ids.length} borradores: los clientes los verán en la campana.`, confirmText: 'Publicar' })) return
     setBusy(true); setError(null)
     for (const id of ids) {
       const r = await fetch('/api/plataforma/novedades', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, publicar: true }) })
@@ -101,7 +101,7 @@ export default function NovedadesCard() {
         <div>
           <h2 className="text-base font-semibold text-neutral-900">Novedades</h2>
           <p className="text-sm text-neutral-500">
-            Lo que mejoramos, en el megáfono de la barra de los clientes (en el celular, Más → Novedades). Cada una la ven
+            Lo que mejoramos, en la campana de la barra de los clientes (en el celular, Más → Avisos y novedades). Cada una la ven
             solo las empresas con su módulo. Corta: una o dos líneas.{borradores ? ` · ${borradores} borrador${borradores === 1 ? '' : 'es'} sin publicar` : ''}
           </p>
         </div>
@@ -153,8 +153,8 @@ export default function NovedadesCard() {
               <button onClick={publicarTodas} disabled={busy} className="btn-secondary text-xs px-2.5 py-1">Publicar todas</button>
             ) : null}
             fila={n => <Fila n={n} />} />
-          <Grupo titulo="Publicadas" detalle="Las ven los clientes en el megáfono (cada una, las empresas con su módulo)."
-            vacio="Ninguna publicada: el megáfono no aparece hasta que publiques al menos una."
+          <Grupo titulo="Publicadas" detalle="Las ven los clientes en la campana (cada una, las empresas con su módulo)."
+            vacio="Ninguna publicada: los clientes verán la lista vacía."
             items={lista.filter(n => n.publicada_at)} fila={n => <Fila n={n} />} plegado />
         </div>
       )}

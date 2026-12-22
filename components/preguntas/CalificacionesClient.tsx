@@ -283,7 +283,7 @@ export default function CalificacionesClient({ isAdmin, despachaVE = false, inic
           {visibles.length === 0 ? (
             <div className="bg-white rounded-xl border border-neutral-200 shadow-sm">
               <EmptyState message={datos.cuentas.length === 0 ? 'No hay cuentas de MercadoLibre conectadas (Automatiza → Cuentas de MercadoLibre).'
-                : vista === 'listas' ? 'No hay ventas por calificar. Si recién conectaste las cuentas, toca ↻ Actualizar arriba (junto a Novedades).' : vista === 'proximas' ? 'Nada en espera.' : 'Nada por definir.'} />
+                : vista === 'listas' ? 'No hay ventas por calificar. Si recién conectaste las cuentas, toca ↻ Actualizar arriba (junto a la campana).' : vista === 'proximas' ? 'Nada en espera.' : 'Nada por definir.'} />
             </div>
           ) : (
             <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-x-auto">

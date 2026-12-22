@@ -137,7 +137,7 @@ export default function MercadoEnviosClient({ initialProducts, inicialTasa = nul
 
       <p className="text-xs text-neutral-500 bg-neutral-50 border border-neutral-200 rounded-lg p-3 leading-relaxed">
         El <b>peso</b> sale solo del portal de MercadoEnvíos (<b className="text-sky-700">ML</b>: el que usa ML para el envío gratis; lo
-        trae Pagos ME por medio de los vínculos; al importar o vincular un producto se piden solos, y de una vez con <b>↻ Actualizar</b> arriba, junto a Novedades). A mano solo los que el portal no da.
+        trae Pagos ME por medio de los vínculos; al importar o vincular un producto se piden solos, y de una vez con <b>↻ Actualizar</b> arriba, junto a la campana). A mano solo los que el portal no da.
         <b className="text-amber-700"> Pesos distintos</b> = sus publicaciones pesan distinto en ML: suele ser un pack sin marcar «trae N u.» o un
         vínculo mal hecho (revísalo en Publicaciones → Vincular o Stock).{descuento && <> El sistema calcula el <b>descuento máximo</b> que aguanta sin perder
         envío gratis (según la tabla de ML) y <b>limita solo</b> el descuento global a ese tope.

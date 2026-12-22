@@ -485,7 +485,7 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
       {aviso && <div className="rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-800">{aviso}</div>}
 
       {sinFoto ? (
-        <EmptyState message={'Todavía no se leyó nada de MercadoLibre. Toca ↻ Actualizar arriba (junto a Novedades), línea Promociones.'} />
+        <EmptyState message={'Todavía no se leyó nada de MercadoLibre. Toca ↻ Actualizar arriba (junto a la campana), línea Promociones.'} />
       ) : <>
         {campanas.length > 0 && (
           <div className="space-y-2">

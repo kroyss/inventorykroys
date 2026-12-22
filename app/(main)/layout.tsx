@@ -7,7 +7,11 @@ import BottomNav from '@/components/layout/BottomNav'
 import CommandPalette from '@/components/layout/CommandPalette'
 import { ES_STAGING } from '@/lib/entorno'
 import { AvisosProvider } from '@/components/layout/Avisos'
-import AvisosArriba from '@/components/layout/AvisosArriba'
+import { AvisosCuentaProvider } from '@/components/layout/AvisosCuenta'
+import FranjaAviso from '@/components/layout/FranjaAviso'
+import TarjetaAvisos from '@/components/layout/TarjetaAvisos'
+import AvisoCorteFundador from '@/components/layout/AvisoCorteFundador'
+import { avisosDeCuenta } from '@/lib/avisosCuenta'
 import { puede } from '@/lib/permisos'
 import BienvenidaVideo from '@/components/aprendizaje/BienvenidaVideo'
 import AvisoDisco from '@/components/layout/AvisoDisco'
@@ -36,8 +40,14 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   const country = session?.user.country ?? 'VE'
   const modulos = session?.user.modulos ?? []
 
+  // 22-12: los avisos de la cuenta se arman una vez (sin esperar aquí, para no atrasar la pantalla) y los usan la franja, la
+  // tarjeta del Inicio y la campana.
+  const avisos = avisosDeCuenta({ userId: parseInt(session.user.id, 10), organizacionId: session.user.organizacionId, esAdmin: role === 'admin',
+    empresaId: session.user.empresaId, country, puedeReconectar: puede(session.user, 'ml_cuentas') })
+
   return (
     <AvisosProvider>
+    <AvisosCuentaProvider inicial={avisos}>
     <div className="min-h-screen bg-neutral-50">
       {ES_STAGING && (
         <div className="bg-amber-400 text-amber-950 text-center text-xs font-semibold py-1">
@@ -48,12 +58,13 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       {session.user.soporte && <VerComoBarra nombre={session.user.soporte.nombre} empresa={session.user.soporte.empresaNombre} />}
       <Navbar />
       {esDuenoPlataforma(session.user) && <AvisoDisco />}
-      {/* 20-11: «Avisos de tu cuenta» en un solo recuadro (vencimiento, ML desconectada, créditos, Radar PRO). */}
-      <AvisosArriba organizacionId={session.user.organizacionId} esAdmin={role === 'admin'} empresaId={session.user.empresaId}
-        country={country} puedeReconectar={puede(session.user, 'ml_cuentas')} />
+      <AvisoCorteFundador organizacionId={session.user.organizacionId} esAdmin={role === 'admin'} />
+      {/* 22-12: una sola línea y solo si es urgente; lo por vencer va en la tarjeta del Inicio y todo, en la campana. */}
+      <FranjaAviso />
       {/* 08-12 (mig. 216): «Viendo A y B (oculta: C) · Cambiar · Ver todas» mientras el usuario oculta alguna cuenta de ML. */}
       {modulos.includes('preguntas') && <CuentaVistaAviso />}
       <main className="max-w-7xl mx-auto px-4 py-6">
+        <TarjetaAvisos />
         {children}
       </main>
       <footer className="max-w-7xl mx-auto px-4 pt-2 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-6 text-center text-xs text-neutral-400">
@@ -75,6 +86,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       <Suspense><BurbujaAyuda /></Suspense>
       <CommandPalette role={role} permisos={session.user.permisos} country={country} modulos={modulos} />
     </div>
+    </AvisosCuentaProvider>
     </AvisosProvider>
   )
 }

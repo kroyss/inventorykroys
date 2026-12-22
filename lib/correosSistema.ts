@@ -2,7 +2,7 @@
 // persona se haya dado de baja de las novedades. Van a los administradores de la organización con correo.
 //   - bienvenida: al registrarse (prueba de 15 días o Radar), con «Confirmar mi correo».
 //   - confirmar: «Enviarme el enlace» desde Mi cuenta (máximo uno cada 2 minutos).
-//   - vence: la prueba o el plan vence en 3 días · vencio: venció ayer (si no hay un pago en revisión).
+//   - vence: la prueba o el plan vence en 3 días (si ese día cae sábado o domingo, sale el viernes) · vencio: venció ayer (si no hay un pago en revisión).
 //   - creditos_10 / creditos_0 (22-12): queda el 10 % o menos de los créditos de IA / se acabaron.
 //   - pago_aprobado / pago_rechazado: el mismo texto que llega por Telegram (lib/cobros.ts).
 // Todo pasa por la cola (lib/correo.ts): cada aviso sale una sola vez por (tipo, clave).
@@ -14,6 +14,8 @@ import type { Country } from '@/lib/types'
 import { ORGANIZACION_PLATAFORMA } from '@/lib/empresa'
 import { PLANES, RECARGA_IA, creditosPago, type Plan } from '@/lib/planes'
 import { esc, urlSistema } from '@/lib/telegram'
+import { diaCorreo } from '@/lib/diasHabiles'
+import { currentDate } from '@/lib/tz'
 import { empujarCola, encolarCorreo, tokenCorreo, urlConfirmar } from '@/lib/correo'
 
 const ddmm = (f: string) => f.split('-').reverse().slice(0, 2).join('/')
@@ -99,8 +101,8 @@ export async function avisarVencimientos() {
      SELECT o.id, o.nombre, o.plan, o.escalon, o.ciclo, x.tipo, x.que, to_char(x.fecha, 'YYYY-MM-DD') AS fecha
      FROM organizaciones o, hoy,
      LATERAL (VALUES
-       ('vence',  'prueba', CASE WHEN o.estado = 'prueba' AND o.prueba_hasta = hoy.d + 3 THEN o.prueba_hasta END),
-       ('vence',  'plan',   CASE WHEN o.estado = 'activo' AND o.plan_hasta = hoy.d + 3 THEN o.plan_hasta END),
+       ('vence',  'prueba', CASE WHEN o.estado = 'prueba' AND o.prueba_hasta BETWEEN hoy.d + 2 AND hoy.d + 5 THEN o.prueba_hasta END),
+       ('vence',  'plan',   CASE WHEN o.estado = 'activo' AND o.plan_hasta BETWEEN hoy.d + 2 AND hoy.d + 5 THEN o.plan_hasta END),
        ('vencio', 'prueba', CASE WHEN o.estado = 'prueba' AND o.prueba_hasta = hoy.d - 1 THEN o.prueba_hasta END),
        ('vencio', 'plan',   CASE WHEN o.estado = 'vencido' AND o.motivo_pausa = 'plan' AND o.plan_hasta = hoy.d - 1 THEN o.plan_hasta END)
      ) AS x(tipo, que, fecha)
@@ -108,7 +110,10 @@ export async function avisarVencimientos() {
        AND NOT EXISTS (SELECT 1 FROM organizacion_cobros k WHERE k.organizacion_id = o.id AND k.estado = 'revision')`,
     [ORGANIZACION_PLATAFORMA])
   let n = 0
+  const hoy = currentDate()
   for (const o of rows) {
+    // 22-12: el día que toca (o el siguiente, si ese día no pudo salir); la clave evita que se repita.
+    if (o.tipo === 'vence' && hoy < diaCorreo(o.fecha)) continue
     const f = ddmm(o.fecha)
     const prueba = o.que === 'prueba'
     const c = o.tipo === 'vence'

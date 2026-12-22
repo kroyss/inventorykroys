@@ -58,14 +58,21 @@ ya no está en el menú de tu cuenta).
   instante; ↓ verde si fue más rápido que la semana anterior, ↑ ámbar si más lento) y qué % respondió la IA sola. Si no hubo preguntas, no sale. En **Mensajes**, la misma línea
   (05-12-2026): cuántos mensajes de compradores respondiste en 7 días y el tiempo **típico**, sin el % de IA.
 
-**Avisos de tu cuenta** (20-11-2026, arriba de todas las pantallas; 30-11: el ámbar de «vence el …» es corto, fecha +
-**Pagar mi plan**; lo de «si no pagas, la cuenta se pausa» sale en el rojo, mañana y hoy; desde el 05-12, si tienes el Radar va en la misma línea: «Tu prueba gratis y la del Radar vencen…», «Tu plan y tu Radar PRO vencen…» o «…; Radar PRO hasta el …»; si solo se termina el Radar PRO, una línea corta «Tu Radar PRO vence el … · Agregar un mes →»): el vencimiento de la prueba o del plan, el pago en
-revisión, una cuenta de ML desconectada y los créditos de IA bajos o agotados salen **juntos en un solo
-recuadro**: se ve el más importante con su botón y debajo **«Ver N avisos más»** despliega el resto. Los **rojos**
-(cuenta vencida o cortada, ML desconectada, créditos agotados, vence hoy o mañana) **siempre se ven**. Cada aviso sale
-en las mismas condiciones de siempre. Las **ofertas** (la prueba de Inventario, Radar PRO) comparten un mismo lugar y
-**rotan** cada pocos segundos, con un fundido (se detienen al pasar el mouse); en el celular sale una distinta en cada
-visita. Si hay un aviso de tu cuenta a la vista, las ofertas quedan en «Ver más»: siempre ves **una sola franja**.
+**Avisos de tu cuenta** (desde el 22-12-2026). Salen según lo importantes que sean:
+
+- **Urgente: una sola línea roja, arriba de todas las pantallas.** Solo si algo ya se detuvo o se detiene si no haces nada
+  hoy: una cuenta de MercadoLibre **desconectada**, tu prueba o tu plan **vence hoy o mañana** (o desde el viernes, si vence
+  domingo o lunes), o te quedaste **sin créditos de IA** teniendo la IA respondiendo sola. Trae el botón para resolverlo
+  (**Reconectar**, **Pagar mi plan**, **Recargar**). No se cierra a mano: se quita sola al resolverlo. Si hay más de uno, sale
+  el más importante y **«y 1 más»** abre la campana. Si no lo puedes resolver tú, dice **Avísale al administrador**.
+- **Por vencer: una tarjeta en el Inicio**, desde **3 días hábiles** antes (lunes a viernes, así el fin de semana no te toma por
+  sorpresa): tu prueba, tu plan, tu Radar PRO o la prueba de Inventario; también si te quedan pocos créditos de IA (10 %) o
+  falta conectar MercadoLibre. La **×** la cierra **por hoy**, en todos tus equipos.
+- **Todo lo demás, solo en la campana** (arriba a la derecha; en el celular, **Más → Avisos y novedades**): días que quedan de
+  prueba, créditos del plan que vencen sin usar, pago recibido y ofertas.
+
+La **campana** (antes el megáfono de Novedades) muestra **Tu cuenta**, las **Novedades** y **¿Dudas?** (chat o Telegram). Punto
+**rojo** = hay algo por resolver (se quita al resolverlo); punto **verde** = una novedad que no has visto (se quita al abrirla).
 
 **Nada se publica solo sin que lo decidas:** el sistema propone (respuestas, calificaciones, mensajes) y tú
 revisas, salvo en lo que tú mismo prendas como automático (respuestas automáticas, calificación automática,
@@ -84,10 +91,10 @@ el portal de MercadoEnvíos de Venezuela.
 ---
 
 
-## 1b. Actualizar (botón de arriba, junto a Novedades)
+## 1b. Actualizar (botón de arriba, junto a la campana)
 
 Casi todo se actualiza solo (ventas y preguntas cada minuto, publicaciones y stock cada hora, tasa 3 veces al día).
-Para traer algo **ya**, toca **↻ Actualizar** arriba, junto a Novedades (también en el teléfono). El puntito dice cómo
+Para traer algo **ya**, toca **↻ Actualizar** arriba, junto a la campana (también en el teléfono). El puntito dice cómo
 está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada cosa y cuándo se actualizó:
 
 - Las líneas: **Ventas** · **Preguntas y mensajes** · **Publicaciones y stock** (Mis publicaciones, Stock, Stock vs
@@ -143,8 +150,8 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
 - **Prueba de Inventario 15 días** (Modo Completo): se activa desde **Inventario → Modo Completo ✦** (solo el
   administrador, una sola vez, siempre 15 días; las pruebas de antes del 05-12-2026 no cuentan: quien la tuvo puede volver a activarla). Desde el 05-12-2026 ya **no se ofrece en los avisos de arriba** (antes
   salían «Prueba Inventario 15 días gratis» y «📦 Activa Prueba Inventario Gratis»): todas las cuentas con Automatizaciones
-  tienen el Inventario Básico y desde ahí la activan si quieren. Mientras corre, arriba una línea gris con los días que
-  quedan (y en Mi plan); **3 días antes** el aviso pasa a ámbar con el monto para pasar a Completo, y llega una línea en
+  tienen el Inventario Básico y desde ahí la activan si quieren. Mientras corre, los días que quedan se ven en la
+  campana (y en Mi plan); **3 días hábiles antes** sale una tarjeta en el Inicio con el monto para pasar a Completo, y llega una línea en
   tu resumen diario de Telegram. **Para seguir:** Mi plan → **Mejorar mi plan** → Completo: pagas la diferencia entre tu
   plan y Completo **solo por los días que le quedan a tu plan, contados desde que termina la prueba** (pagar antes no te
   quita días gratis), con tu descuento (Fundador −20 % mensual o −30 % trimestral; los demás, trimestral −10 %). En tu
@@ -195,8 +202,8 @@ En la página de precios eliges primero cuántas ventas haces y cada plan muestr
 - **Automatizaciones** (recomendado): lo de Esencial + respuestas automáticas con IA en Preguntas y Mensajes (las activa
   el cliente; cada respuesta usa 1 crédito) + Pagos MercadoEnvíos (programa en la PC y cruce con el banco)
   + Radar de Oportunidades.
-- **Prueba de Automatizaciones (cuentas en Esencial, 07-12-2026):** cuando tu plan Esencial está por vencer (los últimos
-  5 días), el aviso de vencimiento trae **🎁 Prueba Automatizaciones gratis →** (solo el administrador). Con un clic tienes
+- **Prueba de Automatizaciones (cuentas en Esencial, 07-12-2026):** cuando tu plan Esencial está por vencer (desde 3
+  días hábiles antes), el aviso de vencimiento en la campana trae **🎁 Prueba Automatizaciones gratis →** (solo el administrador). Con un clic tienes
   todo lo de Automatizaciones (Pagos ME, respuestas con IA, Radar e Inventario Básico) **hasta el día que vence tu plan**,
   con **100 créditos de IA** para probar la IA. Al vencer decides: si pagas **Esencial** todo vuelve como estaba y los
   créditos de la prueba que no usaste no se guardan; si pagas **Automatizaciones** (o Completo) te quedas con todo y con
@@ -225,8 +232,8 @@ En la página de precios eliges primero cuántas ventas haces y cada plan muestr
     período que pagaste** y no se acumulan con los del siguiente.
   - Si **renuevas antes**, recibes los nuevos de inmediato; los que te quedaban sirven hasta su fecha y se usan primero.
   - Si reportaste el pago a tiempo y sigue en revisión, tus créditos del plan siguen funcionando mientras lo confirmamos.
-  - **Aviso antes de que venzan:** si te quedan créditos del plan (20 o más), 3 días antes el administrador ve una línea
-    gris arriba en el sistema. Por Telegram y por correo se avisa cuando queda el 10 % o menos y cuando se acaban.
+  - **Aviso antes de que venzan:** si te quedan créditos del plan (20 o más), 3 días hábiles antes el administrador lo ve
+    en la campana, con el botón para usarlos en Preguntas. Por Telegram y por correo se avisa cuando queda el 10 % o menos y cuando se acaban.
   - Si **mejoras el plan** a mitad de período, recibes la diferencia por los días que te quedan. Si bajas, al renovar
     recibes los del plan menor.
   - Si tu plan vence sin pago, los del plan se pierden y los de recargas te esperan para cuando vuelvas.
@@ -245,16 +252,16 @@ En la página de precios eliges primero cuántas ventas haces y cada plan muestr
   **Mi plan → Agregar Radar PRO** (1 mes, cada uno a continuación del que ya tengas). Desde el Radar, **Agregar PRO** abre Mi plan con esa opción ya elegida. Quien tiene el Radar (prueba o plan) ve su **ícono** junto a Inventario y Automatiza, arriba a la izquierda (con un **punto verde** hasta el primer clic): abre el Radar en otra pestaña, ya con su sesión. El ícono entra directo, sin volver a
   escribir la clave. Sin plan, el Radar queda en
   solo lectura (ve lo que guardó).
-- **Vencimiento del plan:** el plan queda pagado hasta una fecha. Los últimos 5 días aparece un aviso arriba de
-  todas las pantallas (en rojo el último día y el anterior; el mismo aviso que al terminar la prueba gratis, que
-  también sale los últimos 5 días). Si ya reportaste el pago y está en revisión, en vez del aviso sale «Recibimos tu
+- **Vencimiento del plan:** el plan queda pagado hasta una fecha. Desde 3 días hábiles antes sale una tarjeta en el
+  Inicio y, si vence hoy o mañana, una línea roja arriba de todas las pantallas (igual al terminar la prueba gratis;
+  ver «Avisos de tu cuenta»). Si ya reportaste el pago y está en revisión, en vez del aviso sale «Recibimos tu
   pago, lo estamos confirmando» (y por Telegram en el resumen de la mañana, si lo tienes activo). Si no se renueva, al día
   siguiente del vencimiento la cuenta se pausa: los datos se conservan y vuelve a funcionar apenas se renueva.
 - **Si pagas durante la prueba gratis**, el plan empieza a contar cuando termina la prueba: no pierdes los días que
   te quedaban.
 - **Pagar o renovar: Mi plan** (menú de tu cuenta, arriba a la derecha → **Mi plan**, la primera opción; solo el
-  administrador). Cuando a tu plan o a tu prueba le quedan **5 días o menos**, tu inicial muestra un punto (ámbar; rojo
-  si vence hoy o mañana) y Mi plan dice «vence en N días»:
+  administrador). Cuando a tu plan o a tu prueba le quedan **5 días o menos**, en ese menú Mi plan dice
+  «vence en N días»:
   1. Ves tu estado y **lo que te toca pagar**: el sistema cuenta tus ventas de MercadoLibre del **mes pasado**
      (del 1 al último día; todas tus cuentas conectadas, también las que procesas por fuera del sistema) y te dice tu
      escalón y el precio. El escalón es exacto y se calcula cada mes con el mes anterior: si vendiste más, sube; si
@@ -841,7 +848,7 @@ Lo que vendiste en los últimos 30 días y se **agotó** o está **por agotarse*
   sigue siendo lo que se agota. Al abrirlo, cada una dice «Llegó mercancía hace … · OC-…», se activa como siempre o con
   **Ahora no** sale hasta la próxima entrada. **Ver en Mis publicaciones →** abre el filtro «Para activar» (cada variante
   y cada cuenta como está en ML).
-- **Revisar ya:** con **↻ Actualizar** (arriba, junto a Novedades), línea Publicaciones y stock (relee si pasaron 2 minutos). Además se revisa sola cada hora.
+- **Revisar ya:** con **↻ Actualizar** (arriba, junto a la campana), línea Publicaciones y stock (relee si pasaron 2 minutos). Además se revisa sola cada hora.
 - Si la empresa lleva Inventario, cada fila muestra cuánto tienes en inventario y un botón «usar» para ponerlo
   como stock nuevo, y arriba el botón **Comparar con inventario →**: aquí ves **lo que dice MercadoLibre**; compararlo
   con tu inventario y arreglarlo en un clic está en **Publicaciones → Stock vs inventario** (dos pantallas a propósito).
@@ -914,7 +921,7 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
   MercadoLibre **una vez al día**; las ventas salen de las ventas de ML que ya tiene el sistema. Las recién publicadas
   o las que todavía no se leyeron no muestran el número.
   **Al día:** la lista es una copia del catálogo de ML (se relee sola **cada hora**, junto con la revisión de stock, o ya con
-  **↻ Actualizar** (arriba, junto a Novedades)). Cuando llega una venta nueva, se relee al momento **solo la publicación vendida** (su stock y
+  **↻ Actualizar** (arriba, junto a la campana)). Cuando llega una venta nueva, se relee al momento **solo la publicación vendida** (su stock y
   si ML la pausó al quedar en 0) y con esa misma lectura quedan al día Mis publicaciones, Stock vs inventario y
   **Automatizaciones → Stock** (cada lectura de ML se aprovecha para todas). Lo que cambies directo en ML sin vender
   aparece en la próxima relectura. Al abrir una publicación, el editor la lee en vivo.
@@ -1020,7 +1027,7 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
 - **Buscar:** por título, SKU o número (MLV…), por cuenta y activas/pausadas. Toca una para abrirla. Pega **varios
   números** (con o sin MLV, separados por espacio, coma o línea) y salen exactamente esas, para activarlas o pausarlas
   juntas; si alguno no aparece, arriba dice cuántos y cuáles.
-- **↻ Actualizar** (arriba, junto a Novedades): trae ya las publicaciones nuevas o recién reactivadas. Sin tocarlo,
+- **↻ Actualizar** (arriba, junto a la campana): trae ya las publicaciones nuevas o recién reactivadas. Sin tocarlo,
   la lista se refresca sola cada hora, por eso una recién publicada puede tardar un poco en aparecer.
 - La pantalla trae lo que hay **ahora mismo** en MercadoLibre:
   - **Título:** solo se puede cambiar si la publicación **no tiene ventas** (regla de MercadoLibre).
@@ -1627,7 +1634,7 @@ vinculaste Telegram. Arriba, el administrador ve el nombre del negocio con **Cam
 - **Correos** (en Mis datos, debajo del correo; desde el 10-12): dice si tu correo está **confirmado ✓** o **sin
   confirmar**. Al registrarte te llega un correo de bienvenida con el botón **Confirmar mi correo**; si no lo encuentras
   (mira también spam o promociones), toca **Enviarme el enlace para confirmarlo**. Si cambias el correo, hay que
-  confirmar el nuevo. Por correo te llegan los **avisos de tu cuenta**: tu prueba o tu plan vence en 3 días, venció,
+  confirmar el nuevo. Por correo te llegan los **avisos de tu cuenta**: tu prueba o tu plan vence en 3 días (si ese día es sábado o domingo, el correo sale el viernes), venció,
   pago aprobado o rechazado, te queda el 10 % o menos de los créditos de IA y se acabaron (los mismos que por Telegram), y además las **novedades** del sistema. Si eres el
   administrador, los **sábados en la mañana** te llega el **resumen de tu negocio** en MercadoLibre (de sábado a
   viernes, contra la semana anterior): ventas, lo más vendido, preguntas y en cuánto se respondieron, mensajes,
@@ -1909,7 +1916,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
      recargo sobre costo con el medidor; el precio se calcula solo).
   - **Pon el peso de tus productos** (Venezuela; dice cuántos faltan): en Productos →
      MercadoEnvíos, el peso sale del portal (con Pagos ME se pide solo al importar o vincular, o de una vez con
-     **↻ Actualizar** (arriba, junto a Novedades)); los que el portal no tenga se escriben a mano. Solo cuentan los productos vinculados a una
+     **↻ Actualizar** (arriba, junto a la campana)); los que el portal no tenga se escriben a mano. Solo cuentan los productos vinculados a una
      publicación **activa** de ML (los que no vendes en ML o ya no traes no cuentan; si reactivas una publicación sin peso,
      vuelve a contar). Se marca hecho cuando todos esos tienen peso. En MercadoEnvíos, el filtro **Sin peso · en ML** muestra
      justo esos; **Sin peso (todos)** incluye los demás.
@@ -1940,7 +1947,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   del día. En la ficha y en MercadoEnvíos se ve con la marca **ME** y no se edita a mano. El peso es **solo** el del portal (nunca el que declara la
   publicación). Pasa al producto al crear, importar o vincular, y si a alguna publicación vinculada le falta, el sistema
   **pide solo** una traída de pesos a Pagos ME (llegan en 1 a 3 minutos con la PC prendida; no se repite si ya se pidió
-  en la última media hora). También de una vez con **↻ Actualizar** (arriba, junto a Novedades), línea Pagos, guías y pesos (con Pagos ME).
+  en la última media hora). También de una vez con **↻ Actualizar** (arriba, junto a la campana), línea Pagos, guías y pesos (con Pagos ME).
   MercadoEnvíos está para toda empresa de Venezuela con Inventario; el descuento máximo y el aplicado se ven solo con
   el módulo Descuento ML. A mano solo los productos que el portal no da. **Pesos distintos
   en ML** = sus publicaciones pesan distinto en el portal: casi siempre un pack sin marcar «trae N u.» o un vínculo mal
@@ -2008,7 +2015,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   En **Inicio**, mientras haya ventas con costo estimado en el período sale: «El X % de lo vendido en este período usa
   costo estimado: la ganancia es aproximada · Completar costos». Si no está en ML → Productos → **+ Producto** solo con lo tuyo (costo, recargo, stock); cuando lo publiques,
   lo vinculas y el peso y la foto llegan solos.
-- **Traer de ML** (Publicaciones, Importar desde ML, Stock): con **↻ Actualizar** (arriba, junto a Novedades); si se leyó hace menos de
+- **Traer de ML** (Publicaciones, Importar desde ML, Stock): con **↻ Actualizar** (arriba, junto a la campana); si se leyó hace menos de
   10 minutos no se vuelve a leer (ya está al día).
 - **Productos:** catálogo, precios y rentabilidad de cada producto. **Importar desde ML** (botón arriba en Productos; con el catálogo vacío sale grande en el centro) crea productos a partir de
   tus publicaciones (cada una, o cada color/modelo, queda vinculada). En cada publicación nueva, **Es uno que ya tengo**
@@ -2215,7 +2222,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   como ajuste.
 - **Compras:** **+ Compra** (en un paso: carga el inventario), o por etapas si la empresa lo usa.
 - **Promociones:** campañas de MercadoLibre, qué publicaciones pueden entrar y hasta dónde bajar el precio sin
-  perder el envío gratis. Precios y campañas se traen con **↻ Actualizar** (arriba, junto a Novedades), línea **Promociones** (y los pesos
+  perder el envío gratis. Precios y campañas se traen con **↻ Actualizar** (arriba, junto a la campana), línea **Promociones** (y los pesos
   en la línea Pagos, guías y pesos, con la PC de Pagos ME prendida, 1 a 3 minutos); al terminar la página se actualiza
   sola, no hace falta recargar.
   **Aviso de «más del doble» (para no equivocarse de %):** el sistema toma tu **descuento habitual** en cada cuenta
@@ -2293,7 +2300,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
 
 ---
 
-## 16. Central de aprendizaje y Novedades
+## 16. Central de aprendizaje, avisos y Novedades
 
 *Cómo lo pregunta la gente:* videos, tutoriales, cómo se usa, qué hay de nuevo.
 
@@ -2325,7 +2332,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
 
   <!-- INTERNO: la lista viva de videos está en la base (aprendizaje_videos); el asistente la recibe al día y enlaza
   al video. Si se agrega o cambia un video, actualizar también esta tabla. -->
-- **Novedades:** lo nuevo del sistema, en orden de fecha.
+- **Novedades:** lo nuevo del sistema, en orden de fecha, en la **campana** de arriba (en el celular, Más → Avisos y novedades).
 
 ---
 
@@ -2348,7 +2355,7 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
 
 *Cómo lo pregunta la gente:* hablar con alguien, ayuda, soporte, contacto, horario, Telegram del soporte, la burbuja, el botón de ayuda, mis casos.
 
-**Botón de Ayuda**: un globo de mensaje en la **barra de arriba**, junto a Novedades (también en el
+**Botón de Ayuda**: un globo de mensaje en la **barra de arriba**, junto a la campana (también en el
 celular), siempre a la vista para todos. Tiene tres pestañas: **Soporte** (abre ahí), **Preguntar** y **Aprendizaje**. Un
 **punto** en el botón avisa: **rojo** = Soporte te respondió; **verde** = tienes un caso esperando respuesta o hay un video
 nuevo en Aprendizaje:
