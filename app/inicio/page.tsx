@@ -176,7 +176,7 @@ export default async function InicioPage() {
         </section>
 
         {/* ── 3 pasos ── */}
-        <section className="rounded-3xl bg-lime-400 p-6 text-neutral-950 sm:p-10">
+        <section className="relative rounded-3xl bg-lime-400 p-6 text-neutral-950 sm:p-10">
           <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Empieza en 3 pasos</h2>
           <ol className="mt-7 grid gap-6 sm:grid-cols-3 sm:gap-8">
             {PASOS.map((p, i) => (
@@ -189,7 +189,7 @@ export default async function InicioPage() {
               </li>
             ))}
           </ol>
-          <a href={registro('pasos')} data-cta className="mt-8 inline-flex min-h-13 w-full items-center justify-center rounded-xl bg-neutral-950 px-7 py-3.5 text-base font-semibold text-white transition hover:bg-neutral-800 sm:w-auto">{CTA}</a>
+          <a href={registro('pasos')} data-cta className="mt-8 inline-flex min-h-13 w-full items-center justify-center rounded-xl bg-neutral-950 px-7 py-3.5 text-base font-semibold text-white transition hover:bg-neutral-800 sm:absolute sm:right-10 sm:top-9 sm:mt-0 sm:w-auto">{CTA}</a>
         </section>
 
         {/* ── Planes: lo corto; el detalle, en /precios ── */}
