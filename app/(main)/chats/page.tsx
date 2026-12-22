@@ -19,5 +19,6 @@ export default async function ChatsPage() {
   // Sin acceso → a su inicio de siempre (no a «/», que manda a la Demo aquí y daría vueltas).
   if (!tieneModulo(session.user, 'chats') || !puede(session.user, 'ver_chats')) redirect('/automatizaciones')
   const inicial = await deApi<MensajesFBRespuesta>(listar, '/api/chats', 2500)
-  return <MensajesFBClient inicial={inicial} modo="chats" />
+  return <MensajesFBClient inicial={inicial} modo="chats"
+    puedeMarketplace={tieneModulo(session.user, 'publicaciones') && puede(session.user, 'editar_publicaciones')} />
 }
