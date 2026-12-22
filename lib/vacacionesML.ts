@@ -41,12 +41,12 @@ async function encolar(db: Pool, v: { id: number; conexion_id: number; cuenta: s
 /** Guarda la foto y manda a pausar. `regreso` = 'YYYY-MM-DDTHH:mm' en la hora del país de la empresa.
  *  22-12 [CO]: `full` = lo que se decidió con las de Full (repartirFull, lib/fullCO.ts); las sinLeer quedan a la vista. */
 export async function iniciarVacaciones(db: Pool, c: { id: number; nickname: string }, items: string[], regreso: string | null, usuarioId: number | null,
-  full: { activas: number; pausar: boolean; sinLeer: string[] } = { activas: 0, pausar: false, sinLeer: [] }) {
+  full: { activas: number; pausar: boolean; deposito: boolean; sinLeer: string[] } = { activas: 0, pausar: false, deposito: false, sinLeer: [] }) {
   return transaccion(db, async () => {
     const { rows: [v] } = await db.query(
-      `INSERT INTO ml_vacaciones (conexion_id, cuenta, inicio_por, regreso_at, full_activas, pausar_full)
-       VALUES ($1, $2, $3, $4::timestamp::timestamptz, $5, $6)
-       RETURNING id, conexion_id, cuenta`, [c.id, c.nickname, usuarioId, regreso, full.activas, full.pausar])
+      `INSERT INTO ml_vacaciones (conexion_id, cuenta, inicio_por, regreso_at, full_activas, pausar_full, pausar_deposito)
+       VALUES ($1, $2, $3, $4::timestamp::timestamptz, $5, $6, $7)
+       RETURNING id, conexion_id, cuenta`, [c.id, c.nickname, usuarioId, regreso, full.activas, full.pausar, full.deposito])
     await db.query(`INSERT INTO ml_vacaciones_items (vacacion_id, item_id) SELECT $1, unnest($2::text[])`, [v.id, items])
     if (full.sinLeer.length) {
       await db.query(`INSERT INTO ml_vacaciones_items (vacacion_id, item_id, estado, mensaje) SELECT $1, unnest($2::text[]), 'no_pausada', $3`,
@@ -88,12 +88,12 @@ export async function volverVacaciones(db: Pool, id: number, usuarioId: number |
 /** Reintenta las que fallaron: al pausar (sigue de vacaciones) o al volver (ya terminó). */
 export async function reintentarVacaciones(db: Pool, id: number, usuarioId: number | null) {
   // [CO] Al pausar, primero se vuelve a mirar cuáles están en Full (fuera de la transacción: renovar el token abre una).
-  const { rows: [antes] } = await db.query(`SELECT conexion_id, estado, pausar_full FROM ml_vacaciones WHERE id = $1`, [id])
+  const { rows: [antes] } = await db.query(`SELECT conexion_id, estado, pausar_full, pausar_deposito FROM ml_vacaciones WHERE id = $1`, [id])
   let full: string[] = [], sinLeer: string[] = []
   if (antes?.estado === 'activa' && !antes.pausar_full) {
     const { rows } = await db.query(`SELECT item_id FROM ml_vacaciones_items WHERE vacacion_id = $1 AND estado = 'no_pausada'`, [id])
     const { repartirFull } = await import('@/lib/fullCO')
-    ;({ full, sinLeer } = await repartirFull(db, antes.conexion_id, rows.map(r => r.item_id)))
+    ;({ full, sinLeer } = await repartirFull(db, antes.conexion_id, rows.map(r => r.item_id), antes.pausar_deposito))
   }
   return transaccion(db, async () => {
     const { rows: [v] } = await db.query(`SELECT id, conexion_id, cuenta, estado FROM ml_vacaciones WHERE id = $1 FOR UPDATE`, [id])
