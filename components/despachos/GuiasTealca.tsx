@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { usePrimera } from '@/lib/primera'
+import Link from '@/components/ui/Link'
 import { BotonCambioME } from '@/components/despachos/OtraAgencia'
 
 interface Envio {
@@ -82,6 +83,8 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
   const conGuia = envios.filter(e => (valorDe(e).trim() !== '')).length
   const hayProblemas = Object.keys(problemas).length > 0
   const hayAgencias = envios.some(e => e.carrier === 'AGENCIA')
+  // Guía ya guardada pero con la jornada abierta: el Reportador todavía no la toma (22-12, caso real).
+  const sinCerrar = envios.filter(e => e.guia_final && !e.jornada_cerrada).length
   const q = buscar.trim().toLowerCase()
   const visibles = q
     ? envios.filter(e => `${e.destinatario ?? ''} ${e.venta} ${e.pre_guia ?? ''} ${e.remitente ?? ''}`.toLowerCase().includes(q))
@@ -100,7 +103,10 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
       setErroresApi(Object.fromEntries((body.errores ?? []).map(x => [x.id, x.error])))
       return
     }
-    setAviso(`${body.guardadas} guía(s) guardada(s). Los envíos con guía ya están en la cola del Reportador.`)
+    const abiertas = cambios.some(e => !e.jornada_cerrada && (valores[e.id] ?? '').trim() !== '')
+    setAviso(`${body.guardadas} guía(s) guardada(s). ${abiertas
+      ? 'Para reportarlas falta cerrar la jornada en Despachos.'
+      : 'Los envíos con guía ya están en la cola del Reportador.'}`)
     await cargar()
     window.dispatchEvent(new Event('reportador:pendientes'))   // "Reportar por API" cuenta las nuevas sin F5
     onGuardado?.()
@@ -189,6 +195,12 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
           <button onClick={deshacer} className="underline underline-offset-2">Deshacer</button>
         </div>
       )}
+      {sinCerrar > 0 && (
+        <p className="mx-4 mt-2 bg-amber-50 border border-amber-300 text-amber-900 px-3 py-1.5 rounded text-xs">
+          <b>{sinCerrar === 1 ? '1 guía guardada todavía no se puede reportar' : `${sinCerrar} guías guardadas todavía no se pueden reportar`}:</b>{' '}
+          falta cerrar la jornada en <Link href="/despachos" className="underline underline-offset-2">Despachos</Link>.
+        </p>
+      )}
       {error && <div className="mx-4 mt-2 bg-red-50 border border-red-200 text-red-700 px-3 py-1.5 rounded text-xs">{error}</div>}
       {aviso && <div className="mx-4 mt-2 bg-green-50 border border-green-200 text-green-800 px-3 py-1.5 rounded text-xs">{aviso}</div>}
       <div className="overflow-x-auto">
@@ -232,6 +244,7 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
                       {err
                         ? <span className="text-xs text-red-700">{err}</span>
                         : valorDe(e).trim() !== '' && <span className="text-xs text-green-700">✓</span>}
+                      {!err && e.guia_final && !e.jornada_cerrada && <span className="text-xs text-amber-700 whitespace-nowrap">Falta cerrar la jornada</span>}
                     </div>
                   </td>
                   <td className="px-3 py-1.5">

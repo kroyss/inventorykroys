@@ -1374,6 +1374,9 @@ que el Reportador se la mande al comprador. Los envíos por **otra agencia** (MR
 el nombre de su agencia: ahí va la guía que te dio la agencia (letras, números o guiones) y se avisan solo por API. Si ya le pasaste la guía al comprador por fuera (p. ej. la foto de la guía
 real), toca **Ya avisé** en esa fila (o marca varias con las casillas y toca **Ya avisé (N)**): sale de la lista y no
 se reporta. Queda en Reportador → Historial como «Avisada por fuera», con **Deshacer** por si fue un error.
+**Guardar la guía no basta para reportarla:** la jornada de ese envío tiene que estar cerrada (Despachos). Mientras esté
+abierta, la fila dice **«Falta cerrar la jornada»**, arriba sale cuántas guías están esperando y el Reportador no las cuenta.
+El botón **Guardar guías** solo se habilita cuando hay algo escrito sin guardar: en 0 significa que ya está todo guardado.
 
 **Estado ZOOM (16-12-2026):** botón **👁 ZOOM** (ojo + ZOOM) arriba en Despachos (el primero, antes de En espera). Ahí están las
 guías ZOOM que imprimiste en los últimos 30 días con lo que dice ZOOM: **Sin procesar** (la guía existe pero ZOOM aún no
