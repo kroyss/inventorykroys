@@ -153,7 +153,7 @@ export default async function InicioPage() {
           <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-neutral-900 [text-wrap:balance] sm:text-4xl">Lo que te quitaba el día, ahora se hace solo.</h2>
           <div className="mt-8 space-y-12 sm:mt-12 sm:space-y-16">
             {CAMBIOS.map((c, i) => (
-              <div key={c.t} className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-12">
+              <div key={c.t} className={`grid items-center gap-6 lg:gap-12 ${i % 2 ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]'}`}>
                 <div className={i % 2 ? 'lg:order-last' : ''}>
                   <h3 className="text-2xl font-semibold tracking-tight text-neutral-900">{c.t}</h3>
                   <p className="mt-3 leading-relaxed text-neutral-500"><b className="font-semibold text-neutral-600">Antes:</b> {c.antes}</p>
