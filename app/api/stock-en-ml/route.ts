@@ -144,7 +144,7 @@ export async function POST(req: NextRequest) {
                 COUNT(*) FILTER (WHERE i.estado = 'error')::int AS errores,
                 (array_agg(i.item_id || ': ' || COALESCE(i.mensaje, 'error')) FILTER (WHERE i.estado = 'error'))[1:5] AS lista
          FROM ml_pub_lotes l LEFT JOIN ml_pub_lote_items i ON i.lote_id = l.id
-         WHERE l.id = $1 AND l.tipo IN ('stock', 'estado') GROUP BY l.id`, [b.id])
+         WHERE l.id = $1 AND l.tipo IN ('stock', 'estado') GROUP BY l.empresa_id, l.id`, [b.id])
       if (!l) return NextResponse.json({ error: 'No se encontró' }, { status: 404 })
       return NextResponse.json({ ...l, terminado: l.estado !== 'en_curso', lista: l.lista ?? [] })
     }
