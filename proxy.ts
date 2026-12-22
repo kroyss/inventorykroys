@@ -29,8 +29,19 @@ async function api(req: NextRequest) {
   return NextResponse.json({ error: SOLO_LECTURA }, { status: 403 })
 }
 
+// Capturas del manual (public/manual/…): solo con sesión (22-12-2026, el dueño: que nadie de afuera vea pantallas del
+// sistema). Sin sesión, 404. `private`/`no-store`: Cloudflare no debe guardar copia (si la guarda, la entrega sin sesión).
+async function capturas(req: NextRequest) {
+  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
+  if (!token) return new NextResponse('No encontrado', { status: 404, headers: { 'Cache-Control': 'private, no-store' } })
+  const res = NextResponse.next()
+  res.headers.set('Cache-Control', 'private, max-age=3600')
+  return res
+}
+
 export default async function proxy(req: NextRequest, ev: NextFetchEvent) {
   if (req.nextUrl.pathname.startsWith('/api/')) return api(req)
+  if (/^\/+manual\//i.test(req.nextUrl.pathname)) return capturas(req)
   const res = await paginas(req as NextRequestWithAuth, ev)
   // Sin sesión: withAuth ya redirige al login con callbackUrl.
   if (res && (res.headers.get('location') || res.status >= 300)) return res
@@ -53,5 +64,6 @@ export const config = {
   // 19-12: "soluciones(?:/.*)?$", "aprende$", "comunidad$" y "videos$" (19-12) (páginas por función, ruta de aprendizaje y comunidad).
   // "correo(?:/.*)?$": confirmar el correo y darse de baja de las novedades, desde el enlace del correo (10-12, mig. 219).
   // /api pasa aparte solo por el candado de "Ver como" (no pide sesión: cada ruta la chequea).
-  matcher: ['/((?!login|registro$|precios$|renovar$|fundadores$|despegue$|inicio$|privacidad$|terminos$|extension(?:/.*)?$|como-funciona$|calculadora$|guias(?:/.*)?$|soluciones(?:/.*)?$|aprende$|comunidad$|videos$|correo(?:/.*)?$|api|tasa(?:/.*)?$|_next/static|_next/image|.*\\.).*)', '/api/:path*'],
+  // '/manual/:path*': las capturas del manual, solo con sesión (22-12).
+  matcher: ['/((?!login|registro$|precios$|renovar$|fundadores$|despegue$|inicio$|privacidad$|terminos$|extension(?:/.*)?$|como-funciona$|calculadora$|guias(?:/.*)?$|soluciones(?:/.*)?$|aprende$|comunidad$|videos$|correo(?:/.*)?$|api|tasa(?:/.*)?$|_next/static|_next/image|.*\\.).*)', '/api/:path*', '/manual/:path*'],
 }
