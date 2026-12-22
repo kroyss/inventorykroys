@@ -39,5 +39,10 @@ const nombres = leer('lib/usoNombres.ts')
 const bloque = nombres.match(/AUTOMATICAS_USO[^{]*\{([\s\S]*?)\n\}/)?.[1] ?? ''
 for (const m of bloque.matchAll(/^\s*([a-z0-9_]+):/gm)) if (!autos.has(m[1])) problemas.push(`AUTOMATICAS_USO «${m[1]}» no tiene módulo (agregarla a «autos»)`)
 
+// (4) 22-12 (el dueño): Marketplace de Facebook es interno (solo SolucionesMC) y el revisor de Meta usa la Demo: no puede salir
+// en el manual visible ni en la Ayuda con IA. Lo suyo va en docs/ayuda/sistema.md dentro de <!-- INTERNO … -->.
+const visible = leer('docs/ayuda/sistema.md').replace(/<!--[\s\S]*?-->\n?/g, '')
+if (/marketplace/i.test(visible)) problemas.push('docs/ayuda/sistema.md menciona Marketplace fuera de <!-- … --> (lo verían la Ayuda y el revisor de Meta)')
+
 if (problemas.length) { console.error('Catálogo incompleto:\n - ' + problemas.join('\n - ')); process.exit(1) }
 console.log(`Catálogo al día: ${prefijos.length} rutas, ${autos.size} automatizaciones.`)
