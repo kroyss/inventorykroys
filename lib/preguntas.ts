@@ -270,6 +270,8 @@ export function datosCompatibilidad(c: Contexto) {
   return [datosPublicacion(c), tecnica, ...(c.notas ?? []), c.fotos?.texto].filter(Boolean).join(' \n ')
 }
 
+/** ia = la publicó sola la IA (ver filtroEjemplos). */
+interface Ejemplo { p: string; r: string; f?: string; ia?: boolean }
 export interface Contexto {
   pregunta: { id: number; texto: string; item_id: string; fecha: string }
   item: ItemML | null
@@ -283,8 +285,8 @@ export interface Contexto {
   politicas: string
   plantillas: Plantilla[]
   notas: string[]
-  mismoItem: { p: string; r: string; f?: string }[]     // f = fecha (10-11: lo más nuevo manda)
-  parecidas: { p: string; r: string; f?: string }[]
+  mismoItem: Ejemplo[]     // f = fecha (10-11: lo más nuevo manda)
+  parecidas: Ejemplo[]
   catalogo?: string | null                                   // link a todas las publicaciones de la cuenta (10-11)
   ficha: { texto: string; dudas: string | null } | null     // ficha de conocimiento de la publicación
   fotos?: ContextoFotos | null                               // lo que se ve en las fotos (mig 146)
@@ -366,18 +368,19 @@ export async function armarContexto(db: Pool, preguntaId: number, country: strin
   // eran las últimas 1.000 por cuenta). Parecidas = se escribe parecido (trigramas) O comparte
   // al menos 2 palabras en español con la pregunta ("conectar/conecta", "copiloto"…), ordenadas
   // por cuántas comparte; a igual parecido, la más reciente (la logística y las políticas cambian).
+  const ej = filtroEjemplos()
   const { rows: mismo } = await db.query(
     `${PALABRAS_CTE}
-     SELECT p.texto AS p, p.respuesta AS r, to_char(p.fecha, 'DD-MM-YYYY') AS f FROM ml_preguntas p, qw, ${COMPARTIDAS}
-     WHERE p.item_id = $1 AND p.id <> $2 AND p.estado = 'ANSWERED' AND p.respuesta IS NOT NULL
-     ORDER BY x.n DESC, similarity(p.texto, $3) DESC, p.fecha DESC
+     SELECT p.texto AS p, p.respuesta AS r, to_char(p.fecha, 'DD-MM-YYYY') AS f, ${ej.col} AS ia FROM ml_preguntas p, qw, ${COMPARTIDAS}
+     WHERE p.item_id = $1 AND p.id <> $2 AND p.estado = 'ANSWERED' AND p.respuesta IS NOT NULL${ej.where}
+     ORDER BY x.n DESC, ${ej.col}, similarity(p.texto, $3) DESC, p.fecha DESC
      LIMIT 12`, [q.item_id, q.id, q.texto])   // 12 (antes 8): sin fichas nuevas, más memoria de la misma publicación
   const { rows: parecidas } = await db.query(
     `${PALABRAS_CTE.split('$3').join('$2')}
-     SELECT p.texto AS p, p.respuesta AS r, to_char(p.fecha, 'DD-MM-YYYY') AS f FROM ml_preguntas p, qw, ${COMPARTIDAS}
+     SELECT p.texto AS p, p.respuesta AS r, to_char(p.fecha, 'DD-MM-YYYY') AS f, ${ej.col} AS ia FROM ml_preguntas p, qw, ${COMPARTIDAS}
      WHERE p.item_id <> $1 AND p.estado = 'ANSWERED' AND p.respuesta IS NOT NULL
-       AND (p.texto % $2 OR x.n >= LEAST(2, cardinality(qw.w)))
-     ORDER BY x.n DESC, similarity(p.texto, $2) DESC, p.fecha DESC
+       AND (p.texto % $2 OR x.n >= LEAST(2, cardinality(qw.w)))${ej.where}
+     ORDER BY x.n DESC, ${ej.col}, similarity(p.texto, $2) DESC, p.fecha DESC
      LIMIT 10`, [q.item_id, q.texto])
   // Fichas apagadas (default): no se leen, la IA trabaja igual para el dueño y los clientes.
   const { rows: [ficha] } = fichasActivas()
@@ -433,6 +436,20 @@ const linkCorto = (itemId: string) => {
 const PALABRAS_CTE = `WITH qw AS (SELECT tsvector_to_array(to_tsvector('spanish', $3)) AS w)`
 const COMPARTIDAS = `LATERAL (SELECT COUNT(*)::int AS n FROM unnest(tsvector_to_array(to_tsvector('spanish', p.texto))) t
                               WHERE t = ANY(qw.w)) x`
+
+// Ejemplos de respuestas anteriores (22-12, el dueño: «que la IA deje de copiar sus propias respuestas malas»). Con casi
+// todo saliendo solo, la IA se imitaba a sí misma. Fuera de los ejemplos: lo que publicó ella y se marcó Mal (también con
+// «Corregir a la IA») y la frase de escape. Entre dos igual de parecidas, primero la de una persona, y las automáticas van
+// señaladas. Ojo: «mal» en una FRENADA significa bien frenada (la respuesta publicada es de una persona): esa se queda.
+// IA_EJEMPLOS_FILTRO=0 vuelve a lo anterior.
+const filtroEjemplos = () => {
+  const on = process.env.IA_EJEMPLOS_FILTRO !== '0'
+  const auto = `COALESCE(p.ia_auto->>'publicada' = 'true', FALSE)`
+  return {
+    col: on ? auto : '(1 = 0)',   // «ORDER BY FALSE» a secas es un error en Postgres
+    where: on ? ` AND NOT (${auto} AND COALESCE(p.ia_auto->>'marca' = 'mal', FALSE)) AND COALESCE(p.ia_auto->>'escape', '') <> 'true'` : '',
+  }
+}
 
 // ── Borrador con Claude ─────────────────────────────────────────────────────
 
@@ -570,7 +587,10 @@ PUBLICACIÓN: ${c.titulo} (no se pudo leer la ficha en MercadoLibre)`)
         (o.ficha ? `\n  Ficha: ${o.ficha.slice(0, r.fichaOtra)}` : ''))
     }
   }
-  const par = (xs: { p: string; r: string; f?: string }[]) => xs.map(x => `${x.f ? `(${x.f}) ` : ''}P: ${x.p}\nR: ${x.r}`).join('\n\n')
+  const par = (xs: Ejemplo[]) => xs.map(x => `${x.f ? `(${x.f}) ` : ''}P: ${x.p}\nR${x.ia ? ' (automática)' : ''}: ${x.r}`).join('\n\n')
+  if ([...c.mismoItem.slice(0, r.mismo), ...c.parecidas.slice(0, r.parecidas)].some(x => x.ia)) {
+    L.push('\nLas respuestas anteriores marcadas «(automática)» las escribió la IA. Si contradicen una sin marca (escrita por el equipo), manda la del equipo aunque sea más vieja.')
+  }
   if (c.mismoItem.length) L.push(`\nRESPUESTAS ANTERIORES DEL VENDEDOR EN ESTA MISMA PUBLICACIÓN:\n${par(c.mismoItem.slice(0, r.mismo))}`)
   if (c.parecidas.length) L.push(`\nRESPUESTAS ANTERIORES DEL VENDEDOR A PREGUNTAS PARECIDAS (otras publicaciones):\n${par(c.parecidas.slice(0, r.parecidas))}`)
   return L.join('\n')

@@ -525,7 +525,8 @@ para que tu equipo lo revise y lo mande. Viene **apagada**: la enciendes tú. Pa
   mensaje que dice «Respondió la IA»), toca **✗ Corregir a la IA**. Lo ven quienes pueden configurar Mi IA. Se abre una ventana: escribe **cómo la hubieras
   respondido tú** (la respuesta correcta completa) y toca **Guardar**. La IA saca de ahí lo que es de ese producto (queda en
   sus datos guardados) y lo que vale para todas (queda en Mi IA → Información extra → «Correcciones de mi equipo»), y te
-  muestra lo que aprendió. Si ya lo tenía anotado, no guarda nada repetido. No pongas precios ni teléfonos: no se guardan.
+  muestra lo que aprendió. Si ya lo tenía anotado, no guarda nada repetido. No pongas precios ni teléfonos: no se guardan. En Preguntas, la respuesta que
+  corriges deja además de usarse como ejemplo, y si la IA y tu equipo contestaron distinto algo parecido, manda tu equipo.
   Las correcciones son **una sola lista** para Preguntas y Mensajes. Si una línea tiene un teléfono, correo o link, la
   usa solo Mensajes: Preguntas la salta (en Preguntas MercadoLibre no permite datos de contacto). En Mensajes, si la venta
   tiene un solo producto, lo que es de ese producto queda en los datos guardados de esa publicación.
