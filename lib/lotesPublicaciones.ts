@@ -269,8 +269,15 @@ async function procesarStock(db: Pool, l: { tipo: string; parametros: Record<str
     const estado = l.parametros.estado === 'active' ? 'active' : 'paused'
     // 22-12 Modo vacaciones (mig 235): la cuenta sale de la foto y el resultado se anota en ella.
     const vac = Number(l.parametros.vacaciones) || null
-    const { rows: [v] } = vac ? await db.query(`SELECT conexion_id FROM ml_vacaciones WHERE id = $1`, [vac]) : { rows: [] }
-    const r = await cambiarEstadoML(db, it.item_id, estado, { usuarioId: l.user_id, motivo: (l.parametros.motivo as string | undefined) || null,
+    const { rows: [v] } = vac ? await db.query(
+      `SELECT v.conexion_id, i.tipo FROM ml_vacaciones v LEFT JOIN ml_vacaciones_items i ON i.vacacion_id = v.id AND i.item_id = $2 WHERE v.id = $1`, [vac, it.item_id]) : { rows: [] }
+    let detalle: string | null = null
+    let r: { ok: boolean; error?: string }
+    if (vac && v?.tipo === 'deposito') {   // [CO] mig 239: el depósito de una de Full, a 0 o de vuelta (lib/depositoFull.ts)
+      const { cambiarDepositoVacaciones } = await import('@/lib/depositoFull')
+      const d = await cambiarDepositoVacaciones(db, vac, v.conexion_id, it.item_id, estado, l.user_id)
+      detalle = d.detalle ?? null; r = d
+    } else r = await cambiarEstadoML(db, it.item_id, estado, { usuarioId: l.user_id, motivo: (l.parametros.motivo as string | undefined) || null,
       conexionId: v?.conexion_id, vacaciones: !!vac })
     // 429 = ML pidió esperar: vuelve a la cola, todavía no es un resultado.
     if (vac && (r.ok || !/\b429\b|too many requests/i.test(r.error ?? ''))) {
@@ -278,7 +285,7 @@ async function procesarStock(db: Pool, l: { tipo: string; parametros: Record<str
       await anotarVacaciones(db, vac, it.item_id, estado, r)
     }
     if (r.ok) await registrarUso(db, 'stock', 1)
-    return r.ok ? ['ok', null] : ['error', r.error ?? 'No se pudo']
+    return r.ok ? ['ok', detalle] : ['error', r.error ?? 'No se pudo']
   }
   const { filasRecientes, igualarPub, pubsPorClave } = await import('@/lib/igualarStock')
   const { rows: [e] } = await db.query(

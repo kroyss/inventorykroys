@@ -33,26 +33,36 @@ async function transaccion<T>(db: Pool, f: () => Promise<T>): Promise<T> {
 }
 
 async function encolar(db: Pool, v: { id: number; conexion_id: number; cuenta: string }, estado: 'paused' | 'active', items: string[], usuarioId: number | null) {
+  // [CO] Los renglones 'deposito' (mig 239) van en la misma tarea: poner en 0 / reponer el depósito de las de Full.
+  const { rows: [{ dep }] } = await db.query(
+    `SELECT COUNT(*)::int AS dep FROM ml_vacaciones_items WHERE vacacion_id = $1 AND tipo = 'deposito' AND item_id = ANY($2::text[])`, [v.id, items])
+  const mas = dep ? (estado === 'paused' ? ` y poner en 0 el depósito de ${dep}` : ` y reponer el depósito de ${dep}`) : ''
   const { crearLote } = await import('@/lib/lotesPublicaciones')
-  return crearLote(db, 'estado', `${estado === 'paused' ? 'Modo vacaciones: pausar' : 'Vuelta de vacaciones: activar'} ${items.length} de ${v.cuenta}`,
+  return crearLote(db, 'estado', `${estado === 'paused' ? 'Modo vacaciones: pausar' : 'Vuelta de vacaciones: activar'} ${items.length - dep}${mas} (${v.cuenta})`,
     { estado, motivo: MOTIVO_VACACIONES, vacaciones: v.id }, items.map(item => ({ item, conexionId: v.conexion_id })), usuarioId)
 }
+
+const agregarDepositos = (db: Pool, id: number, d: { up: string; titulo: string }[]) => db.query(
+  `INSERT INTO ml_vacaciones_items (vacacion_id, item_id, titulo, tipo)
+   SELECT $1, x.up, x.titulo, 'deposito' FROM jsonb_to_recordset($2::jsonb) AS x(up text, titulo text) ON CONFLICT DO NOTHING`, [id, JSON.stringify(d)])
 
 /** Guarda la foto y manda a pausar. `regreso` = 'YYYY-MM-DDTHH:mm' en la hora del país de la empresa.
  *  22-12 [CO]: `full` = lo que se decidió con las de Full (repartirFull, lib/fullCO.ts); las sinLeer quedan a la vista. */
 export async function iniciarVacaciones(db: Pool, c: { id: number; nickname: string }, items: string[], regreso: string | null, usuarioId: number | null,
-  full: { activas: number; pausar: boolean; deposito: boolean; sinLeer: string[] } = { activas: 0, pausar: false, deposito: false, sinLeer: [] }) {
+  full: { activas: number; pausar: boolean; deposito: boolean; sinLeer: string[]; cero?: { up: string; titulo: string }[] | null } = { activas: 0, pausar: false, deposito: false, sinLeer: [] }) {
   return transaccion(db, async () => {
     const { rows: [v] } = await db.query(
-      `INSERT INTO ml_vacaciones (conexion_id, cuenta, inicio_por, regreso_at, full_activas, pausar_full, pausar_deposito)
-       VALUES ($1, $2, $3, $4::timestamp::timestamptz, $5, $6, $7)
-       RETURNING id, conexion_id, cuenta`, [c.id, c.nickname, usuarioId, regreso, full.activas, full.pausar, full.deposito])
+      `INSERT INTO ml_vacaciones (conexion_id, cuenta, inicio_por, regreso_at, full_activas, pausar_full, pausar_deposito, deposito_cero)
+       VALUES ($1, $2, $3, $4::timestamp::timestamptz, $5, $6, $7, $8)
+       RETURNING id, conexion_id, cuenta`, [c.id, c.nickname, usuarioId, regreso, full.activas, full.pausar, full.deposito, !!full.cero])
     await db.query(`INSERT INTO ml_vacaciones_items (vacacion_id, item_id) SELECT $1, unnest($2::text[])`, [v.id, items])
     if (full.sinLeer.length) {
       await db.query(`INSERT INTO ml_vacaciones_items (vacacion_id, item_id, estado, mensaje) SELECT $1, unnest($2::text[]), 'no_pausada', $3`,
         [v.id, full.sinLeer, SIN_SABER_FULL])
     }
-    const lote = await encolar(db, v, 'paused', items, usuarioId)
+    const cero = full.cero ?? []
+    await agregarDepositos(db, v.id, cero)
+    const lote = await encolar(db, v, 'paused', [...items, ...cero.map(d => d.up)], usuarioId)
     await db.query(`UPDATE ml_vacaciones SET lote_pausar = $2 WHERE id = $1`, [v.id, lote])
     return { id: v.id as number, lote, total: items.length }
   })
@@ -88,12 +98,15 @@ export async function volverVacaciones(db: Pool, id: number, usuarioId: number |
 /** Reintenta las que fallaron: al pausar (sigue de vacaciones) o al volver (ya terminó). */
 export async function reintentarVacaciones(db: Pool, id: number, usuarioId: number | null) {
   // [CO] Al pausar, primero se vuelve a mirar cuáles están en Full (fuera de la transacción: renovar el token abre una).
-  const { rows: [antes] } = await db.query(`SELECT conexion_id, estado, pausar_full, pausar_deposito FROM ml_vacaciones WHERE id = $1`, [id])
-  let full: string[] = [], sinLeer: string[] = []
+  const { rows: [antes] } = await db.query(`SELECT conexion_id, estado, pausar_full, pausar_deposito, deposito_cero FROM ml_vacaciones WHERE id = $1`, [id])
+  let full: string[] = [], sinLeer: string[] = [], cero: { up: string; titulo: string }[] = []
   if (antes?.estado === 'activa' && !antes.pausar_full) {
-    const { rows } = await db.query(`SELECT item_id FROM ml_vacaciones_items WHERE vacacion_id = $1 AND estado = 'no_pausada'`, [id])
+    const { rows } = await db.query(`SELECT item_id FROM ml_vacaciones_items WHERE vacacion_id = $1 AND estado = 'no_pausada' AND tipo = 'publicacion'`, [id])
     const { repartirFull } = await import('@/lib/fullCO')
-    ;({ full, sinLeer } = await repartirFull(db, antes.conexion_id, rows.map(r => r.item_id), antes.pausar_deposito))
+    const f = await repartirFull(db, antes.conexion_id, rows.map(r => r.item_id), antes.pausar_deposito || antes.deposito_cero)
+    sinLeer = f.sinLeer
+    full = antes.deposito_cero ? [...f.full, ...f.conDeposito] : f.full
+    if (antes.deposito_cero) cero = f.depositos
   }
   return transaccion(db, async () => {
     const { rows: [v] } = await db.query(`SELECT id, conexion_id, cuenta, estado FROM ml_vacaciones WHERE id = $1 FOR UPDATE`, [id])
@@ -106,6 +119,10 @@ export async function reintentarVacaciones(db: Pool, id: number, usuarioId: numb
     if (pausar && full.length) {   // están en Full: siguen activas, no hay nada que pausar ni reactivar
       const { rowCount } = await db.query(`DELETE FROM ml_vacaciones_items WHERE vacacion_id = $1 AND estado = 'no_pausada' AND item_id = ANY($2::text[])`, [id, full])
       await db.query(`UPDATE ml_vacaciones SET full_activas = full_activas + $2 WHERE id = $1`, [id, rowCount ?? 0])
+      if (cero.length) {   // y su depósito, a 0: entran como fallidas para que las tome lo de abajo
+        await agregarDepositos(db, id, cero)
+        await db.query(`UPDATE ml_vacaciones_items SET estado = 'no_pausada' WHERE vacacion_id = $1 AND estado = 'pendiente' AND item_id = ANY($2::text[])`, [id, cero.map(d => d.up)])
+      }
     }
     const { rows } = await db.query(
       `UPDATE ml_vacaciones_items SET estado = $2, mensaje = NULL WHERE vacacion_id = $1 AND estado = $3 AND item_id <> ALL($4::text[]) RETURNING item_id`,
