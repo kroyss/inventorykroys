@@ -9,7 +9,7 @@ import { VIDEOS, miniatura, enlaceVideo, duracion } from '@/lib/videos'
 // Sin login (proxy.ts: "aprende"); en la raíz la deja pasar nginx (snippets/ecd_seo.conf).
 
 export const metadata = metaPublica({
-  titulo: 'Aprende a vender en MercadoLibre Venezuela: ruta gratis paso a paso',
+  titulo: 'Aprende a vender en MercadoLibre Venezuela, gratis',
   descripcion: 'Todo lo que necesitas para vender en MercadoLibre Venezuela, en orden y gratis: empezar, precios y comisiones, mercancía, envíos y cómo crecer.',
   ruta: '/aprende',
 })

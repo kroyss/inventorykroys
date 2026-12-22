@@ -16,7 +16,7 @@ import Recorte, { type Zona } from '@/components/publico/Recorte'
 // La portada y precios enlazan a cada sección por su id (#preguntas, #pagos-me, #inventario, #radar…).
 
 export const metadata = metaPublica({
-  titulo: 'Cómo funciona: respuestas automáticas con IA, guías y pagos de MercadoEnvíos',
+  titulo: 'Cómo funciona: IA, guías y pagos de MercadoEnvíos',
   descripcion: 'Así funciona El Comerciante Digital para vender en MercadoLibre Venezuela: preguntas y mensajes con IA, calificaciones, guías ZOOM y TEALCA, pagos de MercadoEnvíos, stock e inventario.',
   ruta: '/como-funciona',
 })
