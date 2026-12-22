@@ -13,7 +13,7 @@ import { cuentaConFull, repartirFull } from '@/lib/fullCO'
 const HORA = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, 'Fecha no válida')
 const id = z.number().int().positive()
 const Body = z.discriminatedUnion('accion', [
-  z.object({ accion: z.literal('iniciar'), cuentas: z.array(id).min(1, 'Elige al menos una cuenta').max(50), regreso: HORA.nullable(), pausarFull: z.boolean().optional() }),
+  z.object({ accion: z.literal('iniciar'), cuentas: z.array(id).min(1, 'Elige al menos una cuenta').max(50), regreso: HORA.nullable(), pausarFull: z.boolean().optional(), pausarDeposito: z.boolean().optional() }),
   z.object({ accion: z.literal('volver'), id }),
   z.object({ accion: z.literal('programar'), id, regreso: HORA.nullable() }),
   z.object({ accion: z.literal('reintentar'), id }),
@@ -28,8 +28,8 @@ export async function GET(req: NextRequest) {
     if (pedida) {
       const { rows: [c] } = await s.db.query(`SELECT id, ml_user_id FROM ml_conexiones WHERE id = $1 AND estado = 'activa'`, [Number(pedida) || 0])
       if (!c || !await cuentaConFull(s.db, c.id)) return NextResponse.json({ error: 'Esa cuenta no tiene Full' }, { status: 404 })
-      const r = await repartirFull(s.db, c.id, await activasDe(s.db, c.id, c.ml_user_id))
-      return NextResponse.json({ full: r.full.length, pausar: r.pausar.length, conDeposito: r.conDeposito, sinLeer: r.sinLeer.length })
+      const r = await repartirFull(s.db, c.id, await activasDe(s.db, c.id, c.ml_user_id), true)
+      return NextResponse.json({ full: r.full.length, pausar: r.pausar.length, conDeposito: r.conDeposito.length, sinLeer: r.sinLeer.length })
     }
     await cerrarVacaciones(s.db)
     const { rows: cuentas } = await s.db.query(
@@ -80,13 +80,14 @@ export async function POST(req: NextRequest) {
           const items = await activasDe(s.db, c.id, c.ml_user_id)
           if (!items.length) { errores.push({ cuenta: c.nickname, error: 'No tiene publicaciones activas' }); continue }
           // [CO] Las de Full las despacha ML: siguen activas, salvo que haya pedido pausarlas también. VE: todas a pausar.
-          const f = b.pausarFull ? { full: [], pausar: items, sinLeer: [] } : await repartirFull(s.db, c.id, items)
-          if (!f.pausar.length) {
+          const f = b.pausarFull ? { full: [], conDeposito: [], pausar: items, sinLeer: [] } : await repartirFull(s.db, c.id, items, !!b.pausarDeposito)
+          const pausar = [...f.pausar, ...f.conDeposito]   // conDeposito solo viene separado si pidió pausarlas
+          if (!pausar.length) {
             errores.push({ cuenta: c.nickname, error: f.sinLeer.length ? 'MercadoLibre no dejó ver cuáles están en Full: no se pausó nada. Prueba de nuevo'
               : 'Todas sus activas están en Full: no hay nada que pausar' })
             continue
           }
-          const v = await iniciarVacaciones(s.db, c, f.pausar, b.regreso, usuario, { activas: f.full.length, pausar: !!b.pausarFull, sinLeer: f.sinLeer })
+          const v = await iniciarVacaciones(s.db, c, pausar, b.regreso, usuario, { activas: f.full.length, pausar: !!b.pausarFull, deposito: !!b.pausarDeposito, sinLeer: f.sinLeer })
           hechas.push({ cuenta: c.nickname, total: v.total, full: f.full.length, sinLeer: f.sinLeer.length })
         } catch (e) {
           console.error('[vacaciones iniciar]', c.nickname, e)

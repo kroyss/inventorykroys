@@ -77,9 +77,9 @@ function FechaHora({ valor, onCambio, tz }: { valor: string; onCambio: (v: strin
     </span>
   )
 }
-const textoFull = (f?: Full | 'mal') => !f ? 'Revisando cuáles están en Full…'
+const textoFull = (f: Full | 'mal' | undefined, deposito: boolean) => !f ? 'Revisando cuáles están en Full…'
   : f === 'mal' ? 'No se pudo revisar cuáles están en Full; se vuelve a mirar al pausar.'
-  : `${n0(f.full)} en Full siguen activas · ${n0(f.pausar)} se pausan${f.conDeposito ? ` (${n0(f.conDeposito)} de Full también tienen stock en tu depósito)` : ''}${f.sinLeer ? ` · ${n0(f.sinLeer)} sin poder revisar` : ''}`
+  : `${n0(f.full + (deposito ? 0 : f.conDeposito))} en Full siguen activas · ${n0(f.pausar + (deposito ? f.conDeposito : 0))} se pausan${f.sinLeer ? ` · ${n0(f.sinLeer)} sin poder revisar` : ''}`
 const completa = (v: string) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)
 
 function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio }: {
@@ -95,6 +95,7 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
   const preguntas = elegidas.reduce((s, c) => s + c.preguntas, 0)
   // [CO] Las de Full las despacha MercadoLibre: siguen activas. Se lee de ML al abrir para decirlo antes de confirmar.
   const [pausarFull, setPausarFull] = useState(false)
+  const [pausarDeposito, setPausarDeposito] = useState(false)   // las de Full con stock también en su depósito
   const [full, setFull] = useState<Record<number, Full | 'mal'>>({})
   const conFull = cuentas.filter(c => c.con_full).map(c => c.id).join(',')
   useEffect(() => {
@@ -109,11 +110,12 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
     })()
     return () => { vivo = false }
   }, [conFull])
-  const aPausar = elegidas.reduce((s, c) => { const f = full[c.id]; return s + (f && f !== 'mal' && !pausarFull ? f.pausar : c.activas) }, 0)
+  const conDeposito = elegidas.reduce((s, c) => { const f = full[c.id]; return s + (f && f !== 'mal' ? f.conDeposito : 0) }, 0)
+  const aPausar = elegidas.reduce((s, c) => { const f = full[c.id]; return s + (f && f !== 'mal' && !pausarFull ? f.pausar + (pausarDeposito ? f.conDeposito : 0) : c.activas) }, 0)
   const cerrar = () => { if (!enviando) onCerrar() }
   const empezar = async () => {
     setEnviando(true); setError(null)
-    try { setRes(await mandar({ accion: 'iniciar', cuentas: elegidas.map(c => c.id), regreso: programar ? regreso : null, pausarFull })); onCambio() }
+    try { setRes(await mandar({ accion: 'iniciar', cuentas: elegidas.map(c => c.id), regreso: programar ? regreso : null, pausarFull, pausarDeposito })); onCambio() }
     catch (e) { setError((e as Error).message) }
     setEnviando(false)
   }
@@ -138,9 +140,15 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
               <input type="checkbox" checked={!fuera.has(c.id)} onChange={() => setFuera(s => { const n = new Set(s); if (n.has(c.id)) n.delete(c.id); else n.add(c.id); return n })} />
               <span className="min-w-0 flex-1 truncate">{c.nickname}</span>
               <span className="num text-xs text-neutral-500">{n0(c.activas)} activa{c.activas === 1 ? '' : 's'}</span>
-              {c.con_full && !pausarFull && <span className="basis-full pl-6 text-xs text-neutral-500">{textoFull(full[c.id])}</span>}
+              {c.con_full && !pausarFull && <span className="basis-full pl-6 text-xs text-neutral-500">{textoFull(full[c.id], pausarDeposito)}</span>}
             </label>
           ))}
+          {conDeposito > 0 && !pausarFull && (
+            <label className="flex cursor-pointer items-start gap-2 px-1 pt-1 text-sm">
+              <input type="checkbox" className="mt-0.5" checked={pausarDeposito} onChange={() => setPausarDeposito(x => !x)} data-uso="vacaciones_pausar_deposito" />
+              <span>Pausar las {n0(conDeposito)} de Full que también tienen stock en tu depósito<span className="block text-xs text-neutral-500">Si quedan activas, te puede caer alguna venta para despachar tú: por Flex o si se agota lo de Full.</span></span>
+            </label>
+          )}
           {conFull && (
             <label className="flex cursor-pointer items-start gap-2 px-1 pt-1 text-sm">
               <input type="checkbox" className="mt-0.5" checked={pausarFull} onChange={() => setPausarFull(x => !x)} data-uso="vacaciones_pausar_full" />
