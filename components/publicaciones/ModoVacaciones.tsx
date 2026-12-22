@@ -12,10 +12,12 @@ interface Vacacion {
   id: number; conexion_id: number; cuenta: string; estado: 'activa' | 'volviendo' | 'terminada'
   inicio_at: string; regreso_at: string | null; regreso: string | null; volvio_sola: boolean; por: string | null
   total: number; pendientes: number; pausadas: number; volviendo: number; reactivadas: number; sin_pausar: number; fallidas: number; full_activas: number
+  deposito_cero: boolean; depositos: number; dep_en_cero: number; dep_repuestos: number
   problemas: { item_id: string; titulo: string | null; mensaje: string | null }[]
 }
 interface Datos { cuentas: { id: number; nickname: string; activas: number; preguntas: number; con_full: boolean }[]; vacaciones: Vacacion[] }
-interface Full { full: number; pausar: number; conDeposito: number; sinLeer: number }
+interface Full { full: number; pausar: number; conDeposito: number; sinLeer: number; muestra: { up: string; titulo: string; cantidad: number } | null }
+type Deposito = 'dejar' | 'cero' | 'pausar'
 
 const n0 = (n: number) => n.toLocaleString('es-VE')
 const pubs = (n: number) => `${n0(n)} publicaci${n === 1 ? 'ón' : 'ones'}`
@@ -90,12 +92,13 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
   const [regreso, setRegreso] = useState(`${ahoraEn(tz, 7 * 86_400_000)}T08:00`)
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [res, setRes] = useState<null | { hechas: { cuenta: string; total: number; full: number; sinLeer: number }[]; errores: { cuenta: string; error: string }[] }>(null)
+  const [res, setRes] = useState<null | { hechas: { cuenta: string; total: number; full: number; sinLeer: number; depositos: number }[]; errores: { cuenta: string; error: string }[] }>(null)
   const elegidas = cuentas.filter(c => !fuera.has(c.id))
   const preguntas = elegidas.reduce((s, c) => s + c.preguntas, 0)
   // [CO] Las de Full las despacha MercadoLibre: siguen activas. Se lee de ML al abrir para decirlo antes de confirmar.
   const [pausarFull, setPausarFull] = useState(false)
-  const [pausarDeposito, setPausarDeposito] = useState(false)   // las de Full con stock también en su depósito
+  const [deposito, setDeposito] = useState<Deposito>('dejar')   // qué hacer con las de Full que también tienen stock en su depósito
+  const pausarDeposito = deposito === 'pausar'
   const [full, setFull] = useState<Record<number, Full | 'mal'>>({})
   const conFull = cuentas.filter(c => c.con_full).map(c => c.id).join(',')
   useEffect(() => {
@@ -111,11 +114,11 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
     return () => { vivo = false }
   }, [conFull])
   const conDeposito = elegidas.reduce((s, c) => { const f = full[c.id]; return s + (f && f !== 'mal' ? f.conDeposito : 0) }, 0)
-  const aPausar = elegidas.reduce((s, c) => { const f = full[c.id]; return s + (f && f !== 'mal' && !pausarFull ? f.pausar + (pausarDeposito ? f.conDeposito : 0) : c.activas) }, 0)
+  const aPausar = elegidas.reduce((s, c) => { const f = full[c.id]; return s + (f && f !== 'mal' && !pausarFull ? f.pausar + (deposito !== 'dejar' ? f.conDeposito : 0) : c.activas) }, 0)
   const cerrar = () => { if (!enviando) onCerrar() }
   const empezar = async () => {
     setEnviando(true); setError(null)
-    try { setRes(await mandar({ accion: 'iniciar', cuentas: elegidas.map(c => c.id), regreso: programar ? regreso : null, pausarFull, pausarDeposito })); onCambio() }
+    try { setRes(await mandar({ accion: 'iniciar', cuentas: elegidas.map(c => c.id), regreso: programar ? regreso : null, pausarFull, deposito })); onCambio() }
     catch (e) { setError((e as Error).message) }
     setEnviando(false)
   }
@@ -123,7 +126,7 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
     <Ventana titulo="Modo vacaciones" onCerrar={cerrar}>
       {res ? <>
         <ul className="space-y-1 text-sm">
-          {res.hechas.map(h => <li key={h.cuenta} className="text-emerald-800">✓ {h.cuenta}: pausando {pubs(h.total)}{h.full > 0 && ` · ${n0(h.full)} en Full siguen activas`}{h.sinLeer > 0 && ` · ${n0(h.sinLeer)} sin saber si están en Full: siguen activas`}</li>)}
+          {res.hechas.map(h => <li key={h.cuenta} className="text-emerald-800">✓ {h.cuenta}: pausando {pubs(h.total)}{h.full > 0 && ` · ${n0(h.full)} en Full siguen activas`}{h.sinLeer > 0 && ` · ${n0(h.sinLeer)} sin saber si están en Full: siguen activas`}{h.depositos > 0 && ` · poniendo en 0 tu depósito en ${n0(h.depositos)}`}</li>)}
           {res.errores.map(e => <li key={e.cuenta} className="text-red-700">✗ {e.cuenta}: {e.error}</li>)}
         </ul>
         {res.hechas.length > 0 && <p className="text-sm text-neutral-600">Puedes seguir trabajando o cerrar: el sistema continúa solo. El avance queda arriba, en Publicaciones.</p>}
@@ -144,10 +147,16 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
             </label>
           ))}
           {conDeposito > 0 && !pausarFull && (
-            <label className="flex cursor-pointer items-start gap-2 px-1 pt-1 text-sm">
-              <input type="checkbox" className="mt-0.5" checked={pausarDeposito} onChange={() => setPausarDeposito(x => !x)} data-uso="vacaciones_pausar_deposito" />
-              <span>Pausar las {n0(conDeposito)} de Full que también tienen stock en tu depósito<span className="block text-xs text-neutral-500">Si quedan activas, te puede caer alguna venta para despachar tú: por Flex o si se agota lo de Full.</span></span>
-            </label>
+            <div role="radiogroup" aria-label="Las de Full con stock en tu depósito" className="space-y-1.5 rounded-lg bg-neutral-50 px-3 py-2 text-sm">
+              <p className="text-neutral-800">{n0(conDeposito)} de Full también tienen stock en tu depósito<span className="block text-xs text-neutral-500">Te puede caer una venta para despachar tú: por Flex o si se agota lo de Full.</span></p>
+              {([['dejar', 'Dejarlas como están', null], ['cero', 'Poner mi depósito en 0', 'Venden solo lo que está en Full. Al volver se repone lo que había.'], ['pausar', 'Pausarlas', null]] as const).map(([k, t, ayuda]) => (
+                <label key={k} className="flex cursor-pointer items-start gap-2">
+                  <input type="radio" name="deposito" className="mt-0.5" checked={deposito === k} onChange={() => setDeposito(k)} data-uso={`vacaciones_deposito_${k}`} />
+                  <span>{t}{ayuda && <span className="block text-xs text-neutral-500">{ayuda}</span>}</span>
+                </label>
+              ))}
+              {deposito === 'cero' && <ProbarUna cuentas={elegidas} full={full} />}
+            </div>
           )}
           {conFull && (
             <label className="flex cursor-pointer items-start gap-2 px-1 pt-1 text-sm">
@@ -185,6 +194,27 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
   )
 }
 
+/** [CO] Antes de hacerlo con todas: pone en 0 el depósito de una sola y lo repone enseguida. */
+function ProbarUna({ cuentas, full }: { cuentas: Datos['cuentas']; full: Record<number, Full | 'mal'> }) {
+  const [estado, setEstado] = useState<null | 'probando' | { ok: boolean; texto: string }>(null)
+  const c = cuentas.find(x => { const f = full[x.id]; return f && f !== 'mal' && f.muestra })
+  const f = c && full[c.id]
+  const m = f && f !== 'mal' ? f.muestra : null
+  if (!c || !m) return null
+  const probar = async () => {
+    setEstado('probando')
+    try { const r = await mandar({ accion: 'probar', cuenta: c.id, up: m.up }); setEstado({ ok: r.ok, texto: r.ok ? r.detalle : r.error }) }
+    catch (e) { setEstado({ ok: false, texto: (e as Error).message }) }
+  }
+  return (
+    <div className="space-y-1 border-t border-neutral-200 pt-2">
+      <button type="button" onClick={probar} disabled={estado === 'probando'} data-uso="vacaciones_probar_una" className="btn-secondary !px-3 !py-1.5 text-sm disabled:opacity-50">{estado === 'probando' ? 'Probando…' : 'Probar con una'}</button>
+      <p className="text-xs text-neutral-500">{m.titulo} ({c.nickname}): {n0(m.cantidad)} u. en tu depósito → 0 → {n0(m.cantidad)}.</p>
+      {estado && estado !== 'probando' && <p role="status" className={`text-sm ${estado.ok ? 'text-emerald-800' : 'text-red-700'}`}>{estado.ok ? '✓' : '✗'} {estado.texto}</p>}
+    </div>
+  )
+}
+
 function Aviso({ v, tz, onCambio }: { v: Vacacion; tz: string; onCambio: () => void }) {
   const confirmar = useConfirm()
   const [ocupado, setOcupado] = useState(false)
@@ -198,7 +228,7 @@ function Aviso({ v, tz, onCambio }: { v: Vacacion; tz: string; onCambio: () => v
   }
   const volver = async () => {
     if (await confirmar({ title: `Reactivar ${v.cuenta}`, confirmText: 'Sí, reactivar',
-      message: `Se reactivan solo las publicaciones que estaban activas al empezar${v.pendientes ? ' (y se deja de pausar)' : ''}. Las que ya estaban pausadas no se tocan.` })) void hacer({ accion: 'volver', id: v.id })
+      message: `Se reactivan solo las publicaciones que estaban activas al empezar${v.pendientes ? ' (y se deja de pausar)' : ''}. Las que ya estaban pausadas no se tocan.${v.depositos ? ' En las de Full se repone el stock que tenías en tu depósito.' : ''}` })) void hacer({ accion: 'volver', id: v.id })
   }
   const mal = v.fallidas > 0
   const hechas = v.estado === 'activa' ? v.total - v.pendientes : v.reactivadas + v.fallidas
@@ -213,9 +243,9 @@ function Aviso({ v, tz, onCambio }: { v: Vacacion; tz: string; onCambio: () => v
             {v.estado === 'activa' ? `${v.cuenta} está en modo vacaciones` : v.estado === 'volviendo' ? `${v.cuenta}: volviendo de vacaciones` : `${v.cuenta} volvió de vacaciones${v.volvio_sola ? ' (programado)' : ''}`}
           </p>
           <p className="text-xs opacity-80" aria-live="polite">
-            {v.estado === 'activa' && <>Desde el {fechaDe(v.inicio_at, tz)}{v.por ? ` · ${v.por}` : ''} · {corre ? `pausando ${n0(hechas)} de ${n0(v.total)}` : `${n0(v.pausadas)} pausada${v.pausadas === 1 ? '' : 's'}`}{v.full_activas > 0 && ` · ${n0(v.full_activas)} en Full siguen activas`} · {v.regreso_at ? <>vuelve sola el <b>{fechaDe(v.regreso_at, tz)}</b></> : 'vuelves tú, a mano'}</>}
+            {v.estado === 'activa' && <>Desde el {fechaDe(v.inicio_at, tz)}{v.por ? ` · ${v.por}` : ''} · {corre ? `pausando ${n0(hechas)} de ${n0(v.total)}` : `${n0(v.pausadas - v.dep_en_cero)} pausada${v.pausadas - v.dep_en_cero === 1 ? '' : 's'}`}{v.full_activas > 0 && ` · ${n0(v.full_activas)} en Full siguen activas`}{!corre && v.dep_en_cero > 0 && ` · tu depósito en 0 en ${n0(v.dep_en_cero)}`} · {v.regreso_at ? <>vuelve sola el <b>{fechaDe(v.regreso_at, tz)}</b></> : 'vuelves tú, a mano'}</>}
             {v.estado === 'volviendo' && `Activando ${n0(hechas)} de ${n0(deTotal)}`}
-            {v.estado === 'terminada' && `${n0(v.reactivadas)} reactivada${v.reactivadas === 1 ? '' : 's'}${v.sin_pausar ? ` · ${n0(v.sin_pausar)} no llegaron a pausarse` : ''}`}
+            {v.estado === 'terminada' && `${n0(v.reactivadas - v.dep_repuestos)} reactivada${v.reactivadas - v.dep_repuestos === 1 ? '' : 's'}${v.dep_repuestos ? ` · depósito repuesto en ${n0(v.dep_repuestos)}` : ''}${v.sin_pausar ? ` · ${n0(v.sin_pausar)} no llegaron a pausarse` : ''}`}
             {mal && <b> · {n0(v.fallidas)} no se {v.fallidas === 1 ? 'pudo' : 'pudieron'} {v.estado === 'activa' ? 'pausar' : 'activar'}</b>}
           </p>
         </div>

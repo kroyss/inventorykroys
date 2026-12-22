@@ -6,6 +6,7 @@
 // Venezuela NO pasa por aquí: toda función sale de inmediato si la cuenta es MLV (allá no existe Full).
 import type { Pool } from 'pg'
 import { mlFetch, leerItems, ErrorML } from '@/lib/ml'
+import { leerDeposito, unidades } from '@/lib/depositoFull'
 
 export const MENSAJE_FULL = 'Está en Full: el stock lo maneja MercadoLibre y cambia cuando envías mercancía a Full. No se puede cambiar desde aquí.'
 
@@ -55,6 +56,11 @@ type Ubicacion = { type: string; store_id?: string; network_node_id?: string; qu
  *  Solo se llama para publicaciones en Full (cuentas de Colombia). Devuelve ok o el motivo en español. */
 export async function ponerStockDeposito(db: Pool, conexionId: number, item: string, variante: string | null, cantidad: number)
   : Promise<{ ok: true } | { ok: false; error: string }> {
+  // 22-12 Modo vacaciones con el depósito en 0 (mig 239): mientras dure no se sube, aquí pasan todas las pantallas.
+  if (cantidad > 0) {
+    const { rows: [v] } = await db.query(`SELECT cuenta FROM ml_vacaciones WHERE conexion_id = $1 AND estado = 'activa' AND deposito_cero`, [conexionId])
+    if (v) return { ok: false, error: `La cuenta ${v.cuenta} está en modo vacaciones con tu depósito en 0: se repone solo cuando vuelvas` }
+  }
   const conVariante = !!variante && variante !== '0'
   const it = await mlFetch<{ user_product_id?: string; variations?: { id: number | string; user_product_id?: string }[] }>(
     db, conexionId, `/items/${encodeURIComponent(item)}?attributes=user_product_id,variations`)
@@ -93,29 +99,32 @@ export async function ponerStockDeposito(db: Pool, conexionId: number, item: str
   }
 }
 
-export interface ReparteFull { full: string[]; conDeposito: string[]; pausar: string[]; sinLeer: string[] }
+export interface DepositoFull { up: string; titulo: string; cantidad: number; enFull: number }
+export interface ReparteFull { full: string[]; conDeposito: string[]; pausar: string[]; sinLeer: string[]; depositos: DepositoFull[] }
 
 /** 22-12 [CO] Modo vacaciones: cuáles están en Full (las despacha ML: siguen activas) y cuáles despacha el vendedor (pausar).
  *  conDeposito = las de Full con stock TAMBIÉN en su depósito (le puede caer una venta a él): siguen activas salvo que pida
  *  pausarlas; solo se separan con mirarDeposito (una lectura más por publicación), si no van en full. Lo que ML no dejó leer
- *  va en sinLeer: no se adivina. En Venezuela todas a pausar, sin preguntar nada a ML. */
+ *  va en sinLeer: no se adivina. depositos = el stock propio de las conDeposito, por user_product (para ponerlo en 0). En Venezuela todas a pausar, sin preguntar nada a ML. */
 export async function repartirFull(db: Pool, conexionId: number, ids: string[], mirarDeposito: boolean): Promise<ReparteFull> {
-  const r: ReparteFull = { full: [], conDeposito: [], pausar: [], sinLeer: [] }
+  const r: ReparteFull = { full: [], conDeposito: [], pausar: [], sinLeer: [], depositos: [] }
   if (!await cuentaConFull(db, conexionId)) return { ...r, pausar: ids }
-  const tieneDeposito = async (it: { user_product_id?: string; variations?: { user_product_id?: string }[] }) => {
+  const tieneDeposito = async (it: { title?: string; user_product_id?: string; variations?: { user_product_id?: string }[] }) => {
     const ups = [...new Set([it.user_product_id, ...(it.variations ?? []).map(v => v.user_product_id)].filter((u): u is string => !!u))]
+    const suyos: DepositoFull[] = []
     for (const up of ups) {
       try {
-        const st = await mlFetch<{ locations?: Ubicacion[] }>(db, conexionId, `/user-products/${encodeURIComponent(up)}/stock`)
-        if (st.locations?.some(u => u.type !== 'meli_facility' && (u.quantity ?? 0) > 0)) return true
+        const { propias, full } = await leerDeposito(db, conexionId, up)
+        if (unidades(propias) > 0) suyos.push({ up, titulo: it.title ?? up, cantidad: unidades(propias), enFull: full })
       } catch (e) { if (!(e instanceof ErrorML) || e.status !== 404) throw e }   // 404 = sin stock distribuido: solo Full
     }
-    return false
+    for (const d of suyos) if (!r.depositos.some(x => x.up === d.up)) r.depositos.push(d)   // dos publicaciones pueden compartirlo
+    return suyos.length > 0
   }
   const mirar = async (id: string) => {
     try {
-      const it = await mlFetch<{ shipping?: { logistic_type?: string }; user_product_id?: string; variations?: { user_product_id?: string }[] }>(
-        db, conexionId, `/items/${encodeURIComponent(id)}?attributes=shipping,user_product_id,variations`)
+      const it = await mlFetch<{ title?: string; shipping?: { logistic_type?: string }; user_product_id?: string; variations?: { user_product_id?: string }[] }>(
+        db, conexionId, `/items/${encodeURIComponent(id)}?attributes=title,shipping,user_product_id,variations`)
       if (it.shipping?.logistic_type !== 'fulfillment') r.pausar.push(id)
       else if (mirarDeposito && await tieneDeposito(it)) r.conDeposito.push(id)
       else r.full.push(id)
