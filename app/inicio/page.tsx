@@ -68,7 +68,7 @@ export default async function InicioPage() {
   const RADAR_CIFRAS = await cifrasRadar()
   const productosRadar = RADAR_CIFRAS[0]?.n ?? '+45.000'
   const radarMes = precioRadarMes(currentDate('America/Caracas'))
-  // 12-11 (el dueño): «vendedores activos» = todas las cuentas registradas (las usen o no), sin la de la plataforma.
+  // 12-11 (el dueño): «vendedores» (22-12: sin «activos», no todos lo están) = todas las cuentas registradas (las usen o no), sin la de la plataforma.
   const vendedores = await dbGlobal().query(`SELECT count(*)::int AS n FROM organizaciones WHERE estado <> 'propietario' AND NOT interna`)
     .then(r => r.rows[0]?.n as number).catch(() => null)
   const anio = new Date().getFullYear()
@@ -125,7 +125,7 @@ export default async function InicioPage() {
             <Icono d={I.enviar} className="h-4 w-4" /> ¿Dudas? <span className="font-medium text-lime-400 underline-offset-2 hover:underline">Escríbenos por Telegram</span>
           </a>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-neutral-400">
-            <li className="flex items-center gap-2"><Icono d={I.grupo} className="h-4 w-4 text-lime-400" /><b className="text-white">+{vendedores ? vendedores.toLocaleString('de-DE') : 10}</b> vendedores activos</li>
+            <li className="flex items-center gap-2"><Icono d={I.grupo} className="h-4 w-4 text-lime-400" /><b className="text-white">+{vendedores ? vendedores.toLocaleString('de-DE') : 10}</b> vendedores</li>
             <li className="flex items-center gap-2"><Icono d={I.radar} className="h-4 w-4 text-lime-400" /><b className="text-white">{productosRadar}</b> productos en el Radar</li>
             <li className="flex items-center gap-2"><Icono d={I.check} className="h-4 w-4 text-lime-400" />Lo usamos en nuestras cuentas cada día</li>
           </ul>
