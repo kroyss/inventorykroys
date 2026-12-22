@@ -3,7 +3,7 @@ import { TELEGRAM_DESPEGUE } from '@/lib/despegue'
 import { connection } from 'next/server'
 import { currentDate } from '@/lib/tz'
 import {
-  precioRadarMes, CREDITOS_PRUEBA, CUENTA_EXTRA, CUOTAS_IA, CUENTAS_INCLUIDAS, DESCUENTO_TRIMESTRAL, ESCALONES, NOTA_CREDITOS, PLANES, PRECIO_DESDE, RADAR_PRO, RECARGA_IA, RECARGAS_IA,
+  precioRadarMes, CREDITOS_PRUEBA, CUENTA_EXTRA, CUENTAS_INCLUIDAS, ESCALONES, PRECIO_DESDE, RADAR_PRO, RECARGA_IA, RECARGAS_IA,
 } from '@/lib/planes'
 import PlanesPorVentas from '@/components/publico/PlanesPorVentas'
 import { metaPublica, JsonLd, ldPreguntas, APP, SITIO, NOMBRE } from '@/lib/seo'
@@ -25,7 +25,6 @@ const INICIO = 'https://elcomerciantedigital.com'
 
 const I = {
   rayo: 'M13 2 3 14h9l-1 8 10-12h-9l1-8z',
-  check: 'M20 6 9 17l-5-5',
   enviar: 'M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z',
 }
 function Icono({ d, className = 'h-5 w-5' }: { d: string; className?: string }) {
@@ -99,128 +98,68 @@ export default async function PreciosPage() {
       </section>
 
       <main className="mx-auto max-w-5xl space-y-12 px-5 py-10 sm:space-y-14 sm:px-8 sm:py-14">
-        {/* ── Planes ── */}
+        {/* ── Planes (con la lista entera y la tabla de precios, que se abren al tocar) ── */}
         <section>
-          <PlanesPorVentas />
+          <PlanesPorVentas registro={REGISTRO} />
         </section>
 
-        {/* ── Precio según ventas ── */}
+        {/* ── Si necesitas más (22-12: recargas, cuentas extra y Radar en un solo bloque) ── */}
         <section>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime-700">Precio según tus ventas</p>
-          <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">Todos los precios.</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600">Ventas al mes de todas tus cuentas, sin las canceladas. Precio en dólares, pagadero en bolívares a tasa BCV.</p>
-          <div className="mt-5 overflow-x-auto rounded-2xl border border-neutral-200 bg-white">
-            <table className="w-full min-w-[560px] text-sm">
-              <thead className="bg-neutral-50 text-neutral-500">
-                <tr>
-                  <th className="px-4 py-3 text-left font-medium">Ventas al mes</th>
-                  {PLANES.map(p => <th key={p.id} className={`px-4 py-3 text-right font-medium ${p.destacado ? 'text-lime-800' : ''}`}>{p.nombre}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {ESCALONES.map((e, i) => (
-                  <tr key={e.ventas} className="border-t border-neutral-100">
-                    <td className="px-4 py-3 text-neutral-900">{e.ventas}{e.nombre && <span className="ml-2 rounded-full bg-lime-100 px-2 py-0.5 text-[11px] font-semibold text-lime-800">{e.nombre}</span>}</td>
-                    {PLANES.map(p => (
-                      <td key={p.id} className={`px-4 py-3 text-right font-semibold tabular-nums ${p.destacado ? 'bg-lime-50/60 text-neutral-900' : 'text-neutral-800'}`}>${e.precios[p.id]}<span className="block whitespace-nowrap text-xs font-normal text-neutral-500">{CUOTAS_IA[p.id][i].toLocaleString('de-DE')} créditos IA</span></td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-sm text-neutral-500">Precio y créditos de IA <b className="text-neutral-700">por mes</b>. Si pagas trimestral, recibes los créditos de los 3 meses de una vez. 1 crédito = 1 respuesta de la IA, a pregunta o a mensaje.</p>
-        </section>
-
-        {/* ── Créditos de IA (22-12, mig. 234): los del plan vencen con el período; los comprados no ── */}
-        <section className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime-700">Créditos de IA</p>
-          <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">Tu plan los incluye cada mes.</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600">
-            1 crédito = 1 respuesta de la IA, a una pregunta o a un mensaje. Las respuestas rápidas y las parecidas no gastan.
-            {NOTA_CREDITOS}
-          </p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-neutral-200 p-4">
-              <p className="text-sm text-neutral-500">Prueba gratis</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-900">{CREDITOS_PRUEBA}</p>
-              <p className="text-xs text-neutral-500">créditos para usar en los 15 días</p>
-            </div>
-            <div className="rounded-xl border border-lime-300 bg-lime-50/60 p-4">
-              <p className="text-sm text-neutral-500">Con tu plan, cada mes</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums text-neutral-900">{CUOTAS_IA.esencial[0]} a {CUOTAS_IA.completo[CUOTAS_IA.completo.length - 1].toLocaleString('de-DE')}</p>
-              <p className="text-xs text-neutral-500">según tu plan y tus ventas · vencen al terminar el período pagado</p>
-            </div>
-            <div className="rounded-xl border border-neutral-200 p-4">
-              <p className="text-sm text-neutral-500">Recargas (no vencen)</p>
-              <ul className="mt-1 space-y-0.5 text-sm text-neutral-700">
+          <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">Si necesitas más</h2>
+          <ul className="mt-4 divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-white">
+            <li className="p-5 sm:flex sm:items-start sm:justify-between sm:gap-8">
+              <div>
+                <p className="font-medium text-neutral-900">Más créditos de IA</p>
+                <p className="mt-0.5 text-sm text-neutral-600">Recargas cuando quieras. No vencen.</p>
+              </div>
+              <ul className="mt-3 w-full shrink-0 space-y-1 text-sm text-neutral-700 sm:mt-0 sm:w-52">
                 {RECARGAS_IA.map(r => (
-                  <li key={r.creditos} className="flex justify-between gap-3"><span className="tabular-nums">{r.creditos.toLocaleString('de-DE')} créditos</span><b className="text-neutral-900">${r.precio}</b></li>
+                  <li key={r.creditos} className="flex justify-between gap-3 tabular-nums"><span>{r.creditos.toLocaleString('de-DE')} créditos</span><b className="text-neutral-900">${r.precio}</b></li>
                 ))}
               </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Incluido y extras ── */}
-        <section className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-            <p className="font-semibold text-neutral-900">Incluido en todos los planes</p>
-            <ul className="mt-3 space-y-2">
-              {[`${CUENTAS_INCLUIDAS} cuentas de MercadoLibre`, 'Créditos de IA cada mes', 'Usuarios ilimitados para tu equipo', 'Prueba gratis de 15 días', 'Sin permanencia'].map(x => (
-                <li key={x} className="flex gap-2 text-sm text-neutral-700"><Icono d={I.check} className="mt-0.5 h-4 w-4 shrink-0 text-lime-600" />{x}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-            <p className="font-semibold text-neutral-900">Extras</p>
-            <ul className="mt-3 space-y-2 text-sm text-neutral-700">
-              <li className="flex justify-between gap-4"><span>Cuenta de MercadoLibre adicional</span><b className="whitespace-nowrap text-neutral-900">+${CUENTA_EXTRA}/mes</b></li>
-              <li className="flex justify-between gap-4"><span>Radar PRO todos los días, con Automatizaciones o Completo (1.<sup>er</sup> mes de regalo solo en tu primer plan, luego sin descuento)</span><b className="whitespace-nowrap text-neutral-900">+${RADAR_PRO.precio}/mes</b></li>
-              <li className="flex justify-between gap-4"><span>Pago trimestral</span><b className="whitespace-nowrap text-lime-700">−{DESCUENTO_TRIMESTRAL}%</b></li>
-            </ul>
-          </div>
-        </section>
-
-        {/* ── Radar (12-11, el dueño): sus precios, con link a su propia página ── */}
-        <section className="rounded-3xl bg-neutral-950 p-6 text-white sm:p-9">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime-400">Radar de Oportunidades</p>
-          <h2 className="mt-1.5 text-2xl font-semibold tracking-tight sm:text-3xl">Qué vender en MercadoLibre, con datos reales.</h2>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-3">
-            <li className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-xs font-semibold text-neutral-400">Con Automatizaciones o Completo</p>
-              <p className="mt-1 text-2xl font-semibold text-lime-400">Gratis</p>
-              <p className="mt-1 text-sm text-neutral-400">El Radar incluido todos los días.</p>
             </li>
-            <li className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <p className="text-xs font-semibold text-neutral-400">Radar PRO todos los días</p>
-              <p className="mt-1 text-2xl font-semibold">+${RADAR_PRO.precio}<span className="text-sm font-normal text-neutral-400">/mes</span></p>
-              <p className="mt-1 text-sm text-neutral-400">Sobre tu plan. El 1.<sup>er</sup> mes, de regalo.</p>
+            <li className="flex items-start justify-between gap-4 p-5">
+              <div>
+                <p className="font-medium text-neutral-900">Otra cuenta de MercadoLibre</p>
+                <p className="mt-0.5 text-sm text-neutral-600">Tu plan ya incluye {CUENTAS_INCLUIDAS}.</p>
+              </div>
+              <b className="whitespace-nowrap text-sm text-neutral-900">+${CUENTA_EXTRA}/mes</b>
             </li>
-            <li className="rounded-2xl border border-lime-400/40 bg-lime-400/10 p-4">
-              <p className="text-xs font-semibold text-lime-300">Solo el Radar, sin plan</p>
-              <p className="mt-1 text-2xl font-semibold">
-                {radarMes.promo && <s className="mr-1.5 text-base font-normal text-neutral-500">${radarMes.lista}</s>}${radarMes.precio}<span className="text-sm font-normal text-neutral-400">/mes</span>
-              </p>
-              <p className="mt-1 text-sm text-neutral-400">PRO todos los días.{radarMes.promo ? <> <b className="text-lime-300">{radarMes.promo.texto}</b>.</> : null}</p>
+            <li className="flex items-start justify-between gap-4 p-5">
+              <div>
+                <p className="font-medium text-neutral-900">Radar PRO todos los días</p>
+                <p className="mt-0.5 text-sm text-neutral-600">Con Automatizaciones o Completo. El 1.<sup>er</sup> mes va de regalo en tu primer plan.</p>
+              </div>
+              <b className="whitespace-nowrap text-sm text-neutral-900">+${RADAR_PRO.precio}/mes</b>
+            </li>
+            <li className="flex items-start justify-between gap-4 p-5">
+              <div>
+                <p className="font-medium text-neutral-900">Solo el Radar, sin plan</p>
+                <p className="mt-0.5 text-sm text-neutral-600">
+                  PRO todos los días.{radarMes.promo ? <> <b className="text-lime-800">{radarMes.promo.texto}</b>.</> : null}{' '}
+                  <a href={RADAR_PRECIOS} className="font-semibold text-lime-800 underline underline-offset-2 hover:text-lime-700">Qué trae el Radar</a>
+                </p>
+              </div>
+              <b className="whitespace-nowrap text-sm text-neutral-900">
+                {radarMes.promo && <s className="mr-1.5 font-normal text-neutral-500">${radarMes.lista}</s>}${radarMes.precio}/mes
+              </b>
             </li>
           </ul>
-          <a href={RADAR_PRECIOS} className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-lime-400 hover:text-lime-300">
-            Ver precios y qué trae el Radar <span aria-hidden="true">→</span>
-          </a>
         </section>
 
-        {/* ── Preguntas ── */}
+        {/* ── Preguntas (22-12: plegadas; el texto sigue en la página para los buscadores) ── */}
         <section>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime-700">Preguntas frecuentes</p>
-          <ul className="mt-4 divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+          <h2 className="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">Preguntas frecuentes</h2>
+          <div className="mt-4 divide-y divide-neutral-200 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
             {PREGUNTAS.map(x => (
-              <li key={x.p} className="p-5">
-                <p className="font-medium text-neutral-900">{x.p}</p>
-                <p className="mt-1 text-sm leading-relaxed text-neutral-600">{x.r}</p>
-              </li>
+              <details key={x.p} className="group">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 p-5 font-medium text-neutral-900 hover:bg-neutral-50 [&::-webkit-details-marker]:hidden">
+                  {x.p}<Icono d="m6 9 6 6 6-6" className="h-4 w-4 shrink-0 text-neutral-400 transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="px-5 pb-5 text-sm leading-relaxed text-neutral-600">{x.r}</p>
+              </details>
             ))}
-          </ul>
+          </div>
         </section>
 
         {/* ── Cierre ── */}

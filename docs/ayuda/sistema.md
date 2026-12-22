@@ -187,6 +187,9 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
 | 301 a 1.000 | $18 | $23 | $33 |
 | Más de 1.000 | $27 | $35 | $45 |
 
+En la página de precios eliges primero cuántas ventas haces y cada plan muestra tu precio y sus créditos de IA. **Ver todo lo que trae**
+(en cada plan) y **Ver todos los precios** abren el detalle; las recargas, la cuenta adicional y el Radar están en **Si necesitas más**.
+
 - **Esencial:** Preguntas con IA, Mensajes, Calificaciones, Stock + avisos por Telegram, guías ZOOM/TEALCA
   (Despachos) y Reporte de guías (Reportador).
 - **Automatizaciones** (recomendado): lo de Esencial + respuestas automáticas con IA en Preguntas y Mensajes (las activa

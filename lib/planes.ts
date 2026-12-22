@@ -6,12 +6,15 @@
 
 import { INVENTARIO_BASICO, TITULOS_MODO_COMPLETO } from '@/lib/modoCompleto'
 
-export interface Plan { id: 'esencial' | 'automatizaciones' | 'completo'; nombre: string; resumen: string; base?: string; incluye: string[]; destacado?: boolean }
+export interface Plan { id: 'esencial' | 'automatizaciones' | 'completo'; nombre: string; resumen: string; base?: string; incluye: string[]
+  /** 22-12: lo principal, en corto, para las tarjetas de /precios (la lista entera es `incluye`). */
+  destacados: string[]; destacado?: boolean }
 
 export const PLANES: Plan[] = [
   {
     id: 'esencial', nombre: 'Esencial',
     resumen: 'Todo lo del día a día de tus ventas, en un solo lugar.',
+    destacados: ['Preguntas con IA y tus propias respuestas', 'Todos tus mensajes en una sola bandeja', 'Guías ZOOM y TEALCA', 'Calificaciones en lote'],
     incluye: [
       'Preguntas con IA y tus propias respuestas',
       'Todos tus mensajes en una sola bandeja',
@@ -25,6 +28,7 @@ export const PLANES: Plan[] = [
     id: 'automatizaciones', nombre: 'Automatizaciones', destacado: true,
     resumen: 'Lo de Esencial, más la IA respondiendo sola, tus pagos de MercadoEnvíos resueltos solos y el Inventario Básico.',
     base: 'Todo lo de Esencial, más:',
+    destacados: ['La IA responde sola preguntas y mensajes', 'Pagos MercadoEnvíos listos para verificar', 'Inventario Básico', 'Radar de Oportunidades Gratis'],
     incluye: [
       'Respuestas automáticas con IA en preguntas y mensajes (las activas tú; usan tus créditos de IA)',
       'Pagos MercadoEnvíos: pagos y comprobantes llegan solos, listos para verificar',
@@ -39,6 +43,7 @@ export const PLANES: Plan[] = [
     id: 'completo', nombre: 'Completo',
     resumen: 'Todo, más el inventario completo: tu stock real, tus compras y la ganancia de cada venta.',
     base: 'Todo lo de Automatizaciones, más:',
+    destacados: ['Stock real sincronizado con MercadoLibre', 'Ganancia real de cada venta', 'Qué reponer y cuánto', 'Compras, kits y presupuestos'],
     incluye: [
       // 05-12 (el dueño): la misma lista del Modo Completo en todo el sistema (lib/modoCompleto.ts).
       ...TITULOS_MODO_COMPLETO,   // (las promociones en lote ya vienen con el Básico de Automatizaciones)
