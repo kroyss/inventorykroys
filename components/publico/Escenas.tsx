@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 export type EscenaId = 'preguntas' | 'pagos' | 'etiqueta' | 'guia' | 'mensajes' | 'calificar' | 'stock' | 'inventario'
 
 const GUIA = '1717643630'
-const CORNETA = 'MLV900100112'
+const CORNETA = 'corneta'   // recorte de MLV900100112
 const PAPEL = 'bg-white shadow-xl shadow-lime-950/10'
 
 function Foto({ id, className = 'h-12 w-12 rounded-xl' }: { id: string; className?: string }) {
@@ -37,7 +37,7 @@ const Preguntas = () => (
         <Globo de="tu">Despachamos mañana. Por ZOOM suele llegar en 2 a 3 días hábiles.</Globo>
       </div>
     </div>
-    <Sello className="mt-5">Respondió la IA</Sello>
+    <p className="mt-4 text-right"><Sello>Respondió la IA</Sello></p>
   </div>
 )
 
@@ -59,7 +59,7 @@ const Pagos = () => (
 const BARRAS = [3, 1, 2, 1, 1, 3, 2, 1, 1, 2, 3, 1, 1, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 1]
 const Etiqueta = () => (
   <div className="relative w-full max-w-[19rem] pb-6">
-    <div aria-hidden="true" className={`absolute inset-x-2 bottom-8 top-2 rotate-[5deg] rounded-lg ${PAPEL}`} />
+    <div aria-hidden="true" className={`absolute inset-x-0 bottom-8 top-1 translate-x-3 rotate-[7deg] border border-neutral-200 rounded-lg ${PAPEL}`} />
     <div className={`relative -rotate-1 rounded-lg ${PAPEL}`}>
       <div className="flex items-center justify-between border-b-2 border-neutral-950 px-5 py-3 text-sm font-semibold text-neutral-950"><span>ZOOM</span><span>Mérida</span></div>
       <div className="px-5 py-4">
@@ -149,7 +149,7 @@ const Inventario = () => (
   <div className={`w-full max-w-md overflow-hidden rounded-3xl ${PAPEL}`}>
     <div className="flex items-center gap-4 p-5">
       <Foto id={CORNETA} className="h-20 w-20 rounded-2xl" />
-      <div className="min-w-0 flex-1"><p className="text-lg font-semibold leading-snug text-neutral-950">Corneta Bluetooth</p><p className="text-sm text-neutral-500">Quedan 12</p></div>
+      <div className="min-w-0 flex-1"><p className="text-lg font-semibold leading-snug text-neutral-950">Corneta Bluetooth</p><p className="text-sm text-neutral-500">Quedan 3</p></div>
       <div aria-hidden="true" className="hidden h-14 items-end gap-1 min-[380px]:flex">{MESES.map((m, i) => <span key={i} className={`w-2 rounded-sm ${i === MESES.length - 1 ? 'bg-lime-500' : 'bg-neutral-200'}`} style={{ height: `${m}%` }} />)}</div>
     </div>
     <dl className="grid grid-cols-2 divide-x divide-neutral-100 border-t border-neutral-100">
