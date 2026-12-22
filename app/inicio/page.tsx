@@ -54,12 +54,12 @@ function Icono({ d, className = 'h-5 w-5' }: { d: string; className?: string }) 
 
 // Antes y ahora. `a` = su sección en /como-funciona. Capturas de la cuenta Demo; la de Preguntas es una conversación de
 // ejemplo hecha aquí mismo.
-const CAMBIOS: { t: string; antes: string; ahora: string; img?: string; alt?: string; a: string }[] = [
-  { t: 'Tus pagos llegan solos', a: 'pagos-me', img: '/manual/automatizaciones/pagosme', alt: 'Pagos MercadoEnvíos con el pago, el comprobante y la guía de cada venta',
+const CAMBIOS: { t: string; antes: string; ahora: string; img?: string; alt?: string; zoom?: string; a: string }[] = [
+  { t: 'Tus pagos llegan solos', a: 'pagos-me', img: '/manual/automatizaciones/pagosme', alt: 'Pagos MercadoEnvíos con el pago, el comprobante y la guía de cada venta', zoom: 'max-sm:-top-[117%]',
     antes: 'Entrabas al portal a buscar cada pago y cada comprobante.', ahora: 'El pago, el comprobante y la guía de cada venta te esperan en una lista. Tú solo confirmas.' },
   { t: 'Nadie se queda sin respuesta', a: 'preguntas',
     antes: 'Respondías de noche, o perdías la venta.', ahora: 'La IA responde con los datos de tu negocio. Tú decides cuándo está encendida.' },
-  { t: 'Cada comprador recibe su guía', a: 'reportador', img: '/manual/automatizaciones/reportador', alt: 'Reportador con las guías listas para enviar a cada comprador',
+  { t: 'Cada comprador recibe su guía', a: 'reportador', img: '/manual/automatizaciones/reportador', alt: 'Reportador con las guías listas para enviar a cada comprador', zoom: 'max-sm:-top-[73%]',
     antes: 'Copiabas y pegabas los números de guía, uno por uno.', ahora: 'Se le escribe a cada comprador por MercadoLibre, aunque cierres la pantalla.' },
 ]
 const CHAT = [
@@ -135,14 +135,14 @@ export default async function InicioPage() {
 
           {/* Cifras reales de la base (mig. 236): suben solas. Sin lectura, el bloque no sale. */}
           {cifras.length > 0 && (
-            <ul className="mt-12 grid gap-y-6 border-t border-white/10 pt-8 sm:grid-cols-3 sm:gap-x-8">
+            <ul className="mt-8 grid gap-y-4 border-t border-white/10 pt-6 sm:mt-12 sm:grid-cols-3 sm:pt-8 sm:gap-x-8">
               {cifras.map(c => (
                 <li key={c.texto}>
                   <p className="flex flex-wrap items-baseline gap-x-3">
-                    <span className="text-4xl font-semibold tracking-tight text-white"><Contador desde={c.total - c.semana} hasta={c.total} /></span>
+                    <span className="text-3xl font-semibold tracking-tight text-white sm:text-4xl"><Contador desde={c.total - c.semana} hasta={c.total} /></span>
                     {c.semana > 0 && <span className="text-sm font-medium tabular-nums text-lime-400">+{c.semana.toLocaleString('de-DE')} en 7 días</span>}
                   </p>
-                  <p className="mt-1 text-sm text-neutral-400">{c.texto}</p>
+                  <p className="text-sm text-neutral-400 sm:mt-1">{c.texto}</p>
                 </li>
               ))}
             </ul>
@@ -150,7 +150,7 @@ export default async function InicioPage() {
         </div>
       </section>
 
-      <main className="mx-auto max-w-6xl space-y-16 px-5 py-12 sm:space-y-24 sm:px-8 sm:py-20">
+      <main className="mx-auto max-w-6xl space-y-14 px-5 py-12 sm:space-y-24 sm:px-8 sm:py-20">
         {/* ── Antes y ahora ── */}
         <section>
           <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-neutral-900 [text-wrap:balance] sm:text-4xl">Lo que te quitaba el día, ahora se hace solo.</h2>
@@ -164,15 +164,15 @@ export default async function InicioPage() {
                   <a href={`/como-funciona#${c.a}`} className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-lime-700 hover:text-lime-800">Ver cómo funciona <span aria-hidden="true">→</span></a>
                 </div>
                 {c.img ? (
-                  <picture className="block overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-lg shadow-neutral-900/5">
+                  <picture className="relative block overflow-hidden rounded-2xl max-sm:aspect-[4/3] border border-neutral-200 bg-white shadow-lg shadow-neutral-900/5">
                     <source srcSet={`${c.img}.webp`} type="image/webp" />
 
-                    <img src={`${c.img}.png`} alt={c.alt} width={1360} height={860} loading="lazy" decoding="async" className="block aspect-[4/3] w-full object-cover object-left-top sm:aspect-auto sm:h-auto" />
+                    <img src={`${c.img}.png`} alt={c.alt} width={1360} height={860} loading="lazy" decoding="async" className={`block h-auto w-full max-sm:absolute max-sm:-left-[12%] max-sm:w-[283%] max-sm:max-w-none ${c.zoom ?? ''}`} />
                   </picture>
                 ) : (
                   <div className="space-y-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-lg shadow-neutral-900/5 sm:p-8">
-                    {CHAT.map(m => (
-                      <div key={m.h} className="space-y-2 text-sm sm:text-base">
+                    {CHAT.map((m, k) => (
+                      <div key={m.h} className={`${k ? 'hidden sm:block ' : ''}space-y-2 text-sm sm:text-base`}>
                         <p className="text-xs tabular-nums text-neutral-500">{m.h}</p>
                         <p className="w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-neutral-100 px-4 py-2.5 text-neutral-900">{m.p}</p>
                         <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-lime-200 px-4 py-2.5 text-neutral-950">{m.r}</p>
@@ -224,12 +224,12 @@ export default async function InicioPage() {
           </div>
           <ul className="mt-6 grid gap-3 sm:grid-cols-3 sm:gap-4">
             {PLANES.map(p => (
-              <li key={p.id} className={`rounded-2xl border bg-white p-5 ${p.destacado ? 'border-lime-500' : 'border-neutral-200'}`}>
+              <li key={p.id} className={`rounded-2xl border bg-white p-4 sm:p-5 ${p.destacado ? 'border-lime-500' : 'border-neutral-200'}`}>
                 <h3 className="flex items-baseline justify-between gap-2">
                   <span className="font-semibold text-neutral-900">{p.nombre}</span>
                   <span className="text-sm text-neutral-500">desde <b className="text-xl text-neutral-900">${ESCALONES[0].precios[p.id]}</b></span>
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-600">{p.resumen}</p>
+                <p className="mt-2 hidden text-sm leading-relaxed text-neutral-600 sm:block">{p.resumen}</p>
               </li>
             ))}
           </ul>
@@ -255,7 +255,7 @@ export default async function InicioPage() {
             <p className="mt-3 text-2xl font-semibold tracking-tight [text-wrap:balance]">De cero a MercadoLíder en {CASO_FINAL.dias} días.</p>
             <p className="mt-3 text-sm leading-relaxed text-neutral-300">Caso real: una cuenta creada desde cero, con más de {CASO_FINAL.ventas} ventas.</p>
             <p className="mb-6 mt-3 text-sm leading-relaxed text-neutral-300">
-              8 semanas de sesiones 1 a 1 para empezar o reactivar tu cuenta. <b className="text-white">${PRECIO}</b> <s className="text-neutral-500">${PRECIO_DESPUES}</s>
+              8 semanas de sesiones 1 a 1 para empezar o reactivar tu cuenta. <span className="whitespace-nowrap"><b className="text-white">${PRECIO}</b> <s className="text-neutral-500">${PRECIO_DESPUES}</s></span>
             </p>
             <a href="/despegue" className="mt-auto inline-flex min-h-11 items-center justify-center rounded-xl border border-lime-400/60 px-5 py-2.5 text-sm font-semibold text-lime-400 transition hover:bg-lime-400/10 sm:self-start">Conocer el programa</a>
           </div>
@@ -279,7 +279,7 @@ export default async function InicioPage() {
             ].map(c => (
               <li key={c.t}>
                 <a href={c.h} target="_blank" rel="noreferrer"
-                  className="flex h-full items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-lime-400 hover:shadow-sm">
+                  className="flex h-full items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-3.5 transition sm:p-5 hover:border-lime-400 hover:shadow-sm">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-neutral-950 text-lime-400"><Icono d={c.i} /></span>
                   <span className="min-w-0">
                     <span className="block font-semibold text-neutral-900">{c.t}</span>

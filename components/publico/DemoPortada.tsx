@@ -4,12 +4,12 @@
 import { useEffect, useState } from 'react'
 
 const PASOS = [
-  { hora: '8:02', titulo: 'Entra una pregunta', de: '«Hola, ¿lo tienes en negro? ¿Envían a Mérida?»',
+  { hora: '8:02 a. m.', titulo: 'Entra una pregunta', de: '«Hola, ¿lo tienes en negro? ¿Envían a Mérida?»',
     listo: 'La IA respondió', a: '«Sí, disponible en negro. Enviamos a Mérida por ZOOM o TEALCA.»',
     d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
-  { hora: '8:15', titulo: 'Te pagan por MercadoEnvíos', de: 'Pago móvil · Bs 8.730,50',
+  { hora: '8:15 a. m.', titulo: 'Te pagan por MercadoEnvíos', de: 'Pago móvil · Bs 8.730,50',
     listo: 'Llegó con su comprobante', a: 'Listo para verificar con tu banco.', d: 'M3 7h18v10H3zM3 10h18M7 15h3' },
-  { hora: '3:40', titulo: 'Despachas el paquete', de: 'Guía ZOOM 1717643630',
+  { hora: '3:40 p. m.', titulo: 'Despachas el paquete', de: 'Guía ZOOM 1717643630',
     listo: 'El comprador ya la tiene', a: 'Se le escribió por MercadoLibre.', d: 'M21 8 12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8' },
 ]
 
