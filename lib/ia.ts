@@ -12,6 +12,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import type { Pool } from 'pg'
 import { dbGlobal } from '@/lib/db'
+import { enAviso } from '@/lib/diasHabiles'
+import { currentDate } from '@/lib/tz'
 import { cortes, repartir, type Entrega } from '@/lib/creditosIA'
 
 export const MODELO_IA = process.env.PREGUNTAS_MODELO ?? 'claude-sonnet-5-5'
@@ -274,15 +276,14 @@ export async function usoDelMes(db: Pool) {
   return { total, borradores: rows.filter(r => !['fichas', 'revisor', 'simulacion'].includes(r.modulo)).reduce((a, r) => a + r.borradores, 0), porModulo: rows }
 }
 
-/** 22-12 (el dueño): créditos del plan que vencen en 3 días o menos (null = nada que avisar). Menos de 20 no se avisa, ni con
+/** 22-12 (el dueño): créditos del plan por vencer, desde 3 días hábiles antes (lib/diasHabiles.ts; null = nada que avisar). Menos de 20 no se avisa, ni con
  *  un pago del plan en revisión (la fecha se corre sola mientras lo confirmamos, lib/planesCuenta.ts), ni en la prueba
  *  (ya sale cuándo termina). Solo dentro del sistema: por Telegram se avisa al 10 % y al agotarse (el dueño, 22-12). */
-export const DIAS_AVISO_VENCEN = 3
 export async function creditosPorVencer(c: CupoIA, empresaId: number): Promise<{ quedan: number; vence: string; dias: number } | null> {
   const l = c.plan?.lotes[0]
   if (!l || l.quedan < 20) return null
   const dias = Math.ceil((finDelDia(l.vence) - Date.now()) / 864e5) - 1
-  if (dias > DIAS_AVISO_VENCEN) return null
+  if (!enAviso(l.vence, currentDate())) return null
   const { rowCount } = await dbGlobal().query(
     `SELECT 1 FROM empresas e JOIN organizaciones o ON o.id = e.organizacion_id
      WHERE e.id = $1 AND o.estado = 'activo'

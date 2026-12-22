@@ -277,7 +277,7 @@ export default function ImportarMLClient({ conCuentas, buscarInicial = '' }: { c
             {!visibles.length ? (
               <EmptyState message={filtro === 'vinculada' ? 'Todavía no hay publicaciones vinculadas a tus productos.'
                 : filas.length ? 'Nada por revisar aquí: todas tus publicaciones ya tienen su producto.'
-                : 'No hay publicaciones en el catálogo todavía. Toca ↻ Actualizar (arriba, junto a Novedades) para traerlas.'} />
+                : 'No hay publicaciones en el catálogo todavía. Toca ↻ Actualizar (arriba, junto a la campana) para traerlas.'} />
             ) : (
               <ul className="divide-y divide-neutral-100">
                 {pagina1.map(f => {

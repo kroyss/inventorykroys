@@ -37,6 +37,7 @@ export default function UserMenu({ nombre, rol, empresa, ajustes, plataforma, de
   }, [abierto])
 
   const iniciales = nombre.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || '?'
+  // 22-12: el punto del avatar se quitó (uno solo en la barra: el de la campana); aquí queda la etiqueta junto a Mi plan.
   const avisoPlan = miPlan && planQuedan != null && planQuedan <= 5
     ? { t: planQuedan < 0 ? 'vencido' : planQuedan === 0 ? 'vence hoy' : planQuedan === 1 ? 'vence mañana' : `vence en ${planQuedan} días`, rojo: planQuedan <= 1 }
     : null
@@ -63,7 +64,6 @@ export default function UserMenu({ nombre, rol, empresa, ajustes, plataforma, de
         className={`flex items-center gap-1 pl-1 pr-1 py-1 rounded-lg transition-colors ${abierto ? 'bg-neutral-100' : 'hover:bg-neutral-100'}`}>
         <span className="relative w-7 h-7 rounded-full bg-neutral-900 text-white text-[11px] font-semibold flex items-center justify-center">
           {iniciales}
-          {avisoPlan && <span className={`absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${avisoPlan.rojo ? 'bg-red-500' : 'bg-amber-400'}`} title={`Tu plan ${avisoPlan.t}`} />}
         </span>
         <svg viewBox="0 0 24 24" className={`w-4 h-4 text-neutral-400 transition-transform ${abierto ? 'rotate-180' : ''}`}
           fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>

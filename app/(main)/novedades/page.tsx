@@ -1,8 +1,8 @@
 import NovedadesPagina from '@/components/layout/NovedadesPagina'
 
-export const metadata = { title: 'Novedades' }
+export const metadata = { title: 'Avisos y novedades' }
 
-// Celular: "Más" → Novedades (en la computadora es el megáfono de la barra, components/layout/NovedadesNav.tsx).
+// Celular: "Más" → Avisos y novedades (en la computadora es la campana de la barra, components/layout/NovedadesNav.tsx).
 export default function Novedades() {
   return <NovedadesPagina />
 }

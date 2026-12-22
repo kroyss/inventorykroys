@@ -395,7 +395,7 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
         <PanelInfo>
             <li>Solo lo que <b className="font-medium text-neutral-800">vendiste en los últimos 30 días</b>: lo que conviene reponer.</li>
             <li>El aviso (y el numerito del menú) cuenta lo de los <b className="font-medium text-neutral-800">últimos 7 días</b>; lo más viejo queda abajo, sin sumar.</li>
-            <li>Se revisa sola cada hora; para revisar ya, toca <b className="font-medium text-neutral-800">↻ Actualizar</b> arriba, junto a Novedades (como mucho cada 10 minutos).</li>
+            <li>Se revisa sola cada hora; para revisar ya, toca <b className="font-medium text-neutral-800">↻ Actualizar</b> arriba, junto a la campana (como mucho cada 10 minutos).</li>
             <li>El tiempo de cada una cuenta desde que el sistema la vio así (lo que ya estaba agotado al empezar, el 02/10, cuenta desde ese día).</li>
             {conInventario && <li><b className="font-medium text-neutral-800">«⚠ desde N u. sin envío gratis»</b>: comprando varias el paquete pesa más y pierde el envío gratis; «pack» lo arma en Stock vs inventario.</li>}
             {conInventario && <li><b className="font-medium text-neutral-800">«Repartir»</b>: el producto está en varias publicaciones; abre un panel a la derecha con cada una, cuánto tiene hoy en ML y lo que repartiste de tu inventario.</li>}

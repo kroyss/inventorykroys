@@ -19,10 +19,10 @@ import { calcularMejora, type Mejora } from '@/lib/cobros'
 import { chatsDuenoPlataforma } from '@/lib/registro'
 import { enviarTelegram, esc } from '@/lib/telegram'
 import { currentDate } from '@/lib/tz'
+import { enAviso } from '@/lib/diasHabiles'
 
 export const DIAS_PRUEBA_INVENTARIO = 15
 export const DIAS_DATOS_INVENTARIO = 60
-export const AVISAR_INVENTARIO_DESDE = 3
 /** Cuentas en prueba: la oferta sale cuando a su prueba le quedan entre estos días (7 = una semana; 2 = no el último). */
 export const OFERTA_PRUEBA_DESDE = 7
 export const OFERTA_PRUEBA_HASTA = 2
@@ -174,10 +174,10 @@ export async function vencerPruebasInventario() {
   return rows.map(r => r.organizacion_id)
 }
 
-/** Línea del resumen diario de Telegram (admin), desde 3 días antes del fin de la prueba. */
+/** Línea del resumen diario de Telegram (admin), desde 3 días hábiles antes del fin de la prueba. */
 export async function lineaTelegramInventario(organizacionId: number): Promise<string | null> {
   const i = await infoInventario(organizacionId).catch(() => null)
-  if (!i || i.interna || !i.hasta || i.quedan == null || i.quedan < 0 || i.quedan > AVISAR_INVENTARIO_DESDE) return null
+  if (!i || i.interna || !i.hasta || i.quedan == null || i.quedan < 0 || !enAviso(i.hasta, currentDate())) return null
   if (i.plan === 'completo' || i.completoEnRevision) return null
   const cuando = i.quedan === 0 ? 'hoy' : i.quedan === 1 ? 'mañana' : `el ${ddmm(i.hasta)}`
   const m = pasarACompleto(i)
