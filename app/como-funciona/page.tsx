@@ -153,7 +153,7 @@ export default function ComoFuncionaPage() {
       {/* ── Barra (igual que /inicio) ── */}
       <header className="absolute inset-x-0 top-0 z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-          <a href="https://elcomerciantedigital.com/" className="whitespace-nowrap py-1.5 text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></a>
+          <a href="https://elcomerciantedigital.com/" className="whitespace-nowrap py-2.5 text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></a>
           <span className="flex items-center gap-4">
             <a href="/precios" className="py-2.5 text-sm font-medium text-neutral-300 transition hover:text-white">Precios</a>
             <a href={LOGIN} className="rounded-lg border border-white/20 px-3.5 py-2.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5">Entrar</a>

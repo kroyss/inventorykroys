@@ -17,7 +17,7 @@ export function Cabecera() {
   return (
     <header className="bg-neutral-950 text-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
-        <a href={`${SITIO}/`} className="whitespace-nowrap py-1.5 text-sm font-semibold tracking-tight">El Comerciante <span className="text-lime-400">Digital</span></a>
+        <a href={`${SITIO}/`} className="whitespace-nowrap py-2.5 text-sm font-semibold tracking-tight">El Comerciante <span className="text-lime-400">Digital</span></a>
         <nav className="flex items-center gap-1 sm:gap-2">
           {MENU.map(m => (
             <a key={m.h} href={m.h} className="hidden rounded-lg px-2.5 py-1.5 text-sm text-neutral-300 transition hover:bg-white/5 hover:text-white sm:inline-block">{m.t}</a>
