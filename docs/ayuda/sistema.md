@@ -885,13 +885,12 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
     amarillo por cuenta con desde cuándo, cuántas hay pausadas y cuándo vuelve. Durante ese tiempo el sistema no activa ni
     sube el stock de ninguna publicación de esa cuenta (ni con Igualar, Cambiar stock o Activar): lo dice en pantalla. Va por la cola,
     unas 60 por minuto. Lo que no se pudo pausar o activar (sin stock, en revisión…) sale con su motivo en **Ver cuáles** y se repite
-    con **Reintentar**. **Solo Colombia, publicaciones en Full:** siguen activas, porque las despacha MercadoLibre; se pausan solo las que
-    despachas tú. La ventana dice cuántas de cada una antes de confirmar. Si algunas de Full también tienen stock en tu depósito, te puede
-    caer una venta para despachar tú (por Flex o si se agota lo de Full). Eliges qué hacer con esas: **dejarlas como están**, **poner
-    mi depósito en 0** (el sistema guarda cuánto había, siguen vendiendo solo lo de Full y al volver se repone igual; el stock
-    de Full y tu inventario no se tocan) o **pausarlas**. **Probar con una** lo hace y lo deshace en una sola publicación. Si durante
-    las vacaciones le cargaste stock a mano, al volver no se pisa. La casilla **Pausar también las de Full** pausa todo. Si de alguna no se pudo
-    saber, sigue activa y sale en **Ver cuáles**. En Venezuela no hay Full: se pausan todas. MercadoLibre no deja responder preguntas en publicaciones pausadas: responde las pendientes antes. Las ventas ya hechas
+    con **Reintentar**. **Solo Colombia:** eliges **qué
+    pausar**. **Solo lo que despacho yo** (viene marcada): se pausan las que despachas tú; las de Full siguen activas y venden lo
+    que está en Full, y si alguna también tiene stock en tu depósito, ese pasa a 0 para que no te caiga una venta (el sistema
+    guarda cuánto había y al volver lo repone igual; el stock de Full y tu inventario no se tocan; si durante las vacaciones le
+    cargaste stock a mano, no se pisa). **Todo, también las de Full**: se pausan todas y no se toca ningún stock. La ventana dice
+    cuántas de cada una antes de confirmar. Si de alguna no se pudo saber, sigue activa y sale en **Ver cuáles**. En Venezuela no hay Full: se pausan todas. MercadoLibre no deja responder preguntas en publicaciones pausadas: responde las pendientes antes. Las ventas ya hechas
     siguen igual. Si tu empresa no tiene Mis publicaciones, el botón está en **Stock vs inventario**.
   - **Para activar** (filtro, con Inventario): las publicaciones que tienen con qué venderse y no lo están — vinculadas
     a un producto con inventario y **pausadas**, **en 0**, con **alguna variante en 0** cuyo producto sí tiene (llegaron unas

@@ -83,28 +83,3 @@ export async function cambiarDepositoVacaciones(db: Pool, vacacion: number, cone
       : `Tu depósito no se repuso: tenía ${unidades(guardadas)} u. (${motivo(e)})` }
   }
 }
-
-/** «Probar con una»: ida y vuelta en una sola publicación. La cantidad queda en el registro y en el mensaje, pase lo que pase. */
-export async function probarDeposito(db: Pool, conexionId: number, up: string, usuarioId: number | null): Promise<Hecho> {
-  const { registrarCambioStock } = await import('@/lib/stockML')
-  const anotar = (antes: number, despues: number | null, error: string | null) => registrarCambioStock(db, { conexionId, itemId: up, varianteId: null,
-    antes, despues, estadoAntes: null, estadoDespues: null, origen: 'vacaciones', error, usuarioId, motivo: 'Modo vacaciones: prueba con una' })
-  let propias: Ubicacion[]
-  try { ({ propias } = await leerDeposito(db, conexionId, up)) } catch (e) { return { ok: false, error: `No se tocó nada: MercadoLibre no dejó leer el stock (${motivo(e)})` } }
-  const total = unidades(propias)
-  if (!total) return { ok: false, error: 'No se tocó nada: ya no tiene stock en tu depósito' }
-  await anotar(total, total, null)
-  let fallo: string | null = null
-  try { await escribirDeposito(db, conexionId, up, propias.map(u => ({ ...u, quantity: 0 }))) } catch (e) { fallo = motivo(e) }
-  // Pase lo que pase con el 0, se deja como estaba.
-  for (let i = 0; ; i++) {
-    try { await escribirDeposito(db, conexionId, up, propias); break } catch (e) {
-      if (i < 2) { await new Promise(r => setTimeout(r, 1500)); continue }
-      await anotar(0, null, motivo(e).slice(0, 300))
-      return { ok: false, error: `OJO: tu depósito quedó sin reponer. Tenía ${total} u.: ponlas a mano en MercadoLibre (${motivo(e)})` }
-    }
-  }
-  if (fallo) return { ok: false, error: `MercadoLibre no dejó ponerlo en 0 (${fallo}). Quedó como estaba: ${total} u.` }
-  await anotar(0, total, null)
-  return { ok: true, detalle: `Tu depósito pasó de ${total} a 0 y volvió a ${total}` }
-}
