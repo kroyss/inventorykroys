@@ -173,7 +173,7 @@ const ESCENAS: Record<EscenaId, { t: string; c: () => ReactNode }> = {
 export default function Escena({ id }: { id: EscenaId }) {
   const { t, c: Contenido } = ESCENAS[id]
   return (
-    <figure aria-label={t} className="relative flex min-h-[17rem] items-center justify-center overflow-hidden rounded-3xl bg-lime-100 px-4 pb-9 pt-6 sm:min-h-[27rem] sm:px-10 sm:py-12">
+    <figure aria-label={t} className="relative flex items-center justify-center overflow-hidden rounded-3xl bg-lime-100 px-4 pb-9 pt-6 sm:min-h-[21rem] sm:px-8 sm:py-9">
       <Contenido />
       <figcaption className="absolute bottom-3 right-4 text-xs text-lime-900/80">Ejemplo</figcaption>
     </figure>

@@ -146,24 +146,24 @@ export default async function InicioPage() {
         </div>
       </section>
 
-      <main className="mx-auto max-w-6xl space-y-14 px-5 py-12 sm:space-y-24 sm:px-8 sm:py-20">
+      <main className="mx-auto max-w-6xl space-y-12 px-5 py-10 sm:space-y-16 sm:px-8 sm:py-14">
         {/* ── Antes y ahora ── */}
         <section>
           <h2 className="max-w-2xl text-3xl font-semibold tracking-tight text-neutral-900 [text-wrap:balance] sm:text-4xl">Lo que te quitaba el día, ahora se hace solo.</h2>
-          <div className="mt-8 space-y-12 sm:mt-12 sm:space-y-16">
+          <div className="mt-6 space-y-10 sm:mt-8">
             {CAMBIOS.map((c, i) => (
-              <div key={c.t} className={`grid items-center gap-6 lg:gap-12 ${i % 2 ? 'lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]'}`}>
+              <div key={c.t} className="grid items-center gap-5 lg:grid-cols-2 lg:gap-12">
                 <div className={i % 2 ? 'lg:order-last' : ''}>
-                  <h3 className="text-2xl font-semibold tracking-tight text-neutral-900">{c.t}</h3>
-                  <p className="mt-3 leading-relaxed text-neutral-500"><b className="font-semibold text-neutral-600">Antes:</b> {c.antes}</p>
-                  <p className="mt-2 leading-relaxed text-neutral-900"><b className="font-semibold text-lime-700">Ahora:</b> {c.ahora}</p>
+                  <h3 className="text-2xl font-semibold tracking-tight text-neutral-900 [text-wrap:balance] sm:text-3xl">{c.t}</h3>
+                  <p className="mt-3 leading-relaxed text-neutral-500 lg:text-lg"><b className="font-semibold text-neutral-600">Antes:</b> {c.antes}</p>
+                  <p className="mt-2 leading-relaxed text-neutral-900 lg:text-lg"><b className="font-semibold text-lime-700">Ahora:</b> {c.ahora}</p>
                   <a href={`/como-funciona#${c.a}`} className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-lime-700 hover:text-lime-800">Ver cómo funciona <span aria-hidden="true">→</span></a>
                 </div>
                 <Escena id={c.escena} />
               </div>
             ))}
           </div>
-          <ul className="mt-12 grid divide-y divide-neutral-200 border-y border-neutral-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <ul className="mt-10 grid divide-y divide-neutral-200 border-y border-neutral-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {TAMBIEN.map(x => (
               <li key={x.t}>
                 <a href={`/como-funciona#${x.a}`} className="flex h-full items-start gap-3 py-5 transition hover:bg-white sm:px-5">
