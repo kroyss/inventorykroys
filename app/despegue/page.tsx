@@ -133,7 +133,7 @@ export default async function DespeguePage() {
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 {accion(true)}
                 {/* 21-10: el sello "Caso real" ya lleva a los videos; aquí, a lo que incluye (la parte clara). */}
-                <a href="#programa" className="text-sm font-medium text-neutral-300 underline-offset-4 hover:text-white hover:underline">
+                <a href="#programa" className="inline-flex min-h-11 items-center text-sm font-medium text-neutral-300 underline-offset-4 hover:text-white hover:underline">
                   ¿Qué incluye? ↓
                 </a>
               </div>

@@ -74,8 +74,8 @@ export default async function PreciosPage() {
         <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[24rem] w-[24rem] rounded-full border border-lime-400/20" />
         <div className="relative mx-auto max-w-5xl px-5 pb-12 pt-6 sm:px-8 sm:pb-16">
           <div className="flex items-center justify-between">
-            <a href={INICIO} className="text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></a>
-            <a href={`${APP}/login`} className="rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5">Entrar</a>
+            <a href={INICIO} className="py-2.5 text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></a>
+            <a href={`${APP}/login`} className="rounded-lg border border-white/20 px-3.5 py-2.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5">Entrar</a>
           </div>
           <p className="mt-12 text-xs font-semibold uppercase tracking-[0.2em] text-lime-400">Planes y precios</p>
           <h1 className="mt-3 max-w-3xl text-[2rem] font-semibold leading-[1.1] tracking-tight sm:text-5xl">
@@ -179,13 +179,13 @@ export default async function PreciosPage() {
       </main>
 
       <footer className="border-t border-neutral-200 py-6 text-center text-xs text-neutral-400">
-        © {anio} El Comerciante Digital · <a href={INICIO} className="inline-block py-1.5 hover:text-neutral-700">Inicio</a> · <a href={`${APP}/login`} className="inline-block py-1.5 hover:text-neutral-700">Entrar</a>
-        {' · '}<a href="/como-funciona" className="inline-block py-1.5 hover:text-neutral-700">Cómo funciona</a>
-        {' · '}<a href="/soluciones" className="inline-block py-1.5 hover:text-neutral-700">Soluciones</a>
-        {' · '}<a href="/guias" className="inline-block py-1.5 hover:text-neutral-700">Guías</a>
-        {' · '}<a href="/aprende" className="inline-block py-1.5 hover:text-neutral-700">Aprende</a>
-        {' · '}<a href={`${APP}/terminos`} className="inline-block py-1.5 hover:text-neutral-700">Términos</a>
-        {' · '}<a href={`${APP}/privacidad`} className="inline-block py-1.5 hover:text-neutral-700">Privacidad</a>
+        © {anio} El Comerciante Digital · <a href={INICIO} className="inline-block py-2.5 hover:text-neutral-700">Inicio</a> · <a href={`${APP}/login`} className="inline-block py-2.5 hover:text-neutral-700">Entrar</a>
+        {' · '}<a href="/como-funciona" className="inline-block py-2.5 hover:text-neutral-700">Cómo funciona</a>
+        {' · '}<a href="/soluciones" className="inline-block py-2.5 hover:text-neutral-700">Soluciones</a>
+        {' · '}<a href="/guias" className="inline-block py-2.5 hover:text-neutral-700">Guías</a>
+        {' · '}<a href="/aprende" className="inline-block py-2.5 hover:text-neutral-700">Aprende</a>
+        {' · '}<a href={`${APP}/terminos`} className="inline-block py-2.5 hover:text-neutral-700">Términos</a>
+        {' · '}<a href={`${APP}/privacidad`} className="inline-block py-2.5 hover:text-neutral-700">Privacidad</a>
         <LineaTitular />
       </footer>
     </div>

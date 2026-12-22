@@ -104,7 +104,7 @@ export default function SolucionesPage() {
               </div>
             ))}
           </div>
-          <a href="/precios" className="mt-4 inline-flex text-sm font-semibold text-lime-700 underline underline-offset-2">Ver todos los precios y lo que trae cada plan →</a>
+          <a href="/precios" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-lime-700 underline underline-offset-2">Ver todos los precios y lo que trae cada plan →</a>
         </section>
 
         <section className="grid gap-4 sm:grid-cols-2">

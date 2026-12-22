@@ -7,6 +7,7 @@ import { dbGlobal } from '@/lib/db'
 import { metaPublica, JsonLd, ldOrganizacion } from '@/lib/seo'
 import { cifrasPublicas } from '@/lib/cifrasPublicas'
 import Contador from '@/components/publico/Contador'
+import ChatEjemplo from '@/components/publico/ChatEjemplo'
 import DemoPortada from '@/components/publico/DemoPortada'
 import BotonFijo from '@/components/publico/BotonFijo'
 
@@ -62,10 +63,6 @@ const CAMBIOS: { t: string; antes: string; ahora: string; img?: string; alt?: st
   { t: 'Cada comprador recibe su guía', a: 'reportador', img: '/manual/automatizaciones/reportador', alt: 'Reportador con las guías listas para enviar a cada comprador', zoom: 'max-sm:-top-[73%]',
     antes: 'Copiabas y pegabas los números de guía, uno por uno.', ahora: 'Se le escribe a cada comprador por MercadoLibre, aunque cierres la pantalla.' },
 ]
-const CHAT = [
-  { h: '11:42 p. m.', p: '¿Sirve para carro y moto?', r: 'Sí, sirve para los dos. Trae el soporte para manubrio y el de rejilla.' },
-  { h: '11:58 p. m.', p: '¿Cuánto tarda en llegar a Mérida?', r: 'Despachamos mañana. Por ZOOM o TEALCA suele llegar en 2 a 3 días hábiles.' },
-]
 const TAMBIEN = [
   { t: 'Mensajes y calificaciones', d: 'De todas tus cuentas, en una sola bandeja', i: I.enviar, a: 'mensajes' },
   { t: 'Inventario', d: 'Tu stock y la ganancia real de cada venta', i: I.caja, a: 'inventario' },
@@ -98,8 +95,8 @@ export default async function InicioPage() {
           <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-white">El Comerciante <span className="text-lime-400">Digital</span></span>
           <span className="flex items-center gap-3 sm:gap-4">
             <a href="/como-funciona" className="hidden whitespace-nowrap py-1.5 text-sm font-medium min-[440px]:inline text-neutral-300 transition hover:text-white">Cómo funciona</a>
-            <a href={PRECIOS} className="py-1.5 text-sm font-medium text-neutral-300 transition hover:text-white">Precios</a>
-            <a href={LOGIN} className="rounded-lg border border-white/20 px-3.5 py-1.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5">Entrar</a>
+            <a href={PRECIOS} className="py-2.5 text-sm font-medium text-neutral-300 transition hover:text-white">Precios</a>
+            <a href={LOGIN} className="rounded-lg border border-white/20 px-3.5 py-2.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5">Entrar</a>
           </span>
         </div>
       </header>
@@ -170,16 +167,7 @@ export default async function InicioPage() {
                     <img src={`${c.img}.png`} alt={c.alt} width={1360} height={860} loading="lazy" decoding="async" className={`block h-auto w-full max-sm:absolute max-sm:-left-[12%] max-sm:w-[283%] max-sm:max-w-none ${c.zoom ?? ''}`} />
                   </picture>
                 ) : (
-                  <div className="space-y-5 rounded-2xl border border-neutral-200 bg-white p-5 shadow-lg shadow-neutral-900/5 sm:p-8">
-                    {CHAT.map((m, k) => (
-                      <div key={m.h} className={`${k ? 'hidden sm:block ' : ''}space-y-2 text-sm sm:text-base`}>
-                        <p className="text-xs tabular-nums text-neutral-500">{m.h}</p>
-                        <p className="w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-neutral-100 px-4 py-2.5 text-neutral-900">{m.p}</p>
-                        <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-lime-200 px-4 py-2.5 text-neutral-950">{m.r}</p>
-                      </div>
-                    ))}
-                    <p className="text-right text-xs text-neutral-500">Conversación de ejemplo, respondida por la IA</p>
-                  </div>
+                  <ChatEjemplo />
                 )}
               </div>
             ))}
@@ -295,18 +283,18 @@ export default async function InicioPage() {
 
       <footer className="border-t border-neutral-200 pb-28 pt-6 text-center lg:pb-6 text-xs text-neutral-400">
         <nav className="mb-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-neutral-500">
-          <a href="/como-funciona" className="inline-block py-1.5 hover:text-neutral-800">Cómo funciona</a>
-          <a href="/soluciones" className="inline-block py-1.5 hover:text-neutral-800">Soluciones</a>
-          <a href="/guias" className="inline-block py-1.5 hover:text-neutral-800">Guías</a>
-          <a href="/aprende" className="inline-block py-1.5 hover:text-neutral-800">Aprende</a>
-          <a href="/comunidad" className="inline-block py-1.5 hover:text-neutral-800">Comunidad</a>
-          <a href="/tasa" className="inline-block py-1.5 hover:text-neutral-800">Tasa BCV</a>
-          <a href="/precios" className="inline-block py-1.5 hover:text-neutral-800">Precios</a>
-          <a href="/despegue" className="inline-block py-1.5 hover:text-neutral-800">Programa Despegue</a>
+          <a href="/como-funciona" className="inline-block py-2.5 hover:text-neutral-800">Cómo funciona</a>
+          <a href="/soluciones" className="inline-block py-2.5 hover:text-neutral-800">Soluciones</a>
+          <a href="/guias" className="inline-block py-2.5 hover:text-neutral-800">Guías</a>
+          <a href="/aprende" className="inline-block py-2.5 hover:text-neutral-800">Aprende</a>
+          <a href="/comunidad" className="inline-block py-2.5 hover:text-neutral-800">Comunidad</a>
+          <a href="/tasa" className="inline-block py-2.5 hover:text-neutral-800">Tasa BCV</a>
+          <a href="/precios" className="inline-block py-2.5 hover:text-neutral-800">Precios</a>
+          <a href="/despegue" className="inline-block py-2.5 hover:text-neutral-800">Programa Despegue</a>
         </nav>
-        © {anio} El Comerciante Digital · <a href={LOGIN} className="inline-block py-1.5 hover:text-neutral-700">Entrar</a>
-        {' · '}<a href="https://app.elcomerciantedigital.com/terminos" className="inline-block py-1.5 hover:text-neutral-700">Términos</a>
-        {' · '}<a href="https://app.elcomerciantedigital.com/privacidad" className="inline-block py-1.5 hover:text-neutral-700">Privacidad</a>
+        © {anio} El Comerciante Digital · <a href={LOGIN} className="inline-block py-2.5 hover:text-neutral-700">Entrar</a>
+        {' · '}<a href="https://app.elcomerciantedigital.com/terminos" className="inline-block py-2.5 hover:text-neutral-700">Términos</a>
+        {' · '}<a href="https://app.elcomerciantedigital.com/privacidad" className="inline-block py-2.5 hover:text-neutral-700">Privacidad</a>
         <LineaTitular />
       </footer>
       <BotonFijo href={registro('fijo')} texto={CTA} />
