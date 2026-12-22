@@ -3,11 +3,16 @@
 //   - bienvenida: al registrarse (prueba de 15 días o Radar), con «Confirmar mi correo».
 //   - confirmar: «Enviarme el enlace» desde Mi cuenta (máximo uno cada 2 minutos).
 //   - vence: la prueba o el plan vence en 3 días · vencio: venció ayer (si no hay un pago en revisión).
+//   - creditos_10 / creditos_0 (22-12): queda el 10 % o menos de los créditos de IA / se acabaron.
 //   - pago_aprobado / pago_rechazado: el mismo texto que llega por Telegram (lib/cobros.ts).
 // Todo pasa por la cola (lib/correo.ts): cada aviso sale una sola vez por (tipo, clave).
-import { dbGlobal } from '@/lib/db'
+import { conEmpresa, dbGlobal } from '@/lib/db'
+import { SQL_CUENTA_HABILITADA } from '@/lib/cuenta'
+import { errorAuto } from '@/lib/errores'
+import { cupoIA, nivelCreditos } from '@/lib/ia'
+import type { Country } from '@/lib/types'
 import { ORGANIZACION_PLATAFORMA } from '@/lib/empresa'
-import { PLANES, creditosPago, type Plan } from '@/lib/planes'
+import { PLANES, RECARGA_IA, creditosPago, type Plan } from '@/lib/planes'
 import { esc, urlSistema } from '@/lib/telegram'
 import { empujarCola, encolarCorreo, tokenCorreo, urlConfirmar } from '@/lib/correo'
 
@@ -130,6 +135,53 @@ export async function avisarVencimientos() {
     }
   }
   return n ? { encolados: n } : null
+}
+
+/** Asunto y texto del aviso de créditos (aparte para probarlo sin base). */
+export function textoCreditos(nivel: 'poco' | 'agotado', empresa: string, quedan: number) {
+  const recarga = `Puedes recargar desde $${RECARGA_IA.precio} en Mi plan, y esas recargas no vencen.`
+  return nivel === 'agotado'
+    ? { asunto: 'Se acabaron tus créditos de IA', parrafos: [
+      `La IA de <b>${esc(empresa)}</b> ya no responde. Tus respuestas rápidas y las parecidas siguen funcionando.`,
+      `${recarga} La IA vuelve cuando confirmemos tu pago.`] }
+    : { asunto: `Te quedan ${quedan.toLocaleString('de-DE')} créditos de IA`, parrafos: [
+      `A <b>${esc(empresa)}</b> le queda el 10 % o menos de sus créditos de IA. Cuando se acaben, la IA deja de responder.`, recarga] }
+}
+
+let ultimaCreditos = 0
+/**
+ * Créditos de IA (22-12, el dueño): al 10 % y al agotarse, como por Telegram (muchos no lo tienen conectado). Una vez por
+ * nivel y por saldo recibido (la clave lleva lo recibido: una recarga o una cuota nueva lo reinicia). La llama el cron de
+ * preguntas; mira cada 10 minutos. Si ya reportó un pago que está en revisión no se le manda.
+ */
+export async function avisarCreditos() {
+  if (Date.now() - ultimaCreditos < 600_000) return null
+  ultimaCreditos = Date.now()
+  const { rows } = await dbGlobal().query(
+    `SELECT e.id, e.nombre, e.country, o.id AS org FROM empresas e JOIN organizaciones o ON o.id = e.organizacion_id
+     WHERE e.is_active AND ${SQL_CUENTA_HABILITADA} AND NOT o.interna AND o.id <> $1 AND e.ia_limite_mes IS NOT NULL
+       AND EXISTS (SELECT 1 FROM ia_creditos c WHERE c.empresa_id = e.id)
+       AND NOT EXISTS (SELECT 1 FROM organizacion_cobros k WHERE k.organizacion_id = o.id AND k.estado = 'revision')
+     ORDER BY e.id`, [ORGANIZACION_PLATAFORMA])
+  let n = 0
+  for (const e of rows) {
+    try {
+      const c = await conEmpresa(e.id, e.country as Country, db => cupoIA(db, e.id))
+      const nivel = nivelCreditos(c)
+      if (!nivel) continue
+      const t = textoCreditos(nivel, e.nombre, c.quedan ?? 0)
+      for (const u of await adminsConCorreo(e.org)) {
+        if (await encolarCorreo({
+          userId: u.id, para: u.email, tipo: nivel === 'agotado' ? 'creditos_0' : 'creditos_10', clave: `u${u.id}:e${e.id}:${c.recibidos ?? 0}`, asunto: t.asunto,
+          contenido: { hola: primerNombre(u.full_name), parrafos: t.parrafos, boton: { texto: 'Recargar créditos', url: urlSistema('/mi-plan?compra=recarga') } },
+        })) n++
+      }
+    } catch (err) {
+      console.error('[correos créditos]', e.id, err instanceof Error ? err.message : err)
+      errorAuto('correos', err, e.id)
+    }
+  }
+  return n ? { encolados: n, revisadas: rows.length } : null
 }
 
 /** Pago aprobado / rechazado: el mismo texto del aviso de Telegram (HTML con <b>), pasado a correo. */

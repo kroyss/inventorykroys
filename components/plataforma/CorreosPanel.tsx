@@ -24,12 +24,13 @@ const AUTOMATICOS: { tipo: string[]; t: string; cuando: string }[] = [
   { tipo: ['bienvenida', 'confirmar'], t: 'Bienvenida y confirmar correo', cuando: 'Al registrarse (y si lo pide desde Mi cuenta)' },
   { tipo: ['vence'], t: 'Vence en 3 días', cuando: 'Prueba o plan, desde las 9 a. m.' },
   { tipo: ['vencio'], t: 'Venció', cuando: 'Al día siguiente, si no reportó un pago' },
+  { tipo: ['creditos_10', 'creditos_0'], t: 'Créditos de IA bajos o agotados', cuando: 'Al quedar el 10 % o menos y al acabarse, una vez por saldo' },
   { tipo: ['pago_aprobado', 'pago_rechazado'], t: 'Pago aprobado o rechazado', cuando: 'Cuando lo revisas en Cobros' },
   { tipo: ['resumen'], t: 'Resumen del negocio', cuando: 'Sábados 9 a. m. (o el 1.er sábado del mes, si lo pidió mensual). Sugerencias solo el 1.er sábado' },
 ]
 const TIPOS: Record<string, string> = {
   bienvenida: 'Bienvenida', confirmar: 'Confirmar correo', vence: 'Vence en 3 días', vencio: 'Venció',
-  pago_aprobado: 'Pago aprobado', pago_rechazado: 'Pago rechazado', resumen: 'Resumen',
+  pago_aprobado: 'Pago aprobado', pago_rechazado: 'Pago rechazado', creditos_10: 'Créditos al 10 %', creditos_0: 'Créditos agotados', resumen: 'Resumen',
 }
 interface Boletin {
   id: number; asunto: string; cuerpo: string; boton_texto: string | null; boton_url: string | null; destino: Destino

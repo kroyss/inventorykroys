@@ -32,7 +32,7 @@ import { vigilarCampanas } from '@/lib/promocionesML'
 import { procesarColaML } from '@/lib/colaML'
 import { cuadrePagosME } from '@/lib/cuadrePagosME'
 import { procesarCorreos } from '@/lib/correo'
-import { avisarVencimientos } from '@/lib/correosSistema'
+import { avisarCreditos, avisarVencimientos } from '@/lib/correosSistema'
 import { resumenSemanal } from '@/lib/resumenSemanal'
 import type { Country } from '@/lib/types'
 
@@ -112,6 +112,8 @@ export async function GET(req: NextRequest) {
     try {
       const v = await avisarVencimientos()
       if (v) console.log('[correos vencimiento]', v)
+      const cr = await avisarCreditos()   // créditos de IA al 10 % y agotados (22-12)
+      if (cr) console.log('[correos créditos]', cr)
       const s = await resumenSemanal()   // solo los sábados desde las 9 a. m. (mig. 220)
       if (s) console.log('[correos resumen semanal]', s)
       const r = await procesarCorreos()

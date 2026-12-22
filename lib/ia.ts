@@ -183,9 +183,9 @@ export const CREDITOS_WEB_MAX = 4
 /** 09-11 (el dueño): se avisa cuando queda el 10% de los créditos y cuando se acaban (contador, aviso arriba y Telegram). */
 export const AVISO_CREDITOS_PCT = 0.1
 /** Nivel de aviso de un saldo: 'agotado', 'poco' (≤ 10%) o null. Solo clientes (periodo 'saldo'). */
-export function nivelCreditos(c: Pick<CupoIA, 'periodo' | 'limite' | 'quedan'>): 'agotado' | 'poco' | null {
+export function nivelCreditos(c: Pick<CupoIA, 'periodo' | 'limite' | 'quedan' | 'vencido'>): 'agotado' | 'poco' | null {
   if (c.periodo !== 'saldo' || c.limite == null || c.quedan == null) return null
-  if (c.quedan <= 0) return 'agotado'
+  if (c.quedan <= 0) return c.vencido ? null : 'agotado'
   return c.quedan <= c.limite * AVISO_CREDITOS_PCT ? 'poco' : null
 }
 
@@ -205,6 +205,8 @@ export interface CupoIA {
   guardados?: number
   /** 'saldo': todo lo recibido hasta hoy. Cambia con cada entrega: es la marca para avisar una sola vez por saldo. */
   recibidos?: number
+  /** 'saldo': está en cero porque VENCIÓ el período (plan o prueba sin pagar), no porque los gastó: no se avisa «se acabaron». */
+  vencido?: boolean
 }
 /** Fin de un día de Caracas (UTC−4 fijo): el instante en que deja de servir lo que vence ese día. */
 const diaDe = (fin: number) => new Date(fin - 864e5 - 4 * 3600e3).toISOString().slice(0, 10)
@@ -241,6 +243,7 @@ export async function cupoIA(db: Pool, empresaId: number): Promise<CupoIA> {
     usados, limite: plan ? plan.total + guardados : usados + quedan, quedan, agotado: quedan <= 0, periodo: 'saldo', renueva: null,
     plan: plan ? { quedan: plan.quedan, total: plan.total, vence: diaDe(plan.hasta), lotes: plan.lotes.map(l => ({ quedan: l.quedan, vence: diaDe(l.hasta) })) } : null,
     guardados, recibidos: entregas.reduce((a, x) => a + Math.max(0, x.creditos), 0),
+    vencido: !plan && entregas.some(x => x.hasta != null),
   }
 }
 

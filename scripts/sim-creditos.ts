@@ -1,6 +1,8 @@
 // Prueba del reparto de créditos de IA (mig. 234), sin base: npx tsx scripts/sim-creditos.ts
 import { readFileSync } from 'fs'
 import { cortes, repartir, type Entrega } from '../lib/creditosIA'
+import { textoCreditos } from '../lib/correosSistema'
+import { nivelCreditos } from '../lib/ia'
 import { CUOTAS_IA, creditosMejora, creditosPago, descuentoPlan, montoPlan } from '../lib/planes'
 
 let mal = 0
@@ -31,6 +33,9 @@ ok('mejora 15 días: mitad de la diferencia', creditosMejora('automatizaciones',
 ok('mejora hacia abajo no resta', creditosMejora('completo', 'esencial', 1, 15), 0)
 ok('Fundador 20/30, normal 0/10', [descuentoPlan(true, 'mensual'), descuentoPlan(true, 'trimestral'), descuentoPlan(false, 'mensual'), descuentoPlan(false, 'trimestral')], [20, 30, 0, 10])
 ok('montos $15', [montoPlan('automatizaciones', 1, 'mensual', true).total, montoPlan('automatizaciones', 1, 'trimestral', true).total, montoPlan('automatizaciones', 1, 'trimestral', false).total], [12, 31.5, 40.5])
+const niv = (quedan: number, limite: number, vencido = false) => nivelCreditos({ periodo: 'saldo', quedan, limite, vencido })
+ok('avisos: 11 % nada, 10 % poco, 0 agotado, vencido nada', [niv(110, 1000), niv(100, 1000), niv(0, 1000), niv(0, 0, true)], [null, 'poco', 'agotado', null])
+for (const n of ['poco', 'agotado'] as const) { const t = textoCreditos(n, 'Tienda <X>', 150); console.log('  ', t.asunto, '|', t.parrafos.join(' ')); ok('escapa el nombre', t.parrafos[0].includes('Tienda &lt;X&gt;'), true) }
 const sql = readFileSync('scripts/creditos-arranque-234.sql', 'utf8')
 for (const [p, l] of Object.entries(CUOTAS_IA)) ok(`arranque = CUOTAS_IA (${p})`, new RegExp(`'${p}'\\s+THEN ARRAY\\[${l.join(', ')}\\]`).test(sql), true)
 console.log(mal ? `${mal} MAL` : 'Todo bien'); process.exit(mal ? 1 : 0)

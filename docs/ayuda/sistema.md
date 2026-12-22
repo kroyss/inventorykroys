@@ -223,7 +223,7 @@ ventas haces al mes (sumando todas tus cuentas, sin canceladas):
   - Si **renuevas antes**, recibes los nuevos de inmediato; los que te quedaban sirven hasta su fecha y se usan primero.
   - Si reportaste el pago a tiempo y sigue en revisión, tus créditos del plan siguen funcionando mientras lo confirmamos.
   - **Aviso antes de que venzan:** si te quedan créditos del plan (20 o más), 3 días antes el administrador ve una línea
-    gris arriba en el sistema. Por Telegram se avisa cuando queda el 10 % o menos y cuando se acaban.
+    gris arriba en el sistema. Por Telegram y por correo se avisa cuando queda el 10 % o menos y cuando se acaban.
   - Si **mejoras el plan** a mitad de período, recibes la diferencia por los días que te quedan. Si bajas, al renovar
     recibes los del plan menor.
   - Si tu plan vence sin pago, los del plan se pierden y los de recargas te esperan para cuando vuelvas.
@@ -1611,7 +1611,7 @@ vinculaste Telegram. Arriba, el administrador ve el nombre del negocio con **Cam
   confirmar**. Al registrarte te llega un correo de bienvenida con el botón **Confirmar mi correo**; si no lo encuentras
   (mira también spam o promociones), toca **Enviarme el enlace para confirmarlo**. Si cambias el correo, hay que
   confirmar el nuevo. Por correo te llegan los **avisos de tu cuenta**: tu prueba o tu plan vence en 3 días, venció,
-  pago aprobado o rechazado (los mismos que por Telegram), y además las **novedades** del sistema. Si eres el
+  pago aprobado o rechazado, te queda el 10 % o menos de los créditos de IA y se acabaron (los mismos que por Telegram), y además las **novedades** del sistema. Si eres el
   administrador, los **sábados en la mañana** te llega el **resumen de tu negocio** en MercadoLibre (de sábado a
   viernes, contra la semana anterior): ventas, lo más vendido, preguntas y en cuánto se respondieron, mensajes,
   calificaciones y lo que quedó para revisar (preguntas sin responder, negativas, si tu prueba o plan está por vencer).
