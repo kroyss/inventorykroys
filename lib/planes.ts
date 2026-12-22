@@ -143,7 +143,7 @@ export const descuentoPlan = (fundador: boolean, ciclo: string | null | undefine
 export const RADAR_PRO = { precio: 6 }        // Radar PRO, por mes (1er mes gratis al contratar). 05-12: todos los días (antes solo fin de semana)
 /** Radar mensual (09-11, mig. 159): para quien quiere SOLO el Radar. PRO todos los días del mes pagado. Solo mensual.
  *  Promoción: −50% para los pagos reportados hasta el 30-11-2026 (hora de Venezuela). */
-export const RADAR_MES = { precio: 20, promo: { precio: 14, hasta: '2027-01-31', texto: '−30% hasta el 31 de enero' } }   // 05-12 (el dueño): −30% hasta fin de enero 2027 (nov: −30%, antes −40%)
+export const RADAR_MES = { precio: 20, promo: { precio: 16, hasta: '2027-02-28', texto: '−20% hasta el 28 de febrero' } }   // 22-12 (el dueño): −20% hasta fin de febrero 2027 (dic: −30%, $14)
 /** Lo que cuesta el Radar mensual el día `hoy` (YYYY-MM-DD, hora de Venezuela). */
 export function precioRadarMes(hoy: string) {
   const promo = hoy <= RADAR_MES.promo.hasta

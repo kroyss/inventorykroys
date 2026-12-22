@@ -158,7 +158,7 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   Radar; si intentas entrar al Sistema te lo indica. Para usar el Sistema, escríbenos.
 - **Radar mensual (solo Radar):** el registro del Radar está siempre abierto. Desde el 18-11-2026 el registro invita a **probarlo
   gratis** («¡Pruébalo gratis!», también en la página de inicio y en los precios del Radar). Después se paga el mes:
-  **$20 al mes** (hasta el 31 de enero de 2027, **$14**, −30%), y ese mes tienes el **Radar PRO todos los días**. Mientras no
+  **$20 al mes** (hasta el 28 de febrero de 2027, **$16**, −20%), y ese mes tienes el **Radar PRO todos los días**. Mientras no
   pagas, al entrar al Radar ves 5 productos de ejemplo y el botón **Pagar y activar**, que te lleva a **Mi plan**
   (app.elcomerciantedigital.com/renovar) con tu mismo usuario y contraseña; pagas por Pago Móvil y, cuando
   lo confirmamos, se abre el Radar completo. Al vencer el mes vuelve la pantalla de pago; si pagas antes, el mes nuevo
