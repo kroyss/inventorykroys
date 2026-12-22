@@ -13,7 +13,8 @@ export type Bloque = string | { lista: string[] } | { tabla: { cab: string[]; fi
 export interface Seccion { h: string; b: Bloque[] }
 export interface Guia {
   slug: string
-  titulo: string          // <title> y h1
+  titulo: string          // h1 y tarjetas
+  tituloSeo: string       // <title> (≤ 60 letras: más largo, Google lo corta)
   descripcion: string     // meta description (≤ 160 caracteres)
   resumen: string         // la respuesta corta, arriba de todo (la que suelen citar Google y las IA)
   actualizada: string     // AAAA-MM-DD
@@ -37,6 +38,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'como-vender-en-mercadolibre-venezuela',
     titulo: 'Cómo vender en MercadoLibre Venezuela: guía paso a paso',
+    tituloSeo: 'Cómo vender en MercadoLibre Venezuela: guía paso a paso',
     descripcion: 'Qué necesitas para empezar a vender en MercadoLibre Venezuela, cómo publicar, poner el precio, responder, despachar y cuidar tu reputación.',
     resumen: 'Para vender en MercadoLibre Venezuela necesitas una cuenta verificada, publicaciones completas (título claro, buenas fotos y ficha técnica), un precio que cubra la comisión y el envío, responder rápido y despachar a tiempo. Las primeras ventas construyen la reputación que después te da visibilidad.',
     actualizada: '2026-12-19',
@@ -84,6 +86,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'comision-mercadolibre-venezuela',
     titulo: 'Comisión de MercadoLibre Venezuela: cuánto te queda de cada venta',
+    tituloSeo: 'Comisión de MercadoLibre Venezuela: cuánto te queda',
     descripcion: 'Cómo calcular lo que realmente te queda al vender en MercadoLibre Venezuela: comisión, envío, tasa de cambio y costo del producto, con un ejemplo paso a paso.',
     resumen: 'De cada venta en MercadoLibre Venezuela te queda: el precio cobrado, menos la comisión de MercadoLibre (en las cuentas que manejamos ronda el 12 %), menos el envío que te toque, menos lo que te costó el producto. Si repones mercancía a una tasa distinta a la BCV, también hay que restar esa diferencia.',
     actualizada: '2026-12-19',
@@ -126,19 +129,20 @@ export const GUIAS: Guia[] = [
   {
     slug: 'envio-gratis-mercadoenvios-venezuela',
     titulo: 'Envío gratis en MercadoLibre Venezuela: precio mínimo por peso (ZOOM y TEALCA)',
-    descripcion: 'Tabla de precio mínimo por peso para el envío gratis en MercadoEnvíos Venezuela, la diferencia entre ZOOM y TEALCA, qué pasa si no llegas y cómo hacer promociones sin perderlo.',
+    tituloSeo: 'Envío gratis en MercadoLibre Venezuela: tabla por peso',
+    descripcion: 'Tabla de MercadoEnvíos Venezuela: desde qué precio tu producto tiene envío gratis según su peso, por ZOOM y por TEALCA, y cómo no perderlo en promoción.',
     resumen: 'En MercadoEnvíos Venezuela el envío gratis depende del peso del paquete y del precio final: cada rango de peso tiene un precio mínimo, y ZOOM pide igual o más que TEALCA. Si el precio final (con descuento) queda por debajo del mínimo, la publicación pierde el envío gratis con esa empresa, y si no llega a ninguna, el comprador paga el envío al recibir (cobro a destino).',
-    actualizada: '2026-12-19',
+    actualizada: '2026-12-22',
     lectura: 6,
     secciones: [
-      { h: 'Cómo funciona el envío gratis en MercadoEnvíos Venezuela', b: [
-        'MercadoLibre Venezuela no da el envío gratis por un monto fijo: lo da según **el peso del paquete** y **el precio final** de la publicación. Cada rango de peso tiene su precio mínimo. Si tu precio llega a ese mínimo, el comprador ve «Envío gratis».',
-        'Cuenta el precio **final**, el que paga el comprador después de cualquier descuento o promoción. Un descuento puede quitarte el envío gratis sin que te des cuenta.',
-      ] },
       { h: 'Tabla de precio mínimo por peso: TEALCA y ZOOM', b: [
         'Esta es la tabla que usamos (vigente desde octubre de 2026). En algunos rangos ZOOM pide más que TEALCA. MercadoLibre la actualiza de vez en cuando: si tu cuenta muestra otra, guíate por la de tu cuenta.',
         { tabla: { cab: ['Peso del paquete', 'Mínimo TEALCA', 'Mínimo ZOOM'], filas: TABLA_ENVIO_DOBLE } },
-        'Por eso una publicación puede quedar en tres estados: **envío gratis por ZOOM y TEALCA**, **envío gratis solo por TEALCA** (no llega al mínimo de ZOOM), o **sin envío gratis**.',
+        'Ejemplo: un paquete de 0,8 kg entra en «Hasta 1 kg»: con precio final de $7 sale con envío gratis por TEALCA, y desde $10 también por ZOOM. Por eso una publicación puede quedar en tres estados: **envío gratis por ZOOM y TEALCA**, **envío gratis solo por TEALCA** (no llega al mínimo de ZOOM), o **sin envío gratis**.',
+      ] },
+      { h: 'Cómo funciona el envío gratis en MercadoEnvíos Venezuela', b: [
+        'MercadoLibre Venezuela no da el envío gratis por un monto fijo: lo da según **el peso del paquete** y **el precio final** de la publicación. Cada rango de peso tiene su precio mínimo. Si tu precio llega a ese mínimo, el comprador ve «Envío gratis».',
+        'Cuenta el precio **final**, el que paga el comprador después de cualquier descuento o promoción. Un descuento puede quitarte el envío gratis sin que te des cuenta.',
       ] },
       { h: 'Qué pasa si no llegas al mínimo', b: [
         'Si el precio final no llega a ningún mínimo, el envío deja de ser gratis y lo paga el comprador al recibir (**cobro a destino**). La publicación se sigue vendiendo, pero compite peor contra las que sí tienen envío gratis.',
@@ -182,6 +186,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'responder-preguntas-mercadolibre',
     titulo: 'Cómo responder preguntas en MercadoLibre más rápido (y vender más)',
+    tituloSeo: 'Cómo responder preguntas en MercadoLibre más rápido',
     descripcion: 'Por qué la rapidez para responder preguntas en MercadoLibre decide ventas, qué no puedes escribir y cómo responder en segundos con plantillas e IA.',
     resumen: 'Responder las preguntas en minutos, de forma completa y amable, es de lo que más convierte visitas en ventas en MercadoLibre. Lo que más ayuda: respuestas guardadas para las dudas que se repiten, una descripción que ya las conteste y, si tienes muchas, responder con IA usando los datos reales de tu negocio.',
     actualizada: '2026-12-02',
@@ -215,6 +220,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'como-ser-mercadolider',
     titulo: 'Cómo llegar a MercadoLíder en MercadoLibre Venezuela',
+    tituloSeo: 'Cómo llegar a MercadoLíder en MercadoLibre Venezuela',
     descripcion: 'Qué mide la reputación de MercadoLibre, qué te baja el termómetro y qué hacer para llegar a MercadoLíder. Con un caso real: de cero a MercadoLíder en 60 días.',
     resumen: `Para llegar a MercadoLíder necesitas vender con constancia y mantener la reputación en verde: entregar a tiempo, no cancelar y tener pocos reclamos. Es posible hacerlo rápido: llevamos una cuenta nueva, con reputación gris, a MercadoLíder en ${CASO_FINAL.dias} días con más de ${CASO_FINAL.ventas} ventas.`,
     actualizada: '2026-12-19',
@@ -253,6 +259,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'precio-en-dolares-mercadolibre-venezuela',
     titulo: 'Precios en dólares y bolívares en MercadoLibre Venezuela: tasa BCV',
+    tituloSeo: 'Precios en dólares y bolívares en MercadoLibre Venezuela',
     descripcion: 'Cómo poner el precio en MercadoLibre Venezuela cuando cobras en bolívares a tasa BCV y repones mercancía en dólares, sin perder ganancia.',
     resumen: 'Si publicas en dólares y cobras en bolívares a la tasa BCV del día, pero repones la mercancía a una tasa más alta, una parte de tu ganancia se va en la diferencia. Para no perder, el precio tiene que cubrir esa diferencia además de la comisión y el envío.',
     actualizada: '2026-12-02',
@@ -284,6 +291,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'que-vender-en-mercadolibre-venezuela',
     titulo: 'Qué vender en MercadoLibre Venezuela: cómo elegir productos que se venden',
+    tituloSeo: 'Qué vender en MercadoLibre Venezuela: cómo elegir bien',
     descripcion: 'Cómo decidir qué vender en MercadoLibre Venezuela antes de comprar mercancía: demanda, competencia, ganancia después de comisión y envío, y errores comunes.',
     resumen: 'Para saber qué vender en MercadoLibre Venezuela no alcanza con lo que te gusta o lo que vende un conocido: mira si el producto ya tiene ventas, cuántos vendedores compiten, si el precio aguanta la comisión y el envío y si lo puedes reponer. Empieza con pocas unidades, prueba y recién después compra más.',
     actualizada: '2026-12-08',
@@ -332,6 +340,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'como-importar-de-china-a-venezuela',
     titulo: 'Cómo importar de China a Venezuela para vender en MercadoLibre',
+    tituloSeo: 'Cómo importar de China a Venezuela para vender',
     descripcion: 'Paso a paso para importar mercancía de China a Venezuela y revenderla: Alibaba o 1688, cómo cotizar, casillero o carga, costos que se suman y cómo saber si te deja ganancia.',
     resumen: 'Para importar de China a Venezuela y revender: elige un producto que ya se venda, cotiza con varios proveedores (Alibaba, 1688 o Made-in-China), pide muestras, decide si lo traes por casillero o como carga, suma todos los costos hasta tu depósito y recién ahí calcula el precio. La ganancia se decide antes de comprar, no después.',
     actualizada: '2026-12-19',
@@ -391,6 +400,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'comprar-en-alibaba-taobao-shein-temu-desde-venezuela',
     titulo: 'Comprar en Alibaba, Taobao, Shein y Temu desde Venezuela: cómo llega y cómo se paga',
+    tituloSeo: 'Comprar en Alibaba, Taobao, Shein y Temu desde Venezuela',
     descripcion: 'Cómo comprar en Alibaba, Taobao, 1688, Shein y Temu desde Venezuela: si llega directo o con casillero, cómo pagar, cuánto tarda y cuál sirve para revender.',
     resumen: 'Desde Venezuela puedes comprar en Alibaba, Taobao, 1688, Shein y Temu, pero no todas llegan igual: Shein y Temu son para comprar al detal y el envío directo, cuando la tienda lo ofrece, es lento; casi siempre conviene un casillero en Miami o en China. Alibaba es para comprar al mayor a fábricas y se paga dentro de la plataforma para quedar protegido. Taobao y 1688 están pensadas para China y casi siempre necesitas un agente de compras. Para revender, la cuenta se hace con el costo puesto en Venezuela, no con el precio de la página.',
     actualizada: '2026-12-19',
@@ -446,6 +456,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'ahorrar-en-compras-online-desde-venezuela',
     titulo: 'Cómo ahorrar en compras online desde Venezuela: Rakuten, cupones y ofertas',
+    tituloSeo: 'Ahorrar en compras online desde Venezuela: Rakuten y más',
     descripcion: 'Cómo ahorrar al comprar en línea desde Venezuela: dinero de regreso con Rakuten, cupones de Shein, Temu y Alibaba, fechas de ofertas y cómo cobrarlo.',
     resumen: 'Para pagar menos en tus compras en línea desde Venezuela: usa Rakuten para recibir parte de lo que gastas de regreso (cashback) en tiendas afiliadas, aprovecha los cupones y descuentos de primera compra de cada tienda, junta tus compras en las temporadas de ofertas y consolida los paquetes en el casillero. Rakuten paga cada tres meses por PayPal o cheque, a partir de unos 5 dólares confirmados.',
     actualizada: '2026-12-19',
@@ -492,6 +503,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'control-de-inventario-en-excel',
     titulo: 'Control de inventario en Excel: qué columnas usar y cuándo pasar a un sistema',
+    tituloSeo: 'Control de inventario en Excel: qué columnas usar',
     descripcion: 'Cómo armar un control de inventario en Excel para tu negocio (columnas, entradas, salidas, stock mínimo) y las señales de que ya necesitas un sistema.',
     resumen: 'Un control de inventario en Excel necesita, como mínimo, una hoja de productos (código, nombre, costo, precio y stock mínimo) y una hoja de movimientos (fecha, producto, entrada o salida y cantidad). El stock de cada producto es la suma de las entradas menos las salidas. Sirve al empezar; cuando vendes por varios canales o tienes muchos productos, los errores se acumulan y conviene un sistema.',
     actualizada: '2026-12-19',
@@ -541,6 +553,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'comprar-al-mayor-para-revender',
     titulo: 'Comprar al mayor para revender en MercadoLibre: cómo empezar sin perder',
+    tituloSeo: 'Comprar al mayor para revender en MercadoLibre',
     descripcion: 'Cómo comprar mercancía al mayor en Venezuela para revender en MercadoLibre: dónde buscar mayoristas, cuánto comprar, cómo negociar y cómo calcular el precio.',
     resumen: 'Para comprar al mayor y revender en MercadoLibre: elige primero productos que ya se vendan, compara varios mayoristas, empieza con la cantidad mínima, y calcula tu precio desde el costo por unidad más comisión, envío y la ganancia que quieres. Repón solo lo que se vendió.',
     actualizada: '2026-12-08',
@@ -585,6 +598,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'casillero-para-traer-mercancia-a-venezuela',
     titulo: 'Casillero para traer mercancía a Venezuela: cómo funciona y qué sumar al costo',
+    tituloSeo: 'Casillero para traer mercancía a Venezuela: cómo funciona',
     descripcion: 'Cómo funciona un casillero (courier) para traer mercancía de Estados Unidos o China a Venezuela, cómo se cobra y qué sumar al costo para revender con ganancia.',
     resumen: 'Un casillero es una dirección en el exterior (por ejemplo en Miami o en China) que te da un courier. Compras en línea, envías a esa dirección y el courier lo trae a Venezuela cobrando por peso o por volumen. Para revender, suma ese costo y los impuestos a cada unidad antes de poner el precio.',
     actualizada: '2026-12-08',
@@ -625,25 +639,49 @@ export const GUIAS: Guia[] = [
 
   {
     slug: 'vender-con-cashea',
-    titulo: 'Vender con Cashea: qué es Cashea para comercios y cómo afiliarte',
-    descripcion: 'Qué es Cashea para comercios (Cashea Merchant) en Venezuela, qué piden para afiliarte, cómo cobra y en qué se diferencia de vender en MercadoLibre.',
-    resumen: 'Cashea es un sistema de «compra ahora y paga después» muy usado en Venezuela: el cliente paga una inicial y el resto en cuotas, y el comercio cobra su parte con Cashea. Para afiliar tu negocio te piden documentos de la empresa (RIF, acta y representante legal), cuentas bancarias y un punto de venta, y Cashea cobra una comisión por cada venta. Las condiciones vigentes se confirman directamente con Cashea.',
-    actualizada: '2026-12-08',
-    lectura: 4,
+    titulo: 'Cashea para comercios (Cashea Merchant): portal de aliados, costos y cómo afiliarte',
+    tituloSeo: 'Cashea Merchant: portal de aliados, costos y afiliación',
+    descripcion: 'Qué es Cashea Merchant, cómo entrar al portal web de aliados, cuánto cobra Cashea a los comercios, qué documentos pide y cómo afiliar tu negocio.',
+    resumen: 'Cashea Merchant es el portal web de Cashea para comercios aliados: se entra en merchants.cashea.app y ahí se manejan las órdenes, los usuarios y los pagos. Para afiliarte, Cashea pide el RIF, el documento de tu negocio y la cédula de quienes firman. Según su página, cobra $50 + IVA una sola vez, 2 % o 5 % de cada venta y entre 2 % y 4 % por el adelanto semanal de las cuotas (diciembre de 2026).',
+    actualizada: '2026-12-22',
+    lectura: 5,
     secciones: [
-      { h: 'Cómo funciona para el comercio', b: [
-        'El cliente compra en tu negocio y paga con Cashea: da una inicial y Cashea le financia el resto en cuotas. Tú vendes al contado y Cashea se encarga de cobrarle las cuotas al cliente, a cambio de una comisión.',
-        'Para muchos negocios es una forma de vender productos de precio alto a gente que no los pagaría de una vez.',
+      { h: 'Cashea Merchant: cómo entrar al portal de aliados', b: [
+        'El portal web de aliados está en [merchants.cashea.app](https://merchants.cashea.app/). Es solo para comercios: si lo que quieres es comprar en cuotas, eso se hace en la app de Cashea para usuarios.',
+        'Según Cashea, en el portal puedes:',
+        { lista: [
+          'Ver el historial de transacciones y gestionar las órdenes abiertas y los cambios.',
+          'Validar la identidad del cliente.',
+          'Ver los pagos que Cashea le hizo a tu comercio y tu saldo a favor, y descargarlos en CSV o PDF.',
+          'Agregar o quitar usuarios y decidir qué puede hacer cada uno.',
+        ] },
+        { nota: 'Nosotros no somos parte de Cashea y no podemos ayudarte con tu cuenta. Si no puedes entrar, escríbeles a ellos; y revisa siempre que la dirección termine en cashea.app antes de poner tu clave.' },
+      ] },
+      { h: 'Usuarios del portal: administrador y cajero', b: [
+        'El administrador invita a cada persona desde la sección Usuarios, con su correo y su rol (**Administrador** o **Cajero**). A la persona le llega un correo para crear su contraseña.',
+        'Si alguien deja de trabajar contigo, se desactiva su usuario en la misma sección. Si el que se fue era el único administrador, el cambio lo tiene que pedir a Cashea quien firmó el contrato.',
+      ] },
+      { h: 'Cómo funciona Cashea para el comercio', b: [
+        'El cliente te paga una inicial al comprar y el resto en cuotas cada 14 días, sin interés. Cashea se encarga de cobrar las cuotas y te adelanta cada semana el dinero de tus ventas en cuotas. Si el cliente se atrasa o no paga, el riesgo lo asume Cashea.',
+        'Cashea no permite subir el precio cuando el cliente paga con Cashea: tiene que ser el mismo que con otras formas de pago. Por eso conviene sumar sus costos antes de afiliarte y ver si tu ganancia los aguanta.',
+      ] },
+      { h: 'Cuánto cobra Cashea a los comercios', b: [
+        'Esto es lo que publica Cashea en su página para comercios (consultado en diciembre de 2026):',
+        { tabla: { cab: ['Costo', 'Cuánto'], filas: [
+          ['Activación', '$50 + IVA, un solo pago antes de tu primera venta'],
+          ['Servicio tecnológico', '2 % o 5 % de cada venta con Cashea, según tu tipo de negocio'],
+          ['Tarifa por adelanto', 'Entre 2 % y 4 % de lo que te adelantan, según tu tipo de negocio'],
+        ] } },
+        { nota: 'Las condiciones pueden cambiar y las tuyas son las de tu contrato. Confírmalas en [cashea.app/comercios](https://www.cashea.app/comercios) antes de decidir.' },
       ] },
       { h: 'Qué piden para afiliarte', b: [
-        'Según las preguntas frecuentes de Cashea, entre otras cosas:',
-        { lista: [
-          'Datos de la empresa: razón social, estatutos, acta que designe al representante legal y RIF.',
-          'Cuentas bancarias receptoras en bolívares y dólares (la de bolívares con Pago Móvil).',
-          'Un punto de venta y una política de cambios.',
-          'Si vendes en línea, una página web activa.',
-        ] },
-        { nota: 'Cashea revisa cada solicitud y es selectiva. En 2025 publicó una inversión inicial para activarse y comisiones de entre el 3 % y el 6 % según el rubro y el canal; confirma las condiciones vigentes en cashea.app antes de decidir.' },
+        'La afiliación se hace en línea: creas tu cuenta, pones los datos de tu negocio y subes los documentos. Cambian según el tipo de negocio:',
+        { tabla: { cab: ['Tipo de negocio', 'Documentos'], filas: [
+          ['Empresa', 'RIF, acta constitutiva y cédula de los firmantes'],
+          ['Emprendimiento', 'RIF, certificado del registro nacional de emprendimiento y cédula de los firmantes'],
+          ['Firma personal', 'RIF, documento constitutivo y cédula de los firmantes'],
+        ] } },
+        'Cashea evalúa cada solicitud y puede tardar varios días. No afilia negocios de tabaco, cigarrillos electrónicos, armas, tarjetas de regalo, apuestas ni suscripciones, entre otros.',
       ] },
       { h: 'Cashea y MercadoLibre', b: [
         'Son cosas distintas: MercadoLibre es donde publicas y te encuentran; Cashea es una forma de pago que ofrece tu negocio (en tu tienda física o en línea). Muchos comercios usan los dos.',
@@ -654,8 +692,10 @@ export const GUIAS: Guia[] = [
       ] },
     ],
     preguntas: [
-      { p: '¿Qué es Cashea Merchant?', r: 'Es la forma en que la gente llama al programa de comercios aliados de Cashea: los negocios afiliados que aceptan Cashea como forma de pago y cobran su parte con la plataforma.' },
-      { p: '¿Cuánto cobra Cashea a los comercios?', r: 'Cashea cobra una comisión por cada venta y una inversión inicial para afiliarse. Las cifras publicadas en 2025 iban del 3 % al 6 % según el rubro; confirma las vigentes directamente con Cashea.' },
+      { p: '¿Qué es Cashea Merchant?', r: 'Es el portal web de Cashea para los comercios aliados. Ahí el negocio ve sus órdenes, sus pagos y sus usuarios. La dirección es merchants.cashea.app.' },
+      { p: '¿Cuánto cobra Cashea a los comercios?', r: 'Según su página para comercios (diciembre de 2026): $50 + IVA una sola vez, 2 % o 5 % de cada venta según el tipo de negocio, y entre 2 % y 4 % de lo que te adelanta cada semana.' },
+      { p: '¿Puedo afiliar un emprendimiento sin empresa registrada?', r: 'Cashea acepta emprendimientos con RIF y certificado del registro nacional de emprendimiento, además de empresas y firmas personales. Ellos evalúan cada solicitud.' },
+      { p: '¿Qué pasa si el cliente no paga las cuotas?', r: 'Según Cashea, ese riesgo lo asume Cashea: el comercio recibe igual el dinero de sus ventas en cuotas.' },
       { p: '¿Puedo usar Cashea en MercadoLibre?', r: 'No: MercadoLibre tiene sus propias formas de pago. Cashea es para las ventas de tu propio negocio (tienda física o en línea) y algunos marketplaces que lo aceptan.' },
     ],
     accion: { texto: 'Un solo stock para MercadoLibre, tu tienda, WhatsApp y redes.', ruta: '/soluciones/inventario-para-vendedores-mercadolibre', boton: 'Ver el inventario' },
@@ -664,6 +704,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'dropshipping-en-venezuela',
     titulo: 'Dropshipping en Venezuela: qué es y si funciona con MercadoLibre',
+    tituloSeo: 'Dropshipping en Venezuela: ¿funciona con MercadoLibre?',
     descripcion: 'Qué es el dropshipping, cómo funciona en Venezuela, si se puede hacer en MercadoLibre y qué riesgos tiene para tu reputación.',
     resumen: 'El dropshipping es vender sin tener el producto: publicas, el cliente paga y un proveedor despacha por ti. En Venezuela funciona mejor con proveedores locales que tienen el stock aquí. Traer cada pedido desde el exterior tarda demasiado para MercadoLibre, que exige despachar a tiempo: las demoras y cancelaciones dañan tu reputación.',
     actualizada: '2026-12-08',
@@ -710,6 +751,7 @@ export const GUIAS: Guia[] = [
   {
     slug: 'como-rastrear-envio-zoom-tealca',
     titulo: 'Cómo rastrear un envío ZOOM o TEALCA de MercadoLibre Venezuela',
+    tituloSeo: 'Cómo rastrear un envío ZOOM o TEALCA de MercadoLibre',
     descripcion: 'Dónde está el número de guía de tu compra o venta en MercadoLibre, cómo rastrearla en ZOOM o TEALCA y qué significa cada estado.',
     resumen: 'Para rastrear un envío de MercadoLibre Venezuela necesitas el número de guía de la agencia (no el número de la venta). Con ZOOM lo consultas en zoom.red y con TEALCA en tealca.com. Si la guía no aparece, puede que el paquete todavía no se haya procesado en la oficina de origen: suele aparecer en unas horas.',
     actualizada: '2026-12-19',

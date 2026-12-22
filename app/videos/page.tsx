@@ -12,7 +12,7 @@ import { Cabecera, Pie } from '@/components/publico/Marco'
 export const revalidate = 21600
 
 export const metadata = metaPublica({
-  titulo: 'Videos para vender en MercadoLibre Venezuela: curso gratis y casos reales',
+  titulo: 'Videos para vender en MercadoLibre Venezuela: curso gratis',
   descripcion: 'Videos gratis para vender en MercadoLibre Venezuela: el Curso Vendedor, la serie Vendedor Desde Cero (de cero a MercadoLíder en 60 días), envíos, reputación e inventario.',
   ruta: '/videos',
 })

@@ -9,7 +9,7 @@ import { Cabecera, Pie } from '@/components/publico/Marco'
 // Sin login (proxy.ts: "soluciones"); en la raíz la deja pasar nginx (snippets/ecd_seo.conf).
 
 export const metadata = metaPublica({
-  titulo: 'Sistema para vendedores de MercadoLibre Venezuela: IA y automatizaciones',
+  titulo: 'Sistema para vendedores de MercadoLibre Venezuela',
   descripcion: `Sistema para vender en MercadoLibre Venezuela: IA que responde, despachos ZOOM y TEALCA, pagos de MercadoEnvíos e inventario. Desde $${PRECIO_DESDE}/mes.`,
   ruta: '/soluciones',
 })

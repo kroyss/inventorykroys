@@ -35,7 +35,8 @@ export function metaPublica({ titulo, descripcion, ruta, absoluto, tipo = 'websi
 }): Metadata {
   const url = ruta === '/' ? `${SITIO}/` : `${SITIO}${ruta}`
   return {
-    title: absoluto ? { absolute: titulo } : titulo,
+    // 22-12: Google corta cerca de 60 letras. La marca va al final solo si cabe (Google ya muestra el nombre del sitio arriba).
+    title: { absolute: absoluto || titulo.length + NOMBRE.length + 3 > 60 ? titulo : `${titulo} — ${NOMBRE}` },
     description: descripcion,
     alternates: { canonical: url },
     openGraph: {

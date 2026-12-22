@@ -17,7 +17,7 @@ export interface Solucion {
   slug: string
   /** Nombre corto para menús y tarjetas. */
   nombre: string
-  /** <title> (lleva la búsqueda principal). */
+  /** <title> (lleva la búsqueda principal; ≤ 60 letras). */
   titulo: string
   /** meta description (≤ 160 caracteres). */
   descripcion: string
@@ -41,7 +41,7 @@ export const SOLUCIONES: Solucion[] = [
   {
     slug: 'ia-para-mercadolibre',
     nombre: 'IA para MercadoLibre',
-    titulo: 'IA para MercadoLibre Venezuela: responde preguntas y mensajes sola',
+    titulo: 'IA para MercadoLibre Venezuela que responde preguntas',
     descripcion: 'IA que responde las preguntas y mensajes de MercadoLibre Venezuela con los datos de tu negocio y te deja lo dudoso. Prueba 15 días gratis.',
     h1: 'IA para MercadoLibre Venezuela que responde con los datos de tu negocio',
     bajada: 'Responde sola las preguntas y los mensajes que sabe contestar, a cualquier hora, y te deja a ti lo dudoso. Hecha para vender en Venezuela: tasa BCV, ZOOM y TEALCA, retiro y pago.',
@@ -96,7 +96,7 @@ export const SOLUCIONES: Solucion[] = [
   {
     slug: 'despachos-zoom-tealca',
     nombre: 'Despachos ZOOM y TEALCA',
-    titulo: 'Despachos ZOOM y TEALCA para MercadoLibre: etiquetas, manifiesto y rastreo',
+    titulo: 'Despachos ZOOM y TEALCA para vendedores de MercadoLibre',
     descripcion: 'Imprime las etiquetas de MercadoEnvíos con lo que va en cada paquete, arma el manifiesto ZOOM y TEALCA y avisa la guía a cada comprador.',
     h1: 'Despachos ZOOM y TEALCA sin errores para tus ventas de MercadoLibre',
     bajada: 'Etiquetas con lo que va en cada paquete, el manifiesto del día, la guía avisada a cada comprador y el estado de tus envíos ZOOM, todo en un solo lugar.',
@@ -136,7 +136,7 @@ export const SOLUCIONES: Solucion[] = [
   {
     slug: 'inventario-para-vendedores-mercadolibre',
     nombre: 'Inventario',
-    titulo: 'Programa de inventario para vendedores de MercadoLibre Venezuela',
+    titulo: 'Programa de inventario para vender en MercadoLibre',
     descripcion: 'Inventario conectado a MercadoLibre: stock real, ventas por fuera, compras, reposición y la ganancia de cada venta después de comisión y envío.',
     h1: 'Inventario conectado a MercadoLibre, sin cuaderno ni Excel',
     bajada: 'Tu stock real, tus ventas de MercadoLibre y las de tienda o WhatsApp, tus compras y la ganancia de cada venta, al día y en un solo lugar.',
@@ -171,7 +171,7 @@ export const SOLUCIONES: Solucion[] = [
   {
     slug: 'pagos-mercadoenvios',
     nombre: 'Pagos MercadoEnvíos',
-    titulo: 'Pagos de MercadoEnvíos: comprobantes y guías sin entrar al portal',
+    titulo: 'Pagos de MercadoEnvíos sin entrar al portal',
     descripcion: 'Los pagos de MercadoEnvíos de tus ventas llegan solos con su comprobante, los verificas de corrido y las guías pasan a despachos.',
     h1: 'Pagos de MercadoEnvíos verificados en minutos',
     bajada: 'Los pagos y comprobantes de tus ventas llegan solos desde el portal de MercadoEnvíos. Los verificas uno tras otro y las guías pasan directo a despachos.',

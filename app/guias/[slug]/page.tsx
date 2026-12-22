@@ -14,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const g = guiaPorSlug((await params).slug)
   if (!g) return {}
-  return metaPublica({ titulo: g.titulo, descripcion: g.descripcion, ruta: `/guias/${g.slug}`, tipo: 'article' })
+  return metaPublica({ titulo: g.tituloSeo, descripcion: g.descripcion, ruta: `/guias/${g.slug}`, tipo: 'article' })
 }
 
 const fecha = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-VE', { day: 'numeric', month: 'long', year: 'numeric' })
