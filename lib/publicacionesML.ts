@@ -12,6 +12,7 @@ import type { Pool } from 'pg'
 import { mlFetch, ErrorML, tokenVigente, CuentaDemo, ML_API } from '@/lib/ml'
 import { componer, caracteresNoPermitidos, MAX_DESCRIPCION } from '@/lib/descripcionTexto'
 import { MENSAJE_FULL } from '@/lib/fullCO'
+import { cuentaDeVacaciones } from '@/lib/vacacionesML'
 import { plantillasDe, separacionDe, guardarSeparacion } from '@/lib/lotesPublicaciones'
 
 // ── Lo que devuelve ML ──
@@ -186,6 +187,14 @@ export async function guardarPublicacion(db: Pool, itemId: string, c: CambiosPub
   const body: Record<string, unknown> = {}
   const partes: string[] = []
   const antes: Record<string, unknown> = {}
+
+  // 22-12 Modo vacaciones (mig 235): ni activar ni subir stock (ML reactiva sola la agotada). No se guarda nada a medias.
+  const sube = (c.stock ?? 0) > (it.available_quantity ?? 0)
+    || !!c.variantes?.some(v => (v.stock ?? 0) > (it.variations?.find(x => x.id === v.id)?.available_quantity ?? 0))
+  if ((c.estado === 'active' && it.status !== 'active') || sube) {
+    const cerrada = await cuentaDeVacaciones(db, cuenta.id)
+    if (cerrada) return { ok: false, errores: [{ parte: 'publicacion', mensaje: cerrada }], guardado: [] }
+  }
 
   // 11-11: sin espacios de más (ver EditorPublicacion): solo cuenta un cambio de verdad.
   const normal = (t: string) => t.replace(/\s+/g, ' ').trim()

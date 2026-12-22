@@ -4,6 +4,7 @@ import { tieneModulo } from '@/lib/modulos'
 import type { Session } from 'next-auth'
 import { dbDeSesion } from '@/lib/session'
 import { puede, type Permiso } from '@/lib/permisos'
+import { puedeVacaciones } from '@/lib/colaPermisos'
 
 /** Sesión + conexión de la empresa para las rutas de Preguntas (módulo `preguntas`). `permiso`: lo que
  *  además hace falta (lib/permisos.ts; antes era "solo admin"). */
@@ -24,6 +25,16 @@ export async function sesionPublicaciones() {
   const s = await sesionPreguntas('editar_publicaciones')
   if ('error' in s) return s
   if (!tieneModulo(s.session.user, 'publicaciones')) {
+    return { error: NextResponse.json({ error: 'Tu empresa no tiene el módulo Publicaciones' }, { status: 403 }) } as const
+  }
+  return s
+}
+
+/** Modo vacaciones (22-12, mig 235): ver puedeVacaciones (lib/colaPermisos.ts). */
+export async function sesionVacaciones() {
+  const s = await sesionPreguntas('editar_publicaciones')
+  if ('error' in s) return s
+  if (!puedeVacaciones(s.session.user)) {
     return { error: NextResponse.json({ error: 'Tu empresa no tiene el módulo Publicaciones' }, { status: 403 }) } as const
   }
   return s

@@ -875,6 +875,15 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
     activa. Pausada desde aquí queda «pausada a mano» (el stock automático no la reactiva). Para varias: elígelas y
     abajo **Pausar** o **Activar** (van por la cola, con el avance abajo a la derecha y en Historial de tareas; las que ya estaban así no se tocan; solo se activan las
     que tienen stock en ML).
+  - **Modo vacaciones** (botón arriba, junto a los filtros; Venezuela y Colombia; permiso **Publicaciones**): pausa de una
+    vez **todas las publicaciones activas** de las cuentas que elijas y recuerda cuáles eran. Al volver se reactivan **solo
+    esas**; las que ya estaban pausadas siguen pausadas. Tú decides cómo volver: **a mano** («Reactivar ahora», cuando
+    quieras) o **en una fecha y hora** (se puede poner, cambiar o quitar mientras dura; hora de tu país). Mientras dura sale un aviso
+    amarillo por cuenta con desde cuándo, cuántas hay pausadas y cuándo vuelve. Durante ese tiempo el sistema no activa ni
+    sube el stock de ninguna publicación de esa cuenta (ni con Igualar, Cambiar stock o Activar): lo dice en pantalla. Va por la cola,
+    unas 60 por minuto. Lo que no se pudo pausar o activar (sin stock, en revisión…) sale con su motivo en **Ver cuáles** y se repite
+    con **Reintentar**. MercadoLibre no deja responder preguntas en publicaciones pausadas: responde las pendientes antes. Las ventas ya hechas
+    siguen igual. Si tu empresa no tiene Mis publicaciones, el botón está en **Stock vs inventario**.
   - **Para activar** (filtro, con Inventario): las publicaciones que tienen con qué venderse y no lo están — vinculadas
     a un producto con inventario y **pausadas**, **en 0**, con **alguna variante en 0** cuyo producto sí tiene (llegaron unas
     variantes y otras no), o **recién llegadas** (su producto recibió mercancía en los últimos 14 días). Primero las

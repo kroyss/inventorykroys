@@ -266,7 +266,16 @@ async function procesarStock(db: Pool, l: { tipo: string; parametros: Record<str
   const { registrarUso } = await import('@/lib/usoAcciones')
   if (l.tipo === 'estado') {
     const estado = l.parametros.estado === 'active' ? 'active' : 'paused'
-    const r = await cambiarEstadoML(db, it.item_id, estado, { usuarioId: l.user_id, motivo: (l.parametros.motivo as string | undefined) || null })
+    // 22-12 Modo vacaciones (mig 235): la cuenta sale de la foto y el resultado se anota en ella.
+    const vac = Number(l.parametros.vacaciones) || null
+    const { rows: [v] } = vac ? await db.query(`SELECT conexion_id FROM ml_vacaciones WHERE id = $1`, [vac]) : { rows: [] }
+    const r = await cambiarEstadoML(db, it.item_id, estado, { usuarioId: l.user_id, motivo: (l.parametros.motivo as string | undefined) || null,
+      conexionId: v?.conexion_id, vacaciones: !!vac })
+    // 429 = ML pidió esperar: vuelve a la cola, todavía no es un resultado.
+    if (vac && (r.ok || !/\b429\b|too many requests/i.test(r.error ?? ''))) {
+      const { anotarVacaciones } = await import('@/lib/vacacionesML')
+      await anotarVacaciones(db, vac, it.item_id, estado, r)
+    }
     if (r.ok) await registrarUso(db, 'stock', 1)
     return r.ok ? ['ok', null] : ['error', r.error ?? 'No se pudo']
   }

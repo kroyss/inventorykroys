@@ -14,6 +14,7 @@ import { huecoVariasUnidades, type HuecoUnidades } from '@/lib/mlShipping'
 import { leerTablasEnvio } from '@/lib/mlShippingDb'
 import { sinEnteraVieja } from '@/lib/vinculoEntero'
 import { publicacionEnFull, ponerStockDeposito } from '@/lib/fullCO'
+import { cuentaDeVacaciones } from '@/lib/vacacionesML'
 
 interface ItemML {
   id: string; title: string; status: string; sub_status?: string[]; available_quantity: number; thumbnail?: string
@@ -126,10 +127,14 @@ export async function registrarCambioStock(db: Pick<Pool, 'query'>, r: {
 /** Pausa o activa una publicación ENTERA en ML (16-11, Stock en ML; ML no pausa variantes sueltas). Pausar deja la marca
  *  «pausada a mano» (mig 181): Igualar no la reactiva sola. Activar exige stock en ML y borra la marca. Queda registrado. */
 export async function cambiarEstadoML(db: Pool, item: string, estado: 'active' | 'paused',
-  opc: { usuarioId: number | null; motivo?: string | null }): Promise<Resultado> {
+  // conexionId: ya se sabe la cuenta (Modo vacaciones lee de ML: puede traer una que el catálogo todavía no tiene).
+  // vacaciones: es la vuelta del Modo vacaciones, la única que puede activar mientras la cuenta está de vacaciones.
+  opc: { usuarioId: number | null; motivo?: string | null; conexionId?: number; vacaciones?: boolean }): Promise<Resultado> {
   const base = { item_id: item, variante_id: null }
-  const conexionId = await conexionDeItem(db, item)
+  const conexionId = opc.conexionId ?? await conexionDeItem(db, item)
   if (!conexionId) return { ...base, ok: false, error: 'No se encontró en tus cuentas de MercadoLibre' }
+  const cerrada = estado === 'active' && !opc.vacaciones ? await cuentaDeVacaciones(db, conexionId) : null
+  if (cerrada) return { ...base, ok: false, error: cerrada }
   const demo = await esDemo(db)
   let antes: PubStock | null = null
   if (!demo) {
@@ -174,6 +179,11 @@ export async function aplicarCambio(db: Pool, c: Cambio, opc: { reactivar: boole
   let antes: PubStock | null = null
   try { antes = demo ? null : await leerPublicacion(db, conexionId, c.item_id) } catch { /* se intenta igual */ }
   const disponibleAntes = !antes ? null : c.variante_id ? antes.variantes.find(v => v.id === c.variante_id)?.disponible ?? null : antes.disponible
+  // Modo vacaciones (mig 235): ni activar ni subir el stock (con stock nuevo ML reactiva sola la agotada). Bajarlo sí.
+  if (opc.reactivar || (c.cantidad ?? 0) > (disponibleAntes ?? 0)) {
+    const cerrada = await cuentaDeVacaciones(db, conexionId)
+    if (cerrada) return { ...base, ok: false, error: cerrada }
+  }
   let error: string | undefined
   let reactivada = false
   let despues: PubStock | null = null

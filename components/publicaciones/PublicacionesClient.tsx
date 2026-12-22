@@ -8,6 +8,7 @@ import { VistoNuevo } from '@/components/ui/Nuevo'
 import PendientesPreparar from '@/components/productos/PendientesPreparar'
 import { pestanasML } from '@/components/productos/PublicacionesMLTabs'
 import CambiarStock from '@/components/preguntas/CambiarStock'
+import ModoVacaciones from '@/components/publicaciones/ModoVacaciones'
 import { useAlActualizar } from '@/lib/useAlActualizar'
 import { avisoNoEncontrados } from '@/lib/listaCodigos'
 
@@ -104,6 +105,7 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
         {vinc && <Link href={vinc.href} className="btn-secondary !px-3 !py-2" title="Unir cada publicación o variante con su producto">Vincular<PendientesPreparar de="sinVincular" /></Link>}
         {envios && <Link href={envios.href} className="btn-secondary !px-3 !py-2" title="Pesos de los productos y el envío gratis de MercadoEnvíos">Pesos y envío gratis<PendientesPreparar de="sinPeso" /></Link>}
         <Link href="/publicaciones/textos" className="btn-secondary !px-3 !py-2"><svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.7}><path d="M5 3h7l3 3v11H5z M8 9h5 M8 12h5" strokeLinecap="round" strokeLinejoin="round" /></svg>Textos de descripción</Link>
+        <ModoVacaciones onCambio={() => setRecarga(n => n + 1)} />
       </div>
       {r && Object.values(r.avisos ?? {}).some(n => (n ?? 0) > 0) && (
         <FilterPills value={aviso} onChange={v => { setAviso(v); setPagina(1); limpiar() }} options={[

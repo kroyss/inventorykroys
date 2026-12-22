@@ -1,0 +1,95 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+import { sesionVacaciones } from '@/lib/preguntasSesion'
+import { apiError } from '@/lib/apiError'
+import { activasDe, cerrarVacaciones, iniciarVacaciones, reintentarVacaciones, volverVacaciones } from '@/lib/vacacionesML'
+
+// Modo vacaciones (22-12, mig 235, lib/vacacionesML.ts). Permiso: editar publicaciones.
+//   GET  → cada cuenta conectada (activas según el catálogo, preguntas sin responder) y sus vacaciones en curso o
+//          recién terminadas sin ver, con lo que no se pudo. Todas las cuentas, también las ocultas con los ojos.
+//   POST → iniciar · volver · programar (poner, cambiar o quitar la fecha) · reintentar · visto
+const HORA = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, 'Fecha no válida')
+const id = z.number().int().positive()
+const Body = z.discriminatedUnion('accion', [
+  z.object({ accion: z.literal('iniciar'), cuentas: z.array(id).min(1, 'Elige al menos una cuenta').max(50), regreso: HORA.nullable() }),
+  z.object({ accion: z.literal('volver'), id }),
+  z.object({ accion: z.literal('programar'), id, regreso: HORA.nullable() }),
+  z.object({ accion: z.literal('reintentar'), id }),
+  z.object({ accion: z.literal('visto'), id }),
+])
+
+export async function GET() {
+  const s = await sesionVacaciones()
+  if ('error' in s) return s.error
+  try {
+    await cerrarVacaciones(s.db)
+    const { rows: cuentas } = await s.db.query(
+      `SELECT k.id, k.nickname,
+              (SELECT COUNT(*)::int FROM ml_catalogo c WHERE c.conexion_id = k.id AND c.estado = 'active') AS activas,
+              (SELECT COUNT(*)::int FROM ml_preguntas q WHERE q.conexion_id = k.id AND q.estado = 'UNANSWERED') AS preguntas
+       FROM ml_conexiones k WHERE k.estado = 'activa' ORDER BY k.nickname`)
+    const { rows: vacaciones } = await s.db.query(
+      `SELECT v.id, v.conexion_id, v.cuenta, v.estado, v.inicio_at, v.regreso_at, v.vuelta_at, v.fin_at,
+              to_char(v.regreso_at, 'YYYY-MM-DD"T"HH24:MI') AS regreso, (v.vuelta_at IS NOT NULL AND v.vuelta_por IS NULL) AS volvio_sola,
+              COALESCE(u.full_name, u.username) AS por, x.*
+       FROM ml_vacaciones v LEFT JOIN users u ON u.id = v.inicio_por
+       CROSS JOIN LATERAL (
+         SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE i.estado = 'pendiente')::int AS pendientes,
+                COUNT(*) FILTER (WHERE i.estado = 'pausada')::int AS pausadas, COUNT(*) FILTER (WHERE i.estado = 'volviendo')::int AS volviendo,
+                COUNT(*) FILTER (WHERE i.estado = 'reactivada')::int AS reactivadas, COUNT(*) FILTER (WHERE i.estado = 'sin_pausar')::int AS sin_pausar,
+                COUNT(*) FILTER (WHERE i.estado IN ('no_pausada', 'no_reactivada'))::int AS fallidas
+         FROM ml_vacaciones_items i WHERE i.vacacion_id = v.id) x
+       WHERE v.estado <> 'terminada' OR v.visto_at IS NULL ORDER BY v.cuenta, v.id`)
+    const { rows: problemas } = vacaciones.length ? await s.db.query(
+      `SELECT i.vacacion_id, i.item_id, i.mensaje, c.titulo FROM ml_vacaciones_items i LEFT JOIN ml_catalogo c ON c.item_id = i.item_id
+       WHERE i.vacacion_id = ANY($1::int[]) AND i.estado IN ('no_pausada', 'no_reactivada') ORDER BY i.vacacion_id, c.titulo LIMIT 500`,
+      [vacaciones.map(v => v.id)]) : { rows: [] }
+    return NextResponse.json({ cuentas, vacaciones: vacaciones.map(v => ({ ...v, problemas: problemas.filter(p => p.vacacion_id === v.id) })) })
+  } catch (err) { return apiError(err) }
+}
+
+export async function POST(req: NextRequest) {
+  const s = await sesionVacaciones()
+  if ('error' in s) return s.error
+  const p = Body.safeParse(await req.json().catch(() => null))
+  if (!p.success) return NextResponse.json({ error: p.error.issues[0]?.message ?? 'Datos inválidos' }, { status: 400 })
+  const b = p.data
+  const usuario = Number(s.session.user.id) || null
+  try {
+    if ((b.accion === 'iniciar' || b.accion === 'programar') && b.regreso) {
+      const { rows: [f] } = await s.db.query(`SELECT $1::timestamp::timestamptz > NOW() + INTERVAL '5 minutes' AS ok`, [b.regreso])
+      if (!f.ok) return NextResponse.json({ error: 'La fecha de regreso tiene que ser futura' }, { status: 400 })
+    }
+    if (b.accion === 'iniciar') {
+      const { rows: cuentas } = await s.db.query(
+        `SELECT k.id, k.nickname, k.ml_user_id, EXISTS (SELECT 1 FROM ml_vacaciones v WHERE v.conexion_id = k.id AND v.estado <> 'terminada') AS ya
+         FROM ml_conexiones k WHERE k.id = ANY($1::int[]) AND k.estado = 'activa' ORDER BY k.nickname`, [b.cuentas])
+      const hechas: { cuenta: string; total: number }[] = [], errores: { cuenta: string; error: string }[] = []
+      for (const c of cuentas) {
+        if (c.ya) { errores.push({ cuenta: c.nickname, error: 'Ya está en modo vacaciones o volviendo' }); continue }
+        try {
+          const items = await activasDe(s.db, c.id, c.ml_user_id)
+          if (!items.length) { errores.push({ cuenta: c.nickname, error: 'No tiene publicaciones activas' }); continue }
+          hechas.push({ cuenta: c.nickname, total: (await iniciarVacaciones(s.db, c, items, b.regreso, usuario)).total })
+        } catch (e) {
+          console.error('[vacaciones iniciar]', c.nickname, e)
+          errores.push({ cuenta: c.nickname, error: (e as { code?: string }).code === '23505' ? 'Ya está en modo vacaciones o volviendo'
+            : 'MercadoLibre no dejó leer sus publicaciones: no se pausó nada. Prueba de nuevo o reconecta la cuenta' })
+        }
+      }
+      if (cuentas.length < new Set(b.cuentas).size) errores.push({ cuenta: 'Otra cuenta', error: 'Ya no está conectada' })
+      return NextResponse.json({ hechas, errores })
+    }
+    if (b.accion === 'programar') {
+      const { rowCount } = await s.db.query(
+        `UPDATE ml_vacaciones SET regreso_at = $2::timestamp::timestamptz WHERE id = $1 AND estado = 'activa'`, [b.id, b.regreso])
+      return rowCount ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'Estas vacaciones ya terminaron o ya se están reactivando' }, { status: 409 })
+    }
+    if (b.accion === 'visto') {
+      await s.db.query(`UPDATE ml_vacaciones SET visto_at = NOW() WHERE id = $1 AND estado = 'terminada'`, [b.id])
+      return NextResponse.json({ ok: true })
+    }
+    const r = b.accion === 'volver' ? await volverVacaciones(s.db, b.id, usuario) : await reintentarVacaciones(s.db, b.id, usuario)
+    return 'error' in r ? NextResponse.json({ error: r.error }, { status: 409 }) : NextResponse.json(r)
+  } catch (err) { return apiError(err) }
+}

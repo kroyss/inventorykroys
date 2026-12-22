@@ -5,6 +5,11 @@ import { tieneModulo } from '@/lib/modulos'
 
 type Usuario = { role?: import('@/lib/types').UserRole; permisos?: string[]; modulos?: string[]; country?: string } | null | undefined
 
+/** Modo vacaciones (22-12, mig 235): el permiso de editar publicaciones, con el módulo Publicaciones o, si la empresa no lo
+ *  tiene (SolucionesMC CO), con Inventario: ahí el botón sale en Stock vs inventario. */
+export const puedeVacaciones = (u: Usuario) =>
+  tieneModulo(u, 'preguntas') && (tieneModulo(u, 'publicaciones') || tieneModulo(u, 'inventario')) && puede(u, 'editar_publicaciones')
+
 export function tiposPermitidos(u: Usuario): string[] {
   const t: string[] = []
   if (tieneModulo(u, 'publicaciones') && tieneModulo(u, 'preguntas') && puede(u, 'editar_publicaciones')) t.push('descripcion', 'precio', 'leer', 'estado')   // 18-11: pausar/activar desde Mis publicaciones

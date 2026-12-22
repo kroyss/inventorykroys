@@ -40,6 +40,11 @@ export const BOTONES_USO: Record<string, string> = {
   pago_invalido: 'Por confirmar: Pago inválido',
   usuarios_guardar_permisos: 'Usuarios: Guardar permisos',
   despml_bajar: 'Despachos ML: Bajar etiquetas',
+  vacaciones_abrir: 'Modo vacaciones: abrir',
+  vacaciones_empezar: 'Modo vacaciones: Pausar todo',
+  vacaciones_volver: 'Modo vacaciones: Reactivar ahora',
+  vacaciones_programar: 'Modo vacaciones: programar o cambiar el regreso',
+  vacaciones_reintentar: 'Modo vacaciones: Reintentar las que fallaron',
 }
 
 /** Automatizaciones que anotan con anotarAuto (lib/uso.ts). Una nueva se agrega aquí (sin nombre sale su clave). */
@@ -56,6 +61,7 @@ export const AUTOMATICAS_USO: Record<string, string> = {
   tasas_cron: 'Actualización automática de tasas',
   alertas_errores: 'Alerta por Telegram de errores graves',
   cola_ml: 'Cola de tareas hacia MercadoLibre',
+  vacaciones_volver: 'Modo vacaciones: vuelta programada',
   correos: 'Correos a usuarios (cola)',
   pedir_calificacion_lote: 'Pedir calificación: envío de varias (Enviar las N)',
 }

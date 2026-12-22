@@ -14,6 +14,7 @@ import { conEmpresa, dbGlobal } from '@/lib/db'
 import { tokenVigente } from '@/lib/ml'
 import { procesarItemLote } from '@/lib/lotesPublicaciones'
 import { procesarItemPromocion } from '@/lib/promocionesCola'
+import { revisarVacaciones } from '@/lib/vacacionesML'
 import type { Country } from '@/lib/types'
 
 export const POR_MINUTO = 60
@@ -52,6 +53,7 @@ async function pasada() {
   const grupos: { e: number; country: Country; con: number | null; n: number; cupo: number }[] = []
   for (const e of empresas) {
     const { rows } = await conEmpresa(e.id, e.country, async db => {
+      await revisarVacaciones(db, e.id)   // Modo vacaciones (mig 235): vueltas programadas que ya tocan
       // Las que quedaron "procesando" por un corte (deploy): vuelven. Las de promoción, primero a COMPROBAR (pudieron entrar).
       await db.query(
         `UPDATE ml_pub_lote_items i SET estado = 'pendiente', tomado_at = NULL,

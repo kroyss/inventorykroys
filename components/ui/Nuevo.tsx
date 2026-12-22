@@ -49,6 +49,8 @@ export const NUEVOS = {
   rastreo_mensajes: '2027-01-16',
   // 18-12 (mig. 229): Despachos → «Pasar lista» (hasta el primer clic).
   pasar_lista: '2027-01-18',
+  // 22-12 (mig. 235): Publicaciones → Modo vacaciones (hasta el primer clic).
+  modo_vacaciones: '2027-01-22',
 } as const
 export type ClaveNuevo = keyof typeof NUEVOS
 

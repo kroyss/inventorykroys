@@ -31,7 +31,7 @@ export const MODULOS_CAT: Record<string, ModuloCat> = {
   mensajes:       { nombre: 'Mensajes', producto: 'automatizaciones', rutas: ['/mensajes', '/chats'], autos: ['mensajes_ia', 'pedir_calificacion_lote'] },
   calificaciones: { nombre: 'Calificaciones', producto: 'automatizaciones', rutas: ['/calificaciones', '/reputacion'], autos: ['calificaciones_auto', 'no_concretadas_auto'] },
   mi_ia:          { nombre: 'Mi IA', producto: 'automatizaciones', rutas: ['/mi-ia'] },
-  stock:          { nombre: 'Stock', producto: 'automatizaciones', rutas: ['/alertas-stock', '/publicaciones'], autos: ['promociones', 'stock'] },
+  stock:          { nombre: 'Stock', producto: 'automatizaciones', rutas: ['/alertas-stock', '/publicaciones'], autos: ['promociones', 'stock', 'vacaciones_volver'] },
   cuentas_ml:     { nombre: 'Cuentas de ML', producto: 'automatizaciones', rutas: ['/cuentas-ml'] },
   avisos:         { nombre: 'Avisos y Telegram', producto: 'automatizaciones', rutas: ['/mis-avisos'], autos: ['avisos_telegram', 'aviso_ml_venta'] },
   // ── Inventario básico ──
