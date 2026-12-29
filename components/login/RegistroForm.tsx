@@ -298,6 +298,7 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
               {loading ? 'Creando tu cuenta…' : 'Empezar mi prueba gratis'}
             </button>
             <p className="lg:hidden text-center text-xs text-neutral-500">Sin tarjeta · {CREDITOS_PRUEBA} créditos de IA para probar · los 15 días corren desde que te registras.</p>
+            <div className="text-center lg:hidden"><SelloMeta /></div>
             <LineaLegal accion="Al crear tu cuenta" className="text-center" />
           </form>
 

@@ -3,6 +3,7 @@ import { signIn } from 'next-auth/react'
 import { CUENTA_VENCIDA, RADAR_URL, SOLO_RADAR, TELEGRAM_SOPORTE, textoCuentaPausada } from '@/lib/cuenta'
 import { useState, FormEvent, KeyboardEvent } from 'react'
 
+import { SelloMeta } from '@/components/publico/SelloMeta'
 import type { Marca } from '@/lib/marca'
 
 // Formulario de entrada. La marca (logo, nombre) llega del servidor: app/login/page.tsx.
@@ -109,6 +110,7 @@ export default function LoginForm({ marca }: { marca: Marca }) {
               </li>
             ))}
           </ul>
+          {marca.id === 'ecd' && <SelloMeta oscuro className="mt-9" />}
         </div>
 
         <p className="relative hidden lg:block text-xs text-neutral-500">
@@ -124,6 +126,7 @@ export default function LoginForm({ marca }: { marca: Marca }) {
         <p className="relative mt-1 text-xl font-semibold leading-snug tracking-tight">
           Tu negocio en MercadoLibre, <span className="text-lime-400">bajo control.</span>
         </p>
+        {marca.id === 'ecd' && <SelloMeta oscuro className="relative mt-2" />}
       </header>
 
       {/* Formulario */}

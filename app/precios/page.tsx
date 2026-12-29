@@ -5,6 +5,7 @@ import { currentDate } from '@/lib/tz'
 import {
   precioRadarMes, CREDITOS_PRUEBA, CUENTA_EXTRA, CUENTAS_INCLUIDAS, ESCALONES, PRECIO_DESDE, RADAR_PRO, RECARGA_IA, RECARGAS_IA,
 } from '@/lib/planes'
+import { SelloMeta } from '@/components/publico/SelloMeta'
 import PlanesPorVentas from '@/components/publico/PlanesPorVentas'
 import { metaPublica, JsonLd, ldPreguntas, APP, SITIO, NOMBRE } from '@/lib/seo'
 
@@ -94,6 +95,7 @@ export default async function PreciosPage() {
             </a>
           </div>
           <p className="mt-3 text-sm text-neutral-400">Incluye {CREDITOS_PRUEBA} créditos de IA. Sin tarjeta.</p>
+          <SelloMeta oscuro className="mt-4" />
         </div>
       </section>
 
