@@ -108,9 +108,10 @@ export default function VerComprobante({ pagoId, venta, datos, verificar, onCerr
             <p className="text-xs text-neutral-500">{verificar.aviso}</p>
             <div className="flex shrink-0 gap-2">
               <button type="button" data-uso="pago_correcto_comprobante" onClick={() => marcar('valido')} disabled={verificar.haciendo}
-                className="btn-primary flex-1 whitespace-nowrap text-sm sm:flex-none">{verificar.haciendo ? 'Guardando…' : '✓ Pago correcto'}</button>
+                className="btn-primary flex-1 whitespace-nowrap text-sm sm:flex-none">{verificar.haciendo ? 'Guardando…' : '✓ Correcto'}</button>
               <button type="button" data-uso="pago_invalido_comprobante" onClick={() => marcar('invalido')} disabled={verificar.haciendo}
                 className="btn-secondary flex-1 whitespace-nowrap text-sm text-red-700 sm:flex-none">✗ Inválido</button>
+              <button type="button" onClick={onCerrar} className="btn-ghost flex-1 whitespace-nowrap text-sm sm:flex-none">Cerrar</button>
             </div>
           </div>
         )}

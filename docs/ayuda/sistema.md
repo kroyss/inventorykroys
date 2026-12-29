@@ -1121,8 +1121,8 @@ cuenta, descargar programa, extensión, conectar o desconectar PCs. La **ⓘ** j
 
 **Aprobar desde el comprobante (29-12-2026):** en la lista, al tocar **Comprobante** de un pago sin verificar se abre la
 imagen con los datos de la venta (comprador, producto, color o talla, cantidad, si pagó de menos o de más y lo que
-escribió el comprador) y abajo **✓ Pago correcto** / **✗ Inválido**: hacen lo mismo que los de la fila, sin cerrar la
-ventana primero. Solo aprueban el pago: con inventario todavía falta **Registrar venta**. Para solo mirar, cierra con ✕.
+escribió el comprador) y abajo **✓ Correcto** / **✗ Inválido** / **Cerrar**: los dos primeros hacen lo mismo que «✓ Pago correcto» y
+«✗ Inválido» de la fila, sin cerrar la ventana primero. Solo aprueban el pago: con inventario todavía falta **Registrar venta**. Para solo mirar, toca **Cerrar**.
 Si te equivocas, en la lista está **deshacer**.
 
 **Cómo funciona:** un programa en tu PC (Windows) trae tus pagos y guías usando tu Google Chrome, con tu sesión de
