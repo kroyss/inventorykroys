@@ -159,8 +159,12 @@ está: **verde** todo al día, **amarillo** algo viejo. Abre un panel con cada c
   Básico; tus datos (productos, movimientos) se guardan 60 días: si pasas a Completo en ese tiempo, vuelve todo. **Si tu
   plan vence durante la prueba** y no lo renuevas, se pausa toda la cuenta como siempre (datos guardados); si lo
   renuevas, la prueba sigue hasta su fecha, o renuévalo directamente en Completo para quedarte con Inventario. **En tu
-  prueba gratis de la cuenta**, la de Inventario va gratis hasta el mismo día que vence tu prueba; al pagar con
-  Inventario prendido, Mi plan te sugiere Completo.
+  prueba gratis de la cuenta**, la de Inventario va gratis hasta el mismo día que vence tu prueba. Al pagar, **Mi plan
+  te propone el plan según lo que usaste**: si usaste el Inventario Completo (productos cargados y, además, una venta registrada o
+  movimientos de stock en 3 días distintos), **Completo**, con **Ver Automatizaciones** si quieres pagar menos; si no lo usaste,
+  **Automatizaciones** (trae el Inventario Básico), con una nota que dice cuánto más cuesta seguir con el Completo y el botón
+  **Elegir Completo**. Siempre puedes escoger otro en **Cambiar plan**. Si pagas un plan sin Inventario Completo, este se
+  apaga al terminar tu prueba y tus datos se guardan 60 días.
 - **Cuenta solo del Radar:** si te registraste desde radar.elcomerciantedigital.com, tu cuenta entra solo al
   Radar; si intentas entrar al Sistema te lo indica. Para usar el Sistema, escríbenos.
 - **Radar mensual (solo Radar):** el registro del Radar está siempre abierto. Desde el 18-11-2026 el registro invita a **probarlo

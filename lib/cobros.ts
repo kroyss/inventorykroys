@@ -22,6 +22,7 @@ import { ORGANIZACION_PLATAFORMA } from '@/lib/empresa'
 import { estadoEfectivo, type EstadoCuenta } from '@/lib/cuenta'
 import { CUENTAS_INCLUIDAS, CUENTA_EXTRA, CUOTAS_IA, ESCALONES, MODULOS_CONTROLADOS, MODULOS_PLAN, PLANES, PLANES_PROXIMAMENTE, RADAR_PRO, RECARGAS_IA, creditosMejora, creditosPago, descuentoPlan, montoPlan, planConRadar, precioRadarMes, sumarMeses, type Plan } from '@/lib/planes'
 import { soloRadar } from '@/lib/modulos'
+import { usoInventario, type PruebaInventario } from '@/lib/usoInventario'
 import { currentDate } from '@/lib/tz'
 import { UPLOAD_DIR } from '@/lib/uploads'
 import { chatsDuenoPlataforma } from '@/lib/registro'
@@ -209,6 +210,8 @@ export interface SituacionPlan {
   disponibles: Plan['id'][]
   /** Fin de su prueba de Inventario (YYYY-MM-DD) o null. */
   inventarioPruebaHasta: string | null
+  /** 29-12: sin plan todavía y con Inventario Completo en su prueba: ¿lo usó? (decide el plan que se propone). null = no aplica. */
+  inventarioPrueba: PruebaInventario | null
   /** 09-11 (mig. 159): la organización tiene SOLO el Radar (se registró en el Radar): Mi plan ofrece el Radar mensual. */
   soloRadar: boolean
   /** Radar mensual: hasta cuándo lo tiene y lo que costaría 1 mes pagado hoy (a continuación del vigente). */
@@ -234,8 +237,11 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
   const hoy = currentDate()
   const estado = estadoEfectivo(o.estado, o.prueba_hasta, hoy)
   const conPlan = !!o.plan && o.escalon != null
-  const [{ vMes, vAnt, cuentas, conectadas }, tasa, datos, { rows: cobros }] = await Promise.all([
-    ventasOrganizacion(orgId), tasaBCV(), leerDatosCobro(),
+  // 29-12 (el dueño): quien probó Inventario sin usarlo no debe ver el precio de Completo de entrada (lib/usoInventario.ts).
+  // También con la prueba ya vencida (el módulo se apagó, pero sus datos siguen guardados).
+  const probo = !conPlan && !o.solo_radar && (!!o.con_inventario || !!o.inventario_prueba_hasta)
+  const [{ vMes, vAnt, cuentas, conectadas }, tasa, datos, inventarioPrueba, { rows: cobros }] = await Promise.all([
+    ventasOrganizacion(orgId), tasaBCV(), leerDatosCobro(), probo ? usoInventario(orgId) : null,
     dbGlobal().query(`${SELECT_COBRO} WHERE k.organizacion_id = $1 ORDER BY k.creado_at DESC LIMIT 12`, [orgId]),
   ])
   const { rows: [emp] } = await dbGlobal().query(`SELECT id, country FROM empresas WHERE organizacion_id = $1 ORDER BY id LIMIT 1`, [orgId])
@@ -254,12 +260,12 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
   // 21-11 (mig. 193): con un plan en «Próximamente», igual lo puede contratar quien tiene la oferta de Inventario, su prueba o ya lo paga.
   const conCompleto = !!o.inventario_oferta || !!o.inventario_prueba_hasta || o.plan === 'completo'
   const disponibles = PLANES.map(p => p.id).filter(id => !PLANES_PROXIMAMENTE.includes(id) || (id === 'completo' && conCompleto))
-  // 30-11 (el dueño): sin plan (en prueba) y usando Inventario (su prueba de Inventario o dado a mano) → se le sugiere
-  // Completo, que es lo que tiene prendido; si no, Automatizaciones como siempre.
+  // 30-11 (el dueño): sin plan (en prueba) y con Inventario → Completo. 29-12: solo si de verdad lo USÓ; si no,
+  // Automatizaciones, y Mi plan aclara que en la prueba también tiene el Completo.
   // 07-12 (mig. 213): en Esencial con la prueba de Automatizaciones en curso → se le sugiere Automatizaciones.
   const planSugerido = (o.autom_prueba && o.plan === 'esencial' ? 'automatizaciones'
     : conPlan && disponibles.includes(o.plan) ? o.plan
-    : !conPlan && o.con_inventario && disponibles.includes('completo') ? 'completo' : 'automatizaciones') as Plan['id']
+    : inventarioPrueba === 'usado' && disponibles.includes('completo') ? 'completo' : 'automatizaciones') as Plan['id']
   const activo = estado === 'activo' && conPlan && !!o.plan_hasta && o.plan_hasta >= hoy
   const proDesde = o.radar_pro_hasta && o.radar_pro_hasta >= hoy ? o.radar_pro_hasta : hoy
   const inicioPlan = [o.plan_hasta, o.estado === 'prueba' ? o.prueba_hasta : null, hoy]
@@ -280,7 +286,7 @@ export async function situacionPlan(orgId: number): Promise<SituacionPlan> {
     radarPro: { precio: RADAR_PRO.precio, regalo: !o.radar_pro_hasta },
     radarProCompra: activo && planConRadar(o.plan) ? { precio: RADAR_PRO.precio, desde: proDesde, hasta: sumarMeses(proDesde, 1) } : null,
     mejoras: activo ? disponibles.map(id => mejoraDesde(o, id, hoy)).filter((m): m is Mejora => !!m) : [],
-    disponibles, inventarioPruebaHasta: o.inventario_prueba_hasta ?? null,
+    disponibles, inventarioPruebaHasta: o.inventario_prueba_hasta ?? null, inventarioPrueba,
     inicioPlan,
     soloRadar: !!o.solo_radar,
     radarMes: radarMesDe(o.radar_mes_hasta, hoy),
@@ -490,6 +496,14 @@ async function modulosDelPlan(client: PoolClient, org: number, plan: Plan['id'])
     `UPDATE empresas e SET modulos = array_remove(e.modulos, 'inventario') FROM organizaciones o
      WHERE e.organizacion_id = $1 AND o.id = $1 AND NOT o.interna AND 'inventario' = ANY(e.modulos)
        AND EXISTS (SELECT 1 FROM organizacion_pagos p WHERE p.organizacion_id = $1 AND p.plan = 'completo')`, [org])
+  // 29-12 (el dueño): Inventario dado a mano DURANTE la prueba de la cuenta y su primer plan no es Completo → termina con
+  // la prueba, como la de los demás (antes se lo quedaba gratis). Lo apaga vencerPruebasInventario; datos guardados 60 días.
+  if (plan !== 'completo') await client.query(
+    `UPDATE organizaciones o SET inventario_prueba_desde = COALESCE(o.inventario_prueba_desde, (NOW() AT TIME ZONE 'America/Caracas')::date),
+       inventario_prueba_hasta = o.prueba_hasta
+     WHERE o.id = $1 AND NOT o.interna AND o.inventario_prueba_hasta IS NULL AND o.prueba_hasta IS NOT NULL
+       AND EXISTS (SELECT 1 FROM empresas e WHERE e.organizacion_id = o.id AND 'inventario' = ANY(e.modulos))
+       AND NOT EXISTS (SELECT 1 FROM organizacion_pagos p WHERE p.organizacion_id = o.id AND p.tipo = 'plan')`, [org])
 }
 
 const textoCuota = (n: number, hasta: string) =>

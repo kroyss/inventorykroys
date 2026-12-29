@@ -132,14 +132,17 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
   const op = s.opciones.find(o => o.id === plan) ?? s.opciones[0]
   // 15-11 (el dueño): qué cambia al mover el plan, contra su plan o, sin plan (prueba o prueba vencida), contra la prueba
   // = Automatizaciones. Baja → «dejas de tener» (ámbar); sube → «ganas» (verde); su plan → invitación al siguiente.
-  // 30-11: en prueba con Inventario prendido la base es Completo (lo que está usando): bajar a Automatizaciones avisa
-  // «dejas de tener Inventario».
+  // 30-11: en prueba usando Inventario la base es Completo: bajar a Automatizaciones avisa «dejas de tener Inventario».
+  // 29-12 (el dueño): si lo tiene pero NO lo usó, la base es Automatizaciones y una nota tranquila lo aclara (sin ámbar).
   const base = (s.plan ?? s.planSugerido) as string
   const pierde = pierdeAlBajar(base, op.id)
   const gana = ganaAlSubir(base, op.id)
-  const sig = op.id === base ? planSiguiente(base, s.disponibles) : null
+  // La nota de la prueba reemplaza a «¿Pasas a Completo?» (dirían lo mismo).
+  const sinUsar = s.inventarioPrueba === 'sin_usar'
+  const sig = op.id === base && !sinUsar ? planSiguiente(base, s.disponibles) : null
   const opSig = sig ? s.opciones.find(o => o.id === sig) : undefined
   const opBase = s.opciones.find(o => o.id === base)
+  const opCompleto = s.opciones.find(o => o.id === 'completo'), opAutom = s.opciones.find(o => o.id === 'automatizaciones')
   const mej = s.mejoras.find(m => m.plan === mejora) ?? s.mejoras[0]
   // 09-11 (mig. 157): recargas de créditos de IA, en prueba o con plan activo.
   const puedeRecargar = s.estado !== 'vencido'
@@ -228,7 +231,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
         {s.inventarioPruebaHasta && s.plan !== 'completo' && s.inventarioPruebaHasta >= hoyLocal() && (
           <span className="basis-full text-xs text-sky-900">
             📦 Prueba de Inventario hasta el <b>{ddmm(s.inventarioPruebaHasta)}</b>.
-            {s.mejoras.some(m => m.plan === 'completo') ? ' Para seguir con él, «Mejorar mi plan» → Completo: pagas desde que termina la prueba.' : ' Para seguir con él, renueva tu plan en Completo.'}
+            {s.mejoras.some(m => m.plan === 'completo') ? ' Para seguir con él, «Mejorar mi plan» → Completo: pagas desde que termina la prueba.' : s.plan ? ' Para seguir con él, renueva tu plan en Completo.' : ''}
           </span>
         )}
       </section>
@@ -416,10 +419,31 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
             {gana.length > 0 && (
               <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-sm font-semibold text-emerald-900">Con {op.nombre} ganas:</p>
+                  <p className="text-sm font-semibold text-emerald-900">Con {op.nombre} {sinUsar && s.estado === 'prueba' && op.id === 'completo' ? 'sigues teniendo' : 'ganas'}:</p>
                   {difMes > 0 && <span className="shrink-0 text-xs text-emerald-800 num">{fmtUsd(difMes)} más al mes</span>}
                 </div>
                 <Lista items={gana} cls="text-emerald-900" />
+              </div>
+            )}
+            {/* 29-12 (el dueño): probó el Inventario Completo sin usarlo → se le propone Automatizaciones y aquí se aclara. */}
+            {sinUsar && op.id !== 'completo' && opCompleto && s.disponibles.includes('completo') && (
+              <div className="rounded-xl border border-sky-200 bg-sky-50/60 px-3 py-2.5">
+                <p className="text-sm font-semibold text-neutral-800">En tu prueba también {s.estado === 'prueba' ? 'tienes' : 'tuviste'} el Inventario Completo</p>
+                <p className="mt-0.5 text-xs text-neutral-600">
+                  {op.id === 'automatizaciones' ? 'Este plan trae el Inventario Básico.' : 'Este plan no trae Inventario.'} Si quieres seguir con el Completo,
+                  son <b className="num text-neutral-800">{fmtUsd(r2(porMes(opCompleto) - porMes(op)))}</b> más al mes.
+                </p>
+                <button type="button" data-uso="plan_elegir_completo" onClick={() => { setPlan('completo'); setCambiarPlan(true) }}
+                  className="mt-1 inline-flex min-h-9 items-center text-xs font-semibold text-sky-700 hover:underline">Elegir Completo</button>
+              </div>
+            )}
+            {/* Sí lo usó → se le propone Completo, con la opción más barata a la vista. */}
+            {s.inventarioPrueba === 'usado' && op.id === 'completo' && opAutom && (
+              <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">
+                <p className="text-sm font-semibold text-neutral-800">¿No necesitas el Inventario Completo?</p>
+                <p className="mt-0.5 text-xs text-neutral-600">Automatizaciones cuesta <b className="num text-neutral-800">{fmtUsd(r2(porMes(op) - porMes(opAutom)))}</b> menos al mes.</p>
+                <button type="button" data-uso="plan_ver_automatizaciones" onClick={() => { setPlan('automatizaciones'); setCambiarPlan(true) }}
+                  className="mt-1 inline-flex min-h-9 items-center text-xs font-semibold text-sky-700 hover:underline">Ver Automatizaciones</button>
               </div>
             )}
             {opSig && (
