@@ -1119,6 +1119,12 @@ traída salió bien. Debajo solo los avisos que piden algo (cuenta desconectada,
 equivocada). La caja grande sale solo mientras trae, si falla o si quedó incompleta. **⚙ Conexión** despliega: agregar
 cuenta, descargar programa, extensión, conectar o desconectar PCs. La **ⓘ** junto al título resume cómo funciona.
 
+**Aprobar desde el comprobante (29-12-2026):** en la lista, al tocar **Comprobante** de un pago sin verificar se abre la
+imagen con los datos de la venta (comprador, producto, color o talla, cantidad, si pagó de menos o de más y lo que
+escribió el comprador) y abajo **✓ Pago correcto** / **✗ Inválido**: hacen lo mismo que los de la fila, sin cerrar la
+ventana primero. Solo aprueban el pago: con inventario todavía falta **Registrar venta**. Para solo mirar, cierra con ✕.
+Si te equivocas, en la lista está **deshacer**.
+
 **Cómo funciona:** un programa en tu PC (Windows) trae tus pagos y guías usando tu Google Chrome, con tu sesión de
 MercadoEnvíos ya iniciada. **Tu contraseña nunca sale de tu PC.** Si se va la luz no se pierde nada: al prender
 la PC trae lo que faltaba.

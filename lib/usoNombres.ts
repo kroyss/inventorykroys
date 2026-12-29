@@ -41,6 +41,8 @@ export const BOTONES_USO: Record<string, string> = {
   ventas_crear_procesar: 'Ventas: Crear y procesar',
   pago_correcto: 'Por confirmar: Pago correcto',
   pago_invalido: 'Por confirmar: Pago inválido',
+  pago_correcto_comprobante: 'Comprobante: Pago correcto',
+  pago_invalido_comprobante: 'Comprobante: Pago inválido',
   usuarios_guardar_permisos: 'Usuarios: Guardar permisos',
   despml_bajar: 'Despachos ML: Bajar etiquetas',
   avisos_campana: 'Avisos y novedades: abrir la campana',

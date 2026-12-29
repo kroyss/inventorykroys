@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 // "Comprobante" sin salir de la lista (19-10, Pagos ME sin inventario): como "Ver guía" (VerGuia.tsx). A la izquierda
@@ -9,10 +9,17 @@ export interface DatosComprobante {
   monto: number | null; totalOrden: number | null; banco: string | null; referencia: string | null; metodo: string | null
 }
 
+/** 29-12 (idea de un cliente): aprobar sin cerrar el comprobante. Solo llega con el pago sin verificar; hace lo mismo que
+ *  «✓ Pago correcto» / «✗ Inválido» de la fila. `detalle` = los datos de la venta, para no aprobar a ciegas. */
+export interface VerificarAqui {
+  comprador: string; detalle: ReactNode; aviso: string; haciendo: boolean
+  onElegir: (v: 'valido' | 'invalido') => Promise<void>
+}
+
 const bs = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const METODO: Record<string, string> = { mobile_payment: 'Pago móvil', transfer: 'Transferencia', zelle: 'Zelle' }
 
-export function BotonComprobante({ pagoId, venta, datos }: { pagoId: number; venta: string; datos: DatosComprobante }) {
+export function BotonComprobante({ pagoId, venta, datos, verificar }: { pagoId: number; venta: string; datos: DatosComprobante; verificar?: VerificarAqui }) {
   const [abierto, setAbierto] = useState(false)
   return (
     <>
@@ -23,14 +30,15 @@ export function BotonComprobante({ pagoId, venta, datos }: { pagoId: number; ven
         </svg>
         Comprobante
       </button>
-      {abierto && <VerComprobante pagoId={pagoId} venta={venta} datos={datos} onCerrar={() => setAbierto(false)} />}
+      {abierto && <VerComprobante pagoId={pagoId} venta={venta} datos={datos} verificar={verificar} onCerrar={() => setAbierto(false)} />}
     </>
   )
 }
 
-export default function VerComprobante({ pagoId, venta, datos, onCerrar }: {
-  pagoId: number; venta: string; datos: DatosComprobante; onCerrar: () => void
+export default function VerComprobante({ pagoId, venta, datos, verificar, onCerrar }: {
+  pagoId: number; venta: string; datos: DatosComprobante; verificar?: VerificarAqui; onCerrar: () => void
 }) {
+  const marcar = async (v: 'valido' | 'invalido') => { await verificar?.onElegir(v); onCerrar() }
   const [copiado, setCopiado] = useState<string | null>(null)
   // 12-11: el comprador también puede subir el pago en PDF: si no se puede ver como imagen, va como PDF.
   const [esPdf, setEsPdf] = useState(false)
@@ -63,7 +71,7 @@ export default function VerComprobante({ pagoId, venta, datos, onCerrar }: {
         <div className="flex items-center justify-between gap-3 border-b border-neutral-100 px-5 py-3">
           <div className="min-w-0">
             <h3 className="font-semibold text-neutral-900">Comprobante de pago</h3>
-            <p className="text-xs text-neutral-500">Venta <span className="font-mono">{venta}</span></p>
+            <p className="truncate text-xs text-neutral-500">{verificar && <b className="font-semibold text-neutral-800">{verificar.comprador} · </b>}Venta <span className="font-mono">{venta}</span></p>
           </div>
           <div className="flex items-center gap-1">
             <a href={url} target="_blank" rel="noreferrer" className="btn-ghost !px-2.5 !py-1 text-xs">Abrir aparte ↗</a>
@@ -78,6 +86,7 @@ export default function VerComprobante({ pagoId, venta, datos, onCerrar }: {
               : <img src={url} alt="Comprobante de pago" onError={() => setEsPdf(true)} className="max-h-[75vh] w-auto max-w-full rounded-lg border bg-white" />}
           </div>
           <div className="order-1 space-y-2 border-b border-neutral-100 p-4 md:order-2 md:border-b-0 md:border-l">
+            {verificar?.detalle}
             <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Para buscar en el banco</p>
             <dl className="space-y-2">
               {filas.filter(([, , v]) => v).map(([clave, k, v]) => (
@@ -94,6 +103,17 @@ export default function VerComprobante({ pagoId, venta, datos, onCerrar }: {
             </dl>
           </div>
         </div>
+        {verificar && (
+          <div className="flex flex-col gap-2 border-t border-neutral-100 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-neutral-500">{verificar.aviso}</p>
+            <div className="flex shrink-0 gap-2">
+              <button type="button" data-uso="pago_correcto_comprobante" onClick={() => marcar('valido')} disabled={verificar.haciendo}
+                className="btn-primary flex-1 whitespace-nowrap text-sm sm:flex-none">{verificar.haciendo ? 'Guardando…' : '✓ Pago correcto'}</button>
+              <button type="button" data-uso="pago_invalido_comprobante" onClick={() => marcar('invalido')} disabled={verificar.haciendo}
+                className="btn-secondary flex-1 whitespace-nowrap text-sm text-red-700 sm:flex-none">✗ Inválido</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>,
     document.body,

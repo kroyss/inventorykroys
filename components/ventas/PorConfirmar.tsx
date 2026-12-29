@@ -546,6 +546,31 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
     setHaciendo(true)
     try { await fn(f.pago.id, v) } finally { setHaciendo(false) }
   }
+  // 29-12: los mismos botones dentro del comprobante, con los datos de la venta a la vista.
+  const enComprobante = verPago && f.pago?.verificacion === 'pendiente' ? {
+    comprador: f.comprador ?? f.nick ?? 'Sin nombre', haciendo, onElegir: verificar,
+    aviso: !sinInventario ? 'Solo aprueba el pago. Después falta registrar la venta.'
+      : f.pago.guia && !f.pago.retiro ? 'Aprueba el pago y la guía pasa a Despachos.' : 'Solo aprueba el pago.',
+    detalle: (
+      <div className="space-y-1.5 border-b border-neutral-100 pb-3">
+        {f.lineas.map((l, k) => (
+          <p key={k} className="text-sm text-neutral-800">
+            <b className="font-semibold">{l.cantidad} ×</b>{' '}
+            {l.variante && <span className="mr-1 inline-block rounded-full bg-sky-50 px-1.5 py-px text-[11px] font-medium text-sky-800 ring-1 ring-inset ring-sky-200 align-middle">{l.variante}</span>}
+            {l.titulo}
+          </p>
+        ))}
+        {f.pago.monto != null && <Monto p={{ monto_pagado: f.pago.monto, total_orden: f.pago.totalOrden }} banco={!!f.pago.bancoRes} />}
+        {f.pago.bancoRes && <LineaBanco b={f.pago.bancoRes} />}
+        {f.escribio.length > 0 && (
+          <div className="rounded-lg bg-violet-50 px-2.5 py-1.5 text-xs text-violet-900 ring-1 ring-inset ring-violet-200">
+            <b>Escribió después de comprar:</b>
+            {f.escribio.map((t, k) => <p key={k} className="break-words">• {t}</p>)}
+          </div>
+        )}
+      </div>
+    ),
+  } : undefined
   const prod = estadoProductos(f)
   const pago = d.pagosME ? estadoPago(f, d.ultimaBusqueda) : null
   const quedan = d.dias - Math.floor((Date.now() - new Date(f.fecha).getTime()) / 86_400_000)
@@ -622,7 +647,8 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
           )}
           {verPago && f.pago?.comprobante && (
             <BotonComprobante pagoId={f.pago.id} venta={f.numero}
-              datos={{ monto: f.pago.monto, totalOrden: f.pago.totalOrden, banco: f.pago.banco, referencia: f.pago.referencia, metodo: f.pago.metodo }} />
+              datos={{ monto: f.pago.monto, totalOrden: f.pago.totalOrden, banco: f.pago.banco, referencia: f.pago.referencia, metodo: f.pago.metodo }}
+              verificar={enComprobante} />
           )}
         </div>
         {/* Lo que dijo el banco (20-10, "Comprobar con el banco"): para verificar sabiendo qué llegó de verdad. */}
