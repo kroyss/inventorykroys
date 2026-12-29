@@ -1,6 +1,6 @@
 import { LineaTitular } from '@/components/legal/PaginaLegal'
 import { connection } from 'next/server'
-import { COMUNIDAD_TELEGRAM, cifrasRadar, TELEGRAM_DESPEGUE, PRECIO, PRECIO_DESPUES, CASO_FINAL } from '@/lib/despegue'
+import { COMUNIDAD_TELEGRAM, cifrasRadar, TELEGRAM_DESPEGUE, precioDespegue, CASO_FINAL } from '@/lib/despegue'
 import { CREDITOS_PRUEBA, ESCALONES, PLANES, PRECIO_DESDE, precioRadarMes } from '@/lib/planes'
 import { currentDate } from '@/lib/tz'
 import { dbGlobal } from '@/lib/db'
@@ -78,6 +78,7 @@ export default async function InicioPage() {
   // 10-11: Despegue ya no va por grupos (cada uno empieza cuando quiere); las cifras del Radar, en vivo.
   const [radar, cifras] = await Promise.all([cifrasRadar(), cifrasPublicas()])
   const radarMes = precioRadarMes(currentDate('America/Caracas'))
+  const despegue = precioDespegue(currentDate('America/Caracas'))
   // 12-11 (el dueño): «vendedores» (22-12: sin «activos», no todos lo están) = todas las cuentas registradas (las usen o no), sin la de la plataforma.
   const vendedores = await dbGlobal().query(`SELECT count(*)::int AS n FROM organizaciones WHERE estado <> 'propietario' AND NOT interna`)
     .then(r => r.rows[0]?.n as number).catch(() => null)
@@ -234,7 +235,7 @@ export default async function InicioPage() {
             <p className="mt-3 text-2xl font-semibold tracking-tight [text-wrap:balance]">De cero a MercadoLíder en {CASO_FINAL.dias} días.</p>
             <p className="mt-3 text-sm leading-relaxed text-neutral-300">Caso real: una cuenta creada desde cero, con más de {CASO_FINAL.ventas} ventas.</p>
             <p className="mb-6 mt-3 text-sm leading-relaxed text-neutral-300">
-              8 semanas de sesiones 1 a 1 para empezar o reactivar tu cuenta. <span className="whitespace-nowrap"><b className="text-white">${PRECIO}</b> <s className="text-neutral-500">${PRECIO_DESPUES}</s></span>
+              8 semanas de sesiones 1 a 1 para empezar o reactivar tu cuenta. <span className="whitespace-nowrap"><b className="text-white">${despegue.precio}</b>{despegue.promo && <> <s className="text-neutral-500">${despegue.normal}</s></>}</span>{despegue.promo && <> hasta el {despegue.promo.hasta}</>}
             </p>
             <a href="/despegue" className="mt-auto inline-flex min-h-11 items-center justify-center rounded-xl border border-lime-400/60 px-5 py-2.5 text-sm font-semibold text-lime-400 transition hover:bg-lime-400/10 sm:self-start">Conocer el programa</a>
           </div>

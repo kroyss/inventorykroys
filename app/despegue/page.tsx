@@ -1,10 +1,11 @@
 import { connection } from 'next/server'
 import {
-  COMUNIDAD_TELEGRAM, PLAYLIST_PORTADA, PRECIO, cifrasRadar, portadaSerie, PRECIO_DESPUES, TEMAS, TELEGRAM_DESPEGUE, CASO_FINAL,
+  COMUNIDAD_TELEGRAM, PLAYLIST_PORTADA, cifrasRadar, portadaSerie, precioDespegue, TEMAS, TELEGRAM_DESPEGUE, CASO_FINAL,
 } from '@/lib/despegue'
 import { BotonCupo, MedirVista, VideoSerie } from '@/components/despegue/DespegueCliente'
 import { LineaLegal, LineaTitular } from '@/components/legal/PaginaLegal'
 import { metaPublica } from '@/lib/seo'
+import { currentDate } from '@/lib/tz'
 
 // 02-12 (posicionamiento web): canónica en la raíz y vista previa al compartir (lib/seo.tsx).
 export const metadata = metaPublica({
@@ -67,6 +68,7 @@ export default async function DespeguePage() {
   const [portada, RADAR] = await Promise.all([portadaSerie(), cifrasRadar()])
   // 16-11 (el dueño): el caso real TERMINÓ (MercadoLíder en 60 días, +80 ventas). Resultado fijo: CASO_FINAL.
   const anio = new Date().getFullYear()
+  const { precio, normal, promo } = precioDespegue(currentDate('America/Caracas'))
   const accion = (grande = false, className = '') => <BotonCupo grande={grande} className={className} />
 
   return (
@@ -128,7 +130,7 @@ export default async function DespeguePage() {
               <p className="mt-5 inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-2xl border border-lime-400/30 bg-lime-400/[0.07] px-4 py-1.5 text-sm sm:rounded-full">
                 <span className="font-semibold text-lime-400">Empiezas cuando quieras</span>
                 <span className="hidden text-neutral-500 sm:inline">·</span>
-                <span className="text-neutral-300">${PRECIO} <span className="text-neutral-500 line-through">${PRECIO_DESPUES}</span> en promoción</span>
+                <span className="text-neutral-300">${precio}{promo ? <> <s className="text-neutral-500">${normal}</s> hasta el {promo.hasta}</> : ' pago único'}</span>
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 {accion(true)}
@@ -291,12 +293,12 @@ export default async function DespeguePage() {
             <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-lime-400/10 blur-3xl" />
             <div className="relative grid gap-8 lg:grid-cols-[1fr_1fr] lg:items-center">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime-400">Inversión · precio de promoción</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-lime-400">Inversión{promo && ' · precio de promoción'}</p>
                 <p className="mt-3 flex items-baseline gap-3">
-                  <span className="text-5xl font-semibold tracking-tight sm:text-6xl">${PRECIO}</span>
-                  <span className="text-lg text-neutral-500 line-through">${PRECIO_DESPUES}</span>
+                  <span className="text-5xl font-semibold tracking-tight sm:text-6xl">${precio}</span>
+                  {promo && <s className="text-lg text-neutral-500">${normal}</s>}
                 </p>
-                <p className="mt-2 text-neutral-400">Estamos en promoción: el precio normal es <b className="text-white">${PRECIO_DESPUES}</b>.</p>
+                {promo && <p className="mt-2 text-neutral-400">En promoción <b className="text-white">hasta el {promo.hasta}</b>. Después, ${normal}.</p>}
                 <p className="mt-1 text-neutral-400"><b className="text-white">Pago único</b>: 8 semanas de acompañamiento.</p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
@@ -332,7 +334,7 @@ export default async function DespeguePage() {
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-neutral-950/95 px-4 py-3 backdrop-blur sm:hidden">
         <div className="flex items-center gap-3">
           <p className="min-w-0 flex-1 text-xs leading-tight text-neutral-400">
-            <b className="block text-sm text-white">${PRECIO} <span className="font-normal text-neutral-500 line-through">${PRECIO_DESPUES}</span></b>Empiezas cuando quieras
+            <b className="block text-sm text-white">${precio}{promo && <> <s className="font-normal text-neutral-500">${normal}</s></>}</b>{promo ? `Hasta el ${promo.hasta}` : 'Empiezas cuando quieras'}
           </p>
           <BotonCupo texto="Quiero empezar" />
         </div>

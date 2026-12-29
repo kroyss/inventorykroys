@@ -38,9 +38,16 @@ export async function portadaSerie(): Promise<string> {
  */
 export const CASO_FINAL = { dias: 60, ventas: 80, verde: 35, primera: 7 } as const
 
-/** Pago único (21-10: sin cuotas). */
-export const PRECIO = 99
-export const PRECIO_DESPUES = 119
+/** Pago único (21-10: sin cuotas). 29-12 (el dueño): el precio normal es $119, en promoción a $99 hasta el 28 de febrero
+ *  de 2027 inclusive (hora de Venezuela). Desde el 1 de marzo /despegue y /inicio muestran solo el normal, sin tocar nada. */
+const PRECIO_NORMAL = 119
+const PROMO_DESPEGUE = { precio: 99, hasta: '2027-02-28' }
+/** `hoy` = YYYY-MM-DD en hora de Venezuela (currentDate('America/Caracas')). `promo` = null cuando ya terminó. */
+export function precioDespegue(hoy: string): { precio: number; normal: number; promo: { hasta: string } | null } {
+  if (hoy > PROMO_DESPEGUE.hasta) return { precio: PRECIO_NORMAL, normal: PRECIO_NORMAL, promo: null }
+  const [, m, d] = PROMO_DESPEGUE.hasta.split('-').map(Number)
+  return { precio: PROMO_DESPEGUE.precio, normal: PRECIO_NORMAL, promo: { hasta: `${d} de ${MESES[m - 1]}` } }
+}
 
 /** Fecha de inicio del grupo 1 (si no hay grupo cargado en Plataforma). */
 export const INICIO_GRUPO = '2026-11-08'
