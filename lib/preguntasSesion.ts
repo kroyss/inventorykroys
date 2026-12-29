@@ -55,7 +55,7 @@ export async function sesionMarketplace() {
  *  Publicaciones. `conMarketplace`: la empresa también tiene Marketplace → sus chats aparecen en la misma bandeja. */
 export async function sesionChats() {
   const s = await sesionChatsSinBase()
-  if ('error' in s) return s
+  if (s.error) return { error: s.error } as const
   // 22-12 (el dueño): candado. La Demo es la que ve el revisor de Meta: nunca Marketplace, aunque alguien le prenda el módulo.
   return { session: s.session, db: s.db, conMarketplace: tieneModulo(s.session.user, 'marketplace_fb') && !(await esDemo(s.db)) } as const
 }
