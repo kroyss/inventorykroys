@@ -29,7 +29,10 @@ export async function POST(req: NextRequest) {
   if (!a.modulos.includes('promociones') && !a.modulos.includes('inventario') && !a.modulos.includes('negocio_ml')) return NextResponse.json({ ok: true, ignorado: true })
   try {
     const b = Body.parse(await req.json())
-    const filas = b.items
+    // 29-12: si el portal manda la misma publicación dos veces en un envío, Postgres rechazaba el envío ENTERO
+    // («cannot affect row a second time») y no se actualizaba ningún peso. Queda la última y se avisa en el log.
+    const filas = [...new Map(b.items.map(f => [f.publicacion, f])).values()]
+    if (filas.length < b.items.length) console.warn('[pesos ME] publicaciones repetidas en el envío, se guarda una vez:', b.items.length - filas.length)
     if (filas.length) {
       await a.db.query(
         `INSERT INTO me_productos (publicacion, cuenta, titulo, peso_kg, estado, agencias, actualizado_at)
