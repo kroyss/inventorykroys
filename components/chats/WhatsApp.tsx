@@ -45,9 +45,9 @@ function cargarSDK(appId: string, version: string) {
 
 interface Registro { waba_id?: string; phone_number_id?: string; coexistencia: boolean }
 
-export function TarjetaWA({ wa, onCambio, onAviso }: { wa: EstadoWA | null; onCambio: () => Promise<void> | void; onAviso: (t: string) => void }) {
+export function TarjetaWA({ wa, onCambio, onAviso, verPlantillas, onPlantillas }: { wa: EstadoWA | null; onCambio: () => Promise<void> | void; onAviso: (t: string) => void
+  verPlantillas: boolean; onPlantillas: (v: boolean) => void }) {
   const [ocupado, setOcupado] = useState<string | null>(null)
-  const [verPlantillas, setVerPlantillas] = useState(false)
   const registro = useRef<Registro | null>(null)
 
   // Lo que manda la ventana de Meta al terminar (id de la cuenta y del número).
@@ -131,8 +131,14 @@ export function TarjetaWA({ wa, onCambio, onAviso }: { wa: EstadoWA | null; onCa
             cuando WhatsApp pregunte si compartes el historial, acepta. Solo se puede al conectar.
           </p>}
         </div>
-        {hay && <button onClick={() => setVerPlantillas(v => !v)} className="text-sm font-medium text-emerald-800 underline">
-          {verPlantillas ? 'Ocultar plantillas' : 'Plantillas'}</button>}
+        {hay && <div className="flex flex-wrap gap-2">
+          {wa.configurado && <button onClick={conectar} disabled={!!ocupado} data-uso="redes_wa_otro"
+            className="min-h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50">
+            {ocupado === 'conectar' ? 'Conectando…' : 'Conectar otro número'}</button>}
+          <button onClick={() => onPlantillas(!verPlantillas)}
+            className="min-h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50">
+            {verPlantillas ? 'Ocultar plantillas' : 'Plantillas'}</button>
+        </div>}
       </div>
 
       {hay && (
@@ -358,7 +364,7 @@ export function EnviarPlantilla({ plantillas, chatId, conTelefono, onAviso, onEn
   const [enviando, setEnviando] = useState(false)
   const t = aprobadas.find(x => `${x.nombre}|${x.idioma}` === sel) ?? null
   if (plantillas === null) return <p className="text-sm text-neutral-400">Cargando plantillas…</p>
-  if (!aprobadas.length) return <p className="text-sm text-neutral-600">No tienes plantillas aprobadas: créalas arriba, en WhatsApp → Plantillas.</p>
+  if (!aprobadas.length) return <p className="text-sm text-neutral-600">No tienes plantillas aprobadas: créalas con el botón «Plantillas».</p>
   const vista = t ? t.texto.replace(/\{\{\s*(\d+)\s*\}\}/g, (_, i) => valores[Number(i) - 1] || `{{${i}}}`) : ''
   const listo = !!t && valores.slice(0, t.variables).filter(v => v?.trim()).length === t.variables && (!conTelefono || telefono.replace(/\D/g, '').length >= 8)
 

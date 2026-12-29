@@ -8,7 +8,7 @@
 // nada de Marketplace, salvo que la empresa tenga también ese módulo (entonces sus chats aparecen en la lista).
 // 14-12 (mig. 226, lib/whatsapp.ts): WhatsApp en Redes (tarjeta para conectar el número + plantillas).
 import Link from 'next/link'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { vistoNuevo } from '@/components/ui/Nuevo'
 import { ASISTENTE_VERSION, ZIP_ASISTENTE } from '@/lib/asistenteMarketplace'
@@ -17,6 +17,9 @@ import type { ChatFB, EstadoPC, MensajeFB } from '@/lib/marketplacePC'
 import type { EstadoMeta } from '@/lib/metaMensajes'
 import type { EstadoWA } from '@/lib/whatsapp'
 import { TarjetaWA, VentanaCerradaWA } from '@/components/chats/WhatsApp'
+import Burbuja, { dia } from '@/components/chats/Burbuja'
+import BarraConexiones, { problemasConexion } from '@/components/chats/BarraConexiones'
+import RespuestasRedes, { conNombre, type RespuestaRapida } from '@/components/chats/RespuestasRedes'
 
 const CANAL = {
   marketplace: { nombre: 'Marketplace', chip: 'bg-blue-100 text-blue-800' },
@@ -31,6 +34,21 @@ const FUENTE = 'ecd-asistente-marketplace'
 const VERSION_MINIMA = ASISTENTE_VERSION
 const RAPIDO_MS = 4_000   // mientras la PC trabaja (o hay un «Revisar ahora» sin tomar), la tarjeta se refresca más seguido
 const CADA_MS = 15_000
+const DE_A = 60           // chats que se dibujan de una vez (el resto con «Ver más»)
+
+/** Borradores: lo escrito y no enviado se queda en su chat al cambiar de uno a otro (solo en esta pestaña). */
+const BORRADOR = 'redes:borrador:'
+const leerBorradores = (): Record<number, string> => {
+  const b: Record<number, string> = {}
+  try { for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i)!; if (k.startsWith(BORRADOR)) b[Number(k.slice(BORRADOR.length))] = sessionStorage.getItem(k)! } } catch { /* sin almacenamiento */ }
+  return b
+}
+/** Cuánto queda para responder antes de que Meta cierre las 24 h (null = más de 6 h o no aplica). */
+const quedaPoco = (c: ChatFB) => {
+  if (!c.responde_hasta || !c.pendiente) return null
+  const min = Math.round((new Date(c.responde_hasta).getTime() - Date.now()) / 60_000)
+  return min <= 0 ? 'Pasaron 24 h' : min < 60 ? `Quedan ${min} min` : min < 360 ? `Quedan ${Math.floor(min / 60)} h` : null
+}
 
 const versionAlMenos = (v: string, min: string) => {
   const a = v.split('.').map(Number), b = min.split('.').map(Number)
@@ -71,13 +89,30 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
   const [filtro, setFiltro] = useState<'responder' | 'todos'>('responder')
   const [abierto, setAbierto] = useState<number | null>(null)
   const [mensajes, setMensajes] = useState<MensajeFB[] | null>(null)
-  const [texto, setTexto] = useState('')
+  const [borradores, setBorradores] = useState<Record<number, string>>({})
+  const [suelto, setSuelto] = useState<ChatFB | null>(null)   // el chat abierto, aunque no esté en la lista
+  const [buscar, setBuscar] = useState('')
+  const [hallados, setHallados] = useState<{ q: string; chats: ChatFB[] } | null>(null)
+  const [cuantos, setCuantos] = useState(DE_A)
+  const [verConexiones, setVerConexiones] = useState<boolean | null>(null)   // null = lo decide la pantalla
+  const [verPlantillas, setVerPlantillas] = useState(false)
+  const [rapidas, setRapidas] = useState<{ respuestas: RespuestaRapida[]; editable: boolean } | null>(null)
+  const [verRapidas, setVerRapidas] = useState(false)
+  const [hayNuevos, setHayNuevos] = useState(false)
+  const texto = abierto ? borradores[abierto] ?? '' : ''
+  const escribir = useCallback((id: number, t: string) => {
+    setBorradores(b => ({ ...b, [id]: t }))
+    try { if (t) sessionStorage.setItem(BORRADOR + id, t); else sessionStorage.removeItem(BORRADOR + id) } catch { /* sin almacenamiento */ }
+  }, [])
   const [enviando, setEnviando] = useState(false)
   const [extension, setExtension] = useState<'buscando' | 'no' | string>('buscando')
   const [estaPC, setEstaPC] = useState(false)   // este Chrome es la PC conectada a este sistema
   const [ocupado, setOcupado] = useState<string | null>(null)
   const abiertoRef = useRef<number | null>(null)
-  const finRef = useRef<HTMLDivElement>(null)
+  const cajaRef = useRef<HTMLDivElement>(null)      // la conversación (se desplaza sola, sin mover la página)
+  const abajoRef = useRef(true)                     // ¿está leyendo el final?
+  const ultimoRef = useRef<number | null>(null)
+  const cuadroRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => { vistoNuevo(enChats ? 'chats' : 'marketplace_mensajes') }, [enChats])
 
@@ -101,9 +136,12 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
   }, [api])
   const cargarChat = useCallback(async (id: number) => {
     try {
-      const d = await pedir<{ mensajes: MensajeFB[] }>(`${api}?chat=${id}`)
-      if (abiertoRef.current === id) setMensajes(d.mensajes)
-    } catch (e) { setAviso(`No se pudo abrir el chat: ${e instanceof Error ? e.message : e}`) }
+      const d = await pedir<{ mensajes: MensajeFB[]; chat: ChatFB | null }>(`${api}?chat=${id}`)
+      if (abiertoRef.current === id) { setMensajes(d.mensajes); setSuelto(d.chat) }
+    } catch (e) {
+      setAviso(`No se pudo abrir el chat: ${e instanceof Error ? e.message : e}`)
+      if (abiertoRef.current === id) setMensajes(m => m ?? [])
+    }
   }, [api])
 
   // Primera carga (si el servidor no alcanzó) y luego cada 15 s mientras la pestaña está a la vista.
@@ -172,26 +210,81 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
     } catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo'); setOcupado(null) }
   }
 
-  const abrir = (id: number) => {
-    abiertoRef.current = id
-    setAbierto(id); setMensajes(null); setTexto('')
+  const abrir = useCallback((id: number) => {
+    if (abiertoRef.current === id) return
+    abiertoRef.current = id; abajoRef.current = true; ultimoRef.current = null
+    setAbierto(id); setMensajes(null); setSuelto(null); setVerRapidas(false); setHayNuevos(false)
     cargarChat(id)
     setChats(cs => cs.map(c => c.id === id ? { ...c, sin_ver: false } : c))
+  }, [cargarChat])
+  const cerrar = () => { abiertoRef.current = null; setAbierto(null); setSuelto(null) }
+
+  // Al abrir: el final. Después solo baja si ya estaba abajo; si está leyendo más arriba, avisa que hay algo nuevo.
+  const alFinal = () => { const c = cajaRef.current; if (c) c.scrollTop = c.scrollHeight; abajoRef.current = true; setHayNuevos(false) }
+  useEffect(() => {
+    if (!mensajes) return
+    const ultimo = mensajes[mensajes.length - 1]?.id ?? null
+    const nuevo = ultimo !== ultimoRef.current
+    ultimoRef.current = ultimo
+    if (!nuevo) return
+    if (abajoRef.current) { const c = cajaRef.current; if (c) c.scrollTop = c.scrollHeight }
+    else { const t = setTimeout(() => setHayNuevos(true), 0); return () => clearTimeout(t) }
+  }, [mensajes])
+
+  // Al entrar: los borradores de esta pestaña, las respuestas rápidas y, desde el aviso de Telegram (?chat=…), ese chat abierto.
+  useEffect(() => {
+    if (!enChats) return
+    const id = Number(new URLSearchParams(location.search).get('chat'))
+    const t = setTimeout(() => {
+      setBorradores(leerBorradores())
+      if (Number.isInteger(id) && id > 0) { abrir(id); history.replaceState(null, '', location.pathname) }
+      pedir<{ respuestas: RespuestaRapida[]; editable: boolean }>('/api/chats/respuestas').then(setRapidas)
+        .catch(e => console.error('[redes] respuestas rápidas', e))
+    }, 0)
+    return () => clearTimeout(t)
+  }, [enChats, abrir])
+
+  // Buscador: espera a que se deje de escribir y busca en todos los chats, también los viejos.
+  useEffect(() => {
+    const q = buscar.trim()
+    if (q.length < 2) return
+    const corta = new AbortController()
+    const t = setTimeout(() => {
+      pedir<{ chats: ChatFB[] }>(`${api}?buscar=${encodeURIComponent(q)}`, { signal: corta.signal })
+        .then(d => setHallados({ q, chats: d.chats }))
+        .catch(e => { if (!corta.signal.aborted) setAviso(`No se pudo buscar: ${e instanceof Error ? e.message : e}`) })
+    }, 350)
+    return () => { clearTimeout(t); corta.abort() }
+  }, [buscar, api])
+
+  const marcar = async (c: ChatFB, pendiente: boolean) => {
+    setOcupado('marcar')
+    try {
+      await pedir(api, json('PUT', { chat_id: c.id, pendiente }))
+      setChats(cs => cs.map(x => x.id === c.id ? { ...x, pendiente } : x))
+      setSuelto(x => x && x.id === c.id ? { ...x, pendiente } : x)
+    } catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo') }
+    finally { setOcupado(null) }
   }
-  useEffect(() => { finRef.current?.scrollIntoView({ block: 'end' }) }, [mensajes])
+  const guardarRapidas = async (respuestas: RespuestaRapida[]) => {
+    try { await pedir('/api/chats/respuestas', json('PUT', { respuestas })); setRapidas(r => ({ editable: r?.editable ?? true, respuestas })); return true }
+    catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo guardar'); return false }
+  }
 
   const responder = async () => {
     const t = texto.trim()
-    if (!t || !abierto || enviando) return
-    setEnviando(true)
-    const r = await fetch(api, json('POST', { chat_id: abierto, texto: t })).catch(() => null)
+    const id = abierto
+    if (!t || !id || enviando) return
+    setEnviando(true); setVerRapidas(false); abajoRef.current = true
+    const r = await fetch(api, json('POST', { chat_id: id, texto: t })).catch(() => null)
     const d = r ? await r.json().catch(() => ({})) : {}
     // 502 = Instagram/Messenger: quedó guardada en rojo con el motivo (Reintentar). Otro error = no se guardó nada.
-    if (r?.ok || r?.status === 502) setTexto('')
+    if (r?.ok || r?.status === 502) escribir(id, '')
     if (!r?.ok) setAviso(r?.status === 502 ? `No salió: ${d.error}` : `No se guardó la respuesta: ${d.error ?? 'sin conexión'}`)
-    await cargarChat(abierto)
+    if (abiertoRef.current === id) await cargarChat(id)
     cargar()
     setEnviando(false)
+    cuadroRef.current?.focus()
   }
   const sobreMensaje = async (id: number, accion: 'reintentar' | 'descartar') => {
     try {
@@ -203,7 +296,10 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
 
   const delCanal = useMemo(() => canal === 'todos' ? chats : chats.filter(c => c.canal === canal), [chats, canal])
   const porResponder = useMemo(() => delCanal.filter(c => c.pendiente || c.fallidos > 0), [delCanal])
-  const visibles = filtro === 'responder' ? porResponder : delCanal
+  const buscando = buscar.trim().length >= 2
+  const resultados = hallados && hallados.q === buscar.trim() ? hallados.chats : null
+  const lista = buscando ? (resultados ?? []).filter(c => canal === 'todos' || c.canal === canal) : filtro === 'responder' ? porResponder : delCanal
+  const visibles = lista.slice(0, cuantos)
   const canales = useMemo(() => [...new Set(chats.map(c => c.canal))], [chats])
   const hayBandeja = !!pc?.conectada || !!meta?.paginas.length || !!wa?.numeros.length || chats.length > 0
   const desconectarMeta = async (pageId: string, nombre: string) => {
@@ -222,13 +318,18 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
     } catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo') }
     finally { setOcupado(null) }
   }
-  const chat = chats.find(c => c.id === abierto) ?? null
+  const chat = chats.find(c => c.id === abierto) ?? (suelto?.id === abierto ? suelto : null)
+  const conectado = !!meta?.paginas.length || !!wa?.numeros.length
+  const conexionesAbiertas = verConexiones ?? (!conectado || !!meta?.elegibles?.some(p => !p.conectada))
+  // Las líneas de aviso de arriba le quitan alto a la bandeja: el cuadro de respuesta siempre queda a la vista.
+  const lineas = [aviso, error, enChats && pc?.conectada && (pc.estado === 'sin_sesion' || pc.estado === 'verificacion' || pc.pausada || pc.apagada),
+    enChats && conectado && !conexionesAbiertas && problemasConexion(meta, wa).length > 0].filter(Boolean).length
   const extOk = extension !== 'buscando' && extension !== 'no' && versionAlMenos(extension, VERSION_MINIMA)
 
   return (
     <div className="space-y-4">
       {enChats ? (
-        <EncabezadoInfo
+        <div className={abierto ? 'hidden md:block' : ''}><EncabezadoInfo
           title="Redes"
           subtitle={pc ? 'WhatsApp, Instagram, Messenger y Marketplace en un solo lugar, para responder desde aquí.'
             : 'Los mensajes de WhatsApp, Instagram y tu página de Facebook, para responder desde aquí.'}
@@ -244,7 +345,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
             {pc && <p className="text-neutral-500">Los chats de Marketplace también aparecen aquí; la PC de Marketplace se maneja
               en Publicaciones → Marketplace → Mensajes.</p>}
           </div>}
-        />
+        /></div>
       ) : (
       <EncabezadoInfo
         title="Mensajes"
@@ -268,8 +369,20 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
       {!enChats && <TarjetaPC pc={pc} extension={extension} extOk={extOk} estaPC={estaPC} ocupado={ocupado}
         onAccion={accionPC} onConectar={conectarEstaPC} onAbrirChat={abrir} />}
       {enChats && pc && <AvisoPC pc={pc} puedeResolver={puedeMarketplace} />}
-      <TarjetaMeta meta={meta} ocupado={ocupado} onDesconectar={desconectarMeta} onElegir={elegirPagina} enChats={enChats} />
-      {enChats && <TarjetaWA wa={wa} onCambio={cargar} onAviso={setAviso} />}
+      {!enChats && <TarjetaMeta meta={meta} ocupado={ocupado} onDesconectar={desconectarMeta} onElegir={elegirPagina} enChats={false} />}
+      {enChats && conectado && (
+        <div className={abierto ? 'hidden md:block' : ''}>
+          <BarraConexiones meta={meta} wa={wa} abierta={conexionesAbiertas} onAlternar={() => { setVerConexiones(!conexionesAbiertas); setVerPlantillas(false) }}
+            onPlantillas={wa?.numeros.length ? () => { setVerConexiones(true); setVerPlantillas(true) } : null} />
+        </div>
+      )}
+      {/* Escondida, no desmontada: la ventana de Meta le contesta a esta tarjeta mientras se conecta un número. */}
+      {enChats && (
+        <div className={`space-y-3 ${conexionesAbiertas ? '' : 'hidden'}`}>
+          <TarjetaWA wa={wa} onCambio={cargar} onAviso={setAviso} verPlantillas={verPlantillas} onPlantillas={setVerPlantillas} />
+          <TarjetaMeta meta={meta} ocupado={ocupado} onDesconectar={desconectarMeta} onElegir={elegirPagina} enChats />
+        </div>
+      )}
 
       {aviso && (
         <div className="flex items-start justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900" role="status">
@@ -280,83 +393,95 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
       {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error} · <button onClick={cargar} className="font-medium underline">Reintentar</button></div>}
 
       {(enChats || pc) && hayBandeja && (
-        <div className="grid gap-3 md:grid-cols-[320px_1fr]">
-          <section className={`rounded-xl border border-neutral-200 bg-white ${abierto ? 'hidden md:block' : ''}`} aria-label="Chats">
-            {canales.length > 1 && (
-              <div className="flex flex-wrap gap-1 border-b border-neutral-100 px-2 pt-2 pb-1.5">
-                {(['todos', ...canales] as const).map(k => (
-                  <button key={k} onClick={() => setCanal(k)}
-                    className={`rounded px-2 py-0.5 text-[11px] font-medium ${canal === k ? 'bg-neutral-800 text-white' : 'text-neutral-600 hover:bg-neutral-100'}`}>
-                    {k === 'todos' ? 'Todas las redes' : CANAL[k].nombre}
+        <div style={{ '--arriba': `${15.5 + lineas * 4}rem` } as React.CSSProperties} className="grid gap-3 md:h-[calc(100dvh-var(--arriba))] md:min-h-[30rem] md:grid-cols-[minmax(17rem,22rem)_1fr]">
+          <section className={`min-h-0 flex-col rounded-xl border border-neutral-200 bg-white ${abierto ? 'hidden md:flex' : 'flex'}`} aria-label="Chats">
+            <div className="space-y-2 border-b border-neutral-100 p-2">
+              <input type="search" value={buscar} onChange={e => { setBuscar(e.target.value); setCuantos(DE_A) }} maxLength={80}
+                aria-label="Buscar chats" placeholder="Buscar nombre, teléfono o mensaje"
+                className="min-h-10 w-full rounded-lg border border-neutral-300 px-3 text-base focus:border-[#1877F2] focus:outline-none md:text-sm" />
+              <div className="flex items-center gap-1">
+                {(['responder', 'todos'] as const).map(k => (
+                  <button key={k} onClick={() => { setFiltro(k); setBuscar(''); setCuantos(DE_A) }} aria-pressed={!buscando && filtro === k}
+                    className={`min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-medium ${!buscando && filtro === k ? 'bg-neutral-900 text-white' : 'text-neutral-700 hover:bg-neutral-100'}`}>
+                    {k === 'responder' ? `Por responder (${porResponder.length})` : `Todos (${delCanal.length + (canal === 'todos' ? fuera : 0)})`}
                   </button>
                 ))}
+                {canales.length > 1 && (
+                  <select value={canal} onChange={e => { setCanal(e.target.value as typeof canal); setCuantos(DE_A) }} aria-label="Red"
+                    className="ml-auto min-h-9 min-w-0 rounded-lg border border-neutral-300 bg-white px-2 text-xs text-neutral-800">
+                    <option value="todos">Todas</option>
+                    {canales.map(k => <option key={k} value={k}>{CANAL[k].nombre}</option>)}
+                  </select>
+                )}
               </div>
-            )}
-            <div className="flex gap-1 border-b border-neutral-100 p-2">
-              {(['responder', 'todos'] as const).map(k => (
-                <button key={k} onClick={() => setFiltro(k)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${filtro === k ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'}`}>
-                  {k === 'responder' ? `Por responder (${porResponder.length})` : `Todos (${delCanal.length})`}
-                </button>
-              ))}
             </div>
-            {visibles.length === 0 ? (
-              <p className="p-4 text-sm text-neutral-500">
-                {chats.length === 0 ? (!pc || pc.revisado_at || !pc.conectada ? 'Todavía no hay mensajes.' : 'Todavía no se leyó la bandeja: la PC lo hace en unos minutos.')
-                  : 'Nada por responder 🎉'}
-              </p>
+            {buscando && !resultados ? <p className="p-4 text-sm text-neutral-500" role="status">Buscando…</p>
+            : visibles.length === 0 ? (
+              <div className="p-4 text-sm text-neutral-600">
+                {buscando ? <p>Nada coincide con «{buscar.trim()}».</p>
+                  : chats.length === 0 ? <p>{!pc || pc.revisado_at || !pc.conectada ? 'Todavía no hay mensajes.' : 'Todavía no se leyó la bandeja: la PC lo hace en unos minutos.'}</p>
+                  : filtro === 'todos' ? <p>No hay chats de esta red.</p>
+                  : <><p className="font-medium text-neutral-800">Todo respondido.</p>
+                      <button onClick={() => setFiltro('todos')} className="mt-2 min-h-9 rounded-lg border border-neutral-300 px-3 text-xs font-medium hover:bg-neutral-50">Ver todos los chats</button></>}
+              </div>
             ) : (
-              <ul className="max-h-[65vh] divide-y divide-neutral-100 overflow-y-auto">
-                {visibles.map(c => (
-                  <li key={c.id}>
-                    <button onClick={() => abrir(c.id)}
-                      className={`w-full px-3 py-2.5 text-left hover:bg-neutral-50 ${abierto === c.id ? 'bg-blue-50' : ''}`}>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={`truncate text-sm ${c.sin_ver ? 'font-semibold text-neutral-900' : 'text-neutral-800'}`}>
-                          {c.sin_ver && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[#1877F2] align-middle" aria-label="Nuevo" />}
-                          {c.comprador}
-                        </span>
-                        <span className="shrink-0 text-[11px] text-neutral-400">{hace(c.ultimo_at)}</span>
-                      </div>
-                      <p className="truncate text-xs text-neutral-500">{c.publicacion}</p>
-                      <p className="truncate text-xs text-neutral-600">{c.resumen}</p>
-                      <div className="mt-1 flex flex-wrap gap-1">
-                        <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${CANAL[c.canal].chip}`}>{CANAL[c.canal].nombre}</span>
-                        {c.pendiente && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">Por responder</span>}
-                        {c.por_enviar > 0 && <span className="rounded bg-sky-100 px-1.5 py-0.5 text-[10px] font-medium text-sky-800">Enviando {c.por_enviar}</span>}
-                        {c.fallidos > 0 && <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-medium text-red-800">No salió {c.fallidos}</span>}
-                      </div>
-                    </button>
-                  </li>
-                ))}
-                {filtro === 'todos' && fuera > 0 && (
+              <ul className="min-h-0 flex-1 divide-y divide-neutral-100 overflow-y-auto">
+                {visibles.map(c => <FilaChat key={c.id} c={c} activo={abierto === c.id} sobra={!buscando && filtro === 'responder'} borrador={abierto === c.id ? '' : borradores[c.id] ?? ''} onAbrir={abrir} />)}
+                {lista.length > visibles.length && (
+                  <li className="p-2"><button onClick={() => setCuantos(n => n + DE_A)} className="min-h-10 w-full rounded-lg border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-50">
+                    Ver más ({(lista.length - visibles.length).toLocaleString('de-DE')})</button></li>
+                )}
+                {buscando && resultados?.length === 50 && <li className="px-3 py-2.5 text-xs text-neutral-500">Se muestran los 50 más recientes: escribe algo más para afinar.</li>}
+                {!buscando && filtro === 'todos' && fuera > 0 && lista.length <= visibles.length && (
                   <li className="px-3 py-2.5 text-xs text-neutral-500">
-                    Se muestran los más recientes de cada red. Hay {fuera.toLocaleString('de-DE')} más viejos guardados: vuelven a la lista si el cliente escribe.
+                    Hay {fuera.toLocaleString('de-DE')} chats más viejos: encuéntralos con el buscador.
                   </li>
                 )}
               </ul>
             )}
           </section>
 
-          <section className={`flex min-h-[50vh] flex-col rounded-xl border border-neutral-200 bg-white ${abierto ? '' : 'hidden md:flex'}`} aria-label="Conversación">
-            {!chat ? (
+          <section className={`min-h-0 flex-col rounded-xl border border-neutral-200 bg-white ${abierto ? 'flex h-[calc(100dvh-10rem)] md:h-auto' : 'hidden md:flex'}`} aria-label="Conversación">
+            {!abierto ? (
               <p className="m-auto p-6 text-sm text-neutral-500">Elige un chat para ver los mensajes y responder.</p>
             ) : <>
-              <header className="flex items-start gap-2 border-b border-neutral-100 p-3">
-                <button onClick={() => { abiertoRef.current = null; setAbierto(null) }} className="rounded px-1 text-lg text-neutral-500 md:hidden" aria-label="Volver a los chats">←</button>
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-neutral-900">{chat.comprador}</p>
-                  <p className="truncate text-xs text-neutral-500">{chat.publicacion}</p>
+              <header className="flex items-center gap-2 border-b border-neutral-100 p-2 md:px-3">
+                <button onClick={cerrar} className="h-10 w-10 shrink-0 rounded-lg text-lg text-neutral-600 hover:bg-neutral-100 md:hidden" aria-label="Volver a los chats">←</button>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-neutral-900">{chat?.comprador ?? 'Cargando…'}</p>
+                  <p className={`truncate text-xs text-neutral-500 ${chat?.telefono ? 'hidden sm:block' : ''}`}>{chat?.publicacion}</p>
+                  {chat?.telefono && <a href={`https://wa.me/${chat.telefono}`} target="_blank" rel="noopener noreferrer" data-uso="redes_abrir_whatsapp"
+                    className="inline-block py-0.5 text-xs font-medium text-emerald-800 underline underline-offset-2 sm:hidden">Abrir en WhatsApp</a>}
                 </div>
+                {chat?.telefono && (
+                  <a href={`https://wa.me/${chat.telefono}`} target="_blank" rel="noopener noreferrer" data-uso="redes_abrir_whatsapp"
+                    className="hidden min-h-9 shrink-0 items-center rounded-lg border border-neutral-300 px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50 sm:inline-flex">Abrir en WhatsApp</a>
+                )}
+                {enChats && chat && (chat.pendiente
+                  ? <button onClick={() => marcar(chat, false)} disabled={!!ocupado} data-uso="redes_atendido" title="Sale de «Por responder» sin enviar nada. Si el cliente escribe, vuelve solo."
+                      className="min-h-9 shrink-0 rounded-lg border border-emerald-300 bg-emerald-50 px-3 text-xs font-medium text-emerald-900 hover:bg-emerald-100 disabled:opacity-50">Marcar atendido</button>
+                  : <button onClick={() => marcar(chat, true)} disabled={!!ocupado} data-uso="redes_por_responder"
+                      className="min-h-9 shrink-0 rounded-lg border border-neutral-300 px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50">Dejar por responder</button>)}
               </header>
-              <div className="max-h-[55vh] flex-1 space-y-2 overflow-y-auto bg-neutral-50 p-3">
-                {mensajes === null ? <p className="text-sm text-neutral-400">Cargando…</p>
-                  : mensajes.length === 0 ? <p className="text-sm text-neutral-500">{chat.canal === 'marketplace' ? 'La PC todavía no abrió este chat en Facebook: trae los mensajes en la próxima lectura.' : 'Sin mensajes todavía.'}</p>
-                  : [mensajes.length >= 500 && <p key="tope" className="text-center text-xs text-neutral-500">Se muestran los últimos 500 mensajes de este chat.</p>,
-                    ...mensajes.map(m => <Burbuja key={m.id} m={m} onAccion={sobreMensaje} />)]}
-                <div ref={finRef} />
+              <div className="relative min-h-0 flex-1">
+                <div ref={cajaRef} onLoadCapture={() => { const c = cajaRef.current; if (c && abajoRef.current) c.scrollTop = c.scrollHeight }}
+                  onScroll={e => { const c = e.currentTarget; abajoRef.current = c.scrollHeight - c.scrollTop - c.clientHeight < 80; if (abajoRef.current && hayNuevos) setHayNuevos(false) }}
+                  className="h-full space-y-2 overflow-y-auto bg-neutral-50 p-3">
+                  {mensajes === null ? <p className="text-sm text-neutral-500" role="status">Cargando…</p>
+                    : mensajes.length === 0 ? <p className="text-sm text-neutral-500">{chat?.canal === 'marketplace' ? 'La PC todavía no abrió este chat en Facebook: trae los mensajes en la próxima lectura.' : 'Sin mensajes todavía.'}</p>
+                    : [mensajes.length >= 500 && <p key="tope" className="text-center text-xs text-neutral-500">Se muestran los últimos 500 mensajes de este chat.</p>,
+                      ...mensajes.map((m, i) => {
+                        const conDia = chat?.canal !== 'marketplace'
+                        const d = conDia ? dia(m.creado_at) : null
+                        return <Fragment key={m.id}>
+                          {d && (i === 0 || dia(mensajes[i - 1].creado_at) !== d) && <p className="py-1 text-center text-xs text-neutral-500">{d}</p>}
+                          <Burbuja m={m} conHora={conDia} onAccion={sobreMensaje} />
+                        </Fragment>
+                      })]}
+                </div>
+                {hayNuevos && <button onClick={alFinal} className="absolute bottom-3 left-1/2 min-h-9 -translate-x-1/2 rounded-full bg-neutral-900 px-4 text-xs font-medium text-white shadow-lg">Mensajes nuevos ↓</button>}
               </div>
-              {chat.canal === 'whatsapp' && !chat.ventana_abierta ? (
+              {!chat ? null : chat.canal === 'whatsapp' && !chat.ventana_abierta ? (
                 <VentanaCerradaWA chatId={chat.id} onAviso={setAviso} onEnviada={async () => { await cargarChat(chat.id); await cargar() }} />
               ) : chat.canal !== 'marketplace' && !chat.ventana_abierta ? (
                 <div className="border-t border-neutral-100 p-3 text-sm text-amber-800">
@@ -364,20 +489,31 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
                   {chat.canal === 'instagram' ? ' Instagram' : ' Messenger o Meta Business Suite'}; si vuelve a escribir, se puede responder de nuevo aquí.
                 </div>
               ) : (
-              <div className="border-t border-neutral-100 p-3">
+              <div className="border-t border-neutral-100 p-2 md:p-3">
                 {chat.canal === 'marketplace' && pc && (pc.estado === 'verificacion' || pc.estado === 'sin_sesion' || pc.pausada || pc.apagada) && (
                   <p className="mb-2 text-xs text-amber-700">La PC no está enviando ahora: lo que escribas queda en cola y sale cuando vuelva.</p>
                 )}
-                <textarea value={texto} onChange={e => setTexto(e.target.value)} rows={3} maxLength={2000}
+                {enChats && rapidas && (verRapidas || texto.startsWith('/')) && (
+                  <RespuestasRedes lista={rapidas.respuestas} editable={rapidas.editable} filtro={texto.startsWith('/') ? texto.slice(1) : ''} textoActual={texto}
+                    onGuardar={guardarRapidas} onCerrar={() => { setVerRapidas(false); if (texto.startsWith('/')) escribir(chat.id, '') }}
+                    onUsar={r => {
+                      const t = conNombre(r.texto, chat.comprador), antes = texto.startsWith('/') ? '' : texto.trimEnd()
+                      escribir(chat.id, (antes ? `${antes}\n${t}` : t).slice(0, 2000)); setVerRapidas(false); cuadroRef.current?.focus()
+                    }} />
+                )}
+                <textarea ref={cuadroRef} value={texto} onChange={e => escribir(chat.id, e.target.value)} rows={2} maxLength={2000} aria-label="Respuesta"
                   onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); responder() } }}
-                  placeholder="Escribe la respuesta… (Ctrl+Enter para enviar)"
-                  className="w-full resize-y rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:border-[#1877F2] focus:outline-none" />
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-neutral-400">{chat.canal === 'marketplace'
-                    ? 'Sale por Facebook desde la PC de Marketplace en menos de un minuto.'
-                    : `Sale ya por ${CANAL[chat.canal].nombre} (vía oficial de Meta).`}</span>
-                  <button onClick={responder} disabled={!texto.trim() || enviando}
-                    className="rounded-lg bg-[#1877F2] px-4 py-2 text-sm font-medium text-white hover:bg-[#166fe0] disabled:opacity-40">
+                  placeholder={enChats ? 'Escribe la respuesta o «/» para una rápida' : 'Escribe la respuesta…'}
+                  className="field-sizing-content max-h-48 min-h-16 w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-base focus:border-[#1877F2] focus:outline-none md:text-sm" />
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                  {enChats && rapidas && <button type="button" onClick={() => setVerRapidas(v => !v)} aria-expanded={verRapidas} data-uso="redes_respuestas"
+                    className="min-h-10 shrink-0 rounded-lg border border-neutral-300 px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50">Respuestas rápidas</button>}
+                  <span className={`order-first w-full text-xs md:order-none md:w-auto md:flex-1 ${quedaPoco(chat) ? 'text-amber-800' : 'text-neutral-500'}`}>
+                    {chat.canal === 'marketplace' ? 'Sale por Facebook desde la PC de Marketplace en menos de un minuto.'
+                      : chat.responde_hasta ? `Puedes responder hasta ${dia(chat.responde_hasta) === 'Hoy' ? 'hoy' : 'mañana'} a las ${new Date(chat.responde_hasta).toLocaleTimeString('es-VE', { hour: 'numeric', minute: '2-digit' })}` : ''}
+                  </span>
+                  <button onClick={responder} disabled={!texto.trim() || texto.startsWith('/') || enviando} title="Ctrl+Enter"
+                    className="min-h-10 shrink-0 rounded-lg bg-[#1265cf] px-5 text-sm font-medium text-white hover:bg-[#0f57b3] disabled:opacity-40">
                     {enviando ? (chat.canal === 'marketplace' ? 'Guardando…' : 'Enviando…') : 'Enviar'}
                   </button>
                 </div>
@@ -391,34 +527,34 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
   )
 }
 
-function Burbuja({ m, onAccion }: { m: MensajeFB; onAccion: (id: number, a: 'reintentar' | 'descartar') => void }) {
-  const estado = {
-    recibido: null, enviado: <span className="text-sky-100">✓ Enviado</span>,
-    pendiente: <span className="text-sky-100">En cola…</span>, enviando: <span className="text-sky-100">Enviando…</span>,
-    fallo: <span className="font-medium text-red-700">No salió</span>,
-  }[m.estado]
-  const fallo = m.estado === 'fallo'
+/** Un chat de la lista: quién, desde cuándo, lo último que se dijo y si urge. */
+function FilaChat({ c, activo, sobra, borrador, onAbrir }: { c: ChatFB; activo: boolean; sobra: boolean; borrador: string; onAbrir: (id: number) => void }) {
+  const poco = quedaPoco(c)
+  const chip = 'rounded px-1.5 py-0.5 text-[11px] font-medium'
   return (
-    <div className={`flex ${m.out ? 'justify-end' : 'justify-start'}`}>
-      <div className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${fallo ? 'border border-red-300 bg-red-50 text-red-900'
-        : m.out ? 'bg-[#1877F2] text-white' : 'border border-neutral-200 bg-white text-neutral-900'}`}>
-        <p className="whitespace-pre-wrap break-words">{m.texto}</p>
-        <p className={`mt-1 text-[10px] ${m.out && !fallo ? 'text-sky-100' : 'text-neutral-400'}`}>
-          {m.fecha_txt ?? new Date(m.creado_at).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' })}
-          {estado && <> · {estado}</>}
-        </p>
-        {fallo && <>
-          {m.error && <p className="mt-1 text-xs">{m.error}</p>}
-          <div className="mt-1.5 flex gap-2">
-            <button onClick={() => onAccion(m.id, 'reintentar')} className="rounded border border-red-300 bg-white px-2 py-0.5 text-xs font-medium hover:bg-red-100">Reintentar</button>
-            <button onClick={() => onAccion(m.id, 'descartar')} className="rounded px-2 py-0.5 text-xs text-red-700 underline">Descartar</button>
-          </div>
-        </>}
-        {m.estado === 'pendiente' && (
-          <button onClick={() => onAccion(m.id, 'descartar')} className="mt-1 text-[11px] text-sky-100 underline">No enviar</button>
-        )}
-      </div>
-    </div>
+    <li>
+      <button onClick={() => onAbrir(c.id)} aria-current={activo || undefined}
+        className={`w-full px-3 py-2.5 text-left ${activo ? 'bg-blue-50' : 'hover:bg-neutral-50'}`}>
+        <span className="flex items-center justify-between gap-2">
+          <span className={`truncate text-sm ${c.sin_ver ? 'font-semibold text-neutral-900' : 'text-neutral-800'}`}>
+            {c.sin_ver && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[#1877F2] align-middle"><span className="sr-only">Nuevo</span></span>}
+            {c.comprador}
+          </span>
+          <span className="shrink-0 text-xs text-neutral-500">{hace(c.ultimo_at)}</span>
+        </span>
+        <span className={`block truncate text-[13px] ${c.sin_ver ? 'text-neutral-800' : 'text-neutral-600'}`}>
+          {borrador ? <><span className="font-medium text-red-700">Borrador:</span> {borrador}</> : c.coincide ?? c.resumen}
+        </span>
+        <span className="mt-1 flex flex-wrap items-center gap-1">
+          <span className={`${chip} ${CANAL[c.canal].chip}`}>{CANAL[c.canal].nombre}</span>
+          {c.canal === 'marketplace' && <span className="min-w-0 truncate text-xs text-neutral-500">{c.publicacion}</span>}
+          {c.pendiente && !poco && !sobra && <span className={`${chip} bg-amber-100 text-amber-900`}>Por responder</span>}
+          {poco && <span className={`${chip} bg-red-100 text-red-800`}>{poco}</span>}
+          {c.por_enviar > 0 && <span className={`${chip} bg-sky-100 text-sky-800`}>Enviando {c.por_enviar}</span>}
+          {c.fallidos > 0 && <span className={`${chip} bg-red-100 text-red-800`}>No salió {c.fallidos}</span>}
+        </span>
+      </button>
+    </li>
   )
 }
 

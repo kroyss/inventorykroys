@@ -826,23 +826,39 @@ Usuarios → Permisos (no viene por defecto).
   historial: hay que aceptar y dejar abierta la app unos minutos. La tarjeta muestra cómo va («Trayendo tus chats… 55 %»).
   Meta solo lo permite en las primeras **24 horas** y una vez: si falla sale el motivo con **«Volver a pedir»**; pasado ese
   plazo hay que desconectar y conectar de nuevo. Los chats traídos quedan en **Todos** (no en «Por responder») y no avisan
-  por Telegram. Las fotos y audios viejos salen solo como texto: se ven en el celular. Para responder a uno de esos chats
+  por Telegram. De las fotos y audios, Meta solo entrega los de los últimos 14 días; los demás se ven en el celular. Para responder a uno de esos chats
   el cliente tiene que volver a escribir, o se le envía una plantilla. Al desconectar el número, sus contactos se borran.
 - **Avisos de Meta sobre WhatsApp** (en la tarjeta y por Telegram a quien tiene el permiso de Redes): si Meta
   **desconecta** el número sale en rojo con el motivo (por ejemplo, el celular pasó unos 14 días sin abrir WhatsApp Business) y
   el botón **«Volver a conectar»**; si **limita** la cuenta o **rechaza, pausa o desactiva una plantilla**, sale el motivo
   y se quita con **«Entendido»**.
-- La lista muestra los **300 chats más recientes de cada red** (y todos los que están por responder); si hay más, lo dice al
-  final. Cada chat muestra sus últimos 500 mensajes.
+- **Conexiones** están en una línea arriba de la bandeja: cada red con un punto verde (bien), ámbar (hay algo que atender) o
+  rojo (desconectada). El botón **«Conexiones»** abre las tarjetas para conectar, desconectar o sumar otro número o página.
+- **Buscador:** encuentra por nombre, teléfono o por lo que se dijo en un mensaje, en **todos** los chats, también los viejos.
+  La lista muestra los **300 chats más recientes de cada red** (y todos los que están por responder); los demás salen con el
+  buscador. Cada chat muestra sus últimos 500 mensajes.
+- **«Marcar atendido»:** saca un chat de «Por responder» sin enviar nada (por ejemplo, si el cliente solo dijo «gracias»).
+  Si vuelve a escribir, regresa solo. **«Dejar por responder»** hace lo contrario, para no olvidarlo.
+- **Respuestas rápidas:** botón «Respuestas rápidas» o escribir **«/»** y parte del nombre. Al tocarla queda en el cuadro para
+  revisarla; no se envía sola. {nombre} se cambia por el primer nombre del cliente. Son propias de Redes (no las de Preguntas
+  o Mensajes de MercadoLibre). Se crean con «+ Nueva» y para eso hace falta el permiso «Configurar automatizaciones».
+- **Borradores:** lo que se deja escrito sin enviar se queda en ese chat al abrir otro (dice «Borrador» en la lista), mientras
+  no se cierre la pestaña.
+- **Fotos, audios, videos y archivos** que manda el cliente se ven dentro del chat. El sistema no guarda copia: se los pide a
+  Meta, que los conserva un tiempo limitado; si ya no están, lo dice y se ven en la app del celular. Desde Redes todavía
+  no se envían fotos: solo texto.
+- **Tiempo para responder:** debajo del cuadro dice hasta qué hora se puede responder, y en la lista sale en rojo «Quedan 2 h»
+  cuando faltan menos de 6 horas. En lo enviado por WhatsApp se ve ✓ Enviado, ✓✓ Entregado o ✓✓ Leído, y quién respondió.
+- **«Abrir en WhatsApp»** abre ese chat en la app, útil cuando ya pasaron las 24 horas.
 - **Plantillas de WhatsApp** (WhatsApp → Plantillas): pasadas **24 horas** sin mensaje del cliente, WhatsApp solo deja
   escribirle con una **plantilla aprobada por Meta**. Se crean ahí (nombre en minúsculas, tipo Servicio o Promoción, texto
   con {{1}}, {{2}}… para los datos que cambian y un ejemplo de cada uno); Meta las revisa, normalmente en minutos (En
   revisión → Aprobada o Rechazada con el motivo). En un chat de WhatsApp con la ventana cerrada aparece el selector de
   plantillas en lugar del cuadro de texto; también se puede **escribirle a un número** nuevo con una plantilla. Crear
   plantillas pide el permiso «Configurar automatizaciones».
-- Filtros: **Por responder / Todos** y, con más de una red, **Todas las redes / WhatsApp / Instagram / Messenger**.
+- Filtros: **Por responder / Todos** y, con más de una red, un selector para ver una sola.
 - Aviso por **Telegram** de cada mensaje nuevo (si la persona lo tiene activado en Mis avisos), con el botón
-  «Responder en el sistema» que abre Redes.
+  «Responder en el sistema» que abre ese chat en Redes.
 <!-- INTERNO (no sale en el manual ni en la Ayuda; solo SolucionesMC):
 - Con el **módulo Marketplace** (solo SolucionesMC), los chats de Marketplace también aparecen en Redes con su etiqueta;
   la PC de Marketplace se sigue manejando en Publicaciones → Marketplace → Mensajes. Sin ese módulo, Redes no muestra

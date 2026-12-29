@@ -6,6 +6,7 @@
 import { createHmac, timingSafeEqual } from 'crypto'
 import type { Pool } from 'pg'
 import { cifrar, descifrar } from '@/lib/ml'
+import type { AdjuntoGuardado } from '@/lib/chatsAdjuntos'
 import { esDemo } from '@/lib/demo'
 import { avisarMarketplace, botonMensajes, corto, esc } from '@/lib/marketplacePC'
 
@@ -211,13 +212,17 @@ export interface EventoMeta {
 }
 
 const NOMBRE_ADJUNTO: Record<string, string> = { image: 'Una foto', video: 'Un video', audio: 'Un audio', file: 'Un archivo', sticker: 'Un sticker' }
+const TIPO_ADJUNTO: Record<string, AdjuntoGuardado['tipo']> = { image: 'image', video: 'video', audio: 'audio', file: 'document', sticker: 'sticker' }
+const adjuntosDe = (e: EventoMeta): AdjuntoGuardado[] => (e.message?.attachments ?? []).flatMap(a =>
+  a.payload?.url && TIPO_ADJUNTO[a.type ?? ''] ? [{ tipo: TIPO_ADJUNTO[a.type!], url: a.payload.url }] : [])
 function textoDe(e: EventoMeta) {
   if (e.postback) return e.postback.title || e.postback.payload || '(botón)'
   const partes: string[] = []
   if (e.message?.text) partes.push(e.message.text)
   for (const a of e.message?.attachments ?? []) {
     const n = NOMBRE_ADJUNTO[a.type ?? ''] ?? (a.type === 'share' || a.type === 'ig_reel' || a.type === 'story_mention' ? 'Compartió una publicación' : 'Un adjunto')
-    partes.push(a.payload?.url ? `${n}: ${a.payload.url}` : n)
+    // El archivo se ve en el chat (mig. 242); lo que no es archivo (una publicación compartida) deja su enlace.
+    partes.push(a.payload?.url && !TIPO_ADJUNTO[a.type ?? ''] ? `${n}: ${a.payload.url}` : n)
   }
   return partes.join('\n').trim() || '(mensaje sin texto)'
 }
@@ -248,6 +253,7 @@ export async function guardarEvento(db: Pool, empresaId: number, canal: 'messeng
   const contacto = out ? e.recipient?.id : e.sender?.id
   if (!contacto || contacto === cuentaId) return
   const texto = textoDe(e).slice(0, 5000)
+  const adjuntos = adjuntosDe(e)
   const fecha = e.timestamp ? new Date(e.timestamp) : new Date()
   const huella = `mid:${mid}`.slice(0, 1000)
   const clave = `${canal}:${cuentaId}:${contacto}`
@@ -278,10 +284,10 @@ export async function guardarEvento(db: Pool, empresaId: number, canal: 'messeng
     if (rowCount) return
   }
   const { rowCount } = await db.query(
-    `INSERT INTO fb_mensajes (chat_id, direccion, autor, texto, fecha, huella, estado, creado_at, enviado_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $5, CASE WHEN $2 = 'out' THEN $5::timestamptz END)
+    `INSERT INTO fb_mensajes (chat_id, direccion, autor, texto, fecha, huella, estado, creado_at, enviado_at, adjuntos)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $5, CASE WHEN $2 = 'out' THEN $5::timestamptz END, $8::jsonb)
      ON CONFLICT (empresa_id, chat_id, huella) WHERE huella IS NOT NULL DO NOTHING`,
-    [chat.id, out ? 'out' : 'in', out ? (canal === 'instagram' ? 'Desde Instagram' : 'Desde Meta') : chat.comprador, texto, fecha, huella, out ? 'enviado' : 'recibido'])
+    [chat.id, out ? 'out' : 'in', out ? (canal === 'instagram' ? 'Desde Instagram' : 'Desde Meta') : chat.comprador, texto, fecha, huella, out ? 'enviado' : 'recibido', adjuntos.length ? JSON.stringify(adjuntos) : null])
   if (!rowCount) return
   const resumen = (out ? 'Tú: ' : '') + texto.replace(/\s+/g, ' ').slice(0, 200)
   await db.query(
@@ -306,7 +312,7 @@ export async function enviarMeta(db: Pool, mensajeId: number) {
     `SELECT page_id, page_token FROM meta_paginas WHERE page_id = $1 OR ig_id = $1`, [m?.cuenta_id ?? ''])
   let error: string | null = null
   let mid: string | null = null
-  if (!conex) error = 'Esa cuenta ya no está conectada: conéctala de nuevo arriba («Conectar con Facebook»)'
+  if (!conex) error = 'Esa cuenta ya no está conectada: conéctala de nuevo en «Conexiones»'
   else if (!m?.contacto_id) error = 'Este chat no tiene a quién responder'
   else {
     try {

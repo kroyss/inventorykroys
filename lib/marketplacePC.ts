@@ -11,6 +11,7 @@ import { dbEmpresa, dbGlobal } from '@/lib/db'
 import { enviarTelegram, ENTORNO, esc, corto, urlSistema, type Boton } from '@/lib/telegram'
 import { leerPrefs } from '@/lib/avisosTelegram'
 import { puede } from '@/lib/permisos'
+import type { AdjuntoGuardado, TipoAdjunto } from '@/lib/chatsAdjuntos'
 
 /** Cada cuánto se lee la bandeja (con «Revisar ahora» se lee al próximo latido). */
 export const REVISAR_CADA_MIN = 4
@@ -265,7 +266,7 @@ export async function avisarMarketplace(empresaId: number, tipo: string, ref: st
         `INSERT INTO avisos_enviados (user_id, empresa_id, tipo, ref) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
         [d.user_id, empresaId, tipo, ref])
       if (!rowCount) continue
-      await enviarTelegram(d.chat_id, html, [[enChats && !deWA ? botonMensajes(RUTA_CHATS) : boton]]).catch(err =>
+      await enviarTelegram(d.chat_id, html, [[enChats && !deWA ? botonMensajes(`${RUTA_CHATS}?chat=${ref.split(':')[0]}`) : boton]]).catch(err =>
         console.error('[marketplace telegram]', d.user_id, tipo, err instanceof Error ? err.message : err))
     }
   } catch (err) {
@@ -286,10 +287,17 @@ export interface ChatFB {
   pendiente: boolean; sin_ver: boolean; ultimo_at: string; por_enviar: number; fallidos: number
   /** mig. 224: de dónde viene; en Instagram/Messenger, si todavía se puede responder (24 h desde el último del cliente). */
   canal: 'marketplace' | 'messenger' | 'instagram' | 'whatsapp'; ventana_abierta: boolean
+  /** Hasta cuándo se puede responder (null = Marketplace o el cliente no ha escrito). */
+  responde_hasta: string | null
+  /** WhatsApp: su número en dígitos, para abrir el chat en la app. */
+  telefono: string | null
+  /** Solo al buscar: el mensaje donde aparece lo buscado. */
+  coincide?: string | null
 }
 export interface MensajeFB {
   id: number; out: boolean; autor: string | null; texto: string; fecha_txt: string | null; creado_at: string
   estado: 'recibido' | 'pendiente' | 'enviando' | 'enviado' | 'fallo'; error: string | null
+  entrega: 'entregado' | 'leido' | null; adjuntos: { tipo: TipoAdjunto; nombre: string | null }[]
 }
 
 /** 29-12: el tope es por red (antes 300 en total): el historial de WhatsApp puede traer miles y taparía a las demás. */
@@ -303,27 +311,68 @@ export async function chatsFuera(db: Pool, conMarketplace: boolean): Promise<num
   return r?.n ?? 0
 }
 
-/** `conMarketplace` = false: solo Instagram y Messenger (la bandeja Chats de una empresa sin el módulo Marketplace). */
+const COLUMNAS_CHAT = `c.id, c.comprador, c.publicacion, c.resumen, c.pendiente, c.canal,
+            (c.canal = 'marketplace' OR c.ultimo_in_at > NOW() - INTERVAL '24 hours') AS ventana_abierta,
+            CASE WHEN c.canal <> 'marketplace' THEN c.ultimo_in_at + INTERVAL '24 hours' END AS responde_hasta,
+            CASE WHEN c.canal = 'whatsapp' AND c.contacto_id ~ '^[0-9]{6,}$' THEN c.contacto_id END AS telefono,
+            (c.ultimo_in_at IS NOT NULL AND (c.leido_sistema_at IS NULL OR c.leido_sistema_at < c.ultimo_in_at)) AS sin_ver,
+            c.ultimo_at, COALESCE(k.por_enviar, 0) AS por_enviar, COALESCE(k.fallidos, 0) AS fallidos`
+/** Lo que no ha salido, contado una sola vez para toda la lista (índice fb_mensajes_sin_salir, mig. 242). */
+const SIN_SALIR = `LEFT JOIN (SELECT chat_id, COUNT(*) FILTER (WHERE estado <> 'fallo')::int AS por_enviar, COUNT(*) FILTER (WHERE estado = 'fallo')::int AS fallidos
+       FROM fb_mensajes WHERE estado IN ('pendiente', 'enviando', 'fallo') GROUP BY chat_id) k ON k.chat_id = c.id`
+const iso = (v: Date | string | null) => v ? new Date(v).toISOString() : null
+const aChat = (r: ChatFB): ChatFB => ({ ...r, ultimo_at: iso(r.ultimo_at) ?? new Date(0).toISOString(), responde_hasta: iso(r.responde_hasta) })
+
+/** `conMarketplace` = false: sin los chats de Marketplace (la bandeja Redes de una empresa sin ese módulo). */
 export async function listarChats(db: Pool, conMarketplace = true): Promise<ChatFB[]> {
   const { rows } = await db.query(
-    `SELECT c.id, c.comprador, c.publicacion, c.resumen, c.pendiente, c.canal,
-            (c.canal = 'marketplace' OR c.ultimo_in_at > NOW() - INTERVAL '24 hours') AS ventana_abierta,
-            (c.ultimo_in_at IS NOT NULL AND (c.leido_sistema_at IS NULL OR c.leido_sistema_at < c.ultimo_in_at)) AS sin_ver,
-            c.ultimo_at,
-            (SELECT COUNT(*)::int FROM fb_mensajes m WHERE m.chat_id = c.id AND m.estado IN ('pendiente', 'enviando')) AS por_enviar,
-            (SELECT COUNT(*)::int FROM fb_mensajes m WHERE m.chat_id = c.id AND m.estado = 'fallo') AS fallidos
+    `SELECT ${COLUMNAS_CHAT}
      FROM (SELECT x.*, ROW_NUMBER() OVER (PARTITION BY x.canal ORDER BY x.ultimo_at DESC NULLS LAST, x.id DESC) AS n
-           FROM fb_chats x WHERE ($1::boolean OR x.canal <> 'marketplace')) c
-     WHERE c.n <= ${CHATS_POR_RED} OR c.pendiente OR EXISTS (SELECT 1 FROM fb_mensajes f WHERE f.chat_id = c.id AND f.estado = 'fallo')
+           FROM fb_chats x WHERE ($1::boolean OR x.canal <> 'marketplace')) c ${SIN_SALIR}
+     WHERE c.n <= ${CHATS_POR_RED} OR c.pendiente OR k.fallidos > 0
      ORDER BY c.ultimo_at DESC NULLS LAST, c.id DESC`, [conMarketplace])
-  return rows.map(r => ({ ...r, ultimo_at: new Date(r.ultimo_at).toISOString() }))
+  return rows.map(aChat)
+}
+
+/** Un chat, aunque no entre en la lista (abierto desde el buscador o desde Telegram). */
+export async function unChat(db: Pool, chatId: number): Promise<ChatFB | null> {
+  const { rows: [r] } = await db.query(`SELECT ${COLUMNAS_CHAT} FROM fb_chats c ${SIN_SALIR} WHERE c.id = $1`, [chatId])
+  return r ? aChat(r) : null
+}
+
+const SIN_TILDES = (c: string) => `translate(lower(${c}), 'áéíóúüñ', 'aeiouun')`
+export const BUSCAR_MAX = 50
+/** Busca en TODOS los chats (también los viejos que no entran en la lista): nombre, teléfono, publicación y mensajes. */
+export async function buscarChats(db: Pool, buscado: string, conMarketplace: boolean): Promise<ChatFB[]> {
+  const q = '%' + buscado.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\\%_]/g, '\\$&') + '%'
+  const numeros = buscado.replace(/\D/g, '').replace(/^0+/, '')
+  const esNumero = numeros.length >= 4 && /^[\d\s()+.-]+$/.test(buscado.trim())
+  const { rows } = await db.query(
+    `WITH m AS (SELECT DISTINCT ON (chat_id) chat_id, texto FROM fb_mensajes WHERE ${SIN_TILDES('texto')} LIKE $2
+                ORDER BY chat_id, COALESCE(fecha, creado_at) DESC, id DESC)
+     SELECT ${COLUMNAS_CHAT}, LEFT(regexp_replace(m.texto, '\\s+', ' ', 'g'), 200) AS coincide
+     FROM fb_chats c ${SIN_SALIR} LEFT JOIN m ON m.chat_id = c.id
+     WHERE ($1::boolean OR c.canal <> 'marketplace')
+       AND (m.chat_id IS NOT NULL OR ${SIN_TILDES('c.comprador')} LIKE $2 OR ${SIN_TILDES('c.publicacion')} LIKE $2
+            OR ($3::text IS NOT NULL AND c.canal = 'whatsapp' AND c.contacto_id LIKE '%' || $3 || '%'))
+     ORDER BY c.ultimo_at DESC NULLS LAST, c.id DESC LIMIT ${BUSCAR_MAX}`, [conMarketplace, q, esNumero ? numeros : null])
+  return rows.map(aChat)
+}
+
+/** «Marcar atendido» (no hace falta responder un «gracias») y su vuelta atrás. Si el cliente escribe otra vez, vuelve solo. */
+export async function marcarChat(db: Pool, chatId: number, pendiente: boolean) {
+  const { rowCount } = await db.query(`UPDATE fb_chats SET pendiente = $2, actualizado_at = NOW() WHERE id = $1`, [chatId, pendiente])
+  return !!rowCount
 }
 
 export async function leerChat(db: Pool, chatId: number): Promise<MensajeFB[]> {
   const { rows } = await db.query(
-    `SELECT id, direccion = 'out' AS out, autor, texto, fecha_txt, creado_at, estado, error
+    `SELECT m.id, m.direccion = 'out' AS out, CASE WHEN m.user_id IS NOT NULL THEN COALESCE(NULLIF(u.full_name, ''), u.username, m.autor) ELSE m.autor END AS autor,
+            m.texto, m.fecha_txt, m.creado_at, m.estado, m.error, m.entrega, m.adjuntos
      FROM (SELECT * FROM fb_mensajes WHERE chat_id = $1 ORDER BY COALESCE(fecha, creado_at) DESC, id DESC LIMIT ${MENSAJES_POR_CHAT}) m
-     ORDER BY COALESCE(fecha, creado_at), id`, [chatId])
+     LEFT JOIN users u ON u.id = m.user_id
+     ORDER BY COALESCE(m.fecha, m.creado_at), m.id`, [chatId])
   await db.query(`UPDATE fb_chats SET leido_sistema_at = NOW() WHERE id = $1`, [chatId])
-  return rows.map(r => ({ ...r, creado_at: new Date(r.creado_at).toISOString() }))
+  return rows.map(r => ({ ...r, creado_at: new Date(r.creado_at).toISOString(),
+    adjuntos: ((r.adjuntos ?? []) as AdjuntoGuardado[]).map(a => ({ tipo: a.tipo, nombre: a.nombre ?? null })) }))   // el enlace no sale del servidor
 }

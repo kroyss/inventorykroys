@@ -26,7 +26,10 @@ const ok = (t: string, v: boolean, extra: unknown = '') => { if (!v) mal++; cons
 const tg: string[] = [], metaPedidos: string[] = []
 let historialFalla = false, vence = 0, envio190 = false
 globalThis.fetch = (async (u: URL | string, i?: RequestInit) => {
-  const s = String(u), b = i?.body ? JSON.parse(String(i.body)) : {}
+  const s = String(u)
+  if (s.includes('fbcdn') || s.includes('fbsbx')) return new Response('IMG', { headers: { 'content-type': s.includes('html') ? 'text/html' : 'image/jpeg' } })
+  if (/\/m\d+\?/.test(s)) return Response.json({ url: s.includes('/m2') ? 'https://malo.example/x' : 'https://lookaside.fbsbx.com/x', file_size: 3 })
+  const b = i?.body ? JSON.parse(String(i.body)) : {}
   if (s.includes('api.telegram.org')) { tg.push(b.text); return Response.json({ ok: true, result: { message_id: 1 } }) }
   if (s.includes('debug_token')) return Response.json({ data: { expires_at: vence } })
   if (s.includes('oauth/access_token')) return Response.json({ access_token: 'tok' })
@@ -41,16 +44,16 @@ globalThis.fetch = (async (u: URL | string, i?: RequestInit) => {
 async function main() {
   await pg.exec(`CREATE ROLE inventory_app;
     CREATE TABLE empresas (id INT PRIMARY KEY, country TEXT, modulos TEXT[]);
-    CREATE TABLE users (id INT PRIMARY KEY, is_active BOOLEAN);
+    CREATE TABLE users (id INT PRIMARY KEY, is_active BOOLEAN, full_name TEXT, username TEXT);
     CREATE TABLE usuario_empresas (user_id INT, empresa_id INT, role TEXT, permisos TEXT[], avisos JSONB);
     CREATE TABLE telegram_usuarios (user_id INT, chat_id BIGINT, entorno TEXT);
     CREATE TABLE avisos_enviados (user_id INT, empresa_id INT, tipo TEXT, ref TEXT, PRIMARY KEY (user_id, empresa_id, tipo, ref));
     INSERT INTO empresas VALUES (1, 'VE', '{chats}'), (2, 'CO', '{chats}');
-    INSERT INTO users VALUES (1, true); INSERT INTO usuario_empresas VALUES (1, 1, 'admin', NULL, NULL);
+    INSERT INTO users VALUES (1, true, 'Marcos C', 'kroys'); INSERT INTO usuario_empresas VALUES (1, 1, 'admin', NULL, NULL);
     INSERT INTO telegram_usuarios VALUES (1, 55, 'prod'), (1, 55, 'produccion'), (1, 55, 'staging'), (1, 55, 'local'), (1, 55, 'dev');
     GRANT ALL ON ALL TABLES IN SCHEMA public TO inventory_app;`)
   const mig = (n: string) => readFileSync(`db/migrations/${n}.sql`, 'utf8')
-  for (const n of ['222_marketplace_mensajes', '223_marketplace_leido', '224_meta_mensajes', '225_marketplace_actividad', '226_whatsapp', '241_whatsapp_sincronizar', '241_whatsapp_sincronizar']) {
+  for (const n of ['222_marketplace_mensajes', '223_marketplace_leido', '224_meta_mensajes', '225_marketplace_actividad', '226_whatsapp', '241_whatsapp_sincronizar', '241_whatsapp_sincronizar', '242_redes_bandeja', '242_redes_bandeja']) {
     try { await pg.exec(mig(n)) } catch (e) { if (!/ENOENT/.test(String(e))) throw e }
   }
   ok('la migración corre dos veces', true)
@@ -111,10 +114,32 @@ async function main() {
   let ms = await leerChat(db(), de('Pedro').id)
   ok('orden y lado correctos', ms.map(m => (m.out ? '>' : '<') + m.texto.slice(0, 6)).join('|') === '<¿tiene|>Sí hay|<Una fo', ms)
   // 4. La foto llega aparte y reemplaza el texto; repetir la tanda no la pisa
-  await mandar('history', { ...meta, messages: [{ from: '584121111111', from_user_id: 'VE.1', id: 'h3', timestamp: String(AHORA - 2 * D), type: 'image', image: { caption: 'esta pieza' } }] })
+  await mandar('history', { ...meta, messages: [{ from: '584121111111', from_user_id: 'VE.1', id: 'h3', timestamp: String(AHORA - 2 * D), type: 'image', image: { id: 'm1', mime_type: 'image/jpeg', caption: 'esta pieza' } }] })
   await mandar('history', t1)
   ms = await leerChat(db(), de('Pedro').id); cs = await listarChats(db(), false)
   ok('la foto trae su texto', ms[2].texto === 'Una foto: esta pieza' && ms.length === 3 && de('Pedro').resumen === 'Una foto: esta pieza', [ms, de('Pedro')])
+  // 4b. Bandeja (mig. 242): archivos, buscador, atendido, entregado/leído y quién respondió
+  const P = await import('../lib/marketplacePC'), A = await import('../lib/chatsAdjuntos')
+  ok('la foto queda con su archivo y sin enlace a la vista', ms[2].adjuntos.length === 1 && Object.keys(ms[2].adjuntos[0]).join() === 'tipo,nombre', ms[2])
+  const foto = await A.traerAdjunto(db(), ms[2].id, 0, false)
+  ok('trae la foto de WhatsApp', foto.datos.toString() === 'IMG' && foto.tipo === 'image/jpeg' && foto.visible)
+  const falla = async (f: () => Promise<unknown>) => { try { await f(); return false } catch (e) { return e instanceof A.SinAdjunto } }
+  ok('otra empresa no puede bajar la foto', await falla(() => A.traerAdjunto(db2(), ms[2].id, 0, false)))
+  await db().query(`UPDATE fb_mensajes SET adjuntos = '[{"tipo":"image","media_id":"m2"},{"tipo":"document","url":"https://cdn.fbsbx.com/html"},{"tipo":"image","url":"http://127.0.0.1/x"}]' WHERE id = $1`, [ms[2].id])
+  ok('nunca pide a un servidor que no es de Meta', await falla(() => A.traerAdjunto(db(), ms[2].id, 0, false)) && await falla(() => A.traerAdjunto(db(), ms[2].id, 2, false)))
+  ok('una página web disfrazada de archivo se baja, no se abre', (await A.traerAdjunto(db(), ms[2].id, 1, false)).tipo === 'application/octet-stream')
+  const busca = async (q: string, x = db()) => (await P.buscarChats(x, q, false)).map(c => c.comprador)
+  ok('busca por nombre, por mensaje sin tildes y por teléfono', (await busca('pedro')).length === 1 && (await busca('BUJIAS'))[0]?.startsWith('Pedro') && (await busca('0412-222 2222')).length === 1, [await busca('pedro'), await busca('BUJIAS'), await busca('0412-222 2222')])
+  ok('% y _ no son comodines y otra empresa no encuentra nada', (await busca('%%')).length === 0 && (await busca('__')).length === 0 && (await busca('pedro', db2())).length === 0)
+  const vivo = de('2222222')
+  await P.marcarChat(db(), vivo.id, false); ok('marcar atendido lo saca de «por responder»', !(await P.unChat(db(), vivo.id))!.pendiente)
+  ok('otra empresa no puede marcarlo', !(await P.marcarChat(db2(), vivo.id, true)))
+  await mandar('messages', { ...meta, messages: [{ from: '584122222222', id: 'v2', timestamp: String(AHORA + 1), type: 'audio', audio: { id: 'm3', mime_type: 'audio/ogg; codecs=opus' } }] })
+  ok('si vuelve a escribir, vuelve solo', (await P.unChat(db(), vivo.id))!.pendiente)
+  await db().query(`INSERT INTO fb_mensajes (chat_id, direccion, autor, texto, estado, huella, user_id) VALUES ($1, 'out', 'Tú', 'va', 'enviado', 'mid:s1', 1)`, [vivo.id])
+  for (const status of ['read', 'delivered']) await mandar('messages', { ...meta, statuses: [{ id: 's1', status }] })
+  const env = (await leerChat(db(), vivo.id)).find(m => m.texto === 'va')
+  ok('leído no vuelve a entregado, y se ve quién respondió', env?.entrega === 'leido' && env.autor === 'Marcos C', env)
   // 5. Aislamiento
   ok('la otra empresa no ve nada', (await listarChats(db2(), false)).length === 0 && (await W.estadoWA(db2())).numeros.length === 0
     && (await db2().query('SELECT 1 FROM wa_contactos')).rows.length === 0)

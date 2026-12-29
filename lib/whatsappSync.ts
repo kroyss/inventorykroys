@@ -6,12 +6,13 @@
 // El historial NO queda como «por responder», no avisa por Telegram y no abre la ventana de 24 h (Meta solo la abre con
 // un mensaje que llega después de conectar).
 import type { Pool } from 'pg'
+import type { AdjuntoGuardado } from '@/lib/chatsAdjuntos'
 import { descifrar } from '@/lib/ml'
 import { errorAuto } from '@/lib/errores'
 import { anotarAuto } from '@/lib/uso'
 import { avisarMarketplace, botonRedes, esc } from '@/lib/marketplacePC'
 import { configMeta, graph, type ErrorMeta } from '@/lib/metaMensajes'
-import { textoWA, type CambioWA, type MensajeWA } from '@/lib/whatsapp'
+import { adjuntosWA, textoWA, type CambioWA, type MensajeWA } from '@/lib/whatsapp'
 
 export const PLAZO_HISTORIAL_H = 24
 const SIN_COMPARTIR = 2593109
@@ -99,7 +100,7 @@ export async function guardarContactosWA(db: Pool, empresaId: number, c: CambioW
 }
 
 // ── Historial ─────────────────────────────────────────────────────────────────
-interface Fila { contacto: string; usuario: string | null; out: boolean; texto: string; fecha: Date; huella: string }
+interface Fila { contacto: string; usuario: string | null; out: boolean; texto: string; fecha: Date; huella: string; adjuntos: AdjuntoGuardado[] | null }
 
 /** Una tanda del historial. Idempotente: si Meta la repite no duplica (cada mensaje se guarda por su id). */
 export async function guardarHistorialWA(db: Pool, empresaId: number, c: CambioWA) {
@@ -118,7 +119,7 @@ export async function guardarHistorialWA(db: Pool, empresaId: number, c: CambioW
     const huella = `mid:${m.id}`.slice(0, 1000)
     const antes = filas.get(huella)
     if (antes && antes.texto !== ADJUNTO) return
-    filas.set(huella, { contacto, usuario, out, texto, fecha: new Date(seg * 1000), huella })
+    filas.set(huella, { contacto, usuario, out, texto, fecha: new Date(seg * 1000), huella, adjuntos: adjuntosWA(m) })
   }
 
   let progreso: number | null = null, negado = false, error: string | null = null
@@ -171,14 +172,14 @@ async function guardarFilas(db: Pool, phoneId: string, visible: string | undefin
   const porClave = new Map(chats.map(x => [x.clave as string, x as { id: number; comprador: string }]))
   const f = filas.map(x => ({ ...x, chat: porClave.get(clave(x.contacto))! })).sort((a, b) => a.chat.id - b.chat.id || (a.huella < b.huella ? -1 : 1))
   const { rows: puestos } = await db.query(
-    `INSERT INTO fb_mensajes (chat_id, direccion, autor, texto, fecha, huella, estado, creado_at, enviado_at)
+    `INSERT INTO fb_mensajes (chat_id, direccion, autor, texto, fecha, huella, estado, creado_at, enviado_at, adjuntos)
      SELECT t.chat, CASE WHEN t.o THEN 'out' ELSE 'in' END, t.autor, t.texto, t.fecha, t.huella,
-            CASE WHEN t.o THEN 'enviado' ELSE 'recibido' END, t.fecha, CASE WHEN t.o THEN t.fecha END
-     FROM unnest($1::int[], $2::boolean[], $3::text[], $4::text[], $5::timestamptz[], $6::text[]) AS t(chat, o, autor, texto, fecha, huella)
+            CASE WHEN t.o THEN 'enviado' ELSE 'recibido' END, t.fecha, CASE WHEN t.o THEN t.fecha END, t.adj::jsonb
+     FROM unnest($1::int[], $2::boolean[], $3::text[], $4::text[], $5::timestamptz[], $6::text[], $8::text[]) AS t(chat, o, autor, texto, fecha, huella, adj)
      ON CONFLICT (empresa_id, chat_id, huella) WHERE huella IS NOT NULL
-       DO UPDATE SET texto = EXCLUDED.texto WHERE fb_mensajes.texto = $7 AND EXCLUDED.texto <> $7
+       DO UPDATE SET texto = EXCLUDED.texto, adjuntos = EXCLUDED.adjuntos WHERE fb_mensajes.texto = $7 AND EXCLUDED.texto <> $7
      RETURNING (xmax = 0) AS nuevo`,
-    [f.map(x => x.chat.id), f.map(x => x.out), f.map(x => x.out ? 'Desde el celular' : x.chat.comprador), f.map(x => x.texto), f.map(x => x.fecha), f.map(x => x.huella), ADJUNTO])
+    [f.map(x => x.chat.id), f.map(x => x.out), f.map(x => x.out ? 'Desde el celular' : x.chat.comprador), f.map(x => x.texto), f.map(x => x.fecha), f.map(x => x.huella), ADJUNTO, f.map(x => x.adjuntos ? JSON.stringify(x.adjuntos) : null)])
   // La línea de la lista = el último mensaje del chat por fecha (el historial no toca «por responder» ni la ventana de 24 h).
   await db.query(
     `UPDATE fb_chats c SET resumen = u.r, resumen_leido = u.r, ultimo_at = u.f

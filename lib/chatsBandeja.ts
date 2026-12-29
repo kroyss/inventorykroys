@@ -9,13 +9,13 @@ import type { Pool } from 'pg'
 import { apiError } from '@/lib/apiError'
 import { enviarMeta, estadoMeta, ventanaAbierta, VENTANA_H, type EstadoMeta } from '@/lib/metaMensajes'
 import { estadoWA, enviarWA, type EstadoWA } from '@/lib/whatsapp'
-import { chatsFuera, estadoPC, leerChat, listarChats, vencerEnviando, type ChatFB, type EstadoPC, type MensajeFB } from '@/lib/marketplacePC'
+import { buscarChats, chatsFuera, estadoPC, leerChat, listarChats, marcarChat, unChat, vencerEnviando, type ChatFB, type EstadoPC, type MensajeFB } from '@/lib/marketplacePC'
 
 /** `pc` = null en la bandeja Chats de una empresa sin Marketplace. */
 export type MensajesFBRespuesta = { pc: EstadoPC | null; meta: EstadoMeta; wa: EstadoWA; chats: ChatFB[]
   /** Chats más viejos que no entran en la lista (tope por red). */
   fuera?: number }
-export type ChatFBRespuesta = { mensajes: MensajeFB[] }
+export type ChatFBRespuesta = { mensajes: MensajeFB[]; chat: ChatFB | null }
 
 const noExiste = () => NextResponse.json({ error: 'Ese chat ya no existe' }, { status: 404 })
 
@@ -27,15 +27,19 @@ async function chatPermitido(db: Pool, chatId: number, conMarketplace: boolean) 
 }
 
 // GET          → estado (PC si hay Marketplace, páginas de Meta) + chats.
-// GET ?chat=id → mensajes del chat (lo marca visto en el sistema).
+// GET ?chat=id → el chat y sus mensajes (lo marca visto en el sistema).
+// GET ?buscar=… → chats que coinciden (nombre, teléfono o texto de un mensaje), también los que no entran en la lista.
 export async function listarBandeja(req: NextRequest, db: Pool, conMarketplace: boolean) {
   try {
     if (conMarketplace) await vencerEnviando(db)
     const chat = Number(req.nextUrl.searchParams.get('chat'))
     if (Number.isInteger(chat) && chat > 0) {
       if (!(await chatPermitido(db, chat, conMarketplace))) return noExiste()
-      return NextResponse.json({ mensajes: await leerChat(db, chat) } satisfies ChatFBRespuesta)
+      const mensajes = await leerChat(db, chat)
+      return NextResponse.json({ mensajes, chat: await unChat(db, chat) } satisfies ChatFBRespuesta)
     }
+    const buscar = req.nextUrl.searchParams.get('buscar')?.trim().slice(0, 80)
+    if (buscar) return NextResponse.json({ chats: buscar.length < 2 ? [] : await buscarChats(db, buscar, conMarketplace) })
     const [pc, meta, wa, chats, fuera] = await Promise.all([conMarketplace ? estadoPC(db) : null, estadoMeta(db), estadoWA(db), listarChats(db, conMarketplace), chatsFuera(db, conMarketplace)])
     return NextResponse.json({ pc, meta, wa, chats, fuera } satisfies MensajesFBRespuesta)
   } catch (err) {
@@ -69,6 +73,20 @@ export async function responderBandeja(req: NextRequest, db: Pool, userId: numbe
       if (!r.ok) return NextResponse.json({ error: r.error, id: m.id }, { status: 502 })
     }
     return NextResponse.json({ ok: true, id: m.id })
+  } catch (err) {
+    return apiError(err)
+  }
+}
+
+const Marca = z.object({ chat_id: z.number().int().positive(), pendiente: z.boolean() }).strict()
+
+// PUT { chat_id, pendiente } → «Marcar atendido» o «Volver a por responder».
+export async function marcarBandeja(req: NextRequest, db: Pool, conMarketplace: boolean) {
+  const p = Marca.safeParse(await req.json().catch(() => null))
+  if (!p.success) return NextResponse.json({ error: 'Pedido inválido' }, { status: 400 })
+  try {
+    if (!(await chatPermitido(db, p.data.chat_id, conMarketplace))) return noExiste()
+    return await marcarChat(db, p.data.chat_id, p.data.pendiente) ? NextResponse.json({ ok: true }) : noExiste()
   } catch (err) {
     return apiError(err)
   }

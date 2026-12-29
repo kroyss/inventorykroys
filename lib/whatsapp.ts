@@ -12,6 +12,7 @@ import type { Pool } from 'pg'
 import { randomInt } from 'crypto'
 import { cifrar, descifrar } from '@/lib/ml'
 import { avisarMarketplace, botonMensajes, corto, esc } from '@/lib/marketplacePC'
+import type { AdjuntoGuardado } from '@/lib/chatsAdjuntos'
 import { configMeta, ErrorMeta, graph, VENTANA_H } from '@/lib/metaMensajes'
 import { pedirHistorial, permisoVencidoWA, PLAZO_HISTORIAL_H, venceToken } from '@/lib/whatsappSync'
 
@@ -128,10 +129,11 @@ export async function desconectarNumero(db: Pool, phoneId: string) {
 }
 
 // ── Mensajes que entrega Meta ─────────────────────────────────────────────────
+interface MediaWA { id?: string; mime_type?: string; caption?: string }
 export interface MensajeWA {
   from?: string; from_user_id?: string; to?: string; to_user_id?: string; id?: string; timestamp?: string; type?: string
-  text?: { body?: string }; image?: { caption?: string }; video?: { caption?: string }; document?: { caption?: string; filename?: string }
-  audio?: unknown; sticker?: unknown; location?: { name?: string; address?: string; latitude?: number; longitude?: number }
+  text?: { body?: string }; image?: MediaWA; video?: MediaWA; document?: MediaWA & { filename?: string }
+  audio?: MediaWA; sticker?: MediaWA; location?: { name?: string; address?: string; latitude?: number; longitude?: number }
   contacts?: unknown[]; button?: { text?: string }; interactive?: { button_reply?: { title?: string }; list_reply?: { title?: string } }
   reaction?: { emoji?: string }
 }
@@ -159,8 +161,8 @@ export function textoWA(m: MensajeWA) {
     case 'text': return m.text?.body ?? ''
     case 'image': return m.image?.caption ? `Una foto: ${m.image.caption}` : 'Una foto'
     case 'video': return m.video?.caption ? `Un video: ${m.video.caption}` : 'Un video'
-    case 'audio': return 'Un audio (escúchalo en WhatsApp)'
-    case 'document': return `Un archivo${m.document?.filename ? `: ${m.document.filename}` : ''}`
+    case 'audio': return 'Un audio'
+    case 'document': return `Un archivo${m.document?.filename ? `: ${m.document.filename}` : ''}${m.document?.caption ? `\n${m.document.caption}` : ''}`
     case 'sticker': return 'Un sticker'
     case 'location': return `Una ubicación${m.location?.name ? `: ${m.location.name}` : ''}${m.location?.address ? ` (${m.location.address})` : ''}`
     case 'contacts': return 'Compartió un contacto'
@@ -169,6 +171,14 @@ export function textoWA(m: MensajeWA) {
     case 'reaction': return m.reaction?.emoji ? `Reaccionó ${m.reaction.emoji}` : ''
     default: return '(mensaje que el sistema todavía no muestra: míralo en WhatsApp)'
   }
+}
+
+/** El archivo de un mensaje (mig. 242): con el id se le pide a WhatsApp cuando alguien abre el chat. */
+export function adjuntosWA(m: MensajeWA): AdjuntoGuardado[] | null {
+  const t = m.type
+  if (t !== 'image' && t !== 'audio' && t !== 'video' && t !== 'document' && t !== 'sticker') return null
+  const a = m[t]
+  return a?.id ? [{ tipo: t, media_id: a.id, mime: a.mime_type, ...(t === 'document' && m.document?.filename ? { nombre: m.document.filename } : {}) }] : null
 }
 
 const SIN_VENTANA = new Set([131047])   // fuera de las 24 h: solo plantillas
@@ -180,7 +190,14 @@ export async function guardarCambioWA(db: Pool, empresaId: number, c: CambioWA) 
   if (!phoneId) return
   // Estados de lo que se envió (enviado / entregado / leído / falló).
   for (const s of v.statuses ?? []) {
-    if (!s.id || s.status !== 'failed') continue
+    if (!s.id) continue
+    // Entregado / leído (mig. 242). Llegan en cualquier orden: «leído» no vuelve atrás.
+    if (s.status === 'delivered' || s.status === 'read') {
+      await db.query(`UPDATE fb_mensajes SET entrega = $2 WHERE huella = $1 AND direccion = 'out' AND entrega IS DISTINCT FROM 'leido'`,
+        [`mid:${s.id}`, s.status === 'read' ? 'leido' : 'entregado'])
+      continue
+    }
+    if (s.status !== 'failed') continue
     const e = s.errors?.[0]
     const motivo = e && SIN_VENTANA.has(e.code ?? 0)
       ? `WhatsApp no lo entregó: pasaron más de ${VENTANA_H} horas desde el último mensaje del cliente. Envíale una plantilla.`
@@ -193,6 +210,8 @@ export async function guardarCambioWA(db: Pool, empresaId: number, c: CambioWA) 
   // Coexistencia: lo que el negocio mandó desde la app del celular.
   for (const m of v.message_echoes ?? []) await guardarMensajeWA(db, empresaId, phoneId, v.metadata?.display_phone_number, m, true, nombres)
 }
+
+const aJson = (a: AdjuntoGuardado[] | null) => a?.length ? JSON.stringify(a) : null
 
 async function guardarMensajeWA(db: Pool, empresaId: number, phoneId: string, visible: string | undefined, m: MensajeWA, out: boolean,
   nombres: Map<string, string>) {
@@ -224,10 +243,10 @@ async function guardarMensajeWA(db: Pool, empresaId: number, phoneId: string, vi
     if (ya) return
   }
   const { rowCount } = await db.query(
-    `INSERT INTO fb_mensajes (chat_id, direccion, autor, texto, fecha, huella, estado, creado_at, enviado_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $5, CASE WHEN $2 = 'out' THEN $5::timestamptz END)
+    `INSERT INTO fb_mensajes (chat_id, direccion, autor, texto, fecha, huella, estado, creado_at, enviado_at, adjuntos)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $5, CASE WHEN $2 = 'out' THEN $5::timestamptz END, $8::jsonb)
      ON CONFLICT (empresa_id, chat_id, huella) WHERE huella IS NOT NULL DO NOTHING`,
-    [chat.id, out ? 'out' : 'in', out ? 'Desde el celular' : chat.comprador, texto, fecha, huella, out ? 'enviado' : 'recibido'])
+    [chat.id, out ? 'out' : 'in', out ? 'Desde el celular' : chat.comprador, texto, fecha, huella, out ? 'enviado' : 'recibido', aJson(adjuntosWA(m))])
   if (!rowCount) return
   const resumen = (out ? 'Tú: ' : '') + texto.replace(/\s+/g, ' ').slice(0, 200)
   await db.query(
@@ -250,7 +269,7 @@ export async function enviarWA(db: Pool, mensajeId: number) {
   const { rows: [w] } = await db.query(`SELECT phone_number_id, token FROM wa_numeros WHERE phone_number_id = $1`, [m?.cuenta_id ?? ''])
   let error: string | null = null
   let id: string | null = null
-  if (!w) error = 'Ese número de WhatsApp ya no está conectado: conéctalo de nuevo arriba («Conectar WhatsApp»)'
+  if (!w) error = 'Ese número de WhatsApp ya no está conectado: conéctalo de nuevo en «Conexiones»'
   else if (!m?.contacto_id) error = 'Este chat no tiene a quién responder'
   else {
     try {
