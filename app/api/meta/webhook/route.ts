@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { dbEmpresa, dbGlobal } from '@/lib/db'
 import { configMeta, firmaValida, guardarEvento, type EventoMeta } from '@/lib/metaMensajes'
 import { guardarCambioWA, type CambioWA } from '@/lib/whatsapp'
+import { guardarContactosWA, guardarCuentaWA, guardarHistorialWA, guardarPlantillaWA } from '@/lib/whatsappSync'
+import { errorAuto } from '@/lib/errores'
 
 /**
  * Webhook de Meta (mig. 224, lib/metaMensajes.ts): Messenger de la página (object=page) e Instagram (object=instagram).
@@ -20,7 +22,11 @@ export async function GET(req: NextRequest) {
   return new NextResponse('Forbidden', { status: 403 })
 }
 
-interface Entrada { id?: string; messaging?: EventoMeta[]; changes?: CambioWA[] }
+// Los que llegan por número; los de la cuenta (WABA) van aparte (mig. 241).
+const POR_NUMERO = { messages: guardarCambioWA, smb_message_echoes: guardarCambioWA, history: guardarHistorialWA, smb_app_state_sync: guardarContactosWA }
+const POR_CUENTA = { account_update: guardarCuentaWA, message_template_status_update: guardarPlantillaWA }
+
+interface Entrada { id?: string; time?: number; messaging?: EventoMeta[]; changes?: CambioWA[] }
 
 export async function POST(req: NextRequest) {
   const cuerpo = await req.text()
@@ -34,7 +40,24 @@ export async function POST(req: NextRequest) {
   if (d.object === 'whatsapp_business_account') {
     for (const e of d.entry ?? []) {
       for (const c of e.changes ?? []) {
-        if (c.field !== 'messages' && c.field !== 'smb_message_echoes') {
+        const deCuenta = POR_CUENTA[c.field as keyof typeof POR_CUENTA]
+        if (deCuenta) {
+          const waba = c.value?.waba_info?.waba_id ?? e.id ?? ''
+          // Meta manda la hora en segundos (en algunos avisos, milisegundos).
+          const cuando = new Date(!e.time ? Date.now() : e.time > 1e11 ? e.time : e.time * 1000)
+          try {
+            const { rows: emps } = await dbGlobal().query(`SELECT empresa_id, country FROM wa_empresas_waba($1)`, [waba])
+            if (!emps.length) console.info('[whatsapp webhook] aviso de una cuenta sin número conectado', c.field, c.value?.event, waba)
+            for (const emp of emps) await deCuenta(dbEmpresa(emp.empresa_id, emp.country), emp.empresa_id, waba, c, cuando)
+          } catch (err) {
+            fallas++
+            console.error('[whatsapp webhook] no pude guardar el aviso', c.field, waba, err instanceof Error ? err.message : err)
+            errorAuto('whatsapp_avisos', err)
+          }
+          continue
+        }
+        const guardar = POR_NUMERO[c.field as keyof typeof POR_NUMERO]
+        if (!guardar) {
           if (c.field) console.info('[whatsapp webhook] campo sin usar', c.field)
           continue
         }
@@ -44,10 +67,11 @@ export async function POST(req: NextRequest) {
           const { rows: [emp] } = await dbGlobal().query(`SELECT empresa_id, country, modulos FROM wa_empresa($1)`, [phoneId])
           if (!emp) { console.warn('[whatsapp webhook] número sin empresa conectada', phoneId); continue }
           if (!emp.modulos?.includes('chats')) { console.warn('[whatsapp webhook] empresa sin el módulo Chats', emp.empresa_id); continue }
-          await guardarCambioWA(dbEmpresa(emp.empresa_id, emp.country), emp.empresa_id, c)
+          await guardar(dbEmpresa(emp.empresa_id, emp.country), emp.empresa_id, c)
         } catch (err) {
           fallas++
-          console.error('[whatsapp webhook] no pude guardar', phoneId, err instanceof Error ? err.message : err)
+          console.error('[whatsapp webhook] no pude guardar', c.field, phoneId, err instanceof Error ? err.message : err)
+          if (c.field === 'history' || c.field === 'smb_app_state_sync') errorAuto('whatsapp_historial', err)
         }
       }
     }

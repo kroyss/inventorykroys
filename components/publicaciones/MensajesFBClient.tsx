@@ -64,6 +64,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
   const [chats, setChats] = useState<ChatFB[]>(inicial?.chats ?? [])
   const [meta, setMeta] = useState<EstadoMeta | null>(inicial?.meta ?? null)
   const [wa, setWa] = useState<EstadoWA | null>(inicial?.wa ?? null)
+  const [fuera, setFuera] = useState(inicial?.fuera ?? 0)
   const [canal, setCanal] = useState<'todos' | ChatFB['canal']>('todos')
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -95,7 +96,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
   const cargar = useCallback(async () => {
     try {
       const d = await pedir<MensajesFBRespuesta>(api)
-      setPc(d.pc); setMeta(d.meta); setWa(d.wa); setChats(d.chats); setError(null)
+      setPc(d.pc); setMeta(d.meta); setWa(d.wa); setChats(d.chats); setFuera(d.fuera ?? 0); setError(null)
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo cargar') }
   }, [api])
   const cargarChat = useCallback(async (id: number) => {
@@ -328,6 +329,11 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
                     </button>
                   </li>
                 ))}
+                {filtro === 'todos' && fuera > 0 && (
+                  <li className="px-3 py-2.5 text-xs text-neutral-500">
+                    Se muestran los más recientes de cada red. Hay {fuera.toLocaleString('de-DE')} más viejos guardados: vuelven a la lista si el cliente escribe.
+                  </li>
+                )}
               </ul>
             )}
           </section>
@@ -346,7 +352,8 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
               <div className="max-h-[55vh] flex-1 space-y-2 overflow-y-auto bg-neutral-50 p-3">
                 {mensajes === null ? <p className="text-sm text-neutral-400">Cargando…</p>
                   : mensajes.length === 0 ? <p className="text-sm text-neutral-500">{chat.canal === 'marketplace' ? 'La PC todavía no abrió este chat en Facebook: trae los mensajes en la próxima lectura.' : 'Sin mensajes todavía.'}</p>
-                  : mensajes.map(m => <Burbuja key={m.id} m={m} onAccion={sobreMensaje} />)}
+                  : [mensajes.length >= 500 && <p key="tope" className="text-center text-xs text-neutral-500">Se muestran los últimos 500 mensajes de este chat.</p>,
+                    ...mensajes.map(m => <Burbuja key={m.id} m={m} onAccion={sobreMensaje} />)]}
                 <div ref={finRef} />
               </div>
               {chat.canal === 'whatsapp' && !chat.ventana_abierta ? (

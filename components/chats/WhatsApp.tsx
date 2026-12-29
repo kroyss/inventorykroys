@@ -6,7 +6,7 @@
 //  · Plantillas: Meta exige una plantilla APROBADA para escribirle a alguien que no escribió en las últimas 24 h.
 //    Se crean aquí (Meta las revisa, normalmente en minutos) y se envían a un número o a un chat.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { EstadoWA } from '@/lib/whatsapp'
+import type { EstadoWA, NumeroWA } from '@/lib/whatsapp'
 import type { PlantillaWA } from '@/lib/whatsapp'
 
 declare global {
@@ -86,9 +86,11 @@ export function TarjetaWA({ wa, onCambio, onAviso }: { wa: EstadoWA | null; onCa
       for (let i = 0; i < 25 && !leer()?.waba_id; i++) await new Promise(r => setTimeout(r, 200))
       const reg = leer()
       if (!reg?.waba_id) { onAviso('Meta no devolvió la cuenta de WhatsApp: vuelve a tocar «Conectar WhatsApp».'); return }
-      const d = await pedir<{ numero: string | null; nombre: string | null }>('/api/whatsapp/conectar',
+      const d = await pedir<{ numero: string | null; nombre: string | null; historial: 'pedido' | 'error' | null }>('/api/whatsapp/conectar',
         json('POST', { code, waba_id: reg.waba_id, ...(reg.phone_number_id ? { phone_number_id: reg.phone_number_id } : {}), coexistencia: reg.coexistencia }))
-      onAviso(`Listo: WhatsApp ${d.numero ?? ''}${d.nombre ? ` (${d.nombre})` : ''} quedó conectado. Los mensajes nuevos llegan aquí al momento.`)
+      onAviso(`Listo: WhatsApp ${d.numero ?? ''}${d.nombre ? ` (${d.nombre})` : ''} quedó conectado. Los mensajes nuevos llegan aquí al momento.${
+        d.historial === 'pedido' ? ' Estamos trayendo tus chats anteriores: deja abierta la app WhatsApp Business en el celular unos minutos.'
+        : d.historial === 'error' ? ' No se pudo pedir el historial del celular: el motivo y «Volver a pedir» están en la tarjeta de WhatsApp.' : ''}`)
       await onCambio()
     } catch (e) { onAviso(e instanceof Error ? e.message : 'No se pudo conectar WhatsApp') }
     finally { setOcupado(null) }
@@ -102,17 +104,31 @@ export function TarjetaWA({ wa, onCambio, onAviso }: { wa: EstadoWA | null; onCa
     finally { setOcupado(null) }
   }
 
+  const accion = async (id: string, que: 'historial' | 'visto') => {
+    setOcupado(`${que}:${id}`)
+    try {
+      await pedir('/api/whatsapp/numero', json('POST', { phone_number_id: id, accion: que }))
+      if (que === 'historial') onAviso('Listo: se lo pedimos de nuevo a Meta. Deja abierta la app WhatsApp Business en el celular unos minutos.')
+    } catch (e) { onAviso(e instanceof Error ? e.message : 'No se pudo') }
+    finally { await onCambio(); setOcupado(null) }
+  }
+
   if (!wa) return null
   const hay = wa.numeros.length > 0
+  const caidos = wa.numeros.filter(n => n.estado === 'desconectado').length
   return (
-    <div className={`rounded-xl border p-3 ${hay ? 'border-emerald-200 bg-emerald-50' : 'border-neutral-200 bg-white'}`}>
+    <div className={`rounded-xl border p-3 ${!hay ? 'border-neutral-200 bg-white' : caidos ? 'border-red-200 bg-red-50' : 'border-emerald-200 bg-emerald-50'}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-medium text-neutral-900">{hay ? `✅ WhatsApp conectado` : 'WhatsApp'}</p>
+          <p className="font-medium text-neutral-900">{!hay ? 'WhatsApp' : caidos === wa.numeros.length ? '🔴 WhatsApp desconectado' : caidos ? '🔴 Un número de WhatsApp se desconectó' : '✅ WhatsApp conectado'}</p>
           {!hay && <p className="mt-1 text-sm text-neutral-700">
             Conecta tu número de WhatsApp Business para responder sus mensajes aquí, por la vía oficial de Meta. Puedes usar
             el número que ya tienes en la app WhatsApp Business del celular: <b>sigue funcionando allá</b> y los mensajes
             llegan también aquí.
+          </p>}
+          {!hay && wa.configurado && <p className="mt-1 text-sm text-neutral-600">
+            Con el número del celular también traemos tus <b>contactos</b> y tus <b>chats de los últimos 6 meses</b> (sin grupos):
+            cuando WhatsApp pregunte si compartes el historial, acepta. Solo se puede al conectar.
           </p>}
         </div>
         {hay && <button onClick={() => setVerPlantillas(v => !v)} className="text-sm font-medium text-emerald-800 underline">
@@ -122,7 +138,8 @@ export function TarjetaWA({ wa, onCambio, onAviso }: { wa: EstadoWA | null; onCa
       {hay && (
         <ul className="mt-2 space-y-1.5">
           {wa.numeros.map(n => (
-            <li key={n.phone_number_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2">
+            <li key={n.phone_number_id} className={`rounded-lg border bg-white px-3 py-2 ${n.estado === 'desconectado' ? 'border-red-200' : 'border-emerald-100'}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0 text-sm text-neutral-800">
                 <b>{n.numero ?? 'Número'}</b>{n.nombre ? ` · ${n.nombre}` : ''}
                 {n.coexistencia && <span className="ml-1 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800">también en el celular</span>}
@@ -132,6 +149,8 @@ export function TarjetaWA({ wa, onCambio, onAviso }: { wa: EstadoWA | null; onCa
                 className="rounded px-2 py-1 text-xs text-neutral-500 underline hover:text-neutral-700 disabled:opacity-50">
                 {ocupado === `wa:${n.phone_number_id}` ? 'Desconectando…' : 'Desconectar'}
               </button>
+              </div>
+              <AvisosNumero n={n} ocupado={ocupado} onConectar={conectar} onAccion={accion} />
             </li>
           ))}
         </ul>
@@ -154,6 +173,64 @@ export function TarjetaWA({ wa, onCambio, onAviso }: { wa: EstadoWA | null; onCa
       {hay && verPlantillas && <Plantillas onAviso={onAviso} onEnviada={onCambio} />}
     </div>
   )
+}
+
+/** Lo que hay que saber de un número: si Meta lo desconectó o limitó, y cómo va el historial del celular (mig. 241). */
+function AvisosNumero({ n, ocupado, onConectar, onAccion }: {
+  n: NumeroWA; ocupado: string | null; onConectar: () => void; onAccion: (id: string, que: 'historial' | 'visto') => void
+}) {
+  const id = n.phone_number_id
+  const h = n.historial
+  const boton = 'min-h-9 shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50'
+  const entendido = <button onClick={() => onAccion(id, 'visto')} disabled={!!ocupado} data-uso="redes_wa_entendido"
+    className={`${boton} border-amber-300 bg-white text-amber-900 hover:bg-amber-100`}>Entendido</button>
+  const caja = 'mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs'
+  return <>
+    {n.estado === 'desconectado' && (
+      <div className={`${caja} border-red-200 bg-red-50 text-red-900`} role="alert">
+        <p className="min-w-0 flex-1 basis-56"><b>Meta desconectó este número</b>{n.estado_detalle ? `: ${n.estado_detalle}` : ''}. Sus mensajes ya no llegan aquí.</p>
+        <button onClick={onConectar} disabled={!!ocupado} data-uso="redes_wa_reconectar"
+          className={`${boton} border-transparent text-white ${VERDE}`}>{ocupado === 'conectar' ? 'Conectando…' : 'Volver a conectar'}</button>
+      </div>
+    )}
+    {n.estado === 'limitado' && (
+      <div className={`${caja} border-amber-200 bg-amber-50 text-amber-900`}>
+        <p className="min-w-0 flex-1 basis-56">{n.estado_detalle}</p>{entendido}
+      </div>
+    )}
+    {n.plantilla_aviso && (
+      <div className={`${caja} border-amber-200 bg-amber-50 text-amber-900`}>
+        <p className="min-w-0 flex-1 basis-56">{n.plantilla_aviso}</p>{n.estado !== 'limitado' && entendido}
+      </div>
+    )}
+    {n.vence_en_dias !== null && n.estado !== 'desconectado' && (
+      <div className={`${caja} border-amber-200 bg-amber-50 text-amber-900`}>
+        <p className="min-w-0 flex-1 basis-56">{n.vence_en_dias > 0 ? `El permiso de este número vence en ${n.vence_en_dias} día${n.vence_en_dias === 1 ? '' : 's'}` : 'El permiso de este número venció'}: conéctalo de nuevo para que sigan llegando sus mensajes.</p>
+        <button onClick={onConectar} disabled={!!ocupado} data-uso="redes_wa_reconectar"
+          className={`${boton} border-transparent text-white ${VERDE}`}>{ocupado === 'conectar' ? 'Conectando…' : 'Volver a conectar'}</button>
+      </div>
+    )}
+    {h && (h.estado === 'pedido' || h.estado === 'trayendo') && (
+      <div className="mt-2 text-xs text-neutral-700" role="status">
+        <p>{h.estado === 'pedido' ? 'Trayendo tus chats del celular… Deja abierta la app WhatsApp Business unos minutos.'
+          : `Trayendo tus chats del celular: ${h.progreso} % · ${h.mensajes.toLocaleString('de-DE')} mensajes`}</p>
+        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-emerald-100" role="progressbar" aria-label="Historial de WhatsApp" aria-valuemin={0} aria-valuemax={100} aria-valuenow={h.progreso}>
+          <div className={`h-full rounded-full bg-[#25D366] transition-all ${h.progreso ? '' : 'animate-pulse'}`} style={{ width: `${Math.max(h.progreso, 4)}%` }} />
+        </div>
+      </div>
+    )}
+    {h?.estado === 'listo' && <p className="mt-1 text-[11px] text-neutral-500">Historial del celular: {h.mensajes.toLocaleString('de-DE')} mensajes traídos.</p>}
+    {h?.estado === 'no_compartido' && <p className="mt-1 text-[11px] text-neutral-600">No se trajo el historial: al conectar no se aceptó compartirlo en el celular. Los mensajes nuevos sí llegan.</p>}
+    {h?.estado === 'vacio' && <p className="mt-1 text-[11px] text-neutral-600">Meta no mandó chats anteriores de este número. Los mensajes nuevos sí llegan.</p>}
+    {h && (h.estado === 'error' || (h.error && h.reintentable)) && (
+      <div className={`${caja} border-amber-200 bg-amber-50 text-amber-900`}>
+        <p className="min-w-0 flex-1 basis-56"><b>No se pudo traer todo del celular.</b> Meta respondió: {h.error ?? 'sin detalle'}.
+          {h.reintentable ? ' Se puede pedir de nuevo durante las primeras 24 horas.' : ' Los mensajes nuevos sí llegan.'}</p>
+        {h.reintentable && <button onClick={() => onAccion(id, 'historial')} disabled={!!ocupado} data-uso="redes_wa_historial"
+          className={`${boton} border-amber-300 bg-white text-amber-900 hover:bg-amber-100`}>{ocupado === `historial:${id}` ? 'Pidiendo…' : 'Volver a pedir'}</button>}
+      </div>
+    )}
+  </>
 }
 
 // ── Plantillas ────────────────────────────────────────────────────────────────

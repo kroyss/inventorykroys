@@ -808,8 +808,6 @@ Usuarios → Permisos (no viene por defecto).
 - El Instagram tiene que ser **profesional** (empresa o creador), estar unido a su página y tener activado «Permitir
   acceso a los mensajes» (Instagram → Configuración → Mensajes → Herramientas conectadas).
 - **Si no llegan mensajes**, Redes dice por qué:
-  - **«Meta está revisando la app»** (en la tarjeta de las páginas): hasta que Meta la apruebe, los mensajes de clientes
-    por Instagram y Messenger no entran aquí; hay que revisarlos en esas apps.
   - **«Instagram no entrega sus mensajes»** (debajo de esa cuenta): tiene apagado el acceso. Se enciende en la app de
     Instagram: Configuración → Mensajes y respuestas a historias → Solicitudes de mensajes → Permitir acceso a los mensajes.
     El aviso se quita solo a los pocos minutos.
@@ -823,8 +821,19 @@ Usuarios → Permisos (no viene por defecto).
   empresa y el número. Se puede usar el número de la **app WhatsApp Business del celular**: sigue funcionando allá y los
   mensajes llegan también a Redes (etiqueta «también en el celular»; lo que se responde desde el celular aparece como
   «Desde el celular»). O un número nuevo, que queda solo en el sistema. **Desconectar** por número; los chats quedan.
-  Mientras Meta revisa la app, debajo del botón sale el aviso de que la conexión se habilita al aprobarla (si la ventana
-  de Meta dice «no puede registrar clientes en este momento», es por eso).
+- **Historial y contactos de WhatsApp:** al conectar el número del celular, Redes trae sus **contactos** (para ponerle nombre
+  a los chats) y los **chats de los últimos 6 meses**, sin grupos. WhatsApp pregunta en el celular si se comparte el
+  historial: hay que aceptar y dejar abierta la app unos minutos. La tarjeta muestra cómo va («Trayendo tus chats… 55 %»).
+  Meta solo lo permite en las primeras **24 horas** y una vez: si falla sale el motivo con **«Volver a pedir»**; pasado ese
+  plazo hay que desconectar y conectar de nuevo. Los chats traídos quedan en **Todos** (no en «Por responder») y no avisan
+  por Telegram. Las fotos y audios viejos salen solo como texto: se ven en el celular. Para responder a uno de esos chats
+  el cliente tiene que volver a escribir, o se le envía una plantilla. Al desconectar el número, sus contactos se borran.
+- **Avisos de Meta sobre WhatsApp** (en la tarjeta y por Telegram a quien tiene el permiso de Redes): si Meta
+  **desconecta** el número sale en rojo con el motivo (por ejemplo, el celular pasó unos 14 días sin abrir WhatsApp Business) y
+  el botón **«Volver a conectar»**; si **limita** la cuenta o **rechaza, pausa o desactiva una plantilla**, sale el motivo
+  y se quita con **«Entendido»**.
+- La lista muestra los **300 chats más recientes de cada red** (y todos los que están por responder); si hay más, lo dice al
+  final. Cada chat muestra sus últimos 500 mensajes.
 - **Plantillas de WhatsApp** (WhatsApp → Plantillas): pasadas **24 horas** sin mensaje del cliente, WhatsApp solo deja
   escribirle con una **plantilla aprobada por Meta**. Se crean ahí (nombre en minúsculas, tipo Servicio o Promoción, texto
   con {{1}}, {{2}}… para los datos que cambian y un ejemplo de cada uno); Meta las revisa, normalmente en minutos (En

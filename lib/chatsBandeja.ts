@@ -9,10 +9,12 @@ import type { Pool } from 'pg'
 import { apiError } from '@/lib/apiError'
 import { enviarMeta, estadoMeta, ventanaAbierta, VENTANA_H, type EstadoMeta } from '@/lib/metaMensajes'
 import { estadoWA, enviarWA, type EstadoWA } from '@/lib/whatsapp'
-import { estadoPC, leerChat, listarChats, vencerEnviando, type ChatFB, type EstadoPC, type MensajeFB } from '@/lib/marketplacePC'
+import { chatsFuera, estadoPC, leerChat, listarChats, vencerEnviando, type ChatFB, type EstadoPC, type MensajeFB } from '@/lib/marketplacePC'
 
 /** `pc` = null en la bandeja Chats de una empresa sin Marketplace. */
-export type MensajesFBRespuesta = { pc: EstadoPC | null; meta: EstadoMeta; wa: EstadoWA; chats: ChatFB[] }
+export type MensajesFBRespuesta = { pc: EstadoPC | null; meta: EstadoMeta; wa: EstadoWA; chats: ChatFB[]
+  /** Chats más viejos que no entran en la lista (tope por red). */
+  fuera?: number }
 export type ChatFBRespuesta = { mensajes: MensajeFB[] }
 
 const noExiste = () => NextResponse.json({ error: 'Ese chat ya no existe' }, { status: 404 })
@@ -34,8 +36,8 @@ export async function listarBandeja(req: NextRequest, db: Pool, conMarketplace: 
       if (!(await chatPermitido(db, chat, conMarketplace))) return noExiste()
       return NextResponse.json({ mensajes: await leerChat(db, chat) } satisfies ChatFBRespuesta)
     }
-    const [pc, meta, wa, chats] = await Promise.all([conMarketplace ? estadoPC(db) : null, estadoMeta(db), estadoWA(db), listarChats(db, conMarketplace)])
-    return NextResponse.json({ pc, meta, wa, chats } satisfies MensajesFBRespuesta)
+    const [pc, meta, wa, chats, fuera] = await Promise.all([conMarketplace ? estadoPC(db) : null, estadoMeta(db), estadoWA(db), listarChats(db, conMarketplace), chatsFuera(db, conMarketplace)])
+    return NextResponse.json({ pc, meta, wa, chats, fuera } satisfies MensajesFBRespuesta)
   } catch (err) {
     return apiError(err)
   }

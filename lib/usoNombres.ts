@@ -6,6 +6,9 @@
 export const BOTONES_USO: Record<string, string> = {
   plan_elegir_completo: 'Mi plan: Elegir Completo (probó Inventario sin usarlo)',
   plan_ver_automatizaciones: 'Mi plan: Ver Automatizaciones (usó Inventario)',
+  redes_wa_reconectar: 'Redes: Volver a conectar WhatsApp',
+  redes_wa_historial: 'Redes: Volver a pedir el historial de WhatsApp',
+  redes_wa_entendido: 'Redes: Entendido (aviso de Meta)',
   redes_marketplace_resolver: 'Redes: Resolver (Marketplace detenido)',
   pedir_cal_enviar_todas: 'Pedir calificación: Enviar las N',
   pedir_cal_confirmar: 'Pedir calificación: confirmó Enviar las N',
@@ -76,6 +79,8 @@ export const AUTOMATICAS_USO: Record<string, string> = {
   cola_ml: 'Cola de tareas hacia MercadoLibre',
   vacaciones_volver: 'Modo vacaciones: vuelta programada',
   correos: 'Correos a usuarios (cola)',
+  whatsapp_historial: 'WhatsApp: contactos e historial del celular',
+  whatsapp_avisos: 'WhatsApp: avisos de la cuenta y plantillas',
   pedir_calificacion_lote: 'Pedir calificación: envío de varias (Enviar las N)',
 }
 

@@ -256,14 +256,16 @@ export async function avisarMarketplace(empresaId: number, tipo: string, ref: st
     for (const d of rows) {
       // 14-12: con el módulo Chats, los mensajes (Instagram, Messenger y Marketplace) se responden en Chats: llega a quien
       // tiene «Chats» y el botón lleva ahí. Los avisos de la PC (verificación, sesión…) siguen yendo a Marketplace.
-      const enChats = tipo === 'fb_mensaje' && (d.modulos ?? []).includes('chats')
+      // 29-12: los avisos de WhatsApp (cuenta y plantillas, lib/whatsappSync.ts) son siempre de Redes.
+      const deWA = tipo.startsWith('wa_')
+      const enChats = deWA || (tipo === 'fb_mensaje' && (d.modulos ?? []).includes('chats'))
       if (!puede({ role: d.role, permisos: d.permisos ?? undefined, modulos: d.modulos }, enChats ? 'ver_chats' : 'editar_publicaciones')) continue
       if (tipo === 'fb_mensaje' && !leerPrefs(d.avisos).mensaje) continue
       const { rowCount } = await dbGlobal().query(
         `INSERT INTO avisos_enviados (user_id, empresa_id, tipo, ref) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
         [d.user_id, empresaId, tipo, ref])
       if (!rowCount) continue
-      await enviarTelegram(d.chat_id, html, [[enChats ? botonMensajes(RUTA_CHATS) : boton]]).catch(err =>
+      await enviarTelegram(d.chat_id, html, [[enChats && !deWA ? botonMensajes(RUTA_CHATS) : boton]]).catch(err =>
         console.error('[marketplace telegram]', d.user_id, tipo, err instanceof Error ? err.message : err))
     }
   } catch (err) {
@@ -275,6 +277,7 @@ export const RUTA_MENSAJES = '/publicaciones/marketplace/mensajes'
 /** 14-12: la bandeja «Chats» (módulo chats): Instagram y Messenger, y Marketplace si la empresa lo tiene. */
 export const RUTA_CHATS = '/chats'
 export const botonMensajes = (ruta: string = RUTA_MENSAJES): Boton => ({ texto: '💬 Responder en el sistema', url: urlSistema(ruta) })
+export const botonRedes = (): Boton => ({ texto: 'Abrir Redes', url: urlSistema(RUTA_CHATS) })
 export { esc, corto }
 
 // ── Pantalla Marketplace → Mensajes ─────────────────────────────────────────
@@ -289,6 +292,17 @@ export interface MensajeFB {
   estado: 'recibido' | 'pendiente' | 'enviando' | 'enviado' | 'fallo'; error: string | null
 }
 
+/** 29-12: el tope es por red (antes 300 en total): el historial de WhatsApp puede traer miles y taparía a las demás. */
+export const CHATS_POR_RED = 300
+export const MENSAJES_POR_CHAT = 500
+/** Cuántos chats quedan fuera de la lista, para decirlo en pantalla. */
+export async function chatsFuera(db: Pool, conMarketplace: boolean): Promise<number> {
+  const { rows: [r] } = await db.query(
+    `SELECT COALESCE(SUM(GREATEST(n - ${CHATS_POR_RED}, 0)), 0)::int AS n
+     FROM (SELECT COUNT(*) AS n FROM fb_chats WHERE ($1::boolean OR canal <> 'marketplace') GROUP BY canal) t`, [conMarketplace])
+  return r?.n ?? 0
+}
+
 /** `conMarketplace` = false: solo Instagram y Messenger (la bandeja Chats de una empresa sin el módulo Marketplace). */
 export async function listarChats(db: Pool, conMarketplace = true): Promise<ChatFB[]> {
   const { rows } = await db.query(
@@ -298,15 +312,18 @@ export async function listarChats(db: Pool, conMarketplace = true): Promise<Chat
             c.ultimo_at,
             (SELECT COUNT(*)::int FROM fb_mensajes m WHERE m.chat_id = c.id AND m.estado IN ('pendiente', 'enviando')) AS por_enviar,
             (SELECT COUNT(*)::int FROM fb_mensajes m WHERE m.chat_id = c.id AND m.estado = 'fallo') AS fallidos
-     FROM fb_chats c WHERE ($1::boolean OR c.canal <> 'marketplace')
-     ORDER BY c.ultimo_at DESC NULLS LAST, c.id DESC LIMIT 300`, [conMarketplace])
+     FROM (SELECT x.*, ROW_NUMBER() OVER (PARTITION BY x.canal ORDER BY x.ultimo_at DESC NULLS LAST, x.id DESC) AS n
+           FROM fb_chats x WHERE ($1::boolean OR x.canal <> 'marketplace')) c
+     WHERE c.n <= ${CHATS_POR_RED} OR c.pendiente OR EXISTS (SELECT 1 FROM fb_mensajes f WHERE f.chat_id = c.id AND f.estado = 'fallo')
+     ORDER BY c.ultimo_at DESC NULLS LAST, c.id DESC`, [conMarketplace])
   return rows.map(r => ({ ...r, ultimo_at: new Date(r.ultimo_at).toISOString() }))
 }
 
 export async function leerChat(db: Pool, chatId: number): Promise<MensajeFB[]> {
   const { rows } = await db.query(
     `SELECT id, direccion = 'out' AS out, autor, texto, fecha_txt, creado_at, estado, error
-     FROM fb_mensajes WHERE chat_id = $1 ORDER BY COALESCE(fecha, creado_at), id`, [chatId])
+     FROM (SELECT * FROM fb_mensajes WHERE chat_id = $1 ORDER BY COALESCE(fecha, creado_at) DESC, id DESC LIMIT ${MENSAJES_POR_CHAT}) m
+     ORDER BY COALESCE(fecha, creado_at), id`, [chatId])
   await db.query(`UPDATE fb_chats SET leido_sistema_at = NOW() WHERE id = $1`, [chatId])
   return rows.map(r => ({ ...r, creado_at: new Date(r.creado_at).toISOString() }))
 }

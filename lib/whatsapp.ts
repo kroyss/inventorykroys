@@ -13,10 +13,17 @@ import { randomInt } from 'crypto'
 import { cifrar, descifrar } from '@/lib/ml'
 import { avisarMarketplace, botonMensajes, corto, esc } from '@/lib/marketplacePC'
 import { configMeta, ErrorMeta, graph, VENTANA_H } from '@/lib/metaMensajes'
+import { pedirHistorial, permisoVencidoWA, PLAZO_HISTORIAL_H, venceToken } from '@/lib/whatsappSync'
 
 export interface NumeroWA {
   phone_number_id: string; waba_id: string; numero: string | null; nombre: string | null
   coexistencia: boolean; ultimo_evento_at: string | null
+  /** mig. 241: lo que Meta avisó de la cuenta y cómo va el historial del celular (null = no se pidió). */
+  estado: 'ok' | 'limitado' | 'desconectado'; estado_detalle: string | null; plantilla_aviso: string | null
+  vence_en_dias: number | null
+  historial: { estado: 'pedido' | 'trayendo' | 'listo' | 'no_compartido' | 'vacio' | 'error'; progreso: number; mensajes: number; error: string | null
+    /** Todavía dentro de las 24 h en que Meta deja pedirlo. */
+    reintentable: boolean } | null
 }
 export interface EstadoWA {
   /** El servidor tiene la configuración del registro integrado (META_WA_CONFIG_ID). */
@@ -38,10 +45,18 @@ export function configWA() {
 export async function estadoWA(db: Pool): Promise<EstadoWA> {
   const c = configWA()
   const { rows } = await db.query(
-    `SELECT phone_number_id, waba_id, numero, nombre, coexistencia, ultimo_evento_at FROM wa_numeros ORDER BY id`)
+    `SELECT phone_number_id, waba_id, numero, nombre, coexistencia, ultimo_evento_at, estado, estado_detalle, plantilla_aviso,
+            CASE WHEN token_vence_at < NOW() + INTERVAL '10 days' THEN GREATEST(0, CEIL(EXTRACT(EPOCH FROM token_vence_at - NOW()) / 86400))::int END AS vence_en_dias,
+            CASE WHEN historial_estado = 'pedido' AND historial_pedido_at < NOW() - INTERVAL '24 hours' THEN 'vacio' ELSE historial_estado END AS h_estado,
+            historial_progreso, historial_mensajes, historial_error,
+            (historial_pedido_at IS NULL OR contactos_pedido_at IS NULL) AND conectado_at > NOW() - make_interval(hours => $1) AS h_reintentable
+     FROM wa_numeros ORDER BY id`, [PLAZO_HISTORIAL_H])
   return {
     configurado: c.lista, enRevision: process.env.META_WA_EN_REVISION === '1', appId: c.lista ? c.appId : '', configId: c.lista ? c.configId : '', version: c.version,
-    numeros: rows.map(r => ({ ...r, ultimo_evento_at: r.ultimo_evento_at ? new Date(r.ultimo_evento_at).toISOString() : null })),
+    numeros: rows.map(({ h_estado, h_reintentable, historial_progreso, historial_mensajes, historial_error, ...r }) => ({
+      ...r, ultimo_evento_at: r.ultimo_evento_at ? new Date(r.ultimo_evento_at).toISOString() : null,
+      historial: h_estado ? { estado: h_estado, progreso: historial_progreso, mensajes: historial_mensajes, error: historial_error, reintentable: h_reintentable } : null,
+    })),
   }
 }
 
@@ -82,15 +97,20 @@ export async function conectarNumero(db: Pool, empresaId: number, d: { code: str
       throw new ErrorMeta(`Meta no dejó activar el número: ${e.message}`, e.codigo, e.subcodigo)
     }
   }
+  const vence = await venceToken(token)
   await db.query(
-    `INSERT INTO wa_numeros (waba_id, phone_number_id, numero, nombre, token, coexistencia, pin, conectado_por)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    `INSERT INTO wa_numeros (waba_id, phone_number_id, numero, nombre, token, coexistencia, pin, conectado_por, token_vence_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      ON CONFLICT (phone_number_id) DO UPDATE SET waba_id = EXCLUDED.waba_id, numero = EXCLUDED.numero, nombre = EXCLUDED.nombre,
        token = EXCLUDED.token, coexistencia = EXCLUDED.coexistencia, pin = COALESCE(EXCLUDED.pin, wa_numeros.pin),
-       conectado_por = EXCLUDED.conectado_por, conectado_at = NOW()`,
+       conectado_por = EXCLUDED.conectado_por, conectado_at = NOW(), token_vence_at = EXCLUDED.token_vence_at,
+       estado = 'ok', estado_detalle = NULL, estado_at = NULL, contactos_pedido_at = NULL, historial_pedido_at = NULL,
+       historial_estado = NULL, historial_progreso = 0, historial_mensajes = 0, historial_error = NULL, sync_refs = NULL`,
     [d.waba_id, phoneId, info.display_phone_number ?? null, info.verified_name ?? null, cifrar(token),
-     d.coexistencia, pin ? cifrar(pin) : null, userId])
-  return { numero: info.display_phone_number ?? null, nombre: info.verified_name ?? null }
+     d.coexistencia, pin ? cifrar(pin) : null, userId, vence])
+  // 5. (mig. 241) Con la app del celular: contactos e historial. Meta solo lo deja pedir ahora (24 h) y una vez.
+  const historial = d.coexistencia ? (await pedirHistorial(db, empresaId, phoneId)).ok ? 'pedido' as const : 'error' as const : null
+  return { historial, numero: info.display_phone_number ?? null, nombre: info.verified_name ?? null }
 }
 
 /** Desconectar: se quita la suscripción de la app a la cuenta (si falla, igual se borra aquí). Los chats quedan. */
@@ -102,13 +122,14 @@ export async function desconectarNumero(db: Pool, phoneId: string) {
     await graph(`${w.waba_id}/subscribed_apps`, { token: descifrar(w.token), metodo: 'DELETE' })
       .catch(err => console.warn('[whatsapp] no pude quitar la suscripción', err instanceof Error ? err.message : err))
   }
+  await db.query(`DELETE FROM wa_contactos WHERE phone_number_id = $1`, [phoneId])   // la agenda del celular no se queda aquí
   await db.query(`DELETE FROM wa_numeros WHERE phone_number_id = $1`, [phoneId])
   return true
 }
 
 // ── Mensajes que entrega Meta ─────────────────────────────────────────────────
-interface MensajeWA {
-  from?: string; from_user_id?: string; to?: string; id?: string; timestamp?: string; type?: string
+export interface MensajeWA {
+  from?: string; from_user_id?: string; to?: string; to_user_id?: string; id?: string; timestamp?: string; type?: string
   text?: { body?: string }; image?: { caption?: string }; video?: { caption?: string }; document?: { caption?: string; filename?: string }
   audio?: unknown; sticker?: unknown; location?: { name?: string; address?: string; latitude?: number; longitude?: number }
   contacts?: unknown[]; button?: { text?: string }; interactive?: { button_reply?: { title?: string }; list_reply?: { title?: string } }
@@ -123,10 +144,17 @@ export interface CambioWA {
     messages?: MensajeWA[]
     message_echoes?: MensajeWA[]
     statuses?: EstadoEnvioWA[]
+    // mig. 241 (lib/whatsappSync.ts): historial, contactos del celular, avisos de la cuenta y de las plantillas.
+    history?: { metadata?: { phase?: number; chunk_order?: number; progress?: number }; errors?: EstadoEnvioWA['errors']
+      threads?: { id?: string; context?: { wa_id?: string; user_id?: string }; messages?: (MensajeWA & { history_context?: { status?: string } })[] }[] }[]
+    state_sync?: { type?: string; action?: string; contact?: { full_name?: string; first_name?: string; phone_number?: string; user_id?: string } }[]
+    event?: string; phone_number?: string; reason?: string
+    waba_info?: { waba_id?: string; partner_app_id?: string }; disconnection_info?: { reason?: string }; ban_info?: { waba_ban_state?: string }
+    message_template_id?: number | string; message_template_name?: string
   }
 }
 
-function textoWA(m: MensajeWA) {
+export function textoWA(m: MensajeWA) {
   switch (m.type) {
     case 'text': return m.text?.body ?? ''
     case 'image': return m.image?.caption ? `Una foto: ${m.image.caption}` : 'Una foto'
@@ -181,7 +209,9 @@ async function guardarMensajeWA(db: Pool, empresaId: number, phoneId: string, vi
   let { rows: [chat] } = await db.query(`SELECT id, comprador FROM fb_chats WHERE clave = $1`, [clave])
   if (!chat) {
     const tel = /^\d{6,}$/.test(contacto) ? `+${contacto}` : 'Cliente de WhatsApp'
-    const nombre = nombres.get(contacto) ? `${nombres.get(contacto)} (${tel})` : tel
+    const { rows: [agenda] } = await db.query(`SELECT nombre FROM wa_contactos WHERE phone_number_id = $1 AND contacto_id = $2`, [phoneId, contacto])
+    const suNombre = agenda?.nombre || nombres.get(contacto)
+    const nombre = suNombre ? `${suNombre} (${tel})` : tel
     const donde = `WhatsApp · ${num?.numero ?? visible ?? num?.nombre ?? 'tu número'}`
     ;({ rows: [chat] } = await db.query(
       `INSERT INTO fb_chats (clave, comprador, publicacion, canal, contacto_id, cuenta_id, ultimo_at) VALUES ($1, $2, $3, 'whatsapp', $4, $5, $6)
@@ -235,6 +265,7 @@ export async function enviarWA(db: Pool, mensajeId: number) {
         ? `WhatsApp no deja responder con texto libre: pasaron más de ${VENTANA_H} horas desde el último mensaje del cliente. Envíale una plantilla.`
         : `WhatsApp no lo aceptó: ${e.message}`
       console.error('[whatsapp] envío', mensajeId, e.codigo, e.message)
+      if (e.codigo === 190) await permisoVencidoWA(db, w.phone_number_id)
     }
   }
   return terminarEnvio(db, mensajeId, error, id, m?.texto ?? '')
@@ -355,6 +386,7 @@ export async function enviarPlantilla(db: Pool, userId: number | null,
     const e = err as ErrorMeta
     error = `WhatsApp no lo aceptó: ${e.message}`
     console.error('[whatsapp] plantilla', t.nombre, e.codigo, e.message)
+    if (e.codigo === 190) await permisoVencidoWA(db, w.phone_number_id)
   }
   const r = await terminarEnvio(db, m.id, error, id, texto)
   return { ...r, chat_id: chatId }
