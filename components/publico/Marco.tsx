@@ -1,5 +1,6 @@
 import { LineaTitular } from '@/components/legal/PaginaLegal'
 import { SITIO, APP, REDES } from '@/lib/seo'
+import { SelloMeta } from '@/components/publico/SelloMeta'
 import type { Bloque } from '@/lib/guias'
 
 // Cabecera y pie de las guías públicas (02-12-2026; 19-12: + Soluciones, Aprende y Comunidad). Mismo estilo que /inicio y /precios.
@@ -57,11 +58,12 @@ export function Pie() {
       <nav aria-label="Redes" className="mb-3 flex flex-wrap justify-center gap-x-4 gap-y-1 px-5">
         {REDES.map(r => <a key={r.h} href={r.h} target="_blank" rel="noreferrer" className="inline-block py-2.5 hover:text-neutral-800">{r.t}</a>)}
       </nav>
+      <div className="mb-3"><SelloMeta /></div>
       © {anio} El Comerciante Digital
       {' · '}<a href={`${APP}/terminos`} className="inline-block py-2.5 hover:text-neutral-800">Términos</a>
       {' · '}<a href={`${APP}/privacidad`} className="inline-block py-2.5 hover:text-neutral-800">Privacidad</a>
       <p className="mx-auto mt-3 max-w-xl px-5 text-[11px] leading-relaxed text-neutral-400">
-        No somos parte de MercadoLibre. MercadoLibre y MercadoEnvíos son marcas de sus dueños; las usamos solo para describir con qué trabajan nuestras herramientas.
+        No somos parte de MercadoLibre. MercadoLibre, MercadoEnvíos, WhatsApp, Instagram y Messenger son marcas de sus dueños; las usamos solo para describir con qué trabajan nuestras herramientas.
       </p>
       <LineaTitular />
     </footer>

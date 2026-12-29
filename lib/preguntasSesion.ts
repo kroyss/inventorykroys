@@ -54,6 +54,14 @@ export async function sesionMarketplace() {
 /** Chats (14-12, módulo `chats`): la bandeja de Instagram y Messenger (vía oficial de Meta). No pide Preguntas ni
  *  Publicaciones. `conMarketplace`: la empresa también tiene Marketplace → sus chats aparecen en la misma bandeja. */
 export async function sesionChats() {
+  const s = await sesionChatsSinBase()
+  if ('error' in s) return s
+  // 22-12 (el dueño): candado. La Demo es la que ve el revisor de Meta: nunca Marketplace, aunque alguien le prenda el módulo.
+  return { session: s.session, db: s.db, conMarketplace: tieneModulo(s.session.user, 'marketplace_fb') && !(await esDemo(s.db)) } as const
+}
+
+/** Los mismos permisos sin usar la base (`db` se conecta recién con la primera consulta): para lo que baja archivos. */
+export async function sesionChatsSinBase() {
   const { session, db } = await getSessionDb()
   if (!session || !db) return { error: NextResponse.json({ error: 'No autorizado' }, { status: 401 }) } as const
   if (!tieneModulo(session.user, 'chats')) {
@@ -62,8 +70,7 @@ export async function sesionChats() {
   if (!puede(session.user, 'ver_chats')) {
     return { error: NextResponse.json({ error: 'No tienes permiso para ver los Chats (lo da un administrador en Usuarios)' }, { status: 403 }) } as const
   }
-  // 22-12 (el dueño): candado. La Demo es la que ve el revisor de Meta: nunca Marketplace, aunque alguien le prenda el módulo.
-  return { session, db, conMarketplace: tieneModulo(session.user, 'marketplace_fb') && !(await esDemo(db)) } as const
+  return { session, db } as const
 }
 
 /** Conectar páginas de Facebook / Instagram: desde Chats o desde Marketplace → Mensajes, con el permiso «Conectar cuentas». */

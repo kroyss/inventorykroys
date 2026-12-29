@@ -27,6 +27,7 @@ const tg: string[] = [], metaPedidos: string[] = []
 let historialFalla = false, vence = 0, envio190 = false
 globalThis.fetch = (async (u: URL | string, i?: RequestInit) => {
   const s = String(u)
+  if (s.includes('/salta')) return new Response(null, { status: 302, headers: { location: s.includes('mal') ? 'https://malo.example/x' : 'https://scontent.fbcdn.net/ok' } })
   if (s.includes('fbcdn') || s.includes('fbsbx')) return new Response('IMG', { headers: { 'content-type': s.includes('html') ? 'text/html' : 'image/jpeg' } })
   if (/\/m\d+\?/.test(s)) return Response.json({ url: s.includes('/m2') ? 'https://malo.example/x' : 'https://lookaside.fbsbx.com/x', file_size: 3 })
   const b = i?.body ? JSON.parse(String(i.body)) : {}
@@ -121,13 +122,16 @@ async function main() {
   // 4b. Bandeja (mig. 242): archivos, buscador, atendido, entregado/leído y quién respondió
   const P = await import('../lib/marketplacePC'), A = await import('../lib/chatsAdjuntos')
   ok('la foto queda con su archivo y sin enlace a la vista', ms[2].adjuntos.length === 1 && Object.keys(ms[2].adjuntos[0]).join() === 'tipo,nombre', ms[2])
-  const foto = await A.traerAdjunto(db(), ms[2].id, 0, false)
+  const traer = async (...p: Parameters<typeof A.ubicarAdjunto>) => A.bajarAdjunto(await A.ubicarAdjunto(...p))
+  const foto = await traer(db(), ms[2].id, 0, false)
   ok('trae la foto de WhatsApp', foto.datos.toString() === 'IMG' && foto.tipo === 'image/jpeg' && foto.visible)
   const falla = async (f: () => Promise<unknown>) => { try { await f(); return false } catch (e) { return e instanceof A.SinAdjunto } }
-  ok('otra empresa no puede bajar la foto', await falla(() => A.traerAdjunto(db2(), ms[2].id, 0, false)))
-  await db().query(`UPDATE fb_mensajes SET adjuntos = '[{"tipo":"image","media_id":"m2"},{"tipo":"document","url":"https://cdn.fbsbx.com/html"},{"tipo":"image","url":"http://127.0.0.1/x"}]' WHERE id = $1`, [ms[2].id])
-  ok('nunca pide a un servidor que no es de Meta', await falla(() => A.traerAdjunto(db(), ms[2].id, 0, false)) && await falla(() => A.traerAdjunto(db(), ms[2].id, 2, false)))
-  ok('una página web disfrazada de archivo se baja, no se abre', (await A.traerAdjunto(db(), ms[2].id, 1, false)).tipo === 'application/octet-stream')
+  ok('otra empresa no puede bajar la foto', await falla(() => traer(db2(), ms[2].id, 0, false)))
+  await db().query(`UPDATE fb_mensajes SET adjuntos = '[{"tipo":"image","media_id":"m2"},{"tipo":"document","url":"https://cdn.fbsbx.com/html"},{"tipo":"image","url":"http://127.0.0.1/x"},{"tipo":"image","url":"https://lookaside.facebook.com/salta"},{"tipo":"image","url":"https://lookaside.facebook.com/salta-mal"}]' WHERE id = $1`, [ms[2].id])
+  ok('nunca pide a un servidor que no es de Meta', await falla(() => traer(db(), ms[2].id, 0, false)) && await falla(() => traer(db(), ms[2].id, 2, false)))
+  ok('20 fotos a la vez salen todas', (await Promise.all(Array.from({ length: 20 }, () => traer(db(), ms[2].id, 3, false)))).every(x => x.datos.toString() === 'IMG'))
+  ok('sigue la redirección solo entre servidores de Meta', (await traer(db(), ms[2].id, 3, false)).datos.toString() === 'IMG' && await falla(() => traer(db(), ms[2].id, 4, false)))
+  ok('una página web disfrazada de archivo se baja, no se abre', (await traer(db(), ms[2].id, 1, false)).tipo === 'application/octet-stream')
   const busca = async (q: string, x = db()) => (await P.buscarChats(x, q, false)).map(c => c.comprador)
   ok('busca por nombre, por mensaje sin tildes y por teléfono', (await busca('pedro')).length === 1 && (await busca('BUJIAS'))[0]?.startsWith('Pedro') && (await busca('0412-222 2222')).length === 1, [await busca('pedro'), await busca('BUJIAS'), await busca('0412-222 2222')])
   ok('% y _ no son comodines y otra empresa no encuentra nada', (await busca('%%')).length === 0 && (await busca('__')).length === 0 && (await busca('pedro', db2())).length === 0)

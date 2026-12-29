@@ -9,6 +9,7 @@ import { cifrasPublicas } from '@/lib/cifrasPublicas'
 import Contador from '@/components/publico/Contador'
 import Escena, { type EscenaId } from '@/components/publico/Escenas'
 import DemoPortada from '@/components/publico/DemoPortada'
+import { BloqueMeta, SelloMeta } from '@/components/publico/SelloMeta'
 import BotonFijo from '@/components/publico/BotonFijo'
 
 const TITULO = 'El Comerciante Digital · MercadoLibre Venezuela'
@@ -126,6 +127,7 @@ export default async function InicioPage() {
               <p className="mt-3 text-sm text-neutral-400">
                 Sin tarjeta.{vendedores ? <> Ya se registraron <b className="font-semibold text-white">{vendedores.toLocaleString('de-DE')} vendedores</b>.</> : null}
               </p>
+              <SelloMeta oscuro className="mt-5" />
             </div>
             <DemoPortada />
           </div>
@@ -175,6 +177,9 @@ export default async function InicioPage() {
             ))}
           </ul>
         </section>
+
+        {/* ── Respaldo de Meta (29-12, components/publico/SelloMeta.tsx) ── */}
+        <BloqueMeta />
 
         {/* ── 3 pasos ── */}
         <section className="relative rounded-3xl bg-lime-400 p-6 text-neutral-950 sm:p-10">
@@ -284,6 +289,7 @@ export default async function InicioPage() {
           <a href="/precios" className="inline-block py-2.5 hover:text-neutral-800">Precios</a>
           <a href="/despegue" className="inline-block py-2.5 hover:text-neutral-800">Programa Despegue</a>
         </nav>
+        <p className="mx-auto mb-2 max-w-xl px-5 text-[11px] leading-relaxed">WhatsApp, Instagram, Messenger y Facebook son marcas de Meta.</p>
         © {anio} El Comerciante Digital · <a href={LOGIN} className="inline-block py-2.5 hover:text-neutral-700">Entrar</a>
         {' · '}<a href="https://app.elcomerciantedigital.com/terminos" className="inline-block py-2.5 hover:text-neutral-700">Términos</a>
         {' · '}<a href="https://app.elcomerciantedigital.com/privacidad" className="inline-block py-2.5 hover:text-neutral-700">Privacidad</a>

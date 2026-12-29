@@ -1,16 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { sesionChats } from '@/lib/preguntasSesion'
+import { conEmpresa } from '@/lib/db'
+import { esDemo } from '@/lib/demo'
+import { tieneModulo } from '@/lib/modulos'
+import { sesionChatsSinBase } from '@/lib/preguntasSesion'
 import { apiError } from '@/lib/apiError'
-import { SinAdjunto, traerAdjunto } from '@/lib/chatsAdjuntos'
+import { bajarAdjunto, SinAdjunto, ubicarAdjunto } from '@/lib/chatsAdjuntos'
 
 // GET /api/chats/adjunto/<mensaje>?i=0 → la foto, el audio, el video o el archivo de un mensaje (lib/chatsAdjuntos.ts).
+// La conexión de la base se devuelve ANTES de bajar el archivo (conEmpresa, no la del request).
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const s = await sesionChats()
+  const s = await sesionChatsSinBase()
   if ('error' in s) return s.error
   const id = Number((await params).id), i = Number(req.nextUrl.searchParams.get('i') ?? 0)
   if (!Number.isInteger(id) || id <= 0 || !Number.isInteger(i) || i < 0) return NextResponse.json({ error: 'Pedido inválido' }, { status: 400 })
   try {
-    const a = await traerAdjunto(s.db, id, i, s.conMarketplace)
+    const u = s.session.user
+    const a = await bajarAdjunto(await conEmpresa(u.empresaId, u.country, async db =>
+      ubicarAdjunto(db, id, i, tieneModulo(u, 'marketplace_fb') && !(await esDemo(db)))))
     const cab: Record<string, string> = {
       'Content-Type': a.tipo, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=3600', 'Accept-Ranges': 'bytes',
       'Content-Disposition': `${a.visible ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(a.nombre)}`,

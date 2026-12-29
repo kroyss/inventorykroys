@@ -7,6 +7,7 @@
 //    Se crean aquí (Meta las revisa, normalmente en minutos) y se envían a un número o a un chat.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { EstadoWA, NumeroWA } from '@/lib/whatsapp'
+import { SelloMeta } from '@/components/publico/SelloMeta'
 import type { PlantillaWA } from '@/lib/whatsapp'
 
 declare global {
@@ -167,6 +168,7 @@ export function TarjetaWA({ wa, onCambio, onAviso, verPlantillas, onPlantillas }
             className={`mt-3 rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 ${VERDE}`}>
             {ocupado === 'conectar' ? 'Conectando…' : 'Conectar WhatsApp'}</button>
         : <p className="mt-2 text-sm text-amber-700">Falta configurar WhatsApp en la app de Meta del servidor: todavía no se puede conectar.</p>)}
+      {!hay && wa.configurado && <div className="mt-2.5"><SelloMeta className="text-xs" /></div>}
       {!hay && wa.configurado && wa.enRevision && (
         <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
           Meta habilita la conexión de números cuando aprueba la app (en revisión). Si la ventana de Meta dice que no puede

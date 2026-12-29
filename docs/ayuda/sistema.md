@@ -832,6 +832,9 @@ Usuarios → Permisos (no viene por defecto).
   **desconecta** el número sale en rojo con el motivo (por ejemplo, el celular pasó unos 14 días sin abrir WhatsApp Business) y
   el botón **«Volver a conectar»**; si **limita** la cuenta o **rechaza, pausa o desactiva una plantilla**, sale el motivo
   y se quita con **«Entendido»**.
+- **Respaldo de Meta:** El Comerciante Digital es **proveedor de tecnología de Meta** (negocio verificado y app aprobada el
+  29-12-2026 para WhatsApp, Instagram y Messenger). La conexión es la oficial y nunca se pide la clave. No decir «Meta Business
+  Partner»: es otro programa de Meta.
 - **Conexiones** están en una línea arriba de la bandeja: cada red con un punto verde (bien), ámbar (hay algo que atender) o
   rojo (desconectada). El botón **«Conexiones»** abre las tarjetas para conectar, desconectar o sumar otro número o página.
 - **Buscador:** encuentra por nombre, teléfono o por lo que se dijo en un mensaje, en **todos** los chats, también los viejos.

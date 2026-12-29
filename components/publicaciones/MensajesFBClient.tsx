@@ -279,7 +279,8 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
     const r = await fetch(api, json('POST', { chat_id: id, texto: t })).catch(() => null)
     const d = r ? await r.json().catch(() => ({})) : {}
     // 502 = Instagram/Messenger: quedó guardada en rojo con el motivo (Reintentar). Otro error = no se guardó nada.
-    if (r?.ok || r?.status === 502) escribir(id, '')
+    // Solo se vacía si sigue lo mismo: pudo empezar a escribir el siguiente mientras salía este.
+    if ((r?.ok || r?.status === 502) && (cuadroRef.current === null || abiertoRef.current !== id || cuadroRef.current.value.trim() === t)) escribir(id, '')
     if (!r?.ok) setAviso(r?.status === 502 ? `No salió: ${d.error}` : `No se guardó la respuesta: ${d.error ?? 'sin conexión'}`)
     if (abiertoRef.current === id) await cargarChat(id)
     cargar()

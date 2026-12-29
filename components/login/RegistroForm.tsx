@@ -5,6 +5,7 @@ import { TELEGRAM_SOPORTE } from '@/lib/cuenta'
 import type { Marca } from '@/lib/marca'
 import { eventoPixel, iniciarPixel } from '@/lib/metaPixel'
 import { LineaLegal } from '@/components/legal/PaginaLegal'
+import { SelloMeta } from '@/components/publico/SelloMeta'
 import { CREDITOS_PRUEBA } from '@/lib/planes'
 import { INVENTARIO_BASICO } from '@/lib/modoCompleto'
 
@@ -189,6 +190,7 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
             <span><span className="font-semibold text-neutral-300">Cuando quieras: Inventario Completo</span> · stock, compras y la
               ganancia de cada venta.</span>
           </p>
+          <SelloMeta oscuro className="mt-8" />
           <ol className="mt-9 space-y-2 border-t border-white/10 pt-6">
             {PASOS.map((p, i) => (
               <li key={p} className="flex gap-3 text-sm text-neutral-300">
