@@ -837,6 +837,12 @@ Usuarios → Permisos (no viene por defecto).
   Partner»: es otro programa de Meta.
 - **Conexiones** están en una línea arriba de la bandeja: cada red con un punto verde (bien), ámbar (hay algo que atender) o
   rojo (desconectada). El botón **«Conexiones»** abre las tarjetas para conectar, desconectar o sumar otro número o página.
+- **Varios WhatsApp en el mismo panel:** en «Conexiones» toca **«Conectar otro número»**. Todos llegan a la misma bandeja y cada
+  respuesta sale por el número al que escribió el cliente (debajo del cuadro dice «Sale por…»). Con **«Poner nombre»** cada
+  número puede llamarse como quieras (ej. Ventas, Soporte; opcional, hasta 30 letras, solo lo ve tu equipo): ese nombre sale en
+  la lista de chats, en el filtro y en los avisos de Telegram. Sin nombre se ve el teléfono. El filtro permite ver un solo
+  número. Reconectar conserva el nombre; desconectar lo borra. Si un cliente escribe a dos números, son dos chats. Las
+  plantillas son de cada cuenta de WhatsApp: al enviar una a un teléfono nuevo se elige desde qué número sale.
 - **Buscador:** encuentra por nombre, teléfono o por lo que se dijo en un mensaje, en **todos** los chats, también los viejos.
   La lista muestra los **300 chats más recientes de cada red** (y todos los que están por responder); los demás salen con el
   buscador. Cada chat muestra sus últimos 500 mensajes.

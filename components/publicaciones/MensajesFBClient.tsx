@@ -15,6 +15,7 @@ import { ASISTENTE_VERSION, ZIP_ASISTENTE } from '@/lib/asistenteMarketplace'
 import type { MensajesFBRespuesta } from '@/lib/chatsBandeja'
 import type { ChatFB, EstadoPC, MensajeFB } from '@/lib/marketplacePC'
 import type { EstadoMeta } from '@/lib/metaMensajes'
+import { nombreNumero, nombreYNumero } from '@/lib/nombreNumero'
 import type { EstadoWA } from '@/lib/whatsapp'
 import { TarjetaWA, VentanaCerradaWA } from '@/components/chats/WhatsApp'
 import Burbuja, { dia } from '@/components/chats/Burbuja'
@@ -83,7 +84,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
   const [meta, setMeta] = useState<EstadoMeta | null>(inicial?.meta ?? null)
   const [wa, setWa] = useState<EstadoWA | null>(inicial?.wa ?? null)
   const [fuera, setFuera] = useState(inicial?.fuera ?? 0)
-  const [canal, setCanal] = useState<'todos' | ChatFB['canal']>('todos')
+  const [canal, setCanal] = useState<string>('todos')   // 'todos' · una red · 'wa:<id>' = un número de WhatsApp
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [filtro, setFiltro] = useState<'responder' | 'todos'>('responder')
@@ -295,11 +296,17 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
     } catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo') }
   }
 
-  const delCanal = useMemo(() => canal === 'todos' ? chats : chats.filter(c => c.canal === canal), [chats, canal])
+  // Con varios WhatsApp se puede ver uno solo. Si ese número se desconecta, el filtro vuelve a «Todas».
+  const numeros = useMemo(() => wa?.numeros ?? [], [wa])
+  const red = canal.startsWith('wa:') && !numeros.some(n => `wa:${n.phone_number_id}` === canal) ? 'todos' : canal
+  const deRed = useCallback((c: ChatFB) => red === 'todos' || c.canal === red || red === `wa:${c.numero_id}`, [red])
+  /** El número de la empresa por el que va el chat: su nombre, o el teléfono con el que se guardó si ya no está conectado. */
+  const numeroDe = (c: ChatFB) => numeros.find(n => n.phone_number_id === c.numero_id) ?? null
+  const delCanal = useMemo(() => chats.filter(deRed), [chats, deRed])
   const porResponder = useMemo(() => delCanal.filter(c => c.pendiente || c.fallidos > 0), [delCanal])
   const buscando = buscar.trim().length >= 2
   const resultados = hallados && hallados.q === buscar.trim() ? hallados.chats : null
-  const lista = buscando ? (resultados ?? []).filter(c => canal === 'todos' || c.canal === canal) : filtro === 'responder' ? porResponder : delCanal
+  const lista = buscando ? (resultados ?? []).filter(deRed) : filtro === 'responder' ? porResponder : delCanal
   const visibles = lista.slice(0, cuantos)
   const canales = useMemo(() => [...new Set(chats.map(c => c.canal))], [chats])
   const hayBandeja = !!pc?.conectada || !!meta?.paginas.length || !!wa?.numeros.length || chats.length > 0
@@ -320,6 +327,13 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
     finally { setOcupado(null) }
   }
   const chat = chats.find(c => c.id === abierto) ?? (suelto?.id === abierto ? suelto : null)
+  const chatNum = chat?.canal === 'whatsapp' ? numeroDe(chat) : null
+  /** En la lista: con un solo número y sin nombre sobra; si no, dice por cuál va. */
+  const etiquetaDe = (c: ChatFB) => {
+    if (c.canal !== 'whatsapp') return null
+    const n = numeroDe(c)
+    return n ? (n.etiqueta || numeros.length > 1 ? nombreNumero(n) : null) : c.publicacion?.replace(/^WhatsApp · /, '') || null
+  }
   const conectado = !!meta?.paginas.length || !!wa?.numeros.length
   const conexionesAbiertas = verConexiones ?? (!conectado || !!meta?.elegibles?.some(p => !p.conectada))
   // Las líneas de aviso de arriba le quitan alto a la bandeja: el cuadro de respuesta siempre queda a la vista.
@@ -404,14 +418,17 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
                 {(['responder', 'todos'] as const).map(k => (
                   <button key={k} onClick={() => { setFiltro(k); setBuscar(''); setCuantos(DE_A) }} aria-pressed={!buscando && filtro === k}
                     className={`min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-medium ${!buscando && filtro === k ? 'bg-neutral-900 text-white' : 'text-neutral-700 hover:bg-neutral-100'}`}>
-                    {k === 'responder' ? `Por responder (${porResponder.length})` : `Todos (${delCanal.length + (canal === 'todos' ? fuera : 0)})`}
+                    {k === 'responder' ? `Por responder (${porResponder.length})` : `Todos (${delCanal.length + (red === 'todos' ? fuera : 0)})`}
                   </button>
                 ))}
-                {canales.length > 1 && (
-                  <select value={canal} onChange={e => { setCanal(e.target.value as typeof canal); setCuantos(DE_A) }} aria-label="Red"
-                    className="ml-auto min-h-9 min-w-0 rounded-lg border border-neutral-300 bg-white px-2 text-xs text-neutral-800">
+                {(canales.length > 1 || numeros.length > 1) && (
+                  <select value={red} onChange={e => { setCanal(e.target.value); setCuantos(DE_A) }} aria-label="Red o número" data-uso="redes_filtro"
+                    className="ml-auto min-h-9 min-w-0 max-w-32 truncate rounded-lg border border-neutral-300 bg-white px-2 text-xs text-neutral-800">
                     <option value="todos">Todas</option>
                     {canales.map(k => <option key={k} value={k}>{CANAL[k].nombre}</option>)}
+                    {numeros.length > 1 && <optgroup label="Un número de WhatsApp">
+                      {numeros.map(n => <option key={n.phone_number_id} value={`wa:${n.phone_number_id}`}>{nombreYNumero(n)}</option>)}
+                    </optgroup>}
                   </select>
                 )}
               </div>
@@ -427,7 +444,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
               </div>
             ) : (
               <ul className="min-h-0 flex-1 divide-y divide-neutral-100 overflow-y-auto">
-                {visibles.map(c => <FilaChat key={c.id} c={c} activo={abierto === c.id} sobra={!buscando && filtro === 'responder'} borrador={abierto === c.id ? '' : borradores[c.id] ?? ''} onAbrir={abrir} />)}
+                {visibles.map(c => <FilaChat key={c.id} c={c} activo={abierto === c.id} por={etiquetaDe(c)} sobra={!buscando && filtro === 'responder'} borrador={abierto === c.id ? '' : borradores[c.id] ?? ''} onAbrir={abrir} />)}
                 {lista.length > visibles.length && (
                   <li className="p-2"><button onClick={() => setCuantos(n => n + DE_A)} className="min-h-10 w-full rounded-lg border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-50">
                     Ver más ({(lista.length - visibles.length).toLocaleString('de-DE')})</button></li>
@@ -450,7 +467,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
                 <button onClick={cerrar} className="h-10 w-10 shrink-0 rounded-lg text-lg text-neutral-600 hover:bg-neutral-100 md:hidden" aria-label="Volver a los chats">←</button>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-neutral-900">{chat?.comprador ?? 'Cargando…'}</p>
-                  <p className={`truncate text-xs text-neutral-500 ${chat?.telefono ? 'hidden sm:block' : ''}`}>{chat?.publicacion}</p>
+                  <p className={`truncate text-xs text-neutral-500 ${chat?.telefono ? 'hidden sm:block' : ''}`}>{chatNum ? `WhatsApp · ${nombreYNumero(chatNum)}` : chat?.publicacion}</p>
                   {chat?.telefono && <a href={`https://wa.me/${chat.telefono}`} target="_blank" rel="noopener noreferrer" data-uso="redes_abrir_whatsapp"
                     className="inline-block py-0.5 text-xs font-medium text-emerald-800 underline underline-offset-2 sm:hidden">Abrir en WhatsApp</a>}
                 </div>
@@ -483,7 +500,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
                 {hayNuevos && <button onClick={alFinal} className="absolute bottom-3 left-1/2 min-h-9 -translate-x-1/2 rounded-full bg-neutral-900 px-4 text-xs font-medium text-white shadow-lg">Mensajes nuevos ↓</button>}
               </div>
               {!chat ? null : chat.canal === 'whatsapp' && !chat.ventana_abierta ? (
-                <VentanaCerradaWA chatId={chat.id} onAviso={setAviso} onEnviada={async () => { await cargarChat(chat.id); await cargar() }} />
+                <VentanaCerradaWA chatId={chat.id} numeros={numeros} desde={chat.numero_id} onAviso={setAviso} onEnviada={async () => { await cargarChat(chat.id); await cargar() }} />
               ) : chat.canal !== 'marketplace' && !chat.ventana_abierta ? (
                 <div className="border-t border-neutral-100 p-3 text-sm text-amber-800">
                   Pasaron más de 24 horas desde el último mensaje del cliente: Meta no deja responder por aquí. Respóndele desde
@@ -511,7 +528,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
                     className="min-h-10 shrink-0 rounded-lg border border-neutral-300 px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50">Respuestas rápidas</button>}
                   <span className={`order-first w-full text-xs md:order-none md:w-auto md:flex-1 ${quedaPoco(chat) ? 'text-amber-800' : 'text-neutral-500'}`}>
                     {chat.canal === 'marketplace' ? 'Sale por Facebook desde la PC de Marketplace en menos de un minuto.'
-                      : chat.responde_hasta ? `Puedes responder hasta ${dia(chat.responde_hasta) === 'Hoy' ? 'hoy' : 'mañana'} a las ${new Date(chat.responde_hasta).toLocaleTimeString('es-VE', { hour: 'numeric', minute: '2-digit' })}` : ''}
+                      : <>{chatNum && <>Sale por <b className="font-medium">{nombreNumero(chatNum)}</b>. </>}{chat.responde_hasta ? `Puedes responder hasta ${dia(chat.responde_hasta) === 'Hoy' ? 'hoy' : 'mañana'} a las ${new Date(chat.responde_hasta).toLocaleTimeString('es-VE', { hour: 'numeric', minute: '2-digit' })}` : ''}</>}
                   </span>
                   <button onClick={responder} disabled={!texto.trim() || texto.startsWith('/') || enviando} title="Ctrl+Enter"
                     className="min-h-10 shrink-0 rounded-lg bg-[#1265cf] px-5 text-sm font-medium text-white hover:bg-[#0f57b3] disabled:opacity-40">
@@ -529,7 +546,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
 }
 
 /** Un chat de la lista: quién, desde cuándo, lo último que se dijo y si urge. */
-function FilaChat({ c, activo, sobra, borrador, onAbrir }: { c: ChatFB; activo: boolean; sobra: boolean; borrador: string; onAbrir: (id: number) => void }) {
+function FilaChat({ c, activo, por, sobra, borrador, onAbrir }: { c: ChatFB; activo: boolean; por: string | null; sobra: boolean; borrador: string; onAbrir: (id: number) => void }) {
   const poco = quedaPoco(c)
   const chip = 'rounded px-1.5 py-0.5 text-[11px] font-medium'
   return (
@@ -547,7 +564,7 @@ function FilaChat({ c, activo, sobra, borrador, onAbrir }: { c: ChatFB; activo: 
           {borrador ? <><span className="font-medium text-red-700">Borrador:</span> {borrador}</> : c.coincide ?? c.resumen}
         </span>
         <span className="mt-1 flex flex-wrap items-center gap-1">
-          <span className={`${chip} ${CANAL[c.canal].chip}`}>{CANAL[c.canal].nombre}</span>
+          <span className={`${chip} max-w-full truncate ${CANAL[c.canal].chip}`}>{CANAL[c.canal].nombre}{por && ` · ${por}`}</span>
           {c.canal === 'marketplace' && <span className="min-w-0 truncate text-xs text-neutral-500">{c.publicacion}</span>}
           {c.pendiente && !poco && !sobra && <span className={`${chip} bg-amber-100 text-amber-900`}>Por responder</span>}
           {poco && <span className={`${chip} bg-red-100 text-red-800`}>{poco}</span>}

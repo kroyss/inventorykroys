@@ -291,6 +291,8 @@ export interface ChatFB {
   responde_hasta: string | null
   /** WhatsApp: su número en dígitos, para abrir el chat en la app. */
   telefono: string | null
+  /** WhatsApp: el número de la empresa por el que entra y sale este chat (phone_number_id; mig. 244 le pone nombre). */
+  numero_id: string | null
   /** Solo al buscar: el mensaje donde aparece lo buscado. */
   coincide?: string | null
 }
@@ -315,6 +317,7 @@ const COLUMNAS_CHAT = `c.id, c.comprador, c.publicacion, c.resumen, c.pendiente,
             (c.canal = 'marketplace' OR c.ultimo_in_at > NOW() - INTERVAL '24 hours') AS ventana_abierta,
             CASE WHEN c.canal <> 'marketplace' THEN c.ultimo_in_at + INTERVAL '24 hours' END AS responde_hasta,
             CASE WHEN c.canal = 'whatsapp' AND c.contacto_id ~ '^[0-9]{6,}$' THEN c.contacto_id END AS telefono,
+            CASE WHEN c.canal = 'whatsapp' THEN c.cuenta_id END AS numero_id,
             (c.ultimo_in_at IS NOT NULL AND (c.leido_sistema_at IS NULL OR c.leido_sistema_at < c.ultimo_in_at)) AS sin_ver,
             c.ultimo_at, COALESCE(k.por_enviar, 0) AS por_enviar, COALESCE(k.fallidos, 0) AS fallidos`
 /** Lo que no ha salido, contado una sola vez para toda la lista (índice fb_mensajes_sin_salir, mig. 242). */

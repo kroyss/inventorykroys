@@ -15,6 +15,8 @@ export const BOTONES_USO: Record<string, string> = {
   redes_conexiones: 'Redes: Conexiones',
   redes_plantillas: 'Redes: Plantillas',
   redes_wa_otro: 'Redes: Conectar otro número',
+  redes_wa_nombre: 'Redes: Poner nombre a un número de WhatsApp',
+  redes_filtro: 'Redes: Filtrar por red o número',
   redes_wa_reconectar: 'Redes: Volver a conectar WhatsApp',
   redes_wa_historial: 'Redes: Volver a pedir el historial de WhatsApp',
   redes_wa_entendido: 'Redes: Entendido (aviso de Meta)',

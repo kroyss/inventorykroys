@@ -3,6 +3,7 @@
 // Las conexiones de Redes en una línea (29-12): la bandeja va primero. Cada red dice si anda bien; lo que hay que atender
 // sale con su motivo y «Ver». Las tarjetas completas (conectar, desconectar, historial) se abren con «Conexiones».
 import type { EstadoMeta } from '@/lib/metaMensajes'
+import { nombreNumero } from '@/lib/nombreNumero'
 import type { EstadoWA } from '@/lib/whatsapp'
 
 const PUNTO = { bien: 'bg-emerald-500', atento: 'bg-amber-500', mal: 'bg-red-600', nada: 'bg-neutral-300' } as const
@@ -12,7 +13,7 @@ type Nivel = keyof typeof PUNTO
 export function problemasConexion(meta: EstadoMeta | null, wa: EstadoWA | null) {
   const p: { nivel: 'mal' | 'atento'; texto: string }[] = []
   for (const n of wa?.numeros ?? []) {
-    const q = n.numero ?? 'tu número'
+    const q = nombreNumero(n)
     if (n.estado === 'desconectado') p.push({ nivel: 'mal', texto: `WhatsApp ${q} se desconectó: sus mensajes no llegan aquí.` })
     else if (n.vence_en_dias !== null) p.push({ nivel: 'atento', texto: `El permiso de WhatsApp ${q} ${n.vence_en_dias > 0 ? `vence en ${n.vence_en_dias} día${n.vence_en_dias === 1 ? '' : 's'}` : 'venció'}.` })
     if (n.estado === 'limitado') p.push({ nivel: 'atento', texto: n.estado_detalle ?? `Meta limitó WhatsApp ${q}.` })

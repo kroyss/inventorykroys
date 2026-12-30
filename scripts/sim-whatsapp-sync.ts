@@ -54,7 +54,7 @@ async function main() {
     INSERT INTO telegram_usuarios VALUES (1, 55, 'prod'), (1, 55, 'produccion'), (1, 55, 'staging'), (1, 55, 'local'), (1, 55, 'dev');
     GRANT ALL ON ALL TABLES IN SCHEMA public TO inventory_app;`)
   const mig = (n: string) => readFileSync(`db/migrations/${n}.sql`, 'utf8')
-  for (const n of ['222_marketplace_mensajes', '223_marketplace_leido', '224_meta_mensajes', '225_marketplace_actividad', '226_whatsapp', '241_whatsapp_sincronizar', '241_whatsapp_sincronizar', '242_redes_bandeja', '242_redes_bandeja']) {
+  for (const n of ['222_marketplace_mensajes', '223_marketplace_leido', '224_meta_mensajes', '225_marketplace_actividad', '226_whatsapp', '241_whatsapp_sincronizar', '241_whatsapp_sincronizar', '242_redes_bandeja', '242_redes_bandeja', '244_whatsapp_etiqueta', '244_whatsapp_etiqueta']) {
     try { await pg.exec(mig(n)) } catch (e) { if (!/ENOENT/.test(String(e))) throw e }
   }
   ok('la migración corre dos veces', true)
@@ -177,14 +177,23 @@ async function main() {
   ok('dos plantillas rechazadas = dos avisos, sin repetir', tg.length === tgP + 2 && /promo/.test((await num()).plantilla_aviso ?? ''), tg.slice(tgP))
   await mandar('account_update', { event: 'ACCOUNT_RESTRICTION' }, { time: AHORA + 8 }); ok('limitada', (await num()).estado === 'limitado')
   await S.vistoAvisosWA(db(), '900'); n = await num(); ok('«Entendido» limpia los dos', n.estado === 'ok' && !n.plantilla_aviso)
+  // 8b. Nombre propio del número (mig. 244)
+  await db().query(`UPDATE wa_numeros SET etiqueta = 'Ventas' WHERE phone_number_id = '900'`)
+  ok('el nombre sale en el estado y otra empresa no lo ve ni lo cambia', (await num()).etiqueta === 'Ventas' && (await db2().query(`UPDATE wa_numeros SET etiqueta = 'X'`)).rowCount === 0)
+  ok('cada chat dice por qué número va', (await listarChats(db(), false)).filter(c => c.canal === 'whatsapp').every(c => c.numero_id === '900'))
+  const noEntra = async (t: string) => { try { await db().query(`UPDATE wa_numeros SET etiqueta = $1`, [t]); return false } catch (e) { return /etiqueta_check/.test(String(e)) } }
+  ok('nombre vacío o de más de 30 letras no entra', await noEntra('') && await noEntra('a'.repeat(31)))
+  const tgE = tg.length
   // 9. Permiso vencido al enviar
   envio190 = true
   const { rows: [m] } = await db().query(`INSERT INTO fb_mensajes (chat_id, direccion, autor, texto, estado) VALUES ($1, 'out', 'Tú', 'x', 'enviando') RETURNING id`, [cs[0].id])
   await new Promise(r => setTimeout(r, 9000 - Math.min(8900, Date.now() - AHORA * 1000)))   // después del último aviso simulado (+8 s)
   await W.enviarWA(db(), m.id); ok('permiso rechazado al enviar → desconectado', (await num()).estado === 'desconectado', await num())
+  ok('el aviso de Telegram usa el nombre y el teléfono', tg.length === tgE + 1 && /WhatsApp Ventas \(/.test(tg.at(-1) ?? ''), tg.slice(tgE))
   // 10. Volver a conectar: limpia; historial negado y falla con reintento
   vence = AHORA + 5 * D; historialFalla = true; metaPedidos.length = 0
   const c2 = await conectar(); n = await num()
+  ok('reconectar conserva el nombre', n.etiqueta === 'Ventas', n.etiqueta)
   ok('reconectar limpia; el fallo del historial se ve y se puede reintentar', c2.historial === 'error' && n.estado === 'ok' && n.historial?.estado === 'error' && n.historial.reintentable && /fuera de servicio/.test(n.historial.error ?? ''), n)
   ok('avisa cuando el permiso vence pronto', n.vence_en_dias === 5, n.vence_en_dias)
   historialFalla = false; await S.pedirHistorial(db(), 1, '900')

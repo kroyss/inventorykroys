@@ -8,6 +8,7 @@
 import type { Pool } from 'pg'
 import type { AdjuntoGuardado } from '@/lib/chatsAdjuntos'
 import { descifrar } from '@/lib/ml'
+import { nombreYNumero } from '@/lib/nombreNumero'
 import { errorAuto } from '@/lib/errores'
 import { anotarAuto } from '@/lib/uso'
 import { avisarMarketplace, botonRedes, esc } from '@/lib/marketplacePC'
@@ -244,9 +245,9 @@ async function ponerEstado(db: Pool, empresaId: number, estado: EstadoCuenta, de
      WHERE waba_id = $1 AND $4 >= date_trunc('second', conectado_at) AND (estado_at IS NULL OR $4 >= estado_at)
        AND ($5::text IS NULL OR regexp_replace(COALESCE(numero, ''), '\\D', '', 'g') = $5) AND ($6::text IS NULL OR phone_number_id = $6)
        AND (estado <> $2 OR estado_detalle IS DISTINCT FROM $3) AND NOT (estado = 'desconectado' AND $2 = 'limitado')
-     RETURNING phone_number_id, numero`, [de.wabaId, estado, detalle, cuando, de.numero ?? null, de.phoneId ?? null])
+     RETURNING phone_number_id, numero, etiqueta`, [de.wabaId, estado, detalle, cuando, de.numero ?? null, de.phoneId ?? null])
   for (const n of rows) {
-    const cual = n.numero ? ` ${esc(n.numero)}` : ''
+    const cual = n.numero || n.etiqueta ? ` ${esc(nombreYNumero(n))}` : ''
     const html = estado === 'ok' ? `✅ <b>WhatsApp${cual} volvió a la normalidad</b>\nMeta reactivó la cuenta.`
       : estado === 'limitado' ? `⚠️ <b>WhatsApp${cual}: aviso de Meta</b>\n${esc(detalle ?? '')}`
       : `🔴 <b>WhatsApp${cual} se desconectó</b>\nMotivo: ${esc(detalle ?? '')}.\nSus mensajes ya no llegan al sistema. En Redes toca «Volver a conectar».`

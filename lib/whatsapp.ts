@@ -12,12 +12,15 @@ import type { Pool } from 'pg'
 import { randomInt } from 'crypto'
 import { cifrar, descifrar } from '@/lib/ml'
 import { avisarMarketplace, botonMensajes, corto, esc } from '@/lib/marketplacePC'
+import { nombreYNumero } from '@/lib/nombreNumero'
 import type { AdjuntoGuardado } from '@/lib/chatsAdjuntos'
 import { configMeta, ErrorMeta, graph, VENTANA_H } from '@/lib/metaMensajes'
 import { pedirHistorial, permisoVencidoWA, PLAZO_HISTORIAL_H, venceToken } from '@/lib/whatsappSync'
 
 export interface NumeroWA {
   phone_number_id: string; waba_id: string; numero: string | null; nombre: string | null
+  /** mig. 244: el nombre que le puso la empresa («Ventas»); null = se muestra el teléfono. */
+  etiqueta: string | null
   coexistencia: boolean; ultimo_evento_at: string | null
   /** mig. 241: lo que Meta avisó de la cuenta y cómo va el historial del celular (null = no se pidió). */
   estado: 'ok' | 'limitado' | 'desconectado'; estado_detalle: string | null; plantilla_aviso: string | null
@@ -46,7 +49,7 @@ export function configWA() {
 export async function estadoWA(db: Pool): Promise<EstadoWA> {
   const c = configWA()
   const { rows } = await db.query(
-    `SELECT phone_number_id, waba_id, numero, nombre, coexistencia, ultimo_evento_at, estado, estado_detalle, plantilla_aviso,
+    `SELECT phone_number_id, waba_id, numero, nombre, etiqueta, coexistencia, ultimo_evento_at, estado, estado_detalle, plantilla_aviso,
             CASE WHEN token_vence_at < NOW() + INTERVAL '10 days' THEN GREATEST(0, CEIL(EXTRACT(EPOCH FROM token_vence_at - NOW()) / 86400))::int END AS vence_en_dias,
             CASE WHEN historial_estado = 'pedido' AND historial_pedido_at < NOW() - INTERVAL '24 hours' THEN 'vacio' ELSE historial_estado END AS h_estado,
             historial_progreso, historial_mensajes, historial_error,
@@ -224,7 +227,7 @@ async function guardarMensajeWA(db: Pool, empresaId: number, phoneId: string, vi
   const huella = `mid:${m.id}`.slice(0, 1000)
   const clave = `whatsapp:${phoneId}:${contacto}`
 
-  const { rows: [num] } = await db.query(`SELECT numero, nombre FROM wa_numeros WHERE phone_number_id = $1`, [phoneId])
+  const { rows: [num] } = await db.query(`SELECT numero, nombre, etiqueta FROM wa_numeros WHERE phone_number_id = $1`, [phoneId])
   let { rows: [chat] } = await db.query(`SELECT id, comprador FROM fb_chats WHERE clave = $1`, [clave])
   if (!chat) {
     const tel = /^\d{6,}$/.test(contacto) ? `+${contacto}` : 'Cliente de WhatsApp'
@@ -257,7 +260,7 @@ async function guardarMensajeWA(db: Pool, empresaId: number, phoneId: string, vi
   await db.query(`UPDATE wa_numeros SET ultimo_evento_at = NOW() WHERE phone_number_id = $1`, [phoneId])
   if (!out) {
     await avisarMarketplace(empresaId, 'fb_mensaje', `${chat.id}:${Math.floor(Date.now() / 600_000)}`,
-      `💬 <b>Mensaje nuevo en WhatsApp</b>${num?.numero ? ` (${esc(num.numero)})` : ''}\n${esc(chat.comprador)}\n«${esc(corto(texto, 300))}»`, botonMensajes())
+      `💬 <b>Mensaje nuevo en WhatsApp</b>${num ? ` · ${esc(nombreYNumero(num))}` : ''}\n${esc(chat.comprador)}\n«${esc(corto(texto, 300))}»`, botonMensajes())
   }
 }
 
@@ -342,8 +345,8 @@ export async function listarPlantillas(db: Pool): Promise<PlantillaWA[]> {
 }
 
 /** Crear una plantilla (Meta la revisa: queda PENDING y pasa a APPROVED o REJECTED, normalmente en minutos). */
-export async function crearPlantilla(db: Pool, p: { nombre: string; categoria: 'UTILITY' | 'MARKETING'; idioma: string; texto: string; ejemplos: string[] }) {
-  const w = await numeroDe(db)
+export async function crearPlantilla(db: Pool, p: { nombre: string; categoria: 'UTILITY' | 'MARKETING'; idioma: string; texto: string; ejemplos: string[]; phone_number_id?: string }) {
+  const w = await numeroDe(db, p.phone_number_id)
   const n = variablesDe(p.texto)
   if (p.ejemplos.length < n) throw new ErrorMeta(`El texto usa ${n} variable${n === 1 ? '' : 's'} ({{1}}, {{2}}…): escribe un ejemplo para cada una`)
   const cuerpo: Record<string, unknown> = { type: 'BODY', text: p.texto }

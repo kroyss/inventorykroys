@@ -7,6 +7,7 @@
 //    Se crean aquí (Meta las revisa, normalmente en minutos) y se envían a un número o a un chat.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { EstadoWA, NumeroWA } from '@/lib/whatsapp'
+import { ETIQUETA_MAX, nombreNumero, nombreYNumero } from '@/lib/nombreNumero'
 import { SelloMeta } from '@/components/publico/SelloMeta'
 import type { PlantillaWA } from '@/lib/whatsapp'
 
@@ -148,14 +149,17 @@ export function TarjetaWA({ wa, onCambio, onAviso, verPlantillas, onPlantillas }
             <li key={n.phone_number_id} className={`rounded-lg border bg-white px-3 py-2 ${n.estado === 'desconectado' ? 'border-red-200' : 'border-emerald-100'}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0 text-sm text-neutral-800">
-                <b>{n.numero ?? 'Número'}</b>{n.nombre ? ` · ${n.nombre}` : ''}
+                <b>{nombreNumero(n)}</b>{n.etiqueta && n.numero ? ` · ${n.numero}` : ''}{n.nombre && n.numero ? ` · ${n.nombre}` : ''}
                 {n.coexistencia && <span className="ml-1 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800">también en el celular</span>}
                 <p className="text-[11px] text-neutral-500">Último mensaje recibido {hace(n.ultimo_evento_at)}</p>
               </div>
+              <div className="flex items-center gap-1">
+              <NombreNumero key={n.etiqueta ?? ''} n={n} onAviso={onAviso} onCambio={onCambio} />
               <button onClick={() => desconectar(n.phone_number_id, n.numero)} disabled={!!ocupado}
                 className="rounded px-2 py-1 text-xs text-neutral-500 underline hover:text-neutral-700 disabled:opacity-50">
                 {ocupado === `wa:${n.phone_number_id}` ? 'Desconectando…' : 'Desconectar'}
               </button>
+              </div>
               </div>
               <AvisosNumero n={n} ocupado={ocupado} onConectar={conectar} onAccion={accion} />
             </li>
@@ -178,8 +182,40 @@ export function TarjetaWA({ wa, onCambio, onAviso, verPlantillas, onPlantillas }
         </p>
       )}
 
-      {hay && verPlantillas && <Plantillas onAviso={onAviso} onEnviada={onCambio} />}
+      {hay && verPlantillas && <Plantillas numeros={wa.numeros} onAviso={onAviso} onEnviada={onCambio} />}
     </div>
+  )
+}
+
+/** Nombre opcional del número («Ventas», «Soporte»): es el que se ve en los chats, el filtro y los avisos (mig. 244). */
+function NombreNumero({ n, onAviso, onCambio }: { n: NumeroWA; onAviso: (t: string) => void; onCambio: () => Promise<void> | void }) {
+  const [abierto, setAbierto] = useState(false)
+  const [t, setT] = useState(n.etiqueta ?? '')
+  const [guardando, setGuardando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const guardar = async () => {
+    setGuardando(true); setError(null)
+    try {
+      const d = await pedir<{ etiqueta: string | null }>('/api/whatsapp/numero', json('POST', { phone_number_id: n.phone_number_id, accion: 'etiqueta', etiqueta: t }))
+      onAviso(d.etiqueta ? `Listo: ${n.numero ?? 'el número'} ahora se ve como «${d.etiqueta}».` : `Listo: vuelve a verse el teléfono${n.numero ? ` ${n.numero}` : ''}.`)
+      setAbierto(false); await onCambio()
+    } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo guardar') }
+    finally { setGuardando(false) }
+  }
+  if (!abierto) return (
+    <button onClick={() => { setT(n.etiqueta ?? ''); setError(null); setAbierto(true) }} data-uso="redes_wa_nombre"
+      className="min-h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50">
+      {n.etiqueta ? 'Cambiar nombre' : 'Poner nombre'}</button>
+  )
+  return (
+    <form onSubmit={e => { e.preventDefault(); guardar() }} className="flex flex-wrap items-center gap-1.5">
+      <input value={t} onChange={e => setT(e.target.value)} maxLength={ETIQUETA_MAX} autoFocus placeholder="Ej. Ventas"
+        aria-label={`Nombre para ${n.numero ?? 'este número'}`} aria-invalid={!!error} onKeyDown={e => { if (e.key === 'Escape') setAbierto(false) }}
+        className="min-h-9 w-40 rounded-lg border border-neutral-300 px-2.5 text-base focus:border-emerald-600 focus:outline-none md:text-sm" />
+      <button type="submit" disabled={guardando} className={`min-h-9 rounded-lg px-3 text-xs font-medium text-white disabled:opacity-50 ${VERDE}`}>{guardando ? 'Guardando…' : 'Guardar'}</button>
+      <button type="button" onClick={() => setAbierto(false)} className="min-h-9 rounded-lg px-2 text-xs text-neutral-600 hover:bg-neutral-100">Cancelar</button>
+      <p className={`w-full text-[11px] ${error ? 'text-red-700' : 'text-neutral-500'}`} role={error ? 'alert' : undefined}>{error ?? 'Solo lo ve tu equipo. Déjalo vacío para mostrar el teléfono.'}</p>
+    </form>
   )
 }
 
@@ -261,17 +297,21 @@ export function usePlantillas() {
   return { lista, error, cargar }
 }
 
-function Plantillas({ onAviso, onEnviada }: { onAviso: (t: string) => void; onEnviada: () => Promise<void> | void }) {
+function Plantillas({ numeros, onAviso, onEnviada }: { numeros: NumeroWA[]; onAviso: (t: string) => void; onEnviada: () => Promise<void> | void }) {
   const { lista, error, cargar } = usePlantillas()
   const [nueva, setNueva] = useState(false)
   const [f, setF] = useState({ nombre: '', categoria: 'UTILITY' as 'UTILITY' | 'MARKETING', texto: '', ejemplos: [] as string[] })
   const [guardando, setGuardando] = useState(false)
+  // Las plantillas son de la cuenta de WhatsApp; con números de varias cuentas hay que decir en cuál se crea.
+  const cuentas = numeros.filter((n, i) => numeros.findIndex(x => x.waba_id === n.waba_id) === i)
+  const deCuenta = (waba: string) => numeros.filter(n => n.waba_id === waba).map(nombreNumero).join(', ')
+  const [cuenta, setCuenta] = useState('')
   const vars = new Set(f.texto.match(/\{\{\s*\d+\s*\}\}/g) ?? []).size
 
   const crear = async () => {
     setGuardando(true)
     try {
-      const d = await pedir<{ estado: string }>('/api/whatsapp/plantillas', json('POST', { ...f, idioma: 'es', ejemplos: f.ejemplos.slice(0, vars) }))
+      const d = await pedir<{ estado: string }>('/api/whatsapp/plantillas', json('POST', { ...f, idioma: 'es', ejemplos: f.ejemplos.slice(0, vars), phone_number_id: cuenta || cuentas[0]?.phone_number_id }))
       onAviso(d.estado === 'APPROVED' ? 'Plantilla aprobada: ya se puede enviar.' : 'Plantilla enviada a Meta para revisión (suele tardar minutos). Su estado aparece en la lista.')
       setNueva(false); setF({ nombre: '', categoria: 'UTILITY', texto: '', ejemplos: [] })
       await cargar()
@@ -294,6 +334,11 @@ function Plantillas({ onAviso, onEnviada }: { onAviso: (t: string) => void; onEn
 
       {nueva && (
         <div className="mt-2 space-y-2 rounded-lg bg-neutral-50 p-2">
+          {cuentas.length > 1 && <label className="block text-xs text-neutral-600">Para usarla desde
+            <select value={cuenta || cuentas[0].phone_number_id} onChange={e => setCuenta(e.target.value)} className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm">
+              {cuentas.map(n => <option key={n.waba_id} value={n.phone_number_id}>{deCuenta(n.waba_id)}</option>)}
+            </select>
+          </label>}
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="text-xs text-neutral-600">Nombre (minúsculas y _)
               <input value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_') })}
@@ -336,7 +381,7 @@ function Plantillas({ onAviso, onEnviada }: { onAviso: (t: string) => void; onEn
                 <div className="flex flex-wrap items-center gap-2">
                   <b className="text-neutral-800">{t.nombre}</b>
                   <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${ESTADO[t.estado]?.c ?? 'bg-neutral-100 text-neutral-700'}`}>{ESTADO[t.estado]?.t ?? t.estado}</span>
-                  <span className="text-[11px] text-neutral-400">{t.categoria === 'MARKETING' ? 'Promoción' : t.categoria === 'UTILITY' ? 'Servicio' : t.categoria} · {t.idioma}</span>
+                  <span className="text-[11px] text-neutral-400">{t.categoria === 'MARKETING' ? 'Promoción' : t.categoria === 'UTILITY' ? 'Servicio' : t.categoria} · {t.idioma}{cuentas.length > 1 ? ` · ${deCuenta(t.waba_id)}` : ''}</span>
                 </div>
                 <p className="text-xs text-neutral-600">{t.texto}</p>
                 {t.motivo_rechazo && <p className="text-xs text-red-700">Meta la rechazó: {t.motivo_rechazo}</p>}
@@ -347,7 +392,7 @@ function Plantillas({ onAviso, onEnviada }: { onAviso: (t: string) => void; onEn
       {lista?.some(t => t.estado === 'APPROVED') && (
         <div className="mt-3 border-t border-neutral-100 pt-2">
           <p className="text-sm font-medium text-neutral-900">Escribirle a un número</p>
-          <EnviarPlantilla plantillas={lista} conTelefono onAviso={onAviso} onEnviada={onEnviada} />
+          <EnviarPlantilla plantillas={lista} numeros={numeros} conTelefono onAviso={onAviso} onEnviada={onEnviada} />
         </div>
       )}
     </div>
@@ -355,18 +400,23 @@ function Plantillas({ onAviso, onEnviada }: { onAviso: (t: string) => void; onEn
 }
 
 /** Elegir una plantilla aprobada, completar sus datos y enviarla (a un chat o a un número nuevo). */
-export function EnviarPlantilla({ plantillas, chatId, conTelefono, onAviso, onEnviada }: {
-  plantillas: PlantillaWA[] | null; chatId?: number; conTelefono?: boolean
+export function EnviarPlantilla({ plantillas, numeros, desde, chatId, conTelefono, onAviso, onEnviada }: {
+  plantillas: PlantillaWA[] | null; numeros: NumeroWA[]; chatId?: number
+  /** En un chat: el número por el que sale. Sin él (a un teléfono nuevo) se elige. */
+  desde?: string | null; conTelefono?: boolean
   onAviso: (t: string) => void; onEnviada: () => Promise<void> | void
 }) {
-  const aprobadas = (plantillas ?? []).filter(t => t.estado === 'APPROVED')
+  const [elegido, setElegido] = useState('')
+  const num = numeros.find(n => n.phone_number_id === (desde ?? elegido)) ?? (desde ? null : numeros[0] ?? null)
+  // Solo las de la cuenta de ese número: con las de otra, Meta la rechaza.
+  const aprobadas = (plantillas ?? []).filter(t => t.estado === 'APPROVED' && (!num || t.waba_id === num.waba_id))
   const [sel, setSel] = useState('')
   const [valores, setValores] = useState<string[]>([])
   const [telefono, setTelefono] = useState('')
   const [enviando, setEnviando] = useState(false)
   const t = aprobadas.find(x => `${x.nombre}|${x.idioma}` === sel) ?? null
   if (plantillas === null) return <p className="text-sm text-neutral-400">Cargando plantillas…</p>
-  if (!aprobadas.length) return <p className="text-sm text-neutral-600">No tienes plantillas aprobadas: créalas con el botón «Plantillas».</p>
+  if (!aprobadas.length && (!conTelefono || numeros.length < 2)) return <p className="text-sm text-neutral-600">No tienes plantillas aprobadas: créalas con el botón «Plantillas».</p>
   const vista = t ? t.texto.replace(/\{\{\s*(\d+)\s*\}\}/g, (_, i) => valores[Number(i) - 1] || `{{${i}}}`) : ''
   const listo = !!t && valores.slice(0, t.variables).filter(v => v?.trim()).length === t.variables && (!conTelefono || telefono.replace(/\D/g, '').length >= 8)
 
@@ -375,9 +425,9 @@ export function EnviarPlantilla({ plantillas, chatId, conTelefono, onAviso, onEn
     setEnviando(true)
     try {
       await pedir('/api/whatsapp/plantillas/enviar', json('POST', {
-        ...(chatId ? { chat_id: chatId } : { telefono }), nombre: t.nombre, idioma: t.idioma, valores: valores.slice(0, t.variables),
+        ...(chatId ? { chat_id: chatId } : { telefono, phone_number_id: num?.phone_number_id }), nombre: t.nombre, idioma: t.idioma, valores: valores.slice(0, t.variables),
       }))
-      onAviso('Plantilla enviada por WhatsApp.')
+      onAviso(`Plantilla enviada por WhatsApp${num ? ` desde ${nombreNumero(num)}` : ''}.`)
       setSel(''); setValores([]); setTelefono('')
       await onEnviada()
     } catch (e) { onAviso(`No salió: ${e instanceof Error ? e.message : e}`) }
@@ -386,6 +436,13 @@ export function EnviarPlantilla({ plantillas, chatId, conTelefono, onAviso, onEn
 
   return (
     <div className="mt-1 space-y-2">
+      {conTelefono && numeros.length > 1 && <label className="block text-xs text-neutral-600">Enviar desde
+        <select value={num?.phone_number_id ?? ''} onChange={e => { setElegido(e.target.value); setSel(''); setValores([]) }}
+          className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm">
+          {numeros.map(n => <option key={n.phone_number_id} value={n.phone_number_id}>{nombreYNumero(n)}</option>)}
+        </select>
+      </label>}
+      {!aprobadas.length && <p className="text-sm text-neutral-600">Ese número no tiene plantillas aprobadas.</p>}
       {conTelefono && <input value={telefono} onChange={e => setTelefono(e.target.value)} maxLength={30} inputMode="tel"
         placeholder="Número con código de país, ej. 58 412 1234567" className="w-full rounded border border-neutral-300 px-2 py-1 text-sm" />}
       <select value={sel} onChange={e => { setSel(e.target.value); setValores([]) }} className="w-full rounded border border-neutral-300 px-2 py-1 text-sm">
@@ -408,7 +465,7 @@ export function EnviarPlantilla({ plantillas, chatId, conTelefono, onAviso, onEn
 }
 
 /** Chat de WhatsApp con más de 24 h sin mensaje del cliente: solo se le puede enviar una plantilla aprobada. */
-export function VentanaCerradaWA({ chatId, onAviso, onEnviada }: { chatId: number; onAviso: (t: string) => void; onEnviada: () => Promise<void> | void }) {
+export function VentanaCerradaWA({ chatId, numeros, desde, onAviso, onEnviada }: { chatId: number; numeros: NumeroWA[]; desde: string | null; onAviso: (t: string) => void; onEnviada: () => Promise<void> | void }) {
   const { lista, error } = usePlantillas()
   return (
     <div className="border-t border-neutral-100 p-3">
@@ -417,7 +474,7 @@ export function VentanaCerradaWA({ chatId, onAviso, onEnviada }: { chatId: numbe
         Cuando responda, puedes volver a escribirle libremente.
       </p>
       {error ? <p className="text-sm text-red-700">{error}</p>
-        : <EnviarPlantilla plantillas={lista} chatId={chatId} onAviso={onAviso} onEnviada={onEnviada} />}
+        : <EnviarPlantilla plantillas={lista} numeros={numeros} desde={desde} chatId={chatId} onAviso={onAviso} onEnviada={onEnviada} />}
     </div>
   )
 }

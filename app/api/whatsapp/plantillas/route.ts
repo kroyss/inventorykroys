@@ -30,6 +30,7 @@ const Nueva = z.object({
   idioma: z.enum(['es', 'es_ES', 'es_MX', 'es_AR', 'en_US']),
   texto: z.string().trim().min(1).max(1024),
   ejemplos: z.array(z.string().trim().min(1).max(200)).max(10),
+  phone_number_id: z.string().regex(/^\d{5,30}$/).optional(),   // en qué cuenta de WhatsApp (si hay varias)
 }).strict()
 
 export async function POST(req: Request) {
