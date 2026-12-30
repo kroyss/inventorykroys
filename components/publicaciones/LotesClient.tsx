@@ -8,7 +8,7 @@ interface Lote { id: number; tipo: string; titulo: string; estado: string; total
   ok: number; sin_cambio: number; saltadas: number; errores: number; pendientes: number }
 interface Item { item_id: string; estado: string; mensaje: string | null; datos: Record<string, unknown> | null; resultado: Record<string, unknown> | null
   hecho_at: string | null; titulo: string | null; cuenta: string | null }
-const TIPO: Record<string, string> = { promocion: 'Promoción', descripcion: 'Descripción', precio: 'Precio', leer: 'Lectura', stock: 'Stock', estado: 'Pausar/activar' }
+const TIPO: Record<string, string> = { promocion: 'Promoción', descripcion: 'Descripción', precio: 'Precio', leer: 'Lectura', stock: 'Stock', estado: 'Pausar/activar', duplicar: 'Duplicar' }
 
 const ESTADO_ITEM: Record<string, [string, string]> = {
   ok: ['Hecho', 'text-emerald-700'], sin_cambio: ['Ya estaba', 'text-neutral-500'], saltada: ['Saltada', 'text-amber-700'],
@@ -81,6 +81,7 @@ export default function LotesClient() {
                           <span className={`w-20 font-medium ${cls}`}>{txt}</span>
                           <a href={`/publicaciones/${i.item_id}`} className="min-w-0 flex-1 truncate text-neutral-800 hover:underline">{i.titulo ?? i.item_id}</a>
                           <span className="text-neutral-400">{i.item_id}{i.cuenta ? ` · ${i.cuenta}` : ''}</span>
+                          {!!i.resultado?.nuevo && <a href={`/publicaciones/${i.resultado.nuevo}`} className="text-sky-700 hover:underline">copia: {String(i.resultado.nuevo)} →</a>}
                           {pa != null && pd != null && <span className="num text-neutral-600">{String(pa)} → {String(pd)}</span>}
                           {i.mensaje && <span className="basis-full text-neutral-500 pl-[5.75rem]">{i.mensaje}</span>}
                         </li>

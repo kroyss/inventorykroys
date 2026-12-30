@@ -8,6 +8,7 @@ import { puede } from '@/lib/permisos'
 import { tieneModulo, inventarioFase1 } from '@/lib/modulos'
 import { avisosStock, itemsEnPromo, SQL_SIN_PESO, SQL_SIN_VINCULAR, SQL_PARA_ACTIVAR, SQL_INVENTARIO_PUB, SQL_PRODUCTOS_PUB, SQL_LLEGO_PUB, type AvisoStock } from '@/lib/avisosPublicaciones'
 import { SQL_POCA_VENTA } from '@/lib/visitasML'
+import { puedeDuplicar } from '@/lib/colaPermisos'
 import { leerCuentaVista, soloCuenta } from '@/lib/cuentaVista'
 
 const POR_PAGINA = 40
@@ -43,7 +44,9 @@ export async function GET(req: NextRequest) {
     ])
     // 08-12 (mig. 216/217): con cuentas ocultas, solo las visibles (además del filtro de cuenta de la pantalla).
     const cv = await leerCuentaVista(s.db, u)
-    const w = whereFiltro({ q: p.get('q') ?? '', cuenta: Number(p.get('cuenta')) || null, cuentas: cv?.ids ?? null, estado: p.get('estado') })
+    const duplicar = puedeDuplicar(u)
+    const w = whereFiltro({ q: p.get('q') ?? '', cuenta: Number(p.get('cuenta')) || null, cuentas: cv?.ids ?? null, estado: p.get('estado'),
+      faltaEn: duplicar ? Number(p.get('falta')) || null : null })
     // Los arrays de ids (stock, promo) van como parámetro solo si se ven: cada $n debe usarse en la consulta.
     const args = [...w.args]
     const cond: Partial<Record<Aviso, string>> = {}
@@ -87,7 +90,7 @@ export async function GET(req: NextRequest) {
       noEncontrados = pedidos.filter(x => !vistos.has(x))
       if (noEncontrados.length) console.warn(`[publicaciones] ${noEncontrados.length}/${pedidos.length} códigos pegados no encontrados (empresa ${u.empresaId})`)
     }
-    return NextResponse.json({ filas, total: n, todas, pedidos: pedidos ?? [], noEncontrados, porPagina: POR_PAGINA, cuentas, cuentaVista: cv, avisos, aviso: avisoPedido,
+    return NextResponse.json({ filas, total: n, todas, pedidos: pedidos ?? [], noEncontrados, porPagina: POR_PAGINA, cuentas, puedeDuplicar: duplicar && cuentas.length > 1, cuentaVista: cv, avisos, aviso: avisoPedido,
                                puedeIgualar: ve.stock && puede(u, 'reponer_stock') })
   } catch (err) {
     return apiError(err)

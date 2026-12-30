@@ -930,6 +930,16 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
     activa. Pausada desde aquí queda «pausada a mano» (el stock automático no la reactiva). Para varias: elígelas y
     abajo **Pausar** o **Activar** (van por la cola, con el avance abajo a la derecha y en Historial de tareas; las que ya estaban así no se tocan; solo se activan las
     que tienen stock en ML).
+  <!-- INTERNO (en prueba solo SolucionesMC VE, módulo duplicar_publicaciones; 29-12):
+  - **Duplicar en otra cuenta** (Venezuela; permiso **Publicaciones**): copia publicaciones a otra cuenta conectada. Con el
+    filtro **«Que faltan en…»** se ven solo las que todavía no están en esa cuenta (se compara producto vinculado, SKU y título).
+    Se eligen, se toca **Duplicar** y en una sola ventana se elige la cuenta, el precio (igual o ±%), el stock (1, igual u otra
+    cantidad) y se corrige el título o el precio de cada una. Lo que ya está allá sale sin marcar. Se copian fotos, categoría,
+    características, variantes, garantía, envío, video y descripción; quedan **pausadas** y vinculadas al mismo producto. No se
+    copian ventas, visitas, opiniones, preguntas, promociones ni vehículos compatibles; las de catálogo no se duplican. Hasta 50
+    por vez y 100 por día en cada cuenta. Al terminar dice cuáles no se pudieron y por qué, y **Revisar copias** las deja solas
+    en la lista. Si el sistema se corta al crear una, no la repite: avisa que hay que buscarla en la cuenta.
+  -->
   - **Modo vacaciones** (botón arriba, junto a los filtros; Venezuela y Colombia; permiso **Publicaciones**): pausa de una
     vez **todas las publicaciones activas** de las cuentas que elijas y recuerda cuáles eran. Al volver se reactivan **solo
     esas**; las que ya estaban pausadas siguen pausadas. Tú decides cómo volver: **a mano** («Reactivar ahora», cuando

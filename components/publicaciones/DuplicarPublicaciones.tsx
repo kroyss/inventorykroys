@@ -1,0 +1,254 @@
+'use client'
+// Duplicar publicaciones en otra cuenta conectada (29-12, el dueño; mig 243) [VE, en prueba solo SolucionesMC].
+// Una sola ventana: a qué cuenta → la lista ya revisada (lo que ya está allá sale sin marcar) → crear → cómo quedó cada una.
+// Las copias nacen PAUSADAS; el último botón deja la lista filtrada con ellas para revisarlas y activarlas.
+import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
+import Link from '@/components/ui/Link'
+import { useEscape } from '@/components/ui/useEscape'
+import type { FilaDuplicar } from '@/lib/duplicarML'
+
+const LARGO = 60, RECORDAR = 'duplicar-cuenta'
+type Sel = { items?: string[]; filtro?: { q: string; cuenta: number | null; estado: string | null } }
+interface Revision { filas: FilaDuplicar[]; total: number; max: number; quedan: number; porDia: number; cerrada: string | null }
+interface ItemHecho { item_id: string; estado: string; mensaje: string | null; titulo: string | null; datos: { titulo?: string } | null
+  resultado: { nuevo?: string; permalink?: string | null; pausada?: boolean; vinculada?: boolean } | null }
+
+/** ML acepta títulos de hasta 60 letras: corta en la última palabra entera. */
+const recortar = (t: string) => t.length <= LARGO ? t : t.slice(0, LARGO + 1).replace(/\s+\S*$/, '').slice(0, LARGO).trim()
+const numero = (t: string) => { const n = parseFloat(t.replace(',', '.')); return Number.isFinite(n) ? n : NaN }
+const dos = (n: number) => Math.round(n * 100) / 100
+const plural = (n: number, uno: string, varias: string) => `${n} ${n === 1 ? uno : varias}`
+
+const Chip = ({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) => (
+  <button type="button" aria-pressed={on} disabled={disabled} onClick={onClick}
+    className={`rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors disabled:opacity-50 ${on ? 'bg-neutral-900 text-white ring-neutral-900' : 'bg-white text-neutral-700 ring-neutral-300 hover:bg-neutral-50'}`}>{children}</button>
+)
+
+export default function DuplicarPublicaciones({ sel, cuentas, inicial, onCerrar: alCerrar, onVerCopias }: {
+  sel: Sel; cuentas: { id: number; nickname: string }[]; inicial: number | null
+  /** `hechas`: se llegó a mandar (si solo se canceló, la selección se conserva). */
+  onCerrar: (hechas: boolean) => void; onVerCopias: (ids: string[]) => void
+}) {
+  const [destino, setDestino] = useState<number | null>(() => {
+    if (inicial) return inicial
+    try { const g = Number(localStorage.getItem(RECORDAR)); return cuentas.some(c => c.id === g) ? g : null } catch { return null }
+  })
+  const [rev, setRev] = useState<Revision | null>(null)
+  const [marcadas, setMarcadas] = useState<Set<string>>(new Set())
+  const [titulos, setTitulos] = useState<Record<string, string>>({})
+  const [precios, setPrecios] = useState<Record<string, string>>({})
+  const [conPct, setConPct] = useState(false)
+  const [pctTxt, setPctTxt] = useState('')
+  const [modoStock, setModoStock] = useState<'uno' | 'igual' | 'otra'>('uno')
+  const [stockTxt, setStockTxt] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [lote, setLote] = useState<{ id: number; van: number; fuera: number } | null>(null)
+  const onCerrar = () => alCerrar(!!lote)
+  const nombre = cuentas.find(c => c.id === destino)?.nickname ?? ''
+  useEscape(!enviando, onCerrar)
+
+  const pedido = JSON.stringify(sel)
+  useEffect(() => {
+    if (!destino) return
+    let vivo = true
+    fetch('/api/publicaciones/duplicar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: `{"accion":"revisar","destino":${destino},"seleccion":${pedido}}` })
+      .then(async r => { const d = await r.json().catch(() => null); if (!r.ok) throw new Error(d?.error); return d as Revision })
+      .then(d => { if (vivo) { setRev(d); setMarcadas(new Set(d.filas.filter(f => !f.aviso).map(f => f.item_id))) } })
+      .catch(e => { if (vivo) setError(e instanceof Error && e.message ? e.message : 'No se pudo revisar. Prueba de nuevo.') })
+    return () => { vivo = false }
+  }, [destino, pedido])
+  const elegirCuenta = (id: number) => {
+    if (id === destino) return
+    setRev(null); setError(null); setDestino(id)
+    try { localStorage.setItem(RECORDAR, String(id)) } catch { /* sin almacenamiento */ }
+  }
+
+  const pct = conPct ? numero(pctTxt) : 0
+  const tituloDe = (f: FilaDuplicar) => titulos[f.item_id] ?? recortar(f.titulo)
+  const precioDe = (f: FilaDuplicar) => precios[f.item_id] !== undefined ? numero(precios[f.item_id])
+    : f.precio == null ? NaN : dos(f.precio * (1 + (Number.isFinite(pct) ? pct : 0) / 100))
+  const n = modoStock === 'otra' ? parseInt(stockTxt, 10) : 1
+  const van = useMemo(() => (rev?.filas ?? []).filter(f => marcadas.has(f.item_id)), [rev, marcadas])
+  const problema = van.some(f => tituloDe(f).trim().length < 5) ? 'Hay un título muy corto'
+    : van.some(f => precios[f.item_id] !== undefined && !(precioDe(f) > 0)) ? 'Hay un precio que no es válido'
+    : conPct && !(pct >= -90 && pct <= 500) ? 'Escribe cuánto subir o bajar el precio (de -90 a 500 %)'
+    : modoStock === 'otra' && !(n >= 1 && n <= 9999) ? 'Escribe cuántas unidades'
+    : rev && van.length > rev.quedan ? (rev.quedan ? `Hoy quedan ${rev.quedan} copias para ${nombre} (máximo ${rev.porDia} por día)` : `Hoy ya se pidieron ${rev.porDia} copias en ${nombre}: sigue mañana`) : null
+
+  const alternar = (id: string) => setMarcadas(s => { const x = new Set(s); if (x.has(id)) x.delete(id); else x.add(id); return x })
+  const elegibles = (rev?.filas ?? []).filter(f => !f.aviso)
+  const todas = elegibles.length > 0 && elegibles.every(f => marcadas.has(f.item_id))
+
+  const crear = async () => {
+    setEnviando(true); setError(null)
+    try {
+      const r = await fetch('/api/publicaciones/duplicar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accion: 'crear', destino, pct: conPct ? pct : 0, stock: { modo: modoStock === 'igual' ? 'igual' : 'fijo', n },
+          filas: van.map(f => ({ item: f.item_id, titulo: tituloDe(f).trim(), precio: precios[f.item_id] !== undefined ? precioDe(f) : null, repetir: !!f.aviso })) }) })
+      const d = await r.json().catch(() => null)
+      if (!r.ok) { setError(d?.error ?? 'No se pudo'); return }
+      setLote({ id: d.lote, van: d.van, fuera: d.fuera })
+      window.dispatchEvent(new Event('cola-ml'))
+    } catch { setError('Sin conexión. Revisa Historial de tareas antes de repetir.') } finally { setEnviando(false) }
+  }
+
+  return createPortal(
+    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Duplicar publicaciones"
+      onMouseDown={e => { if (e.target === e.currentTarget && !enviando && lote) onCerrar() }}>
+      <div className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+        <div className="flex items-center justify-between gap-3 border-b border-neutral-100 px-4 py-3">
+          <h3 className="font-semibold text-neutral-900">{lote ? `Copias en ${nombre}` : 'Duplicar en otra cuenta'}</h3>
+          <button type="button" onClick={onCerrar} disabled={enviando} className="btn-ghost !px-2 !py-1" aria-label="Cerrar">✕</button>
+        </div>
+        {lote ? <Resultado lote={lote} cuenta={nombre} onCerrar={onCerrar} onVerCopias={onVerCopias} /> : <>
+          <div className="space-y-3 border-b border-neutral-100 px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="w-14 text-xs text-neutral-500">Llevar a</span>
+              {cuentas.map(c => <Chip key={c.id} on={c.id === destino} onClick={() => elegirCuenta(c.id)} disabled={enviando}>{c.nickname}</Chip>)}
+            </div>
+            {!!destino && <>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="w-14 text-xs text-neutral-500">Precio</span>
+                <Chip on={!conPct} onClick={() => setConPct(false)}>Igual que la original</Chip>
+                <Chip on={conPct} onClick={() => setConPct(true)}>Subir o bajar un %</Chip>
+                {conPct && <label className="flex items-center gap-1 text-xs text-neutral-600">
+                  <input autoFocus inputMode="decimal" value={pctTxt} onChange={e => setPctTxt(e.target.value.replace(/[^\d.,-]/g, ''))} placeholder="5 o -10" aria-label="Porcentaje"
+                    className="num w-20 rounded-lg border border-neutral-300 px-2 py-1 text-base sm:text-sm" />%</label>}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="w-14 text-xs text-neutral-500">Stock</span>
+                <Chip on={modoStock === 'uno'} onClick={() => setModoStock('uno')}>1 unidad</Chip>
+                <Chip on={modoStock === 'igual'} onClick={() => setModoStock('igual')}>Igual que la original</Chip>
+                <Chip on={modoStock === 'otra'} onClick={() => setModoStock('otra')}>Otra cantidad</Chip>
+                {modoStock === 'otra' && <input autoFocus inputMode="numeric" value={stockTxt} onChange={e => setStockTxt(e.target.value.replace(/\D/g, '').slice(0, 4))} aria-label="Unidades"
+                  className="num w-20 rounded-lg border border-neutral-300 px-2 py-1 text-base sm:text-sm" />}
+                <span className="basis-full text-[11px] text-neutral-500 sm:basis-auto">
+                  {modoStock === 'igual' ? 'Ojo: las dos cuentas ofrecerán las mismas unidades.' : 'Con variantes, en cada una que tenga stock.'}
+                </span>
+              </div>
+            </>}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {!destino ? <p className="px-4 py-10 text-center text-sm text-neutral-500">Elige arriba a qué cuenta quieres llevarlas.</p>
+              : !rev ? (error ? null : <div className="space-y-2 p-4">{[0, 1, 2].map(i => <div key={i} className="h-16 animate-pulse rounded-xl bg-neutral-100" />)}</div>)
+              : <>
+                {rev.cerrada && <p className="m-4 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{rev.cerrada}</p>}
+                {rev.total > rev.filas.length && <p className="m-4 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  Elegiste {rev.total.toLocaleString('es-VE')}: van las primeras {rev.filas.length} (máximo {rev.max} por vez). Al terminar, el filtro «Que faltan en {nombre}» te muestra las demás.</p>}
+                <div className="flex items-center justify-between gap-3 px-4 pt-3 text-xs text-neutral-500">
+                  <label className="flex items-center gap-1.5"><input type="checkbox" checked={todas} disabled={!elegibles.length}
+                    onChange={() => setMarcadas(todas ? new Set() : new Set(elegibles.map(f => f.item_id)))} /> Todas las que faltan</label>
+                  <span>Puedes cambiar el título y el precio aquí mismo</span>
+                </div>
+                <ul className="divide-y divide-neutral-100 px-4">
+                  {rev.filas.map(f => {
+                    const on = marcadas.has(f.item_id), bloqueada = f.aviso?.tipo === 'bloqueada', t = tituloDe(f), p = precioDe(f)
+                    return (
+                      <li key={f.item_id} className="flex items-start gap-3 py-3">
+                        <input type="checkbox" className="mt-3.5" checked={on} disabled={bloqueada} onChange={() => alternar(f.item_id)} aria-label={`Duplicar ${f.titulo}`} />
+                        <span className={`mt-0.5 h-11 w-11 shrink-0 overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 ${on ? '' : 'opacity-50'}`}>
+                          {f.thumbnail && <img src={f.thumbnail.replace(/^http:/, 'https:')} alt="" loading="lazy" width={44} height={44} className="h-full w-full object-contain" />}
+                        </span>
+                        <div className={`min-w-0 flex-1 space-y-1 ${on ? '' : 'opacity-60'}`}>
+                          <div className="flex flex-col gap-1.5 sm:flex-row">
+                            <div className="relative min-w-0 flex-1">
+                              <input value={t} maxLength={LARGO} disabled={!on} onChange={e => setTitulos(x => ({ ...x, [f.item_id]: e.target.value }))} aria-label="Título de la copia"
+                                className="w-full rounded-lg border border-neutral-200 py-1.5 pl-2 pr-12 text-base hover:border-neutral-300 focus:border-neutral-400 disabled:bg-transparent sm:text-sm" />
+                              {on && <span className="num pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-neutral-400">{t.length}/{LARGO}</span>}
+                            </div>
+                            <label className="flex items-center gap-1 text-xs text-neutral-500">US$
+                              <input inputMode="decimal" disabled={!on} aria-label="Precio de la copia" placeholder="precio"
+                                value={precios[f.item_id] ?? (Number.isFinite(p) ? String(p).replace('.', ',') : '')}
+                                onChange={e => { const v = e.target.value.replace(/[^\d.,]/g, ''); setPrecios(x => { const y = { ...x }; if (v) y[f.item_id] = v; else delete y[f.item_id]; return y }) }}
+                                className="num w-24 rounded-lg border border-neutral-200 px-2 py-1.5 text-right text-base text-neutral-900 hover:border-neutral-300 disabled:bg-transparent sm:text-sm" />
+                            </label>
+                          </div>
+                          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-neutral-500">
+                            <span>{f.cuenta}{f.variantes ? ` · ${plural(f.variantes, 'variante', 'variantes')}` : ''} · {f.disponible} disp.</span>
+                            {f.titulo.length > LARGO && titulos[f.item_id] === undefined && <span className="text-amber-700">· título recortado a {LARGO} letras: revísalo</span>}
+                            {f.aviso && <span className={`rounded-full border px-2 py-0.5 text-[11px] ${bloqueada ? 'border-neutral-200 bg-neutral-50 text-neutral-500' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
+                              {f.aviso.texto}{f.aviso.item && <> · <Link href={`/publicaciones/${f.aviso.item}`} target="_blank" className="underline underline-offset-2">ver</Link></>}</span>}
+                          </p>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+                {!rev.filas.length && <p className="px-4 py-10 text-center text-sm text-neutral-500">Esas publicaciones ya no están en tus cuentas.</p>}
+              </>}
+          </div>
+          <div className="space-y-2 border-t border-neutral-100 px-4 py-3">
+            {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">{error}</p>}
+            {!error && problema && <p className="text-xs text-amber-800">{problema}</p>}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="min-w-[220px] flex-1 text-xs text-neutral-500">Quedan <b>pausadas</b> para que las revises y las actives. Consejo: cambia un poco el título, MercadoLibre puede bajar publicaciones idénticas.</p>
+              <div className="flex gap-2">
+                <button type="button" onClick={onCerrar} disabled={enviando} className="btn-secondary !px-3 !py-1.5">Cancelar</button>
+                <button type="button" data-uso="duplicar_crear" onClick={crear} disabled={!van.length || !!problema || !!rev?.cerrada || enviando} className="btn-primary text-sm disabled:opacity-50">
+                  {enviando ? 'Enviando…' : van.length ? `Crear ${plural(van.length, 'copia', 'copias')} en ${nombre}` : 'Crear copias'}</button>
+              </div>
+            </div>
+          </div>
+        </>}
+      </div>
+    </div>, document.body)
+}
+
+/** Avance y resultado, una por una. Se puede cerrar: la cola sigue sola. */
+function Resultado({ lote, cuenta, onCerrar, onVerCopias }: { lote: { id: number; van: number; fuera: number }; cuenta: string; onCerrar: () => void; onVerCopias: (ids: string[]) => void }) {
+  const [items, setItems] = useState<ItemHecho[] | null>(null)
+  const [sinRed, setSinRed] = useState(false)
+  useEffect(() => {
+    let vivo = true, t: ReturnType<typeof setTimeout> | undefined
+    const leer = () => fetch(`/api/publicaciones/lotes/${lote.id}`).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+      if (!vivo) return
+      const xs = (d.items ?? []) as ItemHecho[]
+      setItems(xs); setSinRed(false)
+      if (xs.some(i => i.estado === 'pendiente' || i.estado === 'procesando')) t = setTimeout(leer, 2500)
+    }).catch(() => { if (vivo) { setSinRed(true); t = setTimeout(leer, 5000) } })
+    leer()
+    return () => { vivo = false; if (t) clearTimeout(t) }
+  }, [lote.id])
+  const faltan = items ? items.filter(i => i.estado === 'pendiente' || i.estado === 'procesando').length : lote.van
+  const listas = (items ?? []).filter(i => i.resultado?.nuevo), malas = (items ?? []).filter(i => i.estado === 'error' || i.estado === 'saltada')
+  const activas = listas.filter(i => i.resultado?.pausada === false).length
+  const terminado = !!items && faltan === 0
+  const orden = [...malas, ...listas, ...(items ?? []).filter(i => i.estado === 'pendiente' || i.estado === 'procesando')]
+  return <>
+    <div className="space-y-2 border-b border-neutral-100 px-4 py-3" aria-live="polite">
+      <p className="text-sm font-medium text-neutral-900">
+        {!terminado ? `Creando en ${cuenta}… ${lote.van - faltan} de ${lote.van}`
+          : malas.length ? `${plural(listas.length, 'copia creada', 'copias creadas')} · ${malas.length} no se ${malas.length === 1 ? 'pudo' : 'pudieron'}` : `✓ ${plural(listas.length, 'copia creada', 'copias creadas')} en ${cuenta}`}
+      </p>
+      {!terminado && <div className="h-1.5 overflow-hidden rounded-full bg-neutral-100"><div className="h-full bg-lime-500 transition-all" style={{ width: `${Math.round((lote.van - faltan) / Math.max(1, lote.van) * 100)}%` }} /></div>}
+      <p className="text-xs text-neutral-500">{!terminado ? 'Puedes cerrar esta ventana: sigue sola.' : listas.length ? 'Están pausadas. Revísalas, ajusta el stock y actívalas.' : 'No se creó ninguna: abajo está el motivo de cada una.'}</p>
+      {activas > 0 && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">{plural(activas, 'copia puede haber quedado ACTIVA', 'copias pueden haber quedado ACTIVAS')}: revísalas ya.</p>}
+      {lote.fuera > 0 && <p className="text-xs text-amber-800">{plural(lote.fuera, 'no se mandó', 'no se mandaron')}: ya {lote.fuera === 1 ? 'estaba' : 'estaban'} en {cuenta}.</p>}
+      {sinRed && <p className="text-xs text-amber-800">Sin conexión con el sistema: se sigue intentando leer el avance.</p>}
+    </div>
+    <ul className="min-h-0 flex-1 divide-y divide-neutral-100 overflow-y-auto px-4 text-sm">
+      {orden.map(i => {
+        const mal = i.estado === 'error' || i.estado === 'saltada', hecha = i.resultado?.nuevo
+        return (
+          <li key={i.item_id} className="flex items-start gap-2.5 py-2.5">
+            <span className={`w-4 shrink-0 text-center ${mal ? 'text-red-600' : hecha ? 'text-emerald-600' : 'text-neutral-300'}`} aria-hidden>{mal ? '✗' : hecha ? '✓' : '…'}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-neutral-900">{i.datos?.titulo ?? i.titulo ?? i.item_id}</span>
+              {hecha && <span className="block text-xs text-neutral-500">{hecha} · {i.resultado?.pausada ? 'pausada' : 'revisar estado'}{i.resultado?.vinculada ? ' · vinculada al mismo producto' : ''}</span>}
+              {i.mensaje && <span className={`block text-xs ${mal ? 'text-red-700' : 'text-amber-800'}`}>{i.mensaje}</span>}
+            </span>
+            {(hecha || mal) && <Link href={`/publicaciones/${hecha ?? i.item_id}`} target="_blank" className="shrink-0 text-xs font-medium text-sky-700 hover:underline">{hecha ? 'Abrir' : 'Abrir la original'}</Link>}
+          </li>
+        )
+      })}
+    </ul>
+    <div className="flex justify-end gap-2 border-t border-neutral-100 px-4 py-3">
+      <button type="button" onClick={onCerrar} className="btn-secondary !px-3 !py-1.5">Cerrar</button>
+      {listas.length > 0 && <button type="button" data-uso="duplicar_ver_copias" disabled={!terminado} onClick={() => onVerCopias(listas.map(i => i.resultado!.nuevo!))} className="btn-primary text-sm disabled:opacity-50">
+        Revisar {plural(listas.length, 'copia', 'copias')} →</button>}
+    </div>
+  </>
+}

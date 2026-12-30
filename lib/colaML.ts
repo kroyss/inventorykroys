@@ -14,6 +14,7 @@ import { conEmpresa, dbGlobal } from '@/lib/db'
 import { tokenVigente } from '@/lib/ml'
 import { procesarItemLote } from '@/lib/lotesPublicaciones'
 import { procesarItemPromocion } from '@/lib/promocionesCola'
+import { procesarItemDuplicar } from '@/lib/duplicarML'
 import { revisarVacaciones } from '@/lib/vacacionesML'
 import type { Country } from '@/lib/types'
 
@@ -121,7 +122,8 @@ async function procesarEmpresa(db: Pool, grupos: { con: number | null; cupo: num
       let res: ResultadoTarea
       try {
         const l = await loteDe(it.lote_id)
-        res = l.tipo === 'promocion' ? await procesarItemPromocion(db, l, it) : await procesarItemLote(db, l, it)
+        res = l.tipo === 'promocion' ? await procesarItemPromocion(db, l, it)
+          : l.tipo === 'duplicar' ? await procesarItemDuplicar(db, l, it) : await procesarItemLote(db, l, it)
       } catch (e) {
         res = { estado: 'error', mensaje: e instanceof Error ? e.message : String(e) }
       }

@@ -76,6 +76,8 @@ export const MODULOS = {
   // 10-12 (migración 221): Publicaciones → Marketplace. Llevar publicaciones de ML a Facebook Marketplace con la extensión
   // «Asistente de Marketplace» (llena el formulario; la persona toca Publicar). En prueba solo SolucionesMC VE.
   marketplace_fb:     'Marketplace de Facebook: llevar publicaciones de ML a Facebook Marketplace (la extensión llena el formulario; la persona publica) y avisar cuando se agotan',
+  // 29-12 (migración 243): Mis publicaciones → Duplicar en otra cuenta. En prueba solo SolucionesMC VE.
+  duplicar_publicaciones: 'Duplicar publicaciones: copiar publicaciones de una cuenta de MercadoLibre a otra cuenta conectada (quedan pausadas; VE)',
   // 14-12: Chats. Bandeja propia (botón «Chats» del menú) con las redes por la vía OFICIAL de Meta: Instagram y Messenger
   // (y WhatsApp cuando se active). Con marketplace_fb, los chats de Marketplace también aparecen ahí (la PC sigue en Marketplace).
   chats:              'Chats: WhatsApp, Instagram y Messenger de la empresa (vía oficial de Meta), para leer y responder desde el sistema',

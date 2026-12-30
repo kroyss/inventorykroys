@@ -4,11 +4,12 @@ import { useSession } from 'next-auth/react'
 import Link from '@/components/ui/Link'
 import { FilterPills } from '@/components/ui'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
-import { VistoNuevo } from '@/components/ui/Nuevo'
+import { Nuevo, VistoNuevo, vistoNuevo } from '@/components/ui/Nuevo'
 import PendientesPreparar from '@/components/productos/PendientesPreparar'
 import { pestanasML } from '@/components/productos/PublicacionesMLTabs'
 import CambiarStock from '@/components/preguntas/CambiarStock'
 import ModoVacaciones from '@/components/publicaciones/ModoVacaciones'
+import DuplicarPublicaciones from '@/components/publicaciones/DuplicarPublicaciones'
 import { useAlActualizar } from '@/lib/useAlActualizar'
 import { avisoNoEncontrados } from '@/lib/listaCodigos'
 
@@ -28,6 +29,7 @@ type Aviso = 'activar' | 'stock' | 'vincular' | 'peso' | 'promo' | 'visitas'
 interface Respuesta {
   filas: Fila[]; total: number; todas: number; porPagina: number; cuentas: { id: number; nickname: string }[]
   avisos: Partial<Record<Aviso, number>>; puedeIgualar: boolean
+  puedeDuplicar?: boolean   // 29-12 (mig. 243): Duplicar en otra cuenta
   pedidos?: string[]; noEncontrados?: string[]   // 15-12: números pegados en el buscador y los que no aparecieron
 }
 
@@ -44,6 +46,7 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
   const [buscar, setBuscar] = useState('')
   const [cuenta, setCuenta] = useState('')
   const [estado, setEstado] = useState('')
+  const [falta, setFalta] = useState('')   // 29-12: «Que faltan en…» (id de la cuenta): lo que todavía no está allá
   const [pagina, setPagina] = useState(1)
   const [aviso, setAviso] = useState<'' | Aviso>(avisoInicial)   // 24-11: ?aviso=activar (aviso «Entró mercancía»)
   const fresco = useRef(false)
@@ -54,7 +57,7 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
   const [error, setError] = useState(false)
   const [elegidas, setElegidas] = useState<Set<string>>(new Set())
   const [todasBusqueda, setTodasBusqueda] = useState(false)
-  const [accion, setAccion] = useState<null | 'descripcion' | 'precio' | 'pausar' | 'activar'>(null)
+  const [accion, setAccion] = useState<null | 'descripcion' | 'precio' | 'pausar' | 'activar' | 'duplicar'>(null)
   // 08-11: «Actualizar desde ML» relee el catálogo ya (si no, las nuevas aparecen en la vuelta automática de cada 6 h).
   const [recarga, setRecarga] = useState(0)
   // 18-11 (el dueño): cambiar el stock (por variante) desde la fila, con la ventana de siempre (CambiarStock).
@@ -65,12 +68,12 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
   useEffect(() => { const t = setTimeout(() => { setBuscar(q); setPagina(1) }, 300); return () => clearTimeout(t) }, [q])
   useEffect(() => {
     let vivo = true
-    const p = new URLSearchParams({ q: buscar, cuenta, estado, pagina: String(pagina), aviso })
+    const p = new URLSearchParams({ q: buscar, cuenta, estado, pagina: String(pagina), aviso, falta })
     if (fresco.current) { p.set('fresco', '1'); fresco.current = false }
     fetch(`/api/publicaciones?${p}`).then(x => x.ok ? x.json() : Promise.reject())
       .then(d => { if (vivo) { setR(d); setError(false) } }).catch(() => { if (vivo) setError(true) })
     return () => { vivo = false }
-  }, [buscar, cuenta, estado, pagina, recarga, aviso])
+  }, [buscar, cuenta, estado, pagina, recarga, aviso, falta])
   // Después de igualar: relee con el stock recién calculado (el servidor lo guarda 1 min).
   const releer = () => { fresco.current = true; setRecarga(n => n + 1) }
 
@@ -81,6 +84,9 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
     ? { filtro: { q: buscar, cuenta: Number(cuenta) || null, estado: estado || null } }   // (sin el filtro de aviso: «Elegir las de esta búsqueda» se apaga con aviso)
     : { items: [...elegidas] }
   const marcar = (id: string) => { setTodasBusqueda(false); setElegidas(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n }) }
+  // 29-12: las copias recién creadas, solas en la lista (para revisarlas, ponerles stock y activarlas).
+  const verCopias = (ids: string[]) => { setAccion(null); limpiar(); setAviso(''); setFalta(''); setCuenta(''); setEstado(''); setPagina(1); setQ(ids.join(' ')); setBuscar(ids.join(' ')); window.scrollTo({ top: 0 }) }
+  const nombreFalta = r?.cuentas.find(c => String(c.id) === falta)?.nickname
   const paginaMarcada = !!r?.filas.length && r.filas.every(f => elegidas.has(f.item_id))
   const marcarPagina = () => { setTodasBusqueda(false); setElegidas(s => { const n = new Set(s); r?.filas.forEach(f => paginaMarcada ? n.delete(f.item_id) : n.add(f.item_id)); return n }) }
   return (
@@ -100,6 +106,14 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
         <select value={estado} onChange={e => { setEstado(e.target.value); setPagina(1); setTodasBusqueda(false) }} className="rounded-lg border border-neutral-300 px-2 py-2 text-sm bg-white">
           <option value="">Activas y pausadas</option><option value="active">Activas</option><option value="paused">Pausadas</option>
         </select>
+        {r?.puedeDuplicar && (
+          <select value={falta} data-uso="duplicar_faltan" onChange={e => { const v = e.target.value; setFalta(v); if (v && v === cuenta) setCuenta(''); setPagina(1); limpiar() }}
+            title="Muestra solo las publicaciones que todavía no están en esa cuenta" aria-label="Que faltan en otra cuenta"
+            className={`rounded-lg border px-2 py-2 text-sm ${falta ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white'}`}>
+            <option value="">Que faltan en…</option>
+            {r.cuentas.map(c => <option key={c.id} value={c.id}>Faltan en {c.nickname}</option>)}
+          </select>
+        )}
         {/* 03-12 (el dueño): los botones en la misma línea que los filtros, para no ocupar otra fila. */}
         {/* 18-11 Fase 4: Vincular y Pesos (antes el submenú «Preparar») se abren desde aquí, con lo que falta. */}
         {vinc && <Link href={vinc.href} className="btn-secondary !px-3 !py-2" title="Unir cada publicación o variante con su producto">Vincular<PendientesPreparar de="sinVincular" /></Link>}
@@ -113,6 +127,12 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
           ...(AVISOS_UI.filter(a => (r.avisos[a.k] ?? 0) > 0 || aviso === a.k).map(a => ({ value: a.k, label: a.t, count: r.avisos[a.k] ?? 0 }))),
         ]} />
       )}
+      {falta && r && (
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
+          <span><b className="num">{r.total.toLocaleString('es-VE')}</b> {r.total === 1 ? 'publicación tuya no está' : 'publicaciones tuyas no están'} en {nombreFalta} (se compara producto vinculado, SKU y título).{r.total > 0 && ' Elige las que quieras y toca «Duplicar».'}</span>
+          <button type="button" onClick={() => { setFalta(''); setPagina(1); limpiar() }} className="font-medium underline underline-offset-2">Quitar filtro</button>
+        </p>
+      )}
       {r && !!r.pedidos?.length && (
         <p className={`rounded-lg border px-3 py-2 text-sm ${r.noEncontrados?.length ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}>
           {r.noEncontrados?.length
@@ -124,14 +144,14 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
         <div className="space-y-2">{[0, 1, 2, 3].map(i => <div key={i} className="h-16 rounded-xl border border-neutral-200 bg-neutral-50 animate-pulse" />)}</div>
       ) : !r.filas.length ? (
         <p className="text-sm text-neutral-500 bg-white rounded-xl border border-neutral-200 px-4 py-6 text-center">
-          {aviso ? 'Nada pendiente aquí. ✓' : buscar ? 'No hay publicaciones con esa búsqueda.' : 'Todavía no se leyeron las publicaciones de tus cuentas (se leen solas cada pocas horas).'}
+          {falta ? `Nada que llevar con estos filtros: ya está todo en ${nombreFalta ?? 'esa cuenta'}. ✓` : aviso ? 'Nada pendiente aquí. ✓' : buscar ? 'No hay publicaciones con esa búsqueda.' : 'Todavía no se leyeron las publicaciones de tus cuentas (se leen solas cada pocas horas).'}
         </p>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-500">
             <label className="flex items-center gap-1.5"><input type="checkbox" checked={paginaMarcada} onChange={marcarPagina} /> Elegir esta página</label>
             <span>{r.total.toLocaleString('es-VE')} publicaciones</span>
-            {(elegidas.size > 0 || todasBusqueda) && r.total > r.filas.length && !todasBusqueda && !aviso && (
+            {(elegidas.size > 0 || todasBusqueda) && r.total > r.filas.length && !todasBusqueda && !aviso && !falta && (
               <button type="button" onClick={() => setTodasBusqueda(true)} className="text-sky-700 hover:underline">Elegir las {Math.min(r.total, 3000).toLocaleString('es-VE')} de esta búsqueda</button>
             )}
           </div>
@@ -195,11 +215,13 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
               <span className="text-sm text-neutral-700">{cuantas.toLocaleString('es-VE')} elegida{cuantas === 1 ? '' : 's'}{todasBusqueda ? ' (toda la búsqueda)' : ''}</span>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={limpiar} className="btn-secondary !px-3 !py-1.5">Quitar selección</button>
+                {r.puedeDuplicar && <button type="button" data-uso="duplicar_abrir" onClick={() => { vistoNuevo('duplicar_publicaciones'); setAccion('duplicar') }} className={falta ? 'btn-primary text-sm' : 'btn-secondary !px-3 !py-1.5'}>
+                  {nombreFalta ? `Duplicar en ${nombreFalta}` : 'Duplicar en otra cuenta'}<Nuevo clave="duplicar_publicaciones" /></button>}
                 <button type="button" onClick={() => setAccion('descripcion')} className="btn-secondary !px-3 !py-1.5">Encabezado, condiciones o pie</button>
                 {/* 18-11 (el dueño): pausar / activar lo elegido, junto a cambiar precio. */}
                 <button type="button" onClick={() => setAccion('pausar')} className="btn-secondary !px-3 !py-1.5">Pausar</button>
                 <button type="button" onClick={() => setAccion('activar')} className="btn-secondary !px-3 !py-1.5">Activar</button>
-                <button type="button" onClick={() => setAccion('precio')} className="btn-primary text-sm">Cambiar precios</button>
+                <button type="button" onClick={() => setAccion('precio')} className={falta ? 'btn-secondary !px-3 !py-1.5' : 'btn-primary text-sm'}>Cambiar precios</button>
               </div>
             </div>
           )}
@@ -214,6 +236,10 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
       )}
       {accion === 'descripcion' && <LoteDescripcion sel={sel} cuantas={cuantas} onCerrar={() => setAccion(null)} onHecho={limpiar} />}
       {accion === 'precio' && <LotePrecio sel={sel} onCerrar={() => setAccion(null)} onHecho={limpiar} />}
+      {accion === 'duplicar' && r && (
+        <DuplicarPublicaciones sel={sel} cuentas={r.cuentas} inicial={Number(falta) || null}
+          onCerrar={hechas => { setAccion(null); if (hechas) { limpiar(); setRecarga(n => n + 1) } }} onVerCopias={verCopias} />
+      )}
       {(accion === 'pausar' || accion === 'activar') && (
         <LoteEstado sel={sel} cuantas={cuantas} estado={accion === 'pausar' ? 'paused' : 'active'}
           onCerrar={() => { setAccion(null); setRecarga(n => n + 1) }} onHecho={limpiar} />

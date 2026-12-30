@@ -1,9 +1,12 @@
 import type { Pool } from 'pg'
 import { listaCodigos } from '@/lib/listaCodigos'
+import { sqlFaltaEn } from '@/lib/duplicarML'
 
 // Filtro de la lista de Publicaciones (ml_catalogo de las cuentas conectadas): lo usan la lista y las acciones en
 // lote («todas las de esta búsqueda»).
-export interface FiltroPublicaciones { q?: string; cuenta?: number | null; cuentas?: number[] | null; estado?: string | null }
+export interface FiltroPublicaciones { q?: string; cuenta?: number | null; cuentas?: number[] | null; estado?: string | null
+  /** 29-12 (Duplicar): solo las que NO están en esta cuenta. */
+  faltaEn?: number | null }
 
 export function whereFiltro(f: FiltroPublicaciones) {
   const where = [`k.estado = 'activa'`]
@@ -23,6 +26,7 @@ export function whereFiltro(f: FiltroPublicaciones) {
   // 08-12 (mig. 216/217): las cuentas que el usuario ve (lib/cuentaVista.ts); null = todas.
   if (f.cuentas) { args.push(f.cuentas); where.push(`m.conexion_id = ANY($${args.length}::int[])`) }
   if (f.estado === 'active' || f.estado === 'paused') { args.push(f.estado); where.push(`m.estado = $${args.length}`) }
+  if (f.faltaEn) { args.push(f.faltaEn); where.push(sqlFaltaEn(args.length)) }
   return { sql: `FROM ml_catalogo m JOIN ml_conexiones k ON k.id = m.conexion_id WHERE ${where.join(' AND ')}`, args }
 }
 

@@ -85,7 +85,7 @@ export async function mandarDescripcion(db: Pool, conexionId: number, itemId: st
 export type ParametrosDescripcion = { parte: TipoTexto; plantillaId: number | null; noReconocida?: 'saltar' | 'agregar' }
 export type ParametrosPrecio = { modo: 'porcentaje' | 'monto' | 'fijo'; valor: number; redondeo: 'no' | 'entero' | '90' }
 
-export async function crearLote(db: Pool, tipo: 'descripcion' | 'precio' | 'leer' | 'promocion' | 'stock' | 'estado', titulo: string, parametros: object,
+export async function crearLote(db: Pool, tipo: 'descripcion' | 'precio' | 'leer' | 'promocion' | 'stock' | 'estado' | 'duplicar', titulo: string, parametros: object,
   items: { item: string; datos?: object; conexionId?: number }[], userId: number | null) {
   const unicos = [...new Map(items.map(x => [x.item, x])).values()]
   const { rows: [l] } = await db.query(

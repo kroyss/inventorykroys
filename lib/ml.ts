@@ -160,7 +160,9 @@ function contarML(ruta: string) {
   }
 }
 
-export async function mlFetch<T = unknown>(db: Pool, conexionId: number, ruta: string, init?: { method?: string; body?: unknown; headers?: Record<string, string>; encabezados?: (h: Headers) => void }): Promise<T> {
+export async function mlFetch<T = unknown>(db: Pool, conexionId: number, ruta: string, init?: { method?: string; body?: unknown; headers?: Record<string, string>; encabezados?: (h: Headers) => void
+  /** Altas (POST /items): ante un 5xx NO se repite sola, porque pudo haberse creado (29-12, Duplicar). */
+  unaVez?: boolean }): Promise<T> {
   let token: string
   try {
     token = await tokenVigente(db, conexionId)
@@ -183,7 +185,7 @@ export async function mlFetch<T = unknown>(db: Pool, conexionId: number, ruta: s
       cache: 'no-store',
     })
     if (r.status === 401 && !renovado) { token = await tokenVigente(db, conexionId, true); renovado = true; continue }
-    if ((r.status === 429 || r.status >= 500) && intento < 3) { await espera(800 * 2 ** intento); continue }
+    if ((r.status === 429 || (r.status >= 500 && !init?.unaVez)) && intento < 3) { await espera(800 * 2 ** intento); continue }
     const d = await r.json().catch(() => null)
     if (!r.ok) {
       // Centro de control (mig. 233): solo lo que apunta a una falla real (token, límite, caída de ML), no los 400/403/404 de siempre.
