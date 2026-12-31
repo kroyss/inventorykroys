@@ -464,7 +464,9 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
   const mostrarInactivas = verInactivos || (!!q && inactivas.length > 0)
   // Cada empresa como la lee la lista de Clientes y la bandeja de Hoy.
   const aBase = (e: Empresa): BaseCliente => {
-    const inv = e.inv_prueba_hasta && !e.interna && e.estado !== 'propietario' ? diasHasta(e.inv_prueba_hasta, hoy) : null
+    // 31-12: con Completo ya pagado la prueba no apaga nada (vencerPruebasInventario): sin cuenta atrás.
+    const pagoCompleto = e.estado === 'activo' && e.plan === 'completo'
+    const inv = e.inv_prueba_hasta && !pagoCompleto && !e.interna && e.estado !== 'propietario' ? diasHasta(e.inv_prueba_hasta, hoy) : null
     return {
     id: e.id, nombre: e.nombre, activa: true, pagando: e.estado === 'activo', prueba: e.estado === 'prueba',
     verComo: e.id !== empresaActual && e.is_active && e.admin_id ? e.admin_id : null,
