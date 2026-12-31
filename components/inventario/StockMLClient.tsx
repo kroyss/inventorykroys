@@ -862,6 +862,7 @@ function FilaPub({ p, res, puedeCambiar, reserva, abrirOpciones, atenuada, onUni
                     {p.objetivo}{p.reactivar ? ' · se reactiva' : ''}{!cambia ? ' ✓ igual' : ''} ✎</button>
                 : <>{p.objetivo}{p.reactivar ? ' · se reactiva' : ''}{!cambia ? ' ✓ igual' : ''}</>}
               {p.bloqueada_envio && <div className="font-normal text-red-700">pausada: sin envío gratis</div>}
+              {p.ml_no_deja_cero && <div className="font-normal text-amber-700" title="MercadoLibre rechazó ponerle 0. Está pausada, así que no se vende. Antes de activarla, revisa cuántas tienes">ML no dejó ponerla en 0</div>}
             </div>}
       </div>
       {/* 18-11 (el dueño: un cliente quería 10 bolsas): envío gratis por cantidad, hasta lo que mostrará ML (máx. 20).

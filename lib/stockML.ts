@@ -217,6 +217,8 @@ export async function aplicarCambio(db: Pool, c: Cambio, opc: { reactivar: boole
       }
     } catch (e) {
       error = motivoML(e)
+      // 31-12: el motivo completo de ML al log (la pantalla solo muestra «Validation error»).
+      console.warn('[STOCK ML] rechazo', c.item_id, c.variante_id ?? '', c.cantidad, e instanceof ErrorML ? JSON.stringify(e.datos ?? '').slice(0, 600) : String(e))
     }
     try { despues = await leerPublicacion(db, conexionId, c.item_id) } catch { /* sin releer */ }
   }

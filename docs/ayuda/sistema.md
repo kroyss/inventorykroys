@@ -2176,6 +2176,8 @@ barras de abajo (Stock en ML, cambios sin guardar de una publicación) quedan en
   una pausada a mano, avisa; **pasarte de lo que tienes no se puede** (si en bodega hay más, primero **Corregir stock**).
   **Guardar en ML** manda solo lo que cambia; **Volver a la sugerencia** deshace. Lo puesto a mano dura hasta que alguien
   toque «Aplicar en ML» en ese producto (para que no se toque nunca: «No sincronizar»).
+  Si MercadoLibre no deja poner en 0 una publicación **pausada**, se deja como está y dice «ML no dejó ponerla en 0»
+  (pausada no se vende; antes de activarla, revisa cuántas tienes).
   **Mi inventario está al día** (en **⚙ Ajustes**, la cambia quien configura el inventario): prendida, al
   poner stock en ML (aquí, en Automatizaciones → Stock y en la ventana de cambiar stock) avisa si pones más de lo que
   tienes y pide «Actualizar igual» (no bloquea). Apagada, el inventario se ve solo como dato y aquí sale una nota para

@@ -44,6 +44,8 @@ export interface PubStockML {
   reactivar: boolean
   /** Pausada con stock pero quedaría sin envío gratis: no se reactiva sola. */
   bloqueada_envio: boolean
+  /** 31-12: pausada y ML rechazó ponerla en 0 (queda como está; pausada no vende). */
+  ml_no_deja_cero?: boolean
   /** Ventas de 60 días de esta publicación (desempata el reparto). */
   ventas60: number
   actualizado_at: string | null
@@ -191,7 +193,7 @@ export async function desactivadosPublicados(db: Pool): Promise<DesactivadoPubli
 }
 
 export async function filasStockML(db: Pool, pais: string): Promise<FilaStockML[]> {
-  const [{ rows }, compromiso, tablas, ventas, reserva, enPromo, apartadosLocales] = await Promise.all([
+  const [{ rows }, compromiso, tablas, ventas, reserva, enPromo, apartadosLocales, rechazadas] = await Promise.all([
     db.query(
       `SELECT p.id AS product_id, p.code, p.name, COALESCE(i.quantity, 0)::int AS stock, p.weight_kg::float AS peso,
               m.id AS codigo_id, m.ml_code, m.ml_account AS cuenta, COALESCE(m.unidades, 1)::int AS unidades,
@@ -219,6 +221,7 @@ export async function filasStockML(db: Pool, pais: string): Promise<FilaStockML[
     leerReserva(db),
     pais === 'VE' ? preciosEnPromo(db).catch(() => new Map<string, number>()) : Promise.resolve(new Map<string, number>()),
     apartadosLocalesPorProducto(db),
+    rechazadasML(db),
   ])
 
   const porProducto = new Map<number, FilaStockML & { codigos: string[] }>()
@@ -327,8 +330,37 @@ export async function filasStockML(db: Pool, pais: string): Promise<FilaStockML[
   kits(filas, kitN, tablas, pais)
   compartidas(filas)
   enteras(filas)
+  sinCeroRechazado(filas, rechazadas)
   if (pais === 'VE') porCantidad(filas, tablas, enPromo)
   return filas
+}
+
+// 31-12 (Preciobueno): algunas publicaciones pausadas ML no las deja poner en 0 («400: Validation error») y la pantalla
+// lo seguía pidiendo. Se miran las publicaciones sin variantes cuyo ÚLTIMO cambio de stock (30 días) terminó en ese error.
+async function rechazadasML(db: Pool): Promise<Set<string>> {
+  const { rows } = await db.query<{ item_id: string }>(
+    `SELECT item_id FROM (
+       SELECT DISTINCT ON (item_id) item_id, error FROM ml_stock_cambios
+       WHERE variante_id = 0 AND creado_at > NOW() - interval '30 days'
+       ORDER BY item_id, id DESC) u
+     WHERE error LIKE '%400: Validation error%'`)
+  return new Set(rows.map(r => r.item_id))
+}
+
+/** Solo pausadas (no venden): quedan como están en vez de volver a pedir el 0 que ML rechazó. */
+function sinCeroRechazado(filas: FilaStockML[], rechazadas: Set<string>) {
+  for (const f of filas) {
+    let tocada = false
+    for (const p of f.pubs) {
+      if (p.estado !== 'paused' || p.variante_id || p.objetivo !== 0 || !p.ml_disponible || !rechazadas.has(p.item_id)) continue
+      p.objetivo = p.ml_disponible
+      p.ml_no_deja_cero = true
+      tocada = true
+    }
+    if (!tocada) continue
+    f.excede = f.ofrece > (f.sin_fisico ? 0 : f.disponible)
+    f.diferencia = f.pubs.some(p => p.objetivo != null && (p.objetivo !== p.ml_disponible || p.reactivar)) || (f.en_reserva && f.excede)
+  }
 }
 
 // 18-11 (el dueño: un cliente quería 10 bolsas y no se pudo): envío gratis por cantidad, hasta lo que el comprador podrá
