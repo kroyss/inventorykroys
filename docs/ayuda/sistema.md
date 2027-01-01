@@ -947,7 +947,8 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
     características, variantes, garantía, envío, video y descripción; quedan **pausadas** y vinculadas al mismo producto. No se
     copian ventas, visitas, opiniones, preguntas, promociones ni vehículos compatibles; las de catálogo no se duplican. Hasta 50
     por vez y 100 por día en cada cuenta. Al terminar dice cuáles no se pudieron y por qué, y **Revisar copias** las deja solas
-    en la lista. Si el sistema se corta al crear una, no la repite: avisa que hay que buscarla en la cuenta.
+    en la lista. Las copias llevan la etiqueta **«Copia nueva · por activar»** (con enlace a la original) y salen juntas en el
+    filtro **Copias por activar**; se quita sola al activarlas, y **Ya la revisé** la quita sin activarla. Si el sistema se corta al crear una, no la repite: avisa que hay que buscarla en la cuenta.
   -->
   - **Modo vacaciones** (botón arriba, junto a los filtros; Venezuela y Colombia; permiso **Publicaciones**): pausa de una
     vez **todas las publicaciones activas** de las cuentas que elijas y recuerda cuáles eran. Al volver se reactivan **solo

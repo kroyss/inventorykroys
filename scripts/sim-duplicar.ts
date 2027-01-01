@@ -2,7 +2,7 @@
 // npx esbuild scripts/sim-duplicar.ts --bundle --platform=node --external:pg-native --outfile=<tmp>.cjs → dentro del contenedor.
 import { conEmpresa, dbGlobal } from '../lib/db'
 import { cifrar } from '../lib/ml'
-import { procesarItemDuplicar, revisarDuplicar, copiasDeHoy, comprobarDuplicar } from '../lib/duplicarML'
+import { procesarItemDuplicar, revisarDuplicar, copiasDeHoy, comprobarDuplicar, SQL_COPIA, SQL_COPIA_PENDIENTE } from '../lib/duplicarML'
 import { whereFiltro } from '../lib/publicacionesLista'
 if (process.env.APP_ENV !== 'staging') { console.error('Solo en staging'); process.exit(1) }
 let mal = 0
@@ -131,6 +131,14 @@ async function main() {
       ok('otro motivo se dice', /Título no permitido/.test(de(2)?.motivo ?? '') && /catálogo/.test(de(7)?.motivo ?? ''), [de(2), de(7)])
       const dos9 = [0, 1].map(() => comprobarDuplicar(db, B, ['MLV800000009'])); ok('solo advertencias = aceptada', (await Promise.all(dos9)).every(x => !x[0].sinRespuesta && !x[0].motivo))
       modo = 'cae'; ok('si ML no responde, no se inventa nada', (await comprobarDuplicar(db, B, ['MLV800000001']))[0].sinRespuesta === true); modo = ''
+      // 01-01 (mig 245): copias por activar
+      const pend = async () => (await db.query(`SELECT COUNT(*)::int n FROM ml_catalogo m WHERE m.item_id = $1 AND ${SQL_COPIA_PENDIENTE}`, [n1])).rows[0].n
+      const dato = (await db.query(`SELECT ${SQL_COPIA} AS c FROM ml_catalogo m WHERE m.item_id = $1`, [n1])).rows[0].c
+      ok('recién duplicada: pendiente, con su original', await pend() === 1 && dato?.origen === 'MLV800000001' && dato?.cuenta === 'ZZ_A', dato)
+      const est = (x: string) => db.query(`UPDATE ml_catalogo SET estado = $2 WHERE item_id = $1`, [n1, x])
+      await est('active'); await est('paused'); ok('lectura vieja de ML mientras nace: sigue pendiente', await pend() === 1)
+      await db.query(`UPDATE ml_publicaciones_copias SET creado_at = NOW() - INTERVAL '5 minutes' WHERE nuevo_item = $1`, [n1])
+      await est('active'); ok('activada: deja de estar', await pend() === 0); await est('paused'); ok('pausada después: no vuelve', await pend() === 0)
       const r9 = await correr('MLV800000008', {}); ok('(sin original en ML: error claro)', r9.estado === 'error', r9)
       items.set('MLV800000008', { ...base, id: 'MLV800000008', title: 'Falta tipo', price: 10, available_quantity: 5 })
       const r8 = await correr('MLV800000008', { atributos: [{ id: 'PRODUCT_TYPE', value_id: '51', value_name: 'Bolsa' }, { id: 'MATERIALS', value_name: 'Tela' }] }), at = altas.at(-1)!.attributes as { id: string }[]

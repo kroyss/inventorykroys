@@ -12,6 +12,7 @@ import { comprobarDuplicar, copiasDeHoy, LARGO_TITULO, MAX_POR_DIA, MAX_POR_VEZ,
 // 29-12 (el dueño, mig 243) [VE]: duplicar publicaciones en otra cuenta conectada (lib/duplicarML.ts). Las crea la cola, pausadas.
 //   { accion: 'revisar' } → cada elegida, con aviso si ya está allá o se repite. No toca MercadoLibre.
 //   { accion: 'comprobar' } → lo que ML exige y a la original le falta (su comprobación previa: no crea nada).
+//   { accion: 'revisada' } → «Ya la revisé»: deja de salir en «Copias por activar» (mig 245).
 //   { accion: 'crear' }   → el lote. Se vuelve a revisar aquí: lo que ya está solo va con `repetir`.
 const ITEM = z.string().regex(/^MLV\d{6,15}$/)
 const Pedido = z.discriminatedUnion('accion', [
@@ -19,6 +20,7 @@ const Pedido = z.discriminatedUnion('accion', [
     items: z.array(ITEM).max(3000).optional(),
     filtro: z.object({ q: z.string().max(3000).optional(), cuenta: z.number().int().nullable().optional(), estado: z.string().nullable().optional(),
                        faltaEn: z.number().int().nullable().optional() }).optional() }) }),
+  z.object({ accion: z.literal('revisada'), item: ITEM, deshacer: z.boolean().optional() }),
   z.object({ accion: z.literal('comprobar'), destino: z.number().int().positive(), items: z.array(ITEM).min(1).max(MAX_POR_VEZ) }),
   z.object({ accion: z.literal('crear'), destino: z.number().int().positive(),
     filas: z.array(z.object({ item: ITEM, titulo: z.string().trim().min(5).max(LARGO_TITULO), precio: z.number().positive().max(1e7).nullable(), repetir: z.boolean(),
@@ -35,6 +37,12 @@ export async function POST(req: NextRequest) {
   const d = p.data
   try {
     const visibles = (await leerCuentaVista(s.db, s.session.user))?.ids ?? null
+    if (d.accion === 'revisada') {
+      const { rowCount } = await s.db.query(
+        `UPDATE ml_publicaciones_copias c SET revisada_at = ${d.deshacer ? 'NULL' : 'NOW()'}
+         WHERE c.nuevo_item = $1 AND EXISTS (SELECT 1 FROM ml_catalogo m WHERE m.item_id = c.nuevo_item AND ($2::int[] IS NULL OR m.conexion_id = ANY($2::int[])))`, [d.item, visibles])
+      return rowCount ? NextResponse.json({ ok: true }) : NextResponse.json({ error: 'No se encontró esa copia' }, { status: 404 })
+    }
     const { rows: [dest] } = await s.db.query<{ id: number; nickname: string }>(
       `SELECT id, nickname FROM ml_conexiones WHERE id = $1 AND estado = 'activa'`, [d.destino])
     if (!dest || (visibles && !visibles.includes(dest.id))) return NextResponse.json({ error: 'Esa cuenta no está conectada' }, { status: 404 })

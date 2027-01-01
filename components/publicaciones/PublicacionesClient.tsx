@@ -23,9 +23,10 @@ interface Fila {
   stock: null | { nivel: 'vende' | 'stock'; code: string; disponible: number
                   pubs: { item_id: string; variante_id: string | null; variante: string | null; ml: number | null; queda: number; reactivar: boolean }[] }
   // 24-11, solo con el filtro «Para activar»: lo que hay en el inventario, en cuántos productos (variantes) y si llegó mercancía.
+  copia?: null | { at: string; origen: string; cuenta: string | null }   // 01-01 (mig. 245): recién duplicada, falta activarla
   inventario?: number | null; n_productos?: number | null; llego_at?: string | null
 }
-type Aviso = 'activar' | 'stock' | 'vincular' | 'peso' | 'promo' | 'visitas'
+type Aviso = 'copias' | 'activar' | 'stock' | 'vincular' | 'peso' | 'promo' | 'visitas'
 interface Respuesta {
   filas: Fila[]; total: number; todas: number; porPagina: number; cuentas: { id: number; nickname: string }[]
   avisos: Partial<Record<Aviso, number>>; puedeIgualar: boolean
@@ -249,6 +250,7 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
 }
 
 const AVISOS_UI: { k: Aviso; t: string }[] = [
+  { k: 'copias', t: 'Copias por activar' },
   { k: 'activar', t: 'Para activar' },
   { k: 'stock', t: 'Stock distinto' }, { k: 'vincular', t: 'Sin vincular' }, { k: 'peso', t: 'Sin peso' }, { k: 'promo', t: 'En promo' },
   { k: 'visitas', t: 'Muchas visitas, pocas ventas' },
@@ -316,6 +318,7 @@ function AvisosFila({ f, vincular, envios, onCambio }: {
           {st.nivel === 'vende' ? 'Vende de más' : 'Stock distinto'}{detalle && <span className="num">· {detalle}</span>}<span aria-hidden>→</span>
         </Link>
       )}
+      {f.copia && estado !== 'active' && <CopiaNueva item={f.item_id} copia={f.copia} />}
       {/* 24-11 «Para activar»: cuánto hay en el inventario (y si llegó mercancía) para ponerle stock con «N disp. ✎» y activarla. */}
       {f.inventario != null && (
         <span title={f.n_productos && f.n_productos > 1 ? `Suma de ${f.n_productos} productos vinculados (variantes). Pon el stock de cada variante con «disp. ✎».` : 'Lo que hay en tu inventario para esta publicación'}
@@ -347,6 +350,34 @@ function AvisosFila({ f, vincular, envios, onCambio }: {
       {msg && <span className={`text-[11px] ${msg.startsWith('✓') ? 'text-emerald-700' : 'text-red-600'}`}>{msg}</span>}
     </div>
   )
+}
+
+/** 01-01 (mig. 245): copia recién duplicada. Se quita sola al activarla; «Ya la revisé» es para la que se deja pausada. */
+function CopiaNueva({ item, copia }: { item: string; copia: NonNullable<Fila['copia']> }) {
+  const [revisada, setRevisada] = useState(false)
+  const [trabajando, setTrabajando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const marcar = async (deshacer: boolean) => {
+    setTrabajando(true); setError(null)
+    try {
+      const res = await fetch('/api/publicaciones/duplicar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'revisada', item, deshacer }) })
+      if (res.ok) setRevisada(!deshacer)
+      else setError((await res.json().catch(() => null))?.error ?? 'No se pudo')
+    } catch { setError('Sin conexión: no se guardó') }
+    setTrabajando(false)
+  }
+  return <>
+    {revisada ? <span className={`${ETQ} border-neutral-200 bg-white text-neutral-500`}>✓ Revisada, sigue pausada</span> : (
+      <span className={`${ETQ} border-indigo-200 bg-indigo-50 font-medium text-indigo-800`} title={`Duplicada el ${new Date(copia.at).toLocaleString('es-VE')}`}>
+        Copia nueva · por activar<span className="font-normal">· {haceDias(copia.at)}</span></span>
+    )}
+    {!revisada && <Link href={`/publicaciones/${copia.origen}`} target="_blank" title="Abrir la original para compararlas"
+      className={`${ETQ} border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300`}>Original{copia.cuenta ? ` en ${copia.cuenta}` : ''} ↗</Link>}
+    <button type="button" data-uso="duplicar_revisada" disabled={trabajando} onClick={() => marcar(revisada)}
+      title={revisada ? undefined : 'No la activa: solo la quita de «Copias por activar»'}
+      className={`${ETQ} border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 disabled:opacity-50`}>{trabajando ? '…' : revisada ? 'Deshacer' : 'Ya la revisé'}</button>
+    {error && <span className="text-[11px] text-red-600">{error}</span>}
+  </>
 }
 
 /** Pausar o activar las elegidas (18-11): hasta 10 directo, más por la cola (avance como los otros lotes). */

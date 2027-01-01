@@ -207,6 +207,13 @@ export async function revisarDuplicar(db: Pool, destino: { id: number; nickname:
   })
 }
 
+/** SQL (sobre ml_catalogo m): copia recién duplicada que sigue pausada y nadie activó ni dio por revisada (mig 245). */
+export const SQL_COPIA_PENDIENTE = `(m.estado <> 'active' AND EXISTS (SELECT 1 FROM ml_publicaciones_copias c WHERE c.nuevo_item = m.item_id AND c.revisada_at IS NULL))`
+/** De cuál salió: { at, origen, cuenta }, o NULL si no está pendiente. */
+export const SQL_COPIA = `CASE WHEN m.estado <> 'active' THEN (SELECT json_build_object('at', c.creado_at, 'origen', c.origen_item, 'cuenta',
+    (SELECT k2.nickname FROM ml_catalogo o JOIN ml_conexiones k2 ON k2.id = o.conexion_id WHERE o.item_id = c.origen_item))
+  FROM ml_publicaciones_copias c WHERE c.nuevo_item = m.item_id AND c.revisada_at IS NULL ORDER BY c.id DESC LIMIT 1) END`
+
 /** Copias pedidas hoy (hechas o en cola) en una cuenta, para el tope diario. */
 export async function copiasDeHoy(db: Pool, destino: number) {
   const { rows: [r] } = await db.query(
