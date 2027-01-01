@@ -12,6 +12,8 @@ import { orderLenLabel, mlOrderError } from '@/lib/orderNumber'
 import type { PagoME } from '@/lib/pagosMEComun'
 import { PagoDeVenta, LoQueSeHablo } from './PagoYContexto'
 import { NotasVenta } from '@/components/preguntas/MensajesClient'
+import { Nuevo, vistoNuevo } from '@/components/ui/Nuevo'
+import type { CadenaForm } from './CadenaVentas'
 import { AbrirFicha } from '@/components/preguntas/FichaPublicacion'
 
 interface FormItem {
@@ -28,9 +30,12 @@ interface Props {
   products: InventoryItem[]
   country: Country
   onClose: () => void
-  onSaved: () => void                 // guardar + cerrar panel
+  /** guardar + cerrar panel (o pasar a la siguiente, en cadena) */
+  onSaved: (v?: { id: number; procesada: boolean }) => void
   onContinue?: (id: number) => void   // guardar y abrir el detalle para avanzar estados
   numeroInicial?: string              // desde "Por confirmar": la venta de ML a registrar
+  /** 01-01-2027: registrar una tras otra desde Por confirmar (components/ventas/CadenaVentas.tsx). */
+  cadena?: CadenaForm
   procesaDirecto?: boolean            // VE sin "verificar_pagos" (Inventario simple): se crea y se procesa
 }
 
@@ -52,10 +57,20 @@ interface MlVenta {
   }[]
 }
 
+// En cadena, la venta siguiente se pide a ML mientras se revisa la actual (se usa una vez y vale 2 minutos).
+const previas = new Map<string, { at: number; venta: Promise<MlVenta | null> }>()
+const pedirOrden = (numero: string): Promise<MlVenta | null> =>
+  fetch(`/api/sales/ml-orden?numero=${encodeURIComponent(numero)}`).then(r => (r.ok ? r.json() : null))
+const tomarOrden = (numero: string) => {
+  const p = previas.get(numero)
+  previas.delete(numero)
+  return p && Date.now() - p.at < 120_000 ? p.venta.then(v => v ?? pedirOrden(numero)) : pedirOrden(numero)
+}
+
 const money = (n: number) =>
   Number(n).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-export default function VentasForm({ editing, products, country, onClose, onSaved, onContinue, numeroInicial, procesaDirecto = false }: Props) {
+export default function VentasForm({ editing, products, country, onClose, onSaved, onContinue, numeroInicial, procesaDirecto = false, cadena }: Props) {
   const [orderNumber, setOrderNumber] = useState(editing?.ml_order_number ?? numeroInicial ?? '')
   const [customer,    setCustomer]    = useState(editing?.customer_name ?? '')
   const [discount,    setDiscount]    = useState(editing?.discount_percent ?? 0)
@@ -76,11 +91,13 @@ export default function VentasForm({ editing, products, country, onClose, onSave
 
   // VE: tasa para calcular el precio REAL (paralelo) que va a la venta.
   const [veRate, setVeRate] = useState<{ official: number; parallel: number } | null>(null)
+  const [tasaLista, setTasaLista] = useState(country !== 'VE')   // los productos entran solos recién con la tasa: el precio sale de ella
   useEffect(() => {
     if (country !== 'VE') return
     fetch('/api/rates/latest').then(r => r.json())
       .then(d => { if (d?.official_rate > 0 && d?.parallel_rate > 0) setVeRate({ official: d.official_rate, parallel: d.parallel_rate }) })
       .catch(() => {})
+      .finally(() => setTasaLista(true))
   }, [country])
   const [busy,   setBusy]   = useState(false)
   const [error,  setError]  = useState<string | null>(null)
@@ -93,7 +110,8 @@ export default function VentasForm({ editing, products, country, onClose, onSave
   const [apartar, setApartar] = useState(false)
   const [diasApartado, setDiasApartado] = useState(3)
   const aparta = puedeApartar && apartar
-  const [mounted, setMounted] = useState(false)
+  // En cadena, de la segunda en adelante la ventana ya está abierta: no vuelve a entrar deslizándose.
+  const [mounted, setMounted] = useState(!!cadena?.ultima)
 
   // Chequeo EN VIVO de número de orden duplicado (debounced), igual que el combobox de Cliente.
   const [orderDup, setOrderDup] = useState<{ id: number; status: string; customer_name: string | null } | null>(null)
@@ -109,9 +127,9 @@ export default function VentasForm({ editing, products, country, onClose, onSave
         .then(d => setOrderDup(d.exists ? d.sale : null))
         .catch(() => {})
         .finally(() => setCheckingOrder(false))
-    }, 400)
+    }, num === numeroInicial ? 0 : 400)
     return () => clearTimeout(t)
-  }, [orderNumber, isLocal, editing])
+  }, [orderNumber, isLocal, editing, numeroInicial])
 
   // Venta de MercadoLibre: con el número completo se trae el comprador (llena el Cliente si está
   // vacío) y lo que compró (con botón para agregar los productos que tienen su código ML cargado).
@@ -125,8 +143,7 @@ export default function VentasForm({ editing, products, country, onClose, onSave
     let vivo = true
     const t = setTimeout(() => {
       setMl({ numero, venta: null, buscando: true })
-      fetch(`/api/sales/ml-orden?numero=${encodeURIComponent(numero)}`)
-        .then(r => (r.ok ? r.json() : null))
+      tomarOrden(numero)
         .then((d: MlVenta | null) => {
           if (!vivo) return
           setMl({ numero, venta: d, buscando: false })
@@ -136,9 +153,9 @@ export default function VentasForm({ editing, products, country, onClose, onSave
           if (flexSolo && d?.envio) setIsFlex(d.envio === 'self_service')
         })
         .catch(() => { if (vivo) setMl({ numero, venta: null, buscando: false }) })
-    }, 500)
+    }, numero === numeroInicial ? 0 : 500)
     return () => { vivo = false; clearTimeout(t) }
-  }, [numeroCompleto, orderNumber, flexSolo])
+  }, [numeroCompleto, orderNumber, flexSolo, numeroInicial])
   // Pagos MercadoEnvíos (módulo pagos_me): el pago que trajo el vigilante para este número, lo
   // busca <PagoDeVenta> (sin el módulo no muestra nada). "✓ Pago correcto" (2026-10-11): al guardar,
   // el pago queda válido, la venta PROCESADA (descuenta stock) y su guía entra a Despachos.
@@ -156,6 +173,13 @@ export default function VentasForm({ editing, products, country, onClose, onSave
   const mlActual = numeroCompleto && ml?.numero === orderNumber.trim() ? ml : null
   const mlVenta = mlActual?.venta ?? null
   const buscandoMl = !!mlActual?.buscando
+  const siguiente = cadena?.siguiente ?? null
+  const actualLista = !!mlVenta
+  useEffect(() => {
+    if (!siguiente || !actualLista || previas.has(siguiente)) return
+    previas.clear()
+    previas.set(siguiente, { at: Date.now(), venta: pedirOrden(siguiente).catch(() => null) })
+  }, [siguiente, actualLista])
 
   // slide-in on mount
   useEffect(() => { setMounted(true) }, [])
@@ -239,7 +263,7 @@ export default function VentasForm({ editing, products, country, onClose, onSave
   // Desde "Por confirmar": los productos con su código ML vinculado entran solos, una vez.
   const autoAgregado = useRef(false)
   useEffect(() => {
-    if (!numeroInicial || autoAgregado.current || !mlVenta || orderNumber.trim() !== numeroInicial) return
+    if (!tasaLista || !numeroInicial || autoAgregado.current || !mlVenta || orderNumber.trim() !== numeroInicial) return
     autoAgregado.current = true
     agregarDeMl(mlVenta.items.filter(i => i.producto || i.kit?.length))
   })
@@ -255,6 +279,7 @@ export default function VentasForm({ editing, products, country, onClose, onSave
         body: JSON.stringify({ product_id: it.product_id, cuenta: mlVenta.cuenta, item_id: itemId }),
       })
       if (!r.ok) { alert((await r.json().catch(() => null))?.error ?? 'No se pudo vincular'); return }
+      previas.clear()   // la siguiente pudo pedirse antes de este vínculo: se vuelve a pedir
       const producto = { id: it.product_id, code: it.product_code, name: it.product_name }
       setMl(m => m?.venta ? { ...m, venta: { ...m.venta, items: m.venta.items.map(i =>
         i.itemId === itemId ? { ...i, producto, opciones: [producto] } : i) } } : m)
@@ -302,6 +327,41 @@ export default function VentasForm({ editing, products, country, onClose, onSave
   const subtotal = items.reduce((s, i) => s + i.quantity * i.unit_price, 0)
   const totalQty = items.reduce((s, i) => s + i.quantity, 0)
   const total    = discount > 0 ? subtotal * (1 - discount / 100) : subtotal
+
+  // ── En cadena (01-01-2027) ──
+  // Líneas de ML sin producto en la venta. Lo agregado a mano sin vincular cubre una línea cada uno.
+  const sinProducto = (() => {
+    if (!mlVenta) return []
+    const esta = (id: number) => items.some(x => x.product_id === id)
+    const deMl = new Set(mlVenta.items.flatMap(i => [i.producto?.id, ...(i.opciones ?? []).map(o => o.id), ...(i.kit ?? []).map(k => k.id)]))
+    const sueltos = items.filter(i => !deMl.has(i.product_id)).length
+    return mlVenta.items.filter(i => i.kit?.length ? i.kit.some(k => !esta(k.id)) : i.producto ? !esta(i.producto.id) : !(i.opciones ?? []).some(o => esta(o.id)))
+      .slice(sueltos)
+  })()
+  const [avisoFalta, setAvisoFalta] = useState(false)   // ya se avisó: el segundo toque procesa así
+  const procesarCadena = () => {
+    if (sinProducto.length && !avisoFalta) {
+      setAvisoFalta(true)
+      setError(`En MercadoLibre compró también «${sinProducto[0].titulo}»${sinProducto.length > 1 ? ` y ${sinProducto.length - 1} más` : ''}, y no está en esta venta. Agrégalo; si es a propósito, toca otra vez para procesarla así.`)
+      return
+    }
+    vistoNuevo('ventas_cadena')
+    save(pagoOk ? 'close' : 'procesar')
+  }
+  // Con un pago por verificar, primero «✓ Pago correcto». Sin pago en el sistema (cobro en destino, pagó en mano), como siempre.
+  const faltaPago = !!cadena && country === 'VE' && !procesaDirecto && !pagoOk && ['pendiente', 'valido'].includes((pagoActual ?? cadena.fila.pago)?.verificacion ?? '')
+  const procesaAqui = !!cadena && !isLocal && (country === 'CO' || procesaDirecto || pagoOk || faltaPago)
+  // Lo que pide mirar dos veces antes de procesar.
+  const unidadesMl = mlVenta?.items.reduce((s, i) => s + i.cantidad, 0) ?? 0
+  const fijate = !cadena || !mlVenta ? [] : [
+    unidadesMl > 1 && `${unidadesMl} unidades`,
+    mlVenta.items.length > 1 && `${mlVenta.items.length} publicaciones distintas`,
+    mlVenta.items.some(i => (i.unidades ?? 1) > 1) && 'es un pack',
+    mlVenta.items.some(i => i.kit?.length) && 'es un kit',
+    mlVenta.items.some(i => i.variante) && `variante: ${[...new Set(mlVenta.items.map(i => i.variante).filter(Boolean))].join(', ')}`,
+    cadena.fila.nota && 'tiene nota',
+    cadena.fila.escribio.length > 0 && 'el comprador escribió',
+  ].filter((x): x is string => !!x)
 
   const close = () => {
     setMounted(false)
@@ -364,7 +424,7 @@ export default function VentasForm({ editing, products, country, onClose, onSave
           ? `La venta se guardó con el pago verificado, pero no se pudo procesar: ${d.error ?? 'error'}.
 Revísala en el detalle que se abre ahora.`
           : 'La venta se guardó, pero no se pudo marcar el pago como verificado. Revísala en el detalle que se abre ahora.')
-        if (onContinue) onContinue(saleId); else onSaved()
+        if (onContinue) onContinue(saleId); else onSaved({ id: saleId, procesada: false })
         return
       }
     } else if (pagoActual) {
@@ -380,14 +440,15 @@ Revísala en el detalle que se abre ahora.`
       const local = orderNumber.trim().startsWith('LOCAL-')
       const proc = await fetch(`/api/sales/${saleId}/status`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: local ? 'PAGO_VERIFICADO' : 'PROCESADA' }),
+        // CO (01-01-2027, igual que en el detalle): Flex → Procesada (espera el Excel); las demás → Descargada.
+        body: JSON.stringify({ status: local ? 'PAGO_VERIFICADO' : country === 'CO' && !isFlex ? 'DESCARGADA' : 'PROCESADA' }),
       }).catch(() => null)
       if (!proc?.ok) {
         const d = proc ? await proc.json().catch(() => ({})) : {}
         setBusy(false)
         window.alert(`La venta se guardó como borrador, pero no se pudo procesar: ${d.error ?? 'error'}.
 Revísala en el detalle que se abre ahora.`)
-        if (onContinue) onContinue(saleId); else onSaved()
+        if (onContinue) onContinue(saleId); else onSaved({ id: saleId, procesada: false })
         return
       }
     }
@@ -397,7 +458,7 @@ Revísala en el detalle que se abre ahora.`)
       if (targetId && onContinue) onContinue(targetId)
       else onSaved()
     } else {
-      onSaved()
+      onSaved(saleId ? { id: saleId, procesada: mode === 'procesar' || (!!pagoActual && pagoOk) } : undefined)
     }
   }
 
@@ -412,17 +473,39 @@ Revísala en el detalle que se abre ahora.`)
       <div className={`absolute right-0 top-0 h-full w-full max-w-xl bg-white shadow-2xl flex flex-col transition-transform duration-200 ${mounted ? 'translate-x-0' : 'translate-x-full'}`}>
         {/* header */}
         <div className="px-5 py-4 border-b flex items-center justify-between shrink-0">
-          <h2 className="font-semibold text-lg">{editing ? 'Editar venta' : 'Nueva venta'}</h2>
+          {cadena ? (
+            <div className="flex min-w-0 items-center gap-2">
+              <h2 className="font-semibold text-lg">Registrar venta</h2>
+              {cadena.total > 1 && <>
+                <button type="button" onClick={cadena.onAnterior ?? undefined} disabled={busy || !cadena.onAnterior} aria-label="Venta anterior" title="Anterior" className="btn-ghost !px-2 !py-1 disabled:opacity-30">←</button>
+                <span className="num whitespace-nowrap text-sm text-neutral-500">{cadena.pos} de {cadena.total}</span>
+                <button type="button" data-uso="ventas_cadena_saltar" onClick={cadena.onSaltar} disabled={busy || !cadena.siguiente} aria-label="Saltar a la siguiente" title="Saltar: queda en la lista para después" className="btn-ghost !px-2 !py-1 disabled:opacity-30">→</button>
+                <Nuevo clave="ventas_cadena" />
+              </>}
+            </div>
+          ) : <h2 className="font-semibold text-lg">{editing ? 'Editar venta' : 'Nueva venta'}</h2>}
           <button onClick={close} className="text-neutral-400 hover:text-neutral-700 text-xl leading-none">✕</button>
         </div>
 
         {/* scrollable body */}
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
-          {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
+          {cadena?.ultima && (
+            <p role="status" className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs ${cadena.ultima.procesada ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+              <span className="min-w-0 flex-1 truncate">{cadena.ultima.procesada ? '✓ Registrada' : 'Guardada en borrador'} la venta <span className="num">…{cadena.ultima.numero.slice(-6)}</span></span>
+              {cadena.onVer && <button type="button" onClick={() => cadena.onVer!(cadena.ultima!.id)} disabled={busy} className="shrink-0 font-medium underline underline-offset-2">Ver</button>}
+            </p>
+          )}
+          {fijate.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-amber-900">
+              <b className="font-medium">Fíjate:</b>
+              {fijate.map(t => <span key={t} className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-medium">{t}</span>)}
+            </div>
+          )}
+          {error && <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
 
-          {(!editing || (country === 'CO' && !isLocal)) && (
+          {(cadena ? country === 'CO' : !editing || (country === 'CO' && !isLocal)) && (
             <div className="flex gap-2">
-              {!editing && (
+              {!editing && !cadena && (
                 <label className={`flex-1 flex items-center gap-2 text-sm rounded-lg border px-3 py-2 cursor-pointer transition-colors font-medium ${
                   isLocal
                     ? 'bg-amber-500 border-amber-500 text-white'
@@ -479,7 +562,7 @@ Revísala en el detalle que se abre ahora.`)
             <div>
               <label className="text-xs text-neutral-500">Número de orden ML</label>
               <input value={orderNumber} onChange={e => setOrderNumber(digitsOnly(e.target.value))}
-                disabled={isLocal} inputMode="numeric"
+                disabled={isLocal || !!cadena} inputMode="numeric"
                 className={`mt-1 w-full border rounded px-3 py-2 text-sm ${(orderDup || orderNumErr) ? 'border-red-400 focus:ring-red-400' : ''}`}
                 placeholder={orderLenText} />
               {!isLocal && !orderNumErr && orderNumber.trim() === '' && (
@@ -769,8 +852,9 @@ Revísala en el detalle que se abre ahora.`)
         </div>
 
         {/* sticky footer */}
-        <div className="px-5 py-4 border-t flex justify-end gap-2 bg-neutral-50 shrink-0">
-          <button onClick={close} className="btn-secondary text-sm">Cancelar</button>
+        <div className="px-5 py-4 border-t flex flex-wrap justify-end gap-2 bg-neutral-50 shrink-0">
+          {faltaPago && <span className="mr-auto self-center text-xs text-amber-800">Revisa el pago y marca «✓ Pago correcto»</span>}
+          <button onClick={close} className="btn-secondary text-sm">{cadena ? 'Salir' : 'Cancelar'}</button>
           {editing ? (
             <button onClick={() => save('close')} disabled={busy || noCustomer || !!orderDup || !!orderNumErr || hasInsufficientStock || hasInvalidQty} className="btn-primary text-sm">
               {busy ? 'Guardando…' : pagoOk ? 'Actualizar y procesar' : 'Actualizar'}
@@ -784,17 +868,23 @@ Revísala en el detalle que se abre ahora.`)
                   {busy ? 'Apartando…' : 'Apartar'}
                 </button>
               ) : <>
-              <button onClick={() => save('close')} disabled={busy || noCustomer || items.length === 0 || !!orderDup || !!orderNumErr || hasInsufficientStock || hasInvalidQty} className={pagoOk ? 'btn-primary text-sm' : 'btn-secondary text-sm'}>
+              {!(procesaAqui && pagoOk) && <button onClick={() => save('close')} disabled={busy || noCustomer || items.length === 0 || !!orderDup || !!orderNumErr || hasInsufficientStock || hasInvalidQty} className={pagoOk ? 'btn-primary text-sm' : 'btn-secondary text-sm'}>
                 {busy ? 'Guardando…' : pagoOk ? 'Crear y procesar' : 'Guardar borrador'}
-              </button>
-              {!pagoOk && procesaDirecto && (
+              </button>}
+              {!pagoOk && procesaDirecto && !procesaAqui && (
                 <button data-uso="ventas_crear_procesar" onClick={() => save('procesar')} disabled={busy || noCustomer || items.length === 0 || !!orderDup || !!orderNumErr || hasInsufficientStock || hasInvalidQty} className="btn-primary text-sm">
                   {busy ? 'Guardando…' : 'Crear y procesar'}
                 </button>
               )}
-              {!pagoOk && !procesaDirecto && (
+              {!pagoOk && !procesaDirecto && !procesaAqui && (
                 <button onClick={() => save('continue')} disabled={busy || noCustomer || items.length === 0 || !!orderDup || !!orderNumErr || hasInsufficientStock || hasInvalidQty} className="btn-primary text-sm">
                   {busy ? 'Guardando…' : 'Crear y continuar'}
+                </button>
+              )}
+              {procesaAqui && (
+                <button data-uso="ventas_cadena_procesar" onClick={procesarCadena}
+                  disabled={busy || faltaPago || buscandoMl || noCustomer || items.length === 0 || !!orderDup || !!orderNumErr || hasInsufficientStock || hasInvalidQty} className="btn-primary text-sm">
+                  {busy ? 'Procesando…' : cadena?.siguiente ? 'Procesar y siguiente →' : 'Procesar'}
                 </button>
               )}
               </>}

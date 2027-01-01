@@ -805,7 +805,8 @@ function FilaCargada({ c, onVerificar }: { c: CargadaConPago; onVerificar: (sale
 export default function PorConfirmar({ datos, onRecargar, onConfirmar, onVerificar, onVerificarCargada, onVerificarPago, onPagoChip, enPagosME = false }: {
   datos: Datos | null
   onRecargar: () => Promise<void>
-  onConfirmar: (numero: string) => void
+  /** `cola`: las del mismo grupo, en el orden que se ve, para registrarlas una tras otra (01-01-2027). */
+  onConfirmar: (numero: string, cola?: Fila[]) => void
   /** Ya cargadas (22-10): abre la venta existente en Editar venta. */
   onVerificarCargada?: (saleId: number) => void
   /** Sin inventario (Pagos ME de los Fundadores): se verifica el pago en la fila, sin "Confirmar". */
@@ -1069,7 +1070,7 @@ export default function PorConfirmar({ datos, onRecargar, onConfirmar, onVerific
             <Grupo titulo="Listos para despachar" nota="Pago verificado: sus guías están en Despachos" filas={listos} d={datos} onConfirmar={onConfirmar} onVerificar={onVerificar} plegable />
             <Grupo titulo="Sin pago todavía" nota="El cliente no ha pagado, o el pago no se ha traído" filas={sinPago} d={datos} onConfirmar={onConfirmar} onVerificar={onVerificar} plegable />
           </> : datos.pagosME ? <>
-            <Grupo titulo="Con pago" nota="Falta descontarlas del inventario: revisa y registra cada una" filas={conPago} d={datos} onConfirmar={onConfirmar} onPago={onVerificarPago} onPagoChip={onPagoChip} />
+            <Grupo titulo="Con pago" nota="Falta descontarlas del inventario: revisa y registra cada una" filas={conPago} d={datos} onConfirmar={n => onConfirmar(n, conPago)} onPago={onVerificarPago} onPagoChip={onPagoChip} />
             {!conPago.length && (
               <div className="px-4 py-6 text-center border-b border-neutral-100">
                 <p className="text-sm font-medium text-neutral-700">Nada con pago por confirmar</p>
@@ -1079,7 +1080,7 @@ export default function PorConfirmar({ datos, onRecargar, onConfirmar, onVerific
             <Grupo titulo="Sin pago todavía" nota="El cliente no ha pagado, o el pago no se ha buscado" filas={sinPago} d={datos} onConfirmar={onConfirmar} onPago={onVerificarPago} onPagoChip={onPagoChip} plegable />
           </> : (
             <ul className="divide-y divide-neutral-100">
-              {vigentes.map(f => <FilaVenta key={f.numero} f={f} d={datos} onConfirmar={onConfirmar} />)}
+              {vigentes.map(f => <FilaVenta key={f.numero} f={f} d={datos} onConfirmar={n => onConfirmar(n, f.pagadaML ? vigentes.filter(x => x.pagadaML) : vigentes)} />)}
             </ul>
           )
         ) : (

@@ -9,6 +9,7 @@ import VigilanteConConexion, { CodigoConexion, DESCARGA_PROGRAMA } from './Conex
 import { type PagoME } from '@/lib/pagosMEComun'
 import { Monto, VERIF, bs, metodoPago } from './PagoME'
 import PorConfirmar, { usePorConfirmar } from '@/components/ventas/PorConfirmar'
+import { BarraCadena, useCadena } from '@/components/ventas/CadenaVentas'
 import VentasForm from '@/components/ventas/VentasForm'
 import type { Country, InventoryItem, Sale } from '@/lib/types'
 import { AYUDA_EXTENSION_TRABADA, AYUDA_SIN_SENAL, AYUDA_TRABADA, textoErrorME } from '@/lib/meTraida'
@@ -53,11 +54,12 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
   const [form, setForm] = useState<{ numero: string | null; editing: Sale | null } | null>(null)
   const [productos, setProductos] = useState<InventoryItem[] | null>(null)
   // Los productos del formulario se piden al abrirlo (la lista de pagos no los necesita).
+  const traerProductos = async () => {
+    const rows: InventoryItem[] | null = await fetch('/api/sales/products', { cache: 'no-store' }).then(r => r.json()).catch(() => null)
+    setProductos(p => Array.isArray(rows) ? rows : p ?? [])
+  }
   const abrirForm = async (f: { numero: string | null; editing: Sale | null }) => {
-    if (!productos) {
-      const rows: InventoryItem[] = await fetch('/api/sales/products', { cache: 'no-store' }).then(r => r.json()).catch(() => [])
-      setProductos(Array.isArray(rows) ? rows : [])
-    }
+    if (!productos) await traerProductos()
     setForm(f)
   }
   const [filtro, setFiltro] = useState<Filtro>('pendiente')
@@ -74,6 +76,7 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
   // Sin inventario (Fundadores, 19-10): la lista por VENTA, como "Por confirmar"; la tabla queda como Historial.
   const [vista, setVista] = useState<'ventas' | 'historial'>('ventas')
   const pc = usePorConfirmar(!conexion && !!datos?.desdeML)
+  const cad = useCadena(pc.datos)   // 01-01-2027: registrar una tras otra
 
   const cargar = useCallback(async () => {
     const r = await fetch(`/api/pagos-me?estado=${filtro}`)
@@ -281,9 +284,10 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
       {/* Con inventario y SIN acceso a Ventas (18-11): la misma lista que Por confirmar, aquí. Con acceso a Ventas, la lista
           vive allá (esta pantalla es la conexión). */}
       {conLista && vista === 'ventas' && datos.conInventario && registrar && <AvisoConInventario />}
+      {cad.pausada && !form && <BarraCadena hechas={cad.hechas} quedan={cad.quedan} onSeguir={() => { if (cad.seguir()) abrirForm({ numero: null, editing: null }) }} onCerrar={cad.limpiar} />}
       {conLista && vista === 'ventas' && datos.conInventario && (
         <PorConfirmar datos={pc.datos} onRecargar={pc.cargar} enPagosME
-          onConfirmar={n => { if (registrar) abrirForm({ numero: n, editing: null }); else window.location.href = `/ventas?vista=confirmar&registrar=${n}` }}
+          onConfirmar={(n, cola) => { if (registrar) { cad.abrir(n, cola); abrirForm({ numero: n, editing: null }) } else window.location.href = `/ventas?vista=confirmar&registrar=${n}` }}
           onVerificarPago={async (id, v) => {
             const r = await fetch('/api/pagos-me/verificar', { method: 'PUT', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ ids: [id], verificacion: v }) }).catch(() => null)
@@ -294,15 +298,15 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
             if (!registrar) { window.location.href = '/ventas?vista=confirmar'; return }
             // Ya cargada con pago: la MISMA venta en Editar venta (como en Ventas → Por confirmar).
             const fresh: Sale | null = await fetch(`/api/sales/${id}`).then(r => r.json()).catch(() => null)
-            if (fresh?.id) abrirForm({ numero: null, editing: fresh })
+            if (fresh?.id) { cad.limpiar(); abrirForm({ numero: null, editing: fresh }) }
           }} />
       )}
       {form && registrar && productos && (
-        <VentasForm editing={form.editing} products={productos} country={registrar.country} procesaDirecto={registrar.procesaDirecto}
-          numeroInicial={form.editing ? undefined : form.numero ?? undefined}
-          onClose={() => setForm(null)}
-          onSaved={() => { setForm(null); pc.cargar(); cargar() }}
-          onContinue={() => { setForm(null); pc.cargar(); cargar() }} />
+        <VentasForm key={cad.numero ?? 'venta'} cadena={form.editing ? undefined : cad.form(() => setForm(null))} editing={form.editing} products={productos} country={registrar.country} procesaDirecto={registrar.procesaDirecto}
+          numeroInicial={form.editing ? undefined : cad.numero ?? form.numero ?? undefined}
+          onClose={() => { setForm(null); cad.cerrar() }}
+          onSaved={v => { if (cad.activa && cad.guardada(v)) traerProductos(); else setForm(null); pc.cargar(); cargar() }}
+          onContinue={id => { if (cad.activa) cad.guardada({ id, procesada: false }, true); setForm(null); pc.cargar(); cargar() }} />
       )}
 
       {(!conLista || vista === 'historial') && <>

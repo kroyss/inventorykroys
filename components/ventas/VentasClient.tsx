@@ -7,6 +7,7 @@ import { LineaBancoVenta } from '@/components/ventas/LineaBanco'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import type { Sale, SaleStatus, SaleItem, InventoryItem, UserRole, Country } from '@/lib/types'
 import VentasForm from './VentasForm'
+import { BarraCadena, useCadena } from './CadenaVentas'
 import PorConfirmar, { usePorConfirmar, pendientesPorConfirmar, NumeroBoton } from './PorConfirmar'
 import FacturaForm from '@/components/facturas/FacturaForm'
 import SalioMal from '@/components/facturas/SalioMal'
@@ -102,6 +103,8 @@ export default function VentasClient({ products: initialProducts, userRole, coun
   const [vistaPC, setVistaPC] = useState(false)
   const [numeroNuevo, setNumeroNuevo] = useState<string | null>(null)
   const pc = usePorConfirmar(porConfirmar)
+  // 01-01-2027 (el dueño): registrar una tras otra sin cerrar la ventana.
+  const cad = useCadena(pc.datos)
   // El número del chip: solo las que tienen pago (las que hay que trabajar; 0 = al día). Sin Pagos ME, todas las vigentes.
   const pendientesPC = pendientesPorConfirmar(pc.datos)
   // Productos en estado (no solo el prop del server): se refrescan al volver el
@@ -194,6 +197,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
   // Reset to page 1 whenever the filter, search, date range or sort changes
   useEffect(() => { setPage(1) }, [filter, search, dateFrom, dateTo, sortKey, sortDir])
 
+  const { cerrar: cerrarCadena } = cad
   // Esc cierra el form si está abierto, si no el slide-over de detalle
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -202,7 +206,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
       else if (corrigiendo) { setCorrigiendo(null) }
       else if (editandoFactura) { setEditandoFactura(null) }
       else if (invoicing) { setInvoicing(false) }
-      else if (showForm) { setShowForm(false); setEditing(null); setNumeroNuevo(null) }
+      else if (showForm) { setShowForm(false); setEditing(null); setNumeroNuevo(null); cerrarCadena() }
       else if (selected) { setSelected(null) }
     }
     document.addEventListener('keydown', h)
@@ -415,6 +419,13 @@ export default function VentasClient({ products: initialProducts, userRole, coun
     await pc.cargar()
   }
 
+  const seguirCadena = () => { if (cad.seguir()) { setSelected(null); setEditing(null); setShowForm(true) } }
+  const verVenta = async (id: number) => {
+    const fresh: Sale | null = await fetch(`/api/sales/${id}`).then(r => r.json()).catch(() => null)
+    if (!fresh?.id) { setError('No se pudo abrir la venta'); return }
+    cad.cerrar(); setShowForm(false); setNumeroNuevo(null); setSelected(fresh)
+  }
+
   return (
     <div>
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
@@ -551,15 +562,18 @@ export default function VentasClient({ products: initialProducts, userRole, coun
         )}
       </div>
 
+      {cad.pausada && !showForm && (
+        <BarraCadena hechas={cad.hechas} quedan={cad.quedan} onSeguir={seguirCadena} onCerrar={cad.limpiar} />
+      )}
       {vistaPC && (
         <PorConfirmar datos={pc.datos} onRecargar={pc.cargar}
-          onConfirmar={n => { setNumeroNuevo(n); setEditing(null); setShowForm(true) }}
+          onConfirmar={(n, cola) => { cad.abrir(n, cola); setNumeroNuevo(n); setEditing(null); setShowForm(true) }}
           onVerificarPago={pagoEnFila ? verificarPago : undefined}
           onPagoChip={pagoChip ? verificarPago : undefined}
           onVerificarCargada={async id => {
             // Ya cargada con pago (22-10): la MISMA venta en Editar venta (no se crea otra), con su pago para verificar.
             const fresh: Sale = await fetch(`/api/sales/${id}`).then(r => r.json()).catch(() => null)
-            if (fresh?.id) { setNumeroNuevo(null); setEditing(fresh); setShowForm(true) }
+            if (fresh?.id) { cad.limpiar(); setNumeroNuevo(null); setEditing(fresh); setShowForm(true) }
           }} />
       )}
 
@@ -840,7 +854,9 @@ export default function VentasClient({ products: initialProducts, userRole, coun
               )}
               {/* 21-12 [CO]: una FLEX procesada queda en PROCESADA (espera despacho): también lleva «Nueva» para seguir cargando. VE igual que antes. */}
               {(['DESCARGADA','DESCARGADA_LOCAL'].includes(selected.status) || (country === 'CO' && selected.status === 'PROCESADA')) && (
-                <button onClick={() => { setSelected(null); setEditing(null); setShowForm(true) }} className="btn-primary text-sm">Nueva</button>
+                cad.pausada && cad.quedan > 0
+                  ? <button data-uso="ventas_cadena_seguir" onClick={seguirCadena} className="btn-primary text-sm">Siguiente venta →</button>
+                  : <button onClick={() => { cad.limpiar(); setSelected(null); setEditing(null); setShowForm(true) }} className="btn-primary text-sm">Nueva</button>
               )}
             </div>
           </div>
@@ -935,14 +951,22 @@ export default function VentasClient({ products: initialProducts, userRole, coun
 
       {showForm && (
         <VentasForm
+          key={cad.numero ?? 'venta'}
+          cadena={editing ? undefined : cad.form(() => { setShowForm(false); setNumeroNuevo(null) }, verVenta)}
           editing={editing}
           products={products}
           country={country}
           procesaDirecto={directoVE}
-          numeroInicial={editing ? undefined : numeroNuevo ?? undefined}
-          onClose={() => { setShowForm(false); setEditing(null); setNumeroNuevo(null) }}
-          onSaved={() => { setShowForm(false); setEditing(null); setNumeroNuevo(null); reload(); pc.cargar() }}
+          numeroInicial={editing ? undefined : cad.numero ?? numeroNuevo ?? undefined}
+          onClose={() => { setShowForm(false); setEditing(null); setNumeroNuevo(null); cad.cerrar() }}
+          onSaved={v => {
+            // En cadena la ventana sigue abierta con la próxima; el stock se relee porque esta venta lo bajó.
+            if (cad.activa && cad.guardada(v)) refetchProducts()
+            else { setShowForm(false); setEditing(null); setNumeroNuevo(null) }
+            reload(); pc.cargar()
+          }}
           onContinue={async (id) => {
+            if (cad.activa) cad.guardada({ id, procesada: false }, true)
             setShowForm(false); setEditing(null); setNumeroNuevo(null); pc.cargar()
             const fresh: Sale = await fetch(`/api/sales/${id}`).then(r => r.json())
             if (fresh?.id) setSelected(fresh)

@@ -1147,6 +1147,16 @@ quedan separadas solas. Borrar un texto no cambia nada en ML.
 Trae **solos** los pagos de MercadoEnvíos (con su comprobante) y las **guías**, desde el portal de MercadoEnvíos,
 para que verifiques los pagos de corrido y despaches.
 
+**Registrar las ventas una tras otra (con inventario, Venezuela y Colombia; 01-01-2027).** En **Por confirmar** (o Pagos ME) toca
+registrar la primera: la ventana dice por dónde vas («3 de 25»). Revisa la venta y toca **Procesar y siguiente**: queda registrada,
+baja el stock y se carga la próxima **en la misma ventana**. Sale «✓ Registrada la venta…» con **Ver** para abrirla.
+- **← →** pasan a la anterior o a la siguiente sin registrar: la que saltas queda en la lista.
+- **Fíjate:** arriba avisa lo que pide atención: varias unidades, pack o kit, variante, nota o que el comprador escribió.
+- Si compró algo que no está en la venta, avisa antes de procesar. Sin stock no deja procesar: ajústalo o salta.
+- **Venezuela con verificación de pagos:** primero marca **✓ Pago correcto**; la cadena recorre las que tienen pago.
+- **Colombia:** ya no hace falta pasar por el detalle: las Flex quedan Procesadas (esperan el Excel) y las demás, Descargadas.
+- Al salir dice cuántas registraste y cuántas faltan, con **Seguir**. **Guardar borrador** la guarda sin procesar y pasa a la próxima.
+
 **Dónde se verifica (21-11): una lista, dos puertas.** **Sin inventario**, en Pagos ME (pestaña Ventas). **Con
 inventario**, la MISMA lista está en dos lugares: en **Pagos ME** (menú de Automatiza, como siempre) y en **Ventas → Por
 confirmar**. Lo que hagas en uno aparece en el otro. En Pagos ME, **Registrar venta** abre ahí mismo el formulario de

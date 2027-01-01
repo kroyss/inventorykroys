@@ -53,6 +53,8 @@ export const NUEVOS = {
   modo_vacaciones: '2027-01-22',
   // 29-12 (mig. 243): Mis publicaciones → Duplicar en otra cuenta (solo SolucionesMC, en prueba; hasta el primer clic).
   duplicar_publicaciones: '2027-01-29',
+  // 01-01: registrar ventas una tras otra desde Por confirmar.
+  ventas_cadena: '2027-02-01',
 } as const
 export type ClaveNuevo = keyof typeof NUEVOS
 
