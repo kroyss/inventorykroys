@@ -1,12 +1,13 @@
 'use client'
 // Duplicar publicaciones en otra cuenta conectada (29-12, el dueño; mig 243) [VE, en prueba solo SolucionesMC].
 // Una sola ventana: a qué cuenta → la lista ya revisada (lo que ya está allá sale sin marcar) → crear → cómo quedó cada una.
+// 01-01: antes de crear se le pregunta a ML si las aceptaría; el dato obligatorio que falte se elige aquí y va solo en la copia.
 // Las copias nacen PAUSADAS; el último botón deja la lista filtrada con ellas para revisarlas y activarlas.
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Link from '@/components/ui/Link'
 import { useEscape } from '@/components/ui/useEscape'
-import type { FilaDuplicar } from '@/lib/duplicarML'
+import type { Comprobada, DatoFalta, FilaDuplicar } from '@/lib/duplicarML'
 
 const LARGO = 60, RECORDAR = 'duplicar-cuenta'
 type Sel = { items?: string[]; filtro?: { q: string; cuenta: number | null; estado: string | null } }
@@ -19,6 +20,11 @@ const recortar = (t: string) => t.length <= LARGO ? t : t.slice(0, LARGO + 1).re
 const numero = (t: string) => { const n = parseFloat(t.replace(',', '.')); return Number.isFinite(n) ? n : NaN }
 const dos = (n: number) => Math.round(n * 100) / 100
 const plural = (n: number, uno: string, varias: string) => `${n} ${n === 1 ? uno : varias}`
+
+/** Lo elegido para un dato que falta. Con unidad (cm, kg…) hace falta el número. */
+type Puesto = { valor: string; valorId?: string; unidad?: string }
+const puestoListo = (d: DatoFalta, p: Puesto | undefined) => !!p?.valor.trim() && (!d.unidades.length || numero(p.valor) > 0)
+const claveDato = (item: string, dato: string) => `${item}|${dato}`
 
 const Chip = ({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) => (
   <button type="button" aria-pressed={on} disabled={disabled} onClick={onClick}
@@ -45,6 +51,9 @@ export default function DuplicarPublicaciones({ sel, cuentas, inicial, onCerrar:
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [lote, setLote] = useState<{ id: number; van: number; fuera: number } | null>(null)
+  const [comp, setComp] = useState<Map<string, Comprobada> | null>(null)   // null: todavía comprobando
+  const [sinComprobar, setSinComprobar] = useState(false)
+  const [puestos, setPuestos] = useState<Record<string, Puesto>>({})
   const onCerrar = () => alCerrar(!!lote)
   const nombre = cuentas.find(c => c.id === destino)?.nickname ?? ''
   useEscape(!enviando, onCerrar)
@@ -60,9 +69,27 @@ export default function DuplicarPublicaciones({ sel, cuentas, inicial, onCerrar:
       .catch(e => { if (vivo) setError(e instanceof Error && e.message ? e.message : 'No se pudo revisar. Prueba de nuevo.') })
     return () => { vivo = false }
   }, [destino, pedido])
+  // Con la lista ya en pantalla, se le pregunta a MercadoLibre si aceptaría cada una (no crea nada).
+  useEffect(() => {
+    if (!destino || !rev) return
+    const items = rev.filas.filter(f => f.aviso?.tipo !== 'bloqueada').map(f => f.item_id)
+    let vivo = true
+    const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 45_000)
+    const pedir = items.length
+      ? fetch('/api/publicaciones/duplicar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: corte.signal,
+          body: JSON.stringify({ accion: 'comprobar', destino, items }) }).then(r => r.ok ? r.json() : Promise.reject()).then(d => d.filas as Comprobada[])
+      : Promise.resolve([] as Comprobada[])
+    pedir.then(xs => {
+      if (!vivo) return
+      setComp(new Map(xs.map(x => [x.item_id, x]))); setSinComprobar(xs.some(x => x.sinRespuesta))
+      const no = new Set(xs.filter(x => x.motivo).map(x => x.item_id))   // ML no las aceptaría por otra cosa: salen sin marcar, con el motivo
+      if (no.size) setMarcadas(m => new Set([...m].filter(i => !no.has(i))))
+    }).catch(() => { if (vivo) { setComp(new Map()); setSinComprobar(true) } }).finally(() => clearTimeout(reloj))
+    return () => { vivo = false; clearTimeout(reloj); corte.abort() }
+  }, [destino, rev])
   const elegirCuenta = (id: number) => {
     if (id === destino) return
-    setRev(null); setError(null); setDestino(id)
+    setRev(null); setComp(null); setSinComprobar(false); setError(null); setDestino(id)
     try { localStorage.setItem(RECORDAR, String(id)) } catch { /* sin almacenamiento */ }
   }
 
@@ -72,11 +99,24 @@ export default function DuplicarPublicaciones({ sel, cuentas, inicial, onCerrar:
     : f.precio == null ? NaN : dos(f.precio * (1 + (Number.isFinite(pct) ? pct : 0) / 100))
   const n = modoStock === 'otra' ? parseInt(stockTxt, 10) : 1
   const van = useMemo(() => (rev?.filas ?? []).filter(f => marcadas.has(f.item_id)), [rev, marcadas])
+  const faltanDe = (id: string) => comp?.get(id)?.faltan ?? []
+  const incompletas = van.filter(f => faltanDe(f.item_id).some(d => !puestoListo(d, puestos[claveDato(f.item_id, d.id)]))).length
+  const conFaltante = (rev?.filas ?? []).filter(f => faltanDe(f.item_id).length).length
+  const poner = (items: string[], dato: string, p: Puesto) => setPuestos(x => ({ ...x, ...Object.fromEntries(items.map(i => [claveDato(i, dato), p])) }))
+  /** Las otras marcadas de la misma categoría a las que les falta el mismo dato y no lo tienen puesto. */
+  const otrasSin = (id: string, d: DatoFalta) => van.filter(f => f.item_id !== id && comp?.get(f.item_id)?.categoria === comp?.get(id)?.categoria
+    && faltanDe(f.item_id).some(x => x.id === d.id) && !puestoListo(d, puestos[claveDato(f.item_id, d.id)])).map(f => f.item_id)
+  const atributosDe = (id: string) => faltanDe(id).flatMap(d => {
+    const p = puestos[claveDato(id, d.id)]
+    return !puestoListo(d, p) ? [] : [{ id: d.id, ...(p!.valorId ? { value_id: p!.valorId } : {}),
+      value_name: d.unidades.length ? `${numero(p!.valor)} ${p!.unidad ?? d.unidades[0]}` : p!.valor.trim() }]
+  })
   const problema = van.some(f => tituloDe(f).trim().length < 5) ? 'Hay un título muy corto'
     : van.some(f => precios[f.item_id] !== undefined && !(precioDe(f) > 0)) ? 'Hay un precio que no es válido'
     : conPct && !(pct >= -90 && pct <= 500) ? 'Escribe cuánto subir o bajar el precio (de -90 a 500 %)'
     : modoStock === 'otra' && !(n >= 1 && n <= 9999) ? 'Escribe cuántas unidades'
-    : rev && van.length > rev.quedan ? (rev.quedan ? `Hoy quedan ${rev.quedan} copias para ${nombre} (máximo ${rev.porDia} por día)` : `Hoy ya se pidieron ${rev.porDia} copias en ${nombre}: sigue mañana`) : null
+    : rev && van.length > rev.quedan ? (rev.quedan ? `Hoy quedan ${rev.quedan} copias para ${nombre} (máximo ${rev.porDia} por día)` : `Hoy ya se pidieron ${rev.porDia} copias en ${nombre}: sigue mañana`)
+    : incompletas ? `${incompletas === 1 ? 'A una le falta un dato obligatorio' : `A ${incompletas} les falta un dato obligatorio`}: complétalo en la lista o desmárcala${incompletas === 1 ? '' : 's'}` : null
 
   const alternar = (id: string) => setMarcadas(s => { const x = new Set(s); if (x.has(id)) x.delete(id); else x.add(id); return x })
   const elegibles = (rev?.filas ?? []).filter(f => !f.aviso)
@@ -87,7 +127,7 @@ export default function DuplicarPublicaciones({ sel, cuentas, inicial, onCerrar:
     try {
       const r = await fetch('/api/publicaciones/duplicar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ accion: 'crear', destino, pct: conPct ? pct : 0, stock: { modo: modoStock === 'igual' ? 'igual' : 'fijo', n },
-          filas: van.map(f => ({ item: f.item_id, titulo: tituloDe(f).trim(), precio: precios[f.item_id] !== undefined ? precioDe(f) : null, repetir: !!f.aviso })) }) })
+          filas: van.map(f => ({ item: f.item_id, titulo: tituloDe(f).trim(), precio: precios[f.item_id] !== undefined ? precioDe(f) : null, repetir: !!f.aviso, atributos: atributosDe(f.item_id) })) }) })
       const d = await r.json().catch(() => null)
       if (!r.ok) { setError(d?.error ?? 'No se pudo'); return }
       setLote({ id: d.lote, van: d.van, fuera: d.fuera })
@@ -138,6 +178,13 @@ export default function DuplicarPublicaciones({ sel, cuentas, inicial, onCerrar:
                 {rev.cerrada && <p className="m-4 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{rev.cerrada}</p>}
                 {rev.total > rev.filas.length && <p className="m-4 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                   Elegiste {rev.total.toLocaleString('es-VE')}: van las primeras {rev.filas.length} (máximo {rev.max} por vez). Al terminar, el filtro «Que faltan en {nombre}» te muestra las demás.</p>}
+                {!comp ? <p className="px-4 pt-3 text-xs text-neutral-500" aria-live="polite">Comprobando con MercadoLibre si las acepta…</p>
+                  : <>
+                    {conFaltante > 0 && <p className="m-4 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+                      {conFaltante === 1 ? 'A una le falta' : `A ${conFaltante} les falta`} un dato que MercadoLibre hoy exige. Elígelo abajo: se pone solo en la copia, la original no cambia.</p>}
+                    {sinComprobar && <p className="m-4 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+                      MercadoLibre no respondió por todas: puedes crearlas igual y, si alguna no pasa, al final verás el motivo.</p>}
+                  </>}
                 <div className="flex items-center justify-between gap-3 px-4 pt-3 text-xs text-neutral-500">
                   <label className="flex items-center gap-1.5"><input type="checkbox" checked={todas} disabled={!elegibles.length}
                     onChange={() => setMarcadas(todas ? new Set() : new Set(elegibles.map(f => f.item_id)))} /> Todas las que faltan</label>
@@ -172,6 +219,11 @@ export default function DuplicarPublicaciones({ sel, cuentas, inicial, onCerrar:
                             {f.aviso && <span className={`rounded-full border px-2 py-0.5 text-[11px] ${bloqueada ? 'border-neutral-200 bg-neutral-50 text-neutral-500' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
                               {f.aviso.texto}{f.aviso.item && <> · <Link href={`/publicaciones/${f.aviso.item}`} target="_blank" className="underline underline-offset-2">ver</Link></>}</span>}
                           </p>
+                          {comp?.get(f.item_id)?.motivo && <p className="text-xs text-red-700">{comp.get(f.item_id)!.motivo}</p>}
+                          {on && faltanDe(f.item_id).map(d => {
+                            const p = puestos[claveDato(f.item_id, d.id)], otras = puestoListo(d, p) ? otrasSin(f.item_id, d) : []
+                            return <Dato key={d.id} dato={d} puesto={p} onPoner={x => poner([f.item_id], d.id, x)} otras={otras.length} onATodas={() => poner(otras, d.id, p!)} />
+                          })}
                         </div>
                       </li>
                     )
@@ -187,14 +239,39 @@ export default function DuplicarPublicaciones({ sel, cuentas, inicial, onCerrar:
               <p className="min-w-[220px] flex-1 text-xs text-neutral-500">Quedan <b>pausadas</b> para que las revises y las actives. Consejo: cambia un poco el título, MercadoLibre puede bajar publicaciones idénticas.</p>
               <div className="flex gap-2">
                 <button type="button" onClick={onCerrar} disabled={enviando} className="btn-secondary !px-3 !py-1.5">Cancelar</button>
-                <button type="button" data-uso="duplicar_crear" onClick={crear} disabled={!van.length || !!problema || !!rev?.cerrada || enviando} className="btn-primary text-sm disabled:opacity-50">
-                  {enviando ? 'Enviando…' : van.length ? `Crear ${plural(van.length, 'copia', 'copias')} en ${nombre}` : 'Crear copias'}</button>
+                <button type="button" data-uso="duplicar_crear" onClick={crear} disabled={!van.length || !comp || !!problema || !!rev?.cerrada || enviando} className="btn-primary text-sm disabled:opacity-50">
+                  {enviando ? 'Enviando…' : rev && !comp ? 'Comprobando…' : van.length ? `Crear ${plural(van.length, 'copia', 'copias')} en ${nombre}` : 'Crear copias'}</button>
               </div>
             </div>
           </div>
         </>}
       </div>
     </div>, document.body)
+}
+
+/** Un dato obligatorio que le falta a la original. Con lista se elige; si ML acepta otro texto, «Otro…» deja escribirlo. */
+function Dato({ dato: d, puesto: p, onPoner, otras, onATodas }: { dato: DatoFalta; puesto: Puesto | undefined; onPoner: (p: Puesto) => void; otras: number; onATodas: () => void }) {
+  const cerrado = d.tipo === 'list' || d.tipo === 'boolean'
+  const [libre, setLibre] = useState(!d.valores.length)
+  const listo = puestoListo(d, p), escribir = (libre || !!p?.valor) && !p?.valorId
+  const campo = `rounded-lg border px-2 py-1.5 text-base text-neutral-900 sm:text-sm ${listo ? 'border-neutral-300' : 'border-amber-400 bg-amber-50/60'}`
+  return (
+    <div className="flex flex-wrap items-center gap-2 pt-0.5">
+      <span className="text-xs font-medium text-neutral-700">{d.nombre}</span>
+      {d.valores.length > 0 && <select aria-label={d.nombre} className={`${campo} min-w-0 max-w-full`} value={escribir ? '__otro' : p?.valorId ?? ''}
+        onChange={e => { const v = d.valores.find(x => x.id === e.target.value); setLibre(e.target.value === '__otro'); onPoner(v ? { valor: v.nombre, valorId: v.id } : { valor: '' }) }}>
+        <option value="">Elige…</option>
+        {d.valores.map(v => <option key={v.id} value={v.id}>{v.nombre}</option>)}
+        {!cerrado && <option value="__otro">Otro…</option>}
+      </select>}
+      {escribir && <input aria-label={`${d.nombre}: escribir`} placeholder={d.unidades.length ? 'número' : 'escríbelo'} maxLength={255} inputMode={d.unidades.length || d.tipo === 'number' ? 'decimal' : 'text'}
+        value={p?.valor ?? ''} onChange={e => { setLibre(true); onPoner({ ...p, valor: d.unidades.length || d.tipo === 'number' ? e.target.value.replace(/[^\d.,]/g, '') : e.target.value }) }} className={`${campo} ${d.unidades.length ? 'num w-24' : 'w-44 max-w-full'}`} />}
+      {escribir && d.unidades.length > 0 && <select aria-label={`${d.nombre}: unidad`} className={campo} value={p?.unidad ?? d.unidades[0]} onChange={e => onPoner({ valor: p?.valor ?? '', unidad: e.target.value })}>
+        {d.unidades.map(u => <option key={u} value={u}>{u}</option>)}</select>}
+      {otras > 0 && <button type="button" data-uso="duplicar_dato_a_todas" onClick={onATodas} className="rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-700">
+        Poner en {otras === 1 ? 'la otra' : `las otras ${otras}`}</button>}
+    </div>
+  )
 }
 
 /** Avance y resultado, una por una. Se puede cerrar: la cola sigue sola. */

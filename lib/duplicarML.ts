@@ -5,7 +5,7 @@
 // Cada copia: se crea → se PAUSA enseguida → descripción → vínculo al mismo producto. ML no deja crearla ya pausada.
 // NUNCA dos veces: se anota en ml_publicaciones_copias ANTES de crear, y el alta no se reintenta sola si ML falla (5xx).
 import type { Pool } from 'pg'
-import { ErrorML, mlFetch } from '@/lib/ml'
+import { ErrorML, mlFetch, tokenVigente } from '@/lib/ml'
 import { refrescarItems } from '@/lib/catalogoML'
 import { cuentaDeVacaciones } from '@/lib/vacacionesML'
 import { guardarSeparacion, plantillasDe, separacionDe } from '@/lib/lotesPublicaciones'
@@ -19,6 +19,9 @@ export const LARGO_TITULO = 60
 
 export type StockCopia = { modo: 'fijo' | 'igual'; n: number }
 export interface ParametrosDuplicar { destino: number; cuenta: string; pct: number; stock: StockCopia }
+
+/** Un dato que a la original le falta y la persona eligió en la ventana: va solo en la copia (01-01). */
+export interface DatoPuesto { id: string; value_id?: string | null; value_name: string }
 
 interface Attr { id?: string | null; name?: string | null; value_id?: string | null; value_name?: string | null }
 export interface ItemOrigen {
@@ -40,7 +43,8 @@ const dos = (n: number) => Math.round(n * 100) / 100
 const claveVariante = (cs: Attr[] | undefined) => (cs ?? []).map(c => `${normal(c.id ?? c.name)}=${normal(c.value_name)}`).sort().join('|')
 
 /** Lo que se manda a POST /items. Precio: el de lista (sin la promoción que tenga la original). */
-export function armarCopia(it: ItemOrigen, o: { titulo?: string | null; precio?: number | null; pct: number; stock: StockCopia; fotosPorUrl?: boolean }) {
+export function armarCopia(it: ItemOrigen, o: { titulo?: string | null; precio?: number | null; pct: number; stock: StockCopia; fotosPorUrl?: boolean; atributos?: DatoPuesto[] | null }) {
+  const puestos = new Set((o.atributos ?? []).map(a => a.id))
   const precioDe = (p: number) => o.precio ?? dos(p * (1 + o.pct / 100))
   const foto = (id: string) => {
     const p = (it.pictures ?? []).find(x => x.id === id)
@@ -56,7 +60,7 @@ export function armarCopia(it: ItemOrigen, o: { titulo?: string | null; precio?:
       title: (o.titulo ?? it.title).trim(), category_id: it.category_id, currency_id: it.currency_id, buying_mode: it.buying_mode,
       listing_type_id: it.listing_type_id, condition: it.condition,
       pictures: (it.pictures ?? []).map(p => o.fotosPorUrl ? { source: foto(p.id) } : { id: p.id }),
-      attributes: limpio(it.attributes),
+      attributes: [...limpio((it.attributes ?? []).filter(a => !puestos.has(a.id ?? ''))), ...limpio(o.atributos ?? undefined)],
       ...(it.sale_terms?.length ? { sale_terms: limpio(it.sale_terms) } : {}),
       ...(it.video_id ? { video_id: it.video_id } : {}),
       ...(it.shipping?.mode ? { shipping: { mode: it.shipping.mode, local_pick_up: !!it.shipping.local_pick_up, free_shipping: !!it.shipping.free_shipping } } : {}),
@@ -72,18 +76,81 @@ export function armarCopia(it: ItemOrigen, o: { titulo?: string | null; precio?:
 
 type Causa = { type?: string; code?: string; message?: string }
 export const causasDe = (e: ErrorML) => ((e.datos as { cause?: Causa[] } | null)?.cause ?? []).filter(c => c.type !== 'warning' && c.message)
-/** El rechazo de ML en palabras de la persona (lo que tiene que corregir). */
-export function motivoRechazo(e: ErrorML, orig?: ItemOrigen) {
-  const cs = causasDe(e)
-  const faltan = [...new Set(cs.flatMap(c => {
+/** Los datos obligatorios (ids de ML) que el rechazo dice que faltan, y las demás causas. */
+export function leerRechazo(e: ErrorML) {
+  const faltan = new Set<string>(), otras = new Set<string>()
+  for (const c of causasDe(e)) {
     const m = /^(?:El campo "([^"]+)" es obligatorio|([A-Z_]+) is a required attribute|The attributes? \[([^\]]+)\] (?:is|are) required)/i.exec(c.message ?? '')
-    if (!m) return []
-    const id = m[1] ?? m[2] ?? m[3]
-    return [orig?.attributes?.find(a => a.id === id)?.name ?? id]
-  }))]
-  if (faltan.length) return `A la original le faltan datos que MercadoLibre hoy exige (${faltan.join(', ')}): complétalos en la original y duplícala de nuevo`
-  const m = [...new Set(cs.map(c => c.message))].slice(0, 3).join(' · ') || e.message
-  return `MercadoLibre no la aceptó: ${m}`
+    if (m) for (const id of (m[1] ?? m[2] ?? m[3]).split(',')) faltan.add(id.trim())
+    else otras.add(c.message!)
+  }
+  return { faltan: [...faltan], otras: [...otras] }
+}
+/** El rechazo de ML en palabras de la persona (lo que tiene que corregir). `nombres`: id → «Tipo de producto». */
+export function motivoRechazo(e: ErrorML, orig?: ItemOrigen, nombres?: Map<string, string>) {
+  const { faltan, otras } = leerRechazo(e)
+  if (faltan.length) {
+    const xs = faltan.map(id => `«${nombres?.get(id) ?? orig?.attributes?.find(a => a.id === id)?.name ?? id}»`).join(', ')
+    return `A la original le falta ${xs}, que MercadoLibre hoy exige: duplícala de nuevo y complétalo en la ventana`
+  }
+  return `MercadoLibre no la aceptó: ${otras.slice(0, 3).join(' · ') || e.message}`
+}
+
+// ── Lo que MercadoLibre exige y a la original le falta (01-01, el dueño) ──
+// Se le pregunta a ML con su comprobación previa (POST /items/validate: NO crea nada) antes de mandar las copias.
+interface AtributoCat { id: string; name: string; value_type: string; values?: { id?: string; name?: string }[]; allowed_units?: { id?: string; name?: string }[]; default_unit?: string }
+const categorias = new Map<string, { t: number; attrs: AtributoCat[] }>()
+async function atributosDe(db: Pool, conexion: number, categoria: string) {
+  const g = categorias.get(categoria)
+  if (g && Date.now() - g.t < 12 * 3600_000) return g.attrs
+  const attrs = await mlFetch<AtributoCat[]>(db, conexion, `/categories/${encodeURIComponent(categoria)}/attributes`)
+  if (categorias.size > 300) categorias.clear()
+  categorias.set(categoria, { t: Date.now(), attrs })
+  return attrs
+}
+const nombresDe = (db: Pool, conexion: number, categoria: string) =>
+  atributosDe(db, conexion, categoria).then(xs => new Map(xs.map(a => [a.id, a.name]))).catch(() => undefined)
+
+export interface DatoFalta { id: string; nombre: string; tipo: string; valores: { id: string; nombre: string }[]; unidades: string[] }
+/** `faltan`: se completan en la ventana. `motivo`: ML no la aceptaría por otra cosa. `sinRespuesta`: no se pudo comprobar. */
+export interface Comprobada { item_id: string; categoria?: string; faltan: DatoFalta[]; motivo?: string; sinRespuesta?: boolean }
+
+export async function comprobarDuplicar(db: Pool, destino: number, ids: string[]): Promise<Comprobada[]> {
+  const { rows } = await db.query<{ item_id: string; conexion_id: number }>(
+    `SELECT m.item_id, m.conexion_id FROM ml_catalogo m JOIN ml_conexiones k ON k.id = m.conexion_id AND k.estado = 'activa'
+     WHERE m.item_id = ANY($1::text[]) AND m.conexion_id <> $2`, [ids, destino])
+  // Los permisos se renuevan antes, de a uno: después van varias consultas a la vez por la misma conexión a la base.
+  for (const c of new Set([destino, ...rows.map(r => r.conexion_id)])) await tokenVigente(db, c)
+  const una = async (r: { item_id: string; conexion_id: number }): Promise<Comprobada> => {
+    const base = { item_id: r.item_id, faltan: [] as DatoFalta[] }
+    let orig: ItemOrigen
+    try { orig = await mlFetch<ItemOrigen>(db, r.conexion_id, `/items/${r.item_id}?include_attributes=all`) }
+    catch { return { ...base, sinRespuesta: true } }
+    if (orig.catalog_listing) return { ...base, motivo: 'Es una publicación de catálogo: esas no se duplican' }
+    if (orig.status !== 'active' && orig.status !== 'paused') return { ...base, motivo: 'La original está finalizada o en revisión de MercadoLibre' }
+    const { body } = armarCopia(orig, { titulo: orig.title.slice(0, LARGO_TITULO), pct: 0, stock: { modo: 'fijo', n: 1 } })
+    try { await mlFetch(db, destino, '/items/validate', { method: 'POST', body }); return base }
+    catch (e) {
+      // Con solo advertencias ML también contesta 400, pero la acepta (01-01: «User has not mode me1» y se creó igual).
+      const causas = e instanceof ErrorML && e.status === 400 ? (e.datos as { cause?: Causa[] } | null)?.cause ?? [] : []
+      if (causas.length && causas.every(c => c.type === 'warning')) return base
+      if (!(e instanceof ErrorML) || e.status !== 400 || !causasDe(e).length) return { ...base, sinRespuesta: true }
+      const { faltan, otras } = leerRechazo(e)
+      const attrs = faltan.length ? await atributosDe(db, destino, orig.category_id).catch(() => [] as AtributoCat[]) : []
+      const graves = otras.filter(m => !/picture/i.test(m))   // las fotos tienen su propio arreglo al crear
+      return { item_id: r.item_id, categoria: orig.category_id,
+        ...(graves.length ? { motivo: `MercadoLibre no la aceptaría: ${graves.slice(0, 2).join(' · ')}` } : {}),
+        faltan: faltan.map(id => {
+          const a = attrs.find(x => x.id === id)
+          return { id, nombre: a?.name ?? orig.attributes?.find(x => x.id === id)?.name ?? id, tipo: a?.value_type ?? 'string',
+            valores: (a?.values ?? []).filter(v => v.id && v.name).map(v => ({ id: String(v.id), nombre: String(v.name) })),
+            unidades: a?.value_type === 'number_unit' ? [...(a.allowed_units ?? [])].sort((x, y) => Number(y.id === a.default_unit) - Number(x.id === a.default_unit)).map(u => String(u.name ?? u.id)) : [] }
+        }) }
+    }
+  }
+  const salida: Comprobada[] = [], cola = [...rows]
+  await Promise.all(Array.from({ length: 6 }, async () => { for (let r = cola.shift(); r; r = cola.shift()) salida.push(await una(r)) }))
+  return salida
 }
 
 // ── ¿Ya está en la otra cuenta? ──
@@ -183,7 +250,8 @@ export async function procesarItemDuplicar(db: Pool, l: LoteTarea, it: ItemTarea
     const { rows: [fila] } = await db.query(
       `INSERT INTO ml_publicaciones_copias (lote_id, origen_item, destino_id, user_id) VALUES ($1, $2, $3, $4)
        ON CONFLICT (empresa_id, lote_id, origen_item) DO UPDATE SET estado = 'creando' RETURNING id`, [it.lote_id, it.item_id, dest.id, l.user_id])
-    const opc = { titulo: it.datos.titulo as string | undefined, precio: it.datos.precio as number | undefined, pct: p.pct, stock: p.stock }
+    const opc = { titulo: it.datos.titulo as string | undefined, precio: it.datos.precio as number | undefined, pct: p.pct, stock: p.stock,
+                  atributos: it.datos.atributos as DatoPuesto[] | undefined }
     const crear = (fotosPorUrl: boolean) => mlFetch<typeof nuevo>(db, dest.id, '/items', { method: 'POST', unaVez: true, body: armarCopia(orig, { ...opc, fotosPorUrl }).body })
     try {
       try { nuevo = await crear(false) }
@@ -195,7 +263,7 @@ export async function procesarItemDuplicar(db: Pool, l: LoteTarea, it: ItemTarea
     } catch (e) {
       if (e instanceof ErrorML && e.status < 500) {   // ML dijo que no: seguro que no se creó
         await db.query(`UPDATE ml_publicaciones_copias SET estado = 'rechazada' WHERE id = $1`, [fila.id])
-        return { estado: 'error', mensaje: e.status === 429 ? e.message : motivoRechazo(e, orig) }
+        return { estado: 'error', mensaje: e.status === 429 ? e.message : motivoRechazo(e, orig, leerRechazo(e).faltan.length ? await nombresDe(db, dest.id, orig.category_id) : undefined) }
       }
       await db.query(`UPDATE ml_publicaciones_copias SET estado = 'dudosa' WHERE id = $1`, [fila.id])
       registrarError({ origen: 'ml', modulo: 'stock', ruta: 'duplicar', mensaje: `Alta de copia sin confirmar: ${e instanceof Error ? e.message : e}` })

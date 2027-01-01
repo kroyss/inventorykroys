@@ -940,7 +940,10 @@ cada una aparece si tu empresa y tu usuario la tienen). Al tocar **Publicaciones
   - **Duplicar en otra cuenta** (Venezuela; permiso **Publicaciones**): copia publicaciones a otra cuenta conectada. Con el
     filtro **«Que faltan en…»** se ven solo las que todavía no están en esa cuenta (se compara producto vinculado, SKU y título).
     Se eligen, se toca **Duplicar** y en una sola ventana se elige la cuenta, el precio (igual o ±%), el stock (1, igual u otra
-    cantidad) y se corrige el título o el precio de cada una. Lo que ya está allá sale sin marcar. Se copian fotos, categoría,
+    cantidad) y se corrige el título o el precio de cada una. Lo que ya está allá sale sin marcar. Antes de crear, se
+    comprueba con MercadoLibre si las acepta: si a la original le falta un dato que hoy es obligatorio (por ejemplo «Tipo de
+    producto»), se elige en la misma lista y con un toque se pone en las demás que lo necesiten; va solo en las copias, la original no
+    cambia. Si no la aceptaría por otro motivo, sale sin marcar y dice cuál. Se copian fotos, categoría,
     características, variantes, garantía, envío, video y descripción; quedan **pausadas** y vinculadas al mismo producto. No se
     copian ventas, visitas, opiniones, preguntas, promociones ni vehículos compatibles; las de catálogo no se duplican. Hasta 50
     por vez y 100 por día en cada cuenta. Al terminar dice cuáles no se pudieron y por qué, y **Revisar copias** las deja solas

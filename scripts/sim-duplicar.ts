@@ -2,7 +2,7 @@
 // npx esbuild scripts/sim-duplicar.ts --bundle --platform=node --external:pg-native --outfile=<tmp>.cjs → dentro del contenedor.
 import { conEmpresa, dbGlobal } from '../lib/db'
 import { cifrar } from '../lib/ml'
-import { procesarItemDuplicar, revisarDuplicar, copiasDeHoy, motivoRechazo } from '../lib/duplicarML'
+import { procesarItemDuplicar, revisarDuplicar, copiasDeHoy, comprobarDuplicar } from '../lib/duplicarML'
 import { whereFiltro } from '../lib/publicacionesLista'
 if (process.env.APP_ENV !== 'staging') { console.error('Solo en staging'); process.exit(1) }
 let mal = 0
@@ -13,10 +13,18 @@ const g = dbGlobal()
 type Resp = [number, unknown]
 const items = new Map<string, Record<string, unknown>>(), descs = new Map<string, string>()
 const altas: Record<string, unknown>[] = []
-let modo: '' | 'rechaza' | 'cae' | 'fotos' | 'nopausa' = '', sig = 900000001
+let modo: '' | 'rechaza' | 'cae' | 'fotos' | 'nopausa' = '', sig = 900000001, validadas = 0
 const ml = (metodo: string, ruta: string, body: Record<string, unknown> | null): Resp => {
   const u = ruta.split('?')[0]
   let m: RegExpExecArray | null
+  if (u === '/categories/MLV1/attributes') return [200, [{ id: 'PRODUCT_TYPE', name: 'Tipo de producto', value_type: 'string', values: [{ id: '51', name: 'Bolsa' }] }, { id: 'BRAND', name: 'Marca', value_type: 'string' }]]
+  if (metodo === 'POST' && u === '/items/validate') {
+    validadas++
+    if (modo === 'cae') return [500, {}]
+    const as = body!.attributes as { id: string }[]
+    if (body!.title === 'Camisa') return [400, { cause: [{ type: 'error', message: 'Título no permitido' }] }]
+    return as.some(a => a.id === 'PRODUCT_TYPE') ? (validadas % 2 ? [204, null] : [400, { cause: [{ type: 'warning', message: 'User has not mode me1' }] }]) : [400, { cause: [{ type: 'error', message: 'El campo "PRODUCT_TYPE" es obligatorio' }] }]
+  }
   if (metodo === 'POST' && u === '/items') {
     altas.push(body!)
     if (modo === 'cae') return [500, { message: 'internal' }]
@@ -43,7 +51,7 @@ globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
   const s = String(url)
   if (!s.includes('mercadolibre')) throw new Error(`fuera de la simulación: ${s}`)
   const [st, d] = ml(init?.method ?? 'GET', s.replace(/^https:\/\/[^/]+/, ''), init?.body ? JSON.parse(String(init.body)) : null)
-  return new Response(JSON.stringify(d), { status: st, headers: { 'Content-Type': 'application/json' } })
+  return new Response(st === 204 ? null : JSON.stringify(d), { status: st, headers: { 'Content-Type': 'application/json' } })
 }) as typeof fetch
 
 async function main() {
@@ -112,7 +120,22 @@ async function main() {
       modo = 'nopausa'; const r6 = await correr('MLV800000006'); ok('si no se pudo pausar, lo dice', r6.resultado?.pausada === false && /ACTIVA/.test(r6.mensaje ?? ''), r6)
       modo = ''; const r7 = await correr('MLV800000007'); ok('las de catálogo se saltan', r7.estado === 'saltada', r7)
       ok('tope diario cuenta', await copiasDeHoy(db, B) === 7, await copiasDeHoy(db, B))
-      void motivoRechazo
+      // 01-01: lo que ML exige y a la original le falta
+      items.set('MLV800000009', { ...base, id: 'MLV800000009', title: 'Con tipo', price: 10, available_quantity: 5, attributes: [...base.attributes, { id: 'PRODUCT_TYPE', value_name: 'Bolsa' }] })
+      await cat('MLV800000009', A, 'Con tipo')
+      k = altas.length; const cp = await comprobarDuplicar(db, B, ['MLV800000001', 'MLV800000002', 'MLV800000007', 'MLV800000009', 'MLV810000001'])
+      const de = (n: number) => cp.find(x => x.item_id === `MLV80000000${n}`)
+      ok('comprobar no crea nada y no toca las del destino', altas.length === k && validadas === 3 && cp.length === 4, [validadas, cp])
+      ok('falta con nombre y opciones', de(1)?.faltan[0]?.nombre === 'Tipo de producto' && de(1)?.faltan[0]?.valores[0]?.nombre === 'Bolsa' && !de(1)?.motivo, de(1))
+      ok('la completa pasa limpia', de(9)?.faltan.length === 0 && !de(9)?.motivo && !de(9)?.sinRespuesta, de(9))
+      ok('otro motivo se dice', /Título no permitido/.test(de(2)?.motivo ?? '') && /catálogo/.test(de(7)?.motivo ?? ''), [de(2), de(7)])
+      const dos9 = [0, 1].map(() => comprobarDuplicar(db, B, ['MLV800000009'])); ok('solo advertencias = aceptada', (await Promise.all(dos9)).every(x => !x[0].sinRespuesta && !x[0].motivo))
+      modo = 'cae'; ok('si ML no responde, no se inventa nada', (await comprobarDuplicar(db, B, ['MLV800000001']))[0].sinRespuesta === true); modo = ''
+      const r9 = await correr('MLV800000008', {}); ok('(sin original en ML: error claro)', r9.estado === 'error', r9)
+      items.set('MLV800000008', { ...base, id: 'MLV800000008', title: 'Falta tipo', price: 10, available_quantity: 5 })
+      const r8 = await correr('MLV800000008', { atributos: [{ id: 'PRODUCT_TYPE', value_id: '51', value_name: 'Bolsa' }, { id: 'MATERIALS', value_name: 'Tela' }] }), at = altas.at(-1)!.attributes as { id: string }[]
+      ok('el dato elegido va en la copia, sin repetir, y la original no cambia', r8.estado === 'ok' && at.filter(a => a.id === 'PRODUCT_TYPE').length === 1 && at.filter(a => a.id === 'MATERIALS').length === 1
+        && !(items.get('MLV800000008')!.attributes as { id: string }[]).some(a => a.id === 'PRODUCT_TYPE'), [r8, at])
     })
   } finally {
     await conEmpresa(e.id, 'VE', async db => {

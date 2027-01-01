@@ -70,6 +70,7 @@ export const BOTONES_USO: Record<string, string> = {
   avisos_panel: 'Avisos: botón dentro del panel',
   duplicar_abrir: 'Mis publicaciones: Duplicar en otra cuenta',
   duplicar_crear: 'Duplicar: Crear las copias',
+  duplicar_dato_a_todas: 'Duplicar: poner el dato que falta en todas',
   duplicar_ver_copias: 'Duplicar: Revisar las copias',
   duplicar_faltan: 'Mis publicaciones: filtro «Que faltan en…»',
   vacaciones_abrir: 'Modo vacaciones: abrir',
