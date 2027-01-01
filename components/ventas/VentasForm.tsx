@@ -369,7 +369,16 @@ export default function VentasForm({ editing, products, country, onClose, onSave
   }
 
   // mode: 'close' = guardar y cerrar | 'continue' = guardar y abrir detalle para avanzar estados
+  // Un guardado a la vez: dos toques en el mismo instante creaban la venta dos veces (el botón aún no estaba apagado).
+  const enviando = useRef(false)
   const save = async (mode: 'close' | 'continue' | 'procesar' = 'close') => {
+    if (enviando.current) return
+    enviando.current = true
+    try { await guardar(mode) }
+    catch { setBusy(false); setError('Sin conexión: no se sabe si se guardó. Mira en la lista de Ventas antes de repetir.') }
+    finally { enviando.current = false }
+  }
+  const guardar = async (mode: 'close' | 'continue' | 'procesar') => {
     if (!orderNumber.trim()) { setError('Número de orden requerido'); return }
     if (!customer.trim())    { setError('El nombre del cliente es obligatorio'); return }
     if (items.length === 0)  { setError('Agrega al menos un producto'); return }
