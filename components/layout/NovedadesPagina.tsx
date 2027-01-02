@@ -23,10 +23,10 @@ export default function NovedadesPagina() {
   return (
     <div className="space-y-4">
       <PageHeader title="Avisos y novedades" subtitle="Lo pendiente de tu cuenta y lo que mejoramos en el sistema" />
-      <div className="rounded-xl border border-neutral-200 bg-white overflow-hidden">
+      <div className="rounded-xl border border-linea bg-tarjeta overflow-hidden">
         <TuCuenta avisos={avisos} />
         <TituloSeccion>Novedades</TituloSeccion>
-        {items ? <ListaNovedades items={items} /> : <p className="px-4 py-6 text-sm text-neutral-400">Cargando…</p>}
+        {items ? <ListaNovedades items={items} /> : <p className="px-4 py-6 text-sm text-texto-apagado">Cargando…</p>}
         <PieDudas avisos={avisos} />
       </div>
     </div>

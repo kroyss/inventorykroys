@@ -33,24 +33,24 @@ export default function AvisoCorte({ hasta, corto, largo, esAdmin }: { hasta: st
 
   return (
     <>
-      <div className="bg-red-50 border-b border-red-200 text-red-900 text-center text-sm py-2 px-4">
+      <div className="bg-problema-fondo border-b border-problema-linea text-problema-texto-fuerte text-center text-sm py-2 px-4">
         ⏰ Tienes hasta el <b>{corto}</b> para conectar tu MercadoLibre, o tu cupo pasa a la lista de espera.{' '}
         {conectar}
       </div>
       {abierta && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50" onClick={cerrar} />
-          <div className="relative w-full max-w-md space-y-3 rounded-2xl bg-white p-6 shadow-2xl">
+          <div className="absolute inset-0 bg-velo/50" onClick={cerrar} />
+          <div className="relative w-full max-w-md space-y-3 rounded-2xl bg-tarjeta p-6 shadow-2xl">
             <h2 className="text-lg font-semibold">⏰ Último plazo para conectar tu MercadoLibre</h2>
-            <p className="text-sm text-neutral-700">
+            <p className="text-sm text-texto-medio">
               Tienes hasta el <b>{largo}</b> (hora de Venezuela) para conectar tu cuenta de MercadoLibre.
             </p>
-            <p className="text-sm text-neutral-700">
+            <p className="text-sm text-texto-medio">
               Si a esa hora no está conectada, tu cupo de Fundador pasa a la lista de espera y ya no podrás entrar al sistema.
             </p>
-            <p className="text-sm text-neutral-700">Conectarla toma solo un par de minutos.</p>
+            <p className="text-sm text-texto-medio">Conectarla toma solo un par de minutos.</p>
             {quedan != null && (
-              <p className="rounded-lg bg-red-50 px-3 py-2 text-center text-sm font-semibold text-red-800">
+              <p className="rounded-lg bg-problema-fondo px-3 py-2 text-center text-sm font-semibold text-problema-texto-medio">
                 {quedan > 48 ? `Quedan ${Math.floor(quedan / 24)} días` : `Quedan ${quedan} ${quedan === 1 ? 'hora' : 'horas'}`}
               </p>
             )}

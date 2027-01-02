@@ -86,7 +86,7 @@ export function OjoCuenta({ nickname, oculta, onClick, disabled }: { nickname: s
   return (
     <button type="button" onClick={onClick} disabled={disabled} title={titulo} aria-label={titulo} aria-pressed={!oculta}
       className={`w-9 h-9 -my-1.5 -mr-1.5 shrink-0 rounded-lg flex items-center justify-center transition-colors disabled:opacity-50 ${
-        oculta ? 'text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100' : 'text-neutral-400 hover:text-sky-700 hover:bg-sky-50'}`}>
+        oculta ? 'text-texto-apagado hover:text-texto-medio hover:bg-relleno' : 'text-texto-apagado hover:text-info-texto hover:bg-info-fondo'}`}>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="w-[18px] h-[18px]">
         {oculta ? (
           <>
@@ -111,15 +111,15 @@ export function PieOjos({ m }: { m: ReturnType<typeof useMenuOjos> }) {
   return (
     <>
       {m.aplicando ? (
-        <p className="px-3 pb-1.5 pt-1 text-xs text-neutral-500">Aplicando…</p>
+        <p className="px-3 pb-1.5 pt-1 text-xs text-texto-tenue">Aplicando…</p>
       ) : m.pendiente ? (
-        <p className="px-3 pb-1.5 pt-1 text-xs text-neutral-500 flex items-center gap-1.5">
-          Se aplica al cerrar <span aria-hidden className="text-neutral-300">·</span>
-          <button type="button" onClick={m.aplicarAhora} className="font-medium text-sky-700 hover:text-sky-900 underline underline-offset-2">Aplicar ahora</button>
+        <p className="px-3 pb-1.5 pt-1 text-xs text-texto-tenue flex items-center gap-1.5">
+          Se aplica al cerrar <span aria-hidden className="text-texto-minimo">·</span>
+          <button type="button" onClick={m.aplicarAhora} className="font-medium text-info-texto hover:text-info-texto-fuerte underline underline-offset-2">Aplicar ahora</button>
         </p>
       ) : null}
-      {m.aviso && <p role="status" className="px-3 pb-1.5 text-xs font-medium text-amber-700">{m.aviso}</p>}
-      {m.error && <p role="alert" className="px-3 pb-1.5 text-xs font-medium text-red-700">{m.error}</p>}
+      {m.aviso && <p role="status" className="px-3 pb-1.5 text-xs font-medium text-atencion-texto">{m.aviso}</p>}
+      {m.error && <p role="alert" className="px-3 pb-1.5 text-xs font-medium text-problema-texto">{m.error}</p>}
     </>
   )
 }

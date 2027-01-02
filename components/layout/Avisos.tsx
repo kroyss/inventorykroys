@@ -122,10 +122,10 @@ export function AvisosProvider({ children }: { children: React.ReactNode }) {
     <Ctx.Provider value={avisos}>
       {children}
       {versionNueva && (
-        <div role="status" className="fixed z-50 left-1/2 -translate-x-1/2 bottom-20 lg:bottom-5 flex items-center gap-3 rounded-full border border-neutral-200 bg-white text-neutral-800 text-sm pl-4 pr-1.5 py-1.5 shadow-lg whitespace-nowrap">
+        <div role="status" className="fixed z-50 left-1/2 -translate-x-1/2 bottom-20 lg:bottom-5 flex items-center gap-3 rounded-full border border-linea bg-perilla text-texto text-sm pl-4 pr-1.5 py-1.5 shadow-lg whitespace-nowrap">
           <span>Hay una versión nueva del sistema</span>
           <button type="button" onClick={() => window.location.reload()}
-            className="rounded-full bg-lime-400 text-neutral-900 font-semibold px-3 py-1 hover:bg-lime-300">Recargar</button>
+            className="rounded-full bg-marca-solido-apagado text-sobre-marca-medio font-semibold px-3 py-1 hover:bg-marca-solido-suave">Recargar</button>
         </div>
       )}
     </Ctx.Provider>
@@ -135,7 +135,7 @@ export function AvisosProvider({ children }: { children: React.ReactNode }) {
 export function Numerito({ n, urgente, className = '' }: { n: number; urgente: boolean; className?: string }) {
   if (n <= 0) return null
   return (
-    <span className={`${PILDORA} rounded-full ${urgente ? 'bg-red-500 text-white' : 'bg-neutral-200 text-neutral-700'} ${className}`}>
+    <span className={`${PILDORA} rounded-full ${urgente ? 'bg-problema-vivo text-sobre-color' : 'bg-relleno-fuerte text-texto-medio'} ${className}`}>
       {tope(n)}
     </span>
   )

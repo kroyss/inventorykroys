@@ -24,7 +24,7 @@ export default function ActivarModoCompleto({ hasta, hacer, disponible, telegram
   if (!disponible && contratar) return (
     <div className="flex shrink-0 flex-col items-stretch gap-1.5 sm:items-end">
       <Link href="/mi-plan?compra=completo" className="btn-primary justify-center text-sm">Contratar el Modo Completo</Link>
-      <a href={telegram} target="_blank" rel="noopener noreferrer" className="text-center text-xs text-neutral-500 underline underline-offset-2 hover:text-neutral-800">¿Dudas? Escríbenos</a>
+      <a href={telegram} target="_blank" rel="noopener noreferrer" className="text-center text-xs text-texto-tenue underline underline-offset-2 hover:text-texto">¿Dudas? Escríbenos</a>
     </div>
   )
   if (!disponible) return (
@@ -53,8 +53,8 @@ export default function ActivarModoCompleto({ hasta, hacer, disponible, telegram
       <Ventana titulo={listo ? 'Modo Completo ✦ activado' : 'Activar el Modo Completo ✦'} onCerrar={() => { if (!enviando) { setAbierta(false); if (listo) router.push(listo.destino) } }}>
         {listo ? (
           <div className="space-y-3">
-            <p className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-900">
-              <span aria-hidden className="text-blue-600">✦</span>
+            <p className="flex items-start gap-2 rounded-lg border border-bien-linea bg-bien-fondo px-3 py-2.5 text-sm text-bien-texto-fuerte">
+              <span aria-hidden className="text-enlace-texto-suave">✦</span>
               <span>Listo: tienes el Modo Completo hasta el <b className="font-semibold">{fecha(listo.hasta)}</b>. Empieza por traer tus productos desde MercadoLibre.</span>
             </p>
             <div className="flex justify-end">
@@ -63,23 +63,23 @@ export default function ActivarModoCompleto({ hasta, hacer, disponible, telegram
           </div>
         ) : (
           <div className="space-y-3">
-            <p className="text-sm text-neutral-700">
-              Se activa <b className="font-semibold text-neutral-900">gratis por 15 días</b>{hasta && <>, hasta el <b className="font-semibold text-neutral-900">{hasta}</b></>}.
+            <p className="text-sm text-texto-medio">
+              Se activa <b className="font-semibold text-texto-fuerte">gratis por 15 días</b>{hasta && <>, hasta el <b className="font-semibold text-texto-fuerte">{hasta}</b></>}.
               Al terminar, si no sigues, vuelves solo al Inventario Básico sin perder nada.
             </p>
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5">
-              <p className="text-sm font-medium text-amber-900">Para que funcione bien, en tu día a día vas a tener que:</p>
+            <div className="rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2.5">
+              <p className="text-sm font-medium text-atencion-texto-fuerte">Para que funcione bien, en tu día a día vas a tener que:</p>
               <ul className="mt-1.5 space-y-1.5">
                 {hacer.map(([t, d]) => (
-                  <li key={t} className="text-sm text-amber-900"><b className="font-semibold">{t}:</b> {d}</li>
+                  <li key={t} className="text-sm text-atencion-texto-fuerte"><b className="font-semibold">{t}:</b> {d}</li>
                 ))}
               </ul>
             </div>
-            <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-neutral-200 px-3 py-2.5 text-sm text-neutral-800 hover:bg-neutral-50">
+            <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-linea px-3 py-2.5 text-sm text-texto hover:bg-suave">
               <input type="checkbox" checked={entendido} onChange={e => setEntendido(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" />
               <span>Entiendo que el Modo Completo necesita estos pasos para que mis números sean reales.</span>
             </label>
-            {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+            {error && <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button type="button" onClick={() => setAbierta(false)} disabled={enviando} className="btn-secondary justify-center text-sm">Ahora no</button>
               <button type="button" onClick={activar} disabled={!entendido || enviando} className="btn-primary justify-center text-sm disabled:opacity-50">

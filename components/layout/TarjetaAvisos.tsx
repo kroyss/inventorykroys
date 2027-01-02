@@ -21,16 +21,16 @@ export default function TarjetaAvisos() {
   const verTodo = () => window.matchMedia('(min-width: 768px)').matches ? window.dispatchEvent(new Event(EVENTO_ABRIR_AVISOS)) : router.push('/novedades')
 
   return (
-    <section aria-label="Aviso de tu cuenta" className="mb-4 flex items-center gap-3 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 shadow-sm">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700"><IconoAviso icono={a.icono} /></span>
+    <section aria-label="Aviso de tu cuenta" className="mb-4 flex items-center gap-3 rounded-xl border border-linea bg-tarjeta px-3 py-2.5 shadow-sm">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-atencion-fondo text-atencion-texto"><IconoAviso icono={a.icono} /></span>
       <div className="min-w-0 flex-1 text-sm">
-        <p className="font-medium text-neutral-800">
+        <p className="font-medium text-texto">
           <span className="sm:hidden">{a.corto ?? a.titulo}</span><span className="hidden sm:inline">{a.titulo}</span>
-          {mas > 0 && <button type="button" data-uso="avisos_ver_mas" onClick={verTodo} className="ml-2 text-xs font-normal text-neutral-500 hover:underline">y {mas} más</button>}
+          {mas > 0 && <button type="button" data-uso="avisos_ver_mas" onClick={verTodo} className="ml-2 text-xs font-normal text-texto-tenue hover:underline">y {mas} más</button>}
         </p>
-        {estado === 'error' ? <p role="alert" className="text-xs text-red-700">No se pudo cerrar. Intenta de nuevo.</p>
-          : a.sinPermiso ? <p className="text-xs text-neutral-500">Avísale al administrador.</p>
-          : a.detalle && <p className="hidden text-xs text-neutral-500 sm:block">{a.detalle}</p>}
+        {estado === 'error' ? <p role="alert" className="text-xs text-problema-texto">No se pudo cerrar. Intenta de nuevo.</p>
+          : a.sinPermiso ? <p className="text-xs text-texto-tenue">Avísale al administrador.</p>
+          : a.detalle && <p className="hidden text-xs text-texto-tenue sm:block">{a.detalle}</p>}
       </div>
       {a.accion && (
         <Link href={a.accion.href} data-uso="avisos_tarjeta" className="btn-secondary shrink-0 !px-3 !py-1.5 text-xs">
@@ -39,7 +39,7 @@ export default function TarjetaAvisos() {
         </Link>
       )}
       <button type="button" data-uso="avisos_cerrar_hoy" onClick={cerrar} disabled={estado === 'cerrando'} title="Cerrar por hoy" aria-label="Cerrar por hoy"
-        className="-mr-1 shrink-0 rounded-md p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 disabled:opacity-50">
+        className="-mr-1 shrink-0 rounded-md p-1.5 text-texto-apagado hover:bg-relleno hover:text-texto-medio disabled:opacity-50">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="h-4 w-4"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
     </section>

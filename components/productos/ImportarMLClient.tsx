@@ -28,9 +28,9 @@ function precioTxt(p: number | null, moneda: string | null) {
 function Foto({ src }: { src: string | null }) {
   return src
     // eslint-disable-next-line @next/next/no-img-element
-    ? <img src={src} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg border border-neutral-200 bg-white object-contain" />
+    ? <img src={src} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg border border-linea bg-foto object-contain" />
     : (
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-neutral-50 text-neutral-300">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-linea bg-suave text-texto-minimo">
         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21" />
         </svg>
@@ -40,21 +40,21 @@ function Foto({ src }: { src: string | null }) {
 
 function Etiqueta({ f }: { f: FilaImportar }) {
   if (f.estado === 'vinculada') return (
-    <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+    <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-bien-fondo px-2 py-0.5 text-[11px] font-medium text-bien-texto">
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-bien-vivo" />
       <span className="truncate">Vinculada a {f.producto?.code}{f.producto?.toda ? ' (toda la publicación)' : ''}</span>
     </span>
   )
   if (f.estado === 'parecida') return (
-    <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800"
+    <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-atencion-fondo px-2 py-0.5 text-[11px] font-medium text-atencion-texto-medio"
       title={`${f.producto?.code} · ${f.producto?.name}`}>
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-atencion-vivo" />
       <span className="truncate">Se parece a {f.producto?.code} · {f.producto?.name}</span>
     </span>
   )
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700">
-      <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />Nueva
+    <span className="inline-flex items-center gap-1 rounded-full bg-info-fondo px-2 py-0.5 text-[11px] font-medium text-info-texto">
+      <span className="h-1.5 w-1.5 rounded-full bg-info-vivo" />Nueva
     </span>
   )
 }
@@ -201,7 +201,7 @@ export default function ImportarMLClient({ conCuentas, buscarInicial = '' }: { c
   if (!conCuentas) return (
     <div className="space-y-4">
       <PageHeader title="Importar desde MercadoLibre" />
-      <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+      <div className="rounded-xl border border-linea bg-tarjeta shadow-sm">
         <EmptyState message="Conecta tus cuentas de MercadoLibre para traer tus publicaciones y convertirlas en productos."
           cta={<Link href="/cuentas-ml" className="btn-primary text-sm">Conectar cuentas</Link>} />
       </div>
@@ -216,8 +216,8 @@ export default function ImportarMLClient({ conCuentas, buscarInicial = '' }: { c
           <Link href="/productos" className="btn-secondary text-sm">Volver a Productos</Link>
         </>} />
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-2.5 text-xs leading-relaxed text-amber-900">
-        <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      <div className="flex items-start gap-2.5 rounded-xl border border-atencion-linea bg-atencion-fondo/60 px-4 py-2.5 text-xs leading-relaxed text-atencion-texto-fuerte">
+        <svg className="mt-0.5 h-4 w-4 shrink-0 text-atencion-texto-suave" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
           strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
         <p>
           El stock de los productos nuevos es el que <b>MercadoLibre</b> dice que hay, y suele no ser exacto: quedan marcados
@@ -228,7 +228,7 @@ export default function ImportarMLClient({ conCuentas, buscarInicial = '' }: { c
       </div>
 
       {aviso && (
-        <div className={`rounded-lg border px-3 py-2 text-sm ${aviso.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+        <div className={`rounded-lg border px-3 py-2 text-sm ${aviso.ok ? 'border-bien-linea bg-bien-fondo text-bien-texto-medio' : 'border-problema-linea bg-problema-fondo text-problema-texto'}`}>
           {aviso.texto}
         </div>
       )}
@@ -252,20 +252,20 @@ export default function ImportarMLClient({ conCuentas, buscarInicial = '' }: { c
             <div className="ml-auto flex flex-wrap items-center gap-2">
               {cuentas.length > 1 && (
                 <select value={cuenta} onChange={e => { setCuenta(e.target.value); setPagina(1) }}
-                  className="rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-xs">
+                  className="rounded-lg border border-linea-control bg-tarjeta px-2 py-1.5 text-xs">
                   <option value="">Todas las cuentas</option>
                   {cuentas.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               )}
               <input value={buscar} onChange={e => { setBuscar(e.target.value); setPagina(1) }} placeholder="Buscar por título o código"
-                className="w-56 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs" />
+                className="w-56 rounded-lg border border-linea-control bg-tarjeta px-2.5 py-1.5 text-xs" />
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm">
             {(filtro === 'nueva' || filtro === 'revisar') && nuevasVisibles.length > 0 && (
-              <label className="flex cursor-pointer items-center gap-2.5 border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-xs text-neutral-600">
-                <input type="checkbox" checked={todasMarcadas} className="h-4 w-4 accent-neutral-900"
+              <label className="flex cursor-pointer items-center gap-2.5 border-b border-linea-suave bg-suave px-4 py-2 text-xs text-texto-suave">
+                <input type="checkbox" checked={todasMarcadas} className="h-4 w-4 accent-principal"
                   onChange={e => setMarcadas(m => {
                     const s = new Set(m)
                     for (const f of nuevasVisibles) { if (e.target.checked) s.add(f.codigo); else s.delete(f.codigo) }
@@ -279,32 +279,32 @@ export default function ImportarMLClient({ conCuentas, buscarInicial = '' }: { c
                 : filas.length ? 'Nada por revisar aquí: todas tus publicaciones ya tienen su producto.'
                 : 'No hay publicaciones en el catálogo todavía. Toca ↻ Actualizar (arriba, junto a la campana) para traerlas.'} />
             ) : (
-              <ul className="divide-y divide-neutral-100">
+              <ul className="divide-y divide-linea-suave">
                 {pagina1.map(f => {
                   const e = estadoDe(f)
                   const b = bor(f)
                   const marcada = marcadas.has(f.codigo)
                   const precio = precioTxt(f.precio, f.moneda)
                   return (
-                    <li key={f.codigo} className={`px-4 py-3 ${marcada ? 'bg-sky-50/40' : ''}`}>
+                    <li key={f.codigo} className={`px-4 py-3 ${marcada ? 'bg-info-fondo/40' : ''}`}>
                       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
                         <div className="flex min-w-0 flex-1 items-center gap-3">
                           <span className="w-4 shrink-0">
                             {e === 'nueva' && (
                               <input type="checkbox" checked={marcada} onChange={ev => marcar(f.codigo, ev.target.checked)}
-                                aria-label={`Crear ${f.titulo}`} className="h-4 w-4 accent-neutral-900" />
+                                aria-label={`Crear ${f.titulo}`} className="h-4 w-4 accent-principal" />
                             )}
                           </span>
                           <Foto src={f.thumbnail} />
                           <div className="min-w-0 flex-1">
-                            <p className={`truncate text-sm ${e === 'vinculada' ? 'text-neutral-500' : 'text-neutral-900'}`} title={f.titulo}>{f.titulo}</p>
-                            {f.variante && <p className="truncate text-xs font-medium text-violet-700">{f.variante}</p>}
-                            <p className="mt-0.5 truncate text-[11px] text-neutral-400">
+                            <p className={`truncate text-sm ${e === 'vinculada' ? 'text-texto-tenue' : 'text-texto-fuerte'}`} title={f.titulo}>{f.titulo}</p>
+                            {f.variante && <p className="truncate text-xs font-medium text-especial-texto">{f.variante}</p>}
+                            <p className="mt-0.5 truncate text-[11px] text-texto-apagado">
                               {f.permalink
-                                ? <a href={f.permalink} target="_blank" rel="noreferrer" className="hover:text-neutral-600 hover:underline">{f.item_id}</a>
+                                ? <a href={f.permalink} target="_blank" rel="noreferrer" className="hover:text-texto-suave hover:underline">{f.item_id}</a>
                                 : f.item_id}
                               {' · '}{f.cuenta}{precio && <> · {precio}</>} · {f.disponible} disp.
-                              {f.estado_ml === 'paused' && <span className="ml-1 rounded bg-neutral-100 px-1 text-neutral-500">pausada</span>}
+                              {f.estado_ml === 'paused' && <span className="ml-1 rounded bg-relleno px-1 text-texto-tenue">pausada</span>}
                             </p>
                             <div className="mt-1"><Etiqueta f={{ ...f, estado: e }} /></div>
                           </div>
@@ -320,22 +320,22 @@ export default function ImportarMLClient({ conCuentas, buscarInicial = '' }: { c
                             <button type="button" onClick={() => setEsNueva(s => new Set(s).add(f.codigo))} className="btn-secondary text-xs">Es nueva</button>
                           </>}
                           {e === 'nueva' && eligiendo !== f.codigo && <>
-                            <label className="flex items-center gap-1 text-[11px] text-neutral-500">Costo
+                            <label className="flex items-center gap-1 text-[11px] text-texto-tenue">Costo
                               <input value={b.costo} onChange={ev => editar(f, 'costo', ev.target.value)} inputMode="decimal" placeholder="USD"
                                 aria-required="true" aria-invalid={marcadas.has(f.codigo) && !costoOk(f)}
                                 title={b.est ? 'Costo estimado (% del precio). Escríbelo para que sea el real.' : undefined}
-                                className={`w-20 rounded-md border px-2 py-1 text-right text-xs num ${marcadas.has(f.codigo) && !costoOk(f) ? 'border-amber-400 bg-amber-50 placeholder:text-amber-600' : b.est ? 'border-amber-300 bg-amber-50/60 text-amber-900' : 'border-neutral-300'}`} />
-                              {b.est && <span className="rounded bg-amber-100 px-1 text-[10px] font-medium text-amber-800">est.</span>}
+                                className={`w-20 rounded-md border px-2 py-1 text-right text-xs num ${marcadas.has(f.codigo) && !costoOk(f) ? 'border-atencion-linea-fuerte bg-atencion-fondo placeholder:text-atencion-texto-suave' : b.est ? 'border-atencion-linea-media bg-atencion-fondo/60 text-atencion-texto-fuerte' : 'border-linea-control'}`} />
+                              {b.est && <span className="rounded bg-atencion-fondo-fuerte px-1 text-[10px] font-medium text-atencion-texto-medio">est.</span>}
                             </label>
-                            <label className="flex items-center gap-1 text-[11px] text-neutral-500">Stock
+                            <label className="flex items-center gap-1 text-[11px] text-texto-tenue">Stock
                               <input value={b.stock} onChange={ev => editar(f, 'stock', ev.target.value)} inputMode="numeric"
-                                className="w-16 rounded-md border border-neutral-300 px-2 py-1 text-right text-xs num" />
+                                className="w-16 rounded-md border border-linea-control px-2 py-1 text-right text-xs num" />
                             </label>
                             <button type="button" onClick={() => { setEligiendo(f.codigo); setEleccion('') }}
-                              className="text-xs text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline">Es uno que ya tengo</button>
+                              className="text-xs text-texto-tenue underline-offset-2 hover:text-texto hover:underline">Es uno que ya tengo</button>
                             {esNueva.has(f.codigo) && (
                               <button type="button" onClick={() => setEsNueva(s => { const n = new Set(s); n.delete(f.codigo); return n })}
-                                className="text-xs text-neutral-400 hover:text-neutral-700">Deshacer</button>
+                                className="text-xs text-texto-apagado hover:text-texto-medio">Deshacer</button>
                             )}
                           </>}
                           {eligiendo === f.codigo && (
@@ -343,12 +343,12 @@ export default function ImportarMLClient({ conCuentas, buscarInicial = '' }: { c
                               {/* 14-11 (el dueño: «se queda buscando»): sin opción de crear (no hacía nada), con foco y aviso si no hay coincidencias. */}
                               <div className="min-w-0 flex-1 sm:flex-none">
                               <Combobox value={eleccion} options={productos} placeholder="Escribe el código o el nombre de tu producto" autoFocus
-                                allowCreate={false} className="w-full sm:w-72 rounded-md border border-neutral-300 px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                                allowCreate={false} className="w-full sm:w-72 rounded-md border border-linea-control px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-foco"
                                 sinResultados={productos.length === 0 ? 'Todavía no tienes productos: créala como nueva.' : 'Ningún producto tuyo coincide. Si no lo tienes, créala como nueva.'}
                                 onChange={(name, id) => { setEleccion(name); if (id) vincular(f, id, name.split(' · ')[0]) }} />
                               </div>
-                              {ocupado === f.codigo && <span className="text-xs text-neutral-500">Vinculando…</span>}
-                              <button type="button" onClick={() => setEligiendo(null)} className="text-xs text-neutral-500 hover:text-neutral-800">Cancelar</button>
+                              {ocupado === f.codigo && <span className="text-xs text-texto-tenue">Vinculando…</span>}
+                              <button type="button" onClick={() => setEligiendo(null)} className="text-xs text-texto-tenue hover:text-texto">Cancelar</button>
                             </div>
                           )}
                         </div>
@@ -360,7 +360,7 @@ export default function ImportarMLClient({ conCuentas, buscarInicial = '' }: { c
             )}
             {visibles.length > pagina1.length && (
               <button type="button" onClick={() => setPagina(p => p + 1)}
-                className="w-full border-t border-neutral-100 py-2.5 text-xs font-medium text-neutral-600 hover:bg-neutral-50">
+                className="w-full border-t border-linea-suave py-2.5 text-xs font-medium text-texto-suave hover:bg-suave">
                 Ver más ({visibles.length - pagina1.length})
               </button>
             )}
@@ -370,27 +370,27 @@ export default function ImportarMLClient({ conCuentas, buscarInicial = '' }: { c
 
       {aCrear.length > 0 && (
         <div data-barra-fija className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 px-4 md:bottom-4">
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-lg">
-            <p className="text-sm text-neutral-700">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-xl border border-linea bg-tarjeta px-4 py-3 shadow-lg">
+            <p className="text-sm text-texto-medio">
               <b>{aCrear.length}</b> {aCrear.length === 1 ? 'nueva marcada' : 'nuevas marcadas'}
-              {sinCosto > 0 && <span className="font-medium text-amber-700"> · falta{sinCosto === 1 ? '' : 'n'} {sinCosto} costo{sinCosto === 1 ? '' : 's'} (en ámbar)</span>}
-              {invalidas.length > 0 && <span className="text-red-600"> · revisa costo (mayor que 0) o stock de {invalidas.length}</span>}
-              {nEstimados > 0 && <span className="text-amber-700"> · {nEstimados} con costo estimado</span>}
-              {aCrear.length > 200 && <span className="text-neutral-400"> · se crean de a 200</span>}
+              {sinCosto > 0 && <span className="font-medium text-atencion-texto"> · falta{sinCosto === 1 ? '' : 'n'} {sinCosto} costo{sinCosto === 1 ? '' : 's'} (en ámbar)</span>}
+              {invalidas.length > 0 && <span className="text-problema-texto-suave"> · revisa costo (mayor que 0) o stock de {invalidas.length}</span>}
+              {nEstimados > 0 && <span className="text-atencion-texto"> · {nEstimados} con costo estimado</span>}
+              {aCrear.length > 200 && <span className="text-texto-apagado"> · se crean de a 200</span>}
             </p>
             {sinCosto > 0 && (
-              <div className="order-last flex w-full flex-wrap items-center gap-2 rounded-lg bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
+              <div className="order-last flex w-full flex-wrap items-center gap-2 rounded-lg bg-atencion-fondo/70 px-3 py-2 text-xs text-atencion-texto-fuerte">
                 <span className="font-medium">Costo estimado:</span>
                 <label className="flex items-center gap-1">
                   <input value={pctEst} onChange={e => setPctEst(e.target.value)} inputMode="decimal" aria-label="Porcentaje del precio"
-                    className="w-12 rounded-md border border-amber-300 bg-white px-1.5 py-1 text-right num" />
+                    className="w-12 rounded-md border border-atencion-linea-media bg-tarjeta px-1.5 py-1 text-right num" />
                   % del precio
                 </label>
                 <button type="button" onClick={aplicarEstimado} disabled={!pctOk || estimables.length === 0}
                   className="btn-secondary text-xs">
                   {estimables.length ? `Poner en ${estimables.length}` : 'Sin precio para estimar'}
                 </button>
-                <span className="text-amber-800/80">
+                <span className="text-atencion-texto-medio/80">
                   {!pctOk ? 'Entre 1 y 100 %.' : sinPrecio > 0 ? `${sinPrecio} sin precio en USD: ese costo escríbelo tú.` : 'Lo completas después; las ventas se corrigen solas.'}
                 </span>
               </div>

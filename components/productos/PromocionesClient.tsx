@@ -58,7 +58,7 @@ type Modal =
   | null
 const POR_PAGINA = 50
 // Botón chico de las tarjetas de campaña (11-11: antes eran links subrayados que casi no se veían).
-const BTN = 'inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50'
+const BTN = 'inline-flex items-center gap-1 rounded-lg border border-linea-control bg-tarjeta px-2.5 py-1 text-xs font-medium text-texto-medio hover:bg-suave disabled:opacity-50'
 const RANGO: Record<EstadoEnvio, number> = { ambas: 2, tealca: 1, destino: 0, sin_peso: -1 }
 
 const usd = (n: number | null | undefined) => n == null ? '—' : `$${n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -99,8 +99,8 @@ function Miniatura({ src, grande = false }: { src?: string | null; grande?: bool
   const t = grande ? 'h-14 w-14' : 'h-10 w-10'
   return src
     // eslint-disable-next-line @next/next/no-img-element
-    ? <img src={src} alt="" loading="lazy" decoding="async" width={grande ? 56 : 40} height={grande ? 56 : 40} className={`${t} shrink-0 rounded-md border border-neutral-200 bg-white object-contain`} />
-    : <span className={`${t} shrink-0 rounded-md border border-neutral-200 bg-neutral-50`} aria-hidden />
+    ? <img src={src} alt="" loading="lazy" decoding="async" width={grande ? 56 : 40} height={grande ? 56 : 40} className={`${t} shrink-0 rounded-md border border-linea bg-foto object-contain`} />
+    : <span className={`${t} shrink-0 rounded-md border border-linea bg-suave`} aria-hidden />
 }
 // 14-11 (el dueño: una cinta RGB de PIKEKE se vendió con más de 50% por una promo que no correspondía): un descuento
 // que pasa del DOBLE del descuento HABITUAL de la cuenta (el más repetido; antes el mínimo, pero unas pocas promos de ML
@@ -113,10 +113,10 @@ const textoExceso = (e: { nuevo: number; ref: number; mas: number }) =>
   `${pct(e.nuevo)} es +${e.mas}% sobre tu descuento habitual (${pct(e.ref)})`
 
 const ENVIO: Record<EstadoEnvio, { t: string; c: string }> = {
-  ambas:    { t: 'ZOOM y TEALCA', c: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-  tealca:   { t: 'Solo TEALCA',   c: 'bg-amber-50 text-amber-800 border-amber-200' },
-  destino:  { t: 'Cobro a destino', c: 'bg-red-50 text-red-700 border-red-200' },
-  sin_peso: { t: 'Sin peso',      c: 'bg-neutral-50 text-neutral-500 border-neutral-200' },
+  ambas:    { t: 'ZOOM y TEALCA', c: 'bg-bien-fondo text-bien-texto-medio border-bien-linea' },
+  tealca:   { t: 'Solo TEALCA',   c: 'bg-atencion-fondo text-atencion-texto-medio border-atencion-linea' },
+  destino:  { t: 'Cobro a destino', c: 'bg-problema-fondo text-problema-texto border-problema-linea' },
+  sin_peso: { t: 'Sin peso',      c: 'bg-suave text-texto-tenue border-linea' },
 }
 const Chip = ({ e }: { e: EstadoEnvio }) => <span className={`inline-block px-2 py-0.5 rounded-full border text-[11px] ${ENVIO[e].c}`}>{ENVIO[e].t}</span>
 
@@ -458,41 +458,41 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
   return (
     <div className="space-y-4">
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
-      <EncabezadoInfo info={<><li>Las campañas de MercadoLibre: qué publicaciones pueden entrar y hasta dónde bajar el precio.</li><li>Antes de entrar ves la rentabilidad al precio de la promo y si mantiene el envío gratis por transportista, también para quien lleva varias (cada cantidad hasta 20).</li><li><b className="font-medium text-neutral-800">+ Campaña propia</b>: tu propia promoción, con las publicaciones que elijas.</li><li>Filtros: <b className="font-medium text-neutral-800">Todas · En promoción · Sin promoción · ⚠ Para revisar</b>. «Para revisar» abre debajo solo los problemas que tienen algo (envío, rentabilidad, peso); cada uno explica para qué es al pasar el cursor.</li><li><b className="font-medium text-neutral-800">Tus campañas vencidas</b>: las propias que vencieron y ML ya no muestra. «Volver a crear» arma una nueva con el mismo nombre y % y te propone sus publicaciones; las que borras a mano no salen ahí.</li></>} title="Promociones" subtitle="Campañas de MercadoLibre, envío gratis por transportista y rentabilidad al precio de la promo"
+      <EncabezadoInfo info={<><li>Las campañas de MercadoLibre: qué publicaciones pueden entrar y hasta dónde bajar el precio.</li><li>Antes de entrar ves la rentabilidad al precio de la promo y si mantiene el envío gratis por transportista, también para quien lleva varias (cada cantidad hasta 20).</li><li><b className="font-medium text-texto">+ Campaña propia</b>: tu propia promoción, con las publicaciones que elijas.</li><li>Filtros: <b className="font-medium text-texto">Todas · En promoción · Sin promoción · ⚠ Para revisar</b>. «Para revisar» abre debajo solo los problemas que tienen algo (envío, rentabilidad, peso); cada uno explica para qué es al pasar el cursor.</li><li><b className="font-medium text-texto">Tus campañas vencidas</b>: las propias que vencieron y ML ya no muestra. «Volver a crear» arma una nueva con el mismo nombre y % y te propone sus publicaciones; las que borras a mano no salen ahí.</li></>} title="Promociones" subtitle="Campañas de MercadoLibre, envío gratis por transportista y rentabilidad al precio de la promo"
         actions={<>
           {conProductos && <Link href="/productos" className="btn-secondary text-sm whitespace-nowrap">← Productos</Link>}
           <button onClick={() => setModal({ tipo: 'nueva' })} disabled={!!busy || sinFoto} className="btn-secondary text-sm whitespace-nowrap">+ Campaña propia</button>
         </>} />
 
-      <div className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-xs text-neutral-600 flex flex-wrap items-center gap-x-5 gap-y-1">
+      <div className="rounded-xl border border-linea bg-tarjeta px-4 py-3 text-xs text-texto-suave flex flex-wrap items-center gap-x-5 gap-y-1">
         {cuentas.map(c => (
           <span key={c.id}>
-            <b className="text-neutral-800">{c.nombre}</b> · MercadoLibre {cuando(c.actualizado_at)}
-            {c.error && <span className="text-red-700"> · error: {c.error}</span>}
+            <b className="text-texto">{c.nombre}</b> · MercadoLibre {cuando(c.actualizado_at)}
+            {c.error && <span className="text-problema-texto"> · error: {c.error}</span>}
           </span>
         ))}
         <span>Pesos del portal: {estadoPesos
-          ? <span className={pedidoME ? 'text-sky-700' : 'text-amber-700'}>{estadoPesos}</span>
+          ? <span className={pedidoME ? 'text-info-texto' : 'text-atencion-texto'}>{estadoPesos}</span>
           : <>{cuando(pesosAl)}{conPagosME ? ' (se actualizan con la primera traída de Pagos ME del día)' : ''}</>}</span>
         <label className="ml-auto flex items-center gap-1.5" title="Rentabilidad sobre costo mínima: para las sugerencias y el filtro de rentabilidad baja">
           Rentabilidad mínima
           <input type="number" min={0} max={300} value={margenMin} onChange={e => guardarMargen(Math.max(0, Math.min(300, Number(e.target.value) || 0)))}
-            className="w-14 border border-neutral-300 rounded px-1.5 py-0.5 text-right" />%
+            className="w-14 border border-linea-control rounded px-1.5 py-0.5 text-right" />%
         </label>
       </div>
 
-      {error && <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div>}
-      {aviso && <div className="rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-800">{aviso}</div>}
+      {error && <div className="rounded-lg bg-problema-fondo border border-problema-linea px-3 py-2 text-sm text-problema-texto">{error}</div>}
+      {aviso && <div className="rounded-lg bg-listo-fondo border border-listo-linea px-3 py-2 text-sm text-listo-texto-medio">{aviso}</div>}
 
       {sinFoto ? (
         <EmptyState message={'Todavía no se leyó nada de MercadoLibre. Toca ↻ Actualizar arriba (junto a la campana), línea Promociones.'} />
       ) : <>
         {campanas.length > 0 && (
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-texto-tenue">
               <span>Sugerencias con</span>
               <input type="number" min={1} max={80} value={pctSug} onChange={e => setPctSug(Math.max(1, Math.min(80, Number(e.target.value) || 10)))}
-                className="w-14 border border-neutral-300 rounded px-1.5 py-0.5 text-right" />
+                className="w-14 border border-linea-control rounded px-1.5 py-0.5 text-right" />
               <span>% de descuento: las que con ese descuento siguen con envío gratis (si alguna pierde ZOOM se avisa al agregar).</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -501,13 +501,13 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
                 const propia = c.tipo === 'SELLER_CAMPAIGN'
                 const sug = sugeridas(c)
                 return (
-                  <div key={k} className={`rounded-xl border px-4 py-3 bg-white ${campana === k ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-neutral-200'}`}>
+                  <div key={k} className={`rounded-xl border px-4 py-3 bg-tarjeta ${campana === k ? 'border-bien-vivo ring-1 ring-bien-vivo' : 'border-linea'}`}>
                     <button onClick={() => { setCampana(campana === k ? '' : k); setPagina(1); setSel(new Set()) }} className="w-full text-left">
                       <div className="flex items-start justify-between gap-2">
-                        <div className="font-medium text-neutral-900">{c.nombre}</div>
-                        <span className="text-[11px] text-neutral-400 whitespace-nowrap">{propia ? 'propia' : c.tipo}{c.estado !== 'started' ? ` · ${c.estado}` : ''}</span>
+                        <div className="font-medium text-texto-fuerte">{c.nombre}</div>
+                        <span className="text-[11px] text-texto-apagado whitespace-nowrap">{propia ? 'propia' : c.tipo}{c.estado !== 'started' ? ` · ${c.estado}` : ''}</span>
                       </div>
-                      <div className="text-xs text-neutral-500 mt-0.5">{propia && c.pctDefecto ? <><b className="text-neutral-700">{c.pctDefecto}%</b> · </> : null}{!propia && c.pctML ? <span className="inline-block rounded-full bg-yellow-100 text-yellow-900 px-1.5 mr-1">Precio sugerido por ML</span> : null}{fecha(c.inicio)} → {fecha(c.fin)}{!propia && <> · entrar hasta {fecha(c.limite)}</>} · {c.cuentas.join(', ')}</div>
+                      <div className="text-xs text-texto-tenue mt-0.5">{propia && c.pctDefecto ? <><b className="text-texto-medio">{c.pctDefecto}%</b> · </> : null}{!propia && c.pctML ? <span className="inline-block rounded-full bg-resaltado-fondo-fuerte text-resaltado-texto-fuerte px-1.5 mr-1">Precio sugerido por ML</span> : null}{fecha(c.inicio)} → {fecha(c.fin)}{!propia && <> · entrar hasta {fecha(c.limite)}</>} · {c.cuentas.join(', ')}</div>
                       <div className="text-sm mt-2"><b>{c.adentro}</b> adentro{!propia && <> · <b>{c.candidatas}</b> pueden entrar</>}</div>
                     </button>
                     <div className="flex flex-wrap items-center gap-3 mt-2 text-xs">
@@ -528,20 +528,20 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
                       )}
                       {/* 11-11: pausar (sacar todas recordando cuáles), reanudar y renovar. */}
                       {propia && c.estado === 'started' && c.adentro > 0 && (
-                        <button onClick={() => pausar(c)} disabled={busy === `pausar-${c.id}`} className={`${BTN} hover:border-amber-300 hover:text-amber-800`}
+                        <button onClick={() => pausar(c)} disabled={busy === `pausar-${c.id}`} className={`${BTN} hover:border-atencion-linea-media hover:text-atencion-texto-medio`}
                           title="Quitarles el descuento a todas sin borrar la campaña">
                           {busy === `pausar-${c.id}` ? 'Enviando…' : '⏸ Pausar'}
                         </button>
                       )}
                       {propia && c.estado !== 'finished' && (pausas[k]?.length ?? 0) > 0 && (
-                        <button onClick={() => reanudar(c)} disabled={!!busy} className={`${BTN} border-emerald-300 text-emerald-800 hover:bg-emerald-50`}>▶ Reanudar {pausas[k].length}</button>
+                        <button onClick={() => reanudar(c)} disabled={!!busy} className={`${BTN} !border-bien-linea-media !text-bien-texto-medio hover:!bg-bien-fondo`}>▶ Reanudar {pausas[k].length}</button>
                       )}
                       {propia && venceProntoOVencio(c) && (
-                        <button onClick={() => setModal({ tipo: 'renovar', campana: c })} disabled={!!busy} className={`${BTN} border-sky-300 text-sky-800 hover:bg-sky-50`}
+                        <button onClick={() => setModal({ tipo: 'renovar', campana: c })} disabled={!!busy} className={`${BTN} !border-info-linea-media !text-info-texto-medio hover:!bg-info-fondo`}
                           title="Campaña nueva con el mismo nombre y %, desde hoy, con las mismas publicaciones">↻ Renovar</button>
                       )}
                       {propia && (
-                        <button onClick={() => borrarCampana(c)} disabled={!!busy} className={`${BTN} ml-auto text-neutral-500 hover:border-red-300 hover:text-red-700 hover:bg-red-50`}>
+                        <button onClick={() => borrarCampana(c)} disabled={!!busy} className={`${BTN} ml-auto !text-texto-tenue hover:!border-problema-linea-media hover:!text-problema-texto hover:!bg-problema-fondo`}>
                           {busy === `borrar-${c.id}` ? 'Borrando…' : '🗑 Borrar'}
                         </button>
                       )}
@@ -554,21 +554,21 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
         )}
 
         {vencidas.length > 0 && (
-          <details className="rounded-xl border border-neutral-200 bg-white px-4 py-2">
-            <summary className="cursor-pointer text-sm font-medium text-neutral-700">Tus campañas vencidas ({vencidas.length})
-              <span className="ml-2 text-xs font-normal text-neutral-500">ML ya no las muestra: aquí las vuelves a crear con el mismo nombre y %</span></summary>
-            <ul className="mt-2 divide-y divide-neutral-100">
+          <details className="rounded-xl border border-linea bg-tarjeta px-4 py-2">
+            <summary className="cursor-pointer text-sm font-medium text-texto-medio">Tus campañas vencidas ({vencidas.length})
+              <span className="ml-2 text-xs font-normal text-texto-tenue">ML ya no las muestra: aquí las vuelves a crear con el mismo nombre y %</span></summary>
+            <ul className="mt-2 divide-y divide-linea-suave">
               {vencidas.map(c => (
                 <li key={`${c.conexionId}|${c.id}`} className="flex flex-col gap-1.5 py-2 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 text-sm">
-                    <p className="font-medium text-neutral-900">{c.nombre}</p>
-                    <p className="text-xs text-neutral-500">{c.pctDefecto ? <><b className="text-neutral-700">{c.pctDefecto}%</b> · </> : null}{fecha(c.inicio)} → {fecha(c.fin)} · {c.cuentas.join(', ')}
+                    <p className="font-medium text-texto-fuerte">{c.nombre}</p>
+                    <p className="text-xs text-texto-tenue">{c.pctDefecto ? <><b className="text-texto-medio">{c.pctDefecto}%</b> · </> : null}{fecha(c.inicio)} → {fecha(c.fin)} · {c.cuentas.join(', ')}
                       {' · '}{c.publicaciones ? `tenía ${c.publicaciones} publicaci${c.publicaciones === 1 ? 'ón' : 'ones'}` : 'sin publicaciones guardadas'}</p>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <button onClick={() => setModal({ tipo: 'renovar', campana: c })} disabled={!!busy} className={`${BTN} border-sky-300 text-sky-800 hover:bg-sky-50`}
+                    <button onClick={() => setModal({ tipo: 'renovar', campana: c })} disabled={!!busy} className={`${BTN} !border-info-linea-media !text-info-texto-medio hover:!bg-info-fondo`}
                       title="Campaña nueva con el mismo nombre y %, desde hoy; después eliges cuáles de sus publicaciones entran">↻ Volver a crear</button>
-                    <button onClick={() => quitarVencida(c)} disabled={!!busy} className={`${BTN} text-neutral-500`}
+                    <button onClick={() => quitarVencida(c)} disabled={!!busy} className={`${BTN} !text-texto-tenue`}
                       title="Ya no mostrarla aquí (no toca nada en MercadoLibre)">{busy === `vencida-${c.id}` ? 'Quitando…' : 'Quitar de la lista'}</button>
                   </div>
                 </li>
@@ -583,7 +583,7 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
             const enRevisar = filtro === 'revisar' || PROBLEMAS.some(p => p.k === filtro)
             const chip = (v: Filtro, t: string, n: number, title: string, on = filtro === v) => (
               <button key={v} onClick={() => cambiar(v)} title={title} className={chipCls(on)}>
-                {t}<span className={`ml-1 num ${on ? 'text-white/60' : 'text-neutral-400'}`}>{n}</span>
+                {t}<span className={`ml-1 num ${on ? 'text-sobre-principal/60' : 'text-texto-apagado'}`}>{n}</span>
               </button>)
             const problemas = PROBLEMAS.filter(p => cuenta_(filtros[p.k]) > 0 || filtro === p.k)
             return <div className="w-full space-y-1.5">
@@ -594,24 +594,24 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
                 {chip('revisar', '⚠ Para revisar', cuenta_(filtros.revisar), 'Las que tienen algún problema con la promo (envío, rentabilidad, peso)', enRevisar)}
               </div>
               {enRevisar && problemas.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 border-l-2 border-amber-300 pl-2">
+                <div className="flex flex-wrap gap-1.5 border-l-2 border-atencion-linea-media pl-2">
                   {problemas.map(p => chip(p.k, p.k === 'margen' ? `Rentabilidad < ${margenMin}%` : p.t, cuenta_(filtros[p.k]), p.title))}
                 </div>
               )}
             </div>
           })()}
           {cuentas.length > 1 && (
-            <select value={cuenta} onChange={e => { setCuenta(e.target.value); setPagina(1) }} className="border border-neutral-300 rounded-lg px-2 py-1 text-sm">
+            <select value={cuenta} onChange={e => { setCuenta(e.target.value); setPagina(1) }} className="border border-linea-control rounded-lg px-2 py-1 text-sm">
               <option value="">Todas las cuentas</option>
               {cuentas.map(c => <option key={c.id} value={c.nombre}>{c.nombre}</option>)}
             </select>
           )}
           <input value={buscar} onChange={e => { setBuscar(e.target.value); setPagina(1) }} placeholder="Buscar título, MLV o código; pega varios números"
             title="Pega varios números de publicación (con o sin MLV, separados por espacio o coma) para ver exactamente esas"
-            className="border border-neutral-300 rounded-lg px-3 py-1 text-sm ml-auto w-full sm:w-64" />
+            className="border border-linea-control rounded-lg px-3 py-1 text-sm ml-auto w-full sm:w-64" />
         </div>
         {pedidos && (
-          <p className={`rounded-lg border px-3 py-2 text-sm ${noEncontrados.length ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}>
+          <p className={`rounded-lg border px-3 py-2 text-sm ${noEncontrados.length ? 'border-atencion-linea-media bg-atencion-fondo text-atencion-texto-fuerte' : 'border-bien-linea bg-bien-fondo text-bien-texto-fuerte'}`}>
             {noEncontrados.length
               ? avisoNoEncontrados(pedidos, noEncontrados, `aquí (otra cuenta${cuenta ? ' elegida arriba' : ''}, pausadas o ya no existen)`)
               : `Las ${pedidos.length} publicaciones que pegaste${lista.length < pedidos.length ? ` (${pedidos.length - lista.length} ocultas por el filtro de arriba)` : ''}.`}
@@ -619,15 +619,15 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
         )}
 
         {sel.size > 0 && (
-          <div className="sticky top-16 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm">
+          <div className="sticky top-16 z-10 flex flex-wrap items-center gap-3 rounded-xl border border-bien-linea-media bg-bien-fondo px-4 py-2 text-sm">
             <b>{sel.size} seleccionada{sel.size === 1 ? '' : 's'}</b>
             <button onClick={() => setModal({ tipo: 'agregar', claves: [...sel], campana: '', pct: pctSug })} className="btn-primary text-sm">Agregar a una campaña…</button>
-            <button onClick={() => setSel(new Set())} className="text-xs underline text-neutral-500">Quitar selección</button>
+            <button onClick={() => setSel(new Set())} className="text-xs underline text-texto-tenue">Quitar selección</button>
           </div>
         )}
 
         {filtro === 'doble' && (
-          <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
+          <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto-fuerte">
             Publicaciones con <b>más del doble</b> de tu descuento habitual (el que más se repite en esa cuenta)
             ({Object.entries(minPorCuenta).map(([con, m]) => `${cuentas.find(c => c.id === Number(con))?.nombre ?? con}: habitual ${pct(m)} → marca desde ${pct(m * DOBLE)}`).join(' · ') || 'sin promociones'}).
             Usa «Ver sus promos» para ver en cuáles está cada una y quitar las que no correspondan.
@@ -635,10 +635,10 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
           </p>
         )}
         {lista.length === 0 ? <EmptyState message="Nada con este filtro." /> : (
-          <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-linea bg-tarjeta">
             {/* Celular (20-11): cada fila se apila como tarjeta (las mismas celdas, con su nombre); en la computadora, la tabla. */}
             {seleccionables.length > 0 && (
-              <label className="md:hidden flex items-center gap-2 border-b border-neutral-100 bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
+              <label className="md:hidden flex items-center gap-2 border-b border-linea-suave bg-suave px-3 py-2 text-xs text-texto-suave">
                 <input type="checkbox" className="h-4 w-4" checked={todasVisibles} onChange={() => setSel(s => {
                   const n = new Set(s)
                   for (const v of seleccionables) { if (todasVisibles) n.delete(clave(v)); else n.add(clave(v)) }
@@ -648,7 +648,7 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
               </label>
             )}
             <table className="w-full text-sm max-md:block">
-              <thead className="bg-neutral-50 text-xs text-neutral-500 max-md:hidden">
+              <thead className="bg-suave text-xs text-texto-tenue max-md:hidden">
                 <tr>
                   <th className="px-3 py-2 w-8">
                     <input type="checkbox" checked={todasVisibles} onChange={() => setSel(s => {
@@ -672,90 +672,90 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
                   const k = clave(v)
                   const yaEn = enCampElegida(v)
                   return (
-                    <tr key={k} className={`border-t border-neutral-100 align-top max-md:grid max-md:grid-cols-2 max-md:gap-x-3 max-md:px-1 max-md:py-2 ${sel.has(k) ? 'bg-emerald-50/60' : ''}`}>
+                    <tr key={k} className={`border-t border-linea-suave align-top max-md:grid max-md:grid-cols-2 max-md:gap-x-3 max-md:px-1 max-md:py-2 ${sel.has(k) ? 'bg-bien-fondo/60' : ''}`}>
                       <td className="px-3 py-2 text-center max-md:hidden">
                         {yaEn
-                          ? <span className="text-emerald-600" title={`Ya está en «${campElegida!.nombre}»`}>✓</span>
+                          ? <span className="text-bien-texto-suave" title={`Ya está en «${campElegida!.nombre}»`}>✓</span>
                           : <input type="checkbox" checked={sel.has(k)} onChange={() => toggle(k)} />}
                       </td>
                       <td className="px-3 py-2 max-w-[340px] max-md:col-span-2 max-md:max-w-none max-md:px-2">
                         <div className="flex gap-2.5">
                         <span className="md:hidden shrink-0 pt-1">
                           {yaEn
-                            ? <span className="text-emerald-600" title={`Ya está en «${campElegida!.nombre}»`}>✓</span>
+                            ? <span className="text-bien-texto-suave" title={`Ya está en «${campElegida!.nombre}»`}>✓</span>
                             : <input type="checkbox" className="h-4 w-4" checked={sel.has(k)} onChange={() => toggle(k)} aria-label="Marcar" />}
                         </span>
                         <Miniatura src={v.foto} />
                         <div className="min-w-0">
-                        <a href={urlML(v.id)} target="_blank" rel="noreferrer" className="text-neutral-900 hover:underline line-clamp-2">{v.titulo}</a>
+                        <a href={urlML(v.id)} target="_blank" rel="noreferrer" className="text-texto-fuerte hover:underline line-clamp-2">{v.titulo}</a>
                         {campElegida && (yaEn
-                          ? <div className="text-[11px] font-medium text-emerald-700">✓ Ya en {campElegida.nombre}{yaEn.precio != null ? ` a ${usd(yaEn.precio)}` : ''}</div>
-                          : <div className="text-[11px] font-medium text-sky-700">Puede entrar a {campElegida.nombre}</div>)}
-                        <div className="text-[11px] text-neutral-400">{v.id} · {v.cuenta}{v.producto ? ` · ${v.producto}` : ''}</div>
+                          ? <div className="text-[11px] font-medium text-bien-texto">✓ Ya en {campElegida.nombre}{yaEn.precio != null ? ` a ${usd(yaEn.precio)}` : ''}</div>
+                          : <div className="text-[11px] font-medium text-info-texto">Puede entrar a {campElegida.nombre}</div>)}
+                        <div className="text-[11px] text-texto-apagado">{v.id} · {v.cuenta}{v.producto ? ` · ${v.producto}` : ''}</div>
                         </div>
                         </div>
                       </td>
                       <td className="px-3 py-2 text-right whitespace-nowrap max-md:px-2 max-md:py-1 max-md:text-left max-md:text-xs">
-                        <span className="md:hidden text-neutral-400">Peso: </span>
-                        {v.peso != null ? <>{v.peso.toLocaleString('de-DE')} kg<div className="text-[11px] text-neutral-400">{v.pesoFuente === 'portal' ? 'portal' : 'producto'}</div></> : <span className="text-neutral-400">—</span>}
+                        <span className="md:hidden text-texto-apagado">Peso: </span>
+                        {v.peso != null ? <>{v.peso.toLocaleString('de-DE')} kg<div className="text-[11px] text-texto-apagado">{v.pesoFuente === 'portal' ? 'portal' : 'producto'}</div></> : <span className="text-texto-apagado">—</span>}
                       </td>
-                      <td className="px-3 py-2 text-right whitespace-nowrap max-md:px-2 max-md:py-1 max-md:text-left max-md:text-xs"><span className="md:hidden text-neutral-400">Publicado: </span>{usd(v.precio)}</td>
+                      <td className="px-3 py-2 text-right whitespace-nowrap max-md:px-2 max-md:py-1 max-md:text-left max-md:text-xs"><span className="md:hidden text-texto-apagado">Publicado: </span>{usd(v.precio)}</td>
                       <td className="px-3 py-2 text-xs max-md:col-span-2 max-md:px-2 max-md:py-1">
-                        <div className="md:hidden text-[11px] text-neutral-400">En promoción</div>
+                        <div className="md:hidden text-[11px] text-texto-apagado">En promoción</div>
                         {v.enPromo ? <>
-                          <div className="font-medium text-neutral-900">{usd(v.actual)} <span className={v.exceso ? 'font-bold text-red-700' : 'text-emerald-700'}>−{pct(v.descuento)}</span></div>
-                          {v.exceso && <div className="mt-0.5 inline-block rounded bg-red-100 px-1.5 py-0.5 text-[11px] font-semibold text-red-800" title="Más del doble del descuento habitual de esta cuenta">⚠ {textoExceso(v.exceso)}</div>}
-                          <div className="text-neutral-500">{v.enPromo.nombre}</div>
+                          <div className="font-medium text-texto-fuerte">{usd(v.actual)} <span className={v.exceso ? 'font-bold text-problema-texto' : 'text-bien-texto'}>−{pct(v.descuento)}</span></div>
+                          {v.exceso && <div className="mt-0.5 inline-block rounded bg-problema-fondo-fuerte px-1.5 py-0.5 text-[11px] font-semibold text-problema-texto-medio" title="Más del doble del descuento habitual de esta cuenta">⚠ {textoExceso(v.exceso)}</div>}
+                          <div className="text-texto-tenue">{v.enPromo.nombre}</div>
                           {v.promos.filter(p => p.estado === 'started' && p.campana !== v.enPromo!.campana).map(p => (
-                            <div key={p.campana} className="text-neutral-400" title="Guardada: se aplica cuando termine la más baja">
+                            <div key={p.campana} className="text-texto-apagado" title="Guardada: se aplica cuando termine la más baja">
                               también: {p.nombre} {usd(p.precio)} (en espera)
                             </div>
                           ))}
-                          {v.quitaEnvio && <div className="mt-0.5 text-red-700 font-medium">⚠ La promo le quita el envío gratis</div>}
-                          {!v.quitaEnvio && v.hueco && <div className="mt-0.5 text-red-700 font-medium">⚠ {textoHueco(v.hueco)}</div>}
-                          {v.quitaZoom && <div className="mt-0.5 text-amber-800 font-medium">⚠ La promo le quita ZOOM (sigue gratis por TEALCA)</div>}
+                          {v.quitaEnvio && <div className="mt-0.5 text-problema-texto font-medium">⚠ La promo le quita el envío gratis</div>}
+                          {!v.quitaEnvio && v.hueco && <div className="mt-0.5 text-problema-texto font-medium">⚠ {textoHueco(v.hueco)}</div>}
+                          {v.quitaZoom && <div className="mt-0.5 text-atencion-texto-medio font-medium">⚠ La promo le quita ZOOM (sigue gratis por TEALCA)</div>}
                           {/* Botón chico con borde (antes un enlace gris que se confundía con texto, 2026-10-17). */}
                           <button onClick={() => sacar(v, v.enPromo!)} disabled={!!busy}
-                            className="mt-1 inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-neutral-300 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-700 shadow-sm transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-50">
+                            className="mt-1 inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-linea-control bg-tarjeta px-2 py-0.5 text-[11px] font-medium text-texto-medio shadow-sm transition-colors hover:border-problema-linea-media hover:bg-problema-fondo hover:text-problema-texto disabled:opacity-50">
                             {busy === `sacar-${k}` ? 'Quitando…' : '✕ Quitar promo'}
                           </button>
                           <button onClick={() => setVerPromos(k)}
-                            className="mt-1 ml-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-neutral-300 bg-white px-2 py-0.5 text-[11px] font-medium text-neutral-700 shadow-sm hover:bg-neutral-50">
+                            className="mt-1 ml-1.5 inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-linea-control bg-tarjeta px-2 py-0.5 text-[11px] font-medium text-texto-medio shadow-sm hover:bg-suave">
                             Ver sus promos ({v.promos.filter(p => p.estado === 'started').length + v.programadas.length})
                           </button>
-                        </> : (!v.programadas.length && <span className="text-neutral-400">—</span>)}
+                        </> : (!v.programadas.length && <span className="text-texto-apagado">—</span>)}
                         {v.programadas.map(p => (
-                          <div key={p.nombre} className="mt-1 text-sky-800">⏱ {p.nombre}: {usd(p.precio)} desde {fecha(p.inicio)}</div>
+                          <div key={p.nombre} className="mt-1 text-info-texto-medio">⏱ {p.nombre}: {usd(p.precio)} desde {fecha(p.inicio)}</div>
                         ))}
                       </td>
                       <td className="px-3 py-2 text-xs max-md:px-2 max-md:py-1">
-                        <div className="md:hidden text-[11px] text-neutral-400">Puede entrar</div>
+                        <div className="md:hidden text-[11px] text-texto-apagado">Puede entrar</div>
                         {v.candidatas.length ? v.candidatas.map(p => (
-                          <div key={p.campana}>{p.nombre}{p.minimo != null && <span className="text-neutral-400"> · desde {usd(p.minimo)}</span>}</div>
-                        )) : <span className="text-neutral-400">—</span>}
+                          <div key={p.campana}>{p.nombre}{p.minimo != null && <span className="text-texto-apagado"> · desde {usd(p.minimo)}</span>}</div>
+                        )) : <span className="text-texto-apagado">—</span>}
                       </td>
                       <td className="px-3 py-2 text-xs max-md:px-2 max-md:py-1">
-                        <div className="md:hidden text-[11px] text-neutral-400">Envío gratis hoy</div>
+                        <div className="md:hidden text-[11px] text-texto-apagado">Envío gratis hoy</div>
                         <Chip e={v.envio.estado} />
-                        {v.envio.minZoom != null && <div className="text-[11px] text-neutral-400 mt-0.5">mín. ZOOM {usd(v.envio.minZoom)} · TEALCA {usd(v.envio.minTealca)}</div>}
-                        {v.uTealca && <div className="text-[11px] text-emerald-700 mt-0.5">Gratis desde <b>{v.uTealca.unidades} u.</b> ({usd(v.uTealca.total)})</div>}
+                        {v.envio.minZoom != null && <div className="text-[11px] text-texto-apagado mt-0.5">mín. ZOOM {usd(v.envio.minZoom)} · TEALCA {usd(v.envio.minTealca)}</div>}
+                        {v.uTealca && <div className="text-[11px] text-bien-texto mt-0.5">Gratis desde <b>{v.uTealca.unidades} u.</b> ({usd(v.uTealca.total)})</div>}
                         {v.uZoom && (!v.uTealca || v.uZoom.unidades !== v.uTealca.unidades) && (
-                          <div className="text-[11px] text-emerald-700">ZOOM desde <b>{v.uZoom.unidades} u.</b> ({usd(v.uZoom.total)})</div>
+                          <div className="text-[11px] text-bien-texto">ZOOM desde <b>{v.uZoom.unidades} u.</b> ({usd(v.uZoom.total)})</div>
                         )}
                       </td>
-                      <td className={`px-3 py-2 text-xs text-right whitespace-nowrap max-md:px-2 max-md:py-1 max-md:text-left ${v.margen == null ? 'text-neutral-400' : v.margen < 0 ? 'text-red-700 font-medium' : v.margen < margenMin ? 'text-amber-700' : 'text-neutral-800'}`}
+                      <td className={`px-3 py-2 text-xs text-right whitespace-nowrap max-md:px-2 max-md:py-1 max-md:text-left ${v.margen == null ? 'text-texto-apagado' : v.margen < 0 ? 'text-problema-texto font-medium' : v.margen < margenMin ? 'text-atencion-texto' : 'text-texto'}`}
                         title={v.costo == null ? 'Sin costo: la publicación no está vinculada a un producto con costo' : 'Rentabilidad sobre costo al precio actual (lo que te queda ÷ lo que te costó)'}>
-                        <span className="md:hidden font-normal text-neutral-400">Rentabilidad: </span>{v.margen == null ? '—' : pct(v.margen)}
+                        <span className="md:hidden font-normal text-texto-apagado">Rentabilidad: </span>{v.margen == null ? '—' : pct(v.margen)}
                       </td>
                       <td className="px-3 py-2 text-xs whitespace-nowrap max-md:px-2 max-md:py-1 max-md:whitespace-normal">
-                        <div className="md:hidden text-[11px] text-neutral-400">Descuento máximo</div>
+                        <div className="md:hidden text-[11px] text-texto-apagado">Descuento máximo</div>
                         {/* Piso de $2 de ML: se muestra cuando limita más que el envío gratis. */}
                         {(v.topePiso == null || v.topePiso < (v.topeTealca ?? 100)) && (
-                          <div className="text-sky-700">{v.topePiso == null || v.topePiso <= 0 ? 'no entra a promos (≤ $2)' : <>piso $2: hasta <b>{pct(v.topePiso)}</b></>}</div>
+                          <div className="text-info-texto">{v.topePiso == null || v.topePiso <= 0 ? 'no entra a promos (≤ $2)' : <>piso $2: hasta <b>{pct(v.topePiso)}</b></>}</div>
                         )}
-                        {v.envio.estado === 'sin_peso' ? <span className="text-neutral-400">falta el peso</span> : <>
-                          <div>{v.topeAmbas != null ? <>ambas hasta <b>{pct(v.topeAmbas)}</b></> : <span className="text-neutral-400">ZOOM no llega</span>}</div>
-                          <div>{v.topeTealca != null ? <>TEALCA hasta <b>{pct(v.topeTealca)}</b></> : <span className="text-neutral-400">TEALCA no llega</span>}</div>
+                        {v.envio.estado === 'sin_peso' ? <span className="text-texto-apagado">falta el peso</span> : <>
+                          <div>{v.topeAmbas != null ? <>ambas hasta <b>{pct(v.topeAmbas)}</b></> : <span className="text-texto-apagado">ZOOM no llega</span>}</div>
+                          <div>{v.topeTealca != null ? <>TEALCA hasta <b>{pct(v.topeTealca)}</b></> : <span className="text-texto-apagado">TEALCA no llega</span>}</div>
                         </>}
                       </td>
                     </tr>
@@ -768,7 +768,7 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
         )}
 
         <Historial historial={historial} />
-        <p className="text-xs text-neutral-400">
+        <p className="text-xs text-texto-apagado">
           Rentabilidad: lo que te queda al precio de la promoción (después de la comisión, el envío y la pérdida por cambio) ÷ lo que te costó el producto, como en Productos.
           «Desde N u.»: el cliente que compra esa cantidad llega al envío gratis (contando que el paquete pesa más).
         </p>
@@ -783,39 +783,39 @@ export default function PromocionesClient({ filas, campanas: campanasBase, venci
               <div className="flex items-center gap-3">
                 <Miniatura src={v.foto} grande />
                 <div className="min-w-0">
-                  <div className="font-medium text-neutral-900 line-clamp-2">{v.titulo}</div>
-                  <div className="text-xs text-neutral-500">{v.id} · {v.cuenta} · publicado {usd(v.precio)}</div>
+                  <div className="font-medium text-texto-fuerte line-clamp-2">{v.titulo}</div>
+                  <div className="text-xs text-texto-tenue">{v.id} · {v.cuenta} · publicado {usd(v.precio)}</div>
                 </div>
               </div>
-              {activas.length === 0 && !v.programadas.length && <p className="text-neutral-500">No está en ninguna promoción.</p>}
-              <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200">
+              {activas.length === 0 && !v.programadas.length && <p className="text-texto-tenue">No está en ninguna promoción.</p>}
+              <ul className="divide-y divide-linea-suave rounded-lg border border-linea">
                 {activas.map((p, i) => {
                   const d = p.precio != null ? pctReal(v.precio, p.precio) : 0
                   const ex = excesoDescuento(d, minPorCuenta[v.conexionId])
                   const camp = campanas.find(c => c.conexionId === v.conexionId && c.id === p.campana)
                   return (
-                    <li key={p.campana} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 ${ex ? 'bg-red-50' : ''}`}>
+                    <li key={p.campana} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 ${ex ? 'bg-problema-fondo' : ''}`}>
                       <div className="min-w-0 flex-1">
-                        <div className="font-medium text-neutral-900">{p.nombre}
-                          <span className="ml-1.5 text-xs font-normal text-neutral-400">{camp?.tipo === 'SELLER_CAMPAIGN' ? 'propia' : 'de ML'}</span></div>
-                        <div className="text-xs text-neutral-500">
-                          {usd(p.precio)} · <span className={ex ? 'font-bold text-red-700' : 'text-emerald-700'}>−{pct(d)}</span>
-                          {' · '}{i === 0 ? <b className="text-neutral-700">la que cobra hoy</b> : 'en espera (se aplica si termina la más baja)'}
+                        <div className="font-medium text-texto-fuerte">{p.nombre}
+                          <span className="ml-1.5 text-xs font-normal text-texto-apagado">{camp?.tipo === 'SELLER_CAMPAIGN' ? 'propia' : 'de ML'}</span></div>
+                        <div className="text-xs text-texto-tenue">
+                          {usd(p.precio)} · <span className={ex ? 'font-bold text-problema-texto' : 'text-bien-texto'}>−{pct(d)}</span>
+                          {' · '}{i === 0 ? <b className="text-texto-medio">la que cobra hoy</b> : 'en espera (se aplica si termina la más baja)'}
                         </div>
-                        {ex && <div className="text-[11px] font-semibold text-red-800">⚠ {textoExceso(ex)}</div>}
+                        {ex && <div className="text-[11px] font-semibold text-problema-texto-medio">⚠ {textoExceso(ex)}</div>}
                       </div>
                       <button onClick={async () => { await sacar(v, p); setVerPromos(null) }} disabled={!!busy}
-                        className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-50">
+                        className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-linea-control bg-tarjeta px-2.5 py-1 text-xs font-medium text-texto-medio hover:border-problema-linea-media hover:bg-problema-fondo hover:text-problema-texto disabled:opacity-50">
                         {busy === `sacar-${verPromos}` ? 'Quitando…' : '✕ Quitar de esta'}
                       </button>
                     </li>
                   )
                 })}
                 {v.programadas.map(p => (
-                  <li key={p.nombre} className="px-3 py-2 text-sky-800">⏱ {p.nombre}: {usd(p.precio)} desde {fecha(p.inicio)} <span className="text-xs text-neutral-400">(programada)</span></li>
+                  <li key={p.nombre} className="px-3 py-2 text-info-texto-medio">⏱ {p.nombre}: {usd(p.precio)} desde {fecha(p.inicio)} <span className="text-xs text-texto-apagado">(programada)</span></li>
                 ))}
               </ul>
-              <p className="text-xs text-neutral-500">Si está en varias, MercadoLibre cobra la más baja y las otras quedan en espera. Al quitar una, vuelve a la siguiente (o a su precio publicado).</p>
+              <p className="text-xs text-texto-tenue">Si está en varias, MercadoLibre cobra la más baja y las otras quedan en espera. Al quitar una, vuelve a la siguiente (o a su precio publicado).</p>
             </div>
           </Ventana>
         )
@@ -1063,25 +1063,25 @@ function AgregarModal({ minPorCuenta, modal, setModal, filas, campanas, margenA,
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={cerrar}>
-      <div className="bg-white rounded-xl w-full max-w-4xl max-h-[90vh] overflow-auto p-4 space-y-3" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-velo/40 flex items-center justify-center p-4" onClick={cerrar}>
+      <div className="bg-tarjeta rounded-xl w-full max-w-4xl max-h-[90vh] overflow-auto p-4 space-y-3" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold">Agregar a una campaña · vista previa</h2>
-          <button onClick={cerrar} title={enviando ? 'Sigue en segundo plano' : undefined} className="text-neutral-500 text-sm">Cerrar ✕</button>
+          <button onClick={cerrar} title={enviando ? 'Sigue en segundo plano' : undefined} className="text-texto-tenue text-sm">Cerrar ✕</button>
         </div>
         {hechas.length > 0 && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+          <div className="rounded-lg border border-bien-linea bg-bien-fondo px-3 py-2 text-sm text-bien-texto-fuerte">
             <div>✓ {hechas.map(h => `«${h.nombre}»: ${h.ok} agregada${h.ok === 1 ? '' : 's'}${h.mal ? ` (${h.mal} no entr${h.mal === 1 ? 'ó' : 'aron'})` : ''}`).join(' · ')}</div>
             {!modal.campana && <div className="mt-0.5 text-xs">¿Agregar también a otra campaña? Elígela abajo. Si no, toca <b>Terminar</b>. Si quedan en varias, MercadoLibre cobra la más baja y las otras esperan.</div>}
           </div>
         )}
         <>
           {mezcla && (
-            <p className="text-xs text-neutral-500">Elegiste publicaciones de {conexiones.length} cuentas: cada una entra a la campaña de <b>su</b> cuenta que se llama igual
+            <p className="text-xs text-texto-tenue">Elegiste publicaciones de {conexiones.length} cuentas: cada una entra a la campaña de <b>su</b> cuenta que se llama igual
               (créala «en 2 cuentas» para que tenga el mismo nombre).</p>
           )}
           <div className="flex flex-wrap items-end gap-3 text-sm">
-            <label className="space-y-1"><span className="block text-xs text-neutral-500">Campaña</span>
+            <label className="space-y-1"><span className="block text-xs text-texto-tenue">Campaña</span>
               <select value={modal.campana} disabled={enviando} onChange={e => {
                 const c = campanas.find(x => `${x.conexionId}|${x.id}` === e.target.value)
                 if (hayResultados && camp) {   // lo de la campaña anterior queda anotado arriba
@@ -1091,46 +1091,46 @@ function AgregarModal({ minPorCuenta, modal, setModal, filas, campanas, margenA,
                   setResultados({}); setReintento({}); setConPierden(false)
                 }
                 setModal({ ...modal, campana: e.target.value, pct: c?.pctDefecto ?? modal.pct })
-              }} className={`border rounded-lg px-2 py-1.5 min-w-[240px] ${hechas.length && !modal.campana ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-neutral-300'}`}>
+              }} className={`border rounded-lg px-2 py-1.5 min-w-[240px] ${hechas.length && !modal.campana ? 'border-bien-vivo ring-2 ring-bien-linea' : 'border-linea-control'}`}>
                 <option value="">{hechas.length ? 'Elegir otra campaña…' : 'Elegir…'}</option>
                 {opciones.map(({ c, n, cuentas }) => <option key={`${c.conexionId}|${c.id}`} value={`${c.conexionId}|${c.id}`}>{c.nombre} {c.tipo === 'SELLER_CAMPAIGN' ? '(propia)' : '(de ML)'}{mezcla ? ` · ${cuentas.join(' + ')}` : ''} · {n} de {filas.length}</option>)}
               </select>
             </label>
             {!opciones.length && (
-              <span className="text-xs text-amber-800 pb-2">Ya están en todas las campañas disponibles, o MercadoLibre no les ofrece ninguna.</span>
+              <span className="text-xs text-atencion-texto-medio pb-2">Ya están en todas las campañas disponibles, o MercadoLibre no les ofrece ninguna.</span>
             )}
             {conSugeridoML ? (
-              <span className="pb-2 text-xs text-neutral-700">Precio <b>sugerido por MercadoLibre</b> en cada producto ·{' '}
-                <button type="button" onClick={() => setUsarML(false)} disabled={enviando} className="text-sky-700 hover:underline">Usar mi propio %</button>
+              <span className="pb-2 text-xs text-texto-medio">Precio <b>sugerido por MercadoLibre</b> en cada producto ·{' '}
+                <button type="button" onClick={() => setUsarML(false)} disabled={enviando} className="text-info-texto hover:underline">Usar mi propio %</button>
               </span>
             ) : (
-              <label className="space-y-1"><span className="block text-xs text-neutral-500">Descuento</span>
+              <label className="space-y-1"><span className="block text-xs text-texto-tenue">Descuento</span>
                 <span className="flex items-center gap-1">
                   <input type="number" min={1} max={80} value={modal.pct} onChange={e => setModal({ ...modal, pct: Math.max(1, Math.min(80, Number(e.target.value) || 1)) })}
-                    className="w-16 border border-neutral-300 rounded-lg px-2 py-1.5 text-right" />%
+                    className="w-16 border border-linea-control rounded-lg px-2 py-1.5 text-right" />%
                   {camp?.pctML && !propia && (
-                    <button type="button" onClick={() => setUsarML(true)} disabled={enviando} className="ml-2 text-xs text-sky-700 hover:underline">Volver al sugerido de ML</button>
+                    <button type="button" onClick={() => setUsarML(true)} disabled={enviando} className="ml-2 text-xs text-info-texto hover:underline">Volver al sugerido de ML</button>
                   )}
                 </span>
               </label>
             )}
-            <span className="text-xs text-neutral-500 pb-2">
+            <span className="text-xs text-texto-tenue pb-2">
               {camp ? `${validas.length} de ${filas.length} se pueden agregar` : 'Elige la campaña'}
             </span>
           </div>
           {enviando && avance && (
-            <div className="sticky top-0 z-10 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
+            <div className="sticky top-0 z-10 rounded-lg border border-info-linea bg-info-fondo px-3 py-2 text-sm text-info-texto-fuerte">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>Agregando a «{camp?.nombre}»: <b>{avance.hechas} de {avance.total}</b>. Puedes <b>cerrar esta ventana</b>: sigue en segundo plano.</span>
-                <span className="text-xs text-sky-700">≈ {Math.max(1, Math.ceil((avance.total - avance.hechas) / 60))} min</span>
+                <span className="text-xs text-info-texto">≈ {Math.max(1, Math.ceil((avance.total - avance.hechas) / 60))} min</span>
               </div>
-              <div className="mt-1.5 h-1.5 rounded-full bg-sky-100 overflow-hidden">
-                <div className="h-full bg-sky-600 transition-all" style={{ width: `${Math.round(avance.hechas / Math.max(1, avance.total) * 100)}%` }} />
+              <div className="mt-1.5 h-1.5 rounded-full bg-info-fondo-fuerte overflow-hidden">
+                <div className="h-full bg-info-solido transition-all" style={{ width: `${Math.round(avance.hechas / Math.max(1, avance.total) * 100)}%` }} />
               </div>
             </div>
           )}
           {camp && !conSugeridoML && filasPrev.some(x => (x.ajustada || x.sinGratis) && !resultados[x.f.id]) && (
-            <div className={`rounded-lg border px-3 py-2 text-xs flex flex-wrap items-center gap-x-3 gap-y-1 ${conPierden ? 'bg-red-50 border-red-200 text-red-800' : 'bg-emerald-50 border-emerald-200 text-emerald-900'}`}>
+            <div className={`rounded-lg border px-3 py-2 text-xs flex flex-wrap items-center gap-x-3 gap-y-1 ${conPierden ? 'bg-problema-fondo border-problema-linea text-problema-texto-medio' : 'bg-bien-fondo border-bien-linea text-bien-texto-fuerte'}`}>
               {conPierden
                 ? <span>Con <b>{modal.pct}%</b>, <b>{filasPrev.filter(x => x.sinGratis && !resultados[x.f.id]).length}</b> quedan SIN envío gratis (cobro a destino).</span>
                 : <span><b>{filasPrev.filter(x => x.ajustada && !resultados[x.f.id]).length}</b> se ajustan solas al máximo descuento que aguantan sin perder el envío gratis
@@ -1142,7 +1142,7 @@ function AgregarModal({ minPorCuenta, modal, setModal, filas, campanas, margenA,
             </div>
           )}
           {camp && filasPrev.some(x => x.pierdeZoom && !x.motivo && !resultados[x.f.id]) && (
-            <div className="rounded-lg bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-900">
+            <div className="rounded-lg bg-atencion-fondo border border-atencion-linea-media px-3 py-2 text-xs text-atencion-texto-fuerte">
               ⚠ {conSugeridoML ? 'Con el sugerido de ML' : <>Con <b>{modal.pct}%</b></>}, <b>{filasPrev.filter(x => x.pierdeZoom && !x.motivo && !resultados[x.f.id]).length}</b> pierden ZOOM y
               quedan con envío gratis <b>solo por TEALCA</b>. Se agregan, y mientras dure la promoción Preguntas y Mensajes lo muestran así para responder bien.
             </div>
@@ -1151,7 +1151,7 @@ function AgregarModal({ minPorCuenta, modal, setModal, filas, campanas, margenA,
             const d = filasPrev.filter(x => x.exceso && !resultados[x.f.id])
             const peor = d.reduce((a, b) => (b.exceso!.mas > a.exceso!.mas ? b : a))
             return (
-              <div className="rounded-lg border-2 border-red-400 bg-red-50 px-3 py-2.5 text-sm text-red-900">
+              <div className="rounded-lg border-2 border-problema-linea-fuerte bg-problema-fondo px-3 py-2.5 text-sm text-problema-texto-fuerte">
                 <div className="text-base font-bold">⚠ Ojo: más del doble de descuento</div>
                 <div className="mt-0.5"><b>{d.length}</b> publicaci{d.length === 1 ? 'ón quedaría' : 'ones quedarían'} con más del doble del descuento
                   habitual de tus promociones. Ej.: habitual <b>{pct(peor.exceso!.ref)}</b> → esta <b>{pct(peor.exceso!.nuevo)}</b> (+{peor.exceso!.mas}%).
@@ -1160,13 +1160,13 @@ function AgregarModal({ minPorCuenta, modal, setModal, filas, campanas, margenA,
             )
           })()}
           {sinEmpezar && (
-            <p className="rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 text-xs text-sky-900">
+            <p className="rounded-lg bg-info-fondo border border-info-linea px-3 py-2 text-xs text-info-texto-fuerte">
               Esta campaña empieza el <b>{fecha(camp!.inicio)}</b>: las publicaciones quedan <b>programadas</b> y el precio se activa solo ese día.
             </p>
           )}
-          <div className="overflow-x-auto border border-neutral-200 rounded-lg">
+          <div className="overflow-x-auto border border-linea rounded-lg">
             <table className="w-full text-xs">
-              <thead className="bg-neutral-50 text-neutral-500">
+              <thead className="bg-suave text-texto-tenue">
                 <tr>
                   <th className="px-2 py-1.5 text-left">Publicación</th><th className="px-2 py-1.5 text-right">Publicado</th>
                   <th className="px-2 py-1.5 text-right">Nuevo</th><th className="px-2 py-1.5 text-left">Envío gratis</th>
@@ -1176,46 +1176,46 @@ function AgregarModal({ minPorCuenta, modal, setModal, filas, campanas, margenA,
               </thead>
               <tbody>
                 {filasPrev.map(x => (
-                  <tr key={x.f.id} className={`border-t border-neutral-100 ${x.motivo ? 'opacity-50' : ''} ${x.exceso && !resultados[x.f.id] ? 'bg-red-50' : ''}`}>
+                  <tr key={x.f.id} className={`border-t border-linea-suave ${x.motivo ? 'opacity-50' : ''} ${x.exceso && !resultados[x.f.id] ? 'bg-problema-fondo' : ''}`}>
                     <td className="px-2 py-1.5 max-w-[40vw] sm:max-w-[260px] truncate" title={x.f.titulo}>{x.f.titulo}
-                      {mezcla && <span className="block text-[11px] text-neutral-400">{x.f.cuenta}</span>}</td>
+                      {mezcla && <span className="block text-[11px] text-texto-apagado">{x.f.cuenta}</span>}</td>
                     <td className="px-2 py-1.5 text-right">{usd(x.f.precio)}</td>
                     <td className="px-2 py-1.5 text-right font-medium">{usd(x.precio)}
-                      {x.ajustada && <span className="block text-[11px] font-normal text-emerald-700" title="Máximo descuento sin perder el envío gratis">máx. seguro · −{pct(pctReal(x.f.precio, x.precio))}</span>}
-                      {x.sugML && <span className="block text-[11px] font-normal text-yellow-800">−{pct(pctReal(x.f.precio, x.precio))} · sugerido ML</span>}
-                      {x.enPiso && <span className="block text-[11px] font-normal text-sky-700" title={`ML no deja bajar de $${PISO_ML}: queda en el piso`}>piso $2 · −{pct(pctReal(x.f.precio, x.precio))}</span>}
-                      {x.exceso && <span className="block text-[11px] font-bold text-red-700">⚠ −{pct(x.exceso.nuevo)} · habitual {pct(x.exceso.ref)} (+{x.exceso.mas}%)</span>}
+                      {x.ajustada && <span className="block text-[11px] font-normal text-bien-texto" title="Máximo descuento sin perder el envío gratis">máx. seguro · −{pct(pctReal(x.f.precio, x.precio))}</span>}
+                      {x.sugML && <span className="block text-[11px] font-normal text-resaltado-texto-medio">−{pct(pctReal(x.f.precio, x.precio))} · sugerido ML</span>}
+                      {x.enPiso && <span className="block text-[11px] font-normal text-info-texto" title={`ML no deja bajar de $${PISO_ML}: queda en el piso`}>piso $2 · −{pct(pctReal(x.f.precio, x.precio))}</span>}
+                      {x.exceso && <span className="block text-[11px] font-bold text-problema-texto">⚠ −{pct(x.exceso.nuevo)} · habitual {pct(x.exceso.ref)} (+{x.exceso.mas}%)</span>}
                     </td>
                     <td className="px-2 py-1.5">
-                      {x.pierde ? <span className={x.sinGratis ? 'text-red-700' : 'text-amber-800'}>{ENVIO[x.f.envioBase.estado].t} → <b>{ENVIO[x.despues.estado].t}</b></span> : <Chip e={x.despues.estado} />}
-                      {x.unidades && <span className="text-emerald-700"> · gratis desde {x.unidades.unidades} u.</span>}
+                      {x.pierde ? <span className={x.sinGratis ? 'text-problema-texto' : 'text-atencion-texto-medio'}>{ENVIO[x.f.envioBase.estado].t} → <b>{ENVIO[x.despues.estado].t}</b></span> : <Chip e={x.despues.estado} />}
+                      {x.unidades && <span className="text-bien-texto"> · gratis desde {x.unidades.unidades} u.</span>}
                     </td>
-                    <td className={`px-2 py-1.5 text-right ${x.margen == null ? 'text-neutral-400' : x.margen < 0 ? 'text-red-700 font-medium' : x.margen < margenMin ? 'text-amber-700' : ''}`}>
+                    <td className={`px-2 py-1.5 text-right ${x.margen == null ? 'text-texto-apagado' : x.margen < 0 ? 'text-problema-texto font-medium' : x.margen < margenMin ? 'text-atencion-texto' : ''}`}>
                       {x.margen == null ? '—' : pct(x.margen)}
                     </td>
-                    <td className="px-2 py-1.5 text-neutral-500">
-                      {enviando && enCola.has(x.f.id) && !resultados[x.f.id] ? <span className="text-sky-700">⏳ en cola…</span>
-                        : resultados[x.f.id]?.ok && resultados[x.f.id].porConfirmar ? <span className="text-amber-700">{enviando ? '⏳ ML lo está procesando, comprobando…' : 'ML lo aceptó pero todavía no lo muestra. Revisa en unos minutos con ↻ Actualizar (arriba) antes de reintentar.'}</span>
-                        : resultados[x.f.id]?.ok ? <span className="text-emerald-700">✓ En la campaña a {usd(resultados[x.f.id].precio)}
-                          {resultados[x.f.id].manda != null && <span className="block text-amber-700">Hoy manda otra promoción más baja ({usd(resultados[x.f.id].manda)}): esta se aplica cuando aquella termine.</span>}</span>
-                        : resultados[x.f.id] ? <span className="text-red-700">{resultados[x.f.id].error}
+                    <td className="px-2 py-1.5 text-texto-tenue">
+                      {enviando && enCola.has(x.f.id) && !resultados[x.f.id] ? <span className="text-info-texto">⏳ en cola…</span>
+                        : resultados[x.f.id]?.ok && resultados[x.f.id].porConfirmar ? <span className="text-atencion-texto">{enviando ? '⏳ ML lo está procesando, comprobando…' : 'ML lo aceptó pero todavía no lo muestra. Revisa en unos minutos con ↻ Actualizar (arriba) antes de reintentar.'}</span>
+                        : resultados[x.f.id]?.ok ? <span className="text-bien-texto">✓ En la campaña a {usd(resultados[x.f.id].precio)}
+                          {resultados[x.f.id].manda != null && <span className="block text-atencion-texto">Hoy manda otra promoción más baja ({usd(resultados[x.f.id].manda)}): esta se aplica cuando aquella termine.</span>}</span>
+                        : resultados[x.f.id] ? <span className="text-problema-texto">{resultados[x.f.id].error}
                           {resultados[x.f.id].noCreible && (
-                            <span className="mt-1 flex items-center gap-1 text-neutral-700">
+                            <span className="mt-1 flex items-center gap-1 text-texto-medio">
                               Reintentar con
                               <input type="number" min={1} max={80} value={reintento[x.f.id] ?? Math.min(80, modal.pct + 5)}
                                 onChange={e => setReintento({ ...reintento, [x.f.id]: Math.max(1, Math.min(80, Number(e.target.value) || 1)) })}
-                                className="w-12 border border-neutral-300 rounded px-1 py-0.5 text-right" />%
-                              <span className="text-neutral-500">({usd(precioConPiso(x.f.precio, reintento[x.f.id] ?? Math.min(80, modal.pct + 5)))})</span>
+                                className="w-12 border border-linea-control rounded px-1 py-0.5 text-right" />%
+                              <span className="text-texto-tenue">({usd(precioConPiso(x.f.precio, reintento[x.f.id] ?? Math.min(80, modal.pct + 5)))})</span>
                               <button onClick={() => reintentar(x.f)} disabled={enviando} className="btn-secondary text-[11px] px-2 py-0.5">Reintentar</button>
                             </span>
                           )}</span>
                         : <>{x.motivo ?? (x.cambio ? `${usd(x.antes)} → ${usd(x.precio)}` : x.otra ? <span title={`También en «${x.otra.nombre}»: ML cobra la más baja`}>+ otra promo: {x.otra.precio != null ? usd(x.otra.precio) : `«${x.otra.nombre}» (recién)`}</span> : '')}
-                          {x.advertencia && <span className={`block font-medium ${x.ajustada ? 'text-emerald-700' : x.sinGratis ? 'text-red-700' : x.pierdeZoom ? 'text-amber-800' : 'text-neutral-500'}`}>{x.advertencia}</span>}</>}
+                          {x.advertencia && <span className={`block font-medium ${x.ajustada ? 'text-bien-texto' : x.sinGratis ? 'text-problema-texto' : x.pierdeZoom ? 'text-atencion-texto-medio' : 'text-texto-tenue'}`}>{x.advertencia}</span>}</>}
                     </td>
                     <td className="px-2 py-1.5 text-center">
                       {!resultados[x.f.id] && (
                         <button onClick={() => setModal({ ...modal, claves: modal.claves.filter(k => k !== `${x.f.conexionId}|${x.f.id}`) })}
-                          className="text-neutral-400 hover:text-red-700" title="Quitar de esta lista">✕</button>
+                          className="text-texto-apagado hover:text-problema-texto" title="Quitar de esta lista">✕</button>
                       )}
                     </td>
                   </tr>
@@ -1258,12 +1258,12 @@ function NuevaCampanaModal({ cuentas, conexionInicial, onCerrar, onCreada }: {
     onCreada(f.nombre)
   }
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onCerrar}>
-      <div className="bg-white rounded-xl w-full max-w-md p-4 space-y-3 text-sm" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-velo/40 flex items-center justify-center p-4" onClick={onCerrar}>
+      <div className="bg-tarjeta rounded-xl w-full max-w-md p-4 space-y-3 text-sm" onClick={e => e.stopPropagation()}>
         <h2 className="text-base font-semibold">Nueva campaña propia</h2>
-        <p className="text-xs text-neutral-500">Se crea en MercadoLibre con % flexible: después le agregas publicaciones, cada una con su precio.
+        <p className="text-xs text-texto-tenue">Se crea en MercadoLibre con % flexible: después le agregas publicaciones, cada una con su precio.
           Las publicaciones se pueden agregar <b>cuando la campaña ya empezó</b> (antes ML no las guarda): si empieza hoy, las agregas enseguida.</p>
-        <div className="space-y-1"><span className="text-xs text-neutral-500">Cuentas (se crea la misma en cada una)</span>
+        <div className="space-y-1"><span className="text-xs text-texto-tenue">Cuentas (se crea la misma en cada una)</span>
           <div className="flex flex-wrap gap-3">
             {cuentas.map(c => (
               <label key={c.id} className="flex items-center gap-1.5">
@@ -1274,30 +1274,30 @@ function NuevaCampanaModal({ cuentas, conexionInicial, onCerrar, onCreada }: {
             ))}
           </div>
         </div>
-        <label className="block space-y-1"><span className="text-xs text-neutral-500">Nombre (lo ves tú)</span>
+        <label className="block space-y-1"><span className="text-xs text-texto-tenue">Nombre (lo ves tú)</span>
           <input value={f.nombre} maxLength={60} onChange={e => setF({ ...f, nombre: e.target.value })} placeholder="Quincena noviembre"
-            className="w-full border border-neutral-300 rounded-lg px-2 py-1.5" />
+            className="w-full border border-linea-control rounded-lg px-2 py-1.5" />
         </label>
-        <label className="block space-y-1"><span className="text-xs text-neutral-500">Descuento que vas a ofrecer (se propone solo al agregar publicaciones; lo puedes cambiar en cada una)</span>
+        <label className="block space-y-1"><span className="text-xs text-texto-tenue">Descuento que vas a ofrecer (se propone solo al agregar publicaciones; lo puedes cambiar en cada una)</span>
           <span className="flex items-center gap-1">
             <input type="number" min={1} max={80} value={f.pct || ''} placeholder="15" onChange={e => setF({ ...f, pct: Math.max(0, Math.min(80, Number(e.target.value) || 0)) })}
-              className="w-20 border border-neutral-300 rounded-lg px-2 py-1.5 text-right" />%
+              className="w-20 border border-linea-control rounded-lg px-2 py-1.5 text-right" />%
           </span>
         </label>
         <div className="grid grid-cols-2 gap-3">
-          <label className="space-y-1"><span className="text-xs text-neutral-500">Desde</span>
+          <label className="space-y-1"><span className="text-xs text-texto-tenue">Desde</span>
             <input type="date" value={f.desde} onChange={e => {
               const desde = e.target.value
               const tope = sumarDias(desde, MAX_DIAS_CAMPANA - 1)
               setF({ ...f, desde, hasta: f.hasta < desde ? desde : f.hasta > tope ? tope : f.hasta })
-            }} className="w-full border border-neutral-300 rounded-lg px-2 py-1.5" />
+            }} className="w-full border border-linea-control rounded-lg px-2 py-1.5" />
           </label>
-          <label className="space-y-1"><span className="text-xs text-neutral-500">Hasta</span>
-            <input type="date" value={f.hasta} min={f.desde} max={maxHasta} onChange={e => setF({ ...f, hasta: e.target.value })} className="w-full border border-neutral-300 rounded-lg px-2 py-1.5" />
+          <label className="space-y-1"><span className="text-xs text-texto-tenue">Hasta</span>
+            <input type="date" value={f.hasta} min={f.desde} max={maxHasta} onChange={e => setF({ ...f, hasta: e.target.value })} className="w-full border border-linea-control rounded-lg px-2 py-1.5" />
           </label>
         </div>
-        <p className="text-xs text-neutral-400">MercadoLibre deja que dure como máximo {MAX_DIAS_CAMPANA} días (hasta el {maxHasta.split('-').reverse().slice(0, 2).join('/')}).</p>
-        {error && <p className="text-red-700 text-xs">{error}</p>}
+        <p className="text-xs text-texto-apagado">MercadoLibre deja que dure como máximo {MAX_DIAS_CAMPANA} días (hasta el {maxHasta.split('-').reverse().slice(0, 2).join('/')}).</p>
+        {error && <p className="text-problema-texto text-xs">{error}</p>}
         <div className="flex justify-end gap-2">
           <button onClick={onCerrar} className="btn-ghost text-sm">Cancelar</button>
           <button onClick={crear} disabled={enviando || f.nombre.trim().length < 3 || !f.pct || !f.conexionIds.length || f.hasta > maxHasta} className="btn-primary text-sm">
@@ -1338,26 +1338,26 @@ function RenovarModal({ campana, onCerrar, onCreada }: { campana: CampanaVista; 
     } finally { setEnviando(false) }
   }
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onCerrar}>
-      <div className="bg-white rounded-xl w-full max-w-md p-4 space-y-3 text-sm" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-velo/40 flex items-center justify-center p-4" onClick={onCerrar}>
+      <div className="bg-tarjeta rounded-xl w-full max-w-md p-4 space-y-3 text-sm" onClick={e => e.stopPropagation()}>
         <h2 className="text-base font-semibold">Renovar · {campana.nombre}</h2>
-        <p className="text-xs text-neutral-500">Se crea una campaña nueva <b>desde hoy</b> en {campana.cuentas.join(', ')} y después eliges cuáles de sus publicaciones
+        <p className="text-xs text-texto-tenue">Se crea una campaña nueva <b>desde hoy</b> en {campana.cuentas.join(', ')} y después eliges cuáles de sus publicaciones
           entran (con las mismas protecciones de envío gratis). {campana.estado !== 'finished' && 'La anterior sigue hasta su fecha de fin.'}</p>
-        <label className="block space-y-1"><span className="text-xs text-neutral-500">Nombre</span>
-          <input value={f.nombre} maxLength={60} onChange={e => setF({ ...f, nombre: e.target.value })} className="w-full border border-neutral-300 rounded-lg px-2 py-1.5" />
+        <label className="block space-y-1"><span className="text-xs text-texto-tenue">Nombre</span>
+          <input value={f.nombre} maxLength={60} onChange={e => setF({ ...f, nombre: e.target.value })} className="w-full border border-linea-control rounded-lg px-2 py-1.5" />
         </label>
         <div className="grid grid-cols-2 gap-3">
-          <label className="space-y-1"><span className="text-xs text-neutral-500">Descuento</span>
+          <label className="space-y-1"><span className="text-xs text-texto-tenue">Descuento</span>
             <span className="flex items-center gap-1">
               <input type="number" min={1} max={80} value={f.pct || ''} onChange={e => setF({ ...f, pct: Math.max(0, Math.min(80, Number(e.target.value) || 0)) })}
-                className="w-20 border border-neutral-300 rounded-lg px-2 py-1.5 text-right" />%
+                className="w-20 border border-linea-control rounded-lg px-2 py-1.5 text-right" />%
             </span>
           </label>
-          <label className="space-y-1"><span className="text-xs text-neutral-500">Hasta (máx. {MAX_DIAS_CAMPANA} días)</span>
-            <input type="date" value={f.hasta} min={desde} max={maxHasta} onChange={e => setF({ ...f, hasta: e.target.value })} className="w-full border border-neutral-300 rounded-lg px-2 py-1.5" />
+          <label className="space-y-1"><span className="text-xs text-texto-tenue">Hasta (máx. {MAX_DIAS_CAMPANA} días)</span>
+            <input type="date" value={f.hasta} min={desde} max={maxHasta} onChange={e => setF({ ...f, hasta: e.target.value })} className="w-full border border-linea-control rounded-lg px-2 py-1.5" />
           </label>
         </div>
-        {error && <p className="text-red-700 text-xs">{error}</p>}
+        {error && <p className="text-problema-texto text-xs">{error}</p>}
         <div className="flex justify-end gap-2">
           <button onClick={onCerrar} className="btn-ghost text-sm">Cancelar</button>
           <button onClick={renovar} disabled={enviando || f.nombre.trim().length < 3 || !f.pct || f.hasta > maxHasta || f.hasta < desde} className="btn-primary text-sm">
@@ -1391,36 +1391,36 @@ function EditarCampanaModal({ campana, onCerrar, onHecho }: { campana: CampanaVi
       : `Campaña "${f.nombre}" guardada en MercadoLibre.`)
   }
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onCerrar}>
-      <div className="bg-white rounded-xl w-full max-w-md p-4 space-y-3 text-sm" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 bg-velo/40 flex items-center justify-center p-4" onClick={onCerrar}>
+      <div className="bg-tarjeta rounded-xl w-full max-w-md p-4 space-y-3 text-sm" onClick={e => e.stopPropagation()}>
         <h2 className="text-base font-semibold">Editar campaña · {campana.cuentas.join(', ')}</h2>
-        <p className="text-xs text-neutral-500">{empezada
+        <p className="text-xs text-texto-tenue">{empezada
           ? 'Ya empezó: MercadoLibre solo deja cambiar el nombre y hasta cuándo dura.'
           : 'Todavía no empezó: si la pones a empezar hoy, arranca ya y puedes agregarle publicaciones.'}</p>
-        <label className="block space-y-1"><span className="text-xs text-neutral-500">Nombre</span>
-          <input value={f.nombre} maxLength={60} onChange={e => setF({ ...f, nombre: e.target.value })} className="w-full border border-neutral-300 rounded-lg px-2 py-1.5" />
+        <label className="block space-y-1"><span className="text-xs text-texto-tenue">Nombre</span>
+          <input value={f.nombre} maxLength={60} onChange={e => setF({ ...f, nombre: e.target.value })} className="w-full border border-linea-control rounded-lg px-2 py-1.5" />
         </label>
-        <label className="block space-y-1"><span className="text-xs text-neutral-500">Descuento por defecto (el que se propone al agregar; para cambiar las que ya están, usa «Cambiar %»)</span>
+        <label className="block space-y-1"><span className="text-xs text-texto-tenue">Descuento por defecto (el que se propone al agregar; para cambiar las que ya están, usa «Cambiar %»)</span>
           <span className="flex items-center gap-1">
             <input type="number" min={1} max={80} value={f.pct || ''} placeholder="15" onChange={e => setF({ ...f, pct: Math.max(0, Math.min(80, Number(e.target.value) || 0)) })}
-              className="w-20 border border-neutral-300 rounded-lg px-2 py-1.5 text-right" />%
+              className="w-20 border border-linea-control rounded-lg px-2 py-1.5 text-right" />%
           </span>
         </label>
         <div className="grid grid-cols-2 gap-3">
-          <label className="space-y-1"><span className="text-xs text-neutral-500">Desde</span>
+          <label className="space-y-1"><span className="text-xs text-texto-tenue">Desde</span>
             <input type="date" value={f.desde} min={empezada ? undefined : minDesde} disabled={empezada} onChange={e => {
               const desde = e.target.value
               const tope = sumarDias(desde, MAX_DIAS_CAMPANA - 1)
               setF({ ...f, desde, hasta: f.hasta < desde ? desde : f.hasta > tope ? tope : f.hasta })
-            }} className="w-full border border-neutral-300 rounded-lg px-2 py-1.5 disabled:bg-neutral-100 disabled:text-neutral-500" />
+            }} className="w-full border border-linea-control rounded-lg px-2 py-1.5 disabled:bg-relleno disabled:text-texto-tenue" />
           </label>
-          <label className="space-y-1"><span className="text-xs text-neutral-500">Hasta</span>
+          <label className="space-y-1"><span className="text-xs text-texto-tenue">Hasta</span>
             <input type="date" value={f.hasta} min={empezada ? minDesde : f.desde} max={maxHasta} onChange={e => setF({ ...f, hasta: e.target.value })}
-              className="w-full border border-neutral-300 rounded-lg px-2 py-1.5" />
+              className="w-full border border-linea-control rounded-lg px-2 py-1.5" />
           </label>
         </div>
-        <p className="text-xs text-neutral-400">Como máximo {MAX_DIAS_CAMPANA} días desde el inicio (hasta el {maxHasta.split('-').reverse().slice(0, 2).join('/')}).</p>
-        {error && <p className="text-red-700 text-xs">{error}</p>}
+        <p className="text-xs text-texto-apagado">Como máximo {MAX_DIAS_CAMPANA} días desde el inicio (hasta el {maxHasta.split('-').reverse().slice(0, 2).join('/')}).</p>
+        {error && <p className="text-problema-texto text-xs">{error}</p>}
         <div className="flex justify-end gap-2">
           <button onClick={onCerrar} className="btn-ghost text-sm">Cancelar</button>
           <button onClick={guardar} disabled={enviando || f.nombre.trim().length < 3 || f.hasta > maxHasta || f.hasta < f.desde || (!empezada && f.desde < minDesde)} className="btn-primary text-sm">
@@ -1439,20 +1439,20 @@ function Historial({ historial }: { historial: AccionHecha[] }) {
   const [abierto, setAbierto] = useState(false)
   if (!historial.length) return null
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white text-xs">
-      <button onClick={() => setAbierto(a => !a)} className="w-full flex items-center gap-2 px-4 py-2 text-neutral-600 hover:bg-neutral-50">
+    <div className="rounded-xl border border-linea bg-tarjeta text-xs">
+      <button onClick={() => setAbierto(a => !a)} className="w-full flex items-center gap-2 px-4 py-2 text-texto-suave hover:bg-suave">
         <span className={`transition-transform ${abierto ? 'rotate-90' : ''}`}>▶</span>
         Cambios hechos desde el sistema ({historial.length})
       </button>
       {abierto && (
-        <ul className="divide-y divide-neutral-100 border-t border-neutral-100">
+        <ul className="divide-y divide-linea-suave border-t border-linea-suave">
           {historial.map(a => (
             <li key={a.id} className="px-4 py-1.5 flex flex-wrap gap-x-2">
-              <span className="text-neutral-400">{cuando(a.creado_at)}</span>
-              <span className="text-neutral-700">{a.usuario ?? '—'}</span>
+              <span className="text-texto-apagado">{cuando(a.creado_at)}</span>
+              <span className="text-texto-medio">{a.usuario ?? '—'}</span>
               <span>{ACCION_TXT[a.accion] ?? a.accion} <b>{a.campana_nombre ?? ''}</b></span>
-              {a.item_id && <span className="text-neutral-500">{a.item_id}{a.precio != null ? ` · ${usd(a.precio_antes)} → ${usd(a.precio)}` : ''}</span>}
-              {a.resultado === 'error' && <span className="text-red-700">error: {a.detalle}</span>}
+              {a.item_id && <span className="text-texto-tenue">{a.item_id}{a.precio != null ? ` · ${usd(a.precio_antes)} → ${usd(a.precio)}` : ''}</span>}
+              {a.resultado === 'error' && <span className="text-problema-texto">error: {a.detalle}</span>}
             </li>
           ))}
         </ul>

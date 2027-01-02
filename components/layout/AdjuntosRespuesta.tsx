@@ -43,10 +43,10 @@ export function AdjuntosRespuesta({ archivos, onCambio, onError, disabled }: {
       <input ref={input} type="file" multiple accept={TIPOS.join(',')} className="hidden"
         onChange={e => { const r = sumarAdjuntos(archivos, [...(e.target.files ?? [])]); onCambio(r.lista); onError(r.error); e.target.value = '' }} />
       {archivos.map((f, i) => (
-        <span key={`${f.name}-${i}`} className="inline-flex max-w-[12rem] items-center gap-1 rounded-full bg-neutral-100 py-0.5 pl-2 pr-1 text-xs text-neutral-700">
+        <span key={`${f.name}-${i}`} className="inline-flex max-w-[12rem] items-center gap-1 rounded-full bg-relleno py-0.5 pl-2 pr-1 text-xs text-texto-medio">
           <span className="truncate">{f.type === 'application/pdf' ? 'PDF' : 'Imagen'} · {f.name || 'pegada'}</span>
           <button type="button" onClick={() => { onCambio(archivos.filter((_, j) => j !== i)); onError(null) }}
-            className="rounded-full px-1 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-800" aria-label={`Quitar ${f.name}`}>✕</button>
+            className="rounded-full px-1 text-texto-apagado hover:bg-relleno-fuerte hover:text-texto" aria-label={`Quitar ${f.name}`}>✕</button>
         </span>
       ))}
     </div>

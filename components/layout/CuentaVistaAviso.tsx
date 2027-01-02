@@ -46,29 +46,29 @@ export default function CuentaVistaAviso() {
         : null
 
   return (
-    <div className="bg-sky-50 border-b border-sky-200 text-sky-950">
+    <div className="bg-info-fondo border-b border-info-linea text-info-texto-intenso">
       <div className="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
         <span className="flex items-center gap-1.5 min-w-0">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-sky-600 shrink-0">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-info-texto-suave shrink-0">
             <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
           </svg>
           <span>
             Viendo <b className="font-semibold">{enumerar(visibles)}</b>
-            <span className="text-sky-800/80"> (oculta{ocultas.length > 1 ? 's' : ''}: {enumerar(ocultas)})</span>
+            <span className="text-info-texto-medio/80"> (oculta{ocultas.length > 1 ? 's' : ''}: {enumerar(ocultas)})</span>
           </span>
         </span>
         <div ref={caja} className="relative">
           <button type="button" onClick={m.abrirCerrar} disabled={m.aplicando} aria-haspopup="menu" aria-expanded={m.abierto}
-            className="font-medium text-sky-700 underline underline-offset-2 hover:text-sky-900 disabled:opacity-50">Cambiar</button>
+            className="font-medium text-info-texto underline underline-offset-2 hover:text-info-texto-fuerte disabled:opacity-50">Cambiar</button>
           {m.abierto && (
-            <div role="menu" className="absolute left-0 top-full mt-1.5 w-64 max-w-[calc(100vw-2rem)] bg-white border border-neutral-200 rounded-xl shadow-lg p-1.5 z-40">
-              <p className="px-3 pt-1.5 pb-1 text-xs font-medium text-neutral-500">Cuentas que ves</p>
+            <div role="menu" className="absolute left-0 top-full mt-1.5 w-64 max-w-[calc(100vw-2rem)] bg-tarjeta border border-linea rounded-xl shadow-lg p-1.5 z-40">
+              <p className="px-3 pt-1.5 pb-1 text-xs font-medium text-texto-tenue">Cuentas que ves</p>
               {cuentas.map(c => {
                 const oculta = m.ocultas.has(c.id)
                 return (
-                  <div key={c.id} className="flex items-center gap-2 px-3 py-2 rounded-md text-sm text-neutral-800">
+                  <div key={c.id} className="flex items-center gap-2 px-3 py-2 rounded-md text-sm text-texto">
                     <span className={`truncate font-medium transition-opacity ${oculta ? 'opacity-40' : ''}`}>{c.nickname}</span>
-                    {oculta && <span className="ml-auto text-xs text-neutral-400">Oculta</span>}
+                    {oculta && <span className="ml-auto text-xs text-texto-apagado">Oculta</span>}
                     <span className={oculta ? '' : 'ml-auto'}>
                       <OjoCuenta nickname={c.nickname} oculta={oculta} onClick={() => m.alternar(c.id)} disabled={m.aplicando} />
                     </span>
@@ -79,13 +79,13 @@ export default function CuentaVistaAviso() {
             </div>
           )}
         </div>
-        <span aria-hidden className="text-sky-300">·</span>
+        <span aria-hidden className="text-info-texto-palido">·</span>
         <button type="button" onClick={m.verTodas} disabled={m.aplicando}
-          className="font-medium text-sky-700 underline underline-offset-2 hover:text-sky-900 disabled:opacity-50">
+          className="font-medium text-info-texto underline underline-offset-2 hover:text-info-texto-fuerte disabled:opacity-50">
           {m.aplicando ? 'Aplicando…' : 'Ver todas'}
         </button>
-        {nota && <span className="basis-full text-xs text-sky-800">{nota}</span>}
-        {m.error && !m.abierto && <span role="alert" className="basis-full text-xs font-medium text-red-700">{m.error}</span>}
+        {nota && <span className="basis-full text-xs text-info-texto-medio">{nota}</span>}
+        {m.error && !m.abierto && <span role="alert" className="basis-full text-xs font-medium text-problema-texto">{m.error}</span>}
       </div>
     </div>
   )

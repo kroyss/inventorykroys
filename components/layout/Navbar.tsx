@@ -56,7 +56,7 @@ export default async function Navbar() {
   const planQuedan = plan?.quedan == null ? null : Number(plan.quedan)
 
   return (
-    <nav className="bg-white border-b border-neutral-200 sticky top-0 z-10 shadow-sm">
+    <nav className="bg-tarjeta border-b border-linea sticky top-0 z-10 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 h-14 flex items-center gap-2 xl:gap-4">
 
         <EspacioSwitcher automatizaciones={conAutomatizaciones} inventario={modulos.includes('inventario') || (!!session?.user && veInventarioBasico(session.user))} modulos={modulos} radar={conRadar}

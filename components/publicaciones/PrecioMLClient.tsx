@@ -18,10 +18,10 @@ const usd = (n: number | null | undefined) => n == null ? '—'
 const pctTxt = (n: number | null) => n == null ? '' : `${n > 0 ? '+' : ''}${n.toLocaleString('de-DE', { maximumFractionDigits: 1 })} %`
 
 const TARJETAS: { k: EstadoPrecio; titulo: string; que: string; punto: string; numero: string; marco: string }[] = [
-  { k: 'barato', titulo: 'Más barato en ML', que: 'Vendes por debajo del precio del sistema', punto: 'bg-red-500', numero: 'text-red-700', marco: 'border-red-300 ring-1 ring-red-200' },
-  { k: 'caro', titulo: 'Más caro en ML', que: 'Por encima del precio del sistema', punto: 'bg-amber-500', numero: 'text-amber-700', marco: 'border-amber-300 ring-1 ring-amber-200' },
-  { k: 'bien', titulo: 'Bien', que: 'Diferencia de 1 % o menos', punto: 'bg-emerald-500', numero: 'text-emerald-700', marco: 'border-emerald-300 ring-1 ring-emerald-200' },
-  { k: 'sin_dato', titulo: 'Sin comparar', que: 'Falta un dato (cada fila dice cuál)', punto: 'bg-neutral-400', numero: 'text-neutral-700', marco: 'border-neutral-400 ring-1 ring-neutral-200' },
+  { k: 'barato', titulo: 'Más barato en ML', que: 'Vendes por debajo del precio del sistema', punto: 'bg-problema-vivo', numero: 'text-problema-texto', marco: 'border-problema-linea-media ring-1 ring-problema-linea' },
+  { k: 'caro', titulo: 'Más caro en ML', que: 'Por encima del precio del sistema', punto: 'bg-atencion-vivo', numero: 'text-atencion-texto', marco: 'border-atencion-linea-media ring-1 ring-atencion-linea' },
+  { k: 'bien', titulo: 'Bien', que: 'Diferencia de 1 % o menos', punto: 'bg-bien-vivo', numero: 'text-bien-texto', marco: 'border-bien-linea-media ring-1 ring-bien-linea' },
+  { k: 'sin_dato', titulo: 'Sin comparar', que: 'Falta un dato (cada fila dice cuál)', punto: 'bg-punto', numero: 'text-texto-medio', marco: 'border-linea-fuerte ring-1 ring-linea' },
 ]
 const MOTIVO: Record<MotivoSinDato, string> = {
   sin_costo: 'El producto no tiene costo o categoría: no hay precio del sistema',
@@ -130,42 +130,42 @@ export default function PrecioMLClient({ inicial, buscarInicial = '' }: { inicia
         actions={<button onClick={releer} disabled={releyendo} className="btn-secondary text-sm disabled:opacity-50">
           {releyendo ? 'Leyendo de ML…' : 'Volver a leer de ML'}</button>}
         info={<>
-          <li><b className="font-medium text-neutral-800">Precio en ML</b>: el precio de lista de la publicación, en dólares, sin la promoción.</li>
-          <li><b className="font-medium text-neutral-800">Precio sistema</b>: el «Precio con exceso ML» del producto calculado hoy (costo × recargo × exceso), sin descuento. El descuento lo pones con las promociones.</li>
-          <li><b className="font-medium text-neutral-800">Bien</b>: la diferencia es de 1 % o menos (por decimales). <b className="font-medium text-neutral-800">Combo</b> («trae N u.»): el precio del sistema es N × el del producto.</li>
-          <li>Elige las que quieras corregir y toca <b className="font-medium text-neutral-800">Poner precio del sistema</b>: antes de mandar ves el antes → después. Va por la cola (el avance sale abajo a la derecha) y la lista se actualiza sola: las que quedan bien salen de aquí.</li>
-          <li>Toca el <b className="font-medium text-neutral-800">producto</b> para ver su ficha y el <b className="font-medium text-neutral-800">precio en ML</b> para ver la publicación encima de la lista (el producto se abre en otra pestaña).</li>
-          <li><b className="font-medium text-neutral-800">En promo</b>: para cambiarle el precio primero se saca de TODAS sus promociones. Después quedan en <b className="font-medium text-neutral-800">Por restaurar</b> y las vuelves a meter desde Promociones (los descuentos y precios cambian).</li>
-          <li>Arriba se ven solo las publicaciones <b className="font-medium text-neutral-800">activas</b>; para ver las pausadas (o las dos), cámbialo en el filtro de estado.</li>
+          <li><b className="font-medium text-texto">Precio en ML</b>: el precio de lista de la publicación, en dólares, sin la promoción.</li>
+          <li><b className="font-medium text-texto">Precio sistema</b>: el «Precio con exceso ML» del producto calculado hoy (costo × recargo × exceso), sin descuento. El descuento lo pones con las promociones.</li>
+          <li><b className="font-medium text-texto">Bien</b>: la diferencia es de 1 % o menos (por decimales). <b className="font-medium text-texto">Combo</b> («trae N u.»): el precio del sistema es N × el del producto.</li>
+          <li>Elige las que quieras corregir y toca <b className="font-medium text-texto">Poner precio del sistema</b>: antes de mandar ves el antes → después. Va por la cola (el avance sale abajo a la derecha) y la lista se actualiza sola: las que quedan bien salen de aquí.</li>
+          <li>Toca el <b className="font-medium text-texto">producto</b> para ver su ficha y el <b className="font-medium text-texto">precio en ML</b> para ver la publicación encima de la lista (el producto se abre en otra pestaña).</li>
+          <li><b className="font-medium text-texto">En promo</b>: para cambiarle el precio primero se saca de TODAS sus promociones. Después quedan en <b className="font-medium text-texto">Por restaurar</b> y las vuelves a meter desde Promociones (los descuentos y precios cambian).</li>
+          <li>Arriba se ven solo las publicaciones <b className="font-medium text-texto">activas</b>; para ver las pausadas (o las dos), cámbialo en el filtro de estado.</li>
           <li>Con «Elegir las de este filtro» no se eligen las que están en promo, los combos ni las de «No sincronizar»: esas se eligen a mano.</li>
         </>} />
 
-      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {aviso && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+      {error && <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
+      {aviso && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-bien-linea bg-bien-fondo px-3 py-2 text-sm text-bien-texto-medio">
         <span>{aviso}</span>
         <button onClick={() => { setAviso(null); cargar() }} className="text-sm font-medium underline underline-offset-2">Volver a cargar</button>
       </div>}
 
       {restaurar.length > 0 && (
         // 22-11 (el dueño: «me salen muchas por restaurar»): un aviso corto con la cantidad; la lista se abre a pedido.
-        <section className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5">
+        <section className="rounded-xl border border-atencion-linea-media bg-atencion-fondo px-3 py-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-amber-900">
+            <p className="text-sm text-atencion-texto-fuerte">
               <span className="font-semibold">⚠ {restaurar.length} publicaci{restaurar.length === 1 ? 'ón quedó' : 'ones quedaron'} sin sus promociones</span>
-              <span className="text-amber-800"> · vuelve a meterlas desde Promociones (el precio cambió: revisa el descuento)</span>
+              <span className="text-atencion-texto-medio"> · vuelve a meterlas desde Promociones (el precio cambió: revisa el descuento)</span>
             </p>
             <button onClick={() => setVerRestaurar(v => !v)} aria-expanded={verRestaurar}
-              className="shrink-0 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100">
+              className="shrink-0 rounded-lg border border-atencion-linea-media bg-tarjeta px-2.5 py-1 text-xs font-medium text-atencion-texto-fuerte hover:bg-atencion-fondo-fuerte">
               {verRestaurar ? 'Ocultar' : 'Ver cuáles'}</button>
           </div>
           {/* 22-11 (el dueño): en vez de ir a Promociones una por una, se eligen y se abren TODAS juntas allá. */}
           {verRestaurar && <>
-          <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-amber-200 pt-2">
-            <label className="flex items-center gap-1.5 text-xs text-amber-900">
+          <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-atencion-linea pt-2">
+            <label className="flex items-center gap-1.5 text-xs text-atencion-texto-fuerte">
               <input type="checkbox" checked={elegRest.size === restaurar.length}
                 onChange={e => setElegRest(e.target.checked ? new Set(restaurar.map(x => x.item_id)) : new Set())} />
               Elegir todas</label>
-            <span className="text-xs text-amber-800">{elegRest.size ? `${elegRest.size} elegida${elegRest.size === 1 ? '' : 's'}` : 'Elige las que vas a meter de nuevo'}</span>
+            <span className="text-xs text-atencion-texto-medio">{elegRest.size ? `${elegRest.size} elegida${elegRest.size === 1 ? '' : 's'}` : 'Elige las que vas a meter de nuevo'}</span>
             <div className="ml-auto flex gap-2">
               {datos?.conPromociones && (elegRest.size
                 ? <Link href={`/productos/promociones?buscar=${encodeURIComponent([...elegRest].join(','))}`} className="btn-primary text-xs">Abrir en Promociones ({elegRest.size})</Link>
@@ -175,16 +175,16 @@ export default function PrecioMLClient({ inicial, buscarInicial = '' }: { inicia
                 Ya las revisé</button>
             </div>
           </div>
-          <p className="mt-1 text-xs text-amber-800">Salen de aquí solas al volver a la campaña, o con «Ya las revisé».</p>
-          <ul className="mt-1 max-h-80 divide-y divide-amber-200 overflow-y-auto">
+          <p className="mt-1 text-xs text-atencion-texto-medio">Salen de aquí solas al volver a la campaña, o con «Ya las revisé».</p>
+          <ul className="mt-1 max-h-80 divide-y divide-atencion-linea overflow-y-auto">
             {restaurar.map(x => (
               <li key={`${x.lote_id}:${x.item_id}`}>
                 <label className="flex cursor-pointer items-start gap-2 py-2">
                   <input type="checkbox" className="mt-1 shrink-0" checked={elegRest.has(x.item_id)}
                     onChange={e => setElegRest(s => { const n = new Set(s); if (e.target.checked) n.add(x.item_id); else n.delete(x.item_id); return n })} />
                   <span className="min-w-0 text-sm">
-                    <span className="block truncate font-medium text-neutral-900">{x.titulo ?? x.item_id}</span>
-                    <span className="block text-xs text-neutral-600">{x.cuenta ?? ''} · {x.item_id} · {usd(x.precio_antes)} → {usd(x.precio_nuevo)} · tenía: {x.promos.map(p => p.nombre ?? p.id).join(', ')}</span>
+                    <span className="block truncate font-medium text-texto-fuerte">{x.titulo ?? x.item_id}</span>
+                    <span className="block text-xs text-texto-suave">{x.cuenta ?? ''} · {x.item_id} · {usd(x.precio_antes)} → {usd(x.precio_nuevo)} · tenía: {x.promos.map(p => p.nombre ?? p.id).join(', ')}</span>
                   </span>
                 </label>
               </li>
@@ -197,60 +197,60 @@ export default function PrecioMLClient({ inicial, buscarInicial = '' }: { inicia
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {TARJETAS.map(t => (
           <button key={t.k} onClick={() => setFiltro(t.k)} aria-pressed={filtro === t.k}
-            className={`rounded-xl border bg-white p-3 text-left transition ${filtro === t.k ? t.marco : 'border-neutral-200 hover:border-neutral-300'}`}>
-            <span className="flex items-center gap-1.5 text-xs font-medium text-neutral-600"><span className={`h-2 w-2 rounded-full ${t.punto}`} />{t.titulo}</span>
-            <span className={`mt-1 block text-2xl font-bold ${conteo[t.k] ? t.numero : 'text-neutral-300'}`}>{cargando && !datos ? '…' : conteo[t.k]}</span>
-            <span className="hidden text-[11px] text-neutral-500 sm:block">{t.que}</span>
+            className={`rounded-xl border bg-tarjeta p-3 text-left transition ${filtro === t.k ? t.marco : 'border-linea hover:border-linea-control'}`}>
+            <span className="flex items-center gap-1.5 text-xs font-medium text-texto-suave"><span className={`h-2 w-2 rounded-full ${t.punto}`} />{t.titulo}</span>
+            <span className={`mt-1 block text-2xl font-bold ${conteo[t.k] ? t.numero : 'text-texto-minimo'}`}>{cargando && !datos ? '…' : conteo[t.k]}</span>
+            <span className="hidden text-[11px] text-texto-tenue sm:block">{t.que}</span>
           </button>
         ))}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar título, MLV o código"
-          className="w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm sm:w-64" />
-        <select value={cuenta} onChange={e => setCuenta(e.target.value)} className="rounded-lg border border-neutral-300 px-2 py-1.5 text-sm" aria-label="Cuenta">
+          className="w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm sm:w-64" />
+        <select value={cuenta} onChange={e => setCuenta(e.target.value)} className="rounded-lg border border-linea-control px-2 py-1.5 text-sm" aria-label="Cuenta">
           <option value="">Todas las cuentas</option>
           {cuentas.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
-        <select value={estadoPub} onChange={e => setEstadoPub(e.target.value as EstadoPub)} className="rounded-lg border border-neutral-300 px-2 py-1.5 text-sm" aria-label="Estado de la publicación">
+        <select value={estadoPub} onChange={e => setEstadoPub(e.target.value as EstadoPub)} className="rounded-lg border border-linea-control px-2 py-1.5 text-sm" aria-label="Estado de la publicación">
           <option value="activas">Activas</option>
           <option value="pausadas">Pausadas</option>
           <option value="todas">Activas y pausadas</option>
         </select>
-        <select value={promo} onChange={e => setPromo(e.target.value as typeof promo)} className="rounded-lg border border-neutral-300 px-2 py-1.5 text-sm" aria-label="Promociones">
+        <select value={promo} onChange={e => setPromo(e.target.value as typeof promo)} className="rounded-lg border border-linea-control px-2 py-1.5 text-sm" aria-label="Promociones">
           <option value="todas">Con y sin promo</option>
           <option value="sin">Sin promo</option>
           <option value="con">En promo</option>
         </select>
-        <select value={orden} onChange={e => setOrden(e.target.value as Orden)} className="rounded-lg border border-neutral-300 px-2 py-1.5 text-sm" aria-label="Ordenar">
+        <select value={orden} onChange={e => setOrden(e.target.value as Orden)} className="rounded-lg border border-linea-control px-2 py-1.5 text-sm" aria-label="Ordenar">
           <option value="pct">Mayor diferencia (%)</option>
           <option value="monto">Mayor diferencia ($)</option>
           <option value="nombre">Nombre</option>
         </select>
-        <span className="text-xs text-neutral-500">{vista.length} publicaci{vista.length === 1 ? 'ón' : 'ones'}</span>
+        <span className="text-xs text-texto-tenue">{vista.length} publicaci{vista.length === 1 ? 'ón' : 'ones'}</span>
       </div>
 
       {(filtro === 'barato' || filtro === 'caro') && vista.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-linea bg-suave px-3 py-2">
           <button onClick={() => setMarcadas(s => new Set([...s, ...segurasFiltro.map(f => f.item_id)]))} disabled={!segurasFiltro.length}
             className="btn-secondary text-xs disabled:opacity-50">Elegir las {segurasFiltro.length} de este filtro</button>
-          {marcadas.size > 0 && <button onClick={() => setMarcadas(new Set())} className="text-xs text-neutral-600 underline underline-offset-2">Quitar selección</button>}
-          <span className="text-xs text-neutral-500">{segurasFiltro.length < vista.length ? 'Las que están en promo, los combos y las de «No sincronizar» se eligen a mano.' : ''}</span>
+          {marcadas.size > 0 && <button onClick={() => setMarcadas(new Set())} className="text-xs text-texto-suave underline underline-offset-2">Quitar selección</button>}
+          <span className="text-xs text-texto-tenue">{segurasFiltro.length < vista.length ? 'Las que están en promo, los combos y las de «No sincronizar» se eligen a mano.' : ''}</span>
           <button onClick={() => setConfirmar(true)} disabled={!elegidas.length || !!datos?.cola}
             className="btn-primary ml-auto text-sm disabled:opacity-50">
             Poner precio del sistema{elegidas.length ? ` (${elegidas.length})` : ''}</button>
         </div>
       )}
-      {datos?.cola && <p className="text-xs text-neutral-500">Hay un cambio de precios en curso ({datos.cola.total}): el avance sale abajo a la derecha. La lista se actualiza sola: las que vayan quedando bien salen de aquí.</p>}
+      {datos?.cola && <p className="text-xs text-texto-tenue">Hay un cambio de precios en curso ({datos.cola.total}): el avance sale abajo a la derecha. La lista se actualiza sola: las que vayan quedando bien salen de aquí.</p>}
 
-      {cargando && !datos ? <p className="py-10 text-center text-sm text-neutral-500">Cargando…</p>
-        : !vista.length ? <p className="rounded-xl border border-dashed border-neutral-300 py-10 text-center text-sm text-neutral-500">
+      {cargando && !datos ? <p className="py-10 text-center text-sm text-texto-tenue">Cargando…</p>
+        : !vista.length ? <p className="rounded-xl border border-dashed border-linea-control py-10 text-center text-sm text-texto-tenue">
             {filas.length ? 'Nada en este grupo con estos filtros ✓' : 'No hay publicaciones vinculadas a productos. Vincúlalas en Mis publicaciones → Vincular.'}</p>
         : <>
           {/* Escritorio: tabla */}
-          <div className="hidden overflow-hidden rounded-xl border border-neutral-200 bg-white md:block">
+          <div className="hidden overflow-hidden rounded-xl border border-linea bg-tarjeta md:block">
             <table className="w-full text-sm">
-              <thead className="bg-neutral-50 text-left text-xs text-neutral-500">
+              <thead className="bg-suave text-left text-xs text-texto-tenue">
                 <tr>
                   <th className="w-8 px-3 py-2"><TodasCasilla segurasFiltro={segurasFiltro} marcadas={marcadas} setMarcadas={setMarcadas} /></th>
                   <th className="px-3 py-2">Publicación</th>
@@ -260,9 +260,9 @@ export default function PrecioMLClient({ inicial, buscarInicial = '' }: { inicia
                   <th className="px-3 py-2 text-right">Diferencia</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-linea-suave">
                 {pag.map(f => (
-                  <tr key={f.item_id} className={marcadas.has(f.item_id) ? 'bg-lime-50/60' : ''}>
+                  <tr key={f.item_id} className={marcadas.has(f.item_id) ? 'bg-marca-fondo/60' : ''}>
                     <td className="px-3 py-2 align-top">
                       {elegible(f) && <input type="checkbox" checked={marcadas.has(f.item_id)} onChange={e => marcar(f.item_id, e.target.checked)}
                         aria-label={`Elegir ${f.titulo ?? f.item_id}`} className="mt-1" />}
@@ -270,8 +270,8 @@ export default function PrecioMLClient({ inicial, buscarInicial = '' }: { inicia
                     <td className="max-w-md px-3 py-2 align-top"><Publicacion f={f} /></td>
                     <td className="px-3 py-2 align-top"><Productos f={f} /></td>
                     <td className="whitespace-nowrap px-3 py-2 text-right align-top">
-                      <AbrirFicha item={f.item_id} className="font-medium text-sky-700 hover:underline">{usd(f.precio_ml)}</AbrirFicha>
-                      {precioPromo(f) != null && <span className="block text-[11px] text-violet-700">en promo {usd(precioPromo(f))}</span>}
+                      <AbrirFicha item={f.item_id} className="font-medium text-info-texto hover:underline">{usd(f.precio_ml)}</AbrirFicha>
+                      {precioPromo(f) != null && <span className="block text-[11px] text-especial-texto">en promo {usd(precioPromo(f))}</span>}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-right align-top font-medium">{usd(f.precio_sistema)}</td>
                     <td className="whitespace-nowrap px-3 py-2 text-right align-top"><Diferencia f={f} /></td>
@@ -282,13 +282,13 @@ export default function PrecioMLClient({ inicial, buscarInicial = '' }: { inicia
           </div>
           {/* Celular: tarjetas */}
           {segurasFiltro.length > 0 && (
-            <label className="flex items-center gap-2 px-1 text-sm text-neutral-700 md:hidden">
+            <label className="flex items-center gap-2 px-1 text-sm text-texto-medio md:hidden">
               <TodasCasilla segurasFiltro={segurasFiltro} marcadas={marcadas} setMarcadas={setMarcadas} />
               Elegir todas ({segurasFiltro.length})</label>
           )}
           <ul className="space-y-2 md:hidden">
             {pag.map(f => (
-              <li key={f.item_id} className={`rounded-xl border bg-white p-3 ${marcadas.has(f.item_id) ? 'border-lime-400' : 'border-neutral-200'}`}>
+              <li key={f.item_id} className={`rounded-xl border bg-tarjeta p-3 ${marcadas.has(f.item_id) ? 'border-marca-linea-fuerte' : 'border-linea'}`}>
                 <div className="flex gap-2">
                   {elegible(f) && <input type="checkbox" checked={marcadas.has(f.item_id)} onChange={e => marcar(f.item_id, e.target.checked)}
                     aria-label={`Elegir ${f.titulo ?? f.item_id}`} className="mt-1 shrink-0" />}
@@ -296,9 +296,9 @@ export default function PrecioMLClient({ inicial, buscarInicial = '' }: { inicia
                 </div>
                 <div className="mt-2"><Productos f={f} /></div>
                 <div className="mt-2 grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="rounded-lg bg-neutral-50 p-1.5"><span className="block text-neutral-500">En ML</span><AbrirFicha item={f.item_id} className="font-semibold text-sky-700 underline underline-offset-2">{usd(f.precio_ml)}</AbrirFicha></div>
-                  <div className="rounded-lg bg-neutral-50 p-1.5"><span className="block text-neutral-500">Sistema</span><span className="font-semibold">{usd(f.precio_sistema)}</span></div>
-                  <div className="rounded-lg bg-neutral-50 p-1.5"><span className="block text-neutral-500">Diferencia</span><Diferencia f={f} /></div>
+                  <div className="rounded-lg bg-suave p-1.5"><span className="block text-texto-tenue">En ML</span><AbrirFicha item={f.item_id} className="font-semibold text-info-texto underline underline-offset-2">{usd(f.precio_ml)}</AbrirFicha></div>
+                  <div className="rounded-lg bg-suave p-1.5"><span className="block text-texto-tenue">Sistema</span><span className="font-semibold">{usd(f.precio_sistema)}</span></div>
+                  <div className="rounded-lg bg-suave p-1.5"><span className="block text-texto-tenue">Diferencia</span><Diferencia f={f} /></div>
                 </div>
               </li>
             ))}
@@ -306,7 +306,7 @@ export default function PrecioMLClient({ inicial, buscarInicial = '' }: { inicia
           {paginas > 1 && (
             <div className="flex items-center justify-center gap-3 text-sm">
               <button onClick={() => setPagina(p => Math.max(0, p - 1))} disabled={pagina === 0} className="btn-secondary text-xs disabled:opacity-40">← Anterior</button>
-              <span className="text-neutral-500">{pagina + 1} de {paginas}</span>
+              <span className="text-texto-tenue">{pagina + 1} de {paginas}</span>
               <button onClick={() => setPagina(p => Math.min(paginas - 1, p + 1))} disabled={pagina >= paginas - 1} className="btn-secondary text-xs disabled:opacity-40">Siguiente →</button>
             </div>
           )}
@@ -351,18 +351,18 @@ function primerFiltro(filas: FilaPrecioML[]): EstadoPrecio {
 function Publicacion({ f }: { f: FilaPrecioML }) {
   return (
     <div className="flex min-w-0 gap-2">
-      {f.foto ? <img src={f.foto} alt="" className="h-10 w-10 shrink-0 rounded-md border border-neutral-200 object-cover" loading="lazy" />
-        : <span className="h-10 w-10 shrink-0 rounded-md border border-neutral-200 bg-neutral-50" />}
+      {f.foto ? <img src={f.foto} alt="" className="h-10 w-10 shrink-0 rounded-md border border-linea object-cover" loading="lazy" />
+        : <span className="h-10 w-10 shrink-0 rounded-md border border-linea bg-suave" />}
       <div className="min-w-0">
-        <AbrirFicha item={f.item_id} className="block max-w-full truncate font-medium text-neutral-900 hover:underline">{f.titulo ?? f.item_id}</AbrirFicha>
-        <p className="text-xs text-neutral-500">{f.cuenta} · {f.item_id}{f.estado_ml === 'paused' ? ' · Pausada' : ''}</p>
+        <AbrirFicha item={f.item_id} className="block max-w-full truncate font-medium text-texto-fuerte hover:underline">{f.titulo ?? f.item_id}</AbrirFicha>
+        <p className="text-xs text-texto-tenue">{f.cuenta} · {f.item_id}{f.estado_ml === 'paused' ? ' · Pausada' : ''}</p>
         <div className="mt-0.5 flex flex-wrap gap-1">
           {f.promos.length > 0 && <span title={f.promos.map(p => `${p.nombre ?? p.id}${p.precio != null ? `: ${usd(p.precio)}` : ''}`).join('\n')}
-            className="rounded bg-violet-50 px-1.5 text-[11px] font-medium text-violet-700 ring-1 ring-violet-200">En promo ({f.promos.length})</span>}
-          {f.combo && <span className="rounded bg-sky-50 px-1.5 text-[11px] font-medium text-sky-700 ring-1 ring-sky-200">Combo</span>}
-          {f.aparte && <span className="rounded bg-neutral-100 px-1.5 text-[11px] font-medium text-neutral-600 ring-1 ring-neutral-200" title="Marcada «No sincronizar» (rifa, encargo…)">No sincronizar</span>}
+            className="rounded bg-especial-fondo px-1.5 text-[11px] font-medium text-especial-texto ring-1 ring-especial-linea">En promo ({f.promos.length})</span>}
+          {f.combo && <span className="rounded bg-info-fondo px-1.5 text-[11px] font-medium text-info-texto ring-1 ring-info-linea">Combo</span>}
+          {f.aparte && <span className="rounded bg-relleno px-1.5 text-[11px] font-medium text-texto-suave ring-1 ring-linea" title="Marcada «No sincronizar» (rifa, encargo…)">No sincronizar</span>}
         </div>
-        {f.motivo && <p className="mt-0.5 text-xs text-neutral-500">{MOTIVO[f.motivo]}</p>}
+        {f.motivo && <p className="mt-0.5 text-xs text-texto-tenue">{MOTIVO[f.motivo]}</p>}
       </div>
     </div>
   )
@@ -372,22 +372,22 @@ function Productos({ f }: { f: FilaPrecioML }) {
   return (
     <ul className="space-y-0.5 text-xs">
       {f.productos.slice(0, 4).map(p => (
-        <li key={`${p.product_id}:${p.variante ?? ''}`} className="text-neutral-700">
+        <li key={`${p.product_id}:${p.variante ?? ''}`} className="text-texto-medio">
           <a href={`/productos?ver=${p.product_id}`} target="_blank" rel="noopener" title="Ver el producto en el sistema (pestaña nueva)"
-            className="hover:underline"><span className="font-mono text-[11px] text-neutral-500">{p.code}</span> {p.name}</a>
-          {p.variante && <span className="text-neutral-400"> · {p.variante}</span>}
-          {p.unidades > 1 && <span className="text-sky-700"> · trae {p.unidades} u.</span>}
-          {f.productos.length > 1 && <span className="text-neutral-500"> · {usd(p.precio)}</span>}
+            className="hover:underline"><span className="font-mono text-[11px] text-texto-tenue">{p.code}</span> {p.name}</a>
+          {p.variante && <span className="text-texto-apagado"> · {p.variante}</span>}
+          {p.unidades > 1 && <span className="text-info-texto"> · trae {p.unidades} u.</span>}
+          {f.productos.length > 1 && <span className="text-texto-tenue"> · {usd(p.precio)}</span>}
         </li>
       ))}
-      {f.productos.length > 4 && <li className="text-neutral-400">y {f.productos.length - 4} más</li>}
+      {f.productos.length > 4 && <li className="text-texto-apagado">y {f.productos.length - 4} más</li>}
     </ul>
   )
 }
 
 function Diferencia({ f }: { f: FilaPrecioML }) {
-  if (f.diferencia == null) return <span className="text-neutral-400">—</span>
-  const c = f.estado === 'barato' ? 'text-red-700' : f.estado === 'caro' ? 'text-amber-700' : 'text-emerald-700'
+  if (f.diferencia == null) return <span className="text-texto-apagado">—</span>
+  const c = f.estado === 'barato' ? 'text-problema-texto' : f.estado === 'caro' ? 'text-atencion-texto' : 'text-bien-texto'
   return <span className={`font-semibold ${c}`}>{f.diferencia > 0 ? '+' : ''}{usd(f.diferencia).replace('$-', '-$')}<span className="block text-[11px] font-normal">{pctTxt(f.pct)}</span></span>
 }
 
@@ -413,7 +413,7 @@ function Confirmar({ elegidas, onCerrar, onHecho }: { elegidas: FilaPrecioML[]; 
     <Ventana titulo={`Poner precio del sistema en ${elegidas.length} publicaci${elegidas.length === 1 ? 'ón' : 'ones'}`} onCerrar={onCerrar}>
       <div className="space-y-3">
         {conPromo.length > 0 && (
-          <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">
+          <div className="rounded-lg border border-problema-linea-media bg-problema-fondo p-3 text-sm text-problema-texto-medio">
             <p className="font-semibold">{conPromo.length} {conPromo.length === 1 ? 'está' : 'están'} en promoción y {conPromo.length === 1 ? 'perderá' : 'perderán'} TODAS sus promociones</p>
             <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-xs">
               <li>Primero se sacan de sus promociones.</li>
@@ -426,24 +426,24 @@ function Confirmar({ elegidas, onCerrar, onHecho }: { elegidas: FilaPrecioML[]; 
             </label>
           </div>
         )}
-        <div className="max-h-72 overflow-y-auto rounded-lg border border-neutral-200">
+        <div className="max-h-72 overflow-y-auto rounded-lg border border-linea">
           <table className="w-full text-xs">
-            <thead className="sticky top-0 bg-neutral-50 text-left text-neutral-500">
+            <thead className="sticky top-0 bg-suave text-left text-texto-tenue">
               <tr><th className="px-2 py-1.5">Publicación</th><th className="px-2 py-1.5 text-right">Antes</th><th className="px-2 py-1.5 text-right">Después</th></tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100">
+            <tbody className="divide-y divide-linea-suave">
               {elegidas.map(f => (
                 <tr key={f.item_id}>
-                  <td className="max-w-[14rem] truncate px-2 py-1.5">{f.titulo ?? f.item_id}<span className="block text-[11px] text-neutral-400">{f.cuenta}{f.promos.length ? ' · sale de sus promociones' : ''}</span></td>
-                  <td className="whitespace-nowrap px-2 py-1.5 text-right text-neutral-500">{usd(f.precio_ml)}</td>
+                  <td className="max-w-[14rem] truncate px-2 py-1.5">{f.titulo ?? f.item_id}<span className="block text-[11px] text-texto-apagado">{f.cuenta}{f.promos.length ? ' · sale de sus promociones' : ''}</span></td>
+                  <td className="whitespace-nowrap px-2 py-1.5 text-right text-texto-tenue">{usd(f.precio_ml)}</td>
                   <td className="whitespace-nowrap px-2 py-1.5 text-right font-semibold">{usd(f.precio_sistema)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-neutral-500">Precios en dólares, como en MercadoLibre. El servidor vuelve a calcular el precio del sistema al mandar. Va por la cola: no hace falta dejar la pantalla abierta.</p>
-        {error && <p className="text-sm text-red-700">{error}</p>}
+        <p className="text-xs text-texto-tenue">Precios en dólares, como en MercadoLibre. El servidor vuelve a calcular el precio del sistema al mandar. Va por la cola: no hace falta dejar la pantalla abierta.</p>
+        {error && <p className="text-sm text-problema-texto">{error}</p>}
         <div className="flex justify-end gap-2">
           <button onClick={onCerrar} className="btn-secondary text-sm">Cancelar</button>
           <button onClick={mandar} disabled={enviando || (conPromo.length > 0 && !entiendo)} className="btn-primary text-sm disabled:opacity-50">

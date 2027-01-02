@@ -26,7 +26,7 @@ export default function DashboardUser({ country, bonos, reportes = false, cayend
   const [summary, setSummary] = useState<Summary | null>(null)
   useEffect(() => { fetch('/api/dashboard/summary').then(r => r.json()).then(setSummary) }, [])
 
-  if (!summary) return <div className="p-8 text-neutral-500">Cargando…</div>
+  if (!summary) return <div className="p-8 text-texto-tenue">Cargando…</div>
 
   return (
     <div className="space-y-5">
@@ -41,7 +41,7 @@ export default function DashboardUser({ country, bonos, reportes = false, cayend
 
       {reportes && (
         <div className="space-y-2">
-          <p className="text-xs font-medium text-neutral-500">Este mes</p>
+          <p className="text-xs font-medium text-texto-tenue">Este mes</p>
           <BloquesInicio period="month" reportes cayendo={cayendo} />
         </div>
       )}

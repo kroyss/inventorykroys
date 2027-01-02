@@ -128,80 +128,80 @@ export default function VincularColores({ item, foco = null, imagen = null, conS
   }
 
   const foto = (v: Variante) => v.foto
-    ? <img src={v.foto} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg bg-white object-contain ring-1 ring-neutral-200" />
-    : <span className="h-11 w-11 shrink-0 rounded-lg bg-neutral-100" aria-hidden />
+    ? <img src={v.foto} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg bg-foto object-contain ring-1 ring-linea" />
+    : <span className="h-11 w-11 shrink-0 rounded-lg bg-relleno" aria-hidden />
 
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex justify-end bg-black/40" role="dialog" aria-modal="true" aria-label="Vincular por color"
+    <div className="fixed inset-0 z-[110] flex justify-end bg-velo/40" role="dialog" aria-modal="true" aria-label="Vincular por color"
       onMouseDown={e => { if (e.target === e.currentTarget) onCerrar() }}>
-      <div className="flex h-full w-full flex-col bg-white shadow-2xl sm:max-w-md">
-        <div className="flex items-start gap-3 border-b border-neutral-200 px-4 py-3">
-          {imagen ? <img src={imagen} alt="" className="h-12 w-12 shrink-0 rounded-lg object-contain ring-1 ring-neutral-200" />
-            : <div className="h-12 w-12 shrink-0 rounded-lg bg-neutral-100" />}
+      <div className="flex h-full w-full flex-col bg-tarjeta shadow-2xl sm:max-w-md">
+        <div className="flex items-start gap-3 border-b border-linea px-4 py-3">
+          {imagen ? <img src={imagen} alt="" className="h-12 w-12 shrink-0 rounded-lg object-contain ring-1 ring-linea" />
+            : <div className="h-12 w-12 shrink-0 rounded-lg bg-relleno" />}
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-400">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-texto-apagado">
               Vincular por color · {paso === 1 ? 'paso 1 de 2' : 'paso 2 de 2'}
             </p>
-            <p className="line-clamp-2 text-sm font-medium text-neutral-900">{d?.titulo ?? 'Leyendo…'}</p>
-            {d && <p className="text-[11px] text-neutral-500"><b className="font-semibold text-neutral-700">{d.cuenta}</b> · <span className="font-mono">{d.item_id}</span></p>}
+            <p className="line-clamp-2 text-sm font-medium text-texto-fuerte">{d?.titulo ?? 'Leyendo…'}</p>
+            {d && <p className="text-[11px] text-texto-tenue"><b className="font-semibold text-texto-medio">{d.cuenta}</b> · <span className="font-mono">{d.item_id}</span></p>}
           </div>
           <button type="button" onClick={onCerrar} className="btn-ghost shrink-0 !px-2 !py-1" aria-label="Cerrar">✕</button>
         </div>
 
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
-          {!d && !error && <p className="text-sm text-neutral-400">Leyendo los colores de la publicación…</p>}
+          {!d && !error && <p className="text-sm text-texto-apagado">Leyendo los colores de la publicación…</p>}
 
           {d && paso === 1 && <>
-            <p className="rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 ring-1 ring-inset ring-amber-200">
+            <p className="rounded-xl bg-atencion-fondo px-3.5 py-2.5 text-xs text-atencion-texto-fuerte ring-1 ring-inset ring-atencion-linea">
               Está vinculada <b>entera</b>{d.vinculados.length ? <> a {d.vinculados.map(x => x.code).join(', ')}</> : null}: el sistema no sabe qué
               color es cada producto. Elige el producto de cada color y toca <b>Vincular</b>.
             </p>
-            <ul className="divide-y divide-neutral-100 rounded-xl ring-1 ring-neutral-200">
+            <ul className="divide-y divide-linea-suave rounded-xl ring-1 ring-linea">
               {variantes.map(v => {
                 const p = prod(elegido[v.id])
                 return (
-                  <li key={v.id} className={`space-y-2 px-3 py-2.5 ${v.id === foco ? 'bg-sky-50/60' : ''}`}>
+                  <li key={v.id} className={`space-y-2 px-3 py-2.5 ${v.id === foco ? 'bg-info-fondo/60' : ''}`}>
                     <div className="flex items-center gap-3">
                       {foto(v)}
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-neutral-900">{v.nombre ?? `Variante ${v.id}`}
-                          {v.id === foco && <span className="ml-1.5 text-[11px] font-medium text-red-600">se agotó</span>}</p>
-                        <p className={`text-[11px] ${v.disponible > 0 ? 'text-neutral-500' : 'text-red-600'}`}>Hoy en ML: {v.disponible}</p>
+                        <p className="truncate text-sm font-medium text-texto-fuerte">{v.nombre ?? `Variante ${v.id}`}
+                          {v.id === foco && <span className="ml-1.5 text-[11px] font-medium text-problema-texto-suave">se agotó</span>}</p>
+                        <p className={`text-[11px] ${v.disponible > 0 ? 'text-texto-tenue' : 'text-problema-texto-suave'}`}>Hoy en ML: {v.disponible}</p>
                       </div>
                     </div>
                     {buscando === v.id ? (
                       <div className="space-y-1">
                         <input autoFocus value={texto} onChange={e => setTexto(e.target.value)} placeholder={todos ? 'Busca por código o nombre' : 'Cargando productos…'}
-                          className="h-9 w-full rounded-lg border border-neutral-300 px-2.5 text-base sm:text-sm" />
+                          className="h-9 w-full rounded-lg border border-linea-control px-2.5 text-base sm:text-sm" />
                         <div className="max-h-56 overflow-y-auto">
                           {encontrados.map(x => (
                             <button key={x.id} type="button" onClick={() => { setElegido(e => ({ ...e, [v.id]: x.id })); setBuscando(null) }}
-                              className="block w-full truncate rounded-lg px-2 py-1.5 text-left text-sm hover:bg-neutral-100">
-                              <span className="font-mono text-xs text-neutral-400">{x.code}</span> {x.name} <span className="text-neutral-400">· {x.stock} u.</span>
+                              className="block w-full truncate rounded-lg px-2 py-1.5 text-left text-sm hover:bg-relleno">
+                              <span className="font-mono text-xs text-texto-apagado">{x.code}</span> {x.name} <span className="text-texto-apagado">· {x.stock} u.</span>
                             </button>
                           ))}
-                          {q.length >= 2 && !encontrados.length && <p className="px-2 py-1 text-xs text-neutral-400">No hay productos con ese nombre</p>}
+                          {q.length >= 2 && !encontrados.length && <p className="px-2 py-1 text-xs text-texto-apagado">No hay productos con ese nombre</p>}
                         </div>
-                        <button type="button" onClick={() => setBuscando(null)} className="text-xs text-neutral-500 underline">cancelar</button>
+                        <button type="button" onClick={() => setBuscando(null)} className="text-xs text-texto-tenue underline">cancelar</button>
                       </div>
                     ) : (
                       <div className="flex flex-wrap items-center gap-1.5 text-xs">
                         {elegido[v.id] === SIN
-                          ? <span className="inline-flex items-center rounded-full bg-neutral-100 px-2.5 py-1 font-medium text-neutral-700 ring-1 ring-inset ring-neutral-300"
+                          ? <span className="inline-flex items-center rounded-full bg-relleno px-2.5 py-1 font-medium text-texto-medio ring-1 ring-inset ring-linea-control"
                               title="Queda sin producto: sigue en Vincular con ML → Por vincular para cuando lo sepas">Sin vínculo</span>
                           : p
-                          ? <span className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-lime-100 px-2.5 py-1 font-medium text-lime-900" title={p.name}>✓ {p.code} · {p.name}</span>
-                          : <span className="font-medium text-amber-700">Elige el producto:</span>}
+                          ? <span className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-marca-fondo-fuerte px-2.5 py-1 font-medium text-marca-texto-fuerte" title={p.name}>✓ {p.code} · {p.name}</span>
+                          : <span className="font-medium text-atencion-texto">Elige el producto:</span>}
                         {d.vinculados.filter(x => x.id !== elegido[v.id]).map(x => (
                           <button key={x.id} type="button" onClick={() => setElegido(e => ({ ...e, [v.id]: x.id }))} title={x.name}
-                            className="rounded-full border border-neutral-300 px-2.5 py-1 hover:border-neutral-500">{x.code}</button>
+                            className="rounded-full border border-linea-control px-2.5 py-1 hover:border-linea-intensa">{x.code}</button>
                         ))}
                         <button type="button" onClick={() => { setBuscando(v.id); setTexto('') }}
-                          className="rounded-full px-2 py-1 text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline">otro producto…</button>
+                          className="rounded-full px-2 py-1 text-texto-tenue underline-offset-2 hover:text-texto hover:underline">otro producto…</button>
                         {elegido[v.id] !== SIN && d.actuales?.[v.id] == null && (
                           <button type="button" onClick={() => setElegido(e => ({ ...e, [v.id]: SIN }))}
                             title="No tiene producto en tu inventario (por ahora): queda sin vincular y puedes seguir con los demás colores"
-                            className="rounded-full px-2 py-1 text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline">sin vínculo</button>
+                            className="rounded-full px-2 py-1 text-texto-tenue underline-offset-2 hover:text-texto hover:underline">sin vínculo</button>
                         )}
                       </div>
                     )}
@@ -212,10 +212,10 @@ export default function VincularColores({ item, foco = null, imagen = null, conS
           </>}
 
           {d && paso === 2 && <>
-            <p className="rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900 ring-1 ring-inset ring-emerald-200">
+            <p className="rounded-xl bg-bien-fondo px-3.5 py-2.5 text-xs text-bien-texto-fuerte ring-1 ring-inset ring-bien-linea">
               ✓ Listo, cada color quedó con su producto{sinVinculo > 0 ? <> ({sinVinculo} sin vínculo: siguen en Vincular con ML → Por vincular)</> : null}. Ahora, si quieres, pon el stock de cada color en MercadoLibre.
             </p>
-            <ul className="divide-y divide-neutral-100 rounded-xl ring-1 ring-neutral-200">
+            <ul className="divide-y divide-linea-suave rounded-xl ring-1 ring-linea">
               {conProducto.map(v => {
                 const st = stockDe(elegido[v.id])
                 const res = resultados[v.id]
@@ -223,35 +223,35 @@ export default function VincularColores({ item, foco = null, imagen = null, conS
                   <li key={v.id} className="flex items-center gap-3 px-3 py-2.5">
                     {foto(v)}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-neutral-900">{v.nombre ?? `Variante ${v.id}`}</p>
-                      <p className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-neutral-500">
-                        <span className={v.disponible > 0 ? '' : 'text-red-600'}>Hoy en ML: {v.disponible}</span>
+                      <p className="truncate text-sm font-medium text-texto-fuerte">{v.nombre ?? `Variante ${v.id}`}</p>
+                      <p className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-texto-tenue">
+                        <span className={v.disponible > 0 ? '' : 'text-problema-texto-suave'}>Hoy en ML: {v.disponible}</span>
                         {st != null && <span>· Tienes {st}</span>}
                         {st != null && st > 0 && st !== valor(v) && (
                           <button type="button" onClick={() => setValores(x => ({ ...x, [v.id]: String(st) }))}
-                            className="rounded-full bg-emerald-50 px-1.5 py-px font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200 hover:bg-emerald-100">poner {st}</button>
+                            className="rounded-full bg-bien-fondo px-1.5 py-px font-medium text-bien-texto ring-1 ring-inset ring-bien-linea hover:bg-bien-fondo-fuerte">poner {st}</button>
                         )}
                       </p>
-                      {pasa(v) && <p className="text-[11px] font-medium text-amber-700">⚠ más de lo que tienes</p>}
-                      {res && !res.ok && <p className="text-[11px] text-red-600">{res.error}</p>}
+                      {pasa(v) && <p className="text-[11px] font-medium text-atencion-texto">⚠ más de lo que tienes</p>}
+                      {res && !res.ok && <p className="text-[11px] text-problema-texto-suave">{res.error}</p>}
                     </div>
-                    {res?.ok && <span className="text-sm text-emerald-700" aria-label="Guardado">✓</span>}
+                    {res?.ok && <span className="text-sm text-bien-texto" aria-label="Guardado">✓</span>}
                     <input inputMode="numeric" value={valores[v.id] ?? ''} placeholder={String(v.disponible)} aria-label={`Stock nuevo de ${v.nombre ?? v.id}`}
                       onChange={e => setValores(x => ({ ...x, [v.id]: e.target.value.replace(/\D/g, '').slice(0, 5) }))}
-                      className="h-9 w-20 shrink-0 rounded-lg border border-neutral-300 px-2 text-right text-sm num" />
+                      className="h-9 w-20 shrink-0 rounded-lg border border-linea-control px-2 text-right text-sm num" />
                   </li>
                 )
               })}
             </ul>
           </>}
 
-          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && <p className="rounded-lg bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
         </div>
 
         {d && (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-neutral-200 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-linea px-4 py-3">
             {paso === 1 ? <>
-              {faltan > 0 && <span className="mr-auto text-xs text-amber-700">Faltan {faltan} color{faltan === 1 ? '' : 'es'} por elegir</span>}
+              {faltan > 0 && <span className="mr-auto text-xs text-atencion-texto">Faltan {faltan} color{faltan === 1 ? '' : 'es'} por elegir</span>}
               <button type="button" onClick={onCerrar} className="btn-ghost h-9 py-0 text-sm">Cancelar</button>
               <button type="button" disabled={guardando || faltan > 0} onClick={vincular} className="btn-primary h-9 py-0 text-sm disabled:opacity-50">
                 {guardando ? 'Vinculando…' : 'Vincular'}</button>

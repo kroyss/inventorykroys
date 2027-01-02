@@ -29,9 +29,9 @@ export function umbralesDe(ml: Record<string, string> | null | undefined): Umbra
 export const nivelDe = (m: number, u: Umbrales): Nivel => m >= u.sano ? 'sano' : m >= u.ajustado ? 'ajustado' : 'perdida'
 
 export const NIVEL: Record<Nivel, { nombre: string; icono: string; texto: string; fondo: string; barra: string }> = {
-  sano:     { nombre: 'Sana',     icono: '✅', texto: 'text-emerald-600', fondo: 'bg-emerald-50 border-emerald-300', barra: 'accent-emerald-600' },
-  ajustado: { nombre: 'Ajustada', icono: '⚠️', texto: 'text-orange-600',  fondo: 'bg-orange-50 border-orange-300',   barra: 'accent-orange-500' },
-  perdida:  { nombre: 'Pérdida',  icono: '🔴', texto: 'text-red-600',     fondo: 'bg-red-50 border-red-300',         barra: 'accent-red-600' },
+  sano:     { nombre: 'Sana',     icono: '✅', texto: 'text-bien-texto-suave', fondo: 'bg-bien-fondo border-bien-linea-media', barra: 'accent-bien-solido' },
+  ajustado: { nombre: 'Ajustada', icono: '⚠️', texto: 'text-alerta-texto-suave',  fondo: 'bg-alerta-fondo border-alerta-linea-media',   barra: 'accent-alerta-vivo' },
+  perdida:  { nombre: 'Pérdida',  icono: '🔴', texto: 'text-problema-texto-suave',     fondo: 'bg-problema-fondo border-problema-linea-media',         barra: 'accent-problema-solido' },
 }
 
 export const colorRentab = (m: number, u: Umbrales) => NIVEL[nivelDe(m, u)].texto

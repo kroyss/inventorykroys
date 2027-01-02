@@ -34,7 +34,7 @@ export default function PendientesPreparar({ resumen = false, de, activo = false
   return (
     <span title={de === 'sinVincular' ? `${d.sinVincular} publicaci${d.sinVincular === 1 ? 'ón activa' : 'ones activas'} con stock sin producto${(d.sinVincularVariantes ?? 0) > d.sinVincular ? ` (${d.sinVincularVariantes} colores/modelos)` : ''}`
       : de === 'sinPeso' ? `${d.sinPeso} producto${d.sinPeso === 1 ? '' : 's'} sin peso` : resumen ? `${d.sinVincular ? `${d.sinVincular} publicaciones sin vincular` : ''}${d.sinVincular && d.sinPeso ? ' · ' : ''}${d.sinPeso ? `${d.sinPeso} productos sin peso` : ''}` : undefined}
-      className={`ml-1.5 inline-flex min-w-[1.25rem] justify-center rounded-full px-1.5 text-[11px] font-medium tabular-nums leading-5 ${activo ? 'bg-white/20 text-white' : 'bg-neutral-100 text-neutral-600'}`}>
+      className={`ml-1.5 inline-flex min-w-[1.25rem] justify-center rounded-full px-1.5 text-[11px] font-medium tabular-nums leading-5 ${activo ? 'bg-sobre-principal/20 text-sobre-principal' : 'bg-relleno text-texto-suave'}`}>
       {n > 999 ? '999+' : n}</span>
   )
 }

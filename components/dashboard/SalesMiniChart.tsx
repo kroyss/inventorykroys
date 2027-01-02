@@ -6,6 +6,7 @@ import {
   CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler,
 } from 'chart.js'
 import type { ChartOptions } from 'chart.js'
+import { GRAFICO } from '@/lib/coloresGrafico'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler)
 
@@ -22,8 +23,8 @@ interface Data {
 
 // 19-11 (guía dataviz): el mes actual en el azul de «Ventas» del Inicio; los meses de referencia en grises sólidos (el
 // mes anterior más oscuro), sin punteados. refs viene de más viejo a más nuevo: el último es el mes anterior.
-const CURRENT_COLOR = '#2a78d6'
-const REF_COLORS = ['#d4d4cf', '#a3a39e']
+const CURRENT_COLOR = GRAFICO.ventas
+const REF_COLORS = GRAFICO.referencias
 
 export default function SalesMiniChart() {
   const [data, setData] = useState<Data | null>(null)
@@ -41,7 +42,7 @@ export default function SalesMiniChart() {
       label: data.current_month,
       data: data.points.map(p => p.cumulative),
       borderColor: CURRENT_COLOR,
-      backgroundColor: 'rgba(42,120,214,0.08)',
+      backgroundColor: GRAFICO.ventasRelleno,
       fill: true,
       tension: 0.3,
       pointRadius: 0,
@@ -52,7 +53,7 @@ export default function SalesMiniChart() {
     ...data.refs.map((r, i) => ({
       label: r.label,
       data: r.cumulative,
-      borderColor: REF_COLORS[i] ?? '#d1d5db',
+      borderColor: REF_COLORS[i] ?? GRAFICO.referenciaExtra,
       borderWidth: 1.5,
       pointRadius: 0,
       pointHoverRadius: 0,
@@ -69,7 +70,7 @@ export default function SalesMiniChart() {
     plugins: {
       legend: { display: false },   // leyenda en HTML, debajo
       tooltip: {
-        backgroundColor: 'rgba(23,23,23,0.94)', padding: 10, cornerRadius: 8, boxWidth: 8, boxHeight: 8, boxPadding: 4, usePointStyle: true,
+        backgroundColor: GRAFICO.globo, padding: 10, cornerRadius: 8, boxWidth: 8, boxHeight: 8, boxPadding: 4, usePointStyle: true,
         titleFont: { size: 12, weight: 'bold' }, bodyFont: { size: 12 },
         callbacks: {
           title: (items) => `Día ${items[0].label}`,
@@ -81,13 +82,13 @@ export default function SalesMiniChart() {
       x: {
         border: { display: false },
         grid: { display: false },
-        ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8, font: { size: 11 }, color: '#8a8a85' },
+        ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8, font: { size: 11 }, color: GRAFICO.eje },
       },
       y: {
         beginAtZero: true,
         border: { display: false },
-        grid: { color: 'rgba(0,0,0,0.05)' },
-        ticks: { precision: 0, maxTicksLimit: 5, font: { size: 11 }, color: '#8a8a85', padding: 8 },
+        grid: { color: GRAFICO.rejilla },
+        ticks: { precision: 0, maxTicksLimit: 5, font: { size: 11 }, color: GRAFICO.eje, padding: 8 },
       },
     },
   }
@@ -97,22 +98,22 @@ export default function SalesMiniChart() {
   const pct = anterior && anterior.at_today > 0 ? Math.round(((data.total - anterior.at_today) / anterior.at_today) * 1000) / 10 : null
 
   return (
-    <section className="rounded-2xl border border-neutral-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-neutral-100 px-4 py-3 sm:px-5">
+    <section className="rounded-2xl border border-linea bg-tarjeta shadow-sm">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-linea-suave px-4 py-3 sm:px-5">
         <div>
-          <h2 className="font-semibold text-neutral-900">Ventas del mes</h2>
-          <p className="text-xs text-neutral-500 first-letter:uppercase">{data.current_month} · cuántas van sumadas día a día</p>
+          <h2 className="font-semibold text-texto-fuerte">Ventas del mes</h2>
+          <p className="text-xs text-texto-tenue first-letter:uppercase">{data.current_month} · cuántas van sumadas día a día</p>
         </div>
         <div className="text-right">
           <div className="flex items-center justify-end gap-1.5">
             <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: CURRENT_COLOR }} />
-            <span className="num text-3xl font-semibold tracking-tight text-neutral-900">{data.total.toLocaleString('es-VE')}</span>
-            <span className="text-sm text-neutral-500">ventas</span>
+            <span className="num text-3xl font-semibold tracking-tight text-texto-fuerte">{data.total.toLocaleString('es-VE')}</span>
+            <span className="text-sm text-texto-tenue">ventas</span>
           </div>
           {pct != null && (
             <div className="text-xs">
-              <span className={`num font-medium ${pct >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{pct >= 0 ? '▲' : '▼'} {Math.abs(pct).toLocaleString('de-DE')}%</span>
-              <span className="text-neutral-500"> que el mes pasado a la fecha</span>
+              <span className={`num font-medium ${pct >= 0 ? 'text-bien-texto' : 'text-problema-texto-suave'}`}>{pct >= 0 ? '▲' : '▼'} {Math.abs(pct).toLocaleString('de-DE')}%</span>
+              <span className="text-texto-tenue"> que el mes pasado a la fecha</span>
             </div>
           )}
         </div>
@@ -123,14 +124,14 @@ export default function SalesMiniChart() {
           <Line data={{ labels, datasets }} options={options} />
         </div>
         {/* Leyenda: el mes actual y cómo iban los anteriores a esta misma fecha */}
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-neutral-600">
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-texto-suave">
           <span className="flex items-center gap-1.5">
             <span className="h-0.5 w-4 rounded-full" style={{ background: CURRENT_COLOR }} />Este mes
           </span>
           {data.refs.map((r, i) => (
             <span key={r.label} className="flex items-center gap-1.5">
-              <span className="h-0.5 w-4 rounded-full" style={{ background: REF_COLORS[i] ?? '#d4d4cf' }} />
-              <span className="first-letter:uppercase">{r.label}</span>: el día {data.today} iba en <b className="num font-medium text-neutral-800">{r.at_today}</b> · cerró en <b className="num font-medium text-neutral-800">{r.total}</b>
+              <span className="h-0.5 w-4 rounded-full" style={{ background: REF_COLORS[i] ?? GRAFICO.referencias[0] }} />
+              <span className="first-letter:uppercase">{r.label}</span>: el día {data.today} iba en <b className="num font-medium text-texto">{r.at_today}</b> · cerró en <b className="num font-medium text-texto">{r.total}</b>
             </span>
           ))}
         </div>

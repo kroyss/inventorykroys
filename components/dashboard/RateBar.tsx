@@ -48,7 +48,7 @@ export default function RateBar({ puedeActualizar = false, descuento = true, exc
     finally { setBusy(false) }
   }
 
-  if (!rate) return <span className="inline-block h-7 w-40 animate-pulse rounded-full bg-neutral-100 align-middle" aria-hidden />
+  if (!rate) return <span className="inline-block h-7 w-40 animate-pulse rounded-full bg-relleno align-middle" aria-hidden />
 
   const fecha = rate.rate_date ? parseLocalDate(rate.rate_date).toLocaleDateString('es-VE', { day: 'numeric', month: 'numeric' }) : null
   const filas: [string, string][] = [
@@ -66,23 +66,23 @@ export default function RateBar({ puedeActualizar = false, descuento = true, exc
       {/* Con mouse, pasar encima ya lo abre: el clic no lo vuelve a cerrar (se cierra al salir). En el celular, toca y toca. */}
       <button type="button" onClick={() => setAbierto(v => matchMedia('(hover: hover)').matches ? true : !v)} aria-expanded={abierto}
         aria-label={`Tasas: oficial Bs ${fmt(rate.official_rate)}, paralelo Bs ${fmt(rate.parallel_rate)}, diferencial ${pct(rate.spread_percentage, 1)} %. Toca para ver el detalle`}
-        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-xs text-neutral-500 shadow-sm transition hover:border-neutral-300 hover:text-neutral-700">
-        <span className="text-neutral-400">Bs/$</span>
-        <b className="num font-medium text-neutral-800">{fmt(rate.official_rate)}</b>
-        <span className="text-neutral-300" aria-hidden>·</span>
-        <b className="num font-medium text-neutral-800">{fmt(rate.parallel_rate)}</b>
-        <span className="text-neutral-300" aria-hidden>·</span>
-        <b className="num font-medium text-neutral-800">{pct(rate.spread_percentage, 0)}%</b>
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-linea bg-tarjeta px-2.5 py-0.5 text-xs text-texto-tenue shadow-sm transition hover:border-linea-control hover:text-texto-medio">
+        <span className="text-texto-apagado">Bs/$</span>
+        <b className="num font-medium text-texto">{fmt(rate.official_rate)}</b>
+        <span className="text-texto-minimo" aria-hidden>·</span>
+        <b className="num font-medium text-texto">{fmt(rate.parallel_rate)}</b>
+        <span className="text-texto-minimo" aria-hidden>·</span>
+        <b className="num font-medium text-texto">{pct(rate.spread_percentage, 0)}%</b>
       </button>
       {abierto && (
         <span role="dialog" aria-label="Detalle de las tasas"
-          className="absolute right-0 top-full z-30 mt-1 block w-56 rounded-xl border border-neutral-200 bg-white p-3 text-xs shadow-lg">
-          <span className="mb-1.5 flex items-center justify-between font-semibold text-neutral-800">
+          className="absolute right-0 top-full z-30 mt-1 block w-56 rounded-xl border border-linea bg-tarjeta p-3 text-xs shadow-lg">
+          <span className="mb-1.5 flex items-center justify-between font-semibold text-texto">
             Tasas{fecha ? ` al ${fecha}` : ''}
             {/* La tasa es común a todas las empresas: solo la actualiza el dueño de la plataforma (al resto, el cron). */}
             {puedeActualizar && (
               <button type="button" onClick={fetchBcv} disabled={busy} title="Actualizar BCV" aria-label="Actualizar BCV"
-                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-800 disabled:opacity-60">
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full text-texto-apagado hover:bg-relleno hover:text-texto disabled:opacity-60">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
                   className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} aria-hidden>
                   <path d="M21 12a9 9 0 1 1-2.64-6.36" /><path d="M21 3v6h-6" />
@@ -91,10 +91,10 @@ export default function RateBar({ puedeActualizar = false, descuento = true, exc
             )}
           </span>
           {filas.map(([k, v]) => (
-            <span key={k} className="flex justify-between py-0.5 text-neutral-500">{k}<b className="num font-medium text-neutral-900">{v}</b></span>
+            <span key={k} className="flex justify-between py-0.5 text-texto-tenue">{k}<b className="num font-medium text-texto-fuerte">{v}</b></span>
           ))}
-          <span className="mt-1.5 block text-[11px] leading-snug text-neutral-400">Diferencial = cuánto más cara está la paralela que la oficial.</span>
-          {ajustes && <Link href="/tasas" className="mt-2 block font-medium text-sky-700 hover:underline">Ver historial →</Link>}
+          <span className="mt-1.5 block text-[11px] leading-snug text-texto-apagado">Diferencial = cuánto más cara está la paralela que la oficial.</span>
+          {ajustes && <Link href="/tasas" className="mt-2 block font-medium text-info-texto hover:underline">Ver historial →</Link>}
         </span>
       )}
     </span>

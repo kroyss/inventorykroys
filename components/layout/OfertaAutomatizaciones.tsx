@@ -37,20 +37,20 @@ export default function OfertaAutomatizaciones({ hasta }: { hasta: string }) {
     {abierta && (
       <Ventana titulo="Prueba Automatizaciones gratis" onCerrar={() => { if (!enviando) setAbierta(false) }}>
         <div className="space-y-3 text-left">
-          <p className="text-sm text-neutral-700">
-            Tienes todo lo de Automatizaciones <b className="font-semibold text-neutral-900">gratis hasta el {fecha}</b>, el día que vence tu plan:
+          <p className="text-sm text-texto-medio">
+            Tienes todo lo de Automatizaciones <b className="font-semibold text-texto-fuerte">gratis hasta el {fecha}</b>, el día que vence tu plan:
           </p>
           <ul className="space-y-1.5">
             {TRAE.map(([t, d]) => (
-              <li key={t} className="flex gap-2 text-sm text-neutral-700"><span aria-hidden className="text-emerald-600">✓</span>
-                <span><b className="font-semibold text-neutral-900">{t}:</b> {d}</span></li>
+              <li key={t} className="flex gap-2 text-sm text-texto-medio"><span aria-hidden className="text-bien-texto-suave">✓</span>
+                <span><b className="font-semibold text-texto-fuerte">{t}:</b> {d}</span></li>
             ))}
           </ul>
-          <p className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700">
+          <p className="rounded-lg border border-linea bg-suave px-3 py-2.5 text-sm text-texto-medio">
             Al vencer decides tú: si pagas Esencial todo vuelve como lo tienes hoy (los créditos de la prueba que no uses no se
             guardan); si pagas Automatizaciones, te quedas con todo.
           </p>
-          {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
+          {error && <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto-medio">{error}</p>}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button type="button" onClick={() => setAbierta(false)} disabled={enviando} className="btn-secondary justify-center text-sm">Ahora no</button>
             <button type="button" onClick={activar} disabled={enviando} className="btn-primary justify-center text-sm">

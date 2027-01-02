@@ -65,9 +65,9 @@ export default function CommandPalette({ role, permisos, country, modulos }: { r
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-start justify-center pt-[15vh] bg-black/30"
+    <div className="fixed inset-0 z-[60] flex items-start justify-center pt-[15vh] bg-velo/30"
       onClick={() => setOpen(false)}>
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden"
+      <div className="bg-tarjeta rounded-xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden"
         onClick={e => e.stopPropagation()}>
         <input
           autoFocus
@@ -79,7 +79,7 @@ export default function CommandPalette({ role, permisos, country, modulos }: { r
             if (e.key === 'Enter')     { e.preventDefault(); filtered[active]?.action() }
           }}
           placeholder="Buscar acción o página…  (Esc para cerrar)"
-          className="w-full px-4 py-3 text-sm border-b border-neutral-100 focus:outline-none"
+          className="w-full px-4 py-3 text-sm border-b border-linea-suave focus:outline-none"
         />
         <ul className="max-h-80 overflow-y-auto py-1">
           {filtered.map((c, i) => (
@@ -87,14 +87,14 @@ export default function CommandPalette({ role, permisos, country, modulos }: { r
               <button
                 onMouseEnter={() => setActive(i)}
                 onClick={c.action}
-                className={`w-full flex items-center justify-between px-4 py-2 text-sm text-left ${i === active ? 'bg-neutral-100' : ''}`}>
-                <span className="text-neutral-800">{c.label}</span>
-                <span className="text-xs text-neutral-400">{c.hint}</span>
+                className={`w-full flex items-center justify-between px-4 py-2 text-sm text-left ${i === active ? 'bg-relleno' : ''}`}>
+                <span className="text-texto">{c.label}</span>
+                <span className="text-xs text-texto-apagado">{c.hint}</span>
               </button>
             </li>
           ))}
           {filtered.length === 0 && (
-            <li className="px-4 py-6 text-center text-sm text-neutral-400">Sin resultados</li>
+            <li className="px-4 py-6 text-center text-sm text-texto-apagado">Sin resultados</li>
           )}
         </ul>
       </div>

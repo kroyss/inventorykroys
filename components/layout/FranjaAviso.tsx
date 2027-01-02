@@ -17,26 +17,26 @@ export default function FranjaAviso() {
   const verTodo = () => window.matchMedia('(min-width: 768px)').matches ? window.dispatchEvent(new Event(EVENTO_ABRIR_AVISOS)) : router.push('/novedades')
 
   return (
-    <div role="status" className="border-b border-red-100 bg-red-50/70">
-      <div className="mx-auto flex h-10 max-w-7xl items-center gap-2 px-4 text-sm text-neutral-800">
-        <IconoAviso icono={a.icono} className="h-4 w-4 text-red-600" />
+    <div role="status" className="border-b border-problema-linea-suave bg-problema-fondo/70">
+      <div className="mx-auto flex h-10 max-w-7xl items-center gap-2 px-4 text-sm text-texto">
+        <IconoAviso icono={a.icono} className="h-4 w-4 text-problema-texto-suave" />
         <p className="min-w-0 truncate">
           <span className="font-medium"><span className="sm:hidden">{a.corto ?? a.titulo}</span><span className="hidden sm:inline">{a.titulo}</span></span>
-          {a.detalle && <span className="ml-2 hidden text-neutral-500 lg:inline">{a.detalle}</span>}
+          {a.detalle && <span className="ml-2 hidden text-texto-tenue lg:inline">{a.detalle}</span>}
         </p>
         <span className="ml-auto flex shrink-0 items-center gap-2">
           {mas > 0 && (
             <button type="button" data-uso="avisos_ver_mas" onClick={verTodo} aria-label={`Ver ${mas} aviso${mas === 1 ? '' : 's'} más`}
-              className="rounded-md px-1.5 py-1 text-xs text-neutral-500 hover:bg-red-100/60 hover:text-neutral-800">
+              className="rounded-md px-1.5 py-1 text-xs text-texto-tenue hover:bg-problema-fondo-fuerte/60 hover:text-texto">
               <span className="sm:hidden">+{mas}</span><span className="hidden sm:inline">y {mas} más</span>
             </button>
           )}
           {a.accion ? (
-            <Link href={a.accion.href} data-uso="avisos_franja" className="rounded-md border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50">
+            <Link href={a.accion.href} data-uso="avisos_franja" className="rounded-md border border-problema-linea bg-tarjeta px-2.5 py-1 text-xs font-medium text-problema-texto hover:bg-problema-fondo">
               {a.accion.corto && <span className="sm:hidden">{a.accion.corto}</span>}
               <span className={a.accion.corto ? 'hidden sm:inline' : ''}>{a.accion.texto}</span>
             </Link>
-          ) : <span className="text-xs text-neutral-500"><span className="hidden sm:inline">Avísale al </span><span className="sm:hidden">Avisa al </span>administrador</span>}
+          ) : <span className="text-xs text-texto-tenue"><span className="hidden sm:inline">Avísale al </span><span className="sm:hidden">Avisa al </span>administrador</span>}
         </span>
       </div>
     </div>

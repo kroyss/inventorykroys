@@ -112,8 +112,8 @@ export default function VincularMLClient({ conCuentas, paraQuien = 'el administr
       .sort((a, b) => b.ventas - a.ventas || (a.estado_ml === 'active' ? -1 : 1))
   }, [datos, filtro, cuenta, buscar])
 
-  if (!conCuentas) return <p className="text-sm text-neutral-500">Primero hay que conectar las cuentas de MercadoLibre.</p>
-  if (!datos) return <p className="text-sm text-neutral-400">{error ?? 'Cargando publicaciones…'}</p>
+  if (!conCuentas) return <p className="text-sm text-texto-tenue">Primero hay que conectar las cuentas de MercadoLibre.</p>
+  if (!datos) return <p className="text-sm text-texto-apagado">{error ?? 'Cargando publicaciones…'}</p>
 
   // Con algo escrito en el buscador, los botones cuentan lo encontrado (para saltar a donde está).
   const palabras = palabrasDe(buscar)
@@ -157,16 +157,16 @@ export default function VincularMLClient({ conCuentas, paraQuien = 'el administr
     <ConStock.Provider value={conStock}>
     <div className="space-y-4">
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
-      {!enPanel && <EncabezadoInfo info={<><li>Une cada publicación (o cada color/modelo) con su producto, con un clic.</li><li>Así cada venta de MercadoLibre descuenta el producto correcto y Stock vs inventario puede comparar.</li><li>Las que faltan salen en el numerito del botón Vincular de <b className="font-medium text-neutral-800">Mis publicaciones</b> y en su fila («Sin vincular»).</li><li><b className="font-medium text-neutral-800">Es un kit…</b>: la publicación trae varios productos distintos juntos (ej. kit de 4 colores). Cada venta descuenta todos y ML muestra los kits que alcanzan con lo que hay de cada uno.</li></>} title="Vincular con MercadoLibre"
+      {!enPanel && <EncabezadoInfo info={<><li>Une cada publicación (o cada color/modelo) con su producto, con un clic.</li><li>Así cada venta de MercadoLibre descuenta el producto correcto y Stock vs inventario puede comparar.</li><li>Las que faltan salen en el numerito del botón Vincular de <b className="font-medium text-texto">Mis publicaciones</b> y en su fila («Sin vincular»).</li><li><b className="font-medium text-texto">Es un kit…</b>: la publicación trae varios productos distintos juntos (ej. kit de 4 colores). Cada venta descuenta todos y ML muestra los kits que alcanzan con lo que hay de cada uno.</li></>} title="Vincular con MercadoLibre"
         subtitle="Une cada publicación (o cada color/modelo) con su producto. Así las ventas de ML descuentan el producto correcto."
         actions={datos.esDueno ? <Link href="/productos/importar-ml" className={`${sinProductos ? 'btn-primary' : 'btn-secondary'} text-sm`} title="Crear productos nuevos a partir de publicaciones">Crear productos desde ML</Link> : undefined} />}
 
       {/* Sin productos todavía (25-10): no hay con qué vincular; el paso es crearlos desde las publicaciones. */}
       {sinProductos && !enPanel && (
-        <div className="rounded-xl border border-lime-300 bg-lime-50 p-5 sm:flex sm:items-center sm:gap-6">
+        <div className="rounded-xl border border-marca-linea-media bg-marca-fondo p-5 sm:flex sm:items-center sm:gap-6">
           <div className="flex-1">
-            <div className="text-lg font-semibold text-neutral-900">Todavía no tienes productos</div>
-            <p className="mt-1 text-sm text-neutral-600">
+            <div className="text-lg font-semibold text-texto-fuerte">Todavía no tienes productos</div>
+            <p className="mt-1 text-sm text-texto-suave">
               {datos.esDueno
                 ? 'Créalos desde tus publicaciones: cada una (o cada color/modelo) queda como un producto ya vinculado. Después aquí solo vinculas lo que quede suelto.'
                 : `Primero ${paraQuien} tiene que crear los productos desde las publicaciones; después aquí se vinculan.`}
@@ -178,22 +178,22 @@ export default function VincularMLClient({ conCuentas, paraQuien = 'el administr
 
       {/* 13-11: publicaciones nuevas (últimos 15 días) sin producto en el inventario. */}
       {n.nuevas > 0 && filtro !== 'nuevas' && !enPanel && (
-        <div className="flex flex-col gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-sky-900"><b>{n.nuevas} publicaci{n.nuevas === 1 ? 'ón nueva' : 'ones nuevas'}</b> sin producto en el inventario: dile al sistema a qué producto corresponde{datos.esDueno ? ' o crea el producto' : ''}.</span>
+        <div className="flex flex-col gap-2 rounded-xl border border-info-linea bg-info-fondo px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-info-texto-fuerte"><b>{n.nuevas} publicaci{n.nuevas === 1 ? 'ón nueva' : 'ones nuevas'}</b> sin producto en el inventario: dile al sistema a qué producto corresponde{datos.esDueno ? ' o crea el producto' : ''}.</span>
           <button onClick={() => { setFiltro('nuevas'); setVer(POR_PAGINA) }} className="btn-primary shrink-0 text-xs">Ver nuevas</button>
         </div>
       )}
-      {buscando && <p className="text-xs text-neutral-400">Buscando publicaciones nuevas en MercadoLibre…</p>}
+      {buscando && <p className="text-xs text-texto-apagado">Buscando publicaciones nuevas en MercadoLibre…</p>}
 
       {/* Avance */}
-      {!enPanel && <div className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+      {!enPanel && <div className="rounded-xl border border-linea bg-tarjeta p-4 shadow-sm">
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
-          <span><b className="text-xl tabular-nums">{vinculadas}</b> <span className="text-neutral-500">de {total} vinculadas</span></span>
-          <span className="text-neutral-500">Hoy: <b className="text-neutral-800">{datos.hoy.todos + hechosHoy}</b>{datos.hoy.mios + hechosHoy ? ` (tú ${datos.hoy.mios + hechosHoy})` : ''}</span>
-          <span className="text-neutral-500">Dudas: <b className="text-neutral-800">{dudas}</b></span>
+          <span><b className="text-xl tabular-nums">{vinculadas}</b> <span className="text-texto-tenue">de {total} vinculadas</span></span>
+          <span className="text-texto-tenue">Hoy: <b className="text-texto">{datos.hoy.todos + hechosHoy}</b>{datos.hoy.mios + hechosHoy ? ` (tú ${datos.hoy.mios + hechosHoy})` : ''}</span>
+          <span className="text-texto-tenue">Dudas: <b className="text-texto">{dudas}</b></span>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-neutral-100">
-          <div className="h-full rounded-full bg-lime-500" style={{ width: `${total ? Math.round(vinculadas * 100 / total) : 0}%` }} />
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-relleno">
+          <div className="h-full rounded-full bg-marca-vivo" style={{ width: `${total ? Math.round(vinculadas * 100 / total) : 0}%` }} />
         </div>
       </div>}
 
@@ -201,21 +201,21 @@ export default function VincularMLClient({ conCuentas, paraQuien = 'el administr
         <div className="-mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 sm:mx-0 sm:w-auto sm:overflow-visible sm:px-0">
         {([...(n.nuevas ? [['nuevas', 'Nuevas', n.nuevas] as const] : []), ['activas', 'Activas sin vincular', n.activas], ['pendientes', 'Por vincular', n.pendientes], ['dudas', 'Dudas', n.dudas], ['vinculadas', 'Vinculadas', n.vinculadas], ['fotos', 'Revisar con fotos', n.fotos], ...(n.toda ? [['toda', 'Por publicación entera', n.toda] as const] : []), ['no_usa', 'No se usan', n.no_usa], ['todas', 'Todas', n.todas], ['sin_pub', 'Productos sin publicación', sinPub.length]] as const).map(([k, t, n]) => (
           <button key={k} onClick={() => { setFiltro(k); setVer(POR_PAGINA) }}
-            className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs sm:py-1 ${filtro === k ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-600'}`}>
+            className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs sm:py-1 ${filtro === k ? 'border-principal bg-principal text-sobre-principal' : 'border-linea bg-tarjeta text-texto-suave'}`}>
             {t} <span className="opacity-60">{n}</span>
           </button>
         ))}
         </div>
         {cuentas.length > 1 && (
-          <select value={cuenta} onChange={e => { setCuenta(e.target.value); setVer(POR_PAGINA) }} className="rounded-lg border border-neutral-300 px-2 py-1 text-xs">
+          <select value={cuenta} onChange={e => { setCuenta(e.target.value); setVer(POR_PAGINA) }} className="rounded-lg border border-linea-control px-2 py-1 text-xs">
             <option value="">Todas las cuentas</option>
             {cuentas.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
         )}
         <input type="search" value={buscar} onChange={e => { setBuscar(e.target.value); setVer(POR_PAGINA) }} placeholder="Buscar publicación, MLV, código o producto…"
-          className="ml-auto w-full rounded-lg border border-neutral-300 px-3 py-2 text-base sm:w-72 sm:py-1.5 sm:text-sm" />
+          className="ml-auto w-full rounded-lg border border-linea-control px-3 py-2 text-base sm:w-72 sm:py-1.5 sm:text-sm" />
       </div>
-      {error && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="rounded border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</div>}
 
       <datalist id="vml-productos">
         {datos.productos.map(p => <option key={p.id} value={`${p.code} · ${p.name}`}>{`stock ${p.stock}`}</option>)}
@@ -230,29 +230,29 @@ export default function VincularMLClient({ conCuentas, paraQuien = 'el administr
           onVinculado={(f, p) => { cambiarFila(f.codigo, { estado: 'vinculada', producto: { id: p.id, code: p.code, name: p.name, toda: false }, otros: undefined,
             conflicto: null, vinculado_por: 'tú', vinculado_at: new Date().toISOString(), propio: true, duda: null }); setHechosHoy(n => n + 1) }} />
       ) : grupos.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-neutral-300 px-4 py-10 text-center text-sm text-neutral-500">
+        <p className="rounded-xl border border-dashed border-linea-control px-4 py-10 text-center text-sm text-texto-tenue">
           {filtro === 'pendientes' ? '¡No queda nada por vincular con este filtro! 🎉' : 'Nada en esta vista.'}
         </p>
       ) : (
         <div className="space-y-3">
           {grupos.slice(0, ver).map(g => (
-            <section key={`${g.cuenta}|${g.item_id}`} className="scroll-mt-16 rounded-xl border border-neutral-200 bg-white shadow-sm">
-              <div className="flex items-start gap-3 border-b border-neutral-100 px-4 py-3">
+            <section key={`${g.cuenta}|${g.item_id}`} className="scroll-mt-16 rounded-xl border border-linea bg-tarjeta shadow-sm">
+              <div className="flex items-start gap-3 border-b border-linea-suave px-4 py-3">
                 {g.thumbnail
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={g.thumbnail.replace(/^http:/, 'https:')} alt="" loading="lazy" decoding="async" width={56} height={56} className="h-14 w-14 shrink-0 rounded-md border object-contain" />
-                  : <div className="h-14 w-14 shrink-0 rounded-md bg-neutral-100" />}
+                  ? <img src={g.thumbnail.replace(/^http:/, 'https:')} alt="" loading="lazy" decoding="async" width={56} height={56} className="h-14 w-14 shrink-0 rounded-md border border-linea object-contain" />
+                  : <div className="h-14 w-14 shrink-0 rounded-md bg-relleno" />}
                 <div className="min-w-0 flex-1">
-                  <div className="font-medium text-neutral-900">{g.titulo}</div>
-                  <div className="text-xs text-neutral-500">
+                  <div className="font-medium text-texto-fuerte">{g.titulo}</div>
+                  <div className="text-xs text-texto-tenue">
                     {g.cuenta} · {g.permalink ? <a href={g.permalink} target="_blank" rel="noreferrer" className="font-mono underline">{g.item_id}</a> : <span className="font-mono">{g.item_id}</span>}
-                    {g.estado_ml && g.estado_ml !== 'active' && <span className="ml-1 text-amber-700">· pausada{g.quieta ? ' sin movimiento (90 días)' : ''}</span>}
+                    {g.estado_ml && g.estado_ml !== 'active' && <span className="ml-1 text-atencion-texto">· pausada{g.quieta ? ' sin movimiento (90 días)' : ''}</span>}
                   </div>
                 </div>
-                <div className="shrink-0 text-right text-xs text-neutral-500"><b className="text-base tabular-nums text-neutral-900">{g.ventas}</b><div>vendidas 60 d</div></div>
+                <div className="shrink-0 text-right text-xs text-texto-tenue"><b className="text-base tabular-nums text-texto-fuerte">{g.ventas}</b><div>vendidas 60 d</div></div>
               </div>
               <QuitarToda filas={g.filas} item={g.item_id} pedir={pedir} onHecho={cargar} esDueno={datos.esDueno} />
-              <ul className="divide-y divide-neutral-100">
+              <ul className="divide-y divide-linea-suave">
                 {g.visibles.map(f => (
                   <FilaVariante key={f.codigo} f={f} productos={datos.productos} esDueno={datos.esDueno} paraQuien={paraQuien} pedir={pedir}
                     hermanas={g.filas.length} onQuitar={() => quitarFila(f.codigo)}
@@ -302,31 +302,31 @@ function FilaVariante({ f, productos, esDueno, paraQuien, pedir, hermanas, onQui
   }
 
   return (
-    <li className={`scroll-mt-16 px-4 py-2.5 text-sm ${modo === 'elegir' && celular ? 'bg-lime-50/60' : ''}`}>
+    <li className={`scroll-mt-16 px-4 py-2.5 text-sm ${modo === 'elegir' && celular ? 'bg-marca-fondo/60' : ''}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <div className="flex min-w-[10rem] flex-1 items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {f.variante && f.foto && f.foto !== f.thumbnail && <img src={f.foto} alt="" loading="lazy" className="h-8 w-8 shrink-0 rounded border bg-white object-contain" />}
-          <span className="font-medium text-neutral-800">{f.variante ?? 'Publicación sin variantes'}</span>
-          <span className="text-xs text-neutral-400">{f.ventas60} vendidas · disponible {f.disponible}</span>
+          {f.variante && f.foto && f.foto !== f.thumbnail && <img src={f.foto} alt="" loading="lazy" className="h-8 w-8 shrink-0 rounded border border-linea bg-foto object-contain" />}
+          <span className="font-medium text-texto">{f.variante ?? 'Publicación sin variantes'}</span>
+          <span className="text-xs text-texto-apagado">{f.ventas60} vendidas · disponible {f.disponible}</span>
         </div>
 
         {f.estado === 'vinculada' && f.producto ? (
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            {f.kit && <span className="rounded-full bg-violet-100 px-2 py-0.5 font-medium text-violet-800"
+            {f.kit && <span className="rounded-full bg-especial-fondo-fuerte px-2 py-0.5 font-medium text-especial-texto-medio"
               title="Cada venta trae todos estos productos; ML muestra los kits que se pueden armar">📦 Kit</span>}
-            <span className="rounded-full bg-green-100 px-2 py-0.5 text-green-800">✓ {f.producto.code} · {f.producto.name}{f.kit && (f.kit.unidades[f.producto.id] ?? 1) > 1 ? ` ×${f.kit.unidades[f.producto.id]}` : ''}</span>
-            {f.producto.toda && <span className="text-neutral-400" title="Vinculada por la publicación entera, no por esta variante">(toda la publicación)</span>}
+            <span className="rounded-full bg-listo-fondo-fuerte px-2 py-0.5 text-listo-texto-medio">✓ {f.producto.code} · {f.producto.name}{f.kit && (f.kit.unidades[f.producto.id] ?? 1) > 1 ? ` ×${f.kit.unidades[f.producto.id]}` : ''}</span>
+            {f.producto.toda && <span className="text-texto-apagado" title="Vinculada por la publicación entera, no por esta variante">(toda la publicación)</span>}
             {/* 27-10: el vínculo viejo de la publicación entera no se podía corregir. Vincular la variante le gana (solo a esa). */}
             {f.producto.toda && productos.length > 0 && (
-              <button onClick={() => setModo(modo === 'elegir' ? 'nada' : 'elegir')} className="text-neutral-500 underline hover:text-neutral-800"
+              <button onClick={() => setModo(modo === 'elegir' ? 'nada' : 'elegir')} className="text-texto-tenue underline hover:text-texto"
                 title="Vincula solo esta variante a su producto; las demás siguen como están">Es otro producto</button>
             )}
-            {f.vinculado_por && <span className="text-neutral-400">{f.vinculado_por}{f.vinculado_at ? ` · ${fecha(f.vinculado_at)}` : ''}</span>}
-            {conStock && <Link href={`/inventario/stock-ml?buscar=${encodeURIComponent(f.producto.code)}`} className="text-neutral-500 underline hover:text-neutral-800"
+            {f.vinculado_por && <span className="text-texto-apagado">{f.vinculado_por}{f.vinculado_at ? ` · ${fecha(f.vinculado_at)}` : ''}</span>}
+            {conStock && <Link href={`/inventario/stock-ml?buscar=${encodeURIComponent(f.producto.code)}`} className="text-texto-tenue underline hover:text-texto"
               title="Cuántas muestra cada publicación de este producto y cuántas debería mostrar">ver stock</Link>}
             {!f.producto.toda && (esDueno || f.propio) && (
-              <button disabled={ocupado} className="text-neutral-500 underline hover:text-red-600" onClick={async () => {
+              <button disabled={ocupado} className="text-texto-tenue underline hover:text-problema-texto-suave" onClick={async () => {
                 if (!await confirm({ title: 'Deshacer el vínculo', message: `Se separa "${f.variante ?? f.titulo}" de ${f.producto!.name}.`, confirmText: 'Deshacer' })) return
                 setOcupado(true)
                 const ok = await pedir({ accion: 'desvincular', codigo: f.codigo, product_id: f.producto!.id })
@@ -340,9 +340,9 @@ function FilaVariante({ f, productos, esDueno, paraQuien, pedir, hermanas, onQui
             {/* Más productos con el mismo código (21-10): antes quedaban escondidos detrás del primero. */}
             {f.otros?.map(o => (
               <span key={o.id} className="inline-flex items-center gap-2">
-                <span className="rounded-full bg-green-100 px-2 py-0.5 text-green-800">{f.kit ? '+' : '✓'} {o.code} · {o.name}{f.kit && (f.kit.unidades[o.id] ?? 1) > 1 ? ` ×${f.kit.unidades[o.id]}` : ''}</span>
+                <span className="rounded-full bg-listo-fondo-fuerte px-2 py-0.5 text-listo-texto-medio">{f.kit ? '+' : '✓'} {o.code} · {o.name}{f.kit && (f.kit.unidades[o.id] ?? 1) > 1 ? ` ×${f.kit.unidades[o.id]}` : ''}</span>
                 {esDueno && (
-                  <button disabled={ocupado} className="text-neutral-500 underline hover:text-red-600" onClick={async () => {
+                  <button disabled={ocupado} className="text-texto-tenue underline hover:text-problema-texto-suave" onClick={async () => {
                     if (!await confirm({ title: 'Deshacer el vínculo', message: `Se separa "${f.variante ?? f.titulo}" de ${o.name}.`, confirmText: 'Deshacer' })) return
                     setOcupado(true)
                     const ok = await pedir({ accion: 'desvincular', codigo: f.codigo, product_id: o.id })
@@ -355,12 +355,12 @@ function FilaVariante({ f, productos, esDueno, paraQuien, pedir, hermanas, onQui
             {!f.kit && <AvisoPesos c={f.conflicto} />}
             {/* 24-11 Kit: varios productos distintos en una publicación, que vienen TODOS en cada venta (no uno a elegir). */}
             {esDueno && !f.producto.toda && (
-              <button onClick={() => setModo(modo === 'kit' ? 'nada' : 'kit')} className="text-violet-700 underline hover:text-violet-900"
+              <button onClick={() => setModo(modo === 'kit' ? 'nada' : 'kit')} className="text-especial-texto underline hover:text-especial-texto-fuerte"
                 title="La publicación trae varios productos distintos juntos (ej. kit de 4 colores): cada venta descuenta todos">
                 {f.kit ? 'Editar kit' : 'Es un kit…'}</button>
             )}
             {esDueno && f.kit && (
-              <button disabled={ocupado} className="text-neutral-500 underline hover:text-neutral-800" onClick={async () => {
+              <button disabled={ocupado} className="text-texto-tenue underline hover:text-texto" onClick={async () => {
                 if (!await confirm({ title: 'Ya no es kit', confirmText: 'Quitar kit', cancelText: 'Cancelar',
                   message: 'Los productos siguen vinculados, pero como publicación compartida: el comprador elige UNO y ML muestra la suma.' })) return
                 setOcupado(true)
@@ -375,7 +375,7 @@ function FilaVariante({ f, productos, esDueno, paraQuien, pedir, hermanas, onQui
             {/* 20-10: la sugerencia es texto para LEER, no un botón grande (se tocaba rápido sin revisar) y pide confirmar. */}
             {f.estado === 'parecida' && f.producto && (
               <>
-                <span className="text-xs text-neutral-500">¿Es este? <span className="text-neutral-800">{f.producto.code} · {f.producto.name}</span></span>
+                <span className="text-xs text-texto-tenue">¿Es este? <span className="text-texto">{f.producto.code} · {f.producto.name}</span></span>
                 <button disabled={ocupado} className="btn-secondary w-full text-xs disabled:opacity-50 sm:w-auto" onClick={async () => {
                   if (!await confirm({ title: '¿Es el mismo producto?', confirmText: 'Sí, vincular', cancelText: 'No, revisar',
                     message: `Publicación: ${f.titulo}${f.variante ? ` · ${f.variante}` : ''}
@@ -393,11 +393,11 @@ Si no es exactamente el mismo (modelo, medida, color), toca «No» y usa «Es ot
             {/* 13-11: producto que todavía no existe en el inventario → se crea desde la publicación (Crear productos desde ML). */}
             {esDueno && f.reciente && <Link href={`/productos/importar-ml?buscar=${encodeURIComponent(f.item_id)}`} className="btn-secondary w-full text-center text-xs sm:w-auto"
               title="Crea el producto a partir de esta publicación (queda vinculado)">Crear producto nuevo</Link>}
-            {!f.duda && productos.length > 0 && <button onClick={() => setModo(modo === 'duda' ? 'nada' : 'duda')} className="py-1 text-xs text-neutral-500 underline sm:py-0">No sé, para {paraQuien}</button>}
+            {!f.duda && productos.length > 0 && <button onClick={() => setModo(modo === 'duda' ? 'nada' : 'duda')} className="py-1 text-xs text-texto-tenue underline sm:py-0">No sé, para {paraQuien}</button>}
             {/* Variantes viejas (26-10): lo decide una persona, nunca solo. */}
             {!f.no_usa && (
               <button disabled={ocupado} title="Sale de «Por vincular» (no toca MercadoLibre). Se deshace en «No se usan»"
-                className="py-1 text-xs text-neutral-500 underline disabled:opacity-50 sm:py-0" onClick={async () => {
+                className="py-1 text-xs text-texto-tenue underline disabled:opacity-50 sm:py-0" onClick={async () => {
                   setOcupado(true)
                   const ok = await pedir({ accion: 'no_usa', codigo: f.codigo, valor: true, cuenta: f.cuenta, titulo: f.titulo, variante: f.variante })
                   setOcupado(false)
@@ -406,7 +406,7 @@ Si no es exactamente el mismo (modelo, medida, color), toca «No» y usa «Es ot
             )}
             {esDueno && f.codigo.includes(':') && hermanas > 1 && (
               <button disabled={ocupado} title="Borra esta variante de la publicación en MercadoLibre"
-                className="py-1 text-xs text-red-600 underline disabled:opacity-50 sm:py-0" onClick={async () => {
+                className="py-1 text-xs text-problema-texto-suave underline disabled:opacity-50 sm:py-0" onClick={async () => {
                   if (!await confirm({ title: 'Eliminar variante en MercadoLibre', confirmText: 'Eliminar en ML', cancelText: 'Cancelar',
                     message: `Se elimina «${f.variante}» de la publicación ${f.item_id} en ${f.cuenta}.\n\n`
                       + (f.disponible > 0 ? `⚠️ En ML muestra ${f.disponible} ${f.disponible === 1 ? 'unidad' : 'unidades'}: elimínala solo si de verdad no existen (si no, véndelas o vincúlala).\n\n` : '')
@@ -422,7 +422,7 @@ Si no es exactamente el mismo (modelo, medida, color), toca «No» y usa «Es ot
       </div>
 
       {f.no_usa && f.estado !== 'vinculada' && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-2 rounded-md bg-neutral-100 px-2 py-1 text-xs text-neutral-600">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 rounded-md bg-relleno px-2 py-1 text-xs text-texto-suave">
           <span>No se usa{f.no_usa.por ? ` · ${f.no_usa.por}` : ''} · {fecha(f.no_usa.creada_at)}</span>
           <button disabled={ocupado} className="underline disabled:opacity-50" onClick={async () => {
             setOcupado(true)
@@ -433,7 +433,7 @@ Si no es exactamente el mismo (modelo, medida, color), toca «No» y usa «Es ot
         </div>
       )}
       {f.duda && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-2 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-900">
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 rounded-md bg-atencion-fondo px-2 py-1 text-xs text-atencion-texto-fuerte">
           ❓ {f.duda.por ?? '—'}: “{f.duda.nota}”
           {esDueno && f.estado !== 'vinculada' && (
             <button className="ml-auto underline" onClick={async () => { if (await pedir({ accion: 'ignorar', id: f.duda!.id })) onCambio({ duda: null }) }}>
@@ -449,7 +449,7 @@ Si no es exactamente el mismo (modelo, medida, color), toca «No» y usa «Es ot
       {modo === 'elegir' && !celular && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <input list="vml-productos" value={texto} onChange={e => setTexto(e.target.value)} autoFocus placeholder="Buscar producto por nombre o código…"
-            className="min-w-[16rem] flex-1 rounded border border-neutral-300 px-2 py-1 text-sm" />
+            className="min-w-[16rem] flex-1 rounded border border-linea-control px-2 py-1 text-sm" />
           <button data-uso="vincular_confirmar" disabled={!elegido || ocupado} onClick={() => elegido && vincularA(elegido)} className="btn-primary text-xs disabled:opacity-50">Vincular</button>
           <button onClick={() => { setModo('nada'); setTexto('') }} className="btn-ghost text-xs">Cancelar</button>
         </div>
@@ -472,7 +472,7 @@ Si no es exactamente el mismo (modelo, medida, color), toca «No» y usa «Es ot
       {modo === 'duda' && (
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <input value={texto} onChange={e => setTexto(e.target.value)} autoFocus maxLength={300} placeholder="¿Qué duda tienes? (ej.: no encuentro el color wengue)"
-            className="w-full flex-1 rounded border border-neutral-300 px-2 py-2 text-base sm:w-auto sm:min-w-[16rem] sm:py-1 sm:text-sm" />
+            className="w-full flex-1 rounded border border-linea-control px-2 py-2 text-base sm:w-auto sm:min-w-[16rem] sm:py-1 sm:text-sm" />
           <button disabled={texto.trim().length < 2 || ocupado} className="btn-secondary text-xs disabled:opacity-50" onClick={async () => {
             setOcupado(true)
             const ok = await pedir({ accion: 'duda', codigo: f.codigo, cuenta: f.cuenta, titulo: f.titulo, variante: f.variante, nota: texto.trim() })
@@ -497,42 +497,42 @@ function EditorKit({ f, productos, ocupado, onCancelar, onGuardar }: {
   const res = useMemo(() => buscarProductos(productos, q).filter(p => !comps.some(c => c.p.id === p.id)).slice(0, 8), [productos, q, comps])
   const valido = comps.length >= 2 && comps.every(c => Number.isInteger(c.u) && c.u >= 1 && c.u <= 100)
   return (
-    <div className="mt-2 space-y-2 rounded-lg border border-violet-200 bg-violet-50/60 p-3">
-      <p className="text-xs text-violet-900">
+    <div className="mt-2 space-y-2 rounded-lg border border-especial-linea bg-especial-fondo/60 p-3">
+      <p className="text-xs text-especial-texto-fuerte">
         <b>Kit</b>: cada venta de esta publicación trae <b>todos</b> estos productos. MercadoLibre mostrará los kits que se pueden
         armar con lo que hay de cada uno, y al registrar la venta se descuenta cada producto.
       </p>
       {comps.length > 0 && (
-        <ul className="divide-y divide-violet-100 rounded-md border border-violet-200 bg-white">
+        <ul className="divide-y divide-especial-linea-suave rounded-md border border-especial-linea bg-tarjeta">
           {comps.map((c, i) => (
             <li key={c.p.id} className="flex items-center gap-2 px-2 py-1.5 text-sm">
-              <span className="min-w-0 flex-1 truncate"><span className="font-mono text-xs text-neutral-400">{c.p.code}</span> {c.p.name}</span>
-              <label className="flex shrink-0 items-center gap-1 text-xs text-neutral-500" title="Cuántas unidades de este producto trae cada kit">
+              <span className="min-w-0 flex-1 truncate"><span className="font-mono text-xs text-texto-apagado">{c.p.code}</span> {c.p.name}</span>
+              <label className="flex shrink-0 items-center gap-1 text-xs text-texto-tenue" title="Cuántas unidades de este producto trae cada kit">
                 trae
                 <input type="number" min={1} max={100} value={c.u} onChange={e => {
                   const u = Math.round(Number(e.target.value))
                   setComps(comps.map((x, j) => (j === i ? { ...x, u } : x)))
-                }} className="w-14 rounded border border-neutral-300 px-1 py-0.5 text-right tabular-nums" />
+                }} className="w-14 rounded border border-linea-control px-1 py-0.5 text-right tabular-nums" />
                 u.
               </label>
               <button type="button" onClick={() => setComps(comps.filter((_, j) => j !== i))} aria-label={`Quitar ${c.p.code}`}
-                className="shrink-0 px-1 text-lg leading-none text-neutral-400 hover:text-red-600">×</button>
+                className="shrink-0 px-1 text-lg leading-none text-texto-apagado hover:text-problema-texto-suave">×</button>
             </li>
           ))}
         </ul>
       )}
       <div className="relative">
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Agregar producto al kit (nombre o código)…"
-          className="w-full rounded border border-neutral-300 bg-white px-2 py-2 text-base sm:py-1 sm:text-sm" />
+          className="w-full rounded border border-linea-control bg-tarjeta px-2 py-2 text-base sm:py-1 sm:text-sm" />
         {res.length > 0 && (
-          <ul className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-md border border-neutral-200 bg-white shadow-lg">
+          <ul className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-md border border-linea bg-tarjeta shadow-lg">
             {res.map(p => (
               <li key={p.id}>
                 <button type="button" onClick={() => { setComps([...comps, { p: { id: p.id, code: p.code, name: p.name }, u: 1 }]); setQ('') }}
-                  className="flex w-full items-center gap-2 px-2 py-2 text-left text-sm hover:bg-violet-50 sm:py-1.5">
-                  <span className="font-mono text-xs text-neutral-400">{p.code}</span>
+                  className="flex w-full items-center gap-2 px-2 py-2 text-left text-sm hover:bg-especial-fondo sm:py-1.5">
+                  <span className="font-mono text-xs text-texto-apagado">{p.code}</span>
                   <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                  <span className="shrink-0 text-xs text-neutral-400">stock {p.stock}</span>
+                  <span className="shrink-0 text-xs text-texto-apagado">stock {p.stock}</span>
                 </button>
               </li>
             ))}
@@ -543,7 +543,7 @@ function EditorKit({ f, productos, ocupado, onCancelar, onGuardar }: {
         <button type="button" disabled={!valido || ocupado} onClick={() => onGuardar(comps)} className="btn-primary text-xs disabled:opacity-50">
           {ocupado ? 'Guardando…' : 'Guardar kit'}</button>
         <button type="button" onClick={onCancelar} className="btn-ghost text-xs">Cancelar</button>
-        {comps.length < 2 && <span className="text-xs text-neutral-500">Un kit lleva al menos 2 productos distintos (4 del mismo = «trae 4 u.» en Stock en ML).</span>}
+        {comps.length < 2 && <span className="text-xs text-texto-tenue">Un kit lleva al menos 2 productos distintos (4 del mismo = «trae 4 u.» en Stock en ML).</span>}
       </div>
     </div>
   )
@@ -574,16 +574,16 @@ function SelectorCelular({ f, productos, ocupado, onElegir, onCerrar }: {
   }, [])
 
   return (
-    <div ref={caja} className="mt-2 space-y-2 rounded-lg border border-lime-300 bg-lime-50/40 p-2">
+    <div ref={caja} className="mt-2 space-y-2 rounded-lg border border-marca-linea-media bg-marca-fondo/40 p-2">
       {recordar && (
-        <div className="flex items-center gap-2 text-xs text-neutral-600">
+        <div className="flex items-center gap-2 text-xs text-texto-suave">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {f.thumbnail && <img src={f.thumbnail.replace(/^http:/, 'https:')} alt="" loading="lazy" decoding="async" width={32} height={32} className="h-8 w-8 shrink-0 rounded border bg-white object-contain" />}
+          {f.thumbnail && <img src={f.thumbnail.replace(/^http:/, 'https:')} alt="" loading="lazy" decoding="async" width={32} height={32} className="h-8 w-8 shrink-0 rounded border border-linea bg-foto object-contain" />}
           <span className="line-clamp-2">{f.titulo}</span>
         </div>
       )}
       <input ref={entrada} type="search" value={q} onChange={e => { setQ(e.target.value); setSel(null) }}
-        placeholder="Nombre o código del producto…" className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base" />
+        placeholder="Nombre o código del producto…" className="w-full rounded-lg border border-linea-control bg-tarjeta px-3 py-2.5 text-base" />
       <div className="flex gap-2">
         <button disabled={!sel || ocupado} onClick={() => sel && onElegir(sel)} className="btn-primary flex-1 disabled:opacity-50">
           {sel ? `Vincular con ${sel.code}` : 'Toca un producto'}
@@ -591,22 +591,22 @@ function SelectorCelular({ f, productos, ocupado, onElegir, onCerrar }: {
         <button onClick={onCerrar} className="btn-secondary">Cancelar</button>
       </div>
       {q.trim() && (res.length === 0
-        ? <p className="px-1 py-3 text-center text-sm text-neutral-400">No hay productos con eso.</p>
-        : <ul className="divide-y divide-neutral-100 overflow-hidden rounded-lg border border-neutral-200 bg-white">
+        ? <p className="px-1 py-3 text-center text-sm text-texto-apagado">No hay productos con eso.</p>
+        : <ul className="divide-y divide-linea-suave overflow-hidden rounded-lg border border-linea bg-tarjeta">
             {res.map(p => (
               <li key={p.id}>
                 <button onClick={() => setSel(p)}
-                  className={`flex w-full items-start gap-3 px-3 py-3 text-left ${sel?.id === p.id ? 'bg-lime-50' : 'active:bg-neutral-50'}`}>
-                  <span className={`mt-1 h-4 w-4 shrink-0 rounded-full border ${sel?.id === p.id ? 'border-lime-600 bg-lime-500' : 'border-neutral-300'}`} />
+                  className={`flex w-full items-start gap-3 px-3 py-3 text-left ${sel?.id === p.id ? 'bg-marca-fondo' : 'active:bg-suave'}`}>
+                  <span className={`mt-1 h-4 w-4 shrink-0 rounded-full border ${sel?.id === p.id ? 'border-marca-solido bg-marca-vivo' : 'border-linea-control'}`} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm text-neutral-900">{p.name}</span>
-                    <span className="block text-xs text-neutral-500"><span className="font-mono">{p.code}</span> · stock {p.stock}</span>
+                    <span className="block text-sm text-texto-fuerte">{p.name}</span>
+                    <span className="block text-xs text-texto-tenue"><span className="font-mono">{p.code}</span> · stock {p.stock}</span>
                   </span>
                 </button>
               </li>
             ))}
           </ul>)}
-      {!q.trim() && <p className="px-1 text-xs text-neutral-500">Escribe parte del nombre (las palabras en cualquier orden) o el código.</p>}
+      {!q.trim() && <p className="px-1 text-xs text-texto-tenue">Escribe parte del nombre (las palabras en cualquier orden) o el código.</p>}
     </div>
   )
 }
@@ -622,7 +622,7 @@ function QuitarToda({ filas, item, pedir, onHecho, esDueno }: {
   // 17-11: todas las variantes ya tienen su producto y quedó el vínculo viejo de la publicación entera (antes invisible).
   const vieja = !heredan.length ? filas.find(f => f.entera_vieja?.length)?.entera_vieja : undefined
   if (vieja) return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
+    <div className="flex flex-wrap items-center gap-2 border-b border-atencion-linea bg-atencion-fondo px-4 py-2 text-xs text-atencion-texto-fuerte">
       <span><b>Vínculo viejo:</b> la publicación entera sigue vinculada a <b>{vieja.map(p => `${p.code} · ${p.name}`).join(', ')}</b>.
         Todas las variantes ya tienen su producto, así que no se usa{esDueno ? '' : ' (pídele al administrador que lo quite)'}.</span>
       {esDueno && <button disabled={ocupado} className="btn-secondary ml-auto px-2.5 py-1 text-xs disabled:opacity-50" onClick={async () => {
@@ -640,10 +640,10 @@ function QuitarToda({ filas, item, pedir, onHecho, esDueno }: {
   const base = heredan[0].codigo.split(':')[0]
   const prods = [heredan[0].producto!, ...(heredan[0].otros ?? [])]
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-xs text-neutral-600">
+    <div className="flex flex-wrap items-center gap-2 border-b border-linea-suave bg-suave px-4 py-2 text-xs text-texto-suave">
       <span>{heredan.length === filas.length ? 'Todas las variantes' : `${heredan.length} de ${filas.length} variantes`} toman el producto
-        de la publicación entera: <b className="text-neutral-800">{prods.map(p => p.code).join(', ')}</b></span>
-      <button disabled={ocupado} className="ml-auto text-neutral-500 underline hover:text-red-600 disabled:opacity-50" onClick={async () => {
+        de la publicación entera: <b className="text-texto">{prods.map(p => p.code).join(', ')}</b></span>
+      <button disabled={ocupado} className="ml-auto text-texto-tenue underline hover:text-problema-texto-suave disabled:opacity-50" onClick={async () => {
         if (!await confirm({ title: 'Quitar de toda la publicación', confirmText: 'Quitar', cancelText: 'Cancelar',
           message: `Se separa ${item} de ${prods.map(p => `${p.code} · ${p.name}`).join(', ')}.
 
@@ -671,26 +671,26 @@ function ProductosSinPub({ lista, quedan, onMas, filas, pedir, onVinculado }: {
   const [ocupado, setOcupado] = useState(false)
   const etiqueta = (f: Fila) => `${f.item_id}${f.variante ? ` · ${f.variante}` : ''} · ${f.titulo} (${f.cuenta})`
   const elegida = filas.find(f => etiqueta(f) === texto)
-  if (!lista.length) return <p className="rounded-xl border border-dashed border-neutral-300 px-4 py-10 text-center text-sm text-neutral-500">Todos tus productos tienen publicación. 🎉</p>
+  if (!lista.length) return <p className="rounded-xl border border-dashed border-linea-control px-4 py-10 text-center text-sm text-texto-tenue">Todos tus productos tienen publicación. 🎉</p>
   return (
     <div className="space-y-3">
-      <p className="text-xs text-neutral-500">Productos activos a los que no apunta ninguna publicación. Los que se venden casi seguro tienen una, vinculada a otro producto
+      <p className="text-xs text-texto-tenue">Productos activos a los que no apunta ninguna publicación. Los que se venden casi seguro tienen una, vinculada a otro producto
         (mira «Por publicación entera»). Los que no tienen ni stock ni ventas puedes desactivarlos en Productos.</p>
       <datalist id="vml-publicaciones">{filas.map(f => <option key={f.codigo} value={etiqueta(f)} />)}</datalist>
-      <ul className="divide-y divide-neutral-100 rounded-xl border border-neutral-200 bg-white shadow-sm">
+      <ul className="divide-y divide-linea-suave rounded-xl border border-linea bg-tarjeta shadow-sm">
         {lista.map(p => (
           <li key={p.id} className="px-4 py-2.5 text-sm">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <div className="min-w-[12rem] flex-1">
-                <span className="font-mono text-xs text-neutral-500">{p.code}</span> <span className="font-medium text-neutral-800">{p.name}</span>
+                <span className="font-mono text-xs text-texto-tenue">{p.code}</span> <span className="font-medium text-texto">{p.name}</span>
               </div>
-              <span className="text-xs text-neutral-500">stock <b className="text-neutral-800">{p.stock}</b> · vendidas 6 m <b className="text-neutral-800">{p.ventas6m}</b></span>
+              <span className="text-xs text-texto-tenue">stock <b className="text-texto">{p.stock}</b> · vendidas 6 m <b className="text-texto">{p.ventas6m}</b></span>
               <button data-uso="vincular_abrir" onClick={() => { setAbierto(abierto === p.id ? null : p.id); setTexto('') }} className="btn-secondary text-xs">Vincular publicación…</button>
             </div>
             {abierto === p.id && (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <input list="vml-publicaciones" value={texto} onChange={e => setTexto(e.target.value)} autoFocus placeholder="MLV, título o variante…"
-                  className="min-w-[16rem] flex-1 rounded border border-neutral-300 px-2 py-2 text-base sm:py-1 sm:text-sm" />
+                  className="min-w-[16rem] flex-1 rounded border border-linea-control px-2 py-2 text-base sm:py-1 sm:text-sm" />
                 <button disabled={!elegida || ocupado} className="btn-primary text-xs disabled:opacity-50" onClick={async () => {
                   if (!elegida) return
                   setOcupado(true)
@@ -723,24 +723,24 @@ function RevisarFotos({ filas, ver, onMas, onCorregir }: { filas: Fila[]; ver: n
     // Primero los que tienen más publicaciones vinculadas (donde más fácil se cuela un error).
     return [...m.values()].sort((a, b) => b.filas.length - a.filas.length || a.p.name.localeCompare(b.p.name))
   }, [filas])
-  if (!productos.length) return <p className="rounded-xl border border-dashed border-neutral-300 px-4 py-10 text-center text-sm text-neutral-500">Nada vinculado en esta vista.</p>
+  if (!productos.length) return <p className="rounded-xl border border-dashed border-linea-control px-4 py-10 text-center text-sm text-texto-tenue">Nada vinculado en esta vista.</p>
   return (
     <div className="space-y-3">
-      <p className="text-xs text-neutral-500">Cada producto con las fotos de sus publicaciones. Si una no corresponde, toca <b>Corregir</b>: la foto del
+      <p className="text-xs text-texto-tenue">Cada producto con las fotos de sus publicaciones. Si una no corresponde, toca <b>Corregir</b>: la foto del
         producto en todo el sistema sale de estos vínculos y se arregla sola.</p>
       {productos.slice(0, ver).map(({ p, filas }) => (
-        <section key={p.id} className="rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-sm">
-          <div className="mb-2 text-sm"><span className="mr-2 font-mono text-xs text-neutral-400">{p.code}</span><span className="font-medium text-neutral-900">{p.name}</span>
-            <span className="ml-2 text-xs text-neutral-400">{filas.length} {filas.length === 1 ? 'publicación' : 'publicaciones'}</span></div>
+        <section key={p.id} className="rounded-xl border border-linea bg-tarjeta px-4 py-3 shadow-sm">
+          <div className="mb-2 text-sm"><span className="mr-2 font-mono text-xs text-texto-apagado">{p.code}</span><span className="font-medium text-texto-fuerte">{p.name}</span>
+            <span className="ml-2 text-xs text-texto-apagado">{filas.length} {filas.length === 1 ? 'publicación' : 'publicaciones'}</span></div>
           <div className="flex flex-wrap gap-3">
             {filas.map(f => (
-              <div key={`${f.cuenta}|${f.codigo}`} className="w-28 text-center text-[11px] text-neutral-500">
+              <div key={`${f.cuenta}|${f.codigo}`} className="w-28 text-center text-[11px] text-texto-tenue">
                 {f.foto ?? f.thumbnail
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={(f.foto ?? f.thumbnail)!} alt="" loading="lazy" className="mx-auto h-24 w-24 rounded-md border bg-white object-contain" title={f.titulo} />
-                  : <div className="mx-auto h-24 w-24 rounded-md bg-neutral-100" />}
+                  ? <img src={(f.foto ?? f.thumbnail)!} alt="" loading="lazy" className="mx-auto h-24 w-24 rounded-md border border-linea bg-foto object-contain" title={f.titulo} />
+                  : <div className="mx-auto h-24 w-24 rounded-md bg-relleno" />}
                 <div className="mt-1 truncate" title={f.titulo}>{f.cuenta}{f.variante ? ` · ${f.variante}` : ''}</div>
-                <button onClick={() => onCorregir(f)} className="text-neutral-600 underline hover:text-neutral-900">Corregir</button>
+                <button onClick={() => onCorregir(f)} className="text-texto-suave underline hover:text-texto-fuerte">Corregir</button>
               </div>
             ))}
           </div>

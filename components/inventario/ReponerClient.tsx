@@ -36,7 +36,7 @@ export default function ReponerClient({ inicial, subInicial }: { inicial: Datos 
   return (
     <div className="space-y-4">
       <PageHeader title="Reponer" subtitle="Qué comprar según lo que vendes y tus reglas, y la compra lista para crear" />
-      {error && <div className="rounded border border-red-200 bg-red-50 px-4 py-2 text-red-700">{error}</div>}
+      {error && <div className="rounded border border-problema-linea bg-problema-fondo px-4 py-2 text-problema-texto">{error}</div>}
       {cargando && <Cargando />}
       {!cargando && data?.reposicion && (
         <StockReport data={data} sub={sub} setSub={setSub} onReload={() => traer(true)} onRefrescar={() => traer(false)} />

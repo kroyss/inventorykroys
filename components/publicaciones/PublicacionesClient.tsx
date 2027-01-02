@@ -97,20 +97,20 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
       <div className="flex flex-wrap gap-2">
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar por título, SKU o número (MLV…); pega varios números para verlos juntos"
           title="Pega varios números de publicación (con o sin MLV, separados por espacio o coma) para ver exactamente esas"
-          className="flex-1 min-w-[220px] rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+          className="flex-1 min-w-[220px] rounded-lg border border-linea-control px-3 py-2 text-sm" />
         {r && r.cuentas.length > 1 && (
-          <select value={cuenta} onChange={e => { setCuenta(e.target.value); setPagina(1); setTodasBusqueda(false) }} className="rounded-lg border border-neutral-300 px-2 py-2 text-sm bg-white">
+          <select value={cuenta} onChange={e => { setCuenta(e.target.value); setPagina(1); setTodasBusqueda(false) }} className="rounded-lg border border-linea-control px-2 py-2 text-sm bg-tarjeta">
             <option value="">Todas las cuentas</option>
             {r.cuentas.map(c => <option key={c.id} value={c.id}>{c.nickname}</option>)}
           </select>
         )}
-        <select value={estado} onChange={e => { setEstado(e.target.value); setPagina(1); setTodasBusqueda(false) }} className="rounded-lg border border-neutral-300 px-2 py-2 text-sm bg-white">
+        <select value={estado} onChange={e => { setEstado(e.target.value); setPagina(1); setTodasBusqueda(false) }} className="rounded-lg border border-linea-control px-2 py-2 text-sm bg-tarjeta">
           <option value="">Activas y pausadas</option><option value="active">Activas</option><option value="paused">Pausadas</option>
         </select>
         {r?.puedeDuplicar && (
           <select value={falta} data-uso="duplicar_faltan" onChange={e => { const v = e.target.value; setFalta(v); if (v && v === cuenta) setCuenta(''); setPagina(1); limpiar() }}
             title="Muestra solo las publicaciones que todavía no están en esa cuenta" aria-label="Que faltan en otra cuenta"
-            className={`rounded-lg border px-2 py-2 text-sm ${falta ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white'}`}>
+            className={`rounded-lg border px-2 py-2 text-sm ${falta ? 'border-principal bg-principal text-sobre-principal' : 'border-linea-control bg-tarjeta'}`}>
             <option value="">Que faltan en…</option>
             {r.cuentas.map(c => <option key={c.id} value={c.id}>Faltan en {c.nickname}</option>)}
           </select>
@@ -129,61 +129,61 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
         ]} />
       )}
       {falta && r && (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-info-linea bg-info-fondo px-3 py-2 text-sm text-info-texto-fuerte">
           <span><b className="num">{r.total.toLocaleString('es-VE')}</b> {r.total === 1 ? 'publicación tuya no está' : 'publicaciones tuyas no están'} en {nombreFalta} (se compara producto vinculado, SKU y título).{r.total > 0 && ' Elige las que quieras y toca «Duplicar».'}</span>
           <button type="button" onClick={() => { setFalta(''); setPagina(1); limpiar() }} className="font-medium underline underline-offset-2">Quitar filtro</button>
         </p>
       )}
       {r && !!r.pedidos?.length && (
-        <p className={`rounded-lg border px-3 py-2 text-sm ${r.noEncontrados?.length ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}>
+        <p className={`rounded-lg border px-3 py-2 text-sm ${r.noEncontrados?.length ? 'border-atencion-linea-media bg-atencion-fondo text-atencion-texto-fuerte' : 'border-bien-linea bg-bien-fondo text-bien-texto-fuerte'}`}>
           {r.noEncontrados?.length
             ? avisoNoEncontrados(r.pedidos, r.noEncontrados, '(otra cuenta, cuenta oculta, filtro de estado o ya no existen)')
             : `Las ${r.pedidos.length} publicaciones que pegaste.`}
         </p>
       )}
-      {error ? <p className="text-sm text-neutral-500">No se pudo cargar la lista. Prueba de nuevo.</p> : !r ? (
-        <div className="space-y-2">{[0, 1, 2, 3].map(i => <div key={i} className="h-16 rounded-xl border border-neutral-200 bg-neutral-50 animate-pulse" />)}</div>
+      {error ? <p className="text-sm text-texto-tenue">No se pudo cargar la lista. Prueba de nuevo.</p> : !r ? (
+        <div className="space-y-2">{[0, 1, 2, 3].map(i => <div key={i} className="h-16 rounded-xl border border-linea bg-suave animate-pulse" />)}</div>
       ) : !r.filas.length ? (
-        <p className="text-sm text-neutral-500 bg-white rounded-xl border border-neutral-200 px-4 py-6 text-center">
+        <p className="text-sm text-texto-tenue bg-tarjeta rounded-xl border border-linea px-4 py-6 text-center">
           {falta ? `Nada que llevar con estos filtros: ya está todo en ${nombreFalta ?? 'esa cuenta'}. ✓` : aviso ? 'Nada pendiente aquí. ✓' : buscar ? 'No hay publicaciones con esa búsqueda.' : 'Todavía no se leyeron las publicaciones de tus cuentas (se leen solas cada pocas horas).'}
         </p>
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-500">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-texto-tenue">
             <label className="flex items-center gap-1.5"><input type="checkbox" checked={paginaMarcada} onChange={marcarPagina} /> Elegir esta página</label>
             <span>{r.total.toLocaleString('es-VE')} publicaciones</span>
             {(elegidas.size > 0 || todasBusqueda) && r.total > r.filas.length && !todasBusqueda && !aviso && !falta && (
-              <button type="button" onClick={() => setTodasBusqueda(true)} className="text-sky-700 hover:underline">Elegir las {Math.min(r.total, 3000).toLocaleString('es-VE')} de esta búsqueda</button>
+              <button type="button" onClick={() => setTodasBusqueda(true)} className="text-info-texto hover:underline">Elegir las {Math.min(r.total, 3000).toLocaleString('es-VE')} de esta búsqueda</button>
             )}
           </div>
-          <ul className="bg-white rounded-xl border border-neutral-200 shadow-sm divide-y divide-neutral-100">
+          <ul className="bg-tarjeta rounded-xl border border-linea shadow-sm divide-y divide-linea-suave">
             {r.filas.map(f => (
               <li key={f.item_id}>
                 <div className="flex items-center">
                 <input type="checkbox" className="ml-3" aria-label="Elegir" checked={todasBusqueda || elegidas.has(f.item_id)} onChange={() => marcar(f.item_id)} />
-                <Link href={`/publicaciones/${f.item_id}`} className="flex flex-1 min-w-0 items-center gap-3 px-3 py-2.5 hover:bg-neutral-50">
-                  <span className="w-12 h-12 shrink-0 rounded-md bg-neutral-50 border border-neutral-200 overflow-hidden">
+                <Link href={`/publicaciones/${f.item_id}`} className="flex flex-1 min-w-0 items-center gap-3 px-3 py-2.5 hover:bg-suave">
+                  <span className="w-12 h-12 shrink-0 rounded-md bg-suave border border-linea overflow-hidden">
                     {f.thumbnail && <img src={f.thumbnail.replace(/^http:/, 'https:')} alt="" loading="lazy" decoding="async" width={48} height={48} className="w-full h-full object-contain" />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm text-neutral-900 truncate">{f.titulo}</span>
-                    <span className="block text-xs text-neutral-500">
+                    <span className="block text-sm text-texto-fuerte truncate">{f.titulo}</span>
+                    <span className="block text-xs text-texto-tenue">
                       {f.item_id} · {f.cuenta}{f.sku ? ` · SKU ${f.sku}` : ''}{f.variantes && !r.puedeIgualar ? ` · ${f.variantes} variantes` : ''}
                       {f.visitas_30d != null && (
                         <span className="num" title={`En los últimos 30 días: ${f.visitas_30d.toLocaleString('es-VE')} visitas y ${(f.ventas_30d ?? 0).toLocaleString('es-VE')} ventas`}>
                           {' · '}{f.visitas_30d.toLocaleString('es-VE')} visitas/mes
                         </span>
                       )}
-                      {f.editada_at && <span className="ml-1 text-sky-700">· editada aquí</span>}
+                      {f.editada_at && <span className="ml-1 text-info-texto">· editada aquí</span>}
                     </span>
                   </span>
                   {!r.puedeIgualar && (
                     <span className="text-right shrink-0">
                       <span className="block text-sm font-medium num">{precio(f.precio, f.moneda)}</span>
-                      <span className={`block text-xs num ${f.disponible > 0 ? 'text-neutral-500' : 'text-red-600'}`}>{f.disponible} disp.</span>
+                      <span className={`block text-xs num ${f.disponible > 0 ? 'text-texto-tenue' : 'text-problema-texto-suave'}`}>{f.disponible} disp.</span>
                     </span>
                   )}
-                  {!r.puedeIgualar && <span className="text-neutral-300">→</span>}
+                  {!r.puedeIgualar && <span className="text-texto-minimo">→</span>}
                 </Link>
                 {r.puedeIgualar && (
                   <div className="flex shrink-0 items-center">
@@ -192,15 +192,15 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
                       {/* 18-11 (el dueño): tocar el stock abre «Cambiar stock» (un cuadro por variante), sin entrar. */}
                       <button type="button" onClick={() => setStockDe(f.item_id)}
                         title={f.variantes ? 'Ver y cambiar el stock de cada variante' : 'Cambiar el stock en MercadoLibre'}
-                        className={`block w-full text-right text-xs num hover:underline ${f.disponible > 0 ? 'text-neutral-500 hover:text-neutral-800' : 'text-red-600'}`}>
+                        className={`block w-full text-right text-xs num hover:underline ${f.disponible > 0 ? 'text-texto-tenue hover:text-texto' : 'text-problema-texto-suave'}`}>
                         {f.disponible} disp. <span aria-hidden="true">✎</span>
                       </button>
                       {f.variantes > 0 && (
                         <button type="button" onClick={() => setStockDe(f.item_id)} title="Ver y cambiar el stock de cada variante"
-                          className="block w-full text-right text-[11px] text-sky-700 hover:underline">{f.variantes} variantes</button>
+                          className="block w-full text-right text-[11px] text-info-texto hover:underline">{f.variantes} variantes</button>
                       )}
                     </span>
-                    <Link href={`/publicaciones/${f.item_id}`} className="px-3 py-2.5 text-neutral-300 hover:text-neutral-500" aria-label="Abrir la publicación">→</Link>
+                    <Link href={`/publicaciones/${f.item_id}`} className="px-3 py-2.5 text-texto-minimo hover:text-texto-tenue" aria-label="Abrir la publicación">→</Link>
                   </div>
                 )}
                 </div>
@@ -212,8 +212,8 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
             <CambiarStock item={stockDe} origen="publicaciones" onCerrar={() => setStockDe(null)} onGuardado={() => releer()} />
           )}
           {cuantas > 0 && (
-            <div className="sticky bottom-16 md:bottom-2 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white/95 backdrop-blur px-4 py-3 shadow">
-              <span className="text-sm text-neutral-700">{cuantas.toLocaleString('es-VE')} elegida{cuantas === 1 ? '' : 's'}{todasBusqueda ? ' (toda la búsqueda)' : ''}</span>
+            <div className="sticky bottom-16 md:bottom-2 z-20 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-linea bg-tarjeta/95 backdrop-blur px-4 py-3 shadow">
+              <span className="text-sm text-texto-medio">{cuantas.toLocaleString('es-VE')} elegida{cuantas === 1 ? '' : 's'}{todasBusqueda ? ' (toda la búsqueda)' : ''}</span>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={limpiar} className="btn-secondary !px-3 !py-1.5">Quitar selección</button>
                 {r.puedeDuplicar && <button type="button" data-uso="duplicar_abrir" onClick={() => { vistoNuevo('duplicar_publicaciones'); setAccion('duplicar') }} className={falta ? 'btn-primary text-sm' : 'btn-secondary !px-3 !py-1.5'}>
@@ -229,7 +229,7 @@ export default function PublicacionesClient({ avisoInicial = '' }: { avisoInicia
           {paginas > 1 && (
             <div className="flex items-center justify-center gap-3 text-sm">
               <button type="button" disabled={pagina <= 1} onClick={() => setPagina(p => p - 1)} className="btn-secondary !px-3 !py-1">←</button>
-              <span className="text-neutral-600">{pagina} de {paginas}</span>
+              <span className="text-texto-suave">{pagina} de {paginas}</span>
               <button type="button" disabled={pagina >= paginas} onClick={() => setPagina(p => p + 1)} className="btn-secondary !px-3 !py-1">→</button>
             </div>
           )}
@@ -306,15 +306,15 @@ function AvisosFila({ f, vincular, envios, onCambio }: {
       {puedeCambiar ? (
         <button type="button" onClick={cambiarEstado} disabled={trabajando}
           title={estado === 'active' ? 'Activa en MercadoLibre. Toca para pausarla.' : 'Pausada en MercadoLibre. Toca para activarla.'}
-          className={`${ETQ} bg-white hover:border-neutral-300 disabled:opacity-50 ${estado === 'active' ? 'border-neutral-200 text-neutral-600' : 'border-amber-200 text-amber-800'}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${estado === 'active' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+          className={`${ETQ} bg-tarjeta hover:border-linea-control disabled:opacity-50 ${estado === 'active' ? 'border-linea text-texto-suave' : 'border-atencion-linea text-atencion-texto-medio'}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${estado === 'active' ? 'bg-bien-vivo' : 'bg-atencion-vivo'}`} />
           {estado === 'active' ? 'Activa' : 'Pausada'}
           <span className="font-medium underline underline-offset-2">{trabajando ? '…' : estado === 'active' ? 'Pausar' : 'Activar'}</span>
         </button>
-      ) : estado ? <span className={`${ETQ} border-neutral-200 bg-neutral-50 text-neutral-500`}>{estado === 'under_review' ? 'En revisión de ML' : estado === 'closed' ? 'Finalizada' : estado}</span> : null}
+      ) : estado ? <span className={`${ETQ} border-linea bg-suave text-texto-tenue`}>{estado === 'under_review' ? 'En revisión de ML' : estado === 'closed' ? 'Finalizada' : estado}</span> : null}
       {st && (
         <Link href={`/inventario/stock-ml?buscar=${encodeURIComponent(st.code)}`} title={tituloStock}
-          className={`${ETQ} ${st.nivel === 'vende' ? 'border-red-200 bg-red-50 text-red-700 hover:border-red-300' : 'border-amber-200 bg-amber-50 text-amber-800 hover:border-amber-300'}`}>
+          className={`${ETQ} ${st.nivel === 'vende' ? 'border-problema-linea bg-problema-fondo text-problema-texto hover:border-problema-linea-media' : 'border-atencion-linea bg-atencion-fondo text-atencion-texto-medio hover:border-atencion-linea-media'}`}>
           {st.nivel === 'vende' ? 'Vende de más' : 'Stock distinto'}{detalle && <span className="num">· {detalle}</span>}<span aria-hidden>→</span>
         </Link>
       )}
@@ -322,32 +322,32 @@ function AvisosFila({ f, vincular, envios, onCambio }: {
       {/* 24-11 «Para activar»: cuánto hay en el inventario (y si llegó mercancía) para ponerle stock con «N disp. ✎» y activarla. */}
       {f.inventario != null && (
         <span title={f.n_productos && f.n_productos > 1 ? `Suma de ${f.n_productos} productos vinculados (variantes). Pon el stock de cada variante con «disp. ✎».` : 'Lo que hay en tu inventario para esta publicación'}
-          className={`${ETQ} border-emerald-200 bg-emerald-50 text-emerald-800`}>
+          className={`${ETQ} border-bien-linea bg-bien-fondo text-bien-texto-medio`}>
           <span className="num">Inventario {f.inventario}</span>{f.n_productos && f.n_productos > 1 ? <span>· {f.n_productos} variantes</span> : null}
           {f.llego_at && <span>· llegó {haceDias(f.llego_at)}</span>}
         </span>
       )}
       {f.sin_vincular && (vincular
-        ? <Link href={`/vincular-ml?buscar=${encodeURIComponent(f.item_id)}`} className={`${ETQ} border-sky-200 bg-sky-50 text-sky-800 hover:border-sky-300`}>Sin vincular · Vincular →</Link>
-        : <span className={`${ETQ} border-sky-200 bg-sky-50 text-sky-800`}>Sin vincular</span>)}
+        ? <Link href={`/vincular-ml?buscar=${encodeURIComponent(f.item_id)}`} className={`${ETQ} border-info-linea bg-info-fondo text-info-texto-medio hover:border-info-linea-media`}>Sin vincular · Vincular →</Link>
+        : <span className={`${ETQ} border-info-linea bg-info-fondo text-info-texto-medio`}>Sin vincular</span>)}
       {f.sin_peso && (envios
-        ? <Link href={envios} className={`${ETQ} border-neutral-200 bg-neutral-50 text-neutral-600 hover:border-neutral-300`}>Sin peso · Cargar →</Link>
-        : <span className={`${ETQ} border-neutral-200 bg-neutral-50 text-neutral-600`}>Sin peso</span>)}
+        ? <Link href={envios} className={`${ETQ} border-linea bg-suave text-texto-suave hover:border-linea-control`}>Sin peso · Cargar →</Link>
+        : <span className={`${ETQ} border-linea bg-suave text-texto-suave`}>Sin peso</span>)}
       {f.promo && (
         <Link href={`/productos/promociones?buscar=${encodeURIComponent(f.item_id)}`}
           title={`En promoción:\n${f.promo.map(n => `· ${n}`).join('\n')}\nToca para verla en Promociones.`}
-          className={`${ETQ} border-lime-200 bg-lime-50 text-lime-800 hover:border-lime-300`}>
+          className={`${ETQ} border-marca-linea bg-marca-fondo text-marca-texto-medio hover:border-marca-linea-media`}>
           En promo{f.promo.length > 1 && <span className="num">· {f.promo.length}</span>}
         </Link>
       )}
       {/* 20-11 (mig. 192): mucha gente la mira y casi nadie compra → revisar precio, fotos o título. */}
       {f.poca_venta && f.visitas_30d != null && (
-        <span className={`${ETQ} border-violet-200 bg-violet-50 text-violet-800`}
+        <span className={`${ETQ} border-especial-linea bg-especial-fondo text-especial-texto-medio`}
           title={`${f.visitas_30d.toLocaleString('es-VE')} visitas y ${(f.ventas_30d ?? 0).toLocaleString('es-VE')} ventas en 30 días: mucha gente la mira y casi nadie compra. Revisa el precio, las fotos o el título.`}>
           Muchas visitas, pocas ventas<span className="num">· {(f.ventas_30d ?? 0).toLocaleString('es-VE')} {f.ventas_30d === 1 ? 'venta' : 'ventas'}</span>
         </span>
       )}
-      {msg && <span className={`text-[11px] ${msg.startsWith('✓') ? 'text-emerald-700' : 'text-red-600'}`}>{msg}</span>}
+      {msg && <span className={`text-[11px] ${msg.startsWith('✓') ? 'text-bien-texto' : 'text-problema-texto-suave'}`}>{msg}</span>}
     </div>
   )
 }
@@ -367,16 +367,16 @@ function CopiaNueva({ item, copia }: { item: string; copia: NonNullable<Fila['co
     setTrabajando(false)
   }
   return <>
-    {revisada ? <span className={`${ETQ} border-neutral-200 bg-white text-neutral-500`}>✓ Revisada, sigue pausada</span> : (
-      <span className={`${ETQ} border-indigo-200 bg-indigo-50 font-medium text-indigo-800`} title={`Duplicada el ${new Date(copia.at).toLocaleString('es-VE')}`}>
+    {revisada ? <span className={`${ETQ} border-linea bg-tarjeta text-texto-tenue`}>✓ Revisada, sigue pausada</span> : (
+      <span className={`${ETQ} border-copia-linea bg-copia-fondo font-medium text-copia-texto-medio`} title={`Duplicada el ${new Date(copia.at).toLocaleString('es-VE')}`}>
         Copia nueva · por activar<span className="font-normal">· {haceDias(copia.at)}</span></span>
     )}
     {!revisada && <Link href={`/publicaciones/${copia.origen}`} target="_blank" title="Abrir la original para compararlas"
-      className={`${ETQ} border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300`}>Original{copia.cuenta ? ` en ${copia.cuenta}` : ''} ↗</Link>}
+      className={`${ETQ} border-linea bg-tarjeta text-texto-suave hover:border-linea-control`}>Original{copia.cuenta ? ` en ${copia.cuenta}` : ''} ↗</Link>}
     <button type="button" data-uso="duplicar_revisada" disabled={trabajando} onClick={() => marcar(revisada)}
       title={revisada ? undefined : 'No la activa: solo la quita de «Copias por activar»'}
-      className={`${ETQ} border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 disabled:opacity-50`}>{trabajando ? '…' : revisada ? 'Deshacer' : 'Ya la revisé'}</button>
-    {error && <span className="text-[11px] text-red-600">{error}</span>}
+      className={`${ETQ} border-linea bg-tarjeta text-texto-suave hover:border-linea-control disabled:opacity-50`}>{trabajando ? '…' : revisada ? 'Deshacer' : 'Ya la revisé'}</button>
+    {error && <span className="text-[11px] text-problema-texto-suave">{error}</span>}
   </>
 }
 
@@ -406,7 +406,7 @@ function LoteEstado({ sel, cuantas, estado, onCerrar, onHecho }: {
   return (
     <Modal titulo={`${pausar ? 'Pausar' : 'Activar'} ${cuantas.toLocaleString('es-VE')} publicaci${cuantas === 1 ? 'ón' : 'ones'}`} onCerrar={() => !enviando && onCerrar()}>
       {lote ? <Listo lote={lote} onCerrar={onCerrar} /> : res ? <>
-        <div className={`text-sm rounded-lg px-3 py-2 border ${res.malas.length ? 'text-amber-900 bg-amber-50 border-amber-200' : 'text-emerald-800 bg-emerald-50 border-emerald-200'}`}>
+        <div className={`text-sm rounded-lg px-3 py-2 border ${res.malas.length ? 'text-atencion-texto-fuerte bg-atencion-fondo border-atencion-linea' : 'text-bien-texto-medio bg-bien-fondo border-bien-linea'}`}>
           <ul className="space-y-0.5">
             {res.ok > 0 && <li>✓ {res.ok} {pausar ? 'pausada' : 'activada'}{res.ok === 1 ? '' : 's'}</li>}
             {res.yaEstaban > 0 && <li>= {res.yaEstaban} ya {res.yaEstaban === 1 ? 'estaba' : 'estaban'} {pausar ? 'pausada' : 'activa'}{res.yaEstaban === 1 ? '' : 's'}</li>}
@@ -415,13 +415,13 @@ function LoteEstado({ sel, cuantas, estado, onCerrar, onHecho }: {
         </div>
         <div className="flex justify-end"><button type="button" onClick={onCerrar} className="btn-primary text-sm">Listo</button></div>
       </> : <>
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-texto-suave">
           {pausar
             ? 'Quedan «pausadas a mano»: el stock automático no las reactiva solo. Las que ya estaban pausadas no se tocan.'
             : 'Solo se activan las que tienen stock en MercadoLibre; las demás te dirán por qué. Las que ya estaban activas no se tocan.'}
           {' Van por la cola de MercadoLibre: ves el avance abajo a la derecha y puedes seguir trabajando.'}
         </p>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-problema-texto-suave">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onCerrar} disabled={enviando} className="btn-secondary !px-3 !py-1.5">Cancelar</button>
           <button type="button" onClick={mandar} disabled={enviando} className="btn-primary text-sm">{enviando ? 'Mandando…' : pausar ? 'Sí, pausar' : 'Sí, activar'}</button>
@@ -433,9 +433,9 @@ function LoteEstado({ sel, cuantas, estado, onCerrar, onHecho }: {
 
 function Modal({ titulo, children, onCerrar }: { titulo: string; children: React.ReactNode; onCerrar: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onCerrar}>
-      <div className="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[88vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <h3 className="font-semibold text-neutral-900">{titulo}</h3>
+    <div className="fixed inset-0 z-50 bg-velo/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onCerrar}>
+      <div className="bg-tarjeta w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[88vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <h3 className="font-semibold text-texto-fuerte">{titulo}</h3>
         {children}
       </div>
     </div>
@@ -461,11 +461,11 @@ function Listo({ lote, onCerrar }: { lote: number; onCerrar: () => void }) {
   const malas = (a?.saltadas ?? 0) + (a?.errores ?? 0)
   return <>
     {!listo ? (
-      <p className="text-sm text-sky-800 bg-sky-50 border border-sky-200 rounded-lg px-3 py-2">
+      <p className="text-sm text-info-texto-medio bg-info-fondo border border-info-linea rounded-lg px-3 py-2">
         Mandando a MercadoLibre… {a ? <b className="num">{a.total - a.pendientes} de {a.total}</b> : null} (hasta 60 por minuto). Puedes cerrar esta pantalla: sigue solo.
       </p>
     ) : (
-      <div className={`text-sm rounded-lg px-3 py-2 border ${malas ? 'text-amber-900 bg-amber-50 border-amber-200' : 'text-emerald-800 bg-emerald-50 border-emerald-200'}`}>
+      <div className={`text-sm rounded-lg px-3 py-2 border ${malas ? 'text-atencion-texto-fuerte bg-atencion-fondo border-atencion-linea' : 'text-bien-texto-medio bg-bien-fondo border-bien-linea'}`}>
         <p className="font-medium">{malas ? 'Terminó, pero no todas se pudieron cambiar' : '✓ Listo'}</p>
         <ul className="mt-1 space-y-0.5">
           {a!.ok > 0 && <li>✓ {a!.ok} {a!.ok === 1 ? 'publicación actualizada' : 'publicaciones actualizadas'}</li>}
@@ -505,28 +505,28 @@ function LoteDescripcion({ sel, cuantas, onCerrar, onHecho }: { sel: Seleccion; 
   return (
     <Modal titulo={`Encabezado, condiciones o pie en ${(lote ? vista?.total ?? cuantas : cuantas).toLocaleString('es-VE')} publicaciones`} onCerrar={() => !enviando && onCerrar()}>
       {lote ? <Listo lote={lote} onCerrar={onCerrar} /> : <>
-        <p className="text-xs text-neutral-500">Se cambia solo esa parte de la descripción; lo de cada producto queda igual. Vale para activas y pausadas.</p>
+        <p className="text-xs text-texto-tenue">Se cambia solo esa parte de la descripción; lo de cada producto queda igual. Vale para activas y pausadas.</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Qué parte</span>
-            <select value={parte} onChange={e => { setParte(e.target.value as 'encabezado' | 'condiciones' | 'pie'); setPlantilla(''); setVista(null) }} className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm bg-white">
+          <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Qué parte</span>
+            <select value={parte} onChange={e => { setParte(e.target.value as 'encabezado' | 'condiciones' | 'pie'); setPlantilla(''); setVista(null) }} className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm bg-tarjeta">
               <option value="pie">Pie (abajo)</option><option value="condiciones">Condiciones de compra (antes del pie)</option><option value="encabezado">Encabezado (arriba)</option>
             </select></label>
-          <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Poner</span>
-            <select value={plantilla} onChange={e => { setPlantilla(e.target.value); setVista(null) }} className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm bg-white">
+          <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Poner</span>
+            <select value={plantilla} onChange={e => { setPlantilla(e.target.value); setVista(null) }} className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm bg-tarjeta">
               <option value="">Elegir…</option>
               {opciones.map(t => <option key={t.id} value={t.id}>{t.nombre} ({t.cuenta ?? 'todas las cuentas'})</option>)}
               <option value="quitar">Quitarlo (dejar sin {parte === 'condiciones' ? 'condiciones de compra' : parte})</option>
             </select></label>
         </div>
-        {textos && !opciones.length && <p className="text-xs text-neutral-500">No hay {parte === 'pie' ? 'pies' : parte === 'condiciones' ? 'condiciones de compra' : 'encabezados'} guardados. Créalos en <Link href="/publicaciones/textos" className="text-sky-700 hover:underline">Textos de descripción</Link>.</p>}
-        {elegido && <p className="text-xs text-neutral-600 bg-neutral-50 border border-neutral-200 rounded-lg px-3 py-2 whitespace-pre-wrap max-h-40 overflow-y-auto">{elegido.texto}</p>}
+        {textos && !opciones.length && <p className="text-xs text-texto-tenue">No hay {parte === 'pie' ? 'pies' : parte === 'condiciones' ? 'condiciones de compra' : 'encabezados'} guardados. Créalos en <Link href="/publicaciones/textos" className="text-info-texto hover:underline">Textos de descripción</Link>.</p>}
+        {elegido && <p className="text-xs text-texto-suave bg-suave border border-linea rounded-lg px-3 py-2 whitespace-pre-wrap max-h-40 overflow-y-auto">{elegido.texto}</p>}
         {vista && (
-          <div className="text-sm bg-sky-50 border border-sky-200 text-sky-900 rounded-lg px-3 py-2 space-y-1">
+          <div className="text-sm bg-info-fondo border border-info-linea text-info-texto-fuerte rounded-lg px-3 py-2 space-y-1">
             <p>Van {vista.total.toLocaleString('es-VE')} publicaciones. En cada una: si ya tiene {parte === 'condiciones' ? 'unas condiciones de compra' : `un ${parte}`} (aunque sea una versión vieja escrita a mano), se reemplaza; si no tiene, se agrega. Nunca queda repetido.</p>
-            {vista.deOtraCuenta > 0 && <p className="text-amber-800">{vista.deOtraCuenta} son de otra cuenta: ese texto es solo de {elegido?.cuenta}, se saltan.</p>}
+            {vista.deOtraCuenta > 0 && <p className="text-atencion-texto-medio">{vista.deOtraCuenta} son de otra cuenta: ese texto es solo de {elegido?.cuenta}, se saltan.</p>}
           </div>
         )}
-        {err && <p className="text-xs text-red-700">{err}</p>}
+        {err && <p className="text-xs text-problema-texto">{err}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onCerrar} disabled={enviando} className="btn-secondary !px-3 !py-1.5">Cancelar</button>
           {!vista
@@ -565,28 +565,28 @@ function LotePrecio({ sel, onCerrar, onHecho }: { sel: Seleccion; onCerrar: () =
     <Modal titulo="Cambiar precios en lote" onCerrar={() => !enviando && onCerrar()}>
       {lote ? <Listo lote={lote} onCerrar={onCerrar} /> : <>
         <div className="grid gap-3 sm:grid-cols-3">
-          <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Cómo</span>
-            <select value={modo} onChange={e => { setModo(e.target.value as 'fijo'); otro() }} className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm bg-white">
+          <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Cómo</span>
+            <select value={modo} onChange={e => { setModo(e.target.value as 'fijo'); otro() }} className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm bg-tarjeta">
               <option value="porcentaje">Subir o bajar un %</option><option value="monto">Sumar o restar un monto</option><option value="fijo">Poner un precio fijo</option>
             </select></label>
-          <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">{modo === 'porcentaje' ? '% (negativo baja)' : modo === 'monto' ? 'Monto (negativo resta)' : 'Precio'}</span>
+          <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">{modo === 'porcentaje' ? '% (negativo baja)' : modo === 'monto' ? 'Monto (negativo resta)' : 'Precio'}</span>
             <input inputMode="decimal" value={valor} onChange={e => { setValor(e.target.value); otro() }} placeholder={modo === 'porcentaje' ? 'Ej: 5 o -10' : ''}
-              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm num" /></label>
-          <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Redondear</span>
-            <select value={redondeo} onChange={e => { setRedondeo(e.target.value as 'no'); otro() }} className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm bg-white">
+              className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm num" /></label>
+          <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Redondear</span>
+            <select value={redondeo} onChange={e => { setRedondeo(e.target.value as 'no'); otro() }} className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm bg-tarjeta">
               <option value="no">No</option><option value="entero">A número entero</option><option value="90">Terminar en ,90</option>
             </select></label>
         </div>
-        <p className="text-xs text-neutral-500">Es el precio de la publicación en ML (con variantes, todas). Las promociones activas pueden cambiar lo que ve el comprador.</p>
+        <p className="text-xs text-texto-tenue">Es el precio de la publicación en ML (con variantes, todas). Las promociones activas pueden cambiar lo que ve el comprador.</p>
         {vista && (
-          <div className="rounded-lg border border-neutral-200 max-h-72 overflow-y-auto">
+          <div className="rounded-lg border border-linea max-h-72 overflow-y-auto">
             <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-neutral-50 text-neutral-500"><tr><th className="text-left px-2 py-1">Publicación</th><th className="text-right px-2 py-1">Antes</th><th className="text-right px-2 py-1">Después</th></tr></thead>
-              <tbody className="divide-y divide-neutral-100">
+              <thead className="sticky top-0 bg-suave text-texto-tenue"><tr><th className="text-left px-2 py-1">Publicación</th><th className="text-right px-2 py-1">Antes</th><th className="text-right px-2 py-1">Después</th></tr></thead>
+              <tbody className="divide-y divide-linea-suave">
                 {vista.map(x => (
-                  <tr key={x.item_id} className={x.problema ? 'text-red-700' : x.despues === x.antes ? 'text-neutral-400' : ''}>
-                    <td className="px-2 py-1"><span className="block truncate max-w-[45vw] sm:max-w-[280px]">{x.titulo}</span><span className="text-neutral-400">{x.item_id} · {x.cuenta}</span></td>
-                    <td className="px-2 py-1 text-right num line-through text-neutral-400">{precio(x.antes, x.moneda)}</td>
+                  <tr key={x.item_id} className={x.problema ? 'text-problema-texto' : x.despues === x.antes ? 'text-texto-apagado' : ''}>
+                    <td className="px-2 py-1"><span className="block truncate max-w-[45vw] sm:max-w-[280px]">{x.titulo}</span><span className="text-texto-apagado">{x.item_id} · {x.cuenta}</span></td>
+                    <td className="px-2 py-1 text-right num line-through text-texto-apagado">{precio(x.antes, x.moneda)}</td>
                     <td className="px-2 py-1 text-right num font-medium">{x.problema ?? precio(x.despues, x.moneda)}</td>
                   </tr>
                 ))}
@@ -594,8 +594,8 @@ function LotePrecio({ sel, onCerrar, onHecho }: { sel: Seleccion; onCerrar: () =
             </table>
           </div>
         )}
-        {vista && <p className="text-xs text-neutral-600">Cambian {cambian.length.toLocaleString('es-VE')} de {vista.length.toLocaleString('es-VE')}{vista.length - cambian.length ? ' (las demás quedan igual o tienen un problema y se saltan)' : ''}.</p>}
-        {err && <p className="text-xs text-red-700">{err}</p>}
+        {vista && <p className="text-xs text-texto-suave">Cambian {cambian.length.toLocaleString('es-VE')} de {vista.length.toLocaleString('es-VE')}{vista.length - cambian.length ? ' (las demás quedan igual o tienen un problema y se saltan)' : ''}.</p>}
+        {err && <p className="text-xs text-problema-texto">{err}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onCerrar} disabled={enviando} className="btn-secondary !px-3 !py-1.5">Cancelar</button>
           {!vista

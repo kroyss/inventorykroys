@@ -14,11 +14,11 @@ export default function InventarioTabs({ user, actual }: { user: UsuarioInv; act
   if (!puedeReponer(user)) return null
   const tab = (k: 'stock' | 'reponer', href: string, t: React.ReactNode, title: string) => (
     <Link href={href} aria-current={actual === k ? 'page' : undefined} title={title}
-      className={`inline-flex items-center whitespace-nowrap border-b-2 px-3 pb-2 text-sm ${actual === k ? 'border-lime-500 font-medium text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>{t}</Link>
+      className={`inline-flex items-center whitespace-nowrap border-b-2 px-3 pb-2 text-sm ${actual === k ? 'border-marca-vivo font-medium text-texto-fuerte' : 'border-transparent text-texto-tenue hover:text-texto'}`}>{t}</Link>
   )
   return (
-    <div className="mb-4 flex items-end gap-x-4 border-b border-neutral-200">
-      <span className="pb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">Inventario</span>
+    <div className="mb-4 flex items-end gap-x-4 border-b border-linea">
+      <span className="pb-2 text-xs font-semibold uppercase tracking-wide text-texto-apagado">Inventario</span>
       <nav className="-mb-px flex gap-1 overflow-x-auto" aria-label="Inventario">
         {tab('stock', '/inventario', 'Stock', 'Lo que tienes hoy: ajustes, conteos y movimientos')}
         {tab('reponer', '/inventario/reponer', <>Reponer{actual !== 'reponer' && <Nuevo clave="reponer" />}</>, 'Qué comprar según tus ventas y tus reglas, y crear la compra')}

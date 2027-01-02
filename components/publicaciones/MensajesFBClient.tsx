@@ -9,6 +9,7 @@
 // 14-12 (mig. 226, lib/whatsapp.ts): WhatsApp en Redes (tarjeta para conectar el número + plantillas).
 import Link from 'next/link'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { EncabezadoInfo } from '@/components/ui/Info'
 import { vistoNuevo } from '@/components/ui/Nuevo'
 import { ASISTENTE_VERSION, ZIP_ASISTENTE } from '@/lib/asistenteMarketplace'
@@ -23,10 +24,10 @@ import BarraConexiones, { problemasConexion } from '@/components/chats/BarraCone
 import RespuestasRedes, { conNombre, type RespuestaRapida } from '@/components/chats/RespuestasRedes'
 
 const CANAL = {
-  marketplace: { nombre: 'Marketplace', chip: 'bg-blue-100 text-blue-800' },
-  instagram: { nombre: 'Instagram', chip: 'bg-pink-100 text-pink-800' },
-  messenger: { nombre: 'Messenger', chip: 'bg-indigo-100 text-indigo-800' },
-  whatsapp: { nombre: 'WhatsApp', chip: 'bg-emerald-100 text-emerald-800' },
+  marketplace: { nombre: 'Marketplace', chip: 'bg-enlace-fondo-fuerte text-enlace-texto-medio' },
+  instagram: { nombre: 'Instagram', chip: 'bg-instagram-fondo-fuerte text-instagram-texto-medio' },
+  messenger: { nombre: 'Messenger', chip: 'bg-copia-fondo-fuerte text-copia-texto-medio' },
+  whatsapp: { nombre: 'WhatsApp', chip: 'bg-bien-fondo-fuerte text-bien-texto-medio' },
 } as const
 
 const FUENTE = 'ecd-asistente-marketplace'
@@ -77,6 +78,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
   inicial: MensajesFBRespuesta | null; modo?: 'marketplace' | 'chats'
   puedeMarketplace?: boolean   // en Redes: la persona puede entrar a Marketplace → Mensajes a resolverlo
 }) {
+  const confirm = useConfirm()
   const enChats = modo === 'chats'
   const api = enChats ? '/api/chats' : '/api/marketplace/mensajes'
   const [pc, setPc] = useState<EstadoPC | null>(inicial?.pc ?? null)
@@ -187,7 +189,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
   }, [cargar, enChats])
 
   const accionPC = async (accion: 'resuelto' | 'pausar' | 'reanudar' | 'revisar' | 'desconectar') => {
-    if (accion === 'desconectar' && !confirm('¿Desconectar la PC de Marketplace? Dejan de llegar mensajes y no salen respuestas hasta conectarla de nuevo.')) return
+    if (accion === 'desconectar' && !await confirm({ title: '¿Desconectar la PC de Marketplace?', message: 'Dejan de llegar mensajes y no salen respuestas hasta conectarla de nuevo.', confirmText: 'Desconectar', danger: true })) return
     setOcupado(accion)
     try {
       await pedir('/api/marketplace/pc', json('POST', { accion }))
@@ -199,7 +201,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
   }
 
   const conectarEstaPC = async () => {
-    if (pc?.conectada && !confirm('Ya hay una PC de Marketplace conectada. Si conectas este Chrome, la otra deja de funcionar. ¿Seguir?')) return
+    if (pc?.conectada && !await confirm({ title: 'Ya hay una PC de Marketplace conectada', message: 'Si conectas este Chrome, la otra deja de funcionar.', confirmText: 'Conectar este Chrome' })) return
     setOcupado('conectar')
     try {
       const d = await pedir<{ clave: string }>('/api/marketplace/pc', json('POST', { accion: 'conectar' }))
@@ -311,7 +313,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
   const canales = useMemo(() => [...new Set(chats.map(c => c.canal))], [chats])
   const hayBandeja = !!pc?.conectada || !!meta?.paginas.length || !!wa?.numeros.length || chats.length > 0
   const desconectarMeta = async (pageId: string, nombre: string) => {
-    if (!confirm(`¿Desconectar ${nombre}? Dejan de llegar sus mensajes de Messenger e Instagram (los chats que ya están aquí quedan).`)) return
+    if (!await confirm({ title: `¿Desconectar ${nombre}?`, message: 'Dejan de llegar sus mensajes de Messenger e Instagram (los chats que ya están aquí quedan).', confirmText: 'Desconectar', danger: true })) return
     setOcupado(`meta:${pageId}`)
     try { await pedir('/api/meta/conectar', json('DELETE', { page_id: pageId })); setAviso(`${nombre} desconectada.`); await cargar() }
     catch (e) { setAviso(e instanceof Error ? e.message : 'No se pudo') }
@@ -357,7 +359,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
               Business del celular (sigue funcionando allá). Pasadas 24 horas sin mensaje del cliente, WhatsApp solo deja
               enviarle una <b>plantilla</b> aprobada por Meta (se crean en WhatsApp → Plantillas).</p>
             <p>Para dejar de recibir mensajes de una página o un número, toca <b>«Desconectar»</b>: los chats que ya están aquí quedan.</p>
-            {pc && <p className="text-neutral-500">Los chats de Marketplace también aparecen aquí; la PC de Marketplace se maneja
+            {pc && <p className="text-texto-tenue">Los chats de Marketplace también aparecen aquí; la PC de Marketplace se maneja
               en Publicaciones → Marketplace → Mensajes.</p>}
           </div>}
         /></div>
@@ -376,7 +378,7 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
           <p><b>Instagram y Messenger de tu página</b> van por la vía oficial de Meta: los mensajes llegan al momento, sin
             PC, y lo que respondes sale enseguida. Meta deja responder hasta <b>24 horas</b> después del último mensaje del
             cliente; pasado eso, respóndele desde Instagram o Messenger.</p>
-          <p className="text-neutral-500">En prueba: solo tu empresa.</p>
+          <p className="text-texto-tenue">En prueba: solo tu empresa.</p>
         </div>}
       />
       )}
@@ -400,30 +402,30 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
       )}
 
       {aviso && (
-        <div className="flex items-start justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900" role="status">
+        <div className="flex items-start justify-between gap-3 rounded-lg border border-info-linea bg-info-fondo px-3 py-2 text-sm text-info-texto-fuerte" role="status">
           <span>{aviso}</span>
-          <button onClick={() => setAviso(null)} className="text-sky-700 hover:text-sky-900" aria-label="Cerrar aviso">×</button>
+          <button onClick={() => setAviso(null)} className="text-info-texto hover:text-info-texto-fuerte" aria-label="Cerrar aviso">×</button>
         </div>
       )}
-      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error} · <button onClick={cargar} className="font-medium underline">Reintentar</button></div>}
+      {error && <div className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error} · <button onClick={cargar} className="font-medium underline">Reintentar</button></div>}
 
       {(enChats || pc) && hayBandeja && (
         <div style={{ '--arriba': `${15.5 + lineas * 4}rem` } as React.CSSProperties} className="grid gap-3 md:h-[calc(100dvh-var(--arriba))] md:min-h-[30rem] md:grid-cols-[minmax(17rem,22rem)_1fr]">
-          <section className={`min-h-0 flex-col rounded-xl border border-neutral-200 bg-white ${abierto ? 'hidden md:flex' : 'flex'}`} aria-label="Chats">
-            <div className="space-y-2 border-b border-neutral-100 p-2">
+          <section className={`min-h-0 flex-col rounded-xl border border-linea bg-tarjeta ${abierto ? 'hidden md:flex' : 'flex'}`} aria-label="Chats">
+            <div className="space-y-2 border-b border-linea-suave p-2">
               <input type="search" value={buscar} onChange={e => { setBuscar(e.target.value); setCuantos(DE_A) }} maxLength={80}
                 aria-label="Buscar chats" placeholder="Buscar nombre, teléfono o mensaje"
-                className="min-h-10 w-full rounded-lg border border-neutral-300 px-3 text-base focus:border-[#1877F2] focus:outline-none md:text-sm" />
+                className="min-h-10 w-full rounded-lg border border-linea-control px-3 text-base focus:border-facebook focus:outline-none md:text-sm" />
               <div className="flex items-center gap-1">
                 {(['responder', 'todos'] as const).map(k => (
                   <button key={k} onClick={() => { setFiltro(k); setBuscar(''); setCuantos(DE_A) }} aria-pressed={!buscando && filtro === k}
-                    className={`min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-medium ${!buscando && filtro === k ? 'bg-neutral-900 text-white' : 'text-neutral-700 hover:bg-neutral-100'}`}>
+                    className={`min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-medium ${!buscando && filtro === k ? 'bg-principal text-sobre-principal' : 'text-texto-medio hover:bg-relleno'}`}>
                     {k === 'responder' ? `Por responder (${porResponder.length})` : `Todos (${delCanal.length + (red === 'todos' ? fuera : 0)})`}
                   </button>
                 ))}
                 {(canales.length > 1 || numeros.length > 1) && (
                   <select value={red} onChange={e => { setCanal(e.target.value); setCuantos(DE_A) }} aria-label="Red o número" data-uso="redes_filtro"
-                    className="ml-auto min-h-9 min-w-0 max-w-32 truncate rounded-lg border border-neutral-300 bg-white px-2 text-xs text-neutral-800">
+                    className="ml-auto min-h-9 min-w-0 max-w-32 truncate rounded-lg border border-linea-control bg-tarjeta px-2 text-xs text-texto">
                     <option value="todos">Todas</option>
                     {canales.map(k => <option key={k} value={k}>{CANAL[k].nombre}</option>)}
                     {numeros.length > 1 && <optgroup label="Un número de WhatsApp">
@@ -433,25 +435,25 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
                 )}
               </div>
             </div>
-            {buscando && !resultados ? <p className="p-4 text-sm text-neutral-500" role="status">Buscando…</p>
+            {buscando && !resultados ? <p className="p-4 text-sm text-texto-tenue" role="status">Buscando…</p>
             : visibles.length === 0 ? (
-              <div className="p-4 text-sm text-neutral-600">
+              <div className="p-4 text-sm text-texto-suave">
                 {buscando ? <p>Nada coincide con «{buscar.trim()}».</p>
                   : chats.length === 0 ? <p>{!pc || pc.revisado_at || !pc.conectada ? 'Todavía no hay mensajes.' : 'Todavía no se leyó la bandeja: la PC lo hace en unos minutos.'}</p>
                   : filtro === 'todos' ? <p>No hay chats de esta red.</p>
-                  : <><p className="font-medium text-neutral-800">Todo respondido.</p>
-                      <button onClick={() => setFiltro('todos')} className="mt-2 min-h-9 rounded-lg border border-neutral-300 px-3 text-xs font-medium hover:bg-neutral-50">Ver todos los chats</button></>}
+                  : <><p className="font-medium text-texto">Todo respondido.</p>
+                      <button onClick={() => setFiltro('todos')} className="mt-2 min-h-9 rounded-lg border border-linea-control px-3 text-xs font-medium hover:bg-suave">Ver todos los chats</button></>}
               </div>
             ) : (
-              <ul className="min-h-0 flex-1 divide-y divide-neutral-100 overflow-y-auto">
+              <ul className="min-h-0 flex-1 divide-y divide-linea-suave overflow-y-auto">
                 {visibles.map(c => <FilaChat key={c.id} c={c} activo={abierto === c.id} por={etiquetaDe(c)} sobra={!buscando && filtro === 'responder'} borrador={abierto === c.id ? '' : borradores[c.id] ?? ''} onAbrir={abrir} />)}
                 {lista.length > visibles.length && (
-                  <li className="p-2"><button onClick={() => setCuantos(n => n + DE_A)} className="min-h-10 w-full rounded-lg border border-neutral-300 text-sm font-medium text-neutral-800 hover:bg-neutral-50">
+                  <li className="p-2"><button onClick={() => setCuantos(n => n + DE_A)} className="min-h-10 w-full rounded-lg border border-linea-control text-sm font-medium text-texto hover:bg-suave">
                     Ver más ({(lista.length - visibles.length).toLocaleString('de-DE')})</button></li>
                 )}
-                {buscando && resultados?.length === 50 && <li className="px-3 py-2.5 text-xs text-neutral-500">Se muestran los 50 más recientes: escribe algo más para afinar.</li>}
+                {buscando && resultados?.length === 50 && <li className="px-3 py-2.5 text-xs text-texto-tenue">Se muestran los 50 más recientes: escribe algo más para afinar.</li>}
                 {!buscando && filtro === 'todos' && fuera > 0 && lista.length <= visibles.length && (
-                  <li className="px-3 py-2.5 text-xs text-neutral-500">
+                  <li className="px-3 py-2.5 text-xs text-texto-tenue">
                     Hay {fuera.toLocaleString('de-DE')} chats más viejos: encuéntralos con el buscador.
                   </li>
                 )}
@@ -459,57 +461,57 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
             )}
           </section>
 
-          <section className={`min-h-0 flex-col rounded-xl border border-neutral-200 bg-white ${abierto ? 'flex h-[calc(100dvh-10rem)] md:h-auto' : 'hidden md:flex'}`} aria-label="Conversación">
+          <section className={`min-h-0 flex-col rounded-xl border border-linea bg-tarjeta ${abierto ? 'flex h-[calc(100dvh-10rem)] md:h-auto' : 'hidden md:flex'}`} aria-label="Conversación">
             {!abierto ? (
-              <p className="m-auto p-6 text-sm text-neutral-500">Elige un chat para ver los mensajes y responder.</p>
+              <p className="m-auto p-6 text-sm text-texto-tenue">Elige un chat para ver los mensajes y responder.</p>
             ) : <>
-              <header className="flex items-center gap-2 border-b border-neutral-100 p-2 md:px-3">
-                <button onClick={cerrar} className="h-10 w-10 shrink-0 rounded-lg text-lg text-neutral-600 hover:bg-neutral-100 md:hidden" aria-label="Volver a los chats">←</button>
+              <header className="flex items-center gap-2 border-b border-linea-suave p-2 md:px-3">
+                <button onClick={cerrar} className="h-10 w-10 shrink-0 rounded-lg text-lg text-texto-suave hover:bg-relleno md:hidden" aria-label="Volver a los chats">←</button>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-neutral-900">{chat?.comprador ?? 'Cargando…'}</p>
-                  <p className={`truncate text-xs text-neutral-500 ${chat?.telefono ? 'hidden sm:block' : ''}`}>{chatNum ? `WhatsApp · ${nombreYNumero(chatNum)}` : chat?.publicacion}</p>
+                  <p className="truncate font-medium text-texto-fuerte">{chat?.comprador ?? 'Cargando…'}</p>
+                  <p className={`truncate text-xs text-texto-tenue ${chat?.telefono ? 'hidden sm:block' : ''}`}>{chatNum ? `WhatsApp · ${nombreYNumero(chatNum)}` : chat?.publicacion}</p>
                   {chat?.telefono && <a href={`https://wa.me/${chat.telefono}`} target="_blank" rel="noopener noreferrer" data-uso="redes_abrir_whatsapp"
-                    className="inline-block py-0.5 text-xs font-medium text-emerald-800 underline underline-offset-2 sm:hidden">Abrir en WhatsApp</a>}
+                    className="inline-block py-0.5 text-xs font-medium text-bien-texto-medio underline underline-offset-2 sm:hidden">Abrir en WhatsApp</a>}
                 </div>
                 {chat?.telefono && (
                   <a href={`https://wa.me/${chat.telefono}`} target="_blank" rel="noopener noreferrer" data-uso="redes_abrir_whatsapp"
-                    className="hidden min-h-9 shrink-0 items-center rounded-lg border border-neutral-300 px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50 sm:inline-flex">Abrir en WhatsApp</a>
+                    className="hidden min-h-9 shrink-0 items-center rounded-lg border border-linea-control px-3 text-xs font-medium text-texto hover:bg-suave sm:inline-flex">Abrir en WhatsApp</a>
                 )}
                 {enChats && chat && (chat.pendiente
                   ? <button onClick={() => marcar(chat, false)} disabled={!!ocupado} data-uso="redes_atendido" title="Sale de «Por responder» sin enviar nada. Si el cliente escribe, vuelve solo."
-                      className="min-h-9 shrink-0 rounded-lg border border-emerald-300 bg-emerald-50 px-3 text-xs font-medium text-emerald-900 hover:bg-emerald-100 disabled:opacity-50">Marcar atendido</button>
+                      className="min-h-9 shrink-0 rounded-lg border border-bien-linea-media bg-bien-fondo px-3 text-xs font-medium text-bien-texto-fuerte hover:bg-bien-fondo-fuerte disabled:opacity-50">Marcar atendido</button>
                   : <button onClick={() => marcar(chat, true)} disabled={!!ocupado} data-uso="redes_por_responder"
-                      className="min-h-9 shrink-0 rounded-lg border border-neutral-300 px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50">Dejar por responder</button>)}
+                      className="min-h-9 shrink-0 rounded-lg border border-linea-control px-3 text-xs font-medium text-texto hover:bg-suave disabled:opacity-50">Dejar por responder</button>)}
               </header>
               <div className="relative min-h-0 flex-1">
                 <div ref={cajaRef} onLoadCapture={() => { const c = cajaRef.current; if (c && abajoRef.current) c.scrollTop = c.scrollHeight }}
                   onScroll={e => { const c = e.currentTarget; abajoRef.current = c.scrollHeight - c.scrollTop - c.clientHeight < 80; if (abajoRef.current && hayNuevos) setHayNuevos(false) }}
-                  className="h-full space-y-2 overflow-y-auto bg-neutral-50 p-3">
-                  {mensajes === null ? <p className="text-sm text-neutral-500" role="status">Cargando…</p>
-                    : mensajes.length === 0 ? <p className="text-sm text-neutral-500">{chat?.canal === 'marketplace' ? 'La PC todavía no abrió este chat en Facebook: trae los mensajes en la próxima lectura.' : 'Sin mensajes todavía.'}</p>
-                    : [mensajes.length >= 500 && <p key="tope" className="text-center text-xs text-neutral-500">Se muestran los últimos 500 mensajes de este chat.</p>,
+                  className="h-full space-y-2 overflow-y-auto bg-suave p-3">
+                  {mensajes === null ? <p className="text-sm text-texto-tenue" role="status">Cargando…</p>
+                    : mensajes.length === 0 ? <p className="text-sm text-texto-tenue">{chat?.canal === 'marketplace' ? 'La PC todavía no abrió este chat en Facebook: trae los mensajes en la próxima lectura.' : 'Sin mensajes todavía.'}</p>
+                    : [mensajes.length >= 500 && <p key="tope" className="text-center text-xs text-texto-tenue">Se muestran los últimos 500 mensajes de este chat.</p>,
                       ...mensajes.map((m, i) => {
                         const conDia = chat?.canal !== 'marketplace'
                         const d = conDia ? dia(m.creado_at) : null
                         return <Fragment key={m.id}>
-                          {d && (i === 0 || dia(mensajes[i - 1].creado_at) !== d) && <p className="py-1 text-center text-xs text-neutral-500">{d}</p>}
+                          {d && (i === 0 || dia(mensajes[i - 1].creado_at) !== d) && <p className="py-1 text-center text-xs text-texto-tenue">{d}</p>}
                           <Burbuja m={m} conHora={conDia} onAccion={sobreMensaje} />
                         </Fragment>
                       })]}
                 </div>
-                {hayNuevos && <button onClick={alFinal} className="absolute bottom-3 left-1/2 min-h-9 -translate-x-1/2 rounded-full bg-neutral-900 px-4 text-xs font-medium text-white shadow-lg">Mensajes nuevos ↓</button>}
+                {hayNuevos && <button onClick={alFinal} className="absolute bottom-3 left-1/2 min-h-9 -translate-x-1/2 rounded-full bg-principal px-4 text-xs font-medium text-sobre-principal shadow-lg">Mensajes nuevos ↓</button>}
               </div>
               {!chat ? null : chat.canal === 'whatsapp' && !chat.ventana_abierta ? (
                 <VentanaCerradaWA chatId={chat.id} numeros={numeros} desde={chat.numero_id} onAviso={setAviso} onEnviada={async () => { await cargarChat(chat.id); await cargar() }} />
               ) : chat.canal !== 'marketplace' && !chat.ventana_abierta ? (
-                <div className="border-t border-neutral-100 p-3 text-sm text-amber-800">
+                <div className="border-t border-linea-suave p-3 text-sm text-atencion-texto-medio">
                   Pasaron más de 24 horas desde el último mensaje del cliente: Meta no deja responder por aquí. Respóndele desde
                   {chat.canal === 'instagram' ? ' Instagram' : ' Messenger o Meta Business Suite'}; si vuelve a escribir, se puede responder de nuevo aquí.
                 </div>
               ) : (
-              <div className="border-t border-neutral-100 p-2 md:p-3">
+              <div className="border-t border-linea-suave p-2 md:p-3">
                 {chat.canal === 'marketplace' && pc && (pc.estado === 'verificacion' || pc.estado === 'sin_sesion' || pc.pausada || pc.apagada) && (
-                  <p className="mb-2 text-xs text-amber-700">La PC no está enviando ahora: lo que escribas queda en cola y sale cuando vuelva.</p>
+                  <p className="mb-2 text-xs text-atencion-texto">La PC no está enviando ahora: lo que escribas queda en cola y sale cuando vuelva.</p>
                 )}
                 {enChats && rapidas && (verRapidas || texto.startsWith('/')) && (
                   <RespuestasRedes lista={rapidas.respuestas} editable={rapidas.editable} filtro={texto.startsWith('/') ? texto.slice(1) : ''} textoActual={texto}
@@ -522,16 +524,16 @@ export default function MensajesFBClient({ inicial, modo = 'marketplace', puedeM
                 <textarea ref={cuadroRef} value={texto} onChange={e => escribir(chat.id, e.target.value)} rows={2} maxLength={2000} aria-label="Respuesta"
                   onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); responder() } }}
                   placeholder={enChats ? 'Escribe la respuesta o «/» para una rápida' : 'Escribe la respuesta…'}
-                  className="field-sizing-content max-h-48 min-h-16 w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-base focus:border-[#1877F2] focus:outline-none md:text-sm" />
+                  className="field-sizing-content max-h-48 min-h-16 w-full resize-none rounded-lg border border-linea-control px-3 py-2 text-base focus:border-facebook focus:outline-none md:text-sm" />
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
                   {enChats && rapidas && <button type="button" onClick={() => setVerRapidas(v => !v)} aria-expanded={verRapidas} data-uso="redes_respuestas"
-                    className="min-h-10 shrink-0 rounded-lg border border-neutral-300 px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50">Respuestas rápidas</button>}
-                  <span className={`order-first w-full text-xs md:order-none md:w-auto md:flex-1 ${quedaPoco(chat) ? 'text-amber-800' : 'text-neutral-500'}`}>
+                    className="min-h-10 shrink-0 rounded-lg border border-linea-control px-3 text-xs font-medium text-texto hover:bg-suave">Respuestas rápidas</button>}
+                  <span className={`order-first w-full text-xs md:order-none md:w-auto md:flex-1 ${quedaPoco(chat) ? 'text-atencion-texto-medio' : 'text-texto-tenue'}`}>
                     {chat.canal === 'marketplace' ? 'Sale por Facebook desde la PC de Marketplace en menos de un minuto.'
                       : <>{chatNum && <>Sale por <b className="font-medium">{nombreNumero(chatNum)}</b>. </>}{chat.responde_hasta ? `Puedes responder hasta ${dia(chat.responde_hasta) === 'Hoy' ? 'hoy' : 'mañana'} a las ${new Date(chat.responde_hasta).toLocaleTimeString('es-VE', { hour: 'numeric', minute: '2-digit' })}` : ''}</>}
                   </span>
                   <button onClick={responder} disabled={!texto.trim() || texto.startsWith('/') || enviando} title="Ctrl+Enter"
-                    className="min-h-10 shrink-0 rounded-lg bg-[#1265cf] px-5 text-sm font-medium text-white hover:bg-[#0f57b3] disabled:opacity-40">
+                    className="min-h-10 shrink-0 rounded-lg bg-chat px-5 text-sm font-medium text-sobre-color hover:bg-chat-hover disabled:opacity-40">
                     {enviando ? (chat.canal === 'marketplace' ? 'Guardando…' : 'Enviando…') : 'Enviar'}
                   </button>
                 </div>
@@ -552,24 +554,24 @@ function FilaChat({ c, activo, por, sobra, borrador, onAbrir }: { c: ChatFB; act
   return (
     <li>
       <button onClick={() => onAbrir(c.id)} aria-current={activo || undefined}
-        className={`w-full px-3 py-2.5 text-left ${activo ? 'bg-blue-50' : 'hover:bg-neutral-50'}`}>
+        className={`w-full px-3 py-2.5 text-left ${activo ? 'bg-enlace-fondo' : 'hover:bg-suave'}`}>
         <span className="flex items-center justify-between gap-2">
-          <span className={`truncate text-sm ${c.sin_ver ? 'font-semibold text-neutral-900' : 'text-neutral-800'}`}>
-            {c.sin_ver && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-[#1877F2] align-middle"><span className="sr-only">Nuevo</span></span>}
+          <span className={`truncate text-sm ${c.sin_ver ? 'font-semibold text-texto-fuerte' : 'text-texto'}`}>
+            {c.sin_ver && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-facebook align-middle"><span className="sr-only">Nuevo</span></span>}
             {c.comprador}
           </span>
-          <span className="shrink-0 text-xs text-neutral-500">{hace(c.ultimo_at)}</span>
+          <span className="shrink-0 text-xs text-texto-tenue">{hace(c.ultimo_at)}</span>
         </span>
-        <span className={`block truncate text-[13px] ${c.sin_ver ? 'text-neutral-800' : 'text-neutral-600'}`}>
-          {borrador ? <><span className="font-medium text-red-700">Borrador:</span> {borrador}</> : c.coincide ?? c.resumen}
+        <span className={`block truncate text-[13px] ${c.sin_ver ? 'text-texto' : 'text-texto-suave'}`}>
+          {borrador ? <><span className="font-medium text-problema-texto">Borrador:</span> {borrador}</> : c.coincide ?? c.resumen}
         </span>
         <span className="mt-1 flex flex-wrap items-center gap-1">
           <span className={`${chip} max-w-full truncate ${CANAL[c.canal].chip}`}>{CANAL[c.canal].nombre}{por && ` · ${por}`}</span>
-          {c.canal === 'marketplace' && <span className="min-w-0 truncate text-xs text-neutral-500">{c.publicacion}</span>}
-          {c.pendiente && !poco && !sobra && <span className={`${chip} bg-amber-100 text-amber-900`}>Por responder</span>}
-          {poco && <span className={`${chip} bg-red-100 text-red-800`}>{poco}</span>}
-          {c.por_enviar > 0 && <span className={`${chip} bg-sky-100 text-sky-800`}>Enviando {c.por_enviar}</span>}
-          {c.fallidos > 0 && <span className={`${chip} bg-red-100 text-red-800`}>No salió {c.fallidos}</span>}
+          {c.canal === 'marketplace' && <span className="min-w-0 truncate text-xs text-texto-tenue">{c.publicacion}</span>}
+          {c.pendiente && !poco && !sobra && <span className={`${chip} bg-atencion-fondo-fuerte text-atencion-texto-fuerte`}>Por responder</span>}
+          {poco && <span className={`${chip} bg-problema-fondo-fuerte text-problema-texto-medio`}>{poco}</span>}
+          {c.por_enviar > 0 && <span className={`${chip} bg-info-fondo-fuerte text-info-texto-medio`}>Enviando {c.por_enviar}</span>}
+          {c.fallidos > 0 && <span className={`${chip} bg-problema-fondo-fuerte text-problema-texto-medio`}>No salió {c.fallidos}</span>}
         </span>
       </button>
     </li>
@@ -591,8 +593,8 @@ function LineaAhora({ pc }: { pc: EstadoPC }) {
   const t = (v: string | null) => v ? new Date(v).getTime() : 0
   const pedidoSinTomar = !!pc.pedido_at && t(pc.pedido_at) > t(pc.revisado_at) && t(pc.pedido_at) > t(pc.actividad_at)
   if (pedidoSinTomar) return (
-    <p className="mt-1 flex items-center gap-1.5 text-sm text-sky-800" role="status">
-      <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-sky-500" aria-hidden />
+    <p className="mt-1 flex items-center gap-1.5 text-sm text-info-texto-medio" role="status">
+      <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-info-vivo" aria-hidden />
       Pedido enviado {hace(pc.pedido_at)} · la PC lo toma en menos de 30 s
     </p>
   )
@@ -600,9 +602,9 @@ function LineaAhora({ pc }: { pc: EstadoPC }) {
   const fin = /^[✓✗]/.test(pc.actividad)
   const mal = pc.actividad.startsWith('✗') || /no se pudo/i.test(pc.actividad)
   return (
-    <p className={`mt-1 flex items-start gap-1.5 text-sm ${mal ? 'text-red-700' : fin ? 'text-emerald-800' : 'text-sky-800'}`} role="status">
-      {!fin && <span className="mt-1.5 inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-sky-500" aria-hidden />}
-      <span><b className="font-medium">Ahora:</b> {pc.actividad} <span className="text-xs text-neutral-500">· {hace(pc.actividad_at)}</span></span>
+    <p className={`mt-1 flex items-start gap-1.5 text-sm ${mal ? 'text-problema-texto' : fin ? 'text-bien-texto-medio' : 'text-info-texto-medio'}`} role="status">
+      {!fin && <span className="mt-1.5 inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-info-vivo" aria-hidden />}
+      <span><b className="font-medium">Ahora:</b> {pc.actividad} <span className="text-xs text-texto-tenue">· {hace(pc.actividad_at)}</span></span>
     </p>
   )
 }
@@ -619,12 +621,12 @@ function AvisoPC({ pc, puedeResolver }: { pc: EstadoPC; puedeResolver: boolean }
     : [null, null]
   if (!motivo) return null
   return (
-    <div role="status" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+    <div role="status" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-sm text-atencion-texto-fuerte">
       <span className="min-w-0"><b className="font-medium">Marketplace detenido:</b> {motivo}{desde ? ` (${hace(desde)})` : ''}.</span>
       {puedeResolver
         ? <Link href="/publicaciones/marketplace/mensajes" data-uso="redes_marketplace_resolver"
-            className="shrink-0 rounded-lg border border-amber-300 bg-white px-3 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100">Resolver</Link>
-        : <span className="text-xs text-amber-800">Avísale a un administrador.</span>}
+            className="shrink-0 rounded-lg border border-atencion-linea-media bg-tarjeta px-3 py-1 text-xs font-medium text-atencion-texto-fuerte hover:bg-atencion-fondo-fuerte">Resolver</Link>
+        : <span className="text-xs text-atencion-texto-medio">Avísale a un administrador.</span>}
     </div>
   )
 }
@@ -634,80 +636,80 @@ function TarjetaPC({ pc, extension, extOk, estaPC, ocupado, onAccion, onConectar
   onAccion: (a: 'resuelto' | 'pausar' | 'reanudar' | 'revisar' | 'desconectar') => void; onConectar: () => void
   onAbrirChat: (id: number) => void
 }) {
-  const btn = 'rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50'
+  const btn = 'rounded-lg border border-linea-control bg-tarjeta px-3 py-1.5 text-sm font-medium text-texto hover:bg-suave disabled:opacity-50'
   const conectar = extOk
-    ? <button onClick={onConectar} disabled={ocupado === 'conectar'} className="rounded-lg bg-[#1877F2] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#166fe0] disabled:opacity-50">
+    ? <button onClick={onConectar} disabled={ocupado === 'conectar'} className="rounded-lg bg-facebook px-3 py-1.5 text-sm font-medium text-sobre-color hover:bg-facebook-hover disabled:opacity-50">
         {ocupado === 'conectar' ? 'Conectando…' : pc?.conectada ? 'Conectar este Chrome en su lugar' : 'Conectar este Chrome'}
       </button>
     : null
 
   if (!pc?.conectada) return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-      <p className="font-medium text-neutral-900">Conecta la PC de Marketplace</p>
-      <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-neutral-700">
+    <div className="rounded-xl border border-linea bg-tarjeta p-4">
+      <p className="font-medium text-texto-fuerte">Conecta la PC de Marketplace</p>
+      <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-texto-medio">
         <li>En la PC que quedará para Marketplace, abre Chrome con la sesión de Facebook de la cuenta que vende.</li>
-        <li>Instala el <b>Asistente de Marketplace {VERSION_MINIMA}</b> (<a href={ZIP_ASISTENTE} className="text-[#1877F2] underline">descargar</a>;
+        <li>Instala el <b>Asistente de Marketplace {VERSION_MINIMA}</b> (<a href={ZIP_ASISTENTE} className="text-facebook underline">descargar</a>;
           en chrome://extensions → Modo desarrollador → «Cargar descomprimida»). Si ya lo tenías, reemplaza la carpeta y toca ↻.</li>
         <li>En ese mismo Chrome entra a El Comerciante Digital, a esta pantalla, y toca <b>«Conectar este Chrome»</b>.</li>
       </ol>
       <div className="mt-3">
-        {conectar ?? <p className="text-sm text-neutral-500">
+        {conectar ?? <p className="text-sm text-texto-tenue">
           {extension === 'buscando' ? 'Buscando el asistente…'
             : extension === 'no' ? 'En este Chrome no está el Asistente de Marketplace.'
             : `Este Chrome tiene el asistente ${extension}: actualízalo a la 0.2 para conectarlo.`}
         </p>}
       </div>
-      <p className="mt-3 text-xs text-neutral-500">Mejor una cuenta de Facebook con años de uso, siempre en la misma PC y conexión (sin VPN).</p>
+      <p className="mt-3 text-xs text-texto-tenue">Mejor una cuenta de Facebook con años de uso, siempre en la misma PC y conexión (sin VPN).</p>
     </div>
   )
 
   const bloqueo = pc.estado === 'verificacion' || pc.estado === 'sin_sesion'
   const [color, titulo, detalle] =
-    bloqueo ? ['border-red-300 bg-red-50', pc.estado === 'verificacion' ? '🛑 Facebook pidió una verificación' : '🔒 Facebook cerró la sesión',
+    bloqueo ? ['border-problema-linea-media bg-problema-fondo', pc.estado === 'verificacion' ? '🛑 Facebook pidió una verificación' : '🔒 Facebook cerró la sesión',
       `${pc.detalle ? pc.detalle + '. ' : ''}La PC se detuvo y no intentará resolverlo. Resuélvelo en la PC de Marketplace y toca «Ya lo resolví».`]
-    : pc.pausada ? ['border-amber-300 bg-amber-50', '⏸ PC en pausa', 'No lee la bandeja ni envía respuestas.']
-    : pc.apagada ? ['border-amber-300 bg-amber-50', '💤 La PC de Marketplace no responde',
+    : pc.pausada ? ['border-atencion-linea-media bg-atencion-fondo', '⏸ PC en pausa', 'No lee la bandeja ni envía respuestas.']
+    : pc.apagada ? ['border-atencion-linea-media bg-atencion-fondo', '💤 La PC de Marketplace no responde',
       `Último contacto ${hace(pc.latido_at)}. Revisa que esté prendida, con Chrome abierto e internet. Las respuestas quedan en cola.`]
-    : pc.estado === 'error' ? ['border-amber-300 bg-amber-50', '⚠️ La última lectura falló', `${pc.detalle ?? ''} Lo vuelve a intentar sola.`]
-    : pc.estado === 'nueva' ? ['border-sky-200 bg-sky-50', '⏳ PC conectada, leyendo la bandeja por primera vez…', 'En un par de minutos aparecen los chats.']
-    : ['border-emerald-200 bg-emerald-50', '✅ PC de Marketplace funcionando', `Bandeja leída ${hace(pc.revisado_at)} · se lee cada ~4 min.`]
+    : pc.estado === 'error' ? ['border-atencion-linea-media bg-atencion-fondo', '⚠️ La última lectura falló', `${pc.detalle ?? ''} Lo vuelve a intentar sola.`]
+    : pc.estado === 'nueva' ? ['border-info-linea bg-info-fondo', '⏳ PC conectada, leyendo la bandeja por primera vez…', 'En un par de minutos aparecen los chats.']
+    : ['border-bien-linea bg-bien-fondo', '✅ PC de Marketplace funcionando', `Bandeja leída ${hace(pc.revisado_at)} · se lee cada ~4 min.`]
 
   return (
     <div className={`rounded-xl border p-3 ${color}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-medium text-neutral-900">{titulo}</p>
-          <p className="text-sm text-neutral-700">{detalle}</p>
+          <p className="font-medium text-texto-fuerte">{titulo}</p>
+          <p className="text-sm text-texto-medio">{detalle}</p>
           {!bloqueo && !pc.pausada && !pc.apagada && <LineaAhora pc={pc} />}
           {(pc.fallidos.length > 0 || pc.sin_poder_leer > 0) && (
-            <div className="mt-1 text-sm text-red-700">
+            <div className="mt-1 text-sm text-problema-texto">
               {pc.fallidos.length ? pc.fallidos.map(f => (
                 <p key={f.id}>
                   No se pudo leer el chat de{' '}
-                  <button onClick={() => onAbrirChat(f.id)} className="font-medium underline hover:text-red-900">{f.comprador}</button>
+                  <button onClick={() => onAbrirChat(f.id)} className="font-medium underline hover:text-problema-texto-fuerte">{f.comprador}</button>
                   {f.error ? `: ${f.error}` : ''}.{' '}
-                  <span className="text-xs text-red-600">{f.reintenta ? 'Se reintenta en cada vuelta.' : 'Ya no se reintenta (ábrelo en Facebook en la PC).'}</span>
+                  <span className="text-xs text-problema-texto-suave">{f.reintenta ? 'Se reintenta en cada vuelta.' : 'Ya no se reintenta (ábrelo en Facebook en la PC).'}</span>
                 </p>
               )) : <p>{pc.sin_poder_leer === 1 ? '1 chat no se pudo leer' : `${pc.sin_poder_leer} chats no se pudieron leer`}{pc.error_lectura ? `: ${pc.error_lectura}` : ''}. Se reintenta en cada vuelta.</p>}
             </div>
           )}
           {pc.por_leer > pc.sin_poder_leer && (
-            <p className="mt-1 text-xs text-neutral-600">
+            <p className="mt-1 text-xs text-texto-suave">
               {pc.por_leer - pc.sin_poder_leer === 1 ? '1 chat con algo nuevo por traer' : `${pc.por_leer - pc.sin_poder_leer} chats con algo nuevo por traer`} (de a 5 por vuelta).
             </p>
           )}
-          <p className="mt-0.5 text-[11px] text-neutral-500">
-            Asistente {pc.version ?? '?'}{pc.version && !versionAlMenos(pc.version, VERSION_MINIMA) && <span className="font-medium text-red-700"> · actualízalo a {VERSION_MINIMA} (<a href={ZIP_ASISTENTE} className="underline">descargar el zip</a>, reemplazar la carpeta y tocar ↻ en chrome://extensions)</span>} · último contacto {hace(pc.latido_at)}{estaPC ? ' · este Chrome es la PC' : ''}
+          <p className="mt-0.5 text-[11px] text-texto-tenue">
+            Asistente {pc.version ?? '?'}{pc.version && !versionAlMenos(pc.version, VERSION_MINIMA) && <span className="font-medium text-problema-texto"> · actualízalo a {VERSION_MINIMA} (<a href={ZIP_ASISTENTE} className="underline">descargar el zip</a>, reemplazar la carpeta y tocar ↻ en chrome://extensions)</span>} · último contacto {hace(pc.latido_at)}{estaPC ? ' · este Chrome es la PC' : ''}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {bloqueo && <button onClick={() => onAccion('resuelto')} disabled={!!ocupado} className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50">Ya lo resolví</button>}
+          {bloqueo && <button onClick={() => onAccion('resuelto')} disabled={!!ocupado} className="rounded-lg bg-problema-solido px-3 py-1.5 text-sm font-medium text-sobre-color hover:bg-problema-solido-fuerte disabled:opacity-50">Ya lo resolví</button>}
           {!bloqueo && !pc.pausada && <button onClick={() => onAccion('revisar')} disabled={!!ocupado} className={btn}>Revisar ahora</button>}
           {pc.pausada
             ? <button onClick={() => onAccion('reanudar')} disabled={!!ocupado} className={btn}>Reanudar</button>
             : <button onClick={() => onAccion('pausar')} disabled={!!ocupado} className={btn}>Pausar</button>}
           {!estaPC && conectar}
-          <button onClick={() => onAccion('desconectar')} disabled={!!ocupado} className="rounded-lg px-2 py-1.5 text-sm text-neutral-500 underline hover:text-neutral-700">Desconectar</button>
+          <button onClick={() => onAccion('desconectar')} disabled={!!ocupado} className="rounded-lg px-2 py-1.5 text-sm text-texto-tenue underline hover:text-texto-medio">Desconectar</button>
         </div>
       </div>
     </div>
@@ -720,40 +722,40 @@ function TarjetaMeta({ meta, ocupado, onDesconectar, onElegir, enChats }: {
 }) {
   if (!meta) return null
   const boton = (texto: string) => meta.configurada
-    ? <a href="/api/meta/conectar" className="inline-block rounded-lg bg-[#1877F2] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#166fe0]">{texto}</a>
-    : <p className="text-sm text-amber-700">Falta configurar la app de Meta en el servidor: todavía no se puede conectar.</p>
+    ? <a href="/api/meta/conectar" className="inline-block rounded-lg bg-facebook px-3 py-1.5 text-sm font-medium text-sobre-color hover:bg-facebook-hover">{texto}</a>
+    : <p className="text-sm text-atencion-texto">Falta configurar la app de Meta en el servidor: todavía no se puede conectar.</p>
   const porElegir = meta.elegibles?.filter(p => !p.conectada) ?? []
   const hay = meta.paginas.length > 0
 
   return (
-    <div className={`rounded-xl border p-3 ${hay ? 'border-emerald-200 bg-emerald-50' : 'border-neutral-200 bg-white'}`}>
+    <div className={`rounded-xl border p-3 ${hay ? 'border-bien-linea bg-bien-fondo' : 'border-linea bg-tarjeta'}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-medium text-neutral-900">{hay ? (meta.paginas.some(p => p.instagram) ? '✅ Messenger e Instagram conectados' : '✅ Messenger conectado') : 'Instagram y Messenger de tus páginas'}</p>
-          {!hay && <p className="mt-1 text-sm text-neutral-700">
+          <p className="font-medium text-texto-fuerte">{hay ? (meta.paginas.some(p => p.instagram) ? '✅ Messenger e Instagram conectados' : '✅ Messenger conectado') : 'Instagram y Messenger de tus páginas'}</p>
+          {!hay && <p className="mt-1 text-sm text-texto-medio">
             Conecta tus páginas de Facebook y sus Instagram profesionales para responder sus mensajes aquí. Es la vía oficial de
             Meta: {enChats ? '' : 'sin PC, '}sin costo por mensaje y sin riesgo para tus cuentas. Puedes conectar varias.
           </p>}
         </div>
-        {hay && meta.configurada && <a href="/api/meta/conectar" className="text-sm font-medium text-[#1877F2] underline">Conectar otra página</a>}
+        {hay && meta.configurada && <a href="/api/meta/conectar" className="text-sm font-medium text-facebook underline">Conectar otra página</a>}
       </div>
 
       {hay && (
         <ul className="mt-2 space-y-1.5">
           {meta.paginas.map(p => (
-            <li key={p.page_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2">
-              <div className="min-w-0 text-sm text-neutral-800">
-                <b>{p.nombre}</b>{p.instagram ? <> · Instagram <b>@{p.instagram}</b></> : <span className="text-amber-700"> · sin Instagram unido a esta página</span>}
-                <p className="text-[11px] text-neutral-500">Último mensaje recibido {hace(p.ultimo_evento_at)}</p>
+            <li key={p.page_id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-bien-linea-suave bg-tarjeta px-3 py-2">
+              <div className="min-w-0 text-sm text-texto">
+                <b>{p.nombre}</b>{p.instagram ? <> · Instagram <b>@{p.instagram}</b></> : <span className="text-atencion-texto"> · sin Instagram unido a esta página</span>}
+                <p className="text-[11px] text-texto-tenue">Último mensaje recibido {hace(p.ultimo_evento_at)}</p>
                 {p.ig_cerrado && (
-                  <p className="mt-1 text-xs text-amber-800">
+                  <p className="mt-1 text-xs text-atencion-texto-medio">
                     <b className="font-medium">Instagram no entrega sus mensajes.</b> Enciéndelo en la app: Configuración → Mensajes y
                     respuestas a historias → Solicitudes de mensajes → Permitir acceso a los mensajes.
                   </p>
                 )}
               </div>
               <button onClick={() => onDesconectar(p.page_id, p.nombre)} disabled={!!ocupado}
-                className="rounded px-2 py-1 text-xs text-neutral-500 underline hover:text-neutral-700 disabled:opacity-50">
+                className="rounded px-2 py-1 text-xs text-texto-tenue underline hover:text-texto-medio disabled:opacity-50">
                 {ocupado === `meta:${p.page_id}` ? 'Desconectando…' : 'Desconectar'}
               </button>
             </li>
@@ -762,20 +764,20 @@ function TarjetaMeta({ meta, ocupado, onDesconectar, onElegir, enChats }: {
       )}
 
       {hay && meta.enRevision && (
-        <p className="mt-2 text-xs text-neutral-600">
+        <p className="mt-2 text-xs text-texto-suave">
           Meta está revisando la app: los mensajes de tus clientes entrarán aquí cuando la apruebe. Mientras tanto, revísalos en Instagram y Messenger.
         </p>
       )}
 
       {porElegir.length > 0 && (
-        <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50 p-3">
-          <p className="text-sm font-medium text-neutral-900">Tus otras páginas: conecta las que quieras usar</p>
+        <div className="mt-3 rounded-lg border border-info-linea bg-info-fondo p-3">
+          <p className="text-sm font-medium text-texto-fuerte">Tus otras páginas: conecta las que quieras usar</p>
           <ul className="mt-2 space-y-1.5">
             {porElegir.map(p => (
-              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-100 bg-white px-3 py-2">
-                <span className="text-sm text-neutral-800"><b>{p.nombre}</b>{p.ig_usuario ? ` · @${p.ig_usuario}` : ' · sin Instagram'}</span>
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-info-linea-suave bg-tarjeta px-3 py-2">
+                <span className="text-sm text-texto"><b>{p.nombre}</b>{p.ig_usuario ? ` · @${p.ig_usuario}` : ' · sin Instagram'}</span>
                 <button onClick={() => onElegir(p.id)} disabled={!!ocupado}
-                  className="rounded-lg bg-[#1877F2] px-3 py-1 text-sm font-medium text-white hover:bg-[#166fe0] disabled:opacity-50">
+                  className="rounded-lg bg-facebook px-3 py-1 text-sm font-medium text-sobre-color hover:bg-facebook-hover disabled:opacity-50">
                   {ocupado === `meta:${p.id}` ? 'Conectando…' : 'Conectar'}
                 </button>
               </li>
@@ -784,9 +786,9 @@ function TarjetaMeta({ meta, ocupado, onDesconectar, onElegir, enChats }: {
         </div>
       )}
 
-      {meta.error && <p className="mt-2 text-sm text-red-700">{meta.error}</p>}
+      {meta.error && <p className="mt-2 text-sm text-problema-texto">{meta.error}</p>}
       {!hay && <>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-texto-tenue">
           Cada Instagram tiene que ser profesional (empresa o creador), estar unido a su página y tener activado
           «Permitir acceso a los mensajes» (Instagram → Configuración → Mensajes → Herramientas conectadas).
         </p>

@@ -48,30 +48,30 @@ export default function CostosMLModal({ country, ml, onCerrar, onGuardado }: {
 
   const input = (key: string, paso: string, sufijo: string) => (
     <span className="flex items-center gap-1">
-      {sufijo === '$' && <span className="text-sm text-neutral-500">$</span>}
+      {sufijo === '$' && <span className="text-sm text-texto-tenue">$</span>}
       <input type="number" step={paso} min={key.startsWith('rentab') ? -100 : 0} value={v[key]} onChange={e => setV(x => ({ ...x, [key]: e.target.value }))}
-        className="w-24 rounded-md border border-neutral-300 px-2 py-1 text-right text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
-      {sufijo === '%' && <span className="text-sm text-neutral-500">%</span>}
+        className="w-24 rounded-md border border-linea-control px-2 py-1 text-right text-sm focus:outline-none focus:ring-2 focus:ring-foco" />
+      {sufijo === '%' && <span className="text-sm text-texto-tenue">%</span>}
     </span>
   )
 
   return (
     <Ventana titulo="Costos de MercadoLibre" onCerrar={onCerrar}>
-      <p className="text-xs text-neutral-500">Lo que MercadoLibre te descuenta de cada venta. Se usa en «Te queda», la rentabilidad del catálogo y Promociones.</p>
-      <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200">
+      <p className="text-xs text-texto-tenue">Lo que MercadoLibre te descuenta de cada venta. Se usa en «Te queda», la rentabilidad del catálogo y Promociones.</p>
+      <div className="divide-y divide-linea-suave rounded-lg border border-linea">
         {campos.map(c => (
           <div key={c.key} className="flex items-center justify-between gap-3 px-3 py-2">
-            <div className="min-w-0"><div className="text-sm text-neutral-800">{c.label}</div>
-              {c.ayuda && <div className="text-[11px] text-neutral-400">{c.ayuda}</div>}</div>
+            <div className="min-w-0"><div className="text-sm text-texto">{c.label}</div>
+              {c.ayuda && <div className="text-[11px] text-texto-apagado">{c.ayuda}</div>}</div>
             {input(c.key, c.paso, c.sufijo)}
           </div>
         ))}
       </div>
 
       <div>
-        <h4 className="text-sm font-semibold text-neutral-800">Colores de la rentabilidad</h4>
-        <p className="text-[11px] text-neutral-500">Rentabilidad sobre costo: lo que te queda después de MercadoLibre ÷ lo que te costó el producto. 25 % = ganas $25 por cada $100 en mercancía.</p>
-        <div className="mt-1.5 divide-y divide-neutral-100 rounded-lg border border-neutral-200">
+        <h4 className="text-sm font-semibold text-texto">Colores de la rentabilidad</h4>
+        <p className="text-[11px] text-texto-tenue">Rentabilidad sobre costo: lo que te queda después de MercadoLibre ÷ lo que te costó el producto. 25 % = ganas $25 por cada $100 en mercancía.</p>
+        <div className="mt-1.5 divide-y divide-linea-suave rounded-lg border border-linea">
           <div className="flex items-center justify-between gap-3 px-3 py-2">
             <span className={`text-sm font-medium ${NIVEL.sano.texto}`}>{NIVEL.sano.icono} Sana desde</span>{input('rentab_sano', '1', '%')}
           </div>
@@ -80,26 +80,26 @@ export default function CostosMLModal({ country, ml, onCerrar, onGuardado }: {
           </div>
           <div className="flex items-center justify-between gap-3 px-3 py-2">
             <span className={`text-sm font-medium ${NIVEL.perdida.texto}`}>{NIVEL.perdida.icono} Pérdida</span>
-            <span className="text-sm text-neutral-500">por debajo de {isNaN(ajustado) ? '—' : `${ajustado}%`}</span>
+            <span className="text-sm text-texto-tenue">por debajo de {isNaN(ajustado) ? '—' : `${ajustado}%`}</span>
           </div>
         </div>
-        {coloresMal && <p className="mt-1 text-xs text-red-600">«Ajustada desde» tiene que ser menor o igual que «Sana desde».</p>}
+        {coloresMal && <p className="mt-1 text-xs text-problema-texto-suave">«Ajustada desde» tiene que ser menor o igual que «Sana desde».</p>}
       </div>
 
       {tabla.length > 0 && (
-        <details className="rounded-lg border border-neutral-200 px-3 py-2">
-          <summary className="cursor-pointer text-sm font-semibold text-neutral-800">Tabla de MercadoEnvíos (envío gratis por peso)</summary>
-          <p className="mt-1 text-[11px] text-neutral-500">Con peso, el envío que cobra ML sale de aquí: hasta ese peso, envío gratis desde ese precio. Es la misma para todos los vendedores y la mantiene al día El Comerciante Digital.</p>
+        <details className="rounded-lg border border-linea px-3 py-2">
+          <summary className="cursor-pointer text-sm font-semibold text-texto">Tabla de MercadoEnvíos (envío gratis por peso)</summary>
+          <p className="mt-1 text-[11px] text-texto-tenue">Con peso, el envío que cobra ML sale de aquí: hasta ese peso, envío gratis desde ese precio. Es la misma para todos los vendedores y la mantiene al día El Comerciante Digital.</p>
           <table className="mt-1 w-full text-xs">
             <tbody>{tabla.map((t, i) => (
-              <tr key={i} className="border-t border-neutral-100"><td className="py-1 text-neutral-600">{t.maxKg >= 999 ? `más de ${tabla[i - 1]?.maxKg ?? 80} kg` : `hasta ${t.maxKg.toLocaleString('de-DE')} kg`}</td>
+              <tr key={i} className="border-t border-linea-suave"><td className="py-1 text-texto-suave">{t.maxKg >= 999 ? `más de ${tabla[i - 1]?.maxKg ?? 80} kg` : `hasta ${t.maxKg.toLocaleString('de-DE')} kg`}</td>
                 <td className="py-1 text-right font-medium">desde ${t.minPrice.toLocaleString('de-DE')}</td></tr>
             ))}</tbody>
           </table>
         </details>
       )}
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-problema-texto-suave">{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCerrar} className="btn-secondary text-sm">Cancelar</button>
         <button type="button" onClick={guardar} disabled={guardando || coloresMal} className="btn-primary text-sm">{guardando ? 'Guardando…' : 'Guardar'}</button>

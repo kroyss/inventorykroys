@@ -34,11 +34,11 @@ export default function CountrySwitcher({ actual, empresas }: { actual: number; 
   }
 
   return (
-    <div className="flex rounded-lg border border-neutral-200 overflow-hidden text-xs" title="Cambiar de empresa">
+    <div className="flex rounded-lg border border-linea overflow-hidden text-xs" title="Cambiar de empresa">
       {empresas.map(e => (
         <button key={e.id} onClick={() => cambiar(e.id)} disabled={busy} title={e.nombre}
           className={`px-2 py-1 font-semibold transition-colors disabled:opacity-60 ${
-            actual === e.id ? 'bg-neutral-900 text-white' : 'bg-white text-neutral-500 hover:bg-neutral-100'
+            actual === e.id ? 'bg-principal text-sobre-principal' : 'bg-tarjeta text-texto-tenue hover:bg-relleno'
           }`}>
           {etiqueta.get(e.id)}
         </button>

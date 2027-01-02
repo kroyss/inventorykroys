@@ -32,12 +32,12 @@ function Resultado({ ganancia, rentab, recargo, u, dinero, quien, compacto }: {
         <span className={`text-xl font-bold tabular-nums ${n.texto}`}><span className="mr-1.5 text-xs font-bold uppercase tracking-wide">Te queda</span>{ganancia < 0 ? '−' : ''}${dinero}</span>
         {rentab != null && (
           <span className={`text-right text-xs font-semibold ${n.texto}`} title={AYUDA_RENTABILIDAD}>
-            Rentabilidad {fmtPct(rentab)} {n.icono}<span className="cursor-help font-normal text-neutral-400"> ⓘ</span>
+            Rentabilidad {fmtPct(rentab)} {n.icono}<span className="cursor-help font-normal text-texto-apagado"> ⓘ</span>
           </span>
         )}
       </div>
       {rentab != null && puntos != null && puntos > 0.05 && (
-        <p className="mt-0.5 text-[11px] leading-snug text-neutral-600">Le sumaste <b>{fmtPct(recargo!)}</b>, te queda <b>{fmtPct(rentab)}</b>: {(Math.round(puntos * 10) / 10).toLocaleString('de-DE')} puntos se los lleva{quien}.</p>
+        <p className="mt-0.5 text-[11px] leading-snug text-texto-suave">Le sumaste <b>{fmtPct(recargo!)}</b>, te queda <b>{fmtPct(rentab)}</b>: {(Math.round(puntos * 10) / 10).toLocaleString('de-DE')} puntos se los lleva{quien}.</p>
       )}
     </div>
   )
@@ -49,10 +49,10 @@ function Resultado({ ganancia, rentab, recargo, u, dinero, quien, compacto }: {
       </div>
       {rentab != null && <>
         <div className="flex items-baseline justify-between gap-2" title={AYUDA_RENTABILIDAD}>
-          <p className="text-xs text-neutral-700">Rentabilidad sobre costo <span className="cursor-help text-neutral-400">ⓘ</span></p>
+          <p className="text-xs text-texto-medio">Rentabilidad sobre costo <span className="cursor-help text-texto-apagado">ⓘ</span></p>
           <span className={`text-sm font-semibold ${n.texto}`}>{fmtPct(rentab)} · {n.icono} {n.nombre}</span>
         </div>
-        <p className="text-[11px] leading-snug text-neutral-600">
+        <p className="text-[11px] leading-snug text-texto-suave">
           {rentab >= 0
             ? <>Ganas <b>${Math.abs(rentab).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b> por cada $100 que pusiste en mercancía.</>
             : <>Pierdes <b>${Math.abs(rentab).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b> por cada $100 que pusiste en mercancía.</>}
@@ -66,10 +66,10 @@ function Resultado({ ganancia, rentab, recargo, u, dinero, quien, compacto }: {
 function Row({ label, value, neg, sub }: { label: string; value: string; neg?: boolean; sub?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-2 px-1 py-px">
-      <span className="min-w-0 text-neutral-600">
-        {label}{sub && <span className="text-neutral-400 text-[10px] ml-1">{sub}</span>}
+      <span className="min-w-0 text-texto-suave">
+        {label}{sub && <span className="text-texto-apagado text-[10px] ml-1">{sub}</span>}
       </span>
-      <span className={`shrink-0 whitespace-nowrap ${neg ? 'text-red-500' : 'text-neutral-800'}`}>{value}</span>
+      <span className={`shrink-0 whitespace-nowrap ${neg ? 'text-problema-texto-claro' : 'text-texto'}`}>{value}</span>
     </div>
   )
 }
@@ -100,7 +100,7 @@ export default function MlBreakdown(p: MlBreakdownProps) {
     const price = p.salePrice ?? 0
     const coTrm = p.coTrm ?? 0
     if (!(price > 0) || !(coTrm > 0)) {
-      return <p className="text-xs text-neutral-400 px-1">Carga el precio de venta y la TRM para ver lo que te queda.</p>
+      return <p className="text-xs text-texto-apagado px-1">Carga el precio de venta y la TRM para ver lo que te queda.</p>
     }
     const comisionPct = num(p.ml, 'ml_comision', 15.5)
     const retenPct    = num(p.ml, 'ml_reten', 1.91)
@@ -114,7 +114,7 @@ export default function MlBreakdown(p: MlBreakdownProps) {
     return (
       <div className="space-y-2">
         <div className="text-sm space-y-0.5">
-          {!p.compacto && <p className="px-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Resultado de tu venta</p>}
+          {!p.compacto && <p className="px-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-texto-apagado">Resultado de tu venta</p>}
           <Row label="Precio publicado (pesos)" value={`$${fmtPeso(price)}`} />
           <Row label={`− Comisión MercadoLibre (${comisionPct}%)`} value={`−$${fmtPeso(comision)}`} neg />
           <Row label={`− Envío MercadoLibre (${price >= umbral ? '≥' : '<'} umbral)`} value={`−$${fmtPeso(envio)}`} neg />
@@ -122,7 +122,7 @@ export default function MlBreakdown(p: MlBreakdownProps) {
           <Row label="− Costo del producto (×TRM)" value={`−$${fmtPeso(costoPesos)}`} neg />
         </div>
         <Resultado ganancia={ganancia} rentab={rentab} recargo={p.recargo} u={u} dinero={fmtPeso(Math.abs(ganancia))} quien="n MercadoLibre y la retención" compacto={p.compacto} />
-        {!p.compacto && <p className="text-[10px] text-neutral-400 px-1">Comisión, envío, retención y colores en Productos → Costos ML.</p>}
+        {!p.compacto && <p className="text-[10px] text-texto-apagado px-1">Comisión, envío, retención y colores en Productos → Costos ML.</p>}
       </div>
     )
   }
@@ -131,7 +131,7 @@ export default function MlBreakdown(p: MlBreakdownProps) {
   const final = p.finalPriceUsd ?? 0
   const rate  = p.veRate
   if (!rate || !(rate.parallel > 0) || !(rate.official > 0) || !(final > 0)) {
-    return <p className="text-xs text-neutral-400 px-1">Carga el costo y el precio para ver lo que te queda.</p>
+    return <p className="text-xs text-texto-apagado px-1">Carga el costo y el precio para ver lo que te queda.</p>
   }
   const comisionPct = num(p.ml, 'ml_comision', 12)
   const realUsd   = final * rate.official / rate.parallel
@@ -150,7 +150,7 @@ export default function MlBreakdown(p: MlBreakdownProps) {
   return (
     <div className="space-y-2">
       <div className="text-sm space-y-0.5">
-        {!p.compacto && <p className="px-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Resultado de tu venta</p>}
+        {!p.compacto && <p className="px-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-texto-apagado">Resultado de tu venta</p>}
         <Row label="Precio final en ML" value={`$${fmtUsd(final)}`} sub={p.priceBs ? `Bs ${fmtPeso(p.priceBs)}` : undefined} />
         <Row label="− Pérdida por cambio (Bs → $)" value={`−$${fmtUsd(cambiario)}`} neg sub="oficial → paralelo" />
         <Row label={`− Comisión MercadoLibre (${comisionPct}%)`} value={`−$${fmtUsd(comision)}`} neg />
@@ -159,7 +159,7 @@ export default function MlBreakdown(p: MlBreakdownProps) {
         <Row label="− Costo del producto" value={`−$${fmtUsd(p.totalCost)}`} neg />
       </div>
       <Resultado ganancia={ganancia} rentab={rentab} recargo={p.recargo} u={u} dinero={fmtUsd(Math.abs(ganancia))} quien="n MercadoLibre y el cambio" compacto={p.compacto} />
-      {!p.compacto && <p className="text-[10px] text-neutral-400 px-1">Comisión, envío y colores en Productos → Costos ML. La pérdida por cambio es lo que pierden tus bolívares al pasarlos a dólar paralelo.</p>}
+      {!p.compacto && <p className="text-[10px] text-texto-apagado px-1">Comisión, envío y colores en Productos → Costos ML. La pérdida por cambio es lo que pierden tus bolívares al pasarlos a dólar paralelo.</p>}
     </div>
   )
 }

@@ -59,12 +59,12 @@ function calcPrices(
 // Etiqueta de estado de MercadoEnvíos (envío gratis por peso).
 function shipBadge(info: ShipInfo): { label: string; cls: string } {
   switch (info.status) {
-    case 'ok':           return { label: '✅ Envío gratis', cls: 'text-green-700 bg-green-50 border-green-200' }
-    case 'capped':       return { label: `✅ Envío gratis · tope ${info.maxDiscount!.toFixed(1)}%`, cls: 'text-amber-700 bg-amber-50 border-amber-200' }
-    case 'aggregate':    return { label: `🛒 Gratis juntando ~${info.unitsForFree} uds`, cls: 'text-sky-700 bg-sky-50 border-sky-200' }
-    case 'impossible':   return { label: '🚫 Revisar: precio muy bajo para su peso', cls: 'text-red-700 bg-red-50 border-red-200' }
-    case 'overweight':   return { label: '⚠️ Peso fuera de la tabla', cls: 'text-red-700 bg-red-50 border-red-200' }
-    default:             return { label: '⚪ Peso sin registrar', cls: 'text-neutral-600 bg-neutral-50 border-neutral-200' }
+    case 'ok':           return { label: '✅ Envío gratis', cls: 'text-listo-texto bg-listo-fondo border-listo-linea' }
+    case 'capped':       return { label: `✅ Envío gratis · tope ${info.maxDiscount!.toFixed(1)}%`, cls: 'text-atencion-texto bg-atencion-fondo border-atencion-linea' }
+    case 'aggregate':    return { label: `🛒 Gratis juntando ~${info.unitsForFree} uds`, cls: 'text-info-texto bg-info-fondo border-info-linea' }
+    case 'impossible':   return { label: '🚫 Revisar: precio muy bajo para su peso', cls: 'text-problema-texto bg-problema-fondo border-problema-linea' }
+    case 'overweight':   return { label: '⚠️ Peso fuera de la tabla', cls: 'text-problema-texto bg-problema-fondo border-problema-linea' }
+    default:             return { label: '⚪ Peso sin registrar', cls: 'text-texto-suave bg-suave border-linea' }
   }
 }
 
@@ -474,8 +474,8 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
       body: JSON.stringify({ action }),
     })
     if (!res.ok) {
-      const d = await res.json()
-      alert(d.error ?? 'Error')
+      const d = await res.json().catch(() => null)
+      await confirm({ title: 'No se guardó el cambio', message: d?.error ?? 'Inténtalo de nuevo.', confirmText: 'Entendido', cancelText: '' })
       return false
     }
     const listRes = await fetch('/api/products')
@@ -514,7 +514,11 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
         body: JSON.stringify({ product_ids: selected, ganancia_pct: pct }),
       })
     }
-    if (!res.ok) { alert('Error al cambiar el recargo'); return }
+    if (!res.ok) {
+      const d = await res.json().catch(() => null)
+      await confirm({ title: 'No se cambió el recargo', message: d?.error ?? 'Inténtalo de nuevo.', confirmText: 'Entendido', cancelText: '' })
+      return
+    }
     const listRes = await fetch('/api/products')
     setProducts(await listRes.json())
     setSelected([])
@@ -608,7 +612,7 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
   return (
     <div className="space-y-4">
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
-      <EncabezadoInfo info={<><li>Cada producto con su costo, precio y rentabilidad. Tócalo para ver su ficha; Editar va en el pie.</li><li><b className="font-medium text-neutral-800">+ Producto</b> o <b className="font-medium text-neutral-800">Importar desde ML</b>: crea los productos a partir de tus publicaciones de MercadoLibre.</li><li><b className="font-medium text-neutral-800">Recargo sobre costo</b>: lo que le sumas al costo para el precio. <b className="font-medium text-neutral-800">Rentabilidad</b>: lo que te queda después de MercadoLibre, sobre el costo.</li><li><b className="font-medium text-neutral-800">Costos ML</b>: la comisión y el envío que se usan en ese cálculo.</li><li><b className="font-medium text-neutral-800">Filtros</b> (debajo del buscador, solo si hay algo): Costo estimado, Sin costo, Rentabilidad baja y Menos de $3. El que eliges trae su arreglo en lote (Completar costos, Revisar márgenes).</li></>} title="Productos" subtitle="Catálogo, precios y rentabilidad de cada producto" actions={<>
+      <EncabezadoInfo info={<><li>Cada producto con su costo, precio y rentabilidad. Tócalo para ver su ficha; Editar va en el pie.</li><li><b className="font-medium text-texto">+ Producto</b> o <b className="font-medium text-texto">Importar desde ML</b>: crea los productos a partir de tus publicaciones de MercadoLibre.</li><li><b className="font-medium text-texto">Recargo sobre costo</b>: lo que le sumas al costo para el precio. <b className="font-medium text-texto">Rentabilidad</b>: lo que te queda después de MercadoLibre, sobre el costo.</li><li><b className="font-medium text-texto">Costos ML</b>: la comisión y el envío que se usan en ese cálculo.</li><li><b className="font-medium text-texto">Filtros</b> (debajo del buscador, solo si hay algo): Costo estimado, Sin costo, Rentabilidad baja y Menos de $3. El que eliges trae su arreglo en lote (Completar costos, Revisar márgenes).</li></>} title="Productos" subtitle="Catálogo, precios y rentabilidad de cada producto" actions={<>
         {/* 14-11 (el dueño): Importar desde ML vive en Productos (es donde se crean); MercadoEnvíos sigue en Publicaciones. */}
         {importarML && products.length > 0 && (
           <Link href="/productos/importar-ml" className="btn-secondary text-sm whitespace-nowrap"
@@ -623,10 +627,10 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
 
       {/* Catálogo vacío (25-10): el primer paso de quien recién prende inventario es traer sus publicaciones. */}
       {importarML && products.length === 0 && (
-        <div className="rounded-xl border border-lime-300 bg-lime-50 p-5 sm:flex sm:items-center sm:gap-6">
+        <div className="rounded-xl border border-marca-linea-media bg-marca-fondo p-5 sm:flex sm:items-center sm:gap-6">
           <div className="flex-1">
-            <div className="text-lg font-semibold text-neutral-900">Empieza trayendo tus publicaciones de MercadoLibre</div>
-            <p className="mt-1 text-sm text-neutral-600">
+            <div className="text-lg font-semibold text-texto-fuerte">Empieza trayendo tus publicaciones de MercadoLibre</div>
+            <p className="mt-1 text-sm text-texto-suave">
               Cada publicación (o cada color/modelo) queda como un producto, ya vinculado: así cada venta de ML descuenta
               el producto correcto. Después solo revisas el stock y el costo.
             </p>
@@ -649,17 +653,17 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
 
         {selected.length > 0 && !simple && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm text-neutral-500">{selected.length} seleccionados</span>
-            <button type="button" onClick={() => setSelected([])} className="text-xs text-neutral-500 underline-offset-2 hover:underline md:hidden">Quitar</button>
-            <label className="flex items-center gap-1 text-sm text-neutral-600">
+            <span className="text-sm text-texto-tenue">{selected.length} seleccionados</span>
+            <button type="button" onClick={() => setSelected([])} className="text-xs text-texto-tenue underline-offset-2 hover:underline md:hidden">Quitar</button>
+            <label className="flex items-center gap-1 text-sm text-texto-suave">
               Recargo
               <input type="number" min={0} max={200} step={0.5} value={batchPct} onChange={e => setBatchPct(e.target.value)} placeholder="60"
-                className="w-20 border border-neutral-300 rounded-lg px-2 py-1.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-neutral-800" />%
+                className="w-20 border border-linea-control rounded-lg px-2 py-1.5 text-sm text-right focus:outline-none focus:ring-2 focus:ring-foco" />%
             </label>
             <button
               onClick={handleBatch}
               disabled={batchPct.trim() === '' || isNaN(parseFloat(batchPct)) || parseFloat(batchPct) < 0 || parseFloat(batchPct) > 200}
-              className="px-3 py-1.5 bg-neutral-900 text-white rounded-lg text-sm font-medium hover:bg-neutral-700 disabled:opacity-40"
+              className="px-3 py-1.5 bg-principal text-sobre-principal rounded-lg text-sm font-medium hover:bg-principal-hover disabled:opacity-40"
             >
               Aplicar
             </button>
@@ -671,7 +675,7 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
           placeholder="Buscar…"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="border border-neutral-300 rounded-lg px-3 py-2 text-sm w-full md:w-72 order-first"
+          className="border border-linea-control rounded-lg px-3 py-2 text-sm w-full md:w-72 order-first"
         />
       </div>
 
@@ -686,16 +690,16 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
             ...(country === 'VE' && descuento && cuentas.menos5 ? [{ value: 'menos5' as const, label: 'Menos de $3', count: cuentas.menos5 }] : []),
           ]} />
           {filtroP === 'estimado' && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-atencion-linea bg-atencion-fondo/70 px-3 py-2 text-xs text-atencion-texto-fuerte">
               <span className="flex-1">Costo estimado (un % del precio, al importar de ML): la ganancia de sus ventas es aproximada. Pon el real y las ventas se corrigen solas.</span>
               <Link href="/productos/costos" className="btn-secondary text-xs whitespace-nowrap">Completar en lote →</Link>
             </div>
           )}
           {filtroP === 'baja' && (
-            <p className="text-xs text-neutral-500">Rentabilidad por debajo de «sana» ({umbr.sano} %), después de MercadoLibre. Los cortes se cambian en Costos ML.</p>
+            <p className="text-xs text-texto-tenue">Rentabilidad por debajo de «sana» ({umbr.sano} %), después de MercadoLibre. Los cortes se cambian en Costos ML.</p>
           )}
           {filtroP === 'menos5' && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-600">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-linea bg-tarjeta px-3 py-2 text-xs text-texto-suave">
               <span className="flex-1">Precio final menor a $3: ahí el envío pesa más. La revisión compara la ganancia por unidad y sugiere el recargo.</span>
               <Link href="/productos/margenes" className="btn-secondary text-xs whitespace-nowrap">Revisar márgenes →</Link>
             </div>
@@ -704,11 +708,11 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
       )}
 
       {/* ── table (desktop) ── */}
-      <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
+      <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
         <div className="overflow-x-auto hidden md:block">
           <table className="w-full text-sm [&_th]:whitespace-nowrap">
             <thead className="text-xs">
-              <tr className="border-b border-neutral-100 bg-neutral-50">
+              <tr className="border-b border-linea-suave bg-suave">
                 <th className="w-8 px-3 py-2">
                   <input
                     type="checkbox"
@@ -718,49 +722,49 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                   />
                 </th>
                 <th onClick={() => toggleSort('code')}
-                  className="px-3 py-2 text-left font-medium text-neutral-500 cursor-pointer select-none hover:text-neutral-800">
+                  className="px-3 py-2 text-left font-medium text-texto-tenue cursor-pointer select-none hover:text-texto">
                   Código{sortArrow('code')}
                 </th>
                 <th onClick={() => toggleSort('name')}
-                  className="px-3 py-2 text-left font-medium text-neutral-500 cursor-pointer select-none hover:text-neutral-800">
+                  className="px-3 py-2 text-left font-medium text-texto-tenue cursor-pointer select-none hover:text-texto">
                   Nombre{sortArrow('name')}
                 </th>
                 <th onClick={() => toggleSort('category')} title={simple ? 'Recargo de tu precio publicado sobre el costo (lo que le sumaste)' : 'Recargo sobre costo: lo que le sumas al costo para el precio'}
-                  className="px-3 py-2 text-right font-medium text-neutral-500 cursor-pointer select-none hover:text-neutral-800">
+                  className="px-3 py-2 text-right font-medium text-texto-tenue cursor-pointer select-none hover:text-texto">
                   Recargo{sortArrow('category')}
                 </th>
                 <th onClick={() => toggleSort('cost')}
-                  className="px-3 py-2 text-right font-medium text-neutral-500 cursor-pointer select-none hover:text-neutral-800">
+                  className="px-3 py-2 text-right font-medium text-texto-tenue cursor-pointer select-none hover:text-texto">
                   Costo{sortArrow('cost')}
                 </th>
                 <th onClick={() => toggleSort('price')}
-                  className="px-3 py-2 text-right font-medium text-neutral-500 cursor-pointer select-none hover:text-neutral-800">
+                  className="px-3 py-2 text-right font-medium text-texto-tenue cursor-pointer select-none hover:text-texto">
                   Precio{sortArrow('price')}
                 </th>
                 {country === 'VE' && !simple && (
                   <th onClick={() => toggleSort('mlprice')}
-                    className="px-3 py-2 text-right font-medium text-neutral-500 cursor-pointer select-none hover:text-neutral-800"
+                    className="px-3 py-2 text-right font-medium text-texto-tenue cursor-pointer select-none hover:text-texto"
                     title="Precio publicado en ML (con exceso, antes del descuento)">
                     Precio ML{sortArrow('mlprice')}
                   </th>
                 )}
                 <th onClick={() => toggleSort('margin')} title={AYUDA_RENTABILIDAD}
-                  className="px-3 py-2 text-right font-medium text-neutral-500 cursor-pointer select-none hover:text-neutral-800">
+                  className="px-3 py-2 text-right font-medium text-texto-tenue cursor-pointer select-none hover:text-texto">
                   Rentabilidad{sortArrow('margin')}
                 </th>
                 {country === 'VE' && (
                   <th onClick={() => toggleSort('peso')}
-                    className="px-3 py-2 text-right font-medium text-neutral-500 cursor-pointer select-none hover:text-neutral-800"
+                    className="px-3 py-2 text-right font-medium text-texto-tenue cursor-pointer select-none hover:text-texto"
                     title="Peso del portal de MercadoEnvíos (ML) o cargado a mano">
                     Peso ME{sortArrow('peso')}
                   </th>
                 )}
                 <th onClick={() => toggleSort('stock')}
-                  className="px-3 py-2 text-right font-medium text-neutral-500 cursor-pointer select-none hover:text-neutral-800">
+                  className="px-3 py-2 text-right font-medium text-texto-tenue cursor-pointer select-none hover:text-texto">
                   Stock{sortArrow('stock')}
                 </th>
                 <th onClick={() => toggleSort('status')}
-                  className="px-3 py-2 text-center font-medium text-neutral-500 cursor-pointer select-none hover:text-neutral-800">
+                  className="px-3 py-2 text-center font-medium text-texto-tenue cursor-pointer select-none hover:text-texto">
                   Estado{sortArrow('status')}
                 </th>
                 <th className="px-3 py-2" />
@@ -769,7 +773,7 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
             <tbody>
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={simple ? (country === 'VE' ? 11 : 10) : country === 'VE' ? 12 : 10} className="px-3 py-8 text-center text-neutral-400">
+                  <td colSpan={simple ? (country === 'VE' ? 11 : 10) : country === 'VE' ? 12 : 10} className="px-3 py-8 text-center text-texto-apagado">
                     {search ? 'Sin resultados' : 'No hay productos'}
                   </td>
                 </tr>
@@ -778,7 +782,7 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                 const net = netDe(p, effDiscountFor(p))
                 return (
                 <tr key={p.id} onClick={() => openView(p.id)}
-                  className="border-b border-neutral-50 hover:bg-neutral-50 cursor-pointer">
+                  className="border-b border-linea-tenue hover:bg-suave cursor-pointer">
                   <td className="px-3 py-2 text-center" onClick={e => e.stopPropagation()}>
                     <input
                       type="checkbox"
@@ -787,18 +791,18 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                       className="cursor-pointer"
                     />
                   </td>
-                  <td className="px-3 py-2 font-mono text-xs text-neutral-500 whitespace-nowrap">{p.code}</td>
-                  <td className="px-3 py-1.5 font-medium text-neutral-900"><div className="flex items-center gap-2"><FotoProducto id={p.id} nombre={p.name} />{p.name}</div></td>
+                  <td className="px-3 py-2 font-mono text-xs text-texto-tenue whitespace-nowrap">{p.code}</td>
+                  <td className="px-3 py-1.5 font-medium text-texto-fuerte"><div className="flex items-center gap-2"><FotoProducto id={p.id} nombre={p.name} />{p.name}</div></td>
                   <td className="px-3 py-2 text-right whitespace-nowrap">
-                    {(() => { const g = gananciaDe(p); return g == null ? <span className="text-neutral-300">—</span>
-                      : <span className="text-xs bg-neutral-100 text-neutral-700 px-2 py-0.5 rounded-full">{fmtPct(g)}</span> })()}
+                    {(() => { const g = gananciaDe(p); return g == null ? <span className="text-texto-minimo">—</span>
+                      : <span className="text-xs bg-relleno text-texto-medio px-2 py-0.5 rounded-full">{fmtPct(g)}</span> })()}
                   </td>
-                  <td className="px-3 py-2 text-right text-neutral-600">${fmt(p.total_cost)}</td>
-                  <td className="px-3 py-2 text-right font-medium text-neutral-900">
+                  <td className="px-3 py-2 text-right text-texto-suave">${fmt(p.total_cost)}</td>
+                  <td className="px-3 py-2 text-right font-medium text-texto-fuerte">
                     {country === 'CO' ? `$${fmtPeso(p.sale_price)}` : `$${fmt(precioVE(p))}`}
                   </td>
                   {country === 'VE' && !simple && (
-                    <td className="px-3 py-2 text-right font-medium text-neutral-900 num">
+                    <td className="px-3 py-2 text-right font-medium text-texto-fuerte num">
                       ${fmt(publicadoVE(p))}
                     </td>
                   )}
@@ -807,10 +811,10 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                       <span className={`font-medium ${netColor(net.rentabilidad, umbr)}`}>
                         {Math.round(net.rentabilidad)}%
                       </span>
-                    ) : <span className="text-neutral-300">—</span>}
+                    ) : <span className="text-texto-minimo">—</span>}
                   </td>
                   {country === 'VE' && <td className="px-3 py-2 text-right whitespace-nowrap"><PesoME p={p} /></td>}
-                  <td className="px-3 py-2 text-right text-neutral-600">{p.quantity}</td>
+                  <td className="px-3 py-2 text-right text-texto-suave">{p.quantity}</td>
                   <td className="px-3 py-2 text-center">
                     <StatusBadge status={p.is_active ? 'OK' : 'INACTIVO'} label={p.is_active ? 'Activo' : 'Inactivo'} />
                   </td>
@@ -831,14 +835,14 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
         </div>
 
         {/* ── cards (mobile) ── */}
-        <div className="md:hidden divide-y divide-neutral-100">
+        <div className="md:hidden divide-y divide-linea-suave">
           {filtered.length === 0 && (
-            <p className="px-3 py-8 text-center text-neutral-400">{search ? 'Sin resultados' : 'No hay productos'}</p>
+            <p className="px-3 py-8 text-center text-texto-apagado">{search ? 'Sin resultados' : 'No hay productos'}</p>
           )}
           {displayed.map(p => {
             const net = netDe(p)
             return (
-              <div key={p.id} onClick={() => openView(p.id)} className={`px-4 py-3 cursor-pointer active:bg-neutral-50 ${selected.includes(p.id) ? 'bg-lime-50/60' : ''}`}>
+              <div key={p.id} onClick={() => openView(p.id)} className={`px-4 py-3 cursor-pointer active:bg-suave ${selected.includes(p.id) ? 'bg-marca-fondo/60' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   {/* 20-11: marcar también en el celular (para el recargo en lote). */}
                   {!simple && (
@@ -848,30 +852,30 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                   )}
                   <FotoProducto id={p.id} nombre={p.name} tam="md" />
                   <div className="min-w-0 flex-1">
-                    <div className="font-mono text-xs text-neutral-400">{p.code}</div>
-                    <div className="font-medium text-neutral-900 truncate">{p.name}</div>
+                    <div className="font-mono text-xs text-texto-apagado">{p.code}</div>
+                    <div className="font-medium text-texto-fuerte truncate">{p.name}</div>
                     {gananciaDe(p) != null && (
-                      <span className="inline-block mt-1 text-xs bg-neutral-100 px-2 py-0.5 rounded-full">Recargo {fmtPct(gananciaDe(p)!)}</span>
+                      <span className="inline-block mt-1 text-xs bg-relleno px-2 py-0.5 rounded-full">Recargo {fmtPct(gananciaDe(p)!)}</span>
                     )}
                   </div>
-                  <span className={`shrink-0 text-xs px-2 py-0.5 rounded-full font-medium ${p.is_active ? 'bg-green-50 text-green-700' : 'bg-neutral-100 text-neutral-400'}`}>
+                  <span className={`shrink-0 text-xs px-2 py-0.5 rounded-full font-medium ${p.is_active ? 'bg-listo-fondo text-listo-texto' : 'bg-relleno text-texto-apagado'}`}>
                     {p.is_active ? 'Activo' : 'Inactivo'}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-sm">
-                  <span className="text-neutral-500">Precio: <span className="font-medium text-neutral-900">{country === 'CO' ? `$${fmtPeso(p.sale_price)}` : `$${fmt(precioVE(p))}`}</span></span>
+                  <span className="text-texto-tenue">Precio: <span className="font-medium text-texto-fuerte">{country === 'CO' ? `$${fmtPeso(p.sale_price)}` : `$${fmt(precioVE(p))}`}</span></span>
                   {country === 'VE' && !simple && (
-                    <span className="text-neutral-500">ML: <span className="font-medium text-neutral-900">${fmt(publicadoVE(p))}</span></span>
+                    <span className="text-texto-tenue">ML: <span className="font-medium text-texto-fuerte">${fmt(publicadoVE(p))}</span></span>
                   )}
-                  {country === 'VE' && <span className="text-neutral-500">Peso: <PesoME p={p} /></span>}
+                  {country === 'VE' && <span className="text-texto-tenue">Peso: <PesoME p={p} /></span>}
                   {net && (
                     <span className={netColor(net.rentabilidad, umbr)}>Rentab. {Math.round(net.rentabilidad)}%</span>
                   )}
-                  <span className="text-neutral-500 ml-auto">Stock: <span className="font-medium text-neutral-900">{p.quantity}</span></span>
+                  <span className="text-texto-tenue ml-auto">Stock: <span className="font-medium text-texto-fuerte">{p.quantity}</span></span>
                 </div>
                 <div className="flex items-center gap-2 mt-2" onClick={e => e.stopPropagation()}>
-                  <button onClick={() => openEdit(p.id)} className="text-xs px-3 py-1.5 border border-neutral-200 rounded-lg text-neutral-600">Editar</button>
-                  <button onClick={() => handleStatus(p.id, p.is_active ? 'deactivate' : 'activate')} className="text-xs px-3 py-1.5 border border-neutral-200 rounded-lg text-neutral-600">
+                  <button onClick={() => openEdit(p.id)} className="text-xs px-3 py-1.5 border border-linea rounded-lg text-texto-suave">Editar</button>
+                  <button onClick={() => handleStatus(p.id, p.is_active ? 'deactivate' : 'activate')} className="text-xs px-3 py-1.5 border border-linea rounded-lg text-texto-suave">
                     {p.is_active ? 'Desactivar' : 'Activar'}
                   </button>
                 </div>
@@ -880,7 +884,7 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
           })}
         </div>
 
-        <div className="px-3 py-2 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-400">
+        <div className="px-3 py-2 border-t border-linea-suave flex items-center justify-between text-xs text-texto-apagado">
           <span>
             Mostrando {displayed.length} de {filtered.length}
             {filtered.length !== products.length && ` (${products.length} total)`}
@@ -888,7 +892,7 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
           {hasMore && (
             <button
               onClick={() => setVisible(v => v + PAGE_SIZE)}
-              className="px-3 py-1 text-xs bg-neutral-100 hover:bg-neutral-200 rounded text-neutral-700"
+              className="px-3 py-1 text-xs bg-relleno hover:bg-relleno-fuerte rounded text-texto-medio"
             >
               Cargar 100 más
             </button>
@@ -899,74 +903,74 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
       {/* ── slide-over ── */}
       {modal && (
         <div className="fixed inset-0 z-50">
-          <div className={`absolute inset-0 bg-black/30 transition-opacity duration-200 ${mounted ? 'opacity-100' : 'opacity-0'}`} onClick={closeModal} />
-          <div className={`absolute right-0 top-0 h-full w-full max-w-xl bg-white shadow-2xl flex flex-col transition-transform duration-200 ${mounted ? 'translate-x-0' : 'translate-x-full'}`}>
-            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-neutral-100 shrink-0">
-              <h2 className="font-bold text-neutral-900">
+          <div className={`absolute inset-0 bg-velo/30 transition-opacity duration-200 ${mounted ? 'opacity-100' : 'opacity-0'}`} onClick={closeModal} />
+          <div className={`absolute right-0 top-0 h-full w-full max-w-xl bg-perilla shadow-2xl flex flex-col transition-transform duration-200 ${mounted ? 'translate-x-0' : 'translate-x-full'}`}>
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-linea-suave shrink-0">
+              <h2 className="font-bold text-texto-fuerte">
                 {modal === 'create' ? 'Nuevo producto' : 'Editar producto'}
               </h2>
               <button
                 onClick={closeModal}
-                className="-mr-2 p-2 text-neutral-400 hover:text-neutral-700 text-lg leading-none" aria-label="Cerrar"
+                className="-mr-2 p-2 text-texto-apagado hover:text-texto-medio text-lg leading-none" aria-label="Cerrar"
               >
                 ✕
               </button>
             </div>
 
             <div className="px-4 sm:px-6 py-4 space-y-4 flex-1 overflow-y-auto">
-              {okMsg && <div className="bg-green-50 border border-green-200 text-green-700 px-3 py-2 rounded text-sm">{okMsg}</div>}
+              {okMsg && <div className="bg-listo-fondo border border-listo-linea text-listo-texto px-3 py-2 rounded text-sm">{okMsg}</div>}
               {/* código + nombre */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-neutral-600 mb-1">Código</label>
+                  <label className="block text-xs font-medium text-texto-suave mb-1">Código</label>
                   <input
                     value={form.code}
                     onChange={e => setForm(f => ({ ...f, code: e.target.value }))}
                     readOnly={modal === 'edit'}
-                    className="w-full border border-neutral-300 rounded-lg px-3 py-2 text-sm font-mono
-                               focus:outline-none focus:ring-2 focus:ring-neutral-800 read-only:bg-neutral-50 read-only:text-neutral-400"
+                    className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm font-mono
+                               focus:outline-none focus:ring-2 focus:ring-foco read-only:bg-suave read-only:text-texto-apagado"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-neutral-600 mb-1">Nombre</label>
+                  <label className="block text-xs font-medium text-texto-suave mb-1">Nombre</label>
                   <input
                     value={form.name}
                     onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                    className="w-full border border-neutral-300 rounded-lg px-3 py-2 text-sm
-                               focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                    className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm
+                               focus:outline-none focus:ring-2 focus:ring-foco"
                   />
                 </div>
               </div>
 
               {/* ── Precios ── */}
-              <div className="border border-neutral-200 rounded-xl p-4 space-y-3">
-                <p className="text-sm font-semibold text-neutral-800">Calculadora de precios</p>
+              <div className="border border-linea rounded-xl p-4 space-y-3">
+                <p className="text-sm font-semibold text-texto">Calculadora de precios</p>
 
                 {/* costo / envío / total */}
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-medium text-neutral-600 mb-1">Costo ($)</label>
+                    <label className="block text-xs font-medium text-texto-suave mb-1">Costo ($)</label>
                     <NumberInput
                       min="0" step="0.01"
                       value={form.base_cost}
                       onValueChange={n => setForm(f => ({ ...f, base_cost: n }))}
-                      className="w-full border border-neutral-300 rounded-lg px-3 py-2 text-sm
-                                 focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                      className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm
+                                 focus:outline-none focus:ring-2 focus:ring-foco"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-neutral-600 mb-1">Envío ($)</label>
+                    <label className="block text-xs font-medium text-texto-suave mb-1">Envío ($)</label>
                     <NumberInput
                       min="0" step="0.01"
                       value={form.shipping_cost}
                       onValueChange={n => setForm(f => ({ ...f, shipping_cost: n }))}
-                      className="w-full border border-neutral-300 rounded-lg px-3 py-2 text-sm
-                                 focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                      className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm
+                                 focus:outline-none focus:ring-2 focus:ring-foco"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-neutral-600 mb-1">Total</label>
-                    <div className="w-full border border-neutral-200 bg-neutral-50 rounded-lg px-3 py-2 text-sm font-bold text-neutral-800">
+                    <label className="block text-xs font-medium text-texto-suave mb-1">Total</label>
+                    <div className="w-full border border-linea bg-suave rounded-lg px-3 py-2 text-sm font-bold text-texto">
                       ${fmt(totalCost)}
                     </div>
                   </div>
@@ -976,8 +980,8 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                 {simple ? (
                   // 14-11 (el dueño): en Venezuela el precio y el peso van en la misma línea (2/3 precio, 1/3 peso).
                   <div className={country === 'VE' ? 'grid grid-cols-3 gap-2' : ''}>
-                  <div className="col-span-2 rounded-lg border-2 border-green-400 bg-green-50 p-3">
-                    <label className="mb-1 block text-[11px] font-medium text-green-700">
+                  <div className="col-span-2 rounded-lg border-2 border-listo-linea-fuerte bg-listo-fondo p-3">
+                    <label className="mb-1 block text-[11px] font-medium text-listo-texto">
                       Precio de venta {country === 'CO' ? '(pesos)' : '(USD)'} · lo que publicas en ML
                     </label>
                     {country === 'CO' ? (
@@ -987,29 +991,29 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                           setForm(f => ({ ...f, sale_price: digits ? parseInt(digits, 10) : 0 }))
                         }}
                         placeholder="0"
-                        className="w-full rounded-lg border border-green-300 bg-white px-3 py-2 text-xl font-bold text-green-700 focus:outline-none focus:ring-2 focus:ring-green-500" />
+                        className="w-full rounded-lg border border-listo-linea-media bg-tarjeta px-3 py-2 text-xl font-bold text-listo-texto focus:outline-none focus:ring-2 focus:ring-listo-vivo" />
                     ) : (
                       <NumberInput min="0" step="0.01" value={form.sale_price}
                         onValueChange={n => setForm(f => ({ ...f, sale_price: n }))}
-                        className="w-full rounded-lg border border-green-300 bg-white px-3 py-2 text-xl font-bold text-green-700 focus:outline-none focus:ring-2 focus:ring-green-500" />
+                        className="w-full rounded-lg border border-listo-linea-media bg-tarjeta px-3 py-2 text-xl font-bold text-listo-texto focus:outline-none focus:ring-2 focus:ring-listo-vivo" />
                     )}
                     {country === 'VE' && form.sale_price > 0 && (veRate?.official ?? 0) > 0 && (
-                      <p className="mt-1 text-[10px] text-neutral-500">≈ Bs {fmt(form.sale_price * (veRate?.official ?? 0))} a la tasa oficial</p>
+                      <p className="mt-1 text-[10px] text-texto-tenue">≈ Bs {fmt(form.sale_price * (veRate?.official ?? 0))} a la tasa oficial</p>
                     )}
                   </div>
                   {country === 'VE' && (
-                    <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3"
+                    <div className="rounded-lg border border-linea bg-suave p-3"
                       title="El peso define cuánto te cobra MercadoLibre por el envío, y eso se descuenta de tu ganancia">
-                      <label className="mb-1 block text-[11px] font-medium text-neutral-600">Peso (kg) · ME</label>
+                      <label className="mb-1 block text-[11px] font-medium text-texto-suave">Peso (kg) · ME</label>
                       {form.peso_ml ? (
-                        <p className="py-2 text-xl font-bold text-neutral-800" title="Peso del portal de MercadoEnvíos: se actualiza solo">
-                          {form.weight_kg} <span className="align-middle rounded bg-sky-50 px-1 text-[10px] font-semibold text-sky-700">ME</span>
+                        <p className="py-2 text-xl font-bold text-texto" title="Peso del portal de MercadoEnvíos: se actualiza solo">
+                          {form.weight_kg} <span className="align-middle rounded bg-info-fondo px-1 text-[10px] font-semibold text-info-texto">ME</span>
                         </p>
                       ) : <input type="number" step="0.001" min="0" value={form.weight_kg}
                         onChange={e => setForm(f => ({ ...f, weight_kg: e.target.value }))}
                         placeholder="0.350"
-                        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xl font-bold text-neutral-800 text-right focus:outline-none focus:ring-2 focus:ring-neutral-800" />}
-                      <p className="mt-1 text-[10px] text-neutral-500">{form.peso_ml ? 'del portal' : 'a mano'}</p>
+                        className="w-full rounded-lg border border-linea-control bg-tarjeta px-3 py-2 text-xl font-bold text-texto text-right focus:outline-none focus:ring-2 focus:ring-foco" />}
+                      <p className="mt-1 text-[10px] text-texto-tenue">{form.peso_ml ? 'del portal' : 'a mano'}</p>
                     </div>
                   )}
                   {country === 'VE' && !form.peso_ml && form.pesos_ml && (
@@ -1023,12 +1027,12 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                   <MedidorGanancia valor={form.ganancia_pct} onChange={n => setForm(f => ({ ...f, ganancia_pct: n }))} nivel={nivelForm}
                     ayuda={totalCost > 0 ? <>Precio de venta = costo × {(1 + profitPct / 100).toLocaleString('de-DE', { maximumFractionDigits: 3 })} = <b>${fmt(basePriceUsd)}</b>. El color es la rentabilidad: lo que de verdad te queda después de MercadoLibre.</> : 'Pon el costo para ver el precio.'}>
                     {puedePublicar && (
-                      <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-black/5 pt-2">
+                      <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-velo/5 pt-2">
                         <button type="button" onClick={() => handleSave(false, { publicar: precioParaML })} disabled={saving}
-                          className="rounded-md bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-neutral-700 disabled:opacity-50">
+                          className="rounded-md bg-principal px-3 py-1.5 text-xs font-semibold text-sobre-principal hover:bg-principal-hover disabled:opacity-50">
                           Guardar y publicar {country === 'CO' ? `$${fmtPeso(precioParaML)}` : `$${fmt(precioParaML)}`} en ML
                         </button>
-                        <span className="text-[11px] text-neutral-500">{pubsML.length === 1 ? '1 publicación vinculada' : `${pubsML.length} publicaciones vinculadas`}</span>
+                        <span className="text-[11px] text-texto-tenue">{pubsML.length === 1 ? '1 publicación vinculada' : `${pubsML.length} publicaciones vinculadas`}</span>
                       </div>
                     )}
                   </MedidorGanancia>
@@ -1040,57 +1044,57 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                       ? <>Para un recargo de <b>{fmtPct(simPct!)}</b> publica a <b>{country === 'CO' ? `$${fmtPeso(precioSim)}` : `$${fmt(precioSim)}`}</b> (hoy {country === 'CO' ? `$${fmtPeso(form.sale_price)}` : `$${fmt(form.sale_price)}`}{pctReal != null ? `, ${fmtPct(pctReal)}` : ''}). Abajo ves lo que te quedaría.</>
                       : <>Hoy tu precio lleva {pctReal != null ? <b>{fmtPct(pctReal)}</b> : '—'} de recargo sobre el costo. Mueve la barra para ver a qué precio ganarías más o menos.</>}>
                     {simulando && precioSim !== form.sale_price && (
-                      <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-black/5 pt-2">
+                      <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-velo/5 pt-2">
                         <button type="button" onClick={() => { setForm(f => ({ ...f, sale_price: precioSim })); setSimPct(null) }}
-                          className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-800 hover:bg-neutral-50">
+                          className="rounded-md border border-linea-control bg-tarjeta px-3 py-1.5 text-xs font-semibold text-texto hover:bg-suave">
                           Usar este precio
                         </button>
                         {puedePublicar && (
                           <button type="button" onClick={() => handleSave(false, { salePrice: precioSim, publicar: precioSim })} disabled={saving}
-                            className="rounded-md bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-neutral-700 disabled:opacity-50">
+                            className="rounded-md bg-principal px-3 py-1.5 text-xs font-semibold text-sobre-principal hover:bg-principal-hover disabled:opacity-50">
                             Guardar y publicar en ML
                           </button>
                         )}
-                        <button type="button" onClick={() => setSimPct(null)} className="text-[11px] text-neutral-500 hover:underline">Volver al de hoy</button>
+                        <button type="button" onClick={() => setSimPct(null)} className="text-[11px] text-texto-tenue hover:underline">Volver al de hoy</button>
                       </div>
                     )}
                     {!simulando && puedePublicar && (
-                      <p className="mt-1 text-[10px] text-neutral-400">Al mover la barra puedes publicar el precio nuevo en MercadoLibre desde aquí.</p>
+                      <p className="mt-1 text-[10px] text-texto-apagado">Al mover la barra puedes publicar el precio nuevo en MercadoLibre desde aquí.</p>
                     )}
                   </MedidorGanancia>
                 )}
 
                 {/* Precios calculados (organización estilo legacy) */}
-                <div className="bg-neutral-50 border border-neutral-200 rounded-lg p-3 space-y-3">
-                  {!simple && <p className="text-sm font-semibold text-neutral-700">Precios calculados</p>}
+                <div className="bg-suave border border-linea rounded-lg p-3 space-y-3">
+                  {!simple && <p className="text-sm font-semibold text-texto-medio">Precios calculados</p>}
 
                   {!simple && <div className="grid grid-cols-2 gap-2">
                     {/* Costo Base */}
-                    <div className="bg-white border border-neutral-200 rounded-lg p-2.5">
-                      <p className="text-[11px] text-neutral-500">Costo Base (Costo + Envío)</p>
-                      <p className="text-lg font-bold text-neutral-800">${fmt(totalCost)}</p>
+                    <div className="bg-tarjeta border border-linea rounded-lg p-2.5">
+                      <p className="text-[11px] text-texto-tenue">Costo Base (Costo + Envío)</p>
+                      <p className="text-lg font-bold text-texto">${fmt(totalCost)}</p>
                     </div>
                     {/* Precio Base = precio que se registra en la venta (inventario) */}
-                    <div className="bg-neutral-50 border border-neutral-200 rounded-lg p-2.5">
-                      <p className="text-[11px] text-neutral-500 font-medium">Precio de venta (va a Ventas)</p>
-                      <p className="text-lg font-bold text-neutral-900">${fmt(basePriceUsd)}</p>
-                      <p className="text-[10px] text-neutral-400">Costo Base × {(1 + profitPct / 100).toFixed(2)}</p>
+                    <div className="bg-suave border border-linea rounded-lg p-2.5">
+                      <p className="text-[11px] text-texto-tenue font-medium">Precio de venta (va a Ventas)</p>
+                      <p className="text-lg font-bold text-texto-fuerte">${fmt(basePriceUsd)}</p>
+                      <p className="text-[10px] text-texto-apagado">Costo Base × {(1 + profitPct / 100).toFixed(2)}</p>
                     </div>
 
                     {country === 'VE' && (
                       <>
                         {/* Precio Exceso ML */}
-                        <div className="bg-neutral-50 border border-neutral-200 rounded-lg p-2.5">
-                          <p className="text-[11px] text-neutral-500">Precio con exceso ML ({veRate?.excess ?? 0}%)</p>
-                          <p className="text-lg font-bold text-neutral-900">${fmt(suggestedMl)}</p>
-                          <p className="text-[10px] text-neutral-400">Base × {(1 + (veRate?.excess ?? 0) / 100).toFixed(2)}</p>
+                        <div className="bg-suave border border-linea rounded-lg p-2.5">
+                          <p className="text-[11px] text-texto-tenue">Precio con exceso ML ({veRate?.excess ?? 0}%)</p>
+                          <p className="text-lg font-bold text-texto-fuerte">${fmt(suggestedMl)}</p>
+                          <p className="text-[10px] text-texto-apagado">Base × {(1 + (veRate?.excess ?? 0) / 100).toFixed(2)}</p>
                         </div>
                         {/* Tasas actuales */}
-                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5">
-                          <p className="text-[11px] text-amber-700 font-medium">Tasas actuales</p>
-                          <p className="text-[11px] text-neutral-600">Oficial: <b>Bs {fmt(veRate?.official ?? 0)}</b></p>
-                          <p className="text-[11px] text-neutral-600">Paralelo: <b>Bs {fmt(veRate?.parallel ?? 0)}</b></p>
-                          <p className="text-[11px] text-neutral-600">Diferencial: <b>{spread.toFixed(1)}%</b></p>
+                        <div className="bg-atencion-fondo border border-atencion-linea rounded-lg p-2.5">
+                          <p className="text-[11px] text-atencion-texto font-medium">Tasas actuales</p>
+                          <p className="text-[11px] text-texto-suave">Oficial: <b>Bs {fmt(veRate?.official ?? 0)}</b></p>
+                          <p className="text-[11px] text-texto-suave">Paralelo: <b>Bs {fmt(veRate?.parallel ?? 0)}</b></p>
+                          <p className="text-[11px] text-texto-suave">Diferencial: <b>{spread.toFixed(1)}%</b></p>
                         </div>
                       </>
                     )}
@@ -1099,16 +1103,16 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                   {country === 'VE' && simple ? null : country === 'VE' ? (
                     <>
                       {/* MercadoEnvíos + Descuento (VE). En el modo simple el peso va al lado del precio (arriba). */}
-                      <div className="bg-neutral-50 border border-neutral-200 rounded-lg p-2.5 space-y-2">
+                      <div className="bg-suave border border-linea rounded-lg p-2.5 space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                          <label className="text-xs font-medium text-neutral-700">Peso (kg) <span className="text-neutral-400">· MercadoEnvíos</span></label>
+                          <label className="text-xs font-medium text-texto-medio">Peso (kg) <span className="text-texto-apagado">· MercadoEnvíos</span></label>
                           {form.peso_ml ? (
-                            <span className="text-sm" title="Peso del portal de MercadoEnvíos: se actualiza solo">{form.weight_kg} <span className="rounded bg-sky-50 px-1 text-[10px] font-semibold text-sky-700">ME</span></span>
+                            <span className="text-sm" title="Peso del portal de MercadoEnvíos: se actualiza solo">{form.weight_kg} <span className="rounded bg-info-fondo px-1 text-[10px] font-semibold text-info-texto">ME</span></span>
                           ) : <input type="number" step="0.001" min="0" value={form.weight_kg}
                             onChange={e => setForm(f => ({ ...f, weight_kg: e.target.value }))}
                             placeholder="ej. 0.350"
-                            className="w-28 border border-neutral-300 rounded px-2 py-1 text-sm text-right
-                                       focus:outline-none focus:ring-2 focus:ring-neutral-800" />}
+                            className="w-28 border border-linea-control rounded px-2 py-1 text-sm text-right
+                                       focus:outline-none focus:ring-2 focus:ring-foco" />}
                         </div>
                         {!form.peso_ml && form.pesos_ml && (
                           <ElegirPesoML pesos={form.pesos_ml} actual={form.weight_kg}
@@ -1116,18 +1120,18 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                         )}
                         {descuento && !simple ? <>
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-neutral-700">Descuento ML (global): <b>{globalDiscount.toFixed(1)}%</b></span>
-                            <span className="text-[11px] text-neutral-500">Rec: {recDiscountLive.toFixed(1)}%</span>
+                            <span className="text-texto-medio">Descuento ML (global): <b>{globalDiscount.toFixed(1)}%</b></span>
+                            <span className="text-[11px] text-texto-tenue">Rec: {recDiscountLive.toFixed(1)}%</span>
                           </div>
                           <div className={`text-[11px] px-2 py-1 rounded border ${shipBadge(formShip).cls}`}>
                             {shipBadge(formShip).label}
                             {formShip.status === 'capped' && (
-                              <span className="block text-neutral-500">Se aplica {formEffDiscount.toFixed(1)}% (no {globalDiscount.toFixed(1)}%) para no perder envío gratis.</span>
+                              <span className="block text-texto-tenue">Se aplica {formEffDiscount.toFixed(1)}% (no {globalDiscount.toFixed(1)}%) para no perder envío gratis.</span>
                             )}
                           </div>
-                          <p className="text-[10px] text-neutral-400">Descuento global en Ajustes; el peso limita cuánto se aplica sin perder envío gratis.</p>
+                          <p className="text-[10px] text-texto-apagado">Descuento global en Ajustes; el peso limita cuánto se aplica sin perder envío gratis.</p>
                         </> : (
-                          <p className="text-[10px] text-neutral-400">
+                          <p className="text-[10px] text-texto-apagado">
                             El peso define cuánto te cobra MercadoLibre por el envío, y eso se descuenta de tu ganancia.
                           </p>
                         )}
@@ -1138,27 +1142,27 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                     /* Colombia — costo USD, precio de venta en PESOS (sugerido por TRM) */
                     <div className="space-y-3">
                       <div className="grid grid-cols-2 gap-2">
-                        <div className="bg-neutral-50 border border-neutral-200 rounded-lg p-2.5">
-                          <p className="text-[11px] text-neutral-500 font-medium">Precio base (USD)</p>
-                          <p className="text-lg font-bold text-neutral-900">${fmt(basePriceUsd)}</p>
-                          <p className="text-[10px] text-neutral-400">Costo × {(1 + profitPct / 100).toFixed(2)}</p>
+                        <div className="bg-suave border border-linea rounded-lg p-2.5">
+                          <p className="text-[11px] text-texto-tenue font-medium">Precio base (USD)</p>
+                          <p className="text-lg font-bold text-texto-fuerte">${fmt(basePriceUsd)}</p>
+                          <p className="text-[10px] text-texto-apagado">Costo × {(1 + profitPct / 100).toFixed(2)}</p>
                         </div>
-                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5">
-                          <p className="text-[11px] text-amber-700 font-medium">Sugerido a publicar</p>
-                          <p className="text-lg font-bold text-amber-700">${fmtPeso(suggestedPesos)}</p>
-                          <p className="text-[10px] text-neutral-400">
+                        <div className="bg-atencion-fondo border border-atencion-linea rounded-lg p-2.5">
+                          <p className="text-[11px] text-atencion-texto font-medium">Sugerido a publicar</p>
+                          <p className="text-lg font-bold text-atencion-texto">${fmtPeso(suggestedPesos)}</p>
+                          <p className="text-[10px] text-texto-apagado">
                             Te deja ${fmtPeso(Math.round(basePriceUsd * coTrm))} tras ML
                           </p>
                         </div>
                       </div>
                       {/* Precio de venta real (lo que publicas en ML), en pesos */}
-                      <div className="bg-green-50 border-2 border-green-400 rounded-lg p-3">
+                      <div className="bg-listo-fondo border-2 border-listo-linea-fuerte rounded-lg p-3">
                         <div className="flex items-center justify-between mb-1">
-                          <label className="text-[11px] text-green-700 font-medium">Precio publicado en ML (pesos)</label>
+                          <label className="text-[11px] text-listo-texto font-medium">Precio publicado en ML (pesos)</label>
                           {suggestedPesos > 0 && (
                             <button type="button"
                               onClick={() => setForm(f => ({ ...f, sale_price: suggestedPesos }))}
-                              className="text-[11px] text-green-700 hover:underline">
+                              className="text-[11px] text-listo-texto hover:underline">
                               Usar sugerido (${fmtPeso(suggestedPesos)})
                             </button>
                           )}
@@ -1171,10 +1175,10 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                             setForm(f => ({ ...f, sale_price: digits ? parseInt(digits, 10) : 0 }))
                           }}
                           placeholder="0"
-                          className="w-full border border-green-300 rounded-lg px-3 py-2 text-xl font-bold text-green-700
-                                     focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
+                          className="w-full border border-listo-linea-media rounded-lg px-3 py-2 text-xl font-bold text-listo-texto
+                                     focus:outline-none focus:ring-2 focus:ring-listo-vivo bg-tarjeta"
                         />
-                        <p className="text-[10px] text-neutral-400 mt-1">
+                        <p className="text-[10px] text-texto-apagado mt-1">
                           {coTrm > 0 ? `≈ $${fmt(form.sale_price / coTrm)} USD a la TRM` : 'Sin TRM cargada'}
                         </p>
                       </div>
@@ -1182,8 +1186,8 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                   )}
 
                   {/* Lo que realmente te queda — cascada compartida (parámetros en Ajustes) */}
-                  <div className={simple ? "" : "border-t border-neutral-200 pt-3"}>
-                    <p className="text-sm font-semibold text-neutral-700 mb-2">Lo que te queda{simulando && <span className="ml-1 text-xs font-normal text-sky-700">· con el precio que estás probando</span>}</p>
+                  <div className={simple ? "" : "border-t border-linea pt-3"}>
+                    <p className="text-sm font-semibold text-texto-medio mb-2">Lo que te queda{simulando && <span className="ml-1 text-xs font-normal text-info-texto">· con el precio que estás probando</span>}</p>
                     <MlBreakdown
                       country={country}
                       totalCost={totalCost}
@@ -1201,7 +1205,7 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
               </div>
 
               {/* Nota del precio de venta de inventario */}
-              <p className="text-xs text-neutral-400 -mt-1">
+              <p className="text-xs text-texto-apagado -mt-1">
                 {simple
                   ? <>El <b>precio de venta</b> se guarda tal cual: es lo que publicas en MercadoLibre. El costo, lo que pagaste.</>
                   : country === 'CO'
@@ -1210,22 +1214,22 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
               </p>
 
               {/* Publicaciones de ML: solo lectura, se vinculan en Publicaciones → Vincular (13-11) */}
-              <div className="border border-neutral-200 rounded-xl p-4 space-y-2">
-                <p className="text-sm font-semibold text-neutral-800">Publicaciones de MercadoLibre</p>
+              <div className="border border-linea rounded-xl p-4 space-y-2">
+                <p className="text-sm font-semibold text-texto">Publicaciones de MercadoLibre</p>
                 <VinculosML codes={form.ml_codes} productCode={form.code} creando={modal === 'create'} />
               </div>
 
               {error && (
-                <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                <p className="text-sm text-problema-texto-suave bg-problema-fondo border border-problema-linea rounded-lg px-3 py-2">
                   {error}
                 </p>
               )}
             </div>
 
-            <div className="px-4 sm:px-6 py-4 border-t border-neutral-100 flex flex-wrap justify-end gap-3 bg-neutral-50 shrink-0">
+            <div className="px-4 sm:px-6 py-4 border-t border-linea-suave flex flex-wrap justify-end gap-3 bg-suave shrink-0">
               <button
                 onClick={closeModal}
-                className="px-4 py-2 text-sm text-neutral-600 hover:text-neutral-900"
+                className="px-4 py-2 text-sm text-texto-suave hover:text-texto-fuerte"
               >
                 Cancelar
               </button>
@@ -1233,7 +1237,7 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                 <button
                   onClick={() => handleSave(true)}
                   disabled={saving || !form.code || !form.name}
-                  className="px-4 py-2 border border-neutral-300 text-neutral-700 rounded-lg text-sm font-medium hover:bg-neutral-100 disabled:opacity-50"
+                  className="px-4 py-2 border border-linea-control text-texto-medio rounded-lg text-sm font-medium hover:bg-relleno disabled:opacity-50"
                 >
                   {saving ? 'Guardando…' : 'Guardar y crear otro'}
                 </button>
@@ -1241,8 +1245,8 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
               <button
                 onClick={() => handleSave(false)}
                 disabled={saving || !form.code || !form.name}
-                className="px-4 py-2 bg-neutral-900 text-white rounded-lg text-sm font-medium
-                           hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 bg-principal text-sobre-principal rounded-lg text-sm font-medium
+                           hover:bg-principal-hover disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? 'Guardando…' : 'Guardar'}
               </button>
@@ -1260,38 +1264,38 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
         // Precio que efectivamente se cobra en ML: el guardado (simple) o el calculado con descuento.
         const vFinal = simple ? v.sale_price : liveFinalVE(v, veRate?.excess ?? 0, vEff)
         // 14-11 (el dueño: «mucho espacio vacío»): filas etiqueta → valor en vez de tarjetas.
-        const Field = ({ label, value, accent = 'text-neutral-900', sub }: { label: string; value: ReactNode; accent?: string; sub?: ReactNode }) => (
+        const Field = ({ label, value, accent = 'text-texto-fuerte', sub }: { label: string; value: ReactNode; accent?: string; sub?: ReactNode }) => (
           <div className="flex items-baseline justify-between gap-3 py-1">
-            <span className="text-neutral-500">{label}</span>
-            <span className="text-right"><span className={`font-semibold ${accent}`}>{value}</span>{sub && <span className="ml-2 text-xs text-neutral-400">{sub}</span>}</span>
+            <span className="text-texto-tenue">{label}</span>
+            <span className="text-right"><span className={`font-semibold ${accent}`}>{value}</span>{sub && <span className="ml-2 text-xs text-texto-apagado">{sub}</span>}</span>
           </div>
         )
-        const Titulo = ({ children }: { children: ReactNode }) => <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">{children}</p>
+        const Titulo = ({ children }: { children: ReactNode }) => <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-texto-apagado">{children}</p>
         return (
           <div className="fixed inset-0 z-50">
-            <div className={`absolute inset-0 bg-black/30 transition-opacity duration-200 ${viewMounted ? 'opacity-100' : 'opacity-0'}`} onClick={closeView} />
-            <div className={`absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col transition-transform duration-200 ${viewMounted ? 'translate-x-0' : 'translate-x-full'}`}>
+            <div className={`absolute inset-0 bg-velo/30 transition-opacity duration-200 ${viewMounted ? 'opacity-100' : 'opacity-0'}`} onClick={closeView} />
+            <div className={`absolute right-0 top-0 h-full w-full max-w-md bg-perilla shadow-2xl flex flex-col transition-transform duration-200 ${viewMounted ? 'translate-x-0' : 'translate-x-full'}`}>
               {/* header */}
               {/* 13-11 (mig. 173) foto propia o de ML; 14-11 miniatura junto al nombre. */}
-              <div className="flex items-start justify-between gap-2 px-5 py-3 border-b border-neutral-100 shrink-0">
+              <div className="flex items-start justify-between gap-2 px-5 py-3 border-b border-linea-suave shrink-0">
                 <FotoEditable id={v.id} nombre={v.name} puedeCambiar compacto>
                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="font-mono text-neutral-400">{v.code}</span>
-                    <span className={`px-1.5 py-0.5 rounded-full font-medium ${v.is_active ? 'bg-green-50 text-green-700' : 'bg-neutral-100 text-neutral-400'}`}>
+                    <span className="font-mono text-texto-apagado">{v.code}</span>
+                    <span className={`px-1.5 py-0.5 rounded-full font-medium ${v.is_active ? 'bg-listo-fondo text-listo-texto' : 'bg-relleno text-texto-apagado'}`}>
                       {v.is_active ? 'Activo' : 'Inactivo'}
                     </span>
                     {gananciaDe(v as unknown as Product) != null && (
-                      <span className="bg-neutral-100 px-1.5 py-0.5 rounded-full">Recargo {fmtPct(gananciaDe(v as unknown as Product)!)}</span>
+                      <span className="bg-relleno px-1.5 py-0.5 rounded-full">Recargo {fmtPct(gananciaDe(v as unknown as Product)!)}</span>
                     )}
                   </div>
-                  <h2 className="font-bold leading-snug text-neutral-900 line-clamp-2">{v.name}</h2>
+                  <h2 className="font-bold leading-snug text-texto-fuerte line-clamp-2">{v.name}</h2>
                 </FotoEditable>
-                <button onClick={closeView} className="-mr-2 p-2 text-neutral-400 hover:text-neutral-700 text-lg leading-none" aria-label="Cerrar">✕</button>
+                <button onClick={closeView} className="-mr-2 p-2 text-texto-apagado hover:text-texto-medio text-lg leading-none" aria-label="Cerrar">✕</button>
               </div>
 
               {/* body */}
               <div className="px-5 py-3 space-y-3 flex-1 overflow-y-auto text-sm">
-                <div className="divide-y divide-neutral-100">
+                <div className="divide-y divide-linea-suave">
                   <Field label="Costo" value={`$${fmt(v.total_cost)}`}
                     sub={v.shipping_cost > 0 ? `$${fmt(v.base_cost)} + envío $${fmt(v.shipping_cost)}` : undefined} />
                   {country === 'VE' && simple ? (
@@ -1301,14 +1305,14 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                     <Field label="Precio publicado" value={`$${fmt(liveBaseVE(v) * (1 + (veRate?.excess ?? 0) / 100))}`}
                       sub={descuento ? undefined : `Bs ${fmt(liveFinalVE(v, veRate?.excess ?? 0, vEff) * (veRate?.official ?? 0))}`} />
                     {descuento && (
-                      <Field label={`Con descuento ${fmt(vEff)}%`} value={`$${fmt(liveFinalVE(v, veRate?.excess ?? 0, vEff))}`} accent="text-green-700"
+                      <Field label={`Con descuento ${fmt(vEff)}%`} value={`$${fmt(liveFinalVE(v, veRate?.excess ?? 0, vEff))}`} accent="text-listo-texto"
                         sub={`Bs ${fmt(liveFinalVE(v, veRate?.excess ?? 0, vEff) * (veRate?.official ?? 0))}`} />
                     )}
                   </> : (
                     /* CO: el precio de venta en pesos; aquí también ≈ USD */
                     <Field label="Precio de venta" value={`$${fmtPeso(v.sale_price)}`} sub={coTrm > 0 ? `≈ USD ${fmt(v.sale_price / coTrm)}` : undefined} />
                   )}
-                  <Field label="Stock" value={int(v.quantity)} accent={v.quantity > 0 ? 'text-neutral-900' : 'text-red-600'} />
+                  <Field label="Stock" value={int(v.quantity)} accent={v.quantity > 0 ? 'text-texto-fuerte' : 'text-problema-texto-suave'} />
                 </div>
 
                 <div>
@@ -1334,19 +1338,19 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="flex items-center gap-2">
-                          <span className="text-neutral-500">Peso</span>
+                          <span className="text-texto-tenue">Peso</span>
                           <span className={`text-[11px] px-1.5 py-0.5 rounded border ${shipBadge(vShip).cls}`}>{shipBadge(vShip).label}</span>
                         </span>
                         {viewing.peso_origen === 'ml' ? (
-                          <span className="text-sm font-semibold" title="Peso del portal de MercadoEnvíos: se actualiza solo">{viewing.weight_kg} kg <span className="rounded bg-sky-50 px-1 text-[10px] font-semibold text-sky-700">ME</span></span>
+                          <span className="text-sm font-semibold" title="Peso del portal de MercadoEnvíos: se actualiza solo">{viewing.weight_kg} kg <span className="rounded bg-info-fondo px-1 text-[10px] font-semibold text-info-texto">ME</span></span>
                         ) : <div className="flex items-center gap-1">
                           <input type="number" step="0.001" min="0" value={viewWeight}
                             onChange={e => setViewWeight(e.target.value)}
                             placeholder="ej. 0.350"
-                            className="w-24 border border-neutral-300 rounded px-2 py-1 text-sm text-right
-                                       focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+                            className="w-24 border border-linea-control rounded px-2 py-1 text-sm text-right
+                                       focus:outline-none focus:ring-2 focus:ring-foco" />
                           <button onClick={saveViewWeight} disabled={savingWeight}
-                            className="text-xs px-2 py-1 rounded bg-neutral-900 text-white hover:bg-neutral-700 disabled:opacity-50">
+                            className="text-xs px-2 py-1 rounded bg-principal text-sobre-principal hover:bg-principal-hover disabled:opacity-50">
                             {savingWeight ? '…' : '✓'}
                           </button>
                         </div>}
@@ -1355,13 +1359,13 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                         <ElegirPesoML pesos={viewing.pesos_ml} actual={viewWeight} onElegir={kg => setViewWeight(String(kg))} />
                       )}
                       {vShip.tier && (
-                        <div className="divide-y divide-neutral-100">
+                        <div className="divide-y divide-linea-suave">
                           <Field label="Envío gratis desde" value={`$${fmt(vShip.tier.minPrice)}`} />
-                          {descuento && <Field label="Descuento máx. sin perderlo" value={vShip.maxDiscount != null ? `${vShip.maxDiscount.toFixed(1)}%` : '—'} accent={vShip.status === 'capped' ? 'text-amber-700' : undefined} />}
+                          {descuento && <Field label="Descuento máx. sin perderlo" value={vShip.maxDiscount != null ? `${vShip.maxDiscount.toFixed(1)}%` : '—'} accent={vShip.status === 'capped' ? 'text-atencion-texto' : undefined} />}
                         </div>
                       )}
                       {vShip.status === 'capped' && (
-                        <p className="text-[11px] text-amber-700">Se aplica {fmt(vEff)}% en vez del global {fmt(globalDiscount)}% para no perder el envío gratis.</p>
+                        <p className="text-[11px] text-atencion-texto">Se aplica {fmt(vEff)}% en vez del global {fmt(globalDiscount)}% para no perder el envío gratis.</p>
                       )}
                     </div>
                   </div>
@@ -1374,13 +1378,13 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
               </div>
 
               {/* footer: acciones */}
-              <div className="px-4 sm:px-6 py-4 border-t border-neutral-100 flex flex-wrap justify-end gap-2 bg-neutral-50 shrink-0">
+              <div className="px-4 sm:px-6 py-4 border-t border-linea-suave flex flex-wrap justify-end gap-2 bg-suave shrink-0">
                 <button
                   onClick={async () => {
                     const ok = await handleStatus(v.id, 'delete')
                     if (ok) closeView()
                   }}
-                  className="px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg mr-auto"
+                  className="px-3 py-2 text-sm text-problema-texto-suave hover:bg-problema-fondo rounded-lg mr-auto"
                 >
                   Eliminar
                 </button>
@@ -1389,13 +1393,13 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
                     const ok = await handleStatus(v.id, v.is_active ? 'deactivate' : 'activate')
                     if (ok) setViewing(prev => prev ? { ...prev, is_active: !prev.is_active } : prev)
                   }}
-                  className="px-4 py-2 border border-neutral-300 text-neutral-700 rounded-lg text-sm font-medium hover:bg-neutral-100"
+                  className="px-4 py-2 border border-linea-control text-texto-medio rounded-lg text-sm font-medium hover:bg-relleno"
                 >
                   {v.is_active ? 'Desactivar' : 'Activar'}
                 </button>
                 <button
                   onClick={() => { closeView(); openEdit(v.id) }}
-                  className="px-4 py-2 bg-neutral-900 text-white rounded-lg text-sm font-medium hover:bg-neutral-700"
+                  className="px-4 py-2 bg-principal text-sobre-principal rounded-lg text-sm font-medium hover:bg-principal-hover"
                 >
                   Editar
                 </button>
@@ -1414,13 +1418,13 @@ export default function ProductosClient({ initialProducts, profitCategories, cou
 function PesoME({ p }: { p: Product }) {
   const kg = p.weight_kg != null && p.weight_kg > 0 ? `${p.weight_kg.toLocaleString('de-DE', { maximumFractionDigits: 3 })} kg` : null
   if (p.pesos_ml?.length) return (
-    <span className="text-amber-700" title={`Sus publicaciones pesan distinto en MercadoEnvíos (${p.pesos_ml.map(x => x.toLocaleString('de-DE')).join(' / ')} kg): revísalo en Publicaciones → MercadoEnvíos`}>
-      {kg ?? '—'} <span className="rounded bg-amber-50 px-1 text-[10px] font-semibold">⚠ distintos</span>
+    <span className="text-atencion-texto" title={`Sus publicaciones pesan distinto en MercadoEnvíos (${p.pesos_ml.map(x => x.toLocaleString('de-DE')).join(' / ')} kg): revísalo en Publicaciones → MercadoEnvíos`}>
+      {kg ?? '—'} <span className="rounded bg-atencion-fondo px-1 text-[10px] font-semibold">⚠ distintos</span>
     </span>)
   if (p.peso_origen === 'ml' && kg) return (
-    <span className="text-neutral-800" title={`Del portal de MercadoEnvíos${p.peso_me_at ? ` · leído el ${p.peso_me_at}` : ''}: se actualiza solo`}>
+    <span className="text-texto" title={`Del portal de MercadoEnvíos${p.peso_me_at ? ` · leído el ${p.peso_me_at}` : ''}: se actualiza solo`}>
       {kg}
     </span>)
-  if (kg) return <span className="text-neutral-600" title="Cargado a mano: no viene del portal de MercadoEnvíos">{kg} <span className="text-[10px] text-neutral-400">a mano</span></span>
-  return <span className="text-[11px] text-neutral-400" title="Sin peso: no está en el portal de MercadoEnvíos ni cargado a mano">Sin peso</span>
+  if (kg) return <span className="text-texto-suave" title="Cargado a mano: no viene del portal de MercadoEnvíos">{kg} <span className="text-[10px] text-texto-apagado">a mano</span></span>
+  return <span className="text-[11px] text-texto-apagado" title="Sin peso: no está en el portal de MercadoEnvíos ni cargado a mano">Sin peso</span>
 }

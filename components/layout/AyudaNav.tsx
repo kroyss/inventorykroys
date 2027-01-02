@@ -37,11 +37,11 @@ export default function AyudaNav() {
   return (
     <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(EVENTO_ABRIR_AYUDA))}
       title="Ayuda, Soporte y Aprendizaje" aria-label="Ayuda, Soporte y Aprendizaje" aria-expanded={abierta}
-      className={`relative inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${abierta ? 'bg-neutral-900 text-lime-400' : 'text-neutral-600 hover:bg-neutral-100'}`}>
+      className={`relative inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${abierta ? 'bg-principal text-sobre-principal-marca' : 'text-texto-suave hover:bg-relleno'}`}>
       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
       </svg>
-      {(ultimo || videoNuevo) && <span className={`absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${ultimo === 'rojo' ? 'bg-red-500' : 'bg-lime-500'}`} />}
+      {(ultimo || videoNuevo) && <span className={`absolute top-0.5 right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-tarjeta ${ultimo === 'rojo' ? 'bg-problema-vivo' : 'bg-marca-vivo'}`} />}
     </button>
   )
 }

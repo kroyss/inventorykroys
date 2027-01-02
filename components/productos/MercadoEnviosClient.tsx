@@ -12,12 +12,12 @@ function fmt(n: number) {
 }
 
 const STATUS_META: Record<ShipStatus, { label: string; chip: string }> = {
-  ok:           { label: '✅ Gratis',         chip: 'bg-green-50 text-green-700 border-green-200' },
-  capped:       { label: '⚠️ Tope',           chip: 'bg-amber-50 text-amber-700 border-amber-200' },
-  aggregate:    { label: '🛒 Por volumen',    chip: 'bg-sky-50 text-sky-700 border-sky-200' },
-  impossible:   { label: '🚫 Revisar precio', chip: 'bg-red-50 text-red-700 border-red-200' },
-  overweight:   { label: '⚠️ Fuera de tabla', chip: 'bg-red-50 text-red-700 border-red-200' },
-  unregistered: { label: '⚪ Sin peso',        chip: 'bg-neutral-100 text-neutral-600 border-neutral-200' },
+  ok:           { label: '✅ Gratis',         chip: 'bg-listo-fondo text-listo-texto border-listo-linea' },
+  capped:       { label: '⚠️ Tope',           chip: 'bg-atencion-fondo text-atencion-texto border-atencion-linea' },
+  aggregate:    { label: '🛒 Por volumen',    chip: 'bg-info-fondo text-info-texto border-info-linea' },
+  impossible:   { label: '🚫 Revisar precio', chip: 'bg-problema-fondo text-problema-texto border-problema-linea' },
+  overweight:   { label: '⚠️ Fuera de tabla', chip: 'bg-problema-fondo text-problema-texto border-problema-linea' },
+  unregistered: { label: '⚪ Sin peso',        chip: 'bg-relleno text-texto-suave border-linea' },
 }
 
 type Filter = 'all' | 'unregistered' | 'sin_peso_ml' | 'capped' | 'aggregate' | 'impossible' | 'distintos'
@@ -114,56 +114,56 @@ export default function MercadoEnviosClient({ initialProducts, inicialTasa = nul
 
   const chip = (f: Filter, label: string, n: number, active: string) => (
     <button onClick={() => setFilter(f)}
-      className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${filter === f ? active : 'bg-white text-neutral-600 border-neutral-200 hover:bg-neutral-50'}`}>
+      className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${filter === f ? active : 'bg-tarjeta text-texto-suave border-linea hover:bg-suave'}`}>
       {label} <b>{n}</b>
     </button>
   )
 
   return (
     <div className="space-y-4">
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded">{error}</div>}
-      {aviso && <div className="flex items-start gap-2 bg-sky-50 border border-sky-200 text-sky-800 px-4 py-2 rounded text-sm">
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2 rounded">{error}</div>}
+      {aviso && <div className="flex items-start gap-2 bg-info-fondo border border-info-linea text-info-texto-medio px-4 py-2 rounded text-sm">
         <span className="flex-1">{aviso}</span>
-        <button type="button" onClick={() => setAviso(null)} aria-label="Cerrar" className="text-sky-500 hover:text-sky-800">✕</button>
+        <button type="button" onClick={() => setAviso(null)} aria-label="Cerrar" className="text-info-texto-claro hover:text-info-texto-medio">✕</button>
       </div>}
 
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold text-neutral-900">📦 MercadoEnvíos</h1>
-        {descuento && <div className="ml-auto text-sm text-neutral-500">
-          Descuento global: <b className="text-neutral-800">{globalDiscount.toFixed(1)}%</b>
-          {rate && <span className="text-neutral-400"> · exceso {rate.excess}%</span>}
+        <h1 className="text-xl font-bold text-texto-fuerte">📦 MercadoEnvíos</h1>
+        {descuento && <div className="ml-auto text-sm text-texto-tenue">
+          Descuento global: <b className="text-texto">{globalDiscount.toFixed(1)}%</b>
+          {rate && <span className="text-texto-apagado"> · exceso {rate.excess}%</span>}
         </div>}
       </div>
 
-      <p className="text-xs text-neutral-500 bg-neutral-50 border border-neutral-200 rounded-lg p-3 leading-relaxed">
-        El <b>peso</b> sale solo del portal de MercadoEnvíos (<b className="text-sky-700">ML</b>: el que usa ML para el envío gratis; lo
+      <p className="text-xs text-texto-tenue bg-suave border border-linea rounded-lg p-3 leading-relaxed">
+        El <b>peso</b> sale solo del portal de MercadoEnvíos (<b className="text-info-texto">ML</b>: el que usa ML para el envío gratis; lo
         trae Pagos ME por medio de los vínculos; al importar o vincular un producto se piden solos, y de una vez con <b>↻ Actualizar</b> arriba, junto a la campana). A mano solo los que el portal no da.
-        <b className="text-amber-700"> Pesos distintos</b> = sus publicaciones pesan distinto en ML: suele ser un pack sin marcar «trae N u.» o un
+        <b className="text-atencion-texto"> Pesos distintos</b> = sus publicaciones pesan distinto en ML: suele ser un pack sin marcar «trae N u.» o un
         vínculo mal hecho (revísalo en Publicaciones → Vincular o Stock).{descuento && <> El sistema calcula el <b>descuento máximo</b> que aguanta sin perder
         envío gratis (según la tabla de ML) y <b>limita solo</b> el descuento global a ese tope.
-        <span className="text-amber-700"> ⚠️ Tope</span> = se le baja el descuento para conservar el envío gratis;</>}
-        <span className="text-sky-700"> 🛒 Por volumen</span> = a 1 unidad no llega, pero sí juntando unidades (normal en productos baratos);
-        <span className="text-red-700"> 🚫 Revisar precio</span> = ni juntando unidades alcanza el umbral (precio muy bajo para su peso).
+        <span className="text-atencion-texto"> ⚠️ Tope</span> = se le baja el descuento para conservar el envío gratis;</>}
+        <span className="text-info-texto"> 🛒 Por volumen</span> = a 1 unidad no llega, pero sí juntando unidades (normal en productos baratos);
+        <span className="text-problema-texto"> 🚫 Revisar precio</span> = ni juntando unidades alcanza el umbral (precio muy bajo para su peso).
         <b> Sin peso · en ML</b> = los que están en una publicación activa (los que importan); los demás sin peso no se venden hoy en ML.
       </p>
 
       {/* filtros */}
       <div className="flex flex-wrap items-center gap-2">
-        {chip('all', 'Todos', rows.length, 'bg-neutral-900 text-white border-neutral-900')}
+        {chip('all', 'Todos', rows.length, 'bg-principal text-sobre-principal border-principal')}
         {/* 18-11: los que importan (publicación activa en ML; es lo que cuenta Primeros pasos) antes que todos los sin peso */}
-        {chip('sin_peso_ml', '⚪ Sin peso · en ML', rows.filter(r => r.info.status === 'unregistered' && r.p.en_ml_activa).length, 'bg-neutral-900 text-white border-neutral-900')}
-        {chip('unregistered', 'Sin peso (todos)', counts.unregistered, 'bg-neutral-700 text-white border-neutral-700')}
-        {rows.some(r => r.p.pesos_ml) && chip('distintos', 'Pesos distintos en ML', rows.filter(r => r.p.pesos_ml).length, 'bg-amber-600 text-white border-amber-600')}
-        {descuento && chip('capped', '⚠️ Con tope', counts.capped, 'bg-amber-500 text-white border-amber-500')}
-        {chip('aggregate', '🛒 Por volumen', counts.aggregate, 'bg-sky-600 text-white border-sky-600')}
-        {chip('impossible', '🚫 Revisar precio', counts.impossible + counts.overweight, 'bg-red-600 text-white border-red-600')}
+        {chip('sin_peso_ml', '⚪ Sin peso · en ML', rows.filter(r => r.info.status === 'unregistered' && r.p.en_ml_activa).length, 'bg-principal text-sobre-principal border-principal')}
+        {chip('unregistered', 'Sin peso (todos)', counts.unregistered, 'bg-principal-hover text-sobre-principal border-principal-hover')}
+        {rows.some(r => r.p.pesos_ml) && chip('distintos', 'Pesos distintos en ML', rows.filter(r => r.p.pesos_ml).length, 'bg-atencion-solido text-sobre-color border-atencion-solido')}
+        {descuento && chip('capped', '⚠️ Con tope', counts.capped, 'bg-atencion-vivo text-sobre-color border-atencion-vivo')}
+        {chip('aggregate', '🛒 Por volumen', counts.aggregate, 'bg-info-solido text-sobre-color border-info-solido')}
+        {chip('impossible', '🚫 Revisar precio', counts.impossible + counts.overweight, 'bg-problema-solido text-sobre-color border-problema-solido')}
         <input type="search" placeholder="Buscar…" value={search} onChange={e => setSearch(e.target.value)}
-          className="ml-auto border border-neutral-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-52 focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+          className="ml-auto border border-linea-control rounded-lg px-3 py-1.5 text-sm w-full sm:w-52 focus:outline-none focus:ring-2 focus:ring-foco" />
       </div>
 
       {/* Celular (20-11): tarjetas con el peso editable; la tabla queda para la computadora. */}
-      <div className="md:hidden bg-white rounded-xl border border-neutral-200 shadow-sm divide-y divide-neutral-100">
-        {filtered.length === 0 && <p className="px-3 py-8 text-center text-sm text-neutral-400">Sin productos</p>}
+      <div className="md:hidden bg-tarjeta rounded-xl border border-linea shadow-sm divide-y divide-linea-suave">
+        {filtered.length === 0 && <p className="px-3 py-8 text-center text-sm text-texto-apagado">Sin productos</p>}
         {filtered.map(({ p, published, final, info }) => {
           const meta = STATUS_META[info.status]
           return (
@@ -171,17 +171,17 @@ export default function MercadoEnviosClient({ initialProducts, inicialTasa = nul
               <div className="flex items-start gap-2">
                 <FotoProducto id={p.id} nombre={p.name} tam="xs" />
                 <div className="min-w-0 flex-1">
-                  <div className="font-mono text-xs text-neutral-400">{p.code}</div>
+                  <div className="font-mono text-xs text-texto-apagado">{p.code}</div>
                   <div className="leading-snug">{p.name}</div>
                 </div>
                 <span className={`shrink-0 text-[11px] px-2 py-0.5 rounded-full border whitespace-nowrap ${meta.chip}`}>
                   {meta.label}{info.status === 'aggregate' ? ` ~${info.unitsForFree} uds` : ''}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-neutral-500">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-texto-tenue">
                 <span className="flex items-center gap-1.5">Peso:
                   {p.peso_origen === 'ml' ? (
-                    <span className="font-medium text-neutral-800">{p.weight_kg} kg <span className="rounded bg-sky-50 px-1 text-[10px] font-semibold text-sky-700">ME</span></span>
+                    <span className="font-medium text-texto">{p.weight_kg} kg <span className="rounded bg-info-fondo px-1 text-[10px] font-semibold text-info-texto">ME</span></span>
                   ) : (
                     <input type="number" step="0.001" min="0" inputMode="decimal"
                       value={weights[p.id] ?? ''}
@@ -189,14 +189,14 @@ export default function MercadoEnviosClient({ initialProducts, inicialTasa = nul
                       onBlur={() => saveWeight(p.id)}
                       onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
                       placeholder="kg" aria-label={`Peso de ${p.name}`}
-                      className={`w-24 border rounded px-2 py-1 text-right focus:outline-none focus:ring-2 focus:ring-neutral-800
-                                  ${savingId === p.id ? 'border-amber-400 bg-amber-50' : 'border-neutral-300'}`} />
+                      className={`w-24 border rounded px-2 py-1 text-right focus:outline-none focus:ring-2 focus:ring-foco
+                                  ${savingId === p.id ? 'border-atencion-linea-fuerte bg-atencion-fondo' : 'border-linea-control'}`} />
                   )}
                 </span>
-                <span>Publicado: <span className="font-medium text-neutral-800">${fmt(published)}</span></span>
+                <span>Publicado: <span className="font-medium text-texto">${fmt(published)}</span></span>
                 <span>Umbral: {info.tier ? `$${fmt(info.tier.minPrice)}` : '—'}</span>
-                {descuento && <span>Desc.: {info.maxDiscount != null ? `${info.maxDiscount.toFixed(1)}% máx · ` : ''}<span className={info.status === 'capped' ? 'font-medium text-amber-700' : 'font-medium text-neutral-800'}>{info.effectiveDiscount.toFixed(1)}%</span></span>}
-                <span>Final: <span className="font-medium text-green-700">${fmt(final)}</span></span>
+                {descuento && <span>Desc.: {info.maxDiscount != null ? `${info.maxDiscount.toFixed(1)}% máx · ` : ''}<span className={info.status === 'capped' ? 'font-medium text-atencion-texto' : 'font-medium text-texto'}>{info.effectiveDiscount.toFixed(1)}%</span></span>}
+                <span>Final: <span className="font-medium text-listo-texto">${fmt(final)}</span></span>
               </div>
               {p.peso_origen !== 'ml' && p.pesos_ml && (
                 <ElegirPesoML pesos={p.pesos_ml} actual={p.weight_kg} ocupado={savingId === p.id}
@@ -208,9 +208,9 @@ export default function MercadoEnviosClient({ initialProducts, inicialTasa = nul
       </div>
 
       {/* tabla */}
-      <div className="hidden md:block bg-white rounded-xl border border-neutral-200 shadow-sm overflow-x-auto">
+      <div className="hidden md:block bg-tarjeta rounded-xl border border-linea shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-left text-neutral-500 border-b border-neutral-100">
+          <thead className="text-left text-texto-tenue border-b border-linea-suave">
             <tr>
               <th className="px-3 py-2">Código</th>
               <th className="px-3 py-2">Producto</th>
@@ -225,18 +225,18 @@ export default function MercadoEnviosClient({ initialProducts, inicialTasa = nul
           </thead>
           <tbody>
             {filtered.length === 0 && (
-              <tr><td colSpan={descuento ? 9 : 7} className="px-3 py-8 text-center text-neutral-400">Sin productos</td></tr>
+              <tr><td colSpan={descuento ? 9 : 7} className="px-3 py-8 text-center text-texto-apagado">Sin productos</td></tr>
             )}
             {filtered.map(({ p, published, final, info }) => {
               const meta = STATUS_META[info.status]
               return (
-                <tr key={p.id} className="border-b border-neutral-50 hover:bg-neutral-50">
-                  <td className="px-3 py-2 font-mono text-xs text-neutral-500">{p.code}</td>
+                <tr key={p.id} className="border-b border-linea-tenue hover:bg-suave">
+                  <td className="px-3 py-2 font-mono text-xs text-texto-tenue">{p.code}</td>
                   <td className="px-3 py-2 max-w-[16rem]" title={p.name}><span className="flex items-center gap-2"><FotoProducto id={p.id} nombre={p.name} tam="xs" /><span className="truncate">{p.name}</span></span></td>
                   <td className="px-2 py-2 text-right">
                     {p.peso_origen === 'ml' ? (
                       <span className="whitespace-nowrap" title="Peso del portal de MercadoEnvíos: se actualiza solo">
-                        {p.weight_kg} <span className="rounded bg-sky-50 px-1 text-[10px] font-semibold text-sky-700">ME</span>
+                        {p.weight_kg} <span className="rounded bg-info-fondo px-1 text-[10px] font-semibold text-info-texto">ME</span>
                       </span>
                     ) : <>
                     <input type="number" step="0.001" min="0"
@@ -245,8 +245,8 @@ export default function MercadoEnviosClient({ initialProducts, inicialTasa = nul
                       onBlur={() => saveWeight(p.id)}
                       onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
                       placeholder="—"
-                      className={`w-20 border rounded px-2 py-1 text-sm text-right focus:outline-none focus:ring-2 focus:ring-neutral-800
-                                  ${savingId === p.id ? 'border-amber-400 bg-amber-50' : 'border-neutral-300'}`} />
+                      className={`w-20 border rounded px-2 py-1 text-sm text-right focus:outline-none focus:ring-2 focus:ring-foco
+                                  ${savingId === p.id ? 'border-atencion-linea-fuerte bg-atencion-fondo' : 'border-linea-control'}`} />
                     {p.pesos_ml && <div className="mt-1 flex justify-end">
                       <ElegirPesoML pesos={p.pesos_ml} actual={p.weight_kg} ocupado={savingId === p.id}
                         onElegir={kg => saveWeight(p.id, String(kg))} />
@@ -254,12 +254,12 @@ export default function MercadoEnviosClient({ initialProducts, inicialTasa = nul
                     </>}
                   </td>
                   <td className="px-2 py-2 text-right">${fmt(published)}</td>
-                  <td className="px-2 py-2 text-right text-neutral-500">{info.tier ? `$${fmt(info.tier.minPrice)}` : '—'}</td>
+                  <td className="px-2 py-2 text-right text-texto-tenue">{info.tier ? `$${fmt(info.tier.minPrice)}` : '—'}</td>
                   {descuento && <td className="px-2 py-2 text-right">{info.maxDiscount != null ? `${info.maxDiscount.toFixed(1)}%` : '—'}</td>}
-                  {descuento && <td className={`px-2 py-2 text-right font-medium ${info.status === 'capped' ? 'text-amber-700' : 'text-neutral-800'}`}>
+                  {descuento && <td className={`px-2 py-2 text-right font-medium ${info.status === 'capped' ? 'text-atencion-texto' : 'text-texto'}`}>
                     {info.effectiveDiscount.toFixed(1)}%
                   </td>}
-                  <td className="px-2 py-2 text-right text-green-700">${fmt(final)}</td>
+                  <td className="px-2 py-2 text-right text-listo-texto">${fmt(final)}</td>
                   <td className="px-2 py-2">
                     <span className={`text-[11px] px-2 py-0.5 rounded-full border whitespace-nowrap ${meta.chip}`}>
                       {meta.label}{info.status === 'aggregate' ? ` ~${info.unitsForFree} uds` : ''}

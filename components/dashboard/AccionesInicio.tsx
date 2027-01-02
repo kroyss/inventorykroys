@@ -116,13 +116,13 @@ export default function AccionesInicio({ cfg, stock }: { cfg: AccionesInicioConf
   const gridCls = columnas === 3 ? 'sm:grid-cols-3' : columnas === 2 ? 'sm:grid-cols-2' : ''
 
   return (
-    <section aria-labelledby="hoy-t" className="rounded-2xl border border-neutral-200 bg-white shadow-sm">
-      <div className="flex items-center justify-between gap-3 border-b border-neutral-100 px-4 py-2.5 sm:px-5">
-        <h2 id="hoy-t" className="font-semibold text-neutral-900">Para hoy</h2>
+    <section aria-labelledby="hoy-t" className="rounded-2xl border border-linea bg-tarjeta shadow-sm">
+      <div className="flex items-center justify-between gap-3 border-b border-linea-suave px-4 py-2.5 sm:px-5">
+        <h2 id="hoy-t" className="font-semibold text-texto-fuerte">Para hoy</h2>
         {cfg.tasa && <RateBar {...cfg.tasa} />}
       </div>
       {columnas > 0 && (
-        <div className={`grid divide-y divide-neutral-100 sm:divide-x sm:divide-y-0 ${gridCls}`}>
+        <div className={`grid divide-y divide-linea-suave sm:divide-x sm:divide-y-0 ${gridCls}`}>
           {cfg.ventas && (
             <Columna titulo="Ventas" href="/ventas" items={itemsVentas} boton={
               <BotonMas etiqueta="Nueva venta" href="/ventas?new=1" />} />
@@ -134,9 +134,9 @@ export default function AccionesInicio({ cfg, stock }: { cfg: AccionesInicioConf
                   <BotonMas etiqueta={nuevaCompra} abierto={compraMenu} onClick={() => setCompraMenu(v => !v)} />
                   {compraMenu && <>
                     <div className="fixed inset-0 z-10" onClick={() => setCompraMenu(false)} />
-                    <div className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-lg">
-                      <Link href="/compras?new=1" className="block px-3 py-2 text-sm hover:bg-neutral-50">{cfg.comprasEtapas ? 'Compra local' : 'Entró mercancía'}</Link>
-                      <Link href="/compras?tab=import&new=1" className="block border-t border-neutral-100 px-3 py-2 text-sm hover:bg-neutral-50">Importación</Link>
+                    <div className="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-lg border border-linea bg-tarjeta shadow-lg">
+                      <Link href="/compras?new=1" className="block px-3 py-2 text-sm hover:bg-suave">{cfg.comprasEtapas ? 'Compra local' : 'Entró mercancía'}</Link>
+                      <Link href="/compras?tab=import&new=1" className="block border-t border-linea-suave px-3 py-2 text-sm hover:bg-suave">Importación</Link>
                     </div>
                   </>}
                 </div>
@@ -154,7 +154,7 @@ export default function AccionesInicio({ cfg, stock }: { cfg: AccionesInicioConf
 /** «+» cuadrado de 28 px con su etiqueta al pasar el mouse o con el foco del teclado (en el celular se entiende por
  *  estar al lado del título). Enlace, o botón si abre un menú (Compras con importaciones). */
 function BotonMas({ etiqueta, href, onClick, abierto }: { etiqueta: string; href?: string; onClick?: () => void; abierto?: boolean }) {
-  const cls = 'inline-flex h-7 w-7 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-700 shadow-sm transition hover:border-neutral-300 hover:bg-neutral-50 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60'
+  const cls = 'inline-flex h-7 w-7 items-center justify-center rounded-lg border border-linea bg-tarjeta text-texto-medio shadow-sm transition hover:border-linea-control hover:bg-suave hover:text-texto-fuerte focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-vivo/60'
   const icono = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" className="h-3.5 w-3.5" aria-hidden><path d="M12 5v14M5 12h14" /></svg>
   return (
     <span className="group relative inline-flex">
@@ -162,7 +162,7 @@ function BotonMas({ etiqueta, href, onClick, abierto }: { etiqueta: string; href
         ? <Link href={href} aria-label={etiqueta} className={cls}>{icono}</Link>
         : <button type="button" onClick={onClick} aria-label={etiqueta} aria-expanded={abierto} className={cls}>{icono}</button>}
       {!abierto && (
-        <span role="tooltip" className="pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100">
+        <span role="tooltip" className="pointer-events-none absolute bottom-full right-0 z-30 mb-1.5 whitespace-nowrap rounded-md bg-principal px-2 py-1 text-[11px] font-medium text-sobre-principal opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100">
           {etiqueta}
         </span>
       )}
@@ -179,8 +179,8 @@ function Columna({ titulo, href, items, boton }: { titulo: string; href: string;
   return (
     <div className="min-w-0 px-4 py-3 sm:px-5">
       <div className="mb-1.5 flex h-7 items-center justify-between gap-2">
-        <Link href={href} className="group/t inline-flex items-center gap-0.5 text-sm font-medium text-neutral-800 hover:text-neutral-950">
-          {titulo}<span aria-hidden className="text-neutral-400 transition-transform group-hover/t:translate-x-0.5">›</span>
+        <Link href={href} className="group/t inline-flex items-center gap-0.5 text-sm font-medium text-texto hover:text-texto-maximo">
+          {titulo}<span aria-hidden className="text-texto-apagado transition-transform group-hover/t:translate-x-0.5">›</span>
         </Link>
         {/* Celular: «Al día» en la línea del título (las columnas van una debajo de otra: no gasta una fila). */}
         {alDia && <span className="mr-auto ml-2 sm:hidden"><AlDia /></span>}
@@ -191,14 +191,14 @@ function Columna({ titulo, href, items, boton }: { titulo: string; href: string;
           {conAlgo.map(i => (
             <li key={i.k}>
               <Link href={i.href} title={i.ayuda}
-                className="group/f flex items-center justify-between gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-neutral-50">
-                <span className="flex min-w-0 items-center gap-2 text-[13px] text-neutral-600">
-                  <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${i.info ? 'bg-neutral-300' : 'bg-amber-500'}`} />
+                className="group/f flex items-center justify-between gap-2 rounded-lg px-2 py-1 transition-colors hover:bg-suave">
+                <span className="flex min-w-0 items-center gap-2 text-[13px] text-texto-suave">
+                  <span aria-hidden className={`h-1.5 w-1.5 shrink-0 rounded-full ${i.info ? 'bg-relleno-intenso' : 'bg-atencion-vivo'}`} />
                   <span className="truncate">{i.label}</span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="num text-base font-semibold tabular-nums text-neutral-900">{n0(i.n ?? 0)}</span>
-                  <span aria-hidden className="w-2 text-neutral-300 opacity-0 transition-opacity group-hover/f:opacity-100">›</span>
+                  <span className="num text-base font-semibold tabular-nums text-texto-fuerte">{n0(i.n ?? 0)}</span>
+                  <span aria-hidden className="w-2 text-texto-minimo opacity-0 transition-opacity group-hover/f:opacity-100">›</span>
                 </span>
               </Link>
             </li>
@@ -206,8 +206,8 @@ function Columna({ titulo, href, items, boton }: { titulo: string; href: string;
         </ul>
       ) : cargando ? (
         <div className="space-y-1.5 py-1" aria-hidden>
-          <div className="h-5 w-full animate-pulse rounded bg-neutral-100" />
-          <div className="h-5 w-3/4 animate-pulse rounded bg-neutral-100" />
+          <div className="h-5 w-full animate-pulse rounded bg-relleno" />
+          <div className="h-5 w-3/4 animate-pulse rounded bg-relleno" />
         </div>
       ) : (
         <p className="hidden py-1 sm:block"><AlDia /></p>
@@ -218,8 +218,8 @@ function Columna({ titulo, href, items, boton }: { titulo: string; href: string;
 
 function AlDia() {
   return (
-    <span className="inline-flex items-center gap-1.5 text-[13px] text-emerald-700">
-      <span aria-hidden className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white">✓</span>
+    <span className="inline-flex items-center gap-1.5 text-[13px] text-bien-texto">
+      <span aria-hidden className="flex h-4 w-4 items-center justify-center rounded-full bg-bien-solido text-[10px] font-bold text-sobre-color">✓</span>
       Al día
     </span>
   )

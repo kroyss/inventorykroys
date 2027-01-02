@@ -61,34 +61,34 @@ export default function UserMenu({ nombre, rol, empresa, ajustes, plataforma, de
   return (
     <div ref={caja} className="relative shrink-0">
       <button type="button" onClick={() => setAbierto(a => !a)} aria-haspopup="menu" aria-expanded={abierto} title={nombre}
-        className={`flex items-center gap-1 pl-1 pr-1 py-1 rounded-lg transition-colors ${abierto ? 'bg-neutral-100' : 'hover:bg-neutral-100'}`}>
-        <span className="relative w-7 h-7 rounded-full bg-neutral-900 text-white text-[11px] font-semibold flex items-center justify-center">
+        className={`flex items-center gap-1 pl-1 pr-1 py-1 rounded-lg transition-colors ${abierto ? 'bg-relleno' : 'hover:bg-relleno'}`}>
+        <span className="relative w-7 h-7 rounded-full bg-principal text-sobre-principal text-[11px] font-semibold flex items-center justify-center">
           {iniciales}
         </span>
-        <svg viewBox="0 0 24 24" className={`w-4 h-4 text-neutral-400 transition-transform ${abierto ? 'rotate-180' : ''}`}
+        <svg viewBox="0 0 24 24" className={`w-4 h-4 text-texto-apagado transition-transform ${abierto ? 'rotate-180' : ''}`}
           fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
 
       {abierto && (
-        <div role="menu" className="absolute right-0 top-full mt-1.5 w-60 bg-white border border-neutral-200 rounded-xl shadow-lg p-1.5 z-30">
+        <div role="menu" className="absolute right-0 top-full mt-1.5 w-60 bg-tarjeta border border-linea rounded-xl shadow-lg p-1.5 z-30">
           <div className="px-3 pt-1.5 pb-2">
-            <p className="text-sm font-semibold text-neutral-800 truncate">{nombre}</p>
-            <p className="text-xs text-neutral-500 truncate">
+            <p className="text-sm font-semibold text-texto truncate">{nombre}</p>
+            <p className="text-xs text-texto-tenue truncate">
               {rol === 'admin' ? 'Administrador' : 'Usuario'}{empresa ? ` · ${empresa}` : ''}
             </p>
           </div>
-          {links.length > 0 && <div className="my-1 border-t border-neutral-100" />}
+          {links.length > 0 && <div className="my-1 border-t border-linea-suave" />}
           {links.map(l => (
             <Link key={l.href} href={l.href} role="menuitem" onClick={() => setAbierto(false)}
-              className={`${fila} ${pathname.startsWith(l.href) ? 'bg-neutral-100 text-neutral-900 font-medium' : 'text-neutral-700 hover:bg-neutral-50'}`}>
+              className={`${fila} ${pathname.startsWith(l.href) ? 'bg-relleno text-texto-fuerte font-medium' : 'text-texto-medio hover:bg-suave'}`}>
               {l.label}{l.nuevo && <Nuevo clave={l.nuevo} />}
-              {l.aviso && <span className={`ml-2 rounded-full px-1.5 py-px text-[11px] font-semibold ${l.aviso.rojo ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>{l.aviso.t}</span>}
+              {l.aviso && <span className={`ml-2 rounded-full px-1.5 py-px text-[11px] font-semibold ${l.aviso.rojo ? 'bg-problema-fondo-fuerte text-problema-texto' : 'bg-atencion-fondo-fuerte text-atencion-texto-medio'}`}>{l.aviso.t}</span>}
             </Link>
           ))}
           {/* 05-12 (el dueño): sin «Radar ↗» aquí: el Radar tiene su ícono junto a Inventario y Automatiza (EspacioSwitcher). */}
-          <div className="my-1 border-t border-neutral-100" />
+          <div className="my-1 border-t border-linea-suave" />
           <button type="button" role="menuitem" onClick={() => signOut({ callbackUrl: '/login' })}
-            className={`${fila} w-full text-left text-neutral-700 hover:bg-neutral-50`}>
+            className={`${fila} w-full text-left text-texto-medio hover:bg-suave`}>
             Cerrar sesión
           </button>
         </div>

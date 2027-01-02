@@ -53,7 +53,7 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
   // Sin otro espacio al que cambiar, no hay interruptor (la empresa sin inventario solo tiene Automatizaciones).
   // En el celular, al menos se ve dónde estás.
   if ([automatizaciones, inventario, radar, redes].filter(Boolean).length < 2) return (
-    <div className="md:hidden flex items-center gap-2 pl-1 text-sm font-semibold text-neutral-800 min-w-0">
+    <div className="md:hidden flex items-center gap-2 pl-1 text-sm font-semibold text-texto min-w-0">
       <Icono de={actual} /><span className="truncate">{NOMBRES[actual]}</span>
     </div>
   )
@@ -65,7 +65,7 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
   ]
 
   return (
-    <nav aria-label="Espacio" className="flex shrink-0 items-center gap-0.5 rounded-lg bg-neutral-100 p-0.5">
+    <nav aria-label="Espacio" className="flex shrink-0 items-center gap-0.5 rounded-lg bg-relleno p-0.5">
       {opciones.map(o => {
         const activo = actual === o.id
         const urgente = (o.id === 'automatizaciones' && urgentesAuto > 0) || (o.id === 'redes' && avisos.chats > 0)
@@ -75,17 +75,17 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
           : `${NOMBRES[o.id]}${urgente ? `: ${partes.join(', ')}` : ''}${o.id === 'inventario' && basicoNuevo ? ' (nuevo: se llena solo con tus ventas de MercadoLibre)' : ''}`
         return (
           <Link key={o.id} href={o.href} onClick={o.id === 'inventario' && basicoNuevo ? () => vistoNuevo('espacio_inventario2') : o.id === 'redes' && redesNuevo ? () => vistoNuevo('chats') : undefined} aria-current={activo ? 'page' : undefined} aria-label={activo ? undefined : ayuda}
-            className={`group relative flex h-8 items-center gap-1.5 rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60 ${
-              activo ? 'bg-white px-2.5 text-neutral-900 shadow-sm' : 'px-2 text-neutral-500 hover:bg-white/70 hover:text-neutral-800'}`}>
+            className={`group relative flex h-8 items-center gap-1.5 rounded-md text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-vivo/60 ${
+              activo ? 'bg-tarjeta px-2.5 text-texto-fuerte shadow-sm' : 'px-2 text-texto-tenue hover:bg-tarjeta/70 hover:text-texto'}`}>
             <Icono de={o.id} />
             {/* En el celular solo los íconos (el marcado dice dónde estás): con el selector de empresa no entraba. */}
             {activo && <span className="hidden sm:inline">{NOMBRES[o.id]}</span>}
-            {!activo && urgente && <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500 ring-2 ring-neutral-100" />}
+            {!activo && urgente && <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-problema-vivo ring-2 ring-linea-suave" />}
             {!activo && !urgente && verde && (
-              <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-lime-500 ring-2 ring-neutral-100" />
+              <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-marca-vivo ring-2 ring-linea-suave" />
             )}
             {!activo && (
-              <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-focus-visible:opacity-100">
+              <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-principal px-2 py-1 text-[11px] font-medium text-sobre-principal opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-focus-visible:opacity-100">
                 {ayuda}
               </span>
             )}
@@ -95,11 +95,11 @@ export default function EspacioSwitcher({ automatizaciones, inventario, modulos,
       {radar && (
         <a href="/api/radar/entrar" target="_blank" rel="noopener" onClick={() => vistoNuevo('espacio_radar')}
           aria-label={`Radar de Oportunidades${radarNuevo ? ' (nuevo)' : ''} (abre en otra pestaña)`}
-          className="group relative flex h-8 items-center rounded-md px-2 text-neutral-500 transition-colors hover:bg-white/70 hover:text-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/60">
+          className="group relative flex h-8 items-center rounded-md px-2 text-texto-tenue transition-colors hover:bg-tarjeta/70 hover:text-texto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info-vivo/60">
           <Icono de="radar" />
           {/* 05-12 (el dueño): el mismo punto verde que Inventario y Novedades (lime-500, el de «nuevo» del sistema). */}
-          {radarNuevo && <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-lime-500 ring-2 ring-neutral-100" />}
-          <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-focus-visible:opacity-100">
+          {radarNuevo && <span aria-hidden className="absolute right-1 top-1 h-2 w-2 rounded-full bg-marca-vivo ring-2 ring-linea-suave" />}
+          <span role="tooltip" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-principal px-2 py-1 text-[11px] font-medium text-sobre-principal opacity-0 shadow-sm transition-opacity delay-100 group-hover:opacity-100 group-focus-visible:opacity-100">
             Radar ↗{radarNuevo ? ' (nuevo)' : ''} (abre en otra pestaña)
           </span>
         </a>

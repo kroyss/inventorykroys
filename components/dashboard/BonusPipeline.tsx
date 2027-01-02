@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { bonoGanado, parseBonusPhases, type BonusPhase } from '@/lib/bonus'
+import { BARRA_BONO } from '@/lib/coloresGrafico'
 
 interface Bonus {
   sales_amount: number
@@ -27,7 +28,7 @@ export default function BonusPipeline({ detalle = false }: { detalle?: boolean }
   const phases      = data.phases?.length ? data.phases : parseBonusPhases(null)
 
   // Always green like legacy
-  const fillColor = '#22c55e'
+  const fillColor = BARRA_BONO.lleno
 
   // Previous month label (Ene/Feb/Mar…)
   const prev = new Date()
@@ -43,20 +44,20 @@ export default function BonusPipeline({ detalle = false }: { detalle?: boolean }
     return null
   })
 
-  const startDotColor = salesAmount > 0 ? fillColor : '#d1d5db'
+  const startDotColor = salesAmount > 0 ? fillColor : BARRA_BONO.vacio
   const ganado   = bonoGanado(phases, salesAmount)   // 23-11: el de la última meta, no la suma
   const usd = (n: number) => Math.round(n).toLocaleString('de-DE')
 
   // pb-2.5: el aire que necesita la etiqueta del mes anterior, que se posiciona
   // en absoluto debajo de la barra y sobresale de la fila.
   return (
-    <div className={detalle ? 'bg-white rounded-xl border border-neutral-200 shadow-sm px-4 pt-3 pb-4' : 'px-2 pt-2 pb-2.5'}>
+    <div className={detalle ? 'bg-tarjeta rounded-xl border border-linea shadow-sm px-4 pt-3 pb-4' : 'px-2 pt-2 pb-2.5'}>
       {detalle && <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-2.5 text-sm">
-        <span className="font-semibold text-neutral-900">Bono del mes</span>
-        <span className="text-neutral-500">
+        <span className="font-semibold text-texto-fuerte">Bono del mes</span>
+        <span className="text-texto-tenue">
           {/* 22-11 (el dueño: «solo quiero ver cuánto bono le corresponde en el mes»): sin «faltan» ni «bono de N». */}
-          Vendido <b className="text-neutral-900 num">${usd(salesAmount)}</b>
-          {' · '}Bono <b className={`num ${ganado > 0 ? 'text-emerald-600' : 'text-neutral-900'}`}>${usd(ganado)}</b>
+          Vendido <b className="text-texto-fuerte num">${usd(salesAmount)}</b>
+          {' · '}Bono <b className={`num ${ganado > 0 ? 'text-bien-texto-suave' : 'text-texto-fuerte'}`}>${usd(ganado)}</b>
         </span>
       </div>}
       <div className="flex items-center w-full gap-1">
@@ -73,14 +74,14 @@ export default function BonusPipeline({ detalle = false }: { detalle?: boolean }
           return (
             <span key={i} className="contents">
               {/* Segment — el ancho es proporcional al tramo de ventas que cubre */}
-              <div className="relative h-2 bg-neutral-200 rounded-full" style={{ flex: p.end - p.start }}>
+              <div className="relative h-2 bg-relleno-fuerte rounded-full" style={{ flex: p.end - p.start }}>
                 <div className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-700"
                   style={{ width: `${segFill}%`, background: fillColor }} />
                 {mPct !== null && (
                   <>
-                    <div className="absolute w-2 h-2 rounded-full bg-neutral-400 border-2 border-white"
+                    <div className="absolute w-2 h-2 rounded-full bg-punto border-2 border-tarjeta"
                       style={{ left: `${mPct}%`, top: '50%', transform: 'translate(-50%, -50%)', zIndex: 2 }} />
-                    <span className="absolute text-neutral-400 whitespace-nowrap"
+                    <span className="absolute text-texto-apagado whitespace-nowrap"
                       style={{ left: `${mPct}%`, top: '100%', marginTop: '4px', transform: 'translateX(-50%)', fontSize: '10px', lineHeight: 1 }}>
                       {prevMonthLabel}
                     </span>
@@ -94,8 +95,8 @@ export default function BonusPipeline({ detalle = false }: { detalle?: boolean }
               <div
                 className={`shrink-0 px-2 py-1 rounded-full text-[10px] font-bold leading-none tabular-nums ${
                   reached
-                    ? 'bg-green-500 text-white'
-                    : 'bg-neutral-200 text-neutral-500'
+                    ? 'bg-listo-vivo text-sobre-color'
+                    : 'bg-relleno-fuerte text-texto-tenue'
                 }`}
               >
                 {p.bonus}

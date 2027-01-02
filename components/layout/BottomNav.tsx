@@ -147,19 +147,19 @@ export default function BottomNav({ role, permisos, country, modulos }: { role: 
   const avisosMas = more.reduce((a, i) => a + (AVISO_DE_RUTA[i.href] ? avisos[AVISO_DE_RUTA[i.href].clave] : 0)
     + (i.href === '/calificaciones' ? avisos.negativas : 0), 0)
   const etiqueta = (i: NavItem) => i.href === '/compras' && !puede(u, 'compras_editar') ? 'Recepciones'
-    : i.href === '/inventario-completo' ? <><span className="text-blue-600" aria-hidden>✦</span><span className="sr-only">Modo Completo</span></> : i.label   // 05-12: solo el símbolo
+    : i.href === '/inventario-completo' ? <><span className="text-enlace-texto-suave" aria-hidden>✦</span><span className="sr-only">Modo Completo</span></> : i.label   // 05-12: solo el símbolo
 
   const boton = (i: NavItem) => {
     const on = activo(i.href)
     const aviso = AVISO_DE_RUTA[i.href]
     return (
       <Link key={i.href} href={destino(i.href)} onClick={() => setShowMore(false)}
-        className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1 ${on ? 'text-neutral-900' : 'text-neutral-500'}`}>
-        <span className={`relative flex items-center justify-center h-8 w-14 rounded-full transition-colors ${on ? 'bg-lime-200/80' : ''}`}>
+        className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1 ${on ? 'text-texto-fuerte' : 'text-texto-tenue'}`}>
+        <span className={`relative flex items-center justify-center h-8 w-14 rounded-full transition-colors ${on ? 'bg-marca-fondo-intenso/80' : ''}`}>
           <Icono nombre={i.icon} />
           {aviso && <Numerito n={avisos[aviso.clave]} urgente={aviso.urgente} className="absolute -top-1 right-1.5" />}
           {i.href === '/mensajes' && nuevoMensajes && !(aviso && avisos[aviso.clave] > 0) &&
-            <span className="absolute top-0.5 right-3 h-2 w-2 rounded-full bg-lime-500" title="Nuevo" />}
+            <span className="absolute top-0.5 right-3 h-2 w-2 rounded-full bg-marca-vivo" title="Nuevo" />}
         </span>
         <span className={`text-[11px] leading-none truncate max-w-full ${i.label.length > 10 ? 'tracking-tight' : 'px-0.5'} ${on ? 'font-semibold' : 'font-medium'}`}>{etiqueta(i)}</span>
       </Link>
@@ -170,20 +170,20 @@ export default function BottomNav({ role, permisos, country, modulos }: { role: 
     <>
       {/* "Más": hoja que sube desde la barra */}
       {showMore && (
-        <div className="md:hidden fixed inset-0 z-40 bg-black/20" onClick={() => setShowMore(false)}>
-          <div className="absolute inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] bg-white rounded-t-2xl border-t border-neutral-200 shadow-xl p-3 grid grid-cols-3 gap-2"
+        <div className="md:hidden fixed inset-0 z-40 bg-velo/20" onClick={() => setShowMore(false)}>
+          <div className="absolute inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] bg-tarjeta rounded-t-2xl border-t border-linea shadow-xl p-3 grid grid-cols-3 gap-2"
             onClick={e => e.stopPropagation()}>
             {more.map(i => {
               const on = activo(i.href)
               const aviso = AVISO_DE_RUTA[i.href]
               return (
                 <Link key={i.href} href={destino(i.href)} onClick={() => setShowMore(false)}
-                  className={`relative flex flex-col items-center gap-1.5 py-3 px-1 rounded-xl text-center ${on ? 'bg-lime-100 text-neutral-900' : 'text-neutral-600 active:bg-neutral-100'}`}>
+                  className={`relative flex flex-col items-center gap-1.5 py-3 px-1 rounded-xl text-center ${on ? 'bg-marca-fondo-fuerte text-texto-fuerte' : 'text-texto-suave active:bg-relleno'}`}>
                   <Icono nombre={i.icon} className="w-6 h-6" />
                   <span className="text-xs font-medium leading-tight">{etiqueta(i)}</span>
                   <span className="absolute top-1.5 right-2 flex gap-0.5">
                     {i.href === '/calificaciones' ? <NumerosCalificaciones avisos={avisos} />
-                      : i.href === '/novedades' ? ((pendienteCuenta || novedades > 0) && <span className={`w-2 h-2 rounded-full ${pendienteCuenta ? 'bg-red-500' : 'bg-lime-500'}`} />)
+                      : i.href === '/novedades' ? ((pendienteCuenta || novedades > 0) && <span className={`w-2 h-2 rounded-full ${pendienteCuenta ? 'bg-problema-vivo' : 'bg-marca-vivo'}`} />)
                       : aviso && <Numerito n={avisos[aviso.clave]} urgente={aviso.urgente} />}
                   </span>
                 </Link>
@@ -194,17 +194,17 @@ export default function BottomNav({ role, permisos, country, modulos }: { role: 
       )}
 
       {/* Barra inferior — solo en el celular (respeta la zona del gesto de inicio del iPhone) */}
-      <nav className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-neutral-200 pb-[env(safe-area-inset-bottom)] ${escribiendo ? 'hidden' : ''}`}>
+      <nav className={`md:hidden fixed bottom-0 inset-x-0 z-40 bg-tarjeta/95 backdrop-blur border-t border-linea pb-[env(safe-area-inset-bottom)] ${escribiendo ? 'hidden' : ''}`}>
         <div className="flex items-stretch h-16">
           {primary.map(boton)}
           {more.length > 0 && (
             <button onClick={() => setShowMore(v => !v)} aria-expanded={showMore}
-              className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1 ${showMore || enMas ? 'text-neutral-900' : 'text-neutral-500'}`}>
-              <span className={`relative flex items-center justify-center h-8 w-14 rounded-full transition-colors ${showMore || enMas ? 'bg-lime-200/80' : ''}`}>
+              className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-1 ${showMore || enMas ? 'text-texto-fuerte' : 'text-texto-tenue'}`}>
+              <span className={`relative flex items-center justify-center h-8 w-14 rounded-full transition-colors ${showMore || enMas ? 'bg-marca-fondo-intenso/80' : ''}`}>
                 <Icono nombre="mas" />
                 {(avisosMas > 0 || pendienteCuenta) && !showMore && <span className={`absolute top-0.5 right-3 w-2 h-2 rounded-full ${
-                  pendienteCuenta || hayAlerta(avisos, more.map(i => i.href)) ? 'bg-red-500' : 'bg-neutral-400'}`} />}
-                {avisosMas === 0 && !pendienteCuenta && novedades > 0 && !showMore && <span className="absolute top-0.5 right-3 w-2 h-2 rounded-full bg-lime-500" />}
+                  pendienteCuenta || hayAlerta(avisos, more.map(i => i.href)) ? 'bg-problema-vivo' : 'bg-punto'}`} />}
+                {avisosMas === 0 && !pendienteCuenta && novedades > 0 && !showMore && <span className="absolute top-0.5 right-3 w-2 h-2 rounded-full bg-marca-vivo" />}
               </span>
               <span className={`text-[11px] leading-none ${showMore || enMas ? 'font-semibold' : 'font-medium'}`}>Más</span>
             </button>

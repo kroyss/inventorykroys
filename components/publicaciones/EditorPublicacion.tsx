@@ -164,13 +164,13 @@ function FilaFotos({ ids, url, nueva, onMover, onQuitar, chica }: {
   return (
     <div className={chica ? 'grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2' : 'grid grid-cols-3 sm:grid-cols-5 gap-2'}>
       {ids.map((id, i) => (
-        <div key={id} className="relative rounded-lg border border-neutral-200 bg-neutral-50 aspect-square overflow-hidden">
-          {url(id) ? <img src={url(id)} alt="" className="w-full h-full object-contain" /> : <div className="w-full h-full grid place-items-center text-[10px] text-neutral-400">foto</div>}
-          {i === 0 && <span className="absolute top-1 left-1 text-[10px] bg-neutral-900 text-white rounded px-1.5 py-0.5">{chica ? '1ª' : 'Portada'}</span>}
-          {nueva(id) && <span className="absolute top-1 right-1 text-[10px] bg-sky-600 text-white rounded px-1.5 py-0.5">Nueva</span>}
-          <div className="absolute inset-x-0 bottom-0 flex justify-between bg-white/90 text-xs">
+        <div key={id} className="relative rounded-lg border border-linea bg-suave aspect-square overflow-hidden">
+          {url(id) ? <img src={url(id)} alt="" className="w-full h-full object-contain" /> : <div className="w-full h-full grid place-items-center text-[10px] text-texto-apagado">foto</div>}
+          {i === 0 && <span className="absolute top-1 left-1 text-[10px] bg-principal text-sobre-principal rounded px-1.5 py-0.5">{chica ? '1ª' : 'Portada'}</span>}
+          {nueva(id) && <span className="absolute top-1 right-1 text-[10px] bg-info-solido text-sobre-color rounded px-1.5 py-0.5">Nueva</span>}
+          <div className="absolute inset-x-0 bottom-0 flex justify-between bg-tarjeta/90 text-xs">
             <button type="button" onClick={() => onMover(i, -1)} disabled={i === 0} className="px-1.5 py-1 disabled:opacity-30" aria-label="Mover a la izquierda">←</button>
-            <button type="button" onClick={() => onQuitar(id)} className="px-1.5 py-1 text-red-600" title="Quitar">✕</button>
+            <button type="button" onClick={() => onQuitar(id)} className="px-1.5 py-1 text-problema-texto-suave" title="Quitar">✕</button>
             <button type="button" onClick={() => onMover(i, 1)} disabled={i === ids.length - 1} className="px-1.5 py-1 disabled:opacity-30" aria-label="Mover a la derecha">→</button>
           </div>
         </div>
@@ -183,31 +183,31 @@ function ParteFija({ titulo, valor, opciones, texto, onChange }: {
   titulo: string; valor: number | null; opciones: { id: number; nombre: string; conexion_id: number | null }[]; texto?: string; onChange: (id: number | null) => void
 }) {
   return (
-    <div className="rounded-lg border border-dashed border-neutral-300 bg-neutral-50 p-3 space-y-1.5">
+    <div className="rounded-lg border border-dashed border-linea-control bg-suave p-3 space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-medium text-neutral-600">{titulo}</span>
+        <span className="text-xs font-medium text-texto-suave">{titulo}</span>
         <div className="flex items-center gap-2">
-          <select value={valor ?? ''} onChange={e => onChange(e.target.value ? Number(e.target.value) : null)} className="rounded-lg border border-neutral-300 px-2 py-1 text-xs bg-white max-w-[220px]">
+          <select value={valor ?? ''} onChange={e => onChange(e.target.value ? Number(e.target.value) : null)} className="rounded-lg border border-linea-control px-2 py-1 text-xs bg-tarjeta max-w-[220px]">
             <option value="">Sin {titulo.toLowerCase()}</option>
             {opciones.map(o => <option key={o.id} value={o.id}>{o.nombre}{o.conexion_id == null ? ' (todas las cuentas)' : ''}</option>)}
           </select>
           {valor != null && <>
             <Link href={`/publicaciones/textos?editar=${valor}`} target="_blank" title="Abre en otra pestaña: puedes cambiarlo y actualizarlo en todas las publicaciones que lo usan"
-              className="px-2.5 py-1 rounded-lg border border-neutral-300 bg-white text-xs text-neutral-700 hover:bg-neutral-100 whitespace-nowrap">Editar texto</Link>
+              className="px-2.5 py-1 rounded-lg border border-linea-control bg-tarjeta text-xs text-texto-medio hover:bg-relleno whitespace-nowrap">Editar texto</Link>
             <button type="button" onClick={() => onChange(null)} title="Lo saca de esta publicación (el texto guardado no se borra)"
-              className="px-2.5 py-1 rounded-lg border border-red-200 bg-white text-xs text-red-700 hover:bg-red-50 whitespace-nowrap">Quitar</button>
+              className="px-2.5 py-1 rounded-lg border border-problema-linea bg-tarjeta text-xs text-problema-texto hover:bg-problema-fondo whitespace-nowrap">Quitar</button>
           </>}
-          <Link href="/publicaciones/textos" target="_blank" title="Crear, editar o borrar tus encabezados y pies (en otra pestaña)" className="px-2.5 py-1 rounded-lg border border-neutral-300 bg-white text-xs text-neutral-700 hover:bg-neutral-100 whitespace-nowrap">Textos guardados</Link>
+          <Link href="/publicaciones/textos" target="_blank" title="Crear, editar o borrar tus encabezados y pies (en otra pestaña)" className="px-2.5 py-1 rounded-lg border border-linea-control bg-tarjeta text-xs text-texto-medio hover:bg-relleno whitespace-nowrap">Textos guardados</Link>
         </div>
       </div>
-      {texto ? <p className="text-xs text-neutral-600 whitespace-pre-wrap max-h-32 overflow-y-auto">{texto}</p>
-        : <p className="text-[11px] text-neutral-400">{opciones.length ? 'Ninguno elegido.' : 'Todavía no hay textos guardados. Puedes crearlos desde «Textos de descripción» o con «Pasar…».'}</p>}
+      {texto ? <p className="text-xs text-texto-suave whitespace-pre-wrap max-h-32 overflow-y-auto">{texto}</p>
+        : <p className="text-[11px] text-texto-apagado">{opciones.length ? 'Ninguno elegido.' : 'Todavía no hay textos guardados. Puedes crearlos desde «Textos de descripción» o con «Pasar…».'}</p>}
     </div>
   )
 }
 
 function CampoInput({ c, v, onChange }: { c: CampoFicha; v: Valor; onChange: (v: Valor) => void }) {
-  const base = 'w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm bg-white'
+  const base = 'w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm bg-tarjeta'
   if (c.tipo === 'list' || c.tipo === 'boolean') {
     return (
       <select value={v.vid ?? ''} onChange={e => onChange({ vid: e.target.value || null, vname: c.valores.find(x => x.id === e.target.value)?.nombre ?? '' })} className={base}>
@@ -224,7 +224,7 @@ function CampoInput({ c, v, onChange }: { c: CampoFicha; v: Valor; onChange: (v:
       <div className="flex gap-2">
         <input inputMode="decimal" value={m[1]} onChange={e => onChange({ vid: null, vname: e.target.value ? `${e.target.value} ${unidad}`.trim() : '' })} className={base} />
         {c.unidades.length > 0 && (
-          <select value={unidad} onChange={e => onChange({ vid: null, vname: m[1] ? `${m[1]} ${e.target.value}` : '' })} className="rounded-lg border border-neutral-300 px-2 py-1.5 text-sm bg-white">
+          <select value={unidad} onChange={e => onChange({ vid: null, vname: m[1] ? `${m[1]} ${e.target.value}` : '' })} className="rounded-lg border border-linea-control px-2 py-1.5 text-sm bg-tarjeta">
             {c.unidades.map(u => <option key={u}>{u}</option>)}
           </select>
         )}
@@ -243,11 +243,11 @@ function CampoInput({ c, v, onChange }: { c: CampoFicha; v: Valor; onChange: (v:
 
 function Seccion({ titulo, ayuda, children, derecha }: { titulo: string; ayuda?: React.ReactNode; children: React.ReactNode; derecha?: React.ReactNode }) {
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 sm:p-5 space-y-3">
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="font-semibold text-neutral-900">{titulo}</h2>
-          {ayuda && <p className="text-xs text-neutral-500 mt-0.5">{ayuda}</p>}
+          <h2 className="font-semibold text-texto-fuerte">{titulo}</h2>
+          {ayuda && <p className="text-xs text-texto-tenue mt-0.5">{ayuda}</p>}
         </div>
         {derecha}
       </div>
@@ -295,12 +295,12 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
   }, [hayCambios])
 
   if (error) return (
-    <div className="bg-white rounded-xl border border-red-200 p-5 text-sm text-red-700 space-y-2">
+    <div className="bg-tarjeta rounded-xl border border-problema-linea p-5 text-sm text-problema-texto space-y-2">
       <p>{error}</p>
       <Link href="/publicaciones" className="btn-secondary !px-3 !py-1.5">← Volver a Publicaciones</Link>
     </div>
   )
-  if (!p || !b || !dif) return <div className="space-y-3">{[0, 1, 2].map(i => <div key={i} className="h-32 rounded-xl border border-neutral-200 bg-neutral-50 animate-pulse" />)}</div>
+  if (!p || !b || !dif) return <div className="space-y-3">{[0, 1, 2].map(i => <div key={i} className="h-32 rounded-xl border border-linea bg-suave animate-pulse" />)}</div>
 
   const set = (f: (b: Borrador) => Borrador) => { setB(x => x && f(x)); setResultado(null) }
   const moneda = p.item.moneda
@@ -386,11 +386,11 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
     <div className="space-y-4 pb-40 md:pb-24">
       {/* Cabecera */}
       <div className="flex flex-wrap items-start gap-3">
-        {p.fotos[0] && <img src={p.fotos[0].url} alt="" className="w-16 h-16 rounded-lg object-contain bg-neutral-50 border border-neutral-200" />}
+        {p.fotos[0] && <img src={p.fotos[0].url} alt="" className="w-16 h-16 rounded-lg object-contain bg-suave border border-linea" />}
         <div className="min-w-0 flex-1">
           <Link href="/publicaciones" className="btn-ghost !px-2 !py-1 text-xs">← Publicaciones</Link>
-          <h1 className="text-lg font-semibold text-neutral-900 leading-snug">{p.item.titulo}</h1>
-          <p className="text-xs text-neutral-500 mt-0.5">
+          <h1 className="text-lg font-semibold text-texto-fuerte leading-snug">{p.item.titulo}</h1>
+          <p className="text-xs text-texto-tenue mt-0.5">
             {p.item.id} · {p.cuenta.nickname} · {ESTADOS[p.item.estado] ?? p.item.estado} · {p.item.vendidas.toLocaleString('es-VE')} vendidas
             {p.categoriaNombre && <> · {p.categoriaNombre}</>}
           </p>
@@ -399,7 +399,7 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
       </div>
 
       {resultado && (
-        <div className={`rounded-xl border px-4 py-3 text-sm ${resultado.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800'}`}>
+        <div className={`rounded-xl border px-4 py-3 text-sm ${resultado.ok ? 'bg-bien-fondo border-bien-linea text-bien-texto-medio' : 'bg-problema-fondo border-problema-linea text-problema-texto-medio'}`}>
           {resultado.ok ? <p>✓ Guardado en MercadoLibre: {resultado.guardado.map(x => NOMBRE_PARTE[x] ?? x).join(', ')}. Lo que ves es lo que quedó en ML.</p> : <>
             {resultado.guardado.length > 0 && <p>Se guardó: {resultado.guardado.map(x => NOMBRE_PARTE[x] ?? x).join(', ')}.</p>}
             <p className="font-medium">MercadoLibre no aceptó{resultado.guardado.length ? ' el resto' : ' los cambios'}:</p>
@@ -407,45 +407,45 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
           </>}
         </div>
       )}
-      {p.item.catalogo && <p className="text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2">Es una publicación de catálogo: MercadoLibre maneja la ficha, varias cosas no se pueden cambiar.</p>}
+      {p.item.catalogo && <p className="text-xs bg-atencion-fondo border border-atencion-linea text-atencion-texto-medio rounded-lg px-3 py-2">Es una publicación de catálogo: MercadoLibre maneja la ficha, varias cosas no se pueden cambiar.</p>}
 
       <Seccion titulo="Título" ayuda={p.item.tituloEditable ? 'Hasta 60 caracteres.' : 'MercadoLibre no deja cambiar el título de una publicación que ya tiene ventas.'}>
         <input value={b.titulo} maxLength={60} disabled={!p.item.tituloEditable} onChange={e => set(x => ({ ...x, titulo: e.target.value }))}
-          className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm disabled:bg-neutral-50 disabled:text-neutral-500" />
-        {p.item.tituloEditable && <p className="text-xs text-neutral-400 text-right">{b.titulo.length}/60</p>}
+          className="w-full rounded-lg border border-linea-control px-3 py-2 text-sm disabled:bg-suave disabled:text-texto-tenue" />
+        {p.item.tituloEditable && <p className="text-xs text-texto-apagado text-right">{b.titulo.length}/60</p>}
       </Seccion>
 
       <Seccion titulo="Precio y stock" ayuda={p.variantes.length ? 'Con variantes, el precio es el mismo para todas; el stock va en cada variante.' : undefined}>
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="block text-sm">
-            <span className="text-xs font-medium text-neutral-600">Precio ({moneda})</span>
+            <span className="text-xs font-medium text-texto-suave">Precio ({moneda})</span>
             <input inputMode="decimal" value={b.precio} onChange={e => set(x => ({ ...x, precio: e.target.value }))}
-              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm num" />
-            {/[.,]/.test(String(b.precio)) && <span className={`mt-1 block text-xs ${Number.isFinite(num(String(b.precio))) ? 'text-neutral-500' : 'text-red-700'}`}>
+              className="mt-1 w-full rounded-lg border border-linea-control px-3 py-2 text-sm num" />
+            {/[.,]/.test(String(b.precio)) && <span className={`mt-1 block text-xs ${Number.isFinite(num(String(b.precio))) ? 'text-texto-tenue' : 'text-problema-texto'}`}>
               {Number.isFinite(num(String(b.precio))) ? `Se guarda: ${moneda === 'USD' ? 'US$' : moneda} ${num(String(b.precio)).toLocaleString('de-DE', { maximumFractionDigits: 2 })}` : 'Precio no válido'}</span>}
           </label>
           {!p.variantes.length && (
             <label className="block text-sm">
-              <span className="text-xs font-medium text-neutral-600">Stock disponible</span>
+              <span className="text-xs font-medium text-texto-suave">Stock disponible</span>
               <input inputMode="numeric" value={b.stock} onChange={e => set(x => ({ ...x, stock: e.target.value.replace(/\D/g, '') }))}
-                className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm num" />
+                className="mt-1 w-full rounded-lg border border-linea-control px-3 py-2 text-sm num" />
             </label>
           )}
           <label className="block text-sm">
-            <span className="text-xs font-medium text-neutral-600">Estado</span>
+            <span className="text-xs font-medium text-texto-suave">Estado</span>
             <select value={b.estado} disabled={!['active', 'paused'].includes(p.item.estado)} onChange={e => set(x => ({ ...x, estado: e.target.value }))}
-              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm bg-white disabled:bg-neutral-50">
+              className="mt-1 w-full rounded-lg border border-linea-control px-3 py-2 text-sm bg-tarjeta disabled:bg-suave">
               {!['active', 'paused'].includes(p.item.estado) && <option value={p.item.estado}>{ESTADOS[p.item.estado] ?? p.item.estado}</option>}
               <option value="active">Activa</option><option value="paused">Pausada</option>
             </select>
           </label>
         </div>
         {comision != null && precio > 0 && (
-          <div className="rounded-lg bg-neutral-50 border border-neutral-200 px-3 py-2 text-xs text-neutral-600 space-y-0.5">
+          <div className="rounded-lg bg-suave border border-linea px-3 py-2 text-xs text-texto-suave space-y-0.5">
             <div className="flex justify-between"><span>Precio</span><span className="num">{dinero(precio, moneda)}</span></div>
             <div className="flex justify-between"><span>Comisión de ML (~{p.comision.toLocaleString('es-VE')}%, de Ajustes)</span><span className="num">− {dinero(comision, moneda)}</span></div>
-            <div className="flex justify-between font-medium text-neutral-800 border-t border-neutral-200 pt-1"><span>Te queda antes del envío y el costo</span><span className="num">{dinero(precio - comision, moneda)}</span></div>
-            {p.item.envioGratis && <p className="text-neutral-500">Tiene envío gratis: ML descuenta además el envío.</p>}
+            <div className="flex justify-between font-medium text-texto border-t border-linea pt-1"><span>Te queda antes del envío y el costo</span><span className="num">{dinero(precio - comision, moneda)}</span></div>
+            {p.item.envioGratis && <p className="text-texto-tenue">Tiene envío gratis: ML descuenta además el envío.</p>}
           </div>
         )}
       </Seccion>
@@ -454,42 +454,42 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
       {p.variantes.length > 0 && (
         <Seccion titulo={`Variantes (${p.variantes.length})`}
           ayuda={<>Nombre, stock y fotos de cada variante (hasta {p.limites.fotosVariante} por variante, {p.limites.fotos} distintas entre todas; van {poolAhora.length}). No se crean ni se borran variantes desde aquí.</>}>
-          {errorFoto && <p className="text-xs text-red-700">{errorFoto}</p>}
+          {errorFoto && <p className="text-xs text-problema-texto">{errorFoto}</p>}
           <div className="space-y-3">
             {p.variantes.map(v => {
               const e = b.variantes[v.id]
               const otras = todasLasFotos.filter(id => !e.fotos.includes(id))
               return (
-                <div key={v.id} className="rounded-lg border border-neutral-200 p-3 space-y-2">
+                <div key={v.id} className="rounded-lg border border-linea p-3 space-y-2">
                   <div className="flex flex-wrap items-end gap-3">
                     {e.combos.map((c, i) => (
                       <label key={i} className="block text-sm flex-1 min-w-[140px]">
-                        <span className="text-xs font-medium text-neutral-600">{c.nombre}</span>
+                        <span className="text-xs font-medium text-texto-suave">{c.nombre}</span>
                         <input value={c.valor} maxLength={80} onChange={ev => set(x => ({ ...x, variantes: { ...x.variantes, [v.id]: { ...x.variantes[v.id], combos: x.variantes[v.id].combos.map((y, j) => j === i ? { ...y, valor: ev.target.value } : y) } } }))}
-                          className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm" />
+                          className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm" />
                       </label>
                     ))}
                     <label className="block text-sm w-28">
-                      <span className="text-xs font-medium text-neutral-600">Stock</span>
+                      <span className="text-xs font-medium text-texto-suave">Stock</span>
                       <input inputMode="numeric" value={e.stock} onChange={ev => set(x => ({ ...x, variantes: { ...x.variantes, [v.id]: { ...x.variantes[v.id], stock: ev.target.value.replace(/\D/g, '') } } }))}
-                        className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm num" />
+                        className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm num" />
                     </label>
-                    <span className="text-xs text-neutral-500 pb-2">{v.vendidas} vendidas{v.sku ? ` · SKU ${v.sku}` : ''}</span>
+                    <span className="text-xs text-texto-tenue pb-2">{v.vendidas} vendidas{v.sku ? ` · SKU ${v.sku}` : ''}</span>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className={`text-xs ${e.fotos.length > p.limites.fotosVariante || !e.fotos.length ? 'text-red-600' : 'text-neutral-500'}`}>Fotos de esta variante: {e.fotos.length}/{p.limites.fotosVariante}</span>
+                    <span className={`text-xs ${e.fotos.length > p.limites.fotosVariante || !e.fotos.length ? 'text-problema-texto-suave' : 'text-texto-tenue'}`}>Fotos de esta variante: {e.fotos.length}/{p.limites.fotosVariante}</span>
                     <div className="flex gap-2">
-                      {otras.length > 0 && <button type="button" onClick={() => setElegir(elegir === v.id ? null : v.id)} className="text-xs px-2 py-1 rounded border border-neutral-300">De otra variante</button>}
-                      {e.fotos.length < p.limites.fotosVariante && <button type="button" onClick={() => abrirSubir(v.id)} disabled={subiendo > 0} className="text-xs px-2 py-1 rounded border border-neutral-300 disabled:opacity-50">{subiendo && destino === v.id ? 'Subiendo…' : '+ Subir fotos'}</button>}
+                      {otras.length > 0 && <button type="button" onClick={() => setElegir(elegir === v.id ? null : v.id)} className="text-xs px-2 py-1 rounded border border-linea-control">De otra variante</button>}
+                      {e.fotos.length < p.limites.fotosVariante && <button type="button" onClick={() => abrirSubir(v.id)} disabled={subiendo > 0} className="text-xs px-2 py-1 rounded border border-linea-control disabled:opacity-50">{subiendo && destino === v.id ? 'Subiendo…' : '+ Subir fotos'}</button>}
                     </div>
                   </div>
                   {elegir === v.id && (
-                    <div className="rounded-lg bg-neutral-50 border border-neutral-200 p-2 space-y-1">
-                      <p className="text-[11px] text-neutral-500">Toca una foto para agregarla a esta variante.</p>
+                    <div className="rounded-lg bg-suave border border-linea p-2 space-y-1">
+                      <p className="text-[11px] text-texto-tenue">Toca una foto para agregarla a esta variante.</p>
                       <div className="flex flex-wrap gap-1.5">
                         {otras.map(id => (
                           <button key={id} type="button" disabled={e.fotos.length >= p.limites.fotosVariante} onClick={() => ponerFotos(v.id, a => sinRepetir([...a, id]))}
-                            className="w-12 h-12 rounded-md border border-neutral-300 overflow-hidden bg-white hover:border-sky-500 disabled:opacity-40">
+                            className="w-12 h-12 rounded-md border border-linea-control overflow-hidden bg-tarjeta hover:border-info-vivo disabled:opacity-40">
                             <img src={urlDe(id)} alt="" className="w-full h-full object-contain" />
                           </button>
                         ))}
@@ -498,7 +498,7 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
                   )}
                   {e.fotos.length > 0
                     ? <FilaFotos chica ids={e.fotos} url={urlDe} nueva={esNueva} onMover={(i, d) => ponerFotos(v.id, a => mover(a, i, d))} onQuitar={id => ponerFotos(v.id, a => a.filter(x => x !== id))} />
-                    : <p className="text-xs text-red-600">Sin fotos: sube al menos una.</p>}
+                    : <p className="text-xs text-problema-texto-suave">Sin fotos: sube al menos una.</p>}
                 </div>
               )
             })}
@@ -509,11 +509,11 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
       {!p.variantes.length && (
         <Seccion titulo={`Fotos (${b.fotos.length}/${p.limites.fotos})`} ayuda="La primera es la portada. Las nuevas se suben a MercadoLibre y quedan en la publicación al guardar."
           derecha={b.fotos.length < p.limites.fotos && (
-            <button type="button" onClick={() => abrirSubir(null)} disabled={subiendo > 0} className="px-3 py-1.5 rounded-lg border border-neutral-300 text-sm disabled:opacity-50">
+            <button type="button" onClick={() => abrirSubir(null)} disabled={subiendo > 0} className="px-3 py-1.5 rounded-lg border border-linea-control text-sm disabled:opacity-50">
               {subiendo ? 'Subiendo…' : '+ Agregar fotos'}
             </button>
           )}>
-          {errorFoto && <p className="text-xs text-red-700">{errorFoto}</p>}
+          {errorFoto && <p className="text-xs text-problema-texto">{errorFoto}</p>}
           <FilaFotos ids={b.fotos} url={urlDe} nueva={esNueva} onMover={(i, d) => ponerFotos(null, a => mover(a, i, d))} onQuitar={id => ponerFotos(null, a => a.filter(x => x !== id))} />
         </Seccion>
       )}
@@ -523,9 +523,9 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
           <div className="grid gap-3 sm:grid-cols-2">
             {principales.map(c => (
               <label key={c.id} className="block text-sm">
-                <span className="text-xs font-medium text-neutral-600">{c.nombre}{c.obligatorio && ' *'}</span>
+                <span className="text-xs font-medium text-texto-suave">{c.nombre}{c.obligatorio && ' *'}</span>
                 <div className="mt-1"><CampoInput c={c} v={b.valores[c.id]} onChange={v => set(x => ({ ...x, valores: { ...x.valores, [c.id]: v } }))} /></div>
-                {c.ayuda && <span className="block text-[11px] text-neutral-400 mt-0.5">{c.ayuda}</span>}
+                {c.ayuda && <span className="block text-[11px] text-texto-apagado mt-0.5">{c.ayuda}</span>}
               </label>
             ))}
           </div>
@@ -534,18 +534,18 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
 
       {secundarias.length > 0 && (
         <Seccion titulo="Características secundarias" ayuda="Más datos de la ficha técnica. Si vacías una que tenía valor, queda como «No aplica»."
-          derecha={<button type="button" onClick={() => setTodas(t => !t)} className="text-xs text-sky-700 hover:underline">
+          derecha={<button type="button" onClick={() => setTodas(t => !t)} className="text-xs text-info-texto hover:underline">
             {todas ? 'Ver solo las que tienen valor' : `Ver todas (${secundarias.length})`}</button>}>
           {secundariasVisibles.length ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {secundariasVisibles.map(c => (
                 <label key={c.id} className="block text-sm">
-                  <span className="text-xs font-medium text-neutral-600">{c.nombre}</span>
+                  <span className="text-xs font-medium text-texto-suave">{c.nombre}</span>
                   <div className="mt-1"><CampoInput c={c} v={b.valores[c.id]} onChange={v => set(x => ({ ...x, valores: { ...x.valores, [c.id]: v } }))} /></div>
                 </label>
               ))}
             </div>
-          ) : <p className="text-sm text-neutral-500">Ninguna tiene valor todavía. Toca «Ver todas» para completarlas.</p>}
+          ) : <p className="text-sm text-texto-tenue">Ninguna tiene valor todavía. Toca «Ver todas» para completarlas.</p>}
         </Seccion>
       )}
 
@@ -556,40 +556,40 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
             onChange={id => set(x => ({ ...x, encId: id }))} />
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-medium text-neutral-600">Descripción del producto</span>
+              <span className="text-xs font-medium text-texto-suave">Descripción del producto</span>
               <div className="flex gap-3 text-xs">
-                <button type="button" onClick={() => setPasar({ tipo: 'encabezado', linea: 0, nombre: '', todas: false, guardando: false, error: null })} className="px-2.5 py-1 rounded-lg border border-neutral-300 bg-white text-xs text-neutral-700 hover:bg-neutral-100 whitespace-nowrap">Pasar el inicio a encabezado…</button>
-                <button type="button" onClick={() => setPasar({ tipo: 'pie', linea: Math.max(0, lineasCuerpo.length - 1), nombre: '', todas: false, guardando: false, error: null })} className="px-2.5 py-1 rounded-lg border border-neutral-300 bg-white text-xs text-neutral-700 hover:bg-neutral-100 whitespace-nowrap">Pasar el final a condiciones o pie…</button>
+                <button type="button" onClick={() => setPasar({ tipo: 'encabezado', linea: 0, nombre: '', todas: false, guardando: false, error: null })} className="px-2.5 py-1 rounded-lg border border-linea-control bg-tarjeta text-xs text-texto-medio hover:bg-relleno whitespace-nowrap">Pasar el inicio a encabezado…</button>
+                <button type="button" onClick={() => setPasar({ tipo: 'pie', linea: Math.max(0, lineasCuerpo.length - 1), nombre: '', todas: false, guardando: false, error: null })} className="px-2.5 py-1 rounded-lg border border-linea-control bg-tarjeta text-xs text-texto-medio hover:bg-relleno whitespace-nowrap">Pasar el final a condiciones o pie…</button>
               </div>
             </div>
             <textarea rows={10} value={b.cuerpo} onChange={e => set(x => ({ ...x, cuerpo: e.target.value }))}
-              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+              className="mt-1 w-full rounded-lg border border-linea-control px-3 py-2 text-sm" />
           </div>
           <ParteFija titulo="Condiciones de compra" valor={b.condId} opciones={condiciones} texto={cond?.texto}
             onChange={id => set(x => ({ ...x, condId: id }))} />
           <ParteFija titulo="Pie" valor={b.pieId} opciones={pies} texto={pie?.texto}
             onChange={id => set(x => ({ ...x, pieId: id }))} />
           {malosCuerpo.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-atencion-fondo border border-atencion-linea text-atencion-texto-medio rounded-lg px-3 py-2">
               <span>MercadoLibre no acepta estos caracteres: <b className="tracking-widest">{malosCuerpo.join(' ')}</b></span>
-              <button type="button" onClick={() => set(x => ({ ...x, cuerpo: limpiarTexto(x.cuerpo) }))} className="px-2 py-1 rounded border border-amber-300 bg-white">Quitarlos</button>
+              <button type="button" onClick={() => set(x => ({ ...x, cuerpo: limpiarTexto(x.cuerpo) }))} className="px-2 py-1 rounded border border-atencion-linea-media bg-tarjeta">Quitarlos</button>
             </div>
           )}
-          {malosPlantilla.length > 0 && <p className="text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2">El encabezado o el pie tiene caracteres que ML no acepta ({malosPlantilla.join(' ')}): corrígelo en «Textos de descripción».</p>}
-          {tieneContacto(textoML) && <p className="text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2">Parece que hay un teléfono, correo o link: MercadoLibre no los permite y puede pausar la publicación.</p>}
-          <p className={`text-xs text-right ${textoML.length > MAX_DESCRIPCION ? 'text-red-600' : 'text-neutral-400'}`}>{textoML.length.toLocaleString('es-VE')}/{MAX_DESCRIPCION.toLocaleString('es-VE')} caracteres en total · Permitidos: letras, números y signos básicos (# * - + / . , : ; ( ) ¿? ¡!)</p>
+          {malosPlantilla.length > 0 && <p className="text-xs bg-atencion-fondo border border-atencion-linea text-atencion-texto-medio rounded-lg px-3 py-2">El encabezado o el pie tiene caracteres que ML no acepta ({malosPlantilla.join(' ')}): corrígelo en «Textos de descripción».</p>}
+          {tieneContacto(textoML) && <p className="text-xs bg-atencion-fondo border border-atencion-linea text-atencion-texto-medio rounded-lg px-3 py-2">Parece que hay un teléfono, correo o link: MercadoLibre no los permite y puede pausar la publicación.</p>}
+          <p className={`text-xs text-right ${textoML.length > MAX_DESCRIPCION ? 'text-problema-texto-suave' : 'text-texto-apagado'}`}>{textoML.length.toLocaleString('es-VE')}/{MAX_DESCRIPCION.toLocaleString('es-VE')} caracteres en total · Permitidos: letras, números y signos básicos (# * - + / . , : ; ( ) ¿? ¡!)</p>
         </div>
       </Seccion>
 
       {p.historial.length > 0 && (
         <Seccion titulo="Cambios hechos desde el sistema">
-          <ul className="text-xs text-neutral-600 divide-y divide-neutral-100">
+          <ul className="text-xs text-texto-suave divide-y divide-linea-suave">
             {p.historial.map(h => (
               <li key={h.id} className="py-1.5 flex flex-wrap gap-x-2">
-                <span className="text-neutral-400">{new Date(h.fecha).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' })}</span>
+                <span className="text-texto-apagado">{new Date(h.fecha).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' })}</span>
                 <span>{h.usuario ?? '—'}</span>
                 <span className="font-medium">{h.partes.map(x => NOMBRE_PARTE[x] ?? x).join(', ')}</span>
-                {h.ok ? <span className="text-emerald-600">guardado</span> : <span className="text-red-600">no lo aceptó ML: {h.error}</span>}
+                {h.ok ? <span className="text-bien-texto-suave">guardado</span> : <span className="text-problema-texto-suave">no lo aceptó ML: {h.error}</span>}
               </li>
             ))}
           </ul>
@@ -598,9 +598,9 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
 
       {/* Barra de guardar */}
       {hayCambios && (
-        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 z-30 bg-white/95 backdrop-blur border-t border-neutral-200 px-4 py-3">
+        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0 z-30 bg-tarjeta/95 backdrop-blur border-t border-linea px-4 py-3">
           <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm text-neutral-700">{dif.lista.length} cambio{dif.lista.length === 1 ? '' : 's'} sin guardar</span>
+            <span className="text-sm text-texto-medio">{dif.lista.length} cambio{dif.lista.length === 1 ? '' : 's'} sin guardar</span>
             <div className="flex gap-2">
               <button type="button" onClick={() => { setB(borradorDe(p)); setResultado(null) }} className="btn-secondary !px-3 !py-1.5">Descartar</button>
               <button type="button" onClick={() => setRevisar(true)} disabled={subiendo > 0} className="btn-primary text-sm">Revisar y guardar</button>
@@ -610,42 +610,42 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
       )}
 
       {vista && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setVista(false)}>
-          <div className="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between"><h3 className="font-semibold text-neutral-900">Así se verá en MercadoLibre</h3>
-              <button type="button" onClick={() => setVista(false)} className="text-neutral-500 text-sm">Cerrar</button></div>
-            <p className="text-xs text-neutral-500">Descripción · {textoML.length.toLocaleString('es-VE')} caracteres</p>
-            <div className="rounded-lg border border-neutral-200 p-4 text-[15px] leading-relaxed text-neutral-700 whitespace-pre-wrap break-words">{textoML || <span className="text-neutral-400">Sin descripción</span>}</div>
+        <div className="fixed inset-0 z-50 bg-velo/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setVista(false)}>
+          <div className="bg-tarjeta w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between"><h3 className="font-semibold text-texto-fuerte">Así se verá en MercadoLibre</h3>
+              <button type="button" onClick={() => setVista(false)} className="text-texto-tenue text-sm">Cerrar</button></div>
+            <p className="text-xs text-texto-tenue">Descripción · {textoML.length.toLocaleString('es-VE')} caracteres</p>
+            <div className="rounded-lg border border-linea p-4 text-[15px] leading-relaxed text-texto-medio whitespace-pre-wrap break-words">{textoML || <span className="text-texto-apagado">Sin descripción</span>}</div>
           </div>
         </div>
       )}
 
       {pasar && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => !pasar.guardando && setPasar(null)}>
-          <div className="bg-white w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <h3 className="font-semibold text-neutral-900">{alFinal ? 'Pasar el final a un texto guardado' : 'Pasar el inicio a un encabezado guardado'}</h3>
-            {alFinal && <div className="flex flex-wrap items-center gap-2 text-sm"><span className="text-xs font-medium text-neutral-600">Guardarlo como</span>
+        <div className="fixed inset-0 z-50 bg-velo/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => !pasar.guardando && setPasar(null)}>
+          <div className="bg-tarjeta w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+            <h3 className="font-semibold text-texto-fuerte">{alFinal ? 'Pasar el final a un texto guardado' : 'Pasar el inicio a un encabezado guardado'}</h3>
+            {alFinal && <div className="flex flex-wrap items-center gap-2 text-sm"><span className="text-xs font-medium text-texto-suave">Guardarlo como</span>
               {(['condiciones', 'pie'] as const).map(t => <button key={t} type="button" onClick={() => setPasar({ ...pasar, tipo: t })}
-                className={`px-2.5 py-1 rounded-lg border text-xs ${pasar.tipo === t ? 'bg-neutral-900 text-white border-neutral-900' : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100'}`}>{t === 'pie' ? 'Pie' : 'Condiciones de compra'}</button>)}
+                className={`px-2.5 py-1 rounded-lg border text-xs ${pasar.tipo === t ? 'bg-principal text-sobre-principal border-principal' : 'border-linea-control bg-tarjeta text-texto-medio hover:bg-relleno'}`}>{t === 'pie' ? 'Pie' : 'Condiciones de compra'}</button>)}
             </div>}
-            <p className="text-xs text-neutral-500">Toca la línea donde {alFinal ? 'empieza (de ahí hasta el final)' : 'termina el encabezado (desde el principio hasta ahí)'}. Queda guardado para usarlo en otras publicaciones; en ML no cambia nada hasta que guardes.</p>
-            <div className="rounded-lg border border-neutral-200 max-h-64 overflow-y-auto text-xs font-mono">
+            <p className="text-xs text-texto-tenue">Toca la línea donde {alFinal ? 'empieza (de ahí hasta el final)' : 'termina el encabezado (desde el principio hasta ahí)'}. Queda guardado para usarlo en otras publicaciones; en ML no cambia nada hasta que guardes.</p>
+            <div className="rounded-lg border border-linea max-h-64 overflow-y-auto text-xs font-mono">
               {lineasCuerpo.map((l, i) => {
                 const dentro = alFinal ? i >= pasar.linea : i <= pasar.linea
                 return <button key={i} type="button" onClick={() => setPasar({ ...pasar, linea: i })}
-                  className={`block w-full text-left px-2 py-0.5 whitespace-pre-wrap break-words ${dentro ? 'bg-sky-50 text-sky-900' : 'text-neutral-500 hover:bg-neutral-50'}`}>{l || ' '}</button>
+                  className={`block w-full text-left px-2 py-0.5 whitespace-pre-wrap break-words ${dentro ? 'bg-info-fondo text-info-texto-fuerte' : 'text-texto-tenue hover:bg-suave'}`}>{l || ' '}</button>
               })}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Nombre (para reconocerlo)</span>
+              <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Nombre (para reconocerlo)</span>
                 <input value={pasar.nombre} maxLength={60} onChange={e => setPasar({ ...pasar, nombre: e.target.value })} placeholder={pasar.tipo === 'pie' ? 'Ej: Ubicación y horario' : pasar.tipo === 'condiciones' ? 'Ej: Condiciones de compra' : 'Ej: Bienvenida'}
-                  className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm" /></label>
-              <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Para</span>
-                <select value={pasar.todas ? 'todas' : 'esta'} onChange={e => setPasar({ ...pasar, todas: e.target.value === 'todas' })} className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm bg-white">
+                  className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm" /></label>
+              <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Para</span>
+                <select value={pasar.todas ? 'todas' : 'esta'} onChange={e => setPasar({ ...pasar, todas: e.target.value === 'todas' })} className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm bg-tarjeta">
                   <option value="esta">Solo la cuenta {p.cuenta.nickname}</option><option value="todas">Todas las cuentas</option>
                 </select></label>
             </div>
-            {pasar.error && <p className="text-xs text-red-700">{pasar.error}</p>}
+            {pasar.error && <p className="text-xs text-problema-texto">{pasar.error}</p>}
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setPasar(null)} disabled={pasar.guardando} className="btn-secondary !px-3 !py-1.5">Cancelar</button>
               <button type="button" onClick={guardarPasar} disabled={pasar.guardando || !textoPasar || !pasar.nombre.trim()} className="btn-primary text-sm">{pasar.guardando ? 'Guardando…' : 'Guardar texto'}</button>
@@ -656,24 +656,24 @@ export default function EditorPublicacion({ itemId }: { itemId: string }) {
 
       {/* Revisar: antes → después */}
       {revisar && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => !guardando && setRevisar(false)}>
-          <div className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <h3 className="font-semibold text-neutral-900">Se va a cambiar en MercadoLibre</h3>
-            <p className="text-xs text-neutral-500">Lo ven los compradores apenas se guarda. Queda anotado en «Cambios hechos desde el sistema».</p>
-            <ul className="divide-y divide-neutral-100 text-sm">
+        <div className="fixed inset-0 z-50 bg-velo/40 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => !guardando && setRevisar(false)}>
+          <div className="bg-tarjeta w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+            <h3 className="font-semibold text-texto-fuerte">Se va a cambiar en MercadoLibre</h3>
+            <p className="text-xs text-texto-tenue">Lo ven los compradores apenas se guarda. Queda anotado en «Cambios hechos desde el sistema».</p>
+            <ul className="divide-y divide-linea-suave text-sm">
               {dif.lista.map((x, i) => (
                 <li key={i} className="py-2">
-                  <div className="text-xs font-medium text-neutral-500">{x.parte}</div>
+                  <div className="text-xs font-medium text-texto-tenue">{x.parte}</div>
                   <div className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="text-neutral-400 line-through break-all">{x.antes}</span>
-                    <span className="text-neutral-400">→</span>
-                    <span className="text-neutral-900 font-medium break-all">{x.despues}</span>
+                    <span className="text-texto-apagado line-through break-all">{x.antes}</span>
+                    <span className="text-texto-apagado">→</span>
+                    <span className="text-texto-fuerte font-medium break-all">{x.despues}</span>
                   </div>
                 </li>
               ))}
             </ul>
             {dif.errores.length > 0 && (
-              <ul className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 list-disc ml-0 pl-6">{dif.errores.map((e, i) => <li key={i}>{e}</li>)}</ul>
+              <ul className="text-xs text-problema-texto bg-problema-fondo border border-problema-linea rounded-lg px-3 py-2 list-disc ml-0 pl-6">{dif.errores.map((e, i) => <li key={i}>{e}</li>)}</ul>
             )}
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setRevisar(false)} disabled={guardando} className="btn-secondary !px-3 !py-1.5">Volver</button>

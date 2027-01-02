@@ -66,8 +66,8 @@ export default function CompletarCostosClient() {
         subtitle="Productos importados con costo estimado. Pon el real y las ventas se corrigen solas."
         actions={<Link href="/productos" className="btn-secondary text-sm">Volver a Productos</Link>} />
 
-      <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-2.5 text-xs leading-relaxed text-amber-900">
-        <svg className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      <div className="flex items-start gap-2.5 rounded-xl border border-atencion-linea bg-atencion-fondo/60 px-4 py-2.5 text-xs leading-relaxed text-atencion-texto-fuerte">
+        <svg className="mt-0.5 h-4 w-4 shrink-0 text-atencion-texto-suave" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
           strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg>
         <p>
           <b>Empieza por arriba:</b> son los que más vendiste en los últimos 30 días, y con pocos costos reales ya cubres
@@ -76,42 +76,42 @@ export default function CompletarCostosClient() {
       </div>
 
       {aviso && (
-        <div className={`rounded-lg border px-3 py-2 text-sm ${aviso.ok ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+        <div className={`rounded-lg border px-3 py-2 text-sm ${aviso.ok ? 'border-bien-linea bg-bien-fondo text-bien-texto-medio' : 'border-problema-linea bg-problema-fondo text-problema-texto'}`}>
           {aviso.texto}
         </div>
       )}
 
       {!datos ? <Cargando /> : !datos.productos.length ? (
-        <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+        <div className="rounded-xl border border-linea bg-tarjeta shadow-sm">
           <EmptyState message="Todos tus productos tienen su costo real. Tus ganancias ya son exactas."
             cta={<Link href="/productos" className="btn-primary text-sm">Ir a Productos</Link>} />
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-          <ul className="divide-y divide-neutral-100">
+        <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm">
+          <ul className="divide-y divide-linea-suave">
             {datos.productos.map(f => {
               const pct = pctPrecio(f)
               const parte = totalVendido > 0 ? Math.round(f.vendido_30d / totalVendido * 100) : 0
               return (
                 <li key={f.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center">
                   <div className="flex min-w-0 flex-1 items-center gap-2.5"><FotoProducto id={f.id} nombre={f.name} /><div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-neutral-900" title={f.name}>{f.name}</p>
-                    <p className="mt-0.5 text-[11px] text-neutral-400">
+                    <p className="truncate text-sm text-texto-fuerte" title={f.name}>{f.name}</p>
+                    <p className="mt-0.5 text-[11px] text-texto-apagado">
                       {f.code} · precio {plata(f.precio)}
                       {f.unidades_30d > 0
                         ? <> · {f.unidades_30d} u. en 30 días ({plata(f.vendido_30d)}{parte > 0 ? `, ${parte} % de lo vendido` : ''})</>
                         : ' · sin ventas en 30 días'}
-                      {f.ventas_estimadas > 0 && <> · <span className="text-amber-700">{f.ventas_estimadas} {f.ventas_estimadas === 1 ? 'venta' : 'ventas'} por corregir</span></>}
+                      {f.ventas_estimadas > 0 && <> · <span className="text-atencion-texto">{f.ventas_estimadas} {f.ventas_estimadas === 1 ? 'venta' : 'ventas'} por corregir</span></>}
                     </p>
                   </div></div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    <label className="flex items-center gap-1 text-[11px] text-neutral-500">Costo
+                    <label className="flex items-center gap-1 text-[11px] text-texto-tenue">Costo
                       <input value={valor(f)} inputMode="decimal" aria-label={`Costo de ${f.name}`}
                         onChange={e => setValores(v => ({ ...v, [f.id]: e.target.value }))}
-                        className={`w-24 rounded-md border px-2 py-1 text-right text-xs num ${!valido(f) ? 'border-red-300 bg-red-50' : cambiado(f) ? 'border-neutral-400' : 'border-amber-300 bg-amber-50/60 text-amber-900'}`} />
-                      <span className="text-neutral-400">USD</span>
+                        className={`w-24 rounded-md border px-2 py-1 text-right text-xs num ${!valido(f) ? 'border-problema-linea-media bg-problema-fondo' : cambiado(f) ? 'border-linea-fuerte' : 'border-atencion-linea-media bg-atencion-fondo/60 text-atencion-texto-fuerte'}`} />
+                      <span className="text-texto-apagado">USD</span>
                     </label>
-                    {pct != null && <span className="w-20 text-[11px] text-neutral-400">{pct} % del precio</span>}
+                    {pct != null && <span className="w-20 text-[11px] text-texto-apagado">{pct} % del precio</span>}
                     <button type="button" disabled={!!ocupado || !valido(f)} onClick={() => guardar([f], f.id)}
                       className={`${cambiado(f) ? 'btn-primary' : 'btn-secondary'} w-28 text-xs`}>
                       {ocupado === f.id ? 'Guardando…' : cambiado(f) ? 'Guardar' : 'Está bien así'}
@@ -126,8 +126,8 @@ export default function CompletarCostosClient() {
 
       {cambiados.length > 1 && (
         <div data-barra-fija className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 px-4 md:bottom-4">
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-lg">
-            <p className="text-sm text-neutral-700"><b>{cambiados.length}</b> costos cambiados</p>
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-xl border border-linea bg-tarjeta px-4 py-3 shadow-lg">
+            <p className="text-sm text-texto-medio"><b>{cambiados.length}</b> costos cambiados</p>
             <div className="flex gap-2">
               <button type="button" onClick={() => setValores({})} className="btn-secondary text-sm">Deshacer</button>
               <button type="button" disabled={!!ocupado} onClick={() => guardar(cambiados, 'todos')} className="btn-primary text-sm">

@@ -81,73 +81,73 @@ export default function CatalogoClient({ productos, ajustes, pais, verBase }: { 
       }`}</style>
 
       <div className="grid gap-4 lg:grid-cols-[360px_1fr] print:hidden">
-        <section className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3">
-          <h2 className="font-semibold text-neutral-900">Cómo se ve</h2>
+        <section className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-3">
+          <h2 className="font-semibold text-texto-fuerte">Cómo se ve</h2>
           <div className="flex items-center gap-3">
-            <div className="w-16 h-16 rounded-lg border border-neutral-200 bg-neutral-50 grid place-items-center overflow-hidden">
-              {a.logo ? <img src={a.logo} alt="" className="max-w-full max-h-full object-contain" /> : <span className="text-[10px] text-neutral-400">Logo</span>}
+            <div className="w-16 h-16 rounded-lg border border-linea bg-suave grid place-items-center overflow-hidden">
+              {a.logo ? <img src={a.logo} alt="" className="max-w-full max-h-full object-contain" /> : <span className="text-[10px] text-texto-apagado">Logo</span>}
             </div>
             <div className="flex flex-col gap-1 text-xs">
-              <button type="button" onClick={() => logoInput.current?.click()} className="px-2 py-1 rounded border border-neutral-300">{a.logo ? 'Cambiar logo' : 'Subir logo'}</button>
-              {a.logo && <button type="button" onClick={() => { cambiar({ logo: null }); guardarLogo(null) }} className="text-red-600">Quitar</button>}
+              <button type="button" onClick={() => logoInput.current?.click()} className="px-2 py-1 rounded border border-linea-control">{a.logo ? 'Cambiar logo' : 'Subir logo'}</button>
+              {a.logo && <button type="button" onClick={() => { cambiar({ logo: null }); guardarLogo(null) }} className="text-problema-texto-suave">Quitar</button>}
             </div>
             <input ref={logoInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={e => subirLogo(e.target.files?.[0])} />
           </div>
-          <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Nombre del negocio</span>
-            <input value={a.nombre} maxLength={80} onChange={e => cambiar({ nombre: e.target.value })} className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm" /></label>
-          <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Debajo del nombre (opcional)</span>
-            <input value={a.subtitulo} maxLength={120} onChange={e => cambiar({ subtitulo: e.target.value })} placeholder="Ej: Catálogo noviembre 2026" className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm" /></label>
-          <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Al final (contacto, condiciones)</span>
-            <textarea rows={3} value={a.pie} maxLength={500} onChange={e => cambiar({ pie: e.target.value })} placeholder="Ej: Pedidos por WhatsApp 0414… · Envíos a todo el país" className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm" /></label>
+          <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Nombre del negocio</span>
+            <input value={a.nombre} maxLength={80} onChange={e => cambiar({ nombre: e.target.value })} className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm" /></label>
+          <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Debajo del nombre (opcional)</span>
+            <input value={a.subtitulo} maxLength={120} onChange={e => cambiar({ subtitulo: e.target.value })} placeholder="Ej: Catálogo noviembre 2026" className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm" /></label>
+          <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Al final (contacto, condiciones)</span>
+            <textarea rows={3} value={a.pie} maxLength={500} onChange={e => cambiar({ pie: e.target.value })} placeholder="Ej: Pedidos por WhatsApp 0414… · Envíos a todo el país" className="mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm" /></label>
           <div className="grid grid-cols-2 gap-3">
-            <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Precio</span>
-              <select value={a.precio} onChange={e => cambiar({ precio: e.target.value as AjustesCatalogo['precio'] })} className="mt-1 w-full rounded-lg border border-neutral-300 px-2 py-1.5 text-sm bg-white">
+            <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Precio</span>
+              <select value={a.precio} onChange={e => cambiar({ precio: e.target.value as AjustesCatalogo['precio'] })} className="mt-1 w-full rounded-lg border border-linea-control px-2 py-1.5 text-sm bg-tarjeta">
                 <option value="ninguno">Sin precio</option>
                 {pais === 'VE' && <option value="final">Precio final (USD)</option>}
                 {pais === 'VE' && verBase && <option value="base">Precio base (USD)</option>}
                 <option value="venta">{pais === 'CO' ? 'Precio de venta (pesos)' : 'Precio de venta (inventario)'}</option>
               </select></label>
-            <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Por fila</span>
-              <select value={a.columnas} onChange={e => cambiar({ columnas: Number(e.target.value) })} className="mt-1 w-full rounded-lg border border-neutral-300 px-2 py-1.5 text-sm bg-white">
+            <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Por fila</span>
+              <select value={a.columnas} onChange={e => cambiar({ columnas: Number(e.target.value) })} className="mt-1 w-full rounded-lg border border-linea-control px-2 py-1.5 text-sm bg-tarjeta">
                 <option value={2}>2 (grandes)</option><option value={3}>3</option><option value={4}>4 (chicas)</option>
               </select></label>
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={a.codigo} onChange={e => cambiar({ codigo: e.target.checked })} /> Mostrar el código del producto</label>
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button type="button" onClick={() => { anotarUso('catalogo_pdf'); window.print() }} disabled={!enHoja.length} className="btn-primary text-sm">Guardar PDF ({enHoja.length})</button>
-            <button type="button" onClick={() => guardarAjustes(a)} className="px-3 py-1.5 rounded-lg border border-neutral-300 text-sm">Recordar estos datos</button>
+            <button type="button" onClick={() => guardarAjustes(a)} className="px-3 py-1.5 rounded-lg border border-linea-control text-sm">Recordar estos datos</button>
           </div>
-          <p className="text-[11px] text-neutral-500">Al tocar «Guardar PDF» elige <b>Guardar como PDF</b> en «Destino». Si no salen las fotos, marca «Gráficos de fondo» en Más opciones.</p>
-          {guardado && <p className="text-xs text-neutral-600">{guardado}</p>}
+          <p className="text-[11px] text-texto-tenue">Al tocar «Guardar PDF» elige <b>Guardar como PDF</b> en «Destino». Si no salen las fotos, marca «Gráficos de fondo» en Más opciones.</p>
+          {guardado && <p className="text-xs text-texto-suave">{guardado}</p>}
         </section>
 
-        <section className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-2">
+        <section className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar producto o código" className="flex-1 min-w-[180px] rounded-lg border border-neutral-300 px-3 py-1.5 text-sm" />
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar producto o código" className="flex-1 min-w-[180px] rounded-lg border border-linea-control px-3 py-1.5 text-sm" />
             <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={conStock} onChange={e => setConStock(e.target.checked)} /> Solo con stock</label>
             <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={conFoto} onChange={e => setConFoto(e.target.checked)} /> Solo con foto</label>
           </div>
-          <div className="flex items-center justify-between text-xs text-neutral-500">
+          <div className="flex items-center justify-between text-xs text-texto-tenue">
             <label className="flex items-center gap-1.5"><input type="checkbox" checked={todosVisibles} onChange={marcarVisibles} /> Elegir los {visibles.length} de la lista</label>
-            <span>{enHoja.length} en el catálogo · <button type="button" onClick={() => setElegidos(new Set())} className="text-sky-700 hover:underline">ninguno</button></span>
+            <span>{enHoja.length} en el catálogo · <button type="button" onClick={() => setElegidos(new Set())} className="text-info-texto hover:underline">ninguno</button></span>
           </div>
-          <ul className="divide-y divide-neutral-100 max-h-[420px] overflow-y-auto">
+          <ul className="divide-y divide-linea-suave max-h-[420px] overflow-y-auto">
             {visibles.map(p => (
               <li key={p.id}>
                 <label className="flex items-center gap-2 py-1.5 text-sm cursor-pointer">
                   <input type="checkbox" checked={elegidos.has(p.id)} onChange={() => marcar(p.id)} />
-                  <span className="w-8 h-8 shrink-0 rounded bg-neutral-50 border border-neutral-200 overflow-hidden">{p.foto && <img src={p.foto} alt="" className="w-full h-full object-contain" />}</span>
+                  <span className="w-8 h-8 shrink-0 rounded bg-suave border border-linea overflow-hidden">{p.foto && <img src={p.foto} alt="" className="w-full h-full object-contain" />}</span>
                   <span className="min-w-0 flex-1 truncate">{p.name}</span>
-                  <span className="text-xs text-neutral-400 num">{p.stock} u.</span>
+                  <span className="text-xs text-texto-apagado num">{p.stock} u.</span>
                 </label>
               </li>
             ))}
           </ul>
-          <p className="text-[11px] text-neutral-400">La foto sale de la publicación de MercadoLibre vinculada al producto (Publicaciones → Vincular).</p>
+          <p className="text-[11px] text-texto-apagado">La foto sale de la publicación de MercadoLibre vinculada al producto (Publicaciones → Vincular).</p>
         </section>
       </div>
 
-      {/* La hoja (lo que sale en el PDF) */}
+      {/* colores: papel — la hoja que sale en el PDF: colores fijos */}
       <div id="catalogo-hoja" className="bg-white rounded-xl border border-neutral-200 shadow-sm p-6 mx-auto max-w-[210mm] text-neutral-900">
         <header className="flex items-center gap-4 border-b border-neutral-200 pb-3 mb-4">
           {a.logo && <img src={a.logo} alt="" className="h-16 w-auto object-contain" />}
@@ -172,6 +172,7 @@ export default function CatalogoClient({ productos, ajustes, pais, verBase }: { 
         )}
         {a.pie && <footer className="mt-4 border-t border-neutral-200 pt-3 text-sm text-neutral-700 whitespace-pre-wrap">{a.pie}</footer>}
       </div>
+      {/* colores: fin */}
     </div>
   )
 }

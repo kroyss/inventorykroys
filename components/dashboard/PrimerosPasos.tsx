@@ -92,10 +92,10 @@ export default function PrimerosPasos() {
   }
 
   if (todo) return (
-    <div className="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-bien-linea bg-bien-fondo px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <p className="font-medium text-emerald-900">Listo: ya usas tu inventario completo</p>
-        <p className="text-sm text-emerald-800">
+        <p className="font-medium text-bien-texto-fuerte">Listo: ya usas tu inventario completo</p>
+        <p className="text-sm text-bien-texto-medio">
           Te recomendamos leer cómo funcionan <Link href={`${MANUAL_INVENTARIO}#publicaciones`} className="font-medium underline">Publicaciones</Link> y{' '}
           <Link href={`${MANUAL_INVENTARIO}#reportes`} className="font-medium underline">Reportes</Link> en el manual.
         </p>
@@ -105,46 +105,46 @@ export default function PrimerosPasos() {
   )
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white shadow-sm" aria-label="Primeros pasos con tu inventario">
+    <section className="rounded-xl border border-linea bg-tarjeta shadow-sm" aria-label="Primeros pasos con tu inventario">
       <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
-            <span className="font-medium text-neutral-700">Primeros pasos · Paso {idx + 1} de {lista.length}</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-tenue">
+            <span className="font-medium text-texto-medio">Primeros pasos · Paso {idx + 1} de {lista.length}</span>
             <span className="flex items-center gap-1" role="progressbar" aria-valuemin={0} aria-valuemax={lista.length} aria-valuenow={hechos} aria-label={`${hechos} de ${lista.length} listos`}>
               {lista.map((p, i) => (
                 <span key={p.k} title={p.titulo}
-                  className={`h-1.5 rounded-full transition-all ${p.hecho ? 'w-4 bg-emerald-500' : i === idx ? 'w-6 bg-neutral-900' : 'w-4 bg-neutral-200'}`} />
+                  className={`h-1.5 rounded-full transition-all ${p.hecho ? 'w-4 bg-bien-vivo' : i === idx ? 'w-6 bg-principal' : 'w-4 bg-relleno-fuerte'}`} />
               ))}
             </span>
           </div>
-          <p className="mt-1 font-semibold text-neutral-900">{actual.titulo}</p>
-          <p className="mt-0.5 text-sm leading-relaxed text-neutral-600">{actual.como}</p>
+          <p className="mt-1 font-semibold text-texto-fuerte">{actual.titulo}</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-texto-suave">{actual.como}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-end">
           <Link href={actual.href} className="btn-primary whitespace-nowrap px-4 text-sm">{actual.ir} →</Link>
           <div className="flex items-center gap-3 text-xs">
-            <button type="button" onClick={() => setTodos(v => !v)} aria-expanded={todos} className="text-neutral-500 hover:text-neutral-800">
+            <button type="button" onClick={() => setTodos(v => !v)} aria-expanded={todos} className="text-texto-tenue hover:text-texto">
               {todos ? 'Ocultar lista' : 'Ver todos'}
             </button>
-            <button type="button" onClick={() => ocultar(true)} disabled={cerrando} className="text-neutral-400 hover:text-neutral-700">Ocultar</button>
+            <button type="button" onClick={() => ocultar(true)} disabled={cerrando} className="text-texto-apagado hover:text-texto-medio">Ocultar</button>
           </div>
         </div>
       </div>
       {todos && (
-        <ol className="grid gap-x-6 gap-y-1.5 border-t border-neutral-100 px-4 py-3 text-sm sm:grid-cols-2">
+        <ol className="grid gap-x-6 gap-y-1.5 border-t border-linea-suave px-4 py-3 text-sm sm:grid-cols-2">
           {lista.map((p, i) => (
             <li key={p.k} className="flex items-center gap-2">
-              <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${p.hecho ? 'bg-emerald-500 text-white' : i === idx ? 'bg-neutral-900 text-white' : 'border border-neutral-300 text-neutral-500'}`} aria-hidden>
+              <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${p.hecho ? 'bg-bien-vivo text-sobre-color' : i === idx ? 'bg-principal text-sobre-principal' : 'border border-linea-control text-texto-tenue'}`} aria-hidden>
                 {p.hecho ? '✓' : i + 1}
               </span>
               {p.hecho
-                ? <span className="truncate text-neutral-400 line-through decoration-neutral-300">{p.titulo}</span>
-                : <Link href={p.href} className="truncate text-neutral-800 hover:underline">{p.titulo}</Link>}
+                ? <span className="truncate text-texto-apagado line-through decoration-linea-control">{p.titulo}</span>
+                : <Link href={p.href} className="truncate text-texto hover:underline">{p.titulo}</Link>}
             </li>
           ))}
           <li className="flex items-center gap-2 sm:col-span-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-dashed border-neutral-300 text-[11px] text-neutral-400" aria-hidden>+</span>
-            <span className="text-neutral-500">Recomendado: conoce <Link href={`${MANUAL_INVENTARIO}#publicaciones`} className="text-sky-700 hover:underline">Publicaciones</Link> y <Link href={`${MANUAL_INVENTARIO}#reportes`} className="text-sky-700 hover:underline">Reportes</Link> en el manual (no hace falta para terminar)</span>
+            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-dashed border-linea-control text-[11px] text-texto-apagado" aria-hidden>+</span>
+            <span className="text-texto-tenue">Recomendado: conoce <Link href={`${MANUAL_INVENTARIO}#publicaciones`} className="text-info-texto hover:underline">Publicaciones</Link> y <Link href={`${MANUAL_INVENTARIO}#reportes`} className="text-info-texto hover:underline">Reportes</Link> en el manual (no hace falta para terminar)</span>
           </li>
         </ol>
       )}

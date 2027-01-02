@@ -14,9 +14,9 @@ export default async function AvisoDisco() {
   if (usado < AVISAR_DESDE) return null
   const libreGb = (s.bavail * s.bsize / 1024 ** 3).toFixed(1)
   return (
-    <div className="bg-red-600 text-white text-center text-sm py-2 px-4">
+    <div className="bg-problema-solido text-sobre-color text-center text-sm py-2 px-4">
       <b>Disco del servidor al {usado}%</b> (quedan {libreGb} GB). Libera espacio:{' '}
-      <code className="bg-red-700 px-1.5 py-0.5 rounded text-xs">docker builder prune -af</code>
+      <code className="bg-problema-solido-fuerte px-1.5 py-0.5 rounded text-xs">docker builder prune -af</code>
       {' '}· solo lo ves tú
     </div>
   )

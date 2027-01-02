@@ -81,7 +81,7 @@ export default function NavLinks({ role, permisos, country, modulos }: Props) {
       {ES_INICIO(l.href) ? <><Casita /><span className="sr-only">{l.label}</span></>
         : l.href === '/compras' && !puede(u, 'compras_editar') ? 'Recepciones'
         // 05-12 (el dueño): solo el símbolo; adentro se explica qué es
-        : l.href === '/inventario-completo' ? <span title="Modo Completo"><span className="text-blue-600" aria-hidden>✦</span><span className="sr-only">Modo Completo</span></span> : l.label}
+        : l.href === '/inventario-completo' ? <span title="Modo Completo"><span className="text-enlace-texto-suave" aria-hidden>✦</span><span className="sr-only">Modo Completo</span></span> : l.label}
       {l.href === '/mensajes' && conMiIA && <Nuevo clave="modo_total_menu" />}
       {l.href === '/calificaciones' ? <NumerosCalificaciones avisos={avisos} />
         : AVISO_DE_RUTA[l.href] && <Numerito n={avisos[AVISO_DE_RUTA[l.href].clave]} urgente={AVISO_DE_RUTA[l.href].urgente} />}
@@ -141,7 +141,7 @@ export default function NavLinks({ role, permisos, country, modulos }: Props) {
 
       {visibles.map(l => (
         <Link key={l.href} href={destino(l.href)} title={ES_INICIO(l.href) ? 'Inicio' : undefined}
-          className={`${CLASE_LINK} ${ES_INICIO(l.href) ? '!px-3.5' : ''} ${activo(l.href) ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900'}`}>
+          className={`${CLASE_LINK} ${ES_INICIO(l.href) ? '!px-3.5' : ''} ${activo(l.href) ? 'bg-principal text-sobre-principal' : 'text-texto-tenue hover:bg-relleno hover:text-texto-fuerte'}`}>
           {etiqueta(l)}
         </Link>
       ))}
@@ -149,17 +149,17 @@ export default function NavLinks({ role, permisos, country, modulos }: Props) {
       {ocultos.length > 0 && (
         <div ref={menu} className="relative shrink-0">
           <button type="button" onClick={() => setAbierto(a => !a)} aria-expanded={abierto}
-            className={`${CLASE_LINK} ${masActivo ? 'bg-neutral-900 text-white' : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900'}`}>
+            className={`${CLASE_LINK} ${masActivo ? 'bg-principal text-sobre-principal' : 'text-texto-tenue hover:bg-relleno hover:text-texto-fuerte'}`}>
             Más
-            {avisosOcultos.length > 0 && <span className={`w-2 h-2 rounded-full ${alertaOculta ? 'bg-red-500' : 'bg-neutral-400'}`}
+            {avisosOcultos.length > 0 && <span className={`w-2 h-2 rounded-full ${alertaOculta ? 'bg-problema-vivo' : 'bg-punto'}`}
               title={alertaOculta ? 'Hay alertas en las opciones de Más' : 'Hay pendientes en las opciones de Más'} />}
             <span aria-hidden="true">▾</span>
           </button>
           {abierto && (
-            <div className="absolute right-0 top-full mt-1 z-30 min-w-[12rem] bg-white rounded-lg border border-neutral-200 shadow-lg py-1">
+            <div className="absolute right-0 top-full mt-1 z-30 min-w-[12rem] bg-tarjeta rounded-lg border border-linea shadow-lg py-1">
               {ocultos.map(l => (
                 <Link key={l.href} href={destino(l.href)}
-                  className={`flex items-center justify-between gap-3 px-3 py-2 text-sm font-medium ${activo(l.href) ? 'bg-neutral-900 text-white' : 'text-neutral-700 hover:bg-neutral-100'}`}>
+                  className={`flex items-center justify-between gap-3 px-3 py-2 text-sm font-medium ${activo(l.href) ? 'bg-principal text-sobre-principal' : 'text-texto-medio hover:bg-relleno'}`}>
                   {etiqueta(l)}
                 </Link>
               ))}

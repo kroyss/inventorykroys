@@ -28,7 +28,7 @@ const claveDato = (item: string, dato: string) => `${item}|${dato}`
 
 const Chip = ({ on, onClick, children, disabled }: { on: boolean; onClick: () => void; children: React.ReactNode; disabled?: boolean }) => (
   <button type="button" aria-pressed={on} disabled={disabled} onClick={onClick}
-    className={`rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors disabled:opacity-50 ${on ? 'bg-neutral-900 text-white ring-neutral-900' : 'bg-white text-neutral-700 ring-neutral-300 hover:bg-neutral-50'}`}>{children}</button>
+    className={`rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors disabled:opacity-50 ${on ? 'bg-principal text-sobre-principal ring-principal' : 'bg-tarjeta text-texto-medio ring-linea-control hover:bg-suave'}`}>{children}</button>
 )
 
 export default function DuplicarPublicaciones({ sel, cuentas, inicial, onCerrar: alCerrar, onVerCopias }: {
@@ -136,90 +136,90 @@ export default function DuplicarPublicaciones({ sel, cuentas, inicial, onCerrar:
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Duplicar publicaciones"
+    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-velo/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Duplicar publicaciones"
       onMouseDown={e => { if (e.target === e.currentTarget && !enviando && lote) onCerrar() }}>
-      <div className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
-        <div className="flex items-center justify-between gap-3 border-b border-neutral-100 px-4 py-3">
-          <h3 className="font-semibold text-neutral-900">{lote ? `Copias en ${nombre}` : 'Duplicar en otra cuenta'}</h3>
+      <div className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-tarjeta shadow-2xl sm:rounded-2xl">
+        <div className="flex items-center justify-between gap-3 border-b border-linea-suave px-4 py-3">
+          <h3 className="font-semibold text-texto-fuerte">{lote ? `Copias en ${nombre}` : 'Duplicar en otra cuenta'}</h3>
           <button type="button" onClick={onCerrar} disabled={enviando} className="btn-ghost !px-2 !py-1" aria-label="Cerrar">✕</button>
         </div>
         {lote ? <Resultado lote={lote} cuenta={nombre} onCerrar={onCerrar} onVerCopias={onVerCopias} /> : <>
-          <div className="space-y-3 border-b border-neutral-100 px-4 py-3">
+          <div className="space-y-3 border-b border-linea-suave px-4 py-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="w-14 text-xs text-neutral-500">Llevar a</span>
+              <span className="w-14 text-xs text-texto-tenue">Llevar a</span>
               {cuentas.map(c => <Chip key={c.id} on={c.id === destino} onClick={() => elegirCuenta(c.id)} disabled={enviando}>{c.nickname}</Chip>)}
             </div>
             {!!destino && <>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="w-14 text-xs text-neutral-500">Precio</span>
+                <span className="w-14 text-xs text-texto-tenue">Precio</span>
                 <Chip on={!conPct} onClick={() => setConPct(false)}>Igual que la original</Chip>
                 <Chip on={conPct} onClick={() => setConPct(true)}>Subir o bajar un %</Chip>
-                {conPct && <label className="flex items-center gap-1 text-xs text-neutral-600">
+                {conPct && <label className="flex items-center gap-1 text-xs text-texto-suave">
                   <input autoFocus inputMode="decimal" value={pctTxt} onChange={e => setPctTxt(e.target.value.replace(/[^\d.,-]/g, ''))} placeholder="5 o -10" aria-label="Porcentaje"
-                    className="num w-20 rounded-lg border border-neutral-300 px-2 py-1 text-base sm:text-sm" />%</label>}
+                    className="num w-20 rounded-lg border border-linea-control px-2 py-1 text-base sm:text-sm" />%</label>}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="w-14 text-xs text-neutral-500">Stock</span>
+                <span className="w-14 text-xs text-texto-tenue">Stock</span>
                 <Chip on={modoStock === 'uno'} onClick={() => setModoStock('uno')}>1 unidad</Chip>
                 <Chip on={modoStock === 'igual'} onClick={() => setModoStock('igual')}>Igual que la original</Chip>
                 <Chip on={modoStock === 'otra'} onClick={() => setModoStock('otra')}>Otra cantidad</Chip>
                 {modoStock === 'otra' && <input autoFocus inputMode="numeric" value={stockTxt} onChange={e => setStockTxt(e.target.value.replace(/\D/g, '').slice(0, 4))} aria-label="Unidades"
-                  className="num w-20 rounded-lg border border-neutral-300 px-2 py-1 text-base sm:text-sm" />}
-                <span className="basis-full text-[11px] text-neutral-500 sm:basis-auto">
+                  className="num w-20 rounded-lg border border-linea-control px-2 py-1 text-base sm:text-sm" />}
+                <span className="basis-full text-[11px] text-texto-tenue sm:basis-auto">
                   {modoStock === 'igual' ? 'Ojo: las dos cuentas ofrecerán las mismas unidades.' : 'Con variantes, en cada una que tenga stock.'}
                 </span>
               </div>
             </>}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            {!destino ? <p className="px-4 py-10 text-center text-sm text-neutral-500">Elige arriba a qué cuenta quieres llevarlas.</p>
-              : !rev ? (error ? null : <div className="space-y-2 p-4">{[0, 1, 2].map(i => <div key={i} className="h-16 animate-pulse rounded-xl bg-neutral-100" />)}</div>)
+            {!destino ? <p className="px-4 py-10 text-center text-sm text-texto-tenue">Elige arriba a qué cuenta quieres llevarlas.</p>
+              : !rev ? (error ? null : <div className="space-y-2 p-4">{[0, 1, 2].map(i => <div key={i} className="h-16 animate-pulse rounded-xl bg-relleno" />)}</div>)
               : <>
-                {rev.cerrada && <p className="m-4 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{rev.cerrada}</p>}
-                {rev.total > rev.filas.length && <p className="m-4 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                {rev.cerrada && <p className="m-4 mb-0 rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-xs text-atencion-texto-fuerte">{rev.cerrada}</p>}
+                {rev.total > rev.filas.length && <p className="m-4 mb-0 rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-xs text-atencion-texto-fuerte">
                   Elegiste {rev.total.toLocaleString('es-VE')}: van las primeras {rev.filas.length} (máximo {rev.max} por vez). Al terminar, el filtro «Que faltan en {nombre}» te muestra las demás.</p>}
-                {!comp ? <p className="px-4 pt-3 text-xs text-neutral-500" aria-live="polite">Comprobando con MercadoLibre si las acepta…</p>
+                {!comp ? <p className="px-4 pt-3 text-xs text-texto-tenue" aria-live="polite">Comprobando con MercadoLibre si las acepta…</p>
                   : <>
-                    {conFaltante > 0 && <p className="m-4 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+                    {conFaltante > 0 && <p className="m-4 mb-0 rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-xs text-atencion-texto-fuerte" role="status">
                       {conFaltante === 1 ? 'A una le falta' : `A ${conFaltante} les falta`} un dato que MercadoLibre hoy exige. Elígelo abajo: se pone solo en la copia, la original no cambia.</p>}
-                    {sinComprobar && <p className="m-4 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+                    {sinComprobar && <p className="m-4 mb-0 rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-xs text-atencion-texto-fuerte" role="status">
                       MercadoLibre no respondió por todas: puedes crearlas igual y, si alguna no pasa, al final verás el motivo.</p>}
                   </>}
-                <div className="flex items-center justify-between gap-3 px-4 pt-3 text-xs text-neutral-500">
+                <div className="flex items-center justify-between gap-3 px-4 pt-3 text-xs text-texto-tenue">
                   <label className="flex items-center gap-1.5"><input type="checkbox" checked={todas} disabled={!elegibles.length}
                     onChange={() => setMarcadas(todas ? new Set() : new Set(elegibles.map(f => f.item_id)))} /> Todas las que faltan</label>
                   <span>Puedes cambiar el título y el precio aquí mismo</span>
                 </div>
-                <ul className="divide-y divide-neutral-100 px-4">
+                <ul className="divide-y divide-linea-suave px-4">
                   {rev.filas.map(f => {
                     const on = marcadas.has(f.item_id), bloqueada = f.aviso?.tipo === 'bloqueada', t = tituloDe(f), p = precioDe(f)
                     return (
                       <li key={f.item_id} className="flex items-start gap-3 py-3">
                         <input type="checkbox" className="mt-3.5" checked={on} disabled={bloqueada} onChange={() => alternar(f.item_id)} aria-label={`Duplicar ${f.titulo}`} />
-                        <span className={`mt-0.5 h-11 w-11 shrink-0 overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 ${on ? '' : 'opacity-50'}`}>
+                        <span className={`mt-0.5 h-11 w-11 shrink-0 overflow-hidden rounded-md border border-linea bg-suave ${on ? '' : 'opacity-50'}`}>
                           {f.thumbnail && <img src={f.thumbnail.replace(/^http:/, 'https:')} alt="" loading="lazy" width={44} height={44} className="h-full w-full object-contain" />}
                         </span>
                         <div className={`min-w-0 flex-1 space-y-1 ${on ? '' : 'opacity-60'}`}>
                           <div className="flex flex-col gap-1.5 sm:flex-row">
                             <div className="relative min-w-0 flex-1">
                               <input value={t} maxLength={LARGO} disabled={!on} onChange={e => setTitulos(x => ({ ...x, [f.item_id]: e.target.value }))} aria-label="Título de la copia"
-                                className="w-full rounded-lg border border-neutral-200 py-1.5 pl-2 pr-12 text-base hover:border-neutral-300 focus:border-neutral-400 disabled:bg-transparent sm:text-sm" />
-                              {on && <span className="num pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-neutral-400">{t.length}/{LARGO}</span>}
+                                className="w-full rounded-lg border border-linea py-1.5 pl-2 pr-12 text-base hover:border-linea-control focus:border-linea-fuerte disabled:bg-transparent sm:text-sm" />
+                              {on && <span className="num pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-texto-apagado">{t.length}/{LARGO}</span>}
                             </div>
-                            <label className="flex items-center gap-1 text-xs text-neutral-500">US$
+                            <label className="flex items-center gap-1 text-xs text-texto-tenue">US$
                               <input inputMode="decimal" disabled={!on} aria-label="Precio de la copia" placeholder="precio"
                                 value={precios[f.item_id] ?? (Number.isFinite(p) ? String(p).replace('.', ',') : '')}
                                 onChange={e => { const v = e.target.value.replace(/[^\d.,]/g, ''); setPrecios(x => { const y = { ...x }; if (v) y[f.item_id] = v; else delete y[f.item_id]; return y }) }}
-                                className="num w-24 rounded-lg border border-neutral-200 px-2 py-1.5 text-right text-base text-neutral-900 hover:border-neutral-300 disabled:bg-transparent sm:text-sm" />
+                                className="num w-24 rounded-lg border border-linea px-2 py-1.5 text-right text-base text-texto-fuerte hover:border-linea-control disabled:bg-transparent sm:text-sm" />
                             </label>
                           </div>
-                          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-neutral-500">
+                          <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-texto-tenue">
                             <span>{f.cuenta}{f.variantes ? ` · ${plural(f.variantes, 'variante', 'variantes')}` : ''} · {f.disponible} disp.</span>
-                            {f.titulo.length > LARGO && titulos[f.item_id] === undefined && <span className="text-amber-700">· título recortado a {LARGO} letras: revísalo</span>}
-                            {f.aviso && <span className={`rounded-full border px-2 py-0.5 text-[11px] ${bloqueada ? 'border-neutral-200 bg-neutral-50 text-neutral-500' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
+                            {f.titulo.length > LARGO && titulos[f.item_id] === undefined && <span className="text-atencion-texto">· título recortado a {LARGO} letras: revísalo</span>}
+                            {f.aviso && <span className={`rounded-full border px-2 py-0.5 text-[11px] ${bloqueada ? 'border-linea bg-suave text-texto-tenue' : 'border-atencion-linea bg-atencion-fondo text-atencion-texto-medio'}`}>
                               {f.aviso.texto}{f.aviso.item && <> · <Link href={`/publicaciones/${f.aviso.item}`} target="_blank" className="underline underline-offset-2">ver</Link></>}</span>}
                           </p>
-                          {comp?.get(f.item_id)?.motivo && <p className="text-xs text-red-700">{comp.get(f.item_id)!.motivo}</p>}
+                          {comp?.get(f.item_id)?.motivo && <p className="text-xs text-problema-texto">{comp.get(f.item_id)!.motivo}</p>}
                           {on && faltanDe(f.item_id).map(d => {
                             const p = puestos[claveDato(f.item_id, d.id)], otras = puestoListo(d, p) ? otrasSin(f.item_id, d) : []
                             return <Dato key={d.id} dato={d} puesto={p} onPoner={x => poner([f.item_id], d.id, x)} otras={otras.length} onATodas={() => poner(otras, d.id, p!)} />
@@ -229,14 +229,14 @@ export default function DuplicarPublicaciones({ sel, cuentas, inicial, onCerrar:
                     )
                   })}
                 </ul>
-                {!rev.filas.length && <p className="px-4 py-10 text-center text-sm text-neutral-500">Esas publicaciones ya no están en tus cuentas.</p>}
+                {!rev.filas.length && <p className="px-4 py-10 text-center text-sm text-texto-tenue">Esas publicaciones ya no están en tus cuentas.</p>}
               </>}
           </div>
-          <div className="space-y-2 border-t border-neutral-100 px-4 py-3">
-            {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">{error}</p>}
-            {!error && problema && <p className="text-xs text-amber-800">{problema}</p>}
+          <div className="space-y-2 border-t border-linea-suave px-4 py-3">
+            {error && <p className="rounded-lg bg-problema-fondo px-3 py-2 text-xs text-problema-texto" role="alert">{error}</p>}
+            {!error && problema && <p className="text-xs text-atencion-texto-medio">{problema}</p>}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="min-w-[220px] flex-1 text-xs text-neutral-500">Quedan <b>pausadas</b> para que las revises y las actives. Consejo: cambia un poco el título, MercadoLibre puede bajar publicaciones idénticas.</p>
+              <p className="min-w-[220px] flex-1 text-xs text-texto-tenue">Quedan <b>pausadas</b> para que las revises y las actives. Consejo: cambia un poco el título, MercadoLibre puede bajar publicaciones idénticas.</p>
               <div className="flex gap-2">
                 <button type="button" onClick={onCerrar} disabled={enviando} className="btn-secondary !px-3 !py-1.5">Cancelar</button>
                 <button type="button" data-uso="duplicar_crear" onClick={crear} disabled={!van.length || !comp || !!problema || !!rev?.cerrada || enviando} className="btn-primary text-sm disabled:opacity-50">
@@ -254,10 +254,10 @@ function Dato({ dato: d, puesto: p, onPoner, otras, onATodas }: { dato: DatoFalt
   const cerrado = d.tipo === 'list' || d.tipo === 'boolean'
   const [libre, setLibre] = useState(!d.valores.length)
   const listo = puestoListo(d, p), escribir = (libre || !!p?.valor) && !p?.valorId
-  const campo = `rounded-lg border px-2 py-1.5 text-base text-neutral-900 sm:text-sm ${listo ? 'border-neutral-300' : 'border-amber-400 bg-amber-50/60'}`
+  const campo = `rounded-lg border px-2 py-1.5 text-base text-texto-fuerte sm:text-sm ${listo ? 'border-linea-control' : 'border-atencion-linea-fuerte bg-atencion-fondo/60'}`
   return (
     <div className="flex flex-wrap items-center gap-2 pt-0.5">
-      <span className="text-xs font-medium text-neutral-700">{d.nombre}</span>
+      <span className="text-xs font-medium text-texto-medio">{d.nombre}</span>
       {d.valores.length > 0 && <select aria-label={d.nombre} className={`${campo} min-w-0 max-w-full`} value={escribir ? '__otro' : p?.valorId ?? ''}
         onChange={e => { const v = d.valores.find(x => x.id === e.target.value); setLibre(e.target.value === '__otro'); onPoner(v ? { valor: v.nombre, valorId: v.id } : { valor: '' }) }}>
         <option value="">Elige…</option>
@@ -268,7 +268,7 @@ function Dato({ dato: d, puesto: p, onPoner, otras, onATodas }: { dato: DatoFalt
         value={p?.valor ?? ''} onChange={e => { setLibre(true); onPoner({ ...p, valor: d.unidades.length || d.tipo === 'number' ? e.target.value.replace(/[^\d.,]/g, '') : e.target.value }) }} className={`${campo} ${d.unidades.length ? 'num w-24' : 'w-44 max-w-full'}`} />}
       {escribir && d.unidades.length > 0 && <select aria-label={`${d.nombre}: unidad`} className={campo} value={p?.unidad ?? d.unidades[0]} onChange={e => onPoner({ valor: p?.valor ?? '', unidad: e.target.value })}>
         {d.unidades.map(u => <option key={u} value={u}>{u}</option>)}</select>}
-      {otras > 0 && <button type="button" data-uso="duplicar_dato_a_todas" onClick={onATodas} className="rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-700">
+      {otras > 0 && <button type="button" data-uso="duplicar_dato_a_todas" onClick={onATodas} className="rounded-full bg-principal px-3 py-1.5 text-xs font-medium text-sobre-principal hover:bg-principal-hover">
         Poner en {otras === 1 ? 'la otra' : `las otras ${otras}`}</button>}
     </div>
   )
@@ -295,34 +295,34 @@ function Resultado({ lote, cuenta, onCerrar, onVerCopias }: { lote: { id: number
   const terminado = !!items && faltan === 0
   const orden = [...malas, ...listas, ...(items ?? []).filter(i => i.estado === 'pendiente' || i.estado === 'procesando')]
   return <>
-    <div className="space-y-2 border-b border-neutral-100 px-4 py-3" aria-live="polite">
-      <p className="text-sm font-medium text-neutral-900">
+    <div className="space-y-2 border-b border-linea-suave px-4 py-3" aria-live="polite">
+      <p className="text-sm font-medium text-texto-fuerte">
         {!terminado ? `Creando en ${cuenta}… ${lote.van - faltan} de ${lote.van}`
           : malas.length ? `${plural(listas.length, 'copia creada', 'copias creadas')} · ${malas.length} no se ${malas.length === 1 ? 'pudo' : 'pudieron'}` : `✓ ${plural(listas.length, 'copia creada', 'copias creadas')} en ${cuenta}`}
       </p>
-      {!terminado && <div className="h-1.5 overflow-hidden rounded-full bg-neutral-100"><div className="h-full bg-lime-500 transition-all" style={{ width: `${Math.round((lote.van - faltan) / Math.max(1, lote.van) * 100)}%` }} /></div>}
-      <p className="text-xs text-neutral-500">{!terminado ? 'Puedes cerrar esta ventana: sigue sola.' : listas.length ? 'Están pausadas. Revísalas, ajusta el stock y actívalas.' : 'No se creó ninguna: abajo está el motivo de cada una.'}</p>
-      {activas > 0 && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-800">{plural(activas, 'copia puede haber quedado ACTIVA', 'copias pueden haber quedado ACTIVAS')}: revísalas ya.</p>}
-      {lote.fuera > 0 && <p className="text-xs text-amber-800">{plural(lote.fuera, 'no se mandó', 'no se mandaron')}: ya {lote.fuera === 1 ? 'estaba' : 'estaban'} en {cuenta}.</p>}
-      {sinRed && <p className="text-xs text-amber-800">Sin conexión con el sistema: se sigue intentando leer el avance.</p>}
+      {!terminado && <div className="h-1.5 overflow-hidden rounded-full bg-relleno"><div className="h-full bg-marca-vivo transition-all" style={{ width: `${Math.round((lote.van - faltan) / Math.max(1, lote.van) * 100)}%` }} /></div>}
+      <p className="text-xs text-texto-tenue">{!terminado ? 'Puedes cerrar esta ventana: sigue sola.' : listas.length ? 'Están pausadas. Revísalas, ajusta el stock y actívalas.' : 'No se creó ninguna: abajo está el motivo de cada una.'}</p>
+      {activas > 0 && <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-xs font-medium text-problema-texto-medio">{plural(activas, 'copia puede haber quedado ACTIVA', 'copias pueden haber quedado ACTIVAS')}: revísalas ya.</p>}
+      {lote.fuera > 0 && <p className="text-xs text-atencion-texto-medio">{plural(lote.fuera, 'no se mandó', 'no se mandaron')}: ya {lote.fuera === 1 ? 'estaba' : 'estaban'} en {cuenta}.</p>}
+      {sinRed && <p className="text-xs text-atencion-texto-medio">Sin conexión con el sistema: se sigue intentando leer el avance.</p>}
     </div>
-    <ul className="min-h-0 flex-1 divide-y divide-neutral-100 overflow-y-auto px-4 text-sm">
+    <ul className="min-h-0 flex-1 divide-y divide-linea-suave overflow-y-auto px-4 text-sm">
       {orden.map(i => {
         const mal = i.estado === 'error' || i.estado === 'saltada', hecha = i.resultado?.nuevo
         return (
           <li key={i.item_id} className="flex items-start gap-2.5 py-2.5">
-            <span className={`w-4 shrink-0 text-center ${mal ? 'text-red-600' : hecha ? 'text-emerald-600' : 'text-neutral-300'}`} aria-hidden>{mal ? '✗' : hecha ? '✓' : '…'}</span>
+            <span className={`w-4 shrink-0 text-center ${mal ? 'text-problema-texto-suave' : hecha ? 'text-bien-texto-suave' : 'text-texto-minimo'}`} aria-hidden>{mal ? '✗' : hecha ? '✓' : '…'}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-neutral-900">{i.datos?.titulo ?? i.titulo ?? i.item_id}</span>
-              {hecha && <span className="block text-xs text-neutral-500">{hecha} · {i.resultado?.pausada ? 'pausada' : 'revisar estado'}{i.resultado?.vinculada ? ' · vinculada al mismo producto' : ''}</span>}
-              {i.mensaje && <span className={`block text-xs ${mal ? 'text-red-700' : 'text-amber-800'}`}>{i.mensaje}</span>}
+              <span className="block truncate text-texto-fuerte">{i.datos?.titulo ?? i.titulo ?? i.item_id}</span>
+              {hecha && <span className="block text-xs text-texto-tenue">{hecha} · {i.resultado?.pausada ? 'pausada' : 'revisar estado'}{i.resultado?.vinculada ? ' · vinculada al mismo producto' : ''}</span>}
+              {i.mensaje && <span className={`block text-xs ${mal ? 'text-problema-texto' : 'text-atencion-texto-medio'}`}>{i.mensaje}</span>}
             </span>
-            {(hecha || mal) && <Link href={`/publicaciones/${hecha ?? i.item_id}`} target="_blank" className="shrink-0 text-xs font-medium text-sky-700 hover:underline">{hecha ? 'Abrir' : 'Abrir la original'}</Link>}
+            {(hecha || mal) && <Link href={`/publicaciones/${hecha ?? i.item_id}`} target="_blank" className="shrink-0 text-xs font-medium text-info-texto hover:underline">{hecha ? 'Abrir' : 'Abrir la original'}</Link>}
           </li>
         )
       })}
     </ul>
-    <div className="flex justify-end gap-2 border-t border-neutral-100 px-4 py-3">
+    <div className="flex justify-end gap-2 border-t border-linea-suave px-4 py-3">
       <button type="button" onClick={onCerrar} className="btn-secondary !px-3 !py-1.5">Cerrar</button>
       {listas.length > 0 && <button type="button" data-uso="duplicar_ver_copias" disabled={!terminado} onClick={() => onVerCopias(listas.map(i => i.resultado!.nuevo!))} className="btn-primary text-sm disabled:opacity-50">
         Revisar {plural(listas.length, 'copia', 'copias')} →</button>}

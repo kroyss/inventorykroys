@@ -33,7 +33,7 @@ const fechaCorta = (f: string) => {
  *  "Ver anteriores"; si no hay nuevas, se ven todas. */
 export function ListaNovedades({ items, onIr }: { items: Novedad[]; onIr?: () => void }) {
   const [anteriores, setAnteriores] = useState(false)
-  if (!items.length) return <p className="px-4 py-6 text-sm text-neutral-500 text-center">Todavía no hay novedades.</p>
+  if (!items.length) return <p className="px-4 py-6 text-sm text-texto-tenue text-center">Todavía no hay novedades.</p>
   const nuevas = items.filter(n => n.nueva)
   const vistas = items.filter(n => !n.nueva)
   const plegar = nuevas.length > 0 && vistas.length > 0
@@ -42,11 +42,11 @@ export function ListaNovedades({ items, onIr }: { items: Novedad[]; onIr?: () =>
     {plegar && (
       <>
         <button type="button" onClick={() => setAnteriores(a => !a)}
-          className="w-full flex items-center gap-1.5 px-4 py-2 border-t border-neutral-100 text-xs text-neutral-500 hover:bg-neutral-50">
+          className="w-full flex items-center gap-1.5 px-4 py-2 border-t border-linea-suave text-xs text-texto-tenue hover:bg-suave">
           <span className={`transition-transform ${anteriores ? 'rotate-90' : ''}`}>▶</span>
           {anteriores ? 'Ocultar anteriores' : `Ver anteriores (${vistas.length})`}
         </button>
-        {anteriores && <div className="border-t border-neutral-100"><Filas items={vistas} onIr={onIr} /></div>}
+        {anteriores && <div className="border-t border-linea-suave"><Filas items={vistas} onIr={onIr} /></div>}
       </>
     )}
   </>
@@ -54,16 +54,16 @@ export function ListaNovedades({ items, onIr }: { items: Novedad[]; onIr?: () =>
 
 function Filas({ items, onIr }: { items: Novedad[]; onIr?: () => void }) {
   return (
-    <ul className="divide-y divide-neutral-100">
+    <ul className="divide-y divide-linea-suave">
       {items.map(n => (
         <li key={n.id} className="px-4 py-3">
-          <div className="flex items-center gap-2 text-xs text-neutral-500">
-            <span>{fechaCorta(n.fecha)}</span><span>·</span><span className="font-medium text-neutral-700">{n.titulo}</span>
-            {n.nueva && <span className="ml-auto rounded-full bg-lime-100 text-lime-800 px-1.5 py-px text-[10px] font-medium">Nuevo</span>}
+          <div className="flex items-center gap-2 text-xs text-texto-tenue">
+            <span>{fechaCorta(n.fecha)}</span><span>·</span><span className="font-medium text-texto-medio">{n.titulo}</span>
+            {n.nueva && <span className="ml-auto rounded-full bg-marca-fondo-fuerte text-marca-texto-medio px-1.5 py-px text-[10px] font-medium">Nuevo</span>}
           </div>
-          <p className="mt-1 text-sm text-neutral-800 leading-snug">{n.texto}</p>
+          <p className="mt-1 text-sm text-texto leading-snug">{n.texto}</p>
           {n.enlace && (
-            <Link href={n.enlace} onClick={onIr} className="mt-1 inline-block text-xs font-medium text-lime-800 hover:underline">Ver →</Link>
+            <Link href={n.enlace} onClick={onIr} className="mt-1 inline-block text-xs font-medium text-marca-texto-medio hover:underline">Ver →</Link>
           )}
         </li>
       ))}
@@ -115,18 +115,18 @@ export default function NovedadesNav() {
   return (
     <div ref={caja} className="relative hidden md:block shrink-0">
       <button type="button" onClick={() => (abierto ? cerrar() : setAbierto(true))} data-uso="avisos_campana" aria-haspopup="dialog" aria-expanded={abierto} title={titulo}
-        className={`relative flex items-center rounded-full p-1.5 transition-colors ${abierto ? 'bg-neutral-100 text-neutral-900' : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'}`}>
+        className={`relative flex items-center rounded-full p-1.5 transition-colors ${abierto ? 'bg-relleno text-texto-fuerte' : 'text-texto-tenue hover:bg-relleno hover:text-texto'}`}>
         <Campana />
-        {(pendiente || nuevas > 0) && <span className={`absolute top-1 right-1 w-2 h-2 rounded-full ring-2 ring-white ${pendiente ? 'bg-red-500' : 'bg-lime-500'}`} />}
+        {(pendiente || nuevas > 0) && <span className={`absolute top-1 right-1 w-2 h-2 rounded-full ring-2 ring-tarjeta ${pendiente ? 'bg-problema-vivo' : 'bg-marca-vivo'}`} />}
         <span className="sr-only">{titulo}</span>
       </button>
       {abierto && (
         <div role="dialog" aria-label="Avisos y novedades"
-          className="absolute right-0 top-full mt-1.5 w-80 bg-white border border-neutral-200 rounded-xl shadow-lg z-30 overflow-hidden">
+          className="absolute right-0 top-full mt-1.5 w-80 bg-tarjeta border border-linea rounded-xl shadow-lg z-30 overflow-hidden">
           <div className="max-h-[60vh] overflow-y-auto">
             <TuCuenta avisos={avisos} onIr={cerrar} />
             <TituloSeccion>Novedades</TituloSeccion>
-            {datos ? <ListaNovedades items={datos.items} onIr={cerrar} /> : <p className="px-4 py-6 text-sm text-neutral-400">Cargando…</p>}
+            {datos ? <ListaNovedades items={datos.items} onIr={cerrar} /> : <p className="px-4 py-6 text-sm text-texto-apagado">Cargando…</p>}
           </div>
           <PieDudas avisos={avisos} />
         </div>

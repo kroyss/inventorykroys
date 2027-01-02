@@ -18,8 +18,8 @@ export function AvisoNuevasML() {
   const r = useResumen()
   if (!r?.nuevas) return null
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-      <span className="text-sky-900"><b>{r.nuevas} publicaci{r.nuevas === 1 ? 'ón nueva' : 'ones nuevas'}</b> en MercadoLibre sin producto en el inventario.</span>
+    <div className="flex flex-col gap-2 rounded-xl border border-info-linea bg-info-fondo px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+      <span className="text-info-texto-fuerte"><b>{r.nuevas} publicaci{r.nuevas === 1 ? 'ón nueva' : 'ones nuevas'}</b> en MercadoLibre sin producto en el inventario.</span>
       <Link href="/vincular-ml?vista=nuevas" className="btn-primary shrink-0 text-center text-xs">Vincular o crear</Link>
     </div>
   )

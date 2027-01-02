@@ -49,7 +49,7 @@ function Avance({ p }: { p: Progreso }) {
   return (
     <span className="flex flex-wrap gap-x-2 gap-y-0.5">
       {p.cuentas.map(c => (
-        <span key={c.id} className={`inline-flex items-center gap-1 ${c.estado === 'ok' ? 'text-emerald-700' : c.estado === 'error' ? 'text-red-600' : c.estado === 'corriendo' ? 'text-sky-700' : 'text-neutral-400'}`}>
+        <span key={c.id} className={`inline-flex items-center gap-1 ${c.estado === 'ok' ? 'text-bien-texto' : c.estado === 'error' ? 'text-problema-texto-suave' : c.estado === 'corriendo' ? 'text-info-texto' : 'text-texto-apagado'}`}>
           {c.estado === 'corriendo' ? <IconoActualizar girando className="h-3 w-3" /> : c.estado === 'ok' ? '✓' : c.estado === 'error' ? '!' : '·'}
           {c.nombre}
         </span>
@@ -208,20 +208,20 @@ export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
     <div ref={caja} className="relative flex shrink-0 items-center">
       <button type="button" onClick={abrir} aria-haspopup="dialog" aria-expanded={abierto}
         title={algunoCorre ? 'Actualizando…' : atrasado ? 'Actualizar: hay datos viejos' : 'Actualizar: todo al día'}
-        className={`relative flex items-center gap-1 rounded-full p-1.5 transition-colors ${abierto ? 'bg-neutral-100 text-neutral-900' : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'}`}>
+        className={`relative flex items-center gap-1 rounded-full p-1.5 transition-colors ${abierto ? 'bg-relleno text-texto-fuerte' : 'text-texto-tenue hover:bg-relleno hover:text-texto'}`}>
         <IconoActualizar girando={algunoCorre} />
-        {!algunoCorre && <span className={`absolute top-1 right-1 h-2 w-2 rounded-full ring-2 ring-white ${atrasado ? 'bg-amber-400' : 'bg-emerald-500'}`} />}
+        {!algunoCorre && <span className={`absolute top-1 right-1 h-2 w-2 rounded-full ring-2 ring-tarjeta ${atrasado ? 'bg-atencion-solido-apagado' : 'bg-bien-vivo'}`} />}
         <span className="sr-only">Actualizar</span>
       </button>
       {/* 05-12 (el dueño): sin la pastilla «Nuevo» (ya tiene su punto de estado: verde al día, ámbar con datos viejos). */}
       {abierto && (
         <div role="dialog" aria-label="Actualizar"
-          className="fixed inset-x-3 top-16 z-30 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-lg md:absolute md:inset-x-auto md:right-0 md:top-full md:mt-1.5 md:w-[24rem]">
-          <div className="flex items-center gap-2 border-b border-neutral-100 px-4 py-2.5">
-            <IconoActualizar className="h-4 w-4 text-neutral-500" girando={algunoCorre} />
+          className="fixed inset-x-3 top-16 z-30 overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-lg md:absolute md:inset-x-auto md:right-0 md:top-full md:mt-1.5 md:w-[24rem]">
+          <div className="flex items-center gap-2 border-b border-linea-suave px-4 py-2.5">
+            <IconoActualizar className="h-4 w-4 text-texto-tenue" girando={algunoCorre} />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-neutral-800">Actualizar</p>
-              <p className="text-[11px] leading-tight text-neutral-400">Casi todo se actualiza solo; aquí lo traes ya</p>
+              <p className="text-sm font-semibold text-texto">Actualizar</p>
+              <p className="text-[11px] leading-tight text-texto-apagado">Casi todo se actualiza solo; aquí lo traes ya</p>
             </div>
             <button type="button" onClick={todo} disabled={!pendientesTodo.length}
               title={pendientesTodo.length ? 'Trae solo lo que no está al día' : 'Todo está al día'}
@@ -229,7 +229,7 @@ export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
               {pendientesTodo.length ? 'Actualizar todo' : 'Todo al día'}
             </button>
           </div>
-          <ul className="divide-y divide-neutral-100">
+          <ul className="divide-y divide-linea-suave">
             {estado.map(e => {
               const d = def(e.grupo)
               const l = lineas[e.grupo]
@@ -242,23 +242,23 @@ export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
               return (
                 <li key={e.grupo} className="flex items-start gap-3 px-4 py-2.5">
                   <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                    corre ? 'text-sky-600' : l?.estado === 'error' ? 'bg-red-50 text-red-600' : atras ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'}`}>
+                    corre ? 'text-info-texto-suave' : l?.estado === 'error' ? 'bg-problema-fondo text-problema-texto-suave' : atras ? 'bg-atencion-fondo text-atencion-texto-suave' : 'bg-bien-fondo text-bien-texto-suave'}`}>
                     {corre ? <IconoActualizar girando className="h-3.5 w-3.5" /> : l?.estado === 'error' ? '!' : atras ? '!' : '✓'}
                   </span>
                   <div className="min-w-0 flex-1" title={d.detalle}>
-                    <p className="text-sm text-neutral-800">{d.nombre}</p>
-                    <div className={`text-xs ${l?.estado === 'error' ? 'text-red-600' : 'text-neutral-500'}`}>
+                    <p className="text-sm text-texto">{d.nombre}</p>
+                    <div className={`text-xs ${l?.estado === 'error' ? 'text-problema-texto-suave' : 'text-texto-tenue'}`}>
                       {corre
                         ? (e.grupo === 'pagosme' && e.sinPC ? 'Esperando a tu PC: abre el programa de Pagos ME' : e.grupo === 'pagosme' ? 'La PC de Pagos ME lo está trayendo (1 a 3 min)…'
                           : prog && enCurso(prog) && prog.cuentas.length > 1 ? <Avance p={prog} /> : 'Actualizando…')
                         : l?.estado === 'error' ? l.msg
-                        : l?.estado === 'aldia' ? <span className="text-neutral-600">{l.msg}</span>
-                        : <>{hace(e.at)}{l?.estado === 'ok' && <span className="text-emerald-600"> · listo</span>}</>}
+                        : l?.estado === 'aldia' ? <span className="text-texto-suave">{l.msg}</span>
+                        : <>{hace(e.at)}{l?.estado === 'ok' && <span className="text-bien-texto-suave"> · listo</span>}</>}
                     </div>
                   </div>
                   {puede && (
                     <button type="button" onClick={() => correr(e.grupo, true)} title={`Actualizar solo ${d.nombre.toLowerCase()}`}
-                      className="mt-0.5 rounded-full p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-800">
+                      className="mt-0.5 rounded-full p-1 text-texto-apagado transition-colors hover:bg-relleno hover:text-texto">
                       <IconoActualizar className="h-4 w-4" />
                       <span className="sr-only">Actualizar {d.nombre}</span>
                     </button>
@@ -267,7 +267,7 @@ export default function ActualizarCentral({ grupos }: { grupos: Grupo[] }) {
               )
             })}
           </ul>
-          {algunoCorre && <p className="border-t border-neutral-100 bg-neutral-50 px-4 py-2 text-[11px] text-neutral-500">Puedes cerrar esto y seguir trabajando: las pantallas se ponen al día solas al terminar.</p>}
+          {algunoCorre && <p className="border-t border-linea-suave bg-suave px-4 py-2 text-[11px] text-texto-tenue">Puedes cerrar esto y seguir trabajando: las pantallas se ponen al día solas al terminar.</p>}
         </div>
       )}
     </div>

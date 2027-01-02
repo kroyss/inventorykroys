@@ -40,7 +40,7 @@ const leerPagoVisto = () => { try { return localStorage.getItem(PAGO_KEY) } catc
 const ddmm = (f: string) => f.slice(0, 10).split('-').reverse().slice(0, 2).join('/')
 /** Ícono del estado del pago (círculo de color con trazo): reloj = en revisión, check = aprobado, X = no aprobado. */
 function IconoPago({ estado }: { estado: Pago['estado'] }) {
-  const fondo = estado === 'aprobado' ? 'bg-lime-500 text-white' : estado === 'rechazado' ? 'bg-red-500 text-white' : 'bg-amber-100 text-amber-700'
+  const fondo = estado === 'aprobado' ? 'bg-marca-vivo text-sobre-color' : estado === 'rechazado' ? 'bg-problema-vivo text-sobre-color' : 'bg-atencion-fondo-fuerte text-atencion-texto'
   return (
     <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${fondo}`} aria-hidden="true">
       <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -75,7 +75,7 @@ const ICONOS_TEXTO: Record<string, ReactNode> = {
 }
 function IconoTexto({ de }: { de: string }) {
   return (
-    <span className="mx-0.5 inline-grid h-5 w-5 place-items-center rounded-md bg-white align-[-4px] text-neutral-700 ring-1 ring-neutral-200">
+    <span className="mx-0.5 inline-grid h-5 w-5 place-items-center rounded-md bg-tarjeta align-[-4px] text-texto-medio ring-1 ring-linea">
       <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONOS_TEXTO[de]}</svg>
     </span>
   )
@@ -107,24 +107,24 @@ function PestanaAprendizaje({ ruta, datos, cerrar }: {
   return (
     <div className="space-y-3">
       {cap ? (
-        <div className="rounded-xl border border-neutral-200 p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">Para esta pantalla</p>
-          <Link href={cap.href} onClick={cerrar} className="mt-1 flex items-center justify-between gap-2 font-semibold text-neutral-900 hover:underline">
-            <span>{cap.titulo}</span><span aria-hidden className="text-neutral-400">→</span>
+        <div className="rounded-xl border border-linea p-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-texto-tenue">Para esta pantalla</p>
+          <Link href={cap.href} onClick={cerrar} className="mt-1 flex items-center justify-between gap-2 font-semibold text-texto-fuerte hover:underline">
+            <span>{cap.titulo}</span><span aria-hidden className="text-texto-apagado">→</span>
           </Link>
-          <p className="text-xs text-neutral-500">{cap.manual}: cómo se usa esta pantalla, paso a paso.</p>
+          <p className="text-xs text-texto-tenue">{cap.manual}: cómo se usa esta pantalla, paso a paso.</p>
         </div>
       ) : (
-        <p className="text-neutral-600">Los manuales del sistema, con capturas y videos cortos, están en Aprendizaje.</p>
+        <p className="text-texto-suave">Los manuales del sistema, con capturas y videos cortos, están en Aprendizaje.</p>
       )}
       {pendientes && (
-        <p className="text-xs text-neutral-600">Primeros pasos: <b className="num">{datos!.hechos} de {datos!.total}</b> hechos.</p>
+        <p className="text-xs text-texto-suave">Primeros pasos: <b className="num">{datos!.hechos} de {datos!.total}</b> hechos.</p>
       )}
       {datos && !datos.exento && datos.nuevos > 0 && (
-        <p className="text-xs text-lime-800">Hay {datos.nuevos === 1 ? 'un video nuevo' : `${datos.nuevos} videos nuevos`} en Aprendizaje.</p>
+        <p className="text-xs text-marca-texto-medio">Hay {datos.nuevos === 1 ? 'un video nuevo' : `${datos.nuevos} videos nuevos`} en Aprendizaje.</p>
       )}
       <Link href="/aprendizaje" onClick={cerrar}
-        className="flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 py-3 text-sm font-semibold text-white hover:bg-neutral-800">
+        className="flex items-center justify-center gap-2 rounded-xl bg-principal px-4 py-3 text-sm font-semibold text-sobre-principal hover:bg-principal-fuerte">
         {libro} Aprendizaje
       </Link>
     </div>
@@ -314,19 +314,19 @@ export default function BurbujaAyuda() {
     <div className="space-y-2">
       <textarea value={texto} onChange={e => setTexto(e.target.value)} onPaste={pegar} rows={casoId ? 2 : 5}
         placeholder={casoId ? 'Escribe tu respuesta… (Ctrl+V pega una captura)' : 'Cuéntanos qué pasó: qué hiciste y qué esperabas. Puedes pegar una captura con Ctrl+V.'}
-        className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-lime-600 focus:ring-2 focus:ring-lime-400/40" />
+        className="w-full rounded-lg border border-linea-control px-3 py-2 text-base sm:text-sm focus:outline-none focus:border-marca-solido focus:ring-2 focus:ring-marca-linea-fuerte/40" />
       {archivos.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {archivos.map((a, i) => (
-            <span key={i} className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-700">
+            <span key={i} className="inline-flex items-center gap-1 rounded-full bg-relleno px-2 py-0.5 text-xs text-texto-medio">
               📎 {a.name || 'captura'}
-              <button onClick={() => setArchivos(x => x.filter((_, j) => j !== i))} className="text-neutral-400 hover:text-neutral-800" aria-label="Quitar">✕</button>
+              <button onClick={() => setArchivos(x => x.filter((_, j) => j !== i))} className="text-texto-apagado hover:text-texto" aria-label="Quitar">✕</button>
             </span>
           ))}
         </div>
       )}
       <div className="flex items-center justify-between gap-2">
-        <label className={`text-xs text-neutral-600 ${archivos.length >= MAX_ADJUNTOS ? 'opacity-40' : 'cursor-pointer hover:text-neutral-900'}`}>
+        <label className={`text-xs text-texto-suave ${archivos.length >= MAX_ADJUNTOS ? 'opacity-40' : 'cursor-pointer hover:text-texto-fuerte'}`}>
           📎 Adjuntar captura ({archivos.length}/{MAX_ADJUNTOS})
           <input type="file" accept={TIPOS.join(',')} multiple className="hidden" disabled={archivos.length >= MAX_ADJUNTOS}
             onChange={e => { agregar([...(e.target.files ?? [])]); e.target.value = '' }} />
@@ -387,22 +387,22 @@ export default function BurbujaAyuda() {
     <>
       {abierta && (
         <div role="dialog" aria-label="Ayuda"
-          className="fixed z-[70] right-3 left-3 sm:left-auto top-16 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:bottom-auto sm:w-[24rem] sm:h-[min(78vh,38rem)] flex flex-col rounded-2xl border border-neutral-200 bg-white shadow-2xl overflow-hidden">
-          <div className="bg-neutral-900 text-white px-4 pt-3">
+          className="fixed z-[70] right-3 left-3 sm:left-auto top-16 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] sm:bottom-auto sm:w-[24rem] sm:h-[min(78vh,38rem)] flex flex-col rounded-2xl border border-linea bg-tarjeta shadow-2xl overflow-hidden">
+          <div className="bg-oscuro text-sobre-oscuro px-4 pt-3">
             <div className="flex items-center justify-between">
               <p className="font-semibold">¿En qué te ayudo?</p>
               {pestana === 'preguntar' && turnos.length > 0 && (
-                <button onClick={() => { setTurnos([]); setError(null) }} className="ml-auto mr-3 text-xs text-neutral-300 hover:text-white">↺ Empezar de nuevo</button>
+                <button onClick={() => { setTurnos([]); setError(null) }} className="ml-auto mr-3 text-xs text-sobre-oscuro-suave hover:text-sobre-oscuro">↺ Empezar de nuevo</button>
               )}
-              <button onClick={() => setAbierta(false)} className="text-neutral-400 hover:text-white text-lg leading-none" aria-label="Cerrar">✕</button>
+              <button onClick={() => setAbierta(false)} className="text-sobre-oscuro-tenue hover:text-sobre-oscuro text-lg leading-none" aria-label="Cerrar">✕</button>
             </div>
             <div className="mt-2 flex gap-1">
               {([['soporte', 'Soporte'], ['preguntar', 'Preguntar'], ['aprendizaje', 'Aprendizaje']] as const).map(([k, t]) => (
                 <button key={k} onClick={() => { setPestana(k); setError(null) }}
-                  className={`px-3 py-1.5 text-sm border-b-2 ${pestana === k ? 'border-lime-400 text-white font-semibold' : 'border-transparent text-neutral-400 hover:text-neutral-200'}`}>
+                  className={`px-3 py-1.5 text-sm border-b-2 ${pestana === k ? 'border-sobre-oscuro-marca text-sobre-oscuro font-semibold' : 'border-transparent text-sobre-oscuro-tenue hover:text-sobre-oscuro-medio'}`}>
                   {k === 'soporte' && dueno ? `Tickets${pendDueno ? ` (${pendDueno})` : ''}` : t}
-                  {k === 'soporte' && (nuevos > 0 || (dueno && pendDueno > 0)) && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-red-500 align-middle" />}
-                  {k === 'aprendizaje' && aprendizaje && !aprendizaje.exento && aprendizaje.nuevos > 0 && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-lime-400 align-middle" />}
+                  {k === 'soporte' && (nuevos > 0 || (dueno && pendDueno > 0)) && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-problema-vivo align-middle" />}
+                  {k === 'aprendizaje' && aprendizaje && !aprendizaje.exento && aprendizaje.nuevos > 0 && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-sobre-oscuro-marca align-middle" />}
                 </button>
               ))}
             </div>
@@ -412,104 +412,104 @@ export default function BurbujaAyuda() {
             {pestana === 'aprendizaje' ? <PestanaAprendizaje ruta={ruta} datos={aprendizaje} cerrar={() => setAbierta(false)} />
             : pestana === 'preguntar' ? <>
               {turnos.length === 0 && (
-                <p className="text-neutral-600">Pregúntame cómo se hace algo en el sistema. Te respondo con el manual y, si hay un video que lo explica, te lo dejo.</p>
+                <p className="text-texto-suave">Pregúntame cómo se hace algo en el sistema. Te respondo con el manual y, si hay un video que lo explica, te lo dejo.</p>
               )}
               {turnos.map((t, i) => (
                 <div key={i} className="space-y-1.5">
-                  <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-neutral-900 px-3 py-1.5 text-white">{t.pregunta}</p>
-                  <div className="max-w-[92%] rounded-2xl rounded-bl-sm bg-neutral-100 px-3 py-2 space-y-1 text-neutral-800">
+                  <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-principal px-3 py-1.5 text-sobre-principal">{t.pregunta}</p>
+                  <div className="max-w-[92%] rounded-2xl rounded-bl-sm bg-relleno px-3 py-2 space-y-1 text-texto">
                     <Texto t={t.respuesta} />
                     {t.video && (
-                      <a href={`/aprendizaje/manual/automatizaciones?video=${t.video.id}`} className="mt-1.5 flex items-center gap-1.5 rounded-lg bg-white px-2 py-1.5 text-xs font-medium text-neutral-800 border border-neutral-200 hover:border-lime-400">
+                      <a href={`/aprendizaje/manual/automatizaciones?video=${t.video.id}`} className="mt-1.5 flex items-center gap-1.5 rounded-lg bg-tarjeta px-2 py-1.5 text-xs font-medium text-texto border border-linea hover:border-marca-linea-fuerte">
                         ▶ Video: {t.video.titulo}
                       </a>
                     )}
                     {!t.sabe && (
-                      <button onClick={() => aSoporte(t.pregunta)} className="mt-1 text-xs font-medium text-lime-700 underline underline-offset-2">Escribir a Soporte</button>
+                      <button onClick={() => aSoporte(t.pregunta)} className="mt-1 text-xs font-medium text-marca-texto underline underline-offset-2">Escribir a Soporte</button>
                     )}
                   </div>
                   {t.ia && t.id && (
-                    <div className="flex items-center gap-2 pl-1 text-xs text-neutral-400">
+                    <div className="flex items-center gap-2 pl-1 text-xs text-texto-apagado">
                       {t.util ? <span>{t.util === 1 ? '¡Gracias!' : 'Gracias, lo revisamos.'}</span> : <>
                         ¿Te sirvió?
-                        <button onClick={() => votar(i, 1)} className="hover:text-neutral-800" aria-label="Sí">👍</button>
-                        <button onClick={() => votar(i, -1)} className="hover:text-neutral-800" aria-label="No">👎</button>
+                        <button onClick={() => votar(i, 1)} className="hover:text-texto" aria-label="Sí">👍</button>
+                        <button onClick={() => votar(i, -1)} className="hover:text-texto" aria-label="No">👎</button>
                       </>}
                     </div>
                   )}
                 </div>
               ))}
-              {pensando && <p className="w-fit rounded-2xl bg-neutral-100 px-3 py-2 text-neutral-500">Buscando en el manual…</p>}
+              {pensando && <p className="w-fit rounded-2xl bg-relleno px-3 py-2 text-texto-tenue">Buscando en el manual…</p>}
               {sugerencias.length > 0 && (
                 <div className="space-y-1.5 pt-1">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-neutral-400">{turnos.length ? 'Otras preguntas frecuentes' : 'Preguntas frecuentes de esta pantalla'}</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-texto-apagado">{turnos.length ? 'Otras preguntas frecuentes' : 'Preguntas frecuentes de esta pantalla'}</p>
                   {sugerencias.map(s => (
                     <button key={s.pregunta} onClick={() => usarSugerencia(s)}
-                      className={`block w-full text-left rounded-lg border border-neutral-200 px-3 py-1.5 hover:border-lime-400 hover:bg-lime-50 ${turnos.some(t => t.pregunta === s.pregunta) ? 'text-neutral-400' : 'text-neutral-700'}`}>
+                      className={`block w-full text-left rounded-lg border border-linea px-3 py-1.5 hover:border-marca-linea-fuerte hover:bg-marca-fondo ${turnos.some(t => t.pregunta === s.pregunta) ? 'text-texto-apagado' : 'text-texto-medio'}`}>
                       {s.pregunta}
                     </button>
                   ))}
                 </div>
               )}
-              {error && <p className="text-red-600 text-xs">{error}</p>}
+              {error && <p className="text-problema-texto-suave text-xs">{error}</p>}
             </> : caso ? <>
               <div className="flex items-center justify-between gap-2">
-                <button onClick={() => setCasoAbierto(null)} className="py-1 text-xs text-neutral-500 hover:text-neutral-800">← Mis casos</button>
+                <button onClick={() => setCasoAbierto(null)} className="py-1 text-xs text-texto-tenue hover:text-texto">← Mis casos</button>
                 {caso.estado === 'respondido' && (
-                  <button onClick={() => resolver(caso.id)} className="rounded-full border border-lime-300 bg-lime-50 px-2.5 py-1 text-xs font-medium text-lime-800 hover:bg-lime-100">✓ Ya se resolvió</button>
+                  <button onClick={() => resolver(caso.id)} className="rounded-full border border-marca-linea-media bg-marca-fondo px-2.5 py-1 text-xs font-medium text-marca-texto-medio hover:bg-marca-fondo-fuerte">✓ Ya se resolvió</button>
                 )}
               </div>
-              <p className="text-xs text-neutral-500">Caso #{caso.id} · {caso.estado === 'resuelto' ? 'resuelto' : caso.estado === 'respondido' ? 'respondido' : 'esperando respuesta'}</p>
+              <p className="text-xs text-texto-tenue">Caso #{caso.id} · {caso.estado === 'resuelto' ? 'resuelto' : caso.estado === 'respondido' ? 'respondido' : 'esperando respuesta'}</p>
               {caso.mensajes.map(m => (
                 <div key={m.id} className={m.autor === 'cliente' ? 'ml-auto max-w-[88%]' : 'max-w-[92%]'}>
-                  <div className={`rounded-2xl px-3 py-2 space-y-1 ${m.autor === 'cliente' ? 'rounded-br-sm bg-neutral-900 text-white' : 'rounded-bl-sm bg-lime-50 border border-lime-200 text-neutral-800'}`}>
-                    {m.autor === 'soporte' && <p className="text-[11px] font-semibold text-lime-800">Soporte</p>}
+                  <div className={`rounded-2xl px-3 py-2 space-y-1 ${m.autor === 'cliente' ? 'rounded-br-sm bg-principal text-sobre-principal' : 'rounded-bl-sm bg-marca-fondo border border-marca-linea text-texto'}`}>
+                    {m.autor === 'soporte' && <p className="text-[11px] font-semibold text-marca-texto-medio">Soporte</p>}
                     {m.texto && <Texto t={m.texto} />}
                     {m.adjuntos.map(a => <AdjuntoSoporte key={a} casoId={caso.id} archivo={a} oscuro={m.autor === 'cliente'} />)}
                   </div>
-                  <p className={`mt-0.5 text-[11px] text-neutral-400 ${m.autor === 'cliente' ? 'text-right' : ''}`}>{hora(m.created_at)}</p>
+                  <p className={`mt-0.5 text-[11px] text-texto-apagado ${m.autor === 'cliente' ? 'text-right' : ''}`}>{hora(m.created_at)}</p>
                 </div>
               ))}
               {caso.estado === 'resuelto'
-                ? <p className="text-xs text-neutral-500">Este caso está resuelto. Si vuelve a pasar, escríbenos aquí mismo y se reabre.</p>
-                : caso.estado === 'abierto' && <p className="text-xs text-neutral-500">{HORARIO}</p>}
+                ? <p className="text-xs text-texto-tenue">Este caso está resuelto. Si vuelve a pasar, escríbenos aquí mismo y se reabre.</p>
+                : caso.estado === 'abierto' && <p className="text-xs text-texto-tenue">{HORARIO}</p>}
               {/* 27-11: la respuesta queda fija abajo, como un chat (en el celular no hay que bajar para escribir). */}
-              <div className="sticky -bottom-3 -mx-4 -mb-3 space-y-2 border-t border-neutral-100 bg-white px-4 py-3">
+              <div className="sticky -bottom-3 -mx-4 -mb-3 space-y-2 border-t border-linea-suave bg-tarjeta px-4 py-3">
                 {formulario(caso.id)}
-                {error && <p className="text-red-600 text-xs">{error}</p>}
+                {error && <p className="text-problema-texto-suave text-xs">{error}</p>}
               </div>
             </> : escribiendo || (casos && casos.length === 0 && !dueno) ? <>
-              {casos && casos.length > 0 && <button onClick={() => setEscribiendo(false)} className="py-1 text-xs text-neutral-500 hover:text-neutral-800">← Mis casos</button>}
-              <p className="font-medium text-neutral-800">Escribir a Soporte</p>
-              <p className="text-xs text-neutral-500">{HORARIO} Junto con tu mensaje nos llega en qué pantalla estás, para ayudarte más rápido.</p>
+              {casos && casos.length > 0 && <button onClick={() => setEscribiendo(false)} className="py-1 text-xs text-texto-tenue hover:text-texto">← Mis casos</button>}
+              <p className="font-medium text-texto">Escribir a Soporte</p>
+              <p className="text-xs text-texto-tenue">{HORARIO} Junto con tu mensaje nos llega en qué pantalla estás, para ayudarte más rápido.</p>
               {formulario()}
-              {error && <p className="text-red-600 text-xs">{error}</p>}
+              {error && <p className="text-problema-texto-suave text-xs">{error}</p>}
             </> : dueno ? <>
               {/* Dueño de la plataforma (27-11): pagos por aprobar y tickets de clientes; él no le escribe a soporte. */}
               {dueno.pagos > 0 && !ticketCli && <section className="space-y-1.5">
-                <p className="font-medium text-neutral-800">Pagos por aprobar <span className="ml-1 text-xs font-semibold text-red-600">· {dueno.pagos}</span></p>
+                <p className="font-medium text-texto">Pagos por aprobar <span className="ml-1 text-xs font-semibold text-problema-texto-suave">· {dueno.pagos}</span></p>
                 <CobrosPanel modo="pendientes" compacto onCambio={() => cargarCasos()} />
               </section>}
               <TicketsClientes key={ticketCli ?? 0} inicial={ticketCli} onCambio={() => cargarCasos()} />
             </> : <>
               <div className="flex items-center justify-between">
-                <p className="font-medium text-neutral-800">Mis casos</p>
+                <p className="font-medium text-texto">Mis casos</p>
                 <button onClick={() => { setEscribiendo(true); setError(null) }} className="btn-primary text-xs">+ Escribir</button>
               </div>
-              {!casos && <p className="text-neutral-500">Cargando…</p>}
+              {!casos && <p className="text-texto-tenue">Cargando…</p>}
               {casos?.map(c => {
                 const ult = c.mensajes[c.mensajes.length - 1]
                 return (
                   <button key={c.id} onClick={() => setCasoAbierto(c.id)}
-                    className="block w-full text-left rounded-lg border border-neutral-200 px-3 py-2 hover:border-lime-400">
-                    <span className="flex items-center justify-between gap-2 text-xs text-neutral-500">
+                    className="block w-full text-left rounded-lg border border-linea px-3 py-2 hover:border-marca-linea-fuerte">
+                    <span className="flex items-center justify-between gap-2 text-xs text-texto-tenue">
                       <span>#{c.id} · {hora(c.updated_at)}</span>
-                      <span className={c.nuevo ? 'font-semibold text-red-600' : c.estado === 'resuelto' ? 'text-neutral-400' : c.estado === 'respondido' ? 'text-lime-700' : ''}>
+                      <span className={c.nuevo ? 'font-semibold text-problema-texto-suave' : c.estado === 'resuelto' ? 'text-texto-apagado' : c.estado === 'respondido' ? 'text-marca-texto' : ''}>
                         {c.nuevo ? '● respuesta nueva' : c.estado === 'resuelto' ? 'resuelto' : c.estado === 'respondido' ? 'respondido' : 'esperando respuesta'}
                       </span>
                     </span>
-                    <span className="mt-0.5 block truncate text-neutral-800">{c.mensajes[0]?.texto || 'Captura'}</span>
-                    {ult?.autor === 'soporte' && <span className="block truncate text-xs text-neutral-500">Soporte: {ult.texto}</span>}
+                    <span className="mt-0.5 block truncate text-texto">{c.mensajes[0]?.texto || 'Captura'}</span>
+                    {ult?.autor === 'soporte' && <span className="block truncate text-xs text-texto-tenue">Soporte: {ult.texto}</span>}
                   </button>
                 )
               })}
@@ -518,15 +518,15 @@ export default function BurbujaAyuda() {
           </div>
 
           {pestana === 'preguntar' && (
-            <div className="border-t border-neutral-100 p-3 space-y-1.5">
+            <div className="border-t border-linea-suave p-3 space-y-1.5">
               <div className="flex gap-2">
                 <input value={pregunta} onChange={e => setPregunta(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') preguntar() }}
                   maxLength={800} placeholder="Escribe tu pregunta…" disabled={pensando}
-                  className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm focus:outline-none focus:border-lime-600 focus:ring-2 focus:ring-lime-400/40" />
+                  className="flex-1 rounded-lg border border-linea-control px-3 py-2 text-sm focus:outline-none focus:border-marca-solido focus:ring-2 focus:ring-marca-linea-fuerte/40" />
                 <button onClick={preguntar} disabled={pensando || pregunta.trim().length < 3} className="btn-primary text-sm">Preguntar</button>
               </div>
-              <p className="text-[11px] text-neutral-400">
-                No escribas contraseñas ni datos personales. Puede equivocarse: ¿no se resolvió? <button onClick={() => aSoporte()} className="underline underline-offset-2 hover:text-neutral-700">Escribe a Soporte</button>
+              <p className="text-[11px] text-texto-apagado">
+                No escribas contraseñas ni datos personales. Puede equivocarse: ¿no se resolvió? <button onClick={() => aSoporte()} className="underline underline-offset-2 hover:text-texto-medio">Escribe a Soporte</button>
               </p>
             </div>
           )}
@@ -536,20 +536,20 @@ export default function BurbujaAyuda() {
       {!abierta && ((hayTicket && estadoTicket) || verPago) && (
         <div className="fixed z-[70] right-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 flex flex-col items-end gap-2 [body:has([data-barra-fija])_&]:hidden">
           {verPago && (
-            <div className={`flex h-9 max-w-[calc(100vw-1.5rem)] items-center rounded-full border bg-white pl-2 pr-1 shadow-lg text-xs ${pagoListo ? (pago?.estado === 'aprobado' ? 'border-lime-300' : 'border-red-300') : 'border-neutral-200'}`}>
+            <div className={`flex h-9 max-w-[calc(100vw-1.5rem)] items-center rounded-full border bg-tarjeta pl-2 pr-1 shadow-lg text-xs ${pagoListo ? (pago?.estado === 'aprobado' ? 'border-marca-linea-media' : 'border-problema-linea-media') : 'border-linea'}`}>
               <a href="/mi-plan" onClick={() => { if (pagoListo) marcarPago() }}
-                className={`flex min-w-0 items-center gap-2 font-medium hover:underline ${pago?.estado === 'aprobado' ? 'text-lime-800' : pago?.estado === 'rechazado' ? 'text-red-700' : 'text-neutral-700'}`}>
+                className={`flex min-w-0 items-center gap-2 font-medium hover:underline ${pago?.estado === 'aprobado' ? 'text-marca-texto-medio' : pago?.estado === 'rechazado' ? 'text-problema-texto' : 'text-texto-medio'}`}>
                 {pago && <IconoPago estado={pago.estado} />}<span className="truncate">{textoPago}</span>
               </a>
               <button onClick={marcarPago} aria-label="Ocultar" title="Ocultar"
-                className="ml-1 grid h-6 w-6 shrink-0 place-items-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700">✕</button>
+                className="ml-1 grid h-6 w-6 shrink-0 place-items-center rounded-full text-texto-apagado hover:bg-relleno hover:text-texto-medio">✕</button>
             </div>
           )}
           {hayTicket && estadoTicket && (
-            <div className={`flex h-9 max-w-[calc(100vw-1.5rem)] items-center rounded-full border bg-white pl-3 pr-1 shadow-lg text-xs ${nuevos > 0 || pendDueno > 0 ? 'border-red-300' : 'border-neutral-200'}`}>
-              <button onClick={abrirTicket} className={`max-w-[16rem] truncate font-medium ${nuevos > 0 || pendDueno > 0 ? 'text-red-600' : 'text-neutral-700'} hover:underline`}>{estadoTicket}</button>
+            <div className={`flex h-9 max-w-[calc(100vw-1.5rem)] items-center rounded-full border bg-tarjeta pl-3 pr-1 shadow-lg text-xs ${nuevos > 0 || pendDueno > 0 ? 'border-problema-linea-media' : 'border-linea'}`}>
+              <button onClick={abrirTicket} className={`max-w-[16rem] truncate font-medium ${nuevos > 0 || pendDueno > 0 ? 'text-problema-texto-suave' : 'text-texto-medio'} hover:underline`}>{estadoTicket}</button>
               <button onClick={ocultarTicket} aria-label="Ocultar" title="Ocultar"
-                className="ml-1 grid h-6 w-6 shrink-0 place-items-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700">✕</button>
+                className="ml-1 grid h-6 w-6 shrink-0 place-items-center rounded-full text-texto-apagado hover:bg-relleno hover:text-texto-medio">✕</button>
             </div>
           )}
         </div>

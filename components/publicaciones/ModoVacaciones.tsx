@@ -20,7 +20,7 @@ interface Full { full: number; pausar: number; conDeposito: number; sinLeer: num
 
 const n0 = (n: number) => n.toLocaleString('es-VE')
 const pubs = (n: number) => `${n0(n)} publicaci${n === 1 ? 'ón' : 'ones'}`
-const CAMPO = 'rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm'
+const CAMPO = 'rounded-lg border border-linea-control bg-tarjeta px-2 py-1.5 text-sm'
 
 async function mandar(cuerpo: object) {
   const r = await fetch('/api/publicaciones/vacaciones', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) }).catch(() => null)
@@ -52,7 +52,7 @@ export default function ModoVacaciones({ onCambio }: { onCambio?: () => void }) 
   const ocupadas = new Set(d?.vacaciones.filter(v => v.estado !== 'terminada').map(v => v.conexion_id))
   const libres = d?.cuentas.filter(c => !ocupadas.has(c.id)) ?? []
   return <>
-    {falla && vivas && <p className="order-first basis-full text-xs text-amber-700">No se pudo actualizar el modo vacaciones; se reintenta solo.</p>}
+    {falla && vivas && <p className="order-first basis-full text-xs text-atencion-texto">No se pudo actualizar el modo vacaciones; se reintenta solo.</p>}
     {d?.vacaciones.map(v => <Aviso key={v.id} v={v} tz={tz} onCambio={cambio} />)}
     {(!d || libres.length > 0) && (
       <button type="button" disabled={!d && !falla} data-uso="vacaciones_abrir" className="btn-secondary !px-3 !py-2 disabled:opacity-60"
@@ -122,58 +122,58 @@ function Empezar({ cuentas, cargado, falla, tz, onReintentar, onCerrar, onCambio
     <Ventana titulo="Modo vacaciones" onCerrar={cerrar}>
       {res ? <>
         <ul className="space-y-1 text-sm">
-          {res.hechas.map(h => <li key={h.cuenta} className="text-emerald-800">✓ {h.cuenta}: pausando {pubs(h.total)}{h.full > 0 && ` · ${n0(h.full)} en Full siguen activas`}{h.sinLeer > 0 && ` · ${n0(h.sinLeer)} sin saber si están en Full: siguen activas`}{h.depositos > 0 && ` · poniendo en 0 tu depósito en ${n0(h.depositos)}`}</li>)}
-          {res.errores.map(e => <li key={e.cuenta} className="text-red-700">✗ {e.cuenta}: {e.error}</li>)}
+          {res.hechas.map(h => <li key={h.cuenta} className="text-bien-texto-medio">✓ {h.cuenta}: pausando {pubs(h.total)}{h.full > 0 && ` · ${n0(h.full)} en Full siguen activas`}{h.sinLeer > 0 && ` · ${n0(h.sinLeer)} sin saber si están en Full: siguen activas`}{h.depositos > 0 && ` · poniendo en 0 tu depósito en ${n0(h.depositos)}`}</li>)}
+          {res.errores.map(e => <li key={e.cuenta} className="text-problema-texto">✗ {e.cuenta}: {e.error}</li>)}
         </ul>
-        {res.hechas.length > 0 && <p className="text-sm text-neutral-600">Puedes seguir trabajando o cerrar: el sistema continúa solo. El avance queda arriba, en Publicaciones.</p>}
+        {res.hechas.length > 0 && <p className="text-sm text-texto-suave">Puedes seguir trabajando o cerrar: el sistema continúa solo. El avance queda arriba, en Publicaciones.</p>}
         <div className="flex justify-end"><button type="button" onClick={cerrar} className="btn-primary text-sm">Listo</button></div>
       </> : !cargado ? (
-        falla ? <div className="space-y-3 text-sm text-neutral-600"><p>No se pudieron cargar tus cuentas.</p><button type="button" onClick={onReintentar} className="btn-secondary !px-3 !py-1.5">Reintentar</button></div>
-          : <div className="h-24 animate-pulse rounded-lg bg-neutral-100" />
+        falla ? <div className="space-y-3 text-sm text-texto-suave"><p>No se pudieron cargar tus cuentas.</p><button type="button" onClick={onReintentar} className="btn-secondary !px-3 !py-1.5">Reintentar</button></div>
+          : <div className="h-24 animate-pulse rounded-lg bg-relleno" />
       ) : <>
-        <p className="text-sm text-neutral-600">{conFull ? 'Pausa tus publicaciones activas y las recuerda.' : 'Pausa todas las publicaciones que están activas ahora y las recuerda.'} Cuando vuelvas se reactivan <b className="font-medium text-neutral-800">solo esas</b>: las que ya tenías pausadas siguen pausadas.</p>
+        <p className="text-sm text-texto-suave">{conFull ? 'Pausa tus publicaciones activas y las recuerda.' : 'Pausa todas las publicaciones que están activas ahora y las recuerda.'} Cuando vuelvas se reactivan <b className="font-medium text-texto">solo esas</b>: las que ya tenías pausadas siguen pausadas.</p>
         <fieldset className="space-y-1.5">
-          <legend className="mb-1 text-sm font-medium text-neutral-800">Cuentas</legend>
+          <legend className="mb-1 text-sm font-medium text-texto">Cuentas</legend>
           {cuentas.map(c => (
-            <label key={c.id} className="flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-neutral-200 px-3 py-2 text-sm hover:bg-neutral-50">
+            <label key={c.id} className="flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-linea px-3 py-2 text-sm hover:bg-suave">
               <input type="checkbox" checked={!fuera.has(c.id)} onChange={() => setFuera(s => { const n = new Set(s); if (n.has(c.id)) n.delete(c.id); else n.add(c.id); return n })} />
               <span className="min-w-0 flex-1 truncate">{c.nickname}</span>
-              <span className="num text-xs text-neutral-500">{n0(c.activas)} activa{c.activas === 1 ? '' : 's'}</span>
-              {c.con_full && !pausarFull && <span className="basis-full pl-6 text-xs text-neutral-500">{textoFull(full[c.id])}</span>}
+              <span className="num text-xs text-texto-tenue">{n0(c.activas)} activa{c.activas === 1 ? '' : 's'}</span>
+              {c.con_full && !pausarFull && <span className="basis-full pl-6 text-xs text-texto-tenue">{textoFull(full[c.id])}</span>}
             </label>
           ))}
         </fieldset>
         {conFull && (
           <fieldset className="space-y-2 text-sm">
-            <legend className="mb-1 font-medium text-neutral-800">¿Qué quieres pausar?</legend>
+            <legend className="mb-1 font-medium text-texto">¿Qué quieres pausar?</legend>
             <label className="flex cursor-pointer items-start gap-2">
               <input type="radio" name="que" className="mt-0.5" checked={!pausarFull} onChange={() => setPausarFull(false)} data-uso="vacaciones_solo_mio" />
-              <span>Solo lo que despacho yo<span className="block text-xs text-neutral-500">Las de Full siguen vendiendo lo que está en Full y tu depósito pasa a 0. Al volver se reactiva y se repone todo como estaba.</span></span>
+              <span>Solo lo que despacho yo<span className="block text-xs text-texto-tenue">Las de Full siguen vendiendo lo que está en Full y tu depósito pasa a 0. Al volver se reactiva y se repone todo como estaba.</span></span>
             </label>
             <label className="flex cursor-pointer items-start gap-2">
               <input type="radio" name="que" className="mt-0.5" checked={pausarFull} onChange={() => setPausarFull(true)} data-uso="vacaciones_pausar_full" />
-              <span>Todo, también las de Full<span className="block text-xs text-neutral-500">Se pausan todas las activas y no se toca ningún stock. Al volver se reactivan las mismas.</span></span>
+              <span>Todo, también las de Full<span className="block text-xs text-texto-tenue">Se pausan todas las activas y no se toca ningún stock. Al volver se reactivan las mismas.</span></span>
             </label>
           </fieldset>
         )}
         <fieldset className="space-y-2 text-sm">
-          <legend className="mb-1 font-medium text-neutral-800">¿Cuándo vuelves?</legend>
+          <legend className="mb-1 font-medium text-texto">¿Cuándo vuelves?</legend>
           <label className="flex cursor-pointer items-center gap-2"><input type="radio" name="regreso" checked={!programar} onChange={() => setProgramar(false)} /> Las reactivo yo, cuando quiera</label>
           <label className="flex cursor-pointer items-center gap-2"><input type="radio" name="regreso" checked={programar} onChange={() => setProgramar(true)} /> Que se reactiven solas en una fecha</label>
-          {programar && <div className="space-y-1 pl-6"><FechaHora valor={regreso} onCambio={setRegreso} tz={tz} /><p className="text-xs text-neutral-500">Puedes volver antes o cambiar la fecha cuando quieras.</p></div>}
+          {programar && <div className="space-y-1 pl-6"><FechaHora valor={regreso} onCambio={setRegreso} tz={tz} /><p className="text-xs text-texto-tenue">Puedes volver antes o cambiar la fecha cuando quieras.</p></div>}
         </fieldset>
         {preguntas > 0 && (
-          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <p className="rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-sm text-atencion-texto-fuerte">
             Tienes {n0(preguntas)} pregunta{preguntas === 1 ? '' : 's'} sin responder. MercadoLibre no deja responder en una publicación pausada: respóndela{preguntas === 1 ? '' : 's'} antes.
           </p>
         )}
-        <ul className="list-disc space-y-0.5 pl-5 text-xs text-neutral-500">
+        <ul className="list-disc space-y-0.5 pl-5 text-xs text-texto-tenue">
           <li>Va a unas 60 por minuto{aPausar > 60 ? `: estas ${n0(aPausar)}, unos ${Math.ceil(aPausar / 60)} minutos` : ''}. Si hay otras tareas en la cola, un poco más.</li>
           <li>Tus ventas ya hechas siguen igual: mensajes, despachos y calificaciones.</li>
           {conFull && !pausarFull && <li>Las de Full siguen recibiendo preguntas, mensajes y reclamos.</li>}
           <li>Mientras dure, el sistema no activa ni sube el stock de ninguna publicación de esas cuentas.</li>
         </ul>
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-problema-texto-suave">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={cerrar} disabled={enviando} className="btn-secondary !px-3 !py-1.5">Cancelar</button>
           <button type="button" onClick={empezar} disabled={enviando || !elegidas.length || (programar && !completa(regreso))} data-uso="vacaciones_empezar" className="btn-primary text-sm disabled:opacity-50">
@@ -206,7 +206,7 @@ function Aviso({ v, tz, onCambio }: { v: Vacacion; tz: string; onCambio: () => v
   const corre = v.estado === 'volviendo' || (v.estado === 'activa' && v.pendientes > 0)
   const boton = 'btn-secondary !px-3 !py-1.5 text-sm disabled:opacity-50'
   return (
-    <section aria-label={`Modo vacaciones de ${v.cuenta}`} className={`order-first basis-full space-y-2 rounded-xl border px-4 py-3 text-sm ${v.estado === 'terminada' && !mal ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-950'}`}>
+    <section aria-label={`Modo vacaciones de ${v.cuenta}`} className={`order-first basis-full space-y-2 rounded-xl border px-4 py-3 text-sm ${v.estado === 'terminada' && !mal ? 'border-bien-linea bg-bien-fondo text-bien-texto-fuerte' : 'border-atencion-linea-media bg-atencion-fondo text-atencion-texto-intenso'}`}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <p className="font-medium">
@@ -227,18 +227,18 @@ function Aviso({ v, tz, onCambio }: { v: Vacacion; tz: string; onCambio: () => v
           {v.estado === 'terminada' && <button type="button" disabled={ocupado} onClick={() => hacer({ accion: 'visto', id: v.id })} className={boton}>Entendido</button>}
         </div>
       </div>
-      {corre && <div className="h-1.5 overflow-hidden rounded-full bg-white/80" role="progressbar" aria-valuemin={0} aria-valuemax={deTotal} aria-valuenow={hechas}><div className="h-full bg-lime-500 transition-all" style={{ width: `${Math.round(hechas / Math.max(1, deTotal) * 100)}%` }} /></div>}
+      {corre && <div className="h-1.5 overflow-hidden rounded-full bg-tarjeta/80" role="progressbar" aria-valuemin={0} aria-valuemax={deTotal} aria-valuenow={hechas}><div className="h-full bg-marca-vivo transition-all" style={{ width: `${Math.round(hechas / Math.max(1, deTotal) * 100)}%` }} /></div>}
       {fecha != null && v.estado === 'activa' && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-amber-200 pt-2">
+        <div className="flex flex-wrap items-center gap-2 border-t border-atencion-linea pt-2">
           <FechaHora valor={fecha} onCambio={setFecha} tz={tz} />
           <button type="button" disabled={ocupado || !completa(fecha)} onClick={() => hacer({ accion: 'programar', id: v.id, regreso: fecha })} className="btn-primary text-sm disabled:opacity-50">Guardar</button>
           {v.regreso_at && <button type="button" disabled={ocupado} onClick={() => hacer({ accion: 'programar', id: v.id, regreso: null })} className={boton}>Quitar la fecha</button>}
           <button type="button" onClick={() => setFecha(null)} className={boton}>Cancelar</button>
         </div>
       )}
-      {error && <p role="alert" className="text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-problema-texto">{error}</p>}
       {ver && mal && (
-        <ul className="max-h-60 space-y-1 overflow-y-auto border-t border-amber-200 pt-2 text-xs">
+        <ul className="max-h-60 space-y-1 overflow-y-auto border-t border-atencion-linea pt-2 text-xs">
           {v.problemas.map(p => <li key={p.item_id}><b className="font-medium">{p.titulo ?? p.item_id}</b> · {p.item_id}: {p.mensaje}</li>)}
           {v.fallidas > v.problemas.length && <li>Se muestran {n0(v.problemas.length)} de {n0(v.fallidas)}.</li>}
         </ul>

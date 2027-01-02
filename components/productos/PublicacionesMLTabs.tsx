@@ -52,7 +52,7 @@ export function pestanasML(user: UsuarioML) {
 export const inicioPublicaciones = (user: UsuarioML) => pestanasML(user).find(x => x.k !== 'tareas')?.href ?? '/publicaciones'
 
 const PREPARAR: PestanaML[] = ['vincular', 'envios']   // dentro de Mis publicaciones (botones arriba de la lista)
-const CLASE = (on: boolean) => `inline-flex items-center whitespace-nowrap border-b-2 px-3 pb-2 text-sm ${on ? 'border-lime-500 font-medium text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`
+const CLASE = (on: boolean) => `inline-flex items-center whitespace-nowrap border-b-2 px-3 pb-2 text-sm ${on ? 'border-marca-vivo font-medium text-texto-fuerte' : 'border-transparent text-texto-tenue hover:text-texto'}`
 
 export default function PublicacionesMLTabs({ user, actual }: { user: UsuarioML; actual: PestanaML }) {
   const p = pestanasML(user)
@@ -68,10 +68,10 @@ export default function PublicacionesMLTabs({ user, actual }: { user: UsuarioML;
   const marcada = (k: PestanaML) => k === actual || (k === 'editar' && enPreparar)
   return (
     <div className="mb-4">
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-2 border-b border-neutral-200">
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-2 border-b border-linea">
         {/* 22-11 (el dueño: las pestañas quedaban tapadas por «Historial de tareas»): el rótulo solo en pantallas anchas y
             el historial como reloj (con texto desde xl), sin quitarles lugar a las pestañas. */}
-        <span className="hidden pb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400 2xl:inline">Publicaciones</span>
+        <span className="hidden pb-2 text-xs font-semibold uppercase tracking-wide text-texto-apagado 2xl:inline">Publicaciones</span>
         <nav className="relative -mb-px flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Publicaciones">
           {pestanas.map(x => (
             <Link key={x.k} href={x.href} aria-current={marcada(x.k) ? 'page' : undefined} className={CLASE(marcada(x.k))}>
@@ -86,7 +86,7 @@ export default function PublicacionesMLTabs({ user, actual }: { user: UsuarioML;
         <PestanaVisible nav="Publicaciones" />
         {tareas && (
           <Link href={tareas.href} aria-current={actual === 'tareas' ? 'page' : undefined}
-            className={`inline-flex shrink-0 items-center gap-1 pb-2 text-xs underline-offset-2 hover:underline ${actual === 'tareas' ? 'font-medium text-neutral-900' : 'text-neutral-500'}`}
+            className={`inline-flex shrink-0 items-center gap-1 pb-2 text-xs underline-offset-2 hover:underline ${actual === 'tareas' ? 'font-medium text-texto-fuerte' : 'text-texto-tenue'}`}
             title="Historial de tareas: lo que se mandó a MercadoLibre en segundo plano (el avance de lo que está en curso sale abajo a la derecha)"
             aria-label="Historial de tareas">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4" aria-hidden="true">
@@ -97,10 +97,10 @@ export default function PublicacionesMLTabs({ user, actual }: { user: UsuarioML;
       </div>
       {enPreparar && (
         <nav className="mt-3 flex flex-wrap items-center gap-2" aria-label="Mis publicaciones">
-          <Link href="/publicaciones" className="text-sm text-neutral-500 hover:text-neutral-800">← Mis publicaciones</Link>
+          <Link href="/publicaciones" className="text-sm text-texto-tenue hover:text-texto">← Mis publicaciones</Link>
           {preparar.map(x => (
             <Link key={x.k} href={x.href} aria-current={x.k === actual ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm ${x.k === actual ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300'}`}>
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm ${x.k === actual ? 'border-principal bg-principal text-sobre-principal' : 'border-linea bg-tarjeta text-texto-suave hover:border-linea-control'}`}>
               {x.t}<PendientesPreparar de={x.k === 'vincular' ? 'sinVincular' : 'sinPeso'} activo={x.k === actual} />
             </Link>
           ))}

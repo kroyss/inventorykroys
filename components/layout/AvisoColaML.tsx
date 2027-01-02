@@ -90,45 +90,45 @@ export default function AvisoColaML() {
   return (
     <div className="fixed z-40 right-14 bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-5 flex flex-col items-end gap-2">
       {panel && (
-        <div className="w-[calc(100vw-4.25rem)] sm:w-80 rounded-xl border border-neutral-200 bg-white shadow-lg p-3 space-y-2.5 text-sm">
+        <div className="w-[calc(100vw-4.25rem)] sm:w-80 rounded-xl border border-linea bg-tarjeta shadow-lg p-3 space-y-2.5 text-sm">
           {verTraida && traida && <TraidaME t={traida} />}
           {visibles.map(l => {
             const hechas = l.total - l.pendientes
             return (
               <div key={l.id} className="space-y-1">
-                <div className="truncate font-medium text-neutral-900" title={l.titulo}>{l.titulo}</div>
+                <div className="truncate font-medium text-texto-fuerte" title={l.titulo}>{l.titulo}</div>
                 {l.estado === 'en_curso' ? <>
-                  <div className="text-xs text-neutral-500"><b className="num text-neutral-700">{hechas} de {l.total}</b>{l.errores ? <span className="text-red-700"> · {l.errores} con error</span> : null}</div>
-                  <div className="h-1.5 rounded-full bg-neutral-100 overflow-hidden">
-                    <div className="h-full bg-lime-500 transition-all" style={{ width: `${Math.round(hechas / Math.max(1, l.total) * 100)}%` }} />
+                  <div className="text-xs text-texto-tenue"><b className="num text-texto-medio">{hechas} de {l.total}</b>{l.errores ? <span className="text-problema-texto"> · {l.errores} con error</span> : null}</div>
+                  <div className="h-1.5 rounded-full bg-relleno overflow-hidden">
+                    <div className="h-full bg-marca-vivo transition-all" style={{ width: `${Math.round(hechas / Math.max(1, l.total) * 100)}%` }} />
                   </div>
                 </> : (
-                  <div className="text-xs text-neutral-600">
+                  <div className="text-xs text-texto-suave">
                     {l.estado === 'cancelado' && 'Cancelada · '}
-                    <b className="text-emerald-700">{l.ok + l.sin_cambio} listas</b>
-                    {l.errores ? <> · <b className="text-red-700">{l.errores} con error</b></> : null}
+                    <b className="text-bien-texto">{l.ok + l.sin_cambio} listas</b>
+                    {l.errores ? <> · <b className="text-problema-texto">{l.errores} con error</b></> : null}
                     {l.saltadas ? ` · ${l.saltadas} saltadas` : ''}
                   </div>
                 )}
               </div>
             )
           })}
-          {visibles.length > 0 && <div className="flex items-center justify-between gap-2 pt-1 border-t border-neutral-100">
-            <span className="text-[11px] text-neutral-400">{procesando ? 'Puedes seguir trabajando' : ''}</span>
-            <Link href={`/publicaciones/lotes${visibles.length === 1 ? `?lote=${visibles[0].id}` : ''}`} className="text-xs font-medium text-sky-700 hover:underline">
+          {visibles.length > 0 && <div className="flex items-center justify-between gap-2 pt-1 border-t border-linea-suave">
+            <span className="text-[11px] text-texto-apagado">{procesando ? 'Puedes seguir trabajando' : ''}</span>
+            <Link href={`/publicaciones/lotes${visibles.length === 1 ? `?lote=${visibles[0].id}` : ''}`} className="text-xs font-medium text-info-texto hover:underline">
               {procesando ? 'Ver detalle' : 'Ver cómo quedaron'}
             </Link>
           </div>}
         </div>
       )}
-      <div className={`flex items-center rounded-full border shadow-md text-xs font-medium ${procesando ? 'bg-white border-neutral-200 text-neutral-700'
-        : conErrores ? 'bg-red-50 border-red-200 text-red-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`}>
+      <div className={`flex items-center rounded-full border shadow-md text-xs font-medium ${procesando ? 'bg-tarjeta border-linea text-texto-medio'
+        : conErrores ? 'bg-problema-fondo border-problema-linea text-problema-texto-medio' : 'bg-bien-fondo border-bien-linea text-bien-texto-medio'}`}>
         <button type="button" onClick={alternar} className="flex items-center gap-1.5 pl-3 pr-2 py-1.5" title={panel ? 'Achicar' : procesando ? 'Ver el avance' : 'Ver cómo quedaron'}>
           {procesando
-            ? <><svg viewBox="0 0 20 20" className="h-3.5 w-3.5 animate-spin text-lime-600" fill="none" stroke="currentColor" strokeWidth={2}><path d="M10 3a7 7 0 1 1-7 7" strokeLinecap="round" /></svg>
+            ? <><svg viewBox="0 0 20 20" className="h-3.5 w-3.5 animate-spin text-marca-texto-suave" fill="none" stroke="currentColor" strokeWidth={2}><path d="M10 3a7 7 0 1 1-7 7" strokeLinecap="round" /></svg>
                 Procesando tareas ({enCurso.length + (traidaCorre ? 1 : 0)})</>
             : <>{conErrores ? '⚠' : '✓'} Tareas terminadas{conErrores ? ' con errores' : ''}</>}
-          <span className="text-neutral-400">{panel ? '▾' : '▴'}</span>
+          <span className="text-texto-apagado">{panel ? '▾' : '▴'}</span>
         </button>
         {!procesando && (
           <button type="button" onClick={quitar} className="pr-3 pl-1 py-1.5 opacity-60 hover:opacity-100" title="Quitar el aviso">✕</button>
@@ -165,32 +165,32 @@ function TraidaME({ t }: { t: EstadoTraida }) {
   const lleva = Math.max(0, Math.round((Date.now() - new Date(t.pedido_at).getTime()) / 1000))
   return (
     <div className="space-y-1">
-      <div className="font-medium text-neutral-900">
+      <div className="font-medium text-texto-fuerte">
         {corre ? 'Trayendo de MercadoEnvíos' : t.con_error ? '⚠ Traída de MercadoEnvíos con errores' : '✓ Traída de MercadoEnvíos lista'}
-        <span className="font-normal text-neutral-500"> · {t.pesos ? 'pagos, guías y pesos' : 'pagos y guías'} · {hora}</span>
+        <span className="font-normal text-texto-tenue"> · {t.pesos ? 'pagos, guías y pesos' : 'pagos y guías'} · {hora}</span>
       </div>
-      {t.esperando_pc && <div className="text-xs text-amber-800">Esperando la PC: el programa de Pagos ME no está conectado. Revisa que la PC esté prendida.</div>}
+      {t.esperando_pc && <div className="text-xs text-atencion-texto-medio">Esperando la PC: el programa de Pagos ME no está conectado. Revisa que la PC esté prendida.</div>}
       {t.en_curso && t.cuentas.length > 0 && <>
-        <div className="text-xs text-neutral-500"><b className="num text-neutral-700">{hechas} de {t.cuentas.length}</b> cuentas</div>
-        <div className="h-1.5 rounded-full bg-neutral-100 overflow-hidden">
-          <div className="h-full bg-lime-500 transition-all" style={{ width: `${Math.round(hechas / Math.max(1, t.cuentas.length) * 100)}%` }} />
+        <div className="text-xs text-texto-tenue"><b className="num text-texto-medio">{hechas} de {t.cuentas.length}</b> cuentas</div>
+        <div className="h-1.5 rounded-full bg-relleno overflow-hidden">
+          <div className="h-full bg-marca-vivo transition-all" style={{ width: `${Math.round(hechas / Math.max(1, t.cuentas.length) * 100)}%` }} />
         </div>
       </>}
-      <ul className="text-xs text-neutral-600 space-y-0.5">
+      <ul className="text-xs text-texto-suave space-y-0.5">
         {t.cuentas.map(c => (
           <li key={c.perfil} className="flex flex-wrap gap-x-1.5">
-            <b className="text-neutral-800 truncate max-w-[10rem]">{c.nombre}</b>
-            {!c.hecho && c.avance && corre ? <span className="text-neutral-500">⟳ {textoAvance(c.avance)} · lleva {duracion(lleva)}</span>
+            <b className="text-texto truncate max-w-[10rem]">{c.nombre}</b>
+            {!c.hecho && c.avance && corre ? <span className="text-texto-tenue">⟳ {textoAvance(c.avance)} · lleva {duracion(lleva)}</span>
               // 20-11 (el dueño): no decir «trabajando» cuando nadie está leyendo: Chrome vivo que no toma el pedido
               // (extensión trabada) o Chrome sin señal.
-              : !c.hecho ? (c.lenta && corre ? <span className="text-amber-700">⚠ {AYUDA_EXTENSION_TRABADA}</span>
-                : c.sin_senal && corre ? <span className="text-amber-700">⚠ {AYUDA_SIN_SENAL}</span>
-                : <span className={corre ? 'text-neutral-400' : 'text-red-700'}>{corre ? `⟳ trabajando… · lleva ${duracion(lleva)}`
+              : !c.hecho ? (c.lenta && corre ? <span className="text-atencion-texto">⚠ {AYUDA_EXTENSION_TRABADA}</span>
+                : c.sin_senal && corre ? <span className="text-atencion-texto">⚠ {AYUDA_SIN_SENAL}</span>
+                : <span className={corre ? 'text-texto-apagado' : 'text-problema-texto'}>{corre ? `⟳ trabajando… · lleva ${duracion(lleva)}`
                     : `no respondió: ${c.lenta ? AYUDA_EXTENSION_TRABADA : c.sin_senal ? AYUDA_SIN_SENAL : AYUDA_TRABADA}`}</span>)
-              : !c.ok ? <span className="text-red-700">⚠ {textoErrorME(c.error)}</span>
+              : !c.ok ? <span className="text-problema-texto">⚠ {textoErrorME(c.error)}</span>
               : <span>✓ {c.modo === 'corta' || c.modo === 'avisos' ? `${c.nuevas ? `${c.nuevas} nuevas` : 'nada nuevo'}` : `${c.vistas} órdenes${c.nuevas ? ` · ${c.nuevas} nuevas` : ''}`}{c.segundos != null ? ` · en ${duracion(c.segundos)}` : ''}</span>}
-            {c.hecho && c.ok && c.pesos === true && <span className="text-emerald-700">· pesos ✓</span>}
-            {c.hecho && c.ok && c.pesos === false && <span className="text-red-700">· ⚠ no se pudieron leer los pesos</span>}
+            {c.hecho && c.ok && c.pesos === true && <span className="text-bien-texto">· pesos ✓</span>}
+            {c.hecho && c.ok && c.pesos === false && <span className="text-problema-texto">· ⚠ no se pudieron leer los pesos</span>}
           </li>
         ))}
       </ul>
