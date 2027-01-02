@@ -1,5 +1,6 @@
 // Colores con nombre (app/globals.css): que todo lo ya ordenado los use y que ninguno esté mal escrito.
 //   npm run verificar:colores                       → sale con error (1) si algo falla; se corre antes de commitear.
+//   npm run verificar:colores -- --detalle           → lista cada borde sin color y cada color que no pinta.
 //   npm run verificar:colores -- --comparar <commit> → además, que cada archivo ordenado tenga los MISMOS colores que en ese commit.
 // Revisa: (1) cada nombre vale exactamente lo mismo que el color de Tailwind que dice su comentario;
 //         (2) en lo ORDENADO no quedan colores sueltos (bg-white, text-red-700, #hex…);
@@ -8,6 +9,7 @@
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
+import ts from 'typescript'
 
 const raiz = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const leer = p => readFileSync(join(raiz, p), 'utf8')
@@ -18,7 +20,7 @@ const ORDENADO = ['components/ui/', 'components/ventas/', 'app/(main)/(inventari
 // Tonos que esperan decisión del dueño (verde junto a emerald, naranja junto a ámbar): se avisan, no fallan.
 const POR_DECIDIR = /^(green|orange)$/
 
-const problemas = [], porDecidir = []
+const problemas = [], porDecidir = [], sinColor = [], noPinta = []
 const css = leer('app/globals.css'), tema = leer('node_modules/tailwindcss/theme.css')
 const nombres = new Map()
 for (const m of css.matchAll(/--color-([a-z-]+):\s*([^;]+);\s*\/\* ([a-z]+(?:-\d+)?) \*\//g)) {
@@ -62,6 +64,22 @@ for (const f of archivos) {
   if (papel) problemas.push(`${f}: «colores: papel» sin su «colores: fin»`)
 }
 
+// Lo que no se ve buscando colores, en todo el sistema: (a) bordes sin color (toman el del texto: salen casi negros) y
+// (b) un color puesto sobre un btn-* (no pinta: el estilo del botón le gana). Se avisan; los de lo ordenado, con su línea.
+const BORDE = /(?:^|\s)border(?:-[trblxy])?(?:-[1-9])?(?=\s|$)/, BORDE_COLOR = /(?:^|\s)border(?:-[trblxy])?-(?!(?:[trblxy]|\d|solid|dashed|dotted|none|collapse)(?:\s|$|-\d))[a-z]/
+for (const f of archivos.filter(x => x.endsWith('.tsx'))) {
+  const src = leer(f), sf = ts.createSourceFile(f, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+  const textos = n => { const r = []; const v = x => { if (ts.isStringLiteralLike(x)) r.push(x.text); else if (ts.isTemplateExpression(x)) { r.push(x.head.text, ...x.templateSpans.map(t => t.literal.text)); x.templateSpans.forEach(t => v(t.expression)) } else ts.forEachChild(x, v) }; v(n); return r.join(' ') }
+  const ver = n => {
+    if (ts.isJsxAttribute(n) && n.name.getText() === 'className' && n.initializer) {
+      const t = textos(n.initializer), d = `${f}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`
+      if (BORDE.test(t) && !BORDE_COLOR.test(t)) sinColor.push(d)
+      if (/\bbtn-(primary|secondary|danger|warning|ghost)\b/.test(t) && (t.match(/(?<![\w:!-])(?:bg|text|border)-[a-z]+(?:-[a-z]+)*(?:-\d+)?(?![\w-])/g) ?? []).some(c => /^(bg|text|border)-(white|black|[a-z]+-\d+)$/.test(c) || nombres.has(c.replace(/^(bg|text|border)-/, '')))) noPinta.push(d)
+    }
+    ts.forEachChild(n, ver)
+  }; ver(sf)
+}
+
 // Mismos colores que antes: se deshace cada nombre a su color de origen y se compara con el commit dado.
 const ref = process.argv.includes('--comparar') && process.argv[process.argv.indexOf('--comparar') + 1]
 if (ref) {
@@ -80,6 +98,9 @@ if (ref) {
   console.log(`\n${iguales} archivos con exactamente los mismos colores que en ${ref}`)
 }
 
+const orden = l => l.filter(d => ORDENADO.some(o => d.startsWith(o)))
+for (const [t, l] of [['Bordes sin color', sinColor], ['Color sobre un btn-* que no pinta', noPinta]])
+  if (l.length) console.log(`${t}: ${l.length} en todo el sistema, ${orden(l).length} en lo ordenado${process.argv.includes('--detalle') ? '\n  ' + l.join('\n  ') : ''}`)
 if (porDecidir.length) console.log(`Por decidir (verde/naranja): ${porDecidir.length}\n  ${porDecidir.join('\n  ')}`)
 if (problemas.length) { console.error(`✗ ${problemas.length} problema(s) de color:\n  ${problemas.join('\n  ')}`); process.exit(1) }
 console.log(`✓ Colores: ${nombres.size} nombres, ${ordenados} archivos ordenados, todo en orden`)
