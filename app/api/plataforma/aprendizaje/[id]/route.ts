@@ -34,7 +34,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       const i = rows.findIndex(r => String(r.id) === id)
       const j = b.mover === 'arriba' ? i - 1 : i + 1
       if (i >= 0 && j >= 0 && j < rows.length) {
-        await db.query(`UPDATE aprendizaje_videos SET orden = CASE id WHEN $1 THEN $3 WHEN $2 THEN $4 END WHERE id IN ($1, $2)`,
+        await db.query(`UPDATE aprendizaje_videos SET orden = CASE id WHEN $1 THEN $3::int WHEN $2 THEN $4::int END WHERE id IN ($1, $2)`,
           [rows[i].id, rows[j].id, rows[j].orden, rows[i].orden])
         // Normaliza (0..n, por serie) para que no queden órdenes repetidos.
         await db.query(`UPDATE aprendizaje_videos v SET orden = x.n FROM (

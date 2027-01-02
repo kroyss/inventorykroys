@@ -221,7 +221,7 @@ export default function TextosClient() {
                 <span className="text-xs font-medium text-texto-suave">Texto <span className="font-normal text-texto-tenue">· {PARTE(form.tipo).donde}</span></span>
                 {!form.texto.trim() && <button type="button" onClick={() => setForm({ ...form, texto: PARTE(form.tipo).ejemplo, nombre: form.nombre || `Ejemplo de ${PARTE(form.tipo).titulo.toLowerCase()}` })} className="shrink-0 text-xs font-medium text-info-texto hover:underline">Cargar un ejemplo</button>}
               </div>
-              <textarea rows={10} value={form.texto} onChange={e => setForm({ ...form, texto: e.target.value })} className={`w-full rounded-lg border border-l-4 border-linea-control px-3 py-2 text-sm ${PARTE(form.tipo).color.split(' ')[0]}`} />
+              <textarea rows={10} value={form.texto} onChange={e => setForm({ ...form, texto: e.target.value })} className={`w-full rounded-lg border border-l-4 px-3 py-2 text-sm ${PARTE(form.tipo).color.split(' ')[0]}`} />
             </div>
             {malos.length > 0 && (
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs bg-atencion-fondo border border-atencion-linea text-atencion-texto-medio rounded-lg px-3 py-2">

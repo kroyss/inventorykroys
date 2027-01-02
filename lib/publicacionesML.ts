@@ -141,7 +141,7 @@ export async function leerPublicacion(db: Pool, itemId: string, country: string)
   const sku = (v: VarianteItem) => v.seller_custom_field?.trim() || v.attributes?.find(a => a.id === 'SELLER_SKU')?.value_name?.trim() || null
   return {
     item: {
-      id: it.id, titulo: it.title, precio: it.price, moneda: it.currency_id, stock: it.available_quantity, vendidas: it.sold_quantity,
+      id: it.id, titulo: it.title, precio: it.price, moneda: it.currency_id, stock: it.available_quantity, vendidas: it.sold_quantity ?? 0,
       estado: it.status, subEstado: it.sub_status ?? [], permalink: it.permalink, thumbnail: it.thumbnail ?? null, categoria: it.category_id,
       tipo: it.listing_type_id ?? null, condicion: it.condition ?? null, envioGratis: !!it.shipping?.free_shipping,
       catalogo: !!it.catalog_listing, tituloEditable: (it.sold_quantity ?? 0) === 0,
