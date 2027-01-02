@@ -53,13 +53,13 @@ export function Combobox({
         autoFocus={autoFocus}
         placeholder={placeholder}
         autoComplete="off"
-        className={className ?? 'w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco'}
+        className={className ?? 'w-full border border-linea-control rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco'}
       />
       {open && sinResultados && matches.length === 0 && !showCreate && (q.length > 0 || options.length === 0) && (
-        <div className="absolute z-20 w-full mt-1 rounded-lg border bg-tarjeta px-3 py-2 text-xs text-texto-tenue shadow-lg">{sinResultados}</div>
+        <div className="absolute z-20 w-full mt-1 rounded-lg border border-linea bg-tarjeta px-3 py-2 text-xs text-texto-tenue shadow-lg">{sinResultados}</div>
       )}
       {open && (matches.length > 0 || showCreate) && (
-        <div className="absolute z-20 w-full mt-1 bg-tarjeta border rounded-lg shadow-lg max-h-52 overflow-y-auto">
+        <div className="absolute z-20 w-full mt-1 bg-tarjeta border border-linea rounded-lg shadow-lg max-h-52 overflow-y-auto">
           {matches.slice(0, 30).map(o => (
             <div key={o.id} className="flex items-center hover:bg-suave group">
               <button type="button"

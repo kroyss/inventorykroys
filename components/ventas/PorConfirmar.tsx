@@ -154,7 +154,7 @@ function QuitarSinInventario({ filas, onCerrar }: { filas: Fila[]; onCerrar: () 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-velo/40 sm:items-center sm:p-4" role="dialog" aria-modal="true" onClick={onCerrar}>
       <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-tarjeta shadow-2xl sm:rounded-2xl" onClick={e => e.stopPropagation()}>
-        <div className="flex items-start justify-between gap-3 border-b px-5 py-3">
+        <div className="flex items-start justify-between gap-3 border-b border-linea px-5 py-3">
           <div>
             <h3 className="font-semibold text-texto-fuerte">Ventas sin inventario</h3>
             <p className="mt-0.5 text-xs text-texto-tenue">Marca las ventas que no vas a registrar (por ejemplo, de antes de llevar inventario).
@@ -162,7 +162,7 @@ function QuitarSinInventario({ filas, onCerrar }: { filas: Fila[]; onCerrar: () 
           </div>
           <button type="button" onClick={onCerrar} className="btn-ghost !px-2 !py-1" aria-label="Cerrar">✕</button>
         </div>
-        <label className="flex items-center gap-2 border-b bg-suave px-5 py-2 text-sm">
+        <label className="flex items-center gap-2 border-b border-linea bg-suave px-5 py-2 text-sm">
           <input type="checkbox" checked={nTodas === todas.length && nTodas > 0} ref={el => { if (el) el.indeterminate = nTodas > 0 && nTodas < todas.length }}
             onChange={e => cambiar(todas, e.target.checked)} />
           <span className="font-medium text-texto">Marcar todas</span>
@@ -226,7 +226,7 @@ function QuitarSinInventario({ filas, onCerrar }: { filas: Fila[]; onCerrar: () 
             )
           })}
         </ul>
-        <div className="border-t bg-tarjeta px-5 py-3">
+        <div className="border-t border-linea bg-tarjeta px-5 py-3">
           {error && <p className="mb-2 text-xs text-problema-texto">{error}</p>}
           {seguro ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
@@ -471,7 +471,7 @@ function ChipVerificar({ texto, monto, quien, haciendo, onElegir }: {
           <span className="mt-2.5 flex flex-wrap items-center gap-2">
             <button type="button" data-uso="pago_correcto" disabled={haciendo} onClick={() => elegir('valido')} className="btn-primary px-3 py-1 text-xs disabled:opacity-50">
               {haciendo ? 'Guardando…' : '✓ Sí, verificado'}</button>
-            <button type="button" disabled={haciendo} onClick={() => elegir('invalido')} className="btn-secondary px-3 py-1 text-xs text-problema-texto disabled:opacity-50">✗ Inválido</button>
+            <button type="button" disabled={haciendo} onClick={() => elegir('invalido')} className="btn-secondary px-3 py-1 text-xs !text-problema-texto disabled:opacity-50">✗ Inválido</button>
             <button type="button" onClick={() => setAbierto(false)} className="text-xs text-texto-tenue underline">cancelar</button>
           </span>
         </span>
@@ -692,7 +692,7 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
         f.pago?.verificacion === 'pendiente' ? (
           <div className="flex gap-2 self-start sm:self-center">
             <button type="button" data-uso="pago_correcto" onClick={() => verificar('valido')} disabled={haciendo} className="btn-primary text-sm whitespace-nowrap">✓ Pago correcto</button>
-            <button type="button" data-uso="pago_invalido" onClick={() => verificar('invalido')} disabled={haciendo} className="btn-secondary text-sm whitespace-nowrap text-problema-texto">✗ Inválido</button>
+            <button type="button" data-uso="pago_invalido" onClick={() => verificar('invalido')} disabled={haciendo} className="btn-secondary text-sm whitespace-nowrap !text-problema-texto">✗ Inválido</button>
           </div>
         ) : f.pago?.verificacion === 'valido' ? (
           <div className="flex flex-col items-end gap-1 self-start sm:self-center">
@@ -708,7 +708,7 @@ function FilaVenta({ f, d, onConfirmar, onVerificar, onPago, onPagoChip }: {
         <div className="flex flex-col items-end gap-1 self-start sm:self-center">
           <div className="flex gap-2">
             <button type="button" data-uso="pago_correcto" onClick={() => verificar('valido')} disabled={haciendo} className="btn-primary text-sm whitespace-nowrap">✓ Pago correcto</button>
-            <button type="button" data-uso="pago_invalido" onClick={() => verificar('invalido')} disabled={haciendo} className="btn-secondary text-sm whitespace-nowrap text-problema-texto">✗ Inválido</button>
+            <button type="button" data-uso="pago_invalido" onClick={() => verificar('invalido')} disabled={haciendo} className="btn-secondary text-sm whitespace-nowrap !text-problema-texto">✗ Inválido</button>
           </div>
           <button type="button" onClick={() => onConfirmar(f.numero)} className="text-[11px] text-texto-tenue underline hover:text-texto">Registrar venta</button>
         </div>
@@ -1018,12 +1018,12 @@ export default function PorConfirmar({ datos, onRecargar, onConfirmar, onVerific
       {banco && createPortal(
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-velo/40 sm:items-center sm:p-4" role="dialog" aria-modal="true">
           <div className="flex max-h-[95vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl bg-suave shadow-2xl sm:rounded-2xl">
-            <div className="flex items-center justify-between border-b bg-tarjeta px-5 py-3">
+            <div className="flex items-center justify-between border-b border-linea bg-tarjeta px-5 py-3">
               <h3 className="font-semibold">🏦 Comprobar con el banco</h3>
               <button onClick={() => { setBanco(false); onRecargar() }} className="btn-ghost !px-2 !py-1" aria-label="Cerrar">✕</button>
             </div>
             <div className="flex-1 overflow-y-auto p-4"><ComprobarBanco onAprobados={() => { onRecargar() }} /></div>
-            <div className="flex justify-end border-t bg-tarjeta px-5 py-3">
+            <div className="flex justify-end border-t border-linea bg-tarjeta px-5 py-3">
               <button onClick={() => { setBanco(false); onRecargar() }} className="btn-primary text-sm">Listo, cerrar</button>
             </div>
           </div>

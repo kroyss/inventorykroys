@@ -84,7 +84,7 @@ export default function VerGuia({ pagoId, venta, onCerrar }: { pagoId: number; v
         <div className="grid min-h-0 flex-1 overflow-auto md:grid-cols-[1fr_20rem]">
           {/* El PDF: en el visor del navegador también se puede seleccionar el texto. */}
           <div className="order-2 bg-relleno p-3 md:order-1">
-            <iframe src={url} title="Guía" className="h-[55vh] w-full rounded-lg border bg-foto md:h-[75vh]" />
+            <iframe src={url} title="Guía" className="h-[55vh] w-full rounded-lg border border-linea bg-foto md:h-[75vh]" />
           </div>
           <div className="order-1 space-y-3 border-b border-linea-suave p-4 md:order-2 md:border-b-0 md:border-l">
             <div className="flex items-center justify-between">

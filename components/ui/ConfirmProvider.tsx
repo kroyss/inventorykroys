@@ -1,5 +1,5 @@
 'use client'
-import { createContext, useContext, useState, useCallback, useRef } from 'react'
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react'
 
 interface ConfirmOptions {
   title?: string
@@ -21,32 +21,58 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const [opts, setOpts] = useState<ConfirmOptions | null>(null)
   const resolver = useRef<((v: boolean) => void) | null>(null)
 
+  const caja = useRef<HTMLDivElement>(null)
+  const antes = useRef<HTMLElement | null>(null)
+
   const confirm = useCallback<ConfirmFn>((o) => {
+    resolver.current?.(false) // si ya había una pregunta abierta, esa queda en «no»
+    antes.current = document.activeElement as HTMLElement | null
     const normalized = typeof o === 'string' ? { message: o } : o
     setOpts(normalized)
     return new Promise<boolean>((resolve) => { resolver.current = resolve })
   }, [])
 
-  const close = (result: boolean) => {
-    resolver.current?.(result)
+  const close = useCallback((result: boolean) => {
+    const r = resolver.current
     resolver.current = null
     setOpts(null)
-  }
+    antes.current?.focus?.()
+    r?.(result)
+  }, [])
+
+  // Como el aviso del navegador: mientras está abierta, Escape solo la cierra a ella (no la ventana de atrás)
+  // y Tab no sale de sus botones. Se escucha en window y en captura para llegar antes que las demás ventanas.
+  useEffect(() => {
+    if (!opts) return
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(false) }
+      if (e.key === 'Tab') {
+        const b = [...(caja.current?.querySelectorAll('button') ?? [])]
+        if (!b.length) return
+        e.preventDefault()
+        const i = b.indexOf(document.activeElement as HTMLButtonElement)
+        b[(i + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus()
+      }
+    }
+    window.addEventListener('keydown', tecla, true)
+    return () => window.removeEventListener('keydown', tecla, true)
+  }, [opts, close])
 
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
       {opts && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-velo/40" onClick={() => close(false)} />
-          <div className="relative bg-tarjeta rounded-xl shadow-2xl w-full max-w-sm overflow-hidden">
-            <div className="px-5 pt-5 pb-4">
-              <h3 className="font-semibold text-texto-fuerte text-base">
+          <div ref={caja} role="alertdialog" aria-modal="true" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto"
+            className="relative flex max-h-[90vh] w-full max-w-sm flex-col overflow-hidden rounded-xl bg-tarjeta shadow-2xl">
+            <div className="overflow-y-auto px-5 pt-5 pb-4">
+              <h3 id="confirmar-titulo" className="font-semibold text-texto-fuerte text-base">
                 {opts.title ?? 'Confirmar'}
               </h3>
-              <p className="text-sm text-texto-suave mt-2 leading-relaxed whitespace-pre-line">{opts.message}</p>
+              <p id="confirmar-texto" className="text-sm text-texto-suave mt-2 leading-relaxed whitespace-pre-line">{opts.message}</p>
             </div>
-            <div className="px-5 py-3 bg-suave border-t border-linea-suave flex justify-end gap-2">
+            <div className="shrink-0 px-5 py-3 bg-suave border-t border-linea-suave flex justify-end gap-2">
               {opts.cancelText !== '' && (
                 <button
                   onClick={() => close(false)}

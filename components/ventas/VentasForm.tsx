@@ -13,6 +13,7 @@ import type { PagoME } from '@/lib/pagosMEComun'
 import { PagoDeVenta, LoQueSeHablo } from './PagoYContexto'
 import { NotasVenta } from '@/components/preguntas/MensajesClient'
 import { Nuevo, vistoNuevo } from '@/components/ui/Nuevo'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
 import type { CadenaForm } from './CadenaVentas'
 import { AbrirFicha } from '@/components/preguntas/FichaPublicacion'
 
@@ -278,7 +279,7 @@ export default function VentasForm({ editing, products, country, onClose, onSave
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ product_id: it.product_id, cuenta: mlVenta.cuenta, item_id: itemId }),
       })
-      if (!r.ok) { alert((await r.json().catch(() => null))?.error ?? 'No se pudo vincular'); return }
+      if (!r.ok) { await aviso('No se pudo vincular', (await r.json().catch(() => null))?.error ?? 'Intenta de nuevo.'); return }
       previas.clear()   // la siguiente pudo pedirse antes de este vínculo: se vuelve a pedir
       const producto = { id: it.product_id, code: it.product_code, name: it.product_name }
       setMl(m => m?.venta ? { ...m, venta: { ...m.venta, items: m.venta.items.map(i =>
@@ -371,6 +372,8 @@ export default function VentasForm({ editing, products, country, onClose, onSave
   // mode: 'close' = guardar y cerrar | 'continue' = guardar y abrir detalle para avanzar estados
   // Un guardado a la vez: dos toques en el mismo instante creaban la venta dos veces (el botón aún no estaba apagado).
   const enviando = useRef(false)
+  const confirm = useConfirm()
+  const aviso = (title: string, message: string) => confirm({ title, message, confirmText: 'Entendido', cancelText: '' })
   const save = async (mode: 'close' | 'continue' | 'procesar' = 'close') => {
     if (enviando.current) return
     enviando.current = true
@@ -384,11 +387,11 @@ export default function VentasForm({ editing, products, country, onClose, onSave
     if (items.length === 0)  { setError('Agrega al menos un producto'); return }
     if (hasInvalidQty)       { setError('Hay productos con cantidad vacía o en 0'); return }
     const bajos = items.filter(i => precioBajo(i))
-    if (bajos.length && !window.confirm(
+    if (bajos.length && !await confirm({ title: 'Precio por debajo del inventario', confirmText: 'Guardar igual', cancelText: 'Volver y revisar', message:
       `${bajos.map(i => `${i.product_name}: ${precioBajo(i)!.pct}% por debajo del precio de inventario ($${money(precioBajo(i)!.ref)})`).join('\n')}\n\n` +
       'La venta debe llevar lo que REALMENTE se cobró: cuenta para el bono y la ganancia. ' +
       'Si el precio más bajo es para la factura, cámbialo en la factura (sus precios se editan), no en la venta.\n\n' +
-      '¿Guardar igual? (solo si el descuento es real)')) return
+      'Guarda igual solo si el descuento es real.' })) return
 
     setBusy(true); setError(null)
     const body = {
@@ -429,7 +432,7 @@ export default function VentasForm({ editing, products, country, onClose, onSave
       setBusy(false)
       if (!proc?.ok) {
         const d = proc ? await proc.json().catch(() => ({})) : {}
-        window.alert(verif?.ok
+        await aviso(verif?.ok ? 'No se pudo procesar' : 'Falta verificar el pago', verif?.ok
           ? `La venta se guardó con el pago verificado, pero no se pudo procesar: ${d.error ?? 'error'}.
 Revísala en el detalle que se abre ahora.`
           : 'La venta se guardó, pero no se pudo marcar el pago como verificado. Revísala en el detalle que se abre ahora.')
@@ -455,7 +458,7 @@ Revísala en el detalle que se abre ahora.`
       if (!proc?.ok) {
         const d = proc ? await proc.json().catch(() => ({})) : {}
         setBusy(false)
-        window.alert(`La venta se guardó como borrador, pero no se pudo procesar: ${d.error ?? 'error'}.
+        await aviso('Quedó en borrador', `La venta se guardó como borrador, pero no se pudo procesar: ${d.error ?? 'error'}.
 Revísala en el detalle que se abre ahora.`)
         if (onContinue) onContinue(saleId); else onSaved({ id: saleId, procesada: false })
         return
@@ -481,7 +484,7 @@ Revísala en el detalle que se abre ahora.`)
       {/* slide-over panel */}
       <div className={`absolute right-0 top-0 h-full w-full max-w-xl bg-tarjeta shadow-2xl flex flex-col transition-transform duration-200 ${mounted ? 'translate-x-0' : 'translate-x-full'}`}>
         {/* header */}
-        <div className="px-5 py-4 border-b flex items-center justify-between shrink-0">
+        <div className="px-5 py-4 border-b border-linea flex items-center justify-between shrink-0">
           {cadena ? (
             <div className="flex min-w-0 items-center gap-2">
               <h2 className="font-semibold text-lg">Registrar venta</h2>
@@ -572,7 +575,7 @@ Revísala en el detalle que se abre ahora.`)
               <label className="text-xs text-texto-tenue">Número de orden ML</label>
               <input value={orderNumber} onChange={e => setOrderNumber(digitsOnly(e.target.value))}
                 disabled={isLocal || !!cadena} inputMode="numeric"
-                className={`mt-1 w-full border rounded px-3 py-2 text-sm ${(orderDup || orderNumErr) ? 'border-problema-linea-fuerte focus:ring-problema-linea-fuerte' : ''}`}
+                className={`mt-1 w-full border rounded px-3 py-2 text-sm ${(orderDup || orderNumErr) ? 'border-problema-linea-fuerte focus:ring-problema-linea-fuerte' : 'border-linea-control'}`}
                 placeholder={orderLenText} />
               {!isLocal && !orderNumErr && orderNumber.trim() === '' && (
                 <p className="text-[11px] text-texto-apagado mt-1">Debe tener {orderLenText}.</p>
@@ -746,12 +749,12 @@ Revísala en el detalle que se abre ahora.`)
           <div>
             <label className="text-xs text-texto-tenue">Productos</label>
             <input value={search} onChange={e => setSearch(e.target.value)}
-              className="mt-1 w-full border rounded px-3 py-2 text-sm" placeholder="Buscar por código o nombre…" />
+              className="mt-1 w-full border border-linea-control rounded px-3 py-2 text-sm" placeholder="Buscar por código o nombre…" />
             {search && (
-              <div className="border rounded mt-1 max-h-48 overflow-y-auto bg-tarjeta shadow-sm">
+              <div className="border border-linea rounded mt-1 max-h-48 overflow-y-auto bg-tarjeta shadow-sm">
                 {filtered.map(p => (
                   <div key={p.product_id} onClick={() => addItem(p)}
-                    className="px-3 py-2 hover:bg-info-fondo cursor-pointer text-sm flex justify-between border-b last:border-0">
+                    className="px-3 py-2 hover:bg-info-fondo cursor-pointer text-sm flex justify-between border-b border-linea-suave last:border-0">
                     <div className="flex min-w-0 items-center gap-2"><FotoProducto id={p.product_id} nombre={p.name} tam="xs" /><span>
                       <span className="font-mono text-xs text-texto-apagado mr-2">{p.code}</span>
                       {p.name}
@@ -766,7 +769,7 @@ Revísala en el detalle que se abre ahora.`)
           </div>
 
           {items.length > 0 && (
-            <div className="border rounded overflow-x-auto">
+            <div className="border border-linea rounded overflow-x-auto">
               <table className="w-full text-sm min-w-[26rem]">
                 <thead className="bg-suave text-xs text-texto-tenue">
                   <tr>
@@ -782,7 +785,7 @@ Revísala en el detalle que se abre ahora.`)
                     const stock = stockOf(it.product_id)
                     const short = it.quantity > stock
                     return (
-                    <tr key={idx} className="border-t">
+                    <tr key={idx} className="border-t border-linea-suave">
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-2"><FotoProducto id={it.product_id} nombre={it.product_name} tam="xs" /><div className="min-w-0">
                         <div className="text-xs text-texto-apagado font-mono">{it.product_code}</div>
@@ -792,7 +795,7 @@ Revísala en el detalle que se abre ahora.`)
                       <td className="px-2 py-1 align-top">
                         <NumberInput int min={1} value={it.quantity}
                           onValueChange={n => updateItem(idx, { quantity: n })}
-                          className={`w-full border rounded px-2 py-1 text-sm ${short ? 'border-problema-linea-fuerte focus:ring-1 focus:ring-problema-linea-fuerte' : ''}`} />
+                          className={`w-full border rounded px-2 py-1 text-sm ${short ? 'border-problema-linea-fuerte focus:ring-1 focus:ring-problema-linea-fuerte' : 'border-linea-control'}`} />
                         {short && (
                           <p className="text-[10px] text-problema-texto-suave mt-0.5 leading-tight whitespace-nowrap">
                             ⚠️ Sin stock. Disp: {stock}
@@ -802,7 +805,7 @@ Revísala en el detalle que se abre ahora.`)
                       <td className="px-2 py-1 align-top">
                         <NumberInput step="0.01" min={0} value={it.unit_price}
                           onValueChange={n => updateItem(idx, { unit_price: n })}
-                          className="w-full border rounded px-2 py-1 text-sm" />
+                          className="w-full border border-linea-control rounded px-2 py-1 text-sm" />
                         {precioBajo(it) && (
                           <p className="text-[10px] text-atencion-texto mt-0.5 leading-tight" title="La venta lleva lo que realmente se cobró (bono y ganancia). Para la factura, cambia el precio en la factura.">
                             ⚠️ {precioBajo(it)!.pct}% bajo inventario (${money(precioBajo(it)!.ref)})
@@ -838,13 +841,13 @@ Revísala en el detalle que se abre ahora.`)
           <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 ${mlVenta ? '' : 'border-t border-linea-suave pt-3'}`}>
             {!mlVenta && (
               <input value={notes} onChange={e => setNotes(e.target.value)} placeholder="Notas (opcional)" aria-label="Notas"
-                className="flex-1 min-w-[12rem] border rounded px-3 py-1.5 text-sm" />
+                className="flex-1 min-w-[12rem] border border-linea-control rounded px-3 py-1.5 text-sm" />
             )}
             <label className="flex items-center gap-1.5 text-xs text-texto-tenue">
               Desc.
               <NumberInput min={0} max={100} step="0.01" value={discount}
                 onValueChange={setDiscount}
-                className="w-14 border rounded px-1.5 py-1.5 text-sm text-center" />
+                className="w-14 border border-linea-control rounded px-1.5 py-1.5 text-sm text-center" />
               %
             </label>
             <span className="text-xs text-texto-tenue">Cant. <b className="text-sm text-texto-fuerte num">{totalQty}</b></span>
@@ -861,7 +864,7 @@ Revísala en el detalle que se abre ahora.`)
         </div>
 
         {/* sticky footer */}
-        <div className="px-5 py-4 border-t flex flex-wrap justify-end gap-2 bg-suave shrink-0">
+        <div className="px-5 py-4 border-t border-linea flex flex-wrap justify-end gap-2 bg-suave shrink-0">
           {faltaPago && <span className="mr-auto self-center text-xs text-atencion-texto-medio">Revisa el pago y marca «✓ Pago correcto»</span>}
           <button onClick={close} className="btn-secondary text-sm">{cadena ? 'Salir' : 'Cancelar'}</button>
           {editing ? (

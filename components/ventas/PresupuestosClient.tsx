@@ -2,6 +2,7 @@
 import { leerNumero } from '@/lib/numeroTexto'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AjustesPresupuesto } from '@/lib/presupuestos'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
 
 // Presupuestos (08-11): lista, armar/editar, ver la hoja (Guardar PDF), datos del negocio y pasar a venta.
 export interface ProductoPres { id: number; code: string; name: string; stock: number; precio: number; foto: string | null }
@@ -44,6 +45,7 @@ export default function PresupuestosClient({ productos, ajustes: aj0, monedaBase
   const [ver, setVer] = useState<Pres | null>(null)        // la hoja
   const [aj, setAj] = useState<AjustesPresupuesto>(aj0)
   const [verAjustes, setVerAjustes] = useState(false)
+  const confirm = useConfirm()
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const [guardando, setGuardando] = useState(false)
 
@@ -85,15 +87,17 @@ export default function PresupuestosClient({ productos, ajustes: aj0, monedaBase
     cargar(); if (ver?.id === id) setVer({ ...ver, estado: e })
   }
   const aVenta = async (id: number) => {
-    if (!confirm('¿El cliente aceptó? Se crea una venta LOCAL en Borrador con estos productos (el inventario se descuenta recién al procesarla, como siempre).')) return
+    if (!await confirm({ title: '¿El cliente aceptó?', message: 'Se crea una venta LOCAL en Borrador con estos productos (el inventario se descuenta recién al procesarla, como siempre).', confirmText: 'Sí, crear la venta' })) return
     const r = await fetch(`/api/presupuestos/${id}/venta`, { method: 'POST' }); const d = await r.json().catch(() => ({}))
     if (!r.ok) { setMsg({ ok: false, t: d.error ?? 'No se pudo' }); return }
     setMsg({ ok: true, t: `Listo: venta ${d.venta} creada en Borrador${d.libres ? ` (${d.libres} ítem${d.libres === 1 ? '' : 's'} sin producto quedaron en la nota)` : ''}.` })
     cargar(); if (ver?.id === id) setVer({ ...ver, estado: 'aceptado', venta: d.venta })
   }
   const borrar = async (id: number) => {
-    if (!confirm('¿Borrar este presupuesto?')) return
-    await fetch(`/api/presupuestos/${id}`, { method: 'DELETE' }); cargar(); setVer(null)
+    if (!await confirm({ title: 'Borrar presupuesto', message: '¿Borrar este presupuesto? No se puede deshacer.', confirmText: 'Borrar', danger: true })) return
+    const r = await fetch(`/api/presupuestos/${id}`, { method: 'DELETE' }).catch(() => null)
+    if (!r?.ok) { setMsg({ ok: false, t: (await r?.json().catch(() => null))?.error ?? 'No se pudo borrar el presupuesto' }); return }
+    cargar(); setVer(null)
   }
 
   return (

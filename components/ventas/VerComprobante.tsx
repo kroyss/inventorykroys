@@ -81,9 +81,9 @@ export default function VerComprobante({ pagoId, venta, datos, verificar, onCerr
         <div className="grid min-h-0 flex-1 overflow-auto md:grid-cols-[1fr_17rem]">
           <div className="order-2 flex items-start justify-center bg-relleno p-3 md:order-1">
             {esPdf
-              ? <iframe src={url} title="Comprobante" className="h-[55vh] w-full rounded-lg border bg-foto md:h-[75vh]" />
+              ? <iframe src={url} title="Comprobante" className="h-[55vh] w-full rounded-lg border border-linea bg-foto md:h-[75vh]" />
               // eslint-disable-next-line @next/next/no-img-element
-              : <img src={url} alt="Comprobante de pago" onError={() => setEsPdf(true)} className="max-h-[75vh] w-auto max-w-full rounded-lg border bg-foto" />}
+              : <img src={url} alt="Comprobante de pago" onError={() => setEsPdf(true)} className="max-h-[75vh] w-auto max-w-full rounded-lg border border-linea bg-foto" />}
           </div>
           <div className="order-1 space-y-2 border-b border-linea-suave p-4 md:order-2 md:border-b-0 md:border-l">
             {verificar?.detalle}
@@ -110,7 +110,7 @@ export default function VerComprobante({ pagoId, venta, datos, verificar, onCerr
               <button type="button" data-uso="pago_correcto_comprobante" onClick={() => marcar('valido')} disabled={verificar.haciendo}
                 className="btn-primary flex-1 whitespace-nowrap text-sm sm:flex-none">{verificar.haciendo ? 'Guardando…' : '✓ Correcto'}</button>
               <button type="button" data-uso="pago_invalido_comprobante" onClick={() => marcar('invalido')} disabled={verificar.haciendo}
-                className="btn-secondary flex-1 whitespace-nowrap text-sm text-problema-texto sm:flex-none">✗ Inválido</button>
+                className="btn-secondary flex-1 whitespace-nowrap text-sm !text-problema-texto sm:flex-none">✗ Inválido</button>
               <button type="button" onClick={onCerrar} className="btn-ghost flex-1 whitespace-nowrap text-sm sm:flex-none">Cerrar</button>
             </div>
           </div>

@@ -71,7 +71,7 @@ export default function CorregirPedido({ saleId, orden, items, notaVenta = null,
     <div className="fixed inset-0 z-[110] flex items-end justify-center bg-velo/40 sm:items-center sm:p-4" role="dialog" aria-modal="true"
       onMouseDown={e => { if (e.target === e.currentTarget) onCerrar() }}>
       <div className="flex max-h-[95vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-tarjeta shadow-2xl sm:rounded-2xl">
-        <div className="flex items-start justify-between gap-3 border-b px-5 py-3">
+        <div className="flex items-start justify-between gap-3 border-b border-linea px-5 py-3">
           <div>
             <h3 className="font-semibold">Corregir pedido</h3>
             <p className="text-xs text-texto-tenue">Venta <span className="font-mono">{orden}</span> · se corrige esta misma venta y el inventario se ajusta por la diferencia.</p>
@@ -145,7 +145,7 @@ export default function CorregirPedido({ saleId, orden, items, notaVenta = null,
           </label>
           {error && <div className="rounded border border-problema-linea bg-problema-fondo px-3 py-2 text-problema-texto">{error}</div>}
         </div>
-        <div className="flex justify-end gap-2 border-t bg-suave px-5 py-3">
+        <div className="flex justify-end gap-2 border-t border-linea bg-suave px-5 py-3">
           <button onClick={onCerrar} className="btn-secondary text-sm">Cancelar</button>
           <button onClick={guardar} disabled={guardando || faltaProducto || motivo.trim().length < 3 || cambios.length === 0 && Math.abs(totalDespues - totalAntes) < 0.005 && !notasCambian}
             className="btn-primary text-sm disabled:opacity-50">{guardando ? 'Guardando…' : 'Guardar corrección'}</button>

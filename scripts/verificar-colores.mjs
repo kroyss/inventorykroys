@@ -20,7 +20,7 @@ const ORDENADO = ['components/ui/', 'components/ventas/', 'app/(main)/(inventari
 // Tonos que esperan decisión del dueño (verde junto a emerald, naranja junto a ámbar): se avisan, no fallan.
 const POR_DECIDIR = /^(green|orange)$/
 
-const problemas = [], porDecidir = [], sinColor = [], noPinta = []
+const problemas = [], porDecidir = [], sinColor = [], noPinta = [], nativos = []
 const css = leer('app/globals.css'), tema = leer('node_modules/tailwindcss/theme.css')
 const nombres = new Map()
 for (const m of css.matchAll(/--color-([a-z-]+):\s*([^;]+);\s*\/\* ([a-z]+(?:-\d+)?) \*\//g)) {
@@ -65,7 +65,8 @@ for (const f of archivos) {
 }
 
 // Lo que no se ve buscando colores, en todo el sistema: (a) bordes sin color (toman el del texto: salen casi negros) y
-// (b) un color puesto sobre un btn-* (no pinta: el estilo del botón le gana). Se avisan; los de lo ordenado, con su línea.
+// (b) un color puesto sobre un btn-* (no pinta: el estilo del botón le gana; con ! adelante sí) y (c) avisos del navegador
+// (alert/confirm). En lo ordenado son error; en el resto se cuentan.
 const BORDE = /(?:^|\s)border(?:-[trblxy])?(?:-[1-9])?(?=\s|$)/, BORDE_COLOR = /(?:^|\s)border(?:-[trblxy])?-(?!(?:[trblxy]|\d|solid|dashed|dotted|none|collapse)(?:\s|$|-\d))[a-z]/
 for (const f of archivos.filter(x => x.endsWith('.tsx'))) {
   const src = leer(f), sf = ts.createSourceFile(f, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
@@ -73,9 +74,16 @@ for (const f of archivos.filter(x => x.endsWith('.tsx'))) {
   const ver = n => {
     if (ts.isJsxAttribute(n) && n.name.getText() === 'className' && n.initializer) {
       const t = textos(n.initializer), d = `${f}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`
-      if (BORDE.test(t) && !BORDE_COLOR.test(t)) sinColor.push(d)
+      // borde en la parte fija: el color tiene que estar en la fija o en TODAS las ramas de alguna condición
+      const ini = ts.isJsxExpression(n.initializer) ? n.initializer.expression : n.initializer
+      const fija = ini && ts.isTemplateExpression(ini) ? [ini.head.text, ...ini.templateSpans.map(x => x.literal.text)].join(' ') : t
+      const ramas = e => ts.isParenthesizedExpression(e) ? ramas(e.expression) : ts.isConditionalExpression(e) ? [...ramas(e.whenTrue), ...ramas(e.whenFalse)] : [e]
+      const cubre = ini && ts.isTemplateExpression(ini) && ini.templateSpans.some(x => ts.isIdentifier(x.expression) ? !/^(className|cls)$/.test(x.expression.text) : ramas(x.expression).every(r => !ts.isStringLiteralLike(r) && !ts.isTemplateExpression(r) || BORDE_COLOR.test(textos(r))))
+      if (BORDE.test(fija) && !BORDE_COLOR.test(fija) && !cubre) sinColor.push(d)
       if (/\bbtn-(primary|secondary|danger|warning|ghost)\b/.test(t) && (t.match(/(?<![\w:!-])(?:bg|text|border)-[a-z]+(?:-[a-z]+)*(?:-\d+)?(?![\w-])/g) ?? []).some(c => /^(bg|text|border)-(white|black|[a-z]+-\d+)$/.test(c) || nombres.has(c.replace(/^(bg|text|border)-/, '')))) noPinta.push(d)
     }
+    if (ts.isCallExpression(n) && /^window\.(alert|confirm|prompt)$|^(alert|prompt)$/.test(n.expression.getText()) || ts.isCallExpression(n) && n.expression.getText() === 'confirm' && !/useConfirm/.test(src))
+      nativos.push(`${f}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`)
     ts.forEachChild(n, ver)
   }; ver(sf)
 }
@@ -99,8 +107,10 @@ if (ref) {
 }
 
 const orden = l => l.filter(d => ORDENADO.some(o => d.startsWith(o)))
-for (const [t, l] of [['Bordes sin color', sinColor], ['Color sobre un btn-* que no pinta', noPinta]])
+for (const [t, l] of [['Bordes sin color', sinColor], ['Color sobre un btn-* que no pinta', noPinta], ['Aviso del navegador (usar useConfirm)', nativos]]) {
+  for (const d of orden(l)) problemas.push(`${d}: ${t.toLowerCase()}`)
   if (l.length) console.log(`${t}: ${l.length} en todo el sistema, ${orden(l).length} en lo ordenado${process.argv.includes('--detalle') ? '\n  ' + l.join('\n  ') : ''}`)
+}
 if (porDecidir.length) console.log(`Por decidir (verde/naranja): ${porDecidir.length}\n  ${porDecidir.join('\n  ')}`)
 if (problemas.length) { console.error(`✗ ${problemas.length} problema(s) de color:\n  ${problemas.join('\n  ')}`); process.exit(1) }
 console.log(`✓ Colores: ${nombres.size} nombres, ${ordenados} archivos ordenados, todo en orden`)

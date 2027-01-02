@@ -685,7 +685,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
         <div className="fixed inset-0 z-50">
           <div className="absolute inset-0 bg-velo/30" onClick={() => setSelected(null)} />
           <div className="absolute right-0 top-0 h-full w-full max-w-lg bg-tarjeta shadow-2xl flex flex-col">
-            <div className="p-4 border-b shrink-0">
+            <div className="p-4 border-b border-linea shrink-0">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="font-mono text-sm text-texto-tenue">{selected.ml_order_number}</div>
@@ -804,7 +804,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
               </div>
             </div>
 
-            <div className="p-4 border-t flex flex-wrap gap-2 shrink-0 bg-suave">
+            <div className="p-4 border-t border-linea flex flex-wrap gap-2 shrink-0 bg-suave">
               {!canAdvance && ['BORRADOR','REABIERTA','PAGO_VERIFICADO'].includes(selected.status) && (
                 <div className="w-full text-[11px] text-atencion-texto bg-atencion-fondo border border-atencion-linea rounded px-2 py-1.5">
                   ⚠️ Falta {missingToAdvance.join(', ')}. Editá la venta para poder avanzarla.

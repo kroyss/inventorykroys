@@ -323,13 +323,13 @@ export function DetallePago({ p, onCerrar, puedeMarcar, onMarcar, conGuia = fals
             </div>
           )}
           {verGuia ? (
-            <iframe src={urlGuia} title="Guía de MercadoEnvíos" className="w-full h-[68vh] rounded-lg border bg-foto" />
+            <iframe src={urlGuia} title="Guía de MercadoEnvíos" className="w-full h-[68vh] rounded-lg border border-linea bg-foto" />
           ) : p.tiene_comprobante ? (esPdf
-            ? <iframe src={url} title="Comprobante" className="w-full h-[68vh] rounded-lg border bg-foto" />
+            ? <iframe src={url} title="Comprobante" className="w-full h-[68vh] rounded-lg border border-linea bg-foto" />
             : <a href={url} target="_blank" rel="noreferrer" title="Abrir en otra pestaña">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt="Comprobante de pago" onError={() => setEsPdf(true)}
-                  className="max-h-[68vh] w-auto max-w-full rounded-lg border bg-foto shadow-sm" />
+                  className="max-h-[68vh] w-auto max-w-full rounded-lg border border-linea bg-foto shadow-sm" />
               </a>)
             : <p className="text-sm text-texto-apagado self-center">MercadoEnvíos no trajo imagen del comprobante.</p>}
         </div>

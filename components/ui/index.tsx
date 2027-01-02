@@ -317,12 +317,12 @@ export function DateRangeBar({ preset, from, to, onPreset, onFrom, onTo, onApply
           <div>
             <label className="text-xs text-texto-tenue block">Desde</label>
             <DateField value={from} onChange={(v: string) => onFrom(v)}
-              className="mt-1 border rounded px-2 py-1 text-sm" />
+              className="mt-1 border border-linea-control rounded px-2 py-1 text-sm" />
           </div>
           <div>
             <label className="text-xs text-texto-tenue block">Hasta</label>
             <DateField value={to} onChange={(v: string) => onTo(v)}
-              className="mt-1 border rounded px-2 py-1 text-sm" />
+              className="mt-1 border border-linea-control rounded px-2 py-1 text-sm" />
           </div>
           <button onClick={onApply} disabled={loading} className="btn-primary text-sm">
             {loading ? 'Cargando…' : 'Aplicar'}
