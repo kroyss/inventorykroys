@@ -2,6 +2,7 @@
 // ⚙ Conexión de Pagos ME (18-11): la línea de estado + el panel que se despliega ahí mismo (agregar cuenta, programa,
 // extensión, conectar o desconectar la PC). El MISMO en Pagos ME y en Ventas → Por confirmar.
 import { useState } from 'react'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
 import EstadoVigilante, { type DatosVigilante } from './EstadoVigilante'
 
 /** Programa para la PC (tools/vigilante-pagos-me/instalador → public/descargas). */
@@ -16,6 +17,7 @@ export default function VigilanteConConexion({ d, isAdmin, desdeML, onCambio, ab
   onCambio: () => void
   abiertoInicial?: boolean
 }) {
+  const confirm = useConfirm()
   const [abierto, setAbierto] = useState(abiertoInicial)
   const [agregar, setAgregar] = useState<string | null>(null)
   const [codigo, setCodigo] = useState<{ codigo: string; vence_at: string } | null>(null)
@@ -31,13 +33,13 @@ export default function VigilanteConConexion({ d, isAdmin, desdeML, onCambio, ab
     if (r.ok) setCodigo(x); else setMsg({ ok: false, t: x.error ?? 'Error' })
   }
   const desconectar = async () => {
-    if (!confirm('Se desconectan TODAS las PCs y dejan de traer pagos y guías.\n\nPara volver a conectarlas: «Conectar una PC» te da un código; '
-      + 'en cada PC instalas de nuevo el programa con ese código y lo escribes en el Asistente de envíos de cada perfil de Chrome.\n\n¿Seguir?')) return
+    if (!await confirm({ title: '¿Desconectar todas las PCs?', confirmText: 'Desconectar todas', danger: true, message: 'Dejan de traer pagos y guías.\n\nPara volver a conectarlas: «Conectar una PC» te da un código; '
+      + 'en cada PC instalas de nuevo el programa con ese código y lo escribes en el Asistente de envíos de cada perfil de Chrome.' })) return
     const r = await fetch('/api/pagos-me/conexion', { method: 'DELETE' })
     if (r.ok) { setMsg(null); setCodigo(null); setReconectar(true); onCambio(); conectar() } else setMsg({ ok: false, t: 'No se pudo desconectar' })
   }
   const generarClave = async () => {
-    if (d.vigilante.clave && !confirm('Se genera una clave nueva y la anterior deja de funcionar. ¿Seguir?')) return
+    if (d.vigilante.clave && !await confirm({ title: '¿Generar una clave nueva?', message: 'La anterior deja de funcionar.', confirmText: 'Generar clave' })) return
     const r = await fetch('/api/pagos-me/clave', { method: 'POST' })
     const x = await r.json().catch(() => ({}))
     if (r.ok) { setClave(x.clave); onCambio() } else setMsg({ ok: false, t: x.error ?? 'Error' })
@@ -53,26 +55,26 @@ export default function VigilanteConConexion({ d, isAdmin, desdeML, onCambio, ab
       onAgregar={isAdmin ? n => { setAbierto(true); setAgregar(n); conectar() } : undefined}
       extra={<>
         {isAdmin && abierto && (
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-neutral-100 pt-2">
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-linea-suave pt-2">
             {perfiles.length > 0 && (
-              <button onClick={() => { setAgregar(''); conectar() }} className="font-medium text-emerald-700 underline">+ Agregar otra cuenta de MercadoEnvíos</button>
+              <button onClick={() => { setAgregar(''); conectar() }} className="font-medium text-bien-texto underline">+ Agregar otra cuenta de MercadoEnvíos</button>
             )}
-            <a href={DESCARGA_PROGRAMA} className="underline text-neutral-500 hover:text-neutral-800">Descargar programa</a>
-            <a href="/extension" target="_blank" className="underline text-neutral-500 hover:text-neutral-800">Extensión de Chrome</a>
-            <button onClick={conectar} className="underline text-neutral-500 hover:text-neutral-800">Conectar una PC</button>
+            <a href={DESCARGA_PROGRAMA} className="underline text-texto-tenue hover:text-texto">Descargar programa</a>
+            <a href="/extension" target="_blank" className="underline text-texto-tenue hover:text-texto">Extensión de Chrome</a>
+            <button onClick={conectar} className="underline text-texto-tenue hover:text-texto">Conectar una PC</button>
             {/* 19-11: la clave larga (instalación a mano, de antes de los códigos) solo para el dueño de la plataforma: a un
                 cliente no le sirve y generarla desconecta todas sus PCs. */}
             {!desdeML && d.avanzado && (
-              <button onClick={generarClave} className="underline text-neutral-400 hover:text-neutral-800" title="Para la instalación a mano (avanzado)">
+              <button onClick={generarClave} className="underline text-texto-apagado hover:text-texto" title="Para la instalación a mano (avanzado)">
                 {d.vigilante.clave ? 'Clave larga' : 'Generar clave'}
               </button>
             )}
             {d.vigilante.clave && (
-              <button onClick={desconectar} className="underline text-neutral-400 hover:text-red-700">Desconectar PCs</button>
+              <button onClick={desconectar} className="underline text-texto-apagado hover:text-problema-texto">Desconectar PCs</button>
             )}
           </div>
         )}
-        {msg && <p className={`mt-2 ${msg.ok ? 'text-emerald-700' : 'text-red-700'}`}>{msg.t}</p>}
+        {msg && <p className={`mt-2 ${msg.ok ? 'text-bien-texto' : 'text-problema-texto'}`}>{msg.t}</p>}
         {guia && (
           <ConectarPC desconectadas={reconectar} codigo={codigo} onCodigo={conectar} onCerrar={() => { setReconectar(false); setCodigo(null) }} />
         )}
@@ -83,9 +85,9 @@ export default function VigilanteConConexion({ d, isAdmin, desdeML, onCambio, ab
         )}
         {codigo && agregar === null && !guia && <CodigoConexion codigo={codigo.codigo} vence={codigo.vence_at} onCerrar={() => setCodigo(null)} />}
         {clave && (
-          <div className="mt-2 rounded-lg bg-amber-50 border border-amber-200 p-2 text-amber-900">
+          <div className="mt-2 rounded-lg bg-atencion-fondo border border-atencion-linea p-2 text-atencion-texto-fuerte">
             Clave del vigilante (se muestra solo esta vez; cópiala en la extensión de cada perfil):
-            <code className="ml-2 select-all font-mono bg-white px-1.5 py-0.5 rounded border">{clave}</code>
+            <code className="ml-2 select-all font-mono bg-tarjeta px-1.5 py-0.5 rounded border border-linea">{clave}</code>
             <button onClick={() => navigator.clipboard.writeText(clave)} className="ml-2 underline">Copiar</button>
           </div>
         )}
@@ -101,25 +103,25 @@ function AgregarCuenta({ cuenta, codigo, desconectada, onOtroCodigo, onCerrar }:
 }) {
   const nombre = cuenta || 'la otra cuenta'
   const paso = 'flex gap-3 items-start'
-  const num = 'shrink-0 w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center'
-  const sub = 'block text-xs text-neutral-500 mt-0.5'
+  const num = 'shrink-0 w-6 h-6 rounded-full bg-bien-solido text-sobre-color text-xs font-semibold flex items-center justify-center'
+  const sub = 'block text-xs text-texto-tenue mt-0.5'
   return (
-    <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 space-y-3 text-sm text-neutral-700">
+    <div className="mt-3 rounded-xl border border-bien-linea bg-bien-fondo/60 px-4 py-3 space-y-3 text-sm text-texto-medio">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-semibold text-neutral-900">Agregar {cuenta ? <b>{cuenta}</b> : 'otra cuenta de MercadoEnvíos'}</p>
-          <p className="text-xs text-neutral-500 mt-0.5">
+          <p className="font-semibold text-texto-fuerte">Agregar {cuenta ? <b>{cuenta}</b> : 'otra cuenta de MercadoEnvíos'}</p>
+          <p className="text-xs text-texto-tenue mt-0.5">
             Cada cuenta va en <b>su propio perfil de Chrome</b>, con su sesión de MercadoEnvíos. El programa de la PC encuentra solo el
             perfil nuevo: no hay que reinstalar nada.
           </p>
         </div>
-        <button onClick={onCerrar} className="text-emerald-700 text-xs shrink-0">Cerrar ✕</button>
+        <button onClick={onCerrar} className="text-bien-texto text-xs shrink-0">Cerrar ✕</button>
       </div>
       <ol className="space-y-2.5">
         <li className={paso}><span className={num}>1</span>
-          <span>La cuenta tiene que estar conectada en <a href="/cuentas-ml" className="font-medium text-emerald-700 underline">Cuentas ML</a>.
+          <span>La cuenta tiene que estar conectada en <a href="/cuentas-ml" className="font-medium text-bien-texto underline">Cuentas ML</a>.
             {desconectada
-              ? <span className="block text-xs font-medium text-red-700 mt-0.5">⚠ {cuenta} está desconectada: conéctala primero, si no sus guías no entran.</span>
+              ? <span className="block text-xs font-medium text-problema-texto mt-0.5">⚠ {cuenta} está desconectada: conéctala primero, si no sus guías no entran.</span>
               : <span className={sub}>Si no aparece ahí, conéctala primero.</span>}</span></li>
         <li className={paso}><span className={num}>2</span>
           <span>En la PC de las guías, abre Chrome y crea <b>otro perfil</b>: toca tu foto (arriba a la derecha) → <b>Agregar</b> →{' '}
@@ -127,16 +129,16 @@ function AgregarCuenta({ cuenta, codigo, desconectada, onOtroCodigo, onCerrar }:
             <span className={sub}>Se abre una ventana nueva: ese es el perfil de {nombre}. Los pasos 3 y 4 van en esa ventana.</span></span></li>
         <li className={paso}><span className={num}>3</span>
           <span>En esa ventana, entra a <b>MercadoEnvíos con la cuenta de {nombre}</b> y deja la sesión iniciada. Después agrega el
-            Asistente desde <a href="/extension" target="_blank" className="font-medium text-emerald-700 underline">app.elcomerciantedigital.com/extension</a>{' '}
+            Asistente desde <a href="/extension" target="_blank" className="font-medium text-bien-texto underline">app.elcomerciantedigital.com/extension</a>{' '}
             → <b>Añadir a Chrome</b>.</span></li>
         <li className={paso}><span className={num}>4</span>
           <span>Toca la <b>pieza de rompecabezas</b> (arriba a la derecha) → abre <b>Asistente de envíos</b> → pega este código → <b>Conectar</b>.
             Debe decir <b>«Conectado al sistema»</b>.
             {codigo ? (
               <span className="mt-1.5 flex flex-wrap items-center gap-3">
-                <code className="select-all rounded bg-white px-2 py-1 font-mono text-xl font-semibold tracking-widest ring-1 ring-emerald-200">{codigo.codigo}</code>
+                <code className="select-all rounded bg-tarjeta px-2 py-1 font-mono text-xl font-semibold tracking-widest ring-1 ring-bien-linea">{codigo.codigo}</code>
                 <button onClick={() => navigator.clipboard.writeText(codigo.codigo)} className="btn-secondary text-xs">Copiar</button>
-                <span className="text-xs text-neutral-500">
+                <span className="text-xs text-texto-tenue">
                   Vale hasta las {new Date(codigo.vence_at).toLocaleTimeString('es-VE', { timeZone: 'America/Caracas', hour: 'numeric', minute: '2-digit' })}.{' '}
                   <button onClick={onOtroCodigo} className="underline">Otro código</button>
                 </span>
@@ -158,35 +160,35 @@ function ConectarPC({ desconectadas, codigo, onCodigo, onCerrar }: {
   desconectadas: boolean; codigo: { codigo: string; vence_at: string } | null; onCodigo: () => void; onCerrar: () => void
 }) {
   const paso = 'flex gap-3 items-start'
-  const num = 'shrink-0 w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-semibold flex items-center justify-center'
-  const sub = 'block text-xs text-neutral-500 mt-0.5'
+  const num = 'shrink-0 w-6 h-6 rounded-full bg-bien-solido text-sobre-color text-xs font-semibold flex items-center justify-center'
+  const sub = 'block text-xs text-texto-tenue mt-0.5'
   return (
-    <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 space-y-3 text-sm text-neutral-700">
+    <div className="mt-3 rounded-xl border border-bien-linea bg-bien-fondo/60 px-4 py-3 space-y-3 text-sm text-texto-medio">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-semibold text-neutral-900">{desconectadas ? 'PCs desconectadas · así las conectas de nuevo' : 'Conectar la PC de las guías'}</p>
-          <p className="text-xs text-neutral-500 mt-0.5">
+          <p className="font-semibold text-texto-fuerte">{desconectadas ? 'PCs desconectadas · así las conectas de nuevo' : 'Conectar la PC de las guías'}</p>
+          <p className="text-xs text-texto-tenue mt-0.5">
             {desconectadas ? 'Ninguna PC trae pagos ni guías hasta que la conectes con un código nuevo.'
               : 'El programa y el Asistente de envíos de Chrome se conectan con un mismo código.'}
           </p>
         </div>
-        {desconectadas && <button onClick={onCerrar} className="text-emerald-700 text-xs shrink-0">Cerrar ✕</button>}
+        {desconectadas && <button onClick={onCerrar} className="text-bien-texto text-xs shrink-0">Cerrar ✕</button>}
       </div>
       <ol className="space-y-2.5">
         <li className={paso}><span className={num}>1</span>
           <span>Tu código de conexión:
             {codigo ? (
               <span className="mt-1.5 flex flex-wrap items-center gap-3">
-                <code className="select-all rounded bg-white px-2 py-1 font-mono text-xl font-semibold tracking-widest ring-1 ring-emerald-200">{codigo.codigo}</code>
+                <code className="select-all rounded bg-tarjeta px-2 py-1 font-mono text-xl font-semibold tracking-widest ring-1 ring-bien-linea">{codigo.codigo}</code>
                 <button onClick={() => navigator.clipboard.writeText(codigo.codigo)} className="btn-secondary text-xs">Copiar</button>
-                <span className="text-xs text-neutral-500">
+                <span className="text-xs text-texto-tenue">
                   Vale hasta las {new Date(codigo.vence_at).toLocaleTimeString('es-VE', { timeZone: 'America/Caracas', hour: 'numeric', minute: '2-digit' })}.{' '}
                   <button onClick={onCodigo} className="underline">Otro código</button>
                 </span>
               </span>
             ) : <span className="mt-1.5 block"><button onClick={onCodigo} className="btn-primary text-xs">Conectar una PC</button></span>}</span></li>
         <li className={paso}><span className={num}>2</span>
-          <span>En la PC de las guías, <a href={DESCARGA_PROGRAMA} className="font-medium text-emerald-700 underline">descarga el programa</a> y
+          <span>En la PC de las guías, <a href={DESCARGA_PROGRAMA} className="font-medium text-bien-texto underline">descarga el programa</a> y
             ábrelo. Cuando pida el código, escribe el de arriba.
             <span className={sub}>{desconectadas ? 'Aunque ya estuviera instalado, hay que instalarlo de nuevo: el que tenía quedó con la conexión vieja.'
               : 'Si ya estaba instalado, instálalo encima: no se pierde nada.'}</span></span></li>
@@ -207,19 +209,19 @@ export function CodigoConexion({ codigo, vence, onCerrar }: { codigo: string; ve
   const [copiado, setCopiado] = useState(false)
   const hasta = new Date(vence).toLocaleTimeString('es-VE', { timeZone: 'America/Caracas', hour: 'numeric', minute: '2-digit' })
   return (
-    <div className="mt-2 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-emerald-900 flex flex-wrap items-center gap-3">
+    <div className="mt-2 rounded-lg bg-bien-fondo border border-bien-linea p-3 text-bien-texto-fuerte flex flex-wrap items-center gap-3">
       <div>
-        <div className="text-[11px] uppercase tracking-wide text-emerald-700">Código de conexión</div>
+        <div className="text-[11px] uppercase tracking-wide text-bien-texto">Código de conexión</div>
         <code className="select-all font-mono text-2xl font-semibold tracking-widest">{codigo}</code>
       </div>
       <button onClick={() => { navigator.clipboard.writeText(codigo); setCopiado(true) }} className="btn-secondary text-xs">
         {copiado ? 'Copiado ✓' : 'Copiar'}
       </button>
-      <p className="text-xs text-emerald-800 flex-1 min-w-[200px]">
+      <p className="text-xs text-bien-texto-medio flex-1 min-w-[200px]">
         Escríbelo en el programa al instalarlo y en el Asistente de envíos de cada cuenta de Chrome. Vale hasta las {hasta}{hasta.endsWith('.') ? '' : '.'}
         Las PCs que ya estaban conectadas siguen funcionando.
       </p>
-      <button onClick={onCerrar} className="text-emerald-700 text-xs">Cerrar ✕</button>
+      <button onClick={onCerrar} className="text-bien-texto text-xs">Cerrar ✕</button>
     </div>
   )
 }

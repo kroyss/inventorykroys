@@ -48,30 +48,30 @@ export default function MoverFactura({ invoice: inv, onCerrar, onMovida }: {
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40" onClick={onCerrar} />
-      <div className="relative w-full max-w-lg space-y-3 rounded-xl bg-white p-5 shadow-2xl">
+      <div className="absolute inset-0 bg-velo/40" onClick={onCerrar} />
+      <div className="relative w-full max-w-lg space-y-3 rounded-xl bg-tarjeta p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">Pasar la factura #{inv.invoice_number} a otra venta</h2>
-            <p className="text-xs text-neutral-500">Hoy está en la venta {inv.sale_order_number ?? '—'}. Mantiene su número y lo impreso.</p>
+            <p className="text-xs text-texto-tenue">Hoy está en la venta {inv.sale_order_number ?? '—'}. Mantiene su número y lo impreso.</p>
           </div>
-          <button onClick={onCerrar} className="text-xl leading-none text-neutral-400 hover:text-neutral-700">×</button>
+          <button onClick={onCerrar} className="text-xl leading-none text-texto-apagado hover:text-texto-medio">×</button>
         </div>
 
         <label className="block text-sm">
-          <span className="mb-1 block text-xs text-neutral-500">Busca la venta correcta (n.º de orden o cliente)</span>
+          <span className="mb-1 block text-xs text-texto-tenue">Busca la venta correcta (n.º de orden o cliente)</span>
           <input autoFocus value={buscar} onChange={e => { setBuscar(e.target.value); setElegida(null); setDiferencias(null) }}
-            className="w-full rounded-lg border border-neutral-300 px-3 py-2" placeholder="2000…" />
+            className="w-full rounded-lg border border-linea-control px-3 py-2" placeholder="2000…" />
         </label>
         {ventas.length > 0 && (
-          <ul className="max-h-56 divide-y divide-neutral-100 overflow-y-auto rounded-lg border border-neutral-200">
+          <ul className="max-h-56 divide-y divide-linea-suave overflow-y-auto rounded-lg border border-linea">
             {ventas.map(v => (
               <li key={v.id}>
                 <button onClick={() => { setElegida(v); setDiferencias(null) }}
-                  className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-neutral-50 ${elegida?.id === v.id ? 'bg-lime-50' : ''}`}>
+                  className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-suave ${elegida?.id === v.id ? 'bg-marca-fondo' : ''}`}>
                   <span className="min-w-0">
-                    <span className="block font-medium text-neutral-900">{v.ml_order_number}</span>
-                    <span className="block truncate text-xs text-neutral-500">{v.customer_name ?? '—'} · {v.status}</span>
+                    <span className="block font-medium text-texto-fuerte">{v.ml_order_number}</span>
+                    <span className="block truncate text-xs text-texto-tenue">{v.customer_name ?? '—'} · {v.status}</span>
                   </span>
                   <span className="shrink-0 text-sm font-semibold">${v.total_amount.toFixed(2)}</span>
                 </button>
@@ -82,18 +82,18 @@ export default function MoverFactura({ invoice: inv, onCerrar, onMovida }: {
 
         {elegida && (
           <label className="block text-sm">
-            <span className="mb-1 block text-xs text-neutral-500">Motivo</span>
-            <input value={motivo} onChange={e => setMotivo(e.target.value)} className="w-full rounded-lg border border-neutral-300 px-3 py-2" />
+            <span className="mb-1 block text-xs text-texto-tenue">Motivo</span>
+            <input value={motivo} onChange={e => setMotivo(e.target.value)} className="w-full rounded-lg border border-linea-control px-3 py-2" />
           </label>
         )}
         {diferencias && (
-          <div className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <div className="rounded-lg border border-atencion-linea-media bg-atencion-fondo px-3 py-2 text-xs text-atencion-texto-fuerte">
             <p className="font-medium">Los productos de la factura no coinciden con los de la venta {elegida?.ml_order_number}:</p>
             <ul className="mt-1 list-disc pl-4">{diferencias.map(d => <li key={d}>{d}</li>)}</ul>
             <p className="mt-1">Si igual es la venta correcta, muévela. Si no, elige otra.</p>
           </div>
         )}
-        {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
 
         <div className="flex justify-end gap-2">
           <button onClick={onCerrar} className="btn-ghost text-sm">Cancelar</button>

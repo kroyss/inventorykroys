@@ -153,19 +153,19 @@ export default function ImportsForm({ editing, suppliers, carriers = [], onClose
 
   return (
     <div className="fixed inset-0 z-50">
-      <div className={`absolute inset-0 bg-black/30 transition-opacity duration-200 ${mounted ? 'opacity-100' : 'opacity-0'}`} onClick={closePanel} />
-      <div className={`absolute right-0 top-0 h-full w-full max-w-2xl bg-white shadow-2xl flex flex-col transition-transform duration-200 ${mounted ? 'translate-x-0' : 'translate-x-full'}`}>
-        <div className="px-5 py-4 border-b flex items-center justify-between shrink-0">
+      <div className={`absolute inset-0 bg-velo/30 transition-opacity duration-200 ${mounted ? 'opacity-100' : 'opacity-0'}`} onClick={closePanel} />
+      <div className={`absolute right-0 top-0 h-full w-full max-w-2xl bg-perilla shadow-2xl flex flex-col transition-transform duration-200 ${mounted ? 'translate-x-0' : 'translate-x-full'}`}>
+        <div className="px-5 py-4 border-b border-linea flex items-center justify-between shrink-0">
           <h2 className="font-semibold text-lg">{editing ? 'Editar importación' : 'Nueva importación'}</h2>
-          <button onClick={closePanel} aria-label="Cerrar" className="-mr-2 p-2 text-neutral-400 hover:text-neutral-700 text-xl leading-none">✕</button>
+          <button onClick={closePanel} aria-label="Cerrar" className="-mr-2 p-2 text-texto-apagado hover:text-texto-medio text-xl leading-none">✕</button>
         </div>
         <div className="px-5 py-4 space-y-3 flex-1 overflow-y-auto">
-          {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
-          {okMsg && <div className="bg-green-50 border border-green-200 text-green-700 px-3 py-2 rounded text-sm">{okMsg}</div>}
+          {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-3 py-2 rounded text-sm">{error}</div>}
+          {okMsg && <div className="bg-listo-fondo border border-listo-linea text-listo-texto px-3 py-2 rounded text-sm">{okMsg}</div>}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-neutral-500">Proveedor</label>
+              <label className="text-xs text-texto-tenue">Proveedor</label>
               <div className="mt-1">
                 <Combobox
                   value={supplierName}
@@ -177,7 +177,7 @@ export default function ImportsForm({ editing, suppliers, carriers = [], onClose
               </div>
             </div>
             <div>
-              <label className="text-xs text-neutral-500">Transportista</label>
+              <label className="text-xs text-texto-tenue">Transportista</label>
               <div className="mt-1">
                 <Combobox
                   value={origin}
@@ -190,26 +190,26 @@ export default function ImportsForm({ editing, suppliers, carriers = [], onClose
           </div>
 
           <div>
-            <label className="text-xs text-neutral-500">Notas</label>
+            <label className="text-xs text-texto-tenue">Notas</label>
             <input value={notes} onChange={e => setNotes(e.target.value)}
-              className="mt-1 w-full border rounded px-3 py-2 text-sm" />
+              className="mt-1 w-full border border-linea-control rounded px-3 py-2 text-sm" />
           </div>
 
           <div>
-            <label className="text-xs text-neutral-500">Productos</label>
+            <label className="text-xs text-texto-tenue">Productos</label>
             <input value={search} onChange={e => setSearch(e.target.value)}
-              className="mt-1 w-full border rounded px-3 py-2 text-sm" placeholder="Buscar…" />
+              className="mt-1 w-full border border-linea-control rounded px-3 py-2 text-sm" placeholder="Buscar…" />
             {search && (
-              <div className="border rounded mt-1 max-h-48 overflow-y-auto bg-white shadow-sm">
+              <div className="border border-linea rounded mt-1 max-h-48 overflow-y-auto bg-tarjeta shadow-sm">
                 {filtered.map(p => (
                   <div key={p.id} onClick={() => addItem(p)}
-                    className="px-3 py-2 hover:bg-sky-50 cursor-pointer text-sm border-b last:border-0 flex justify-between gap-2">
+                    className="px-3 py-2 hover:bg-info-fondo cursor-pointer text-sm border-b border-linea last:border-0 flex justify-between gap-2">
                     <span className="flex min-w-0 items-center gap-2"><FotoProducto id={p.id} nombre={p.name} tam="xs" /><span className="truncate">
-                      <span className="font-mono text-xs text-neutral-400 mr-2">{p.code}</span>
+                      <span className="font-mono text-xs text-texto-apagado mr-2">{p.code}</span>
                       {p.name}
                     </span></span>
                     {(p.base_cost ?? 0) > 0 && (
-                      <span className="text-neutral-400 whitespace-nowrap">${fmt(p.base_cost!)}</span>
+                      <span className="text-texto-apagado whitespace-nowrap">${fmt(p.base_cost!)}</span>
                     )}
                   </div>
                 ))}
@@ -218,29 +218,29 @@ export default function ImportsForm({ editing, suppliers, carriers = [], onClose
           </div>
 
           {items.length > 0 && (
-            <div className="border rounded">
+            <div className="border border-linea rounded">
               {/* Celular (20-11): cada producto en dos líneas (nombre arriba; cantidad, costo y total abajo). */}
-              <div className="sm:hidden divide-y divide-neutral-100">
+              <div className="sm:hidden divide-y divide-linea-suave">
                 {items.map((it, idx) => (
                   <div key={idx} className="px-3 py-2.5 space-y-2">
                     <div className="flex items-start gap-2 text-sm">
                       <FotoProducto id={it.product_id} nombre={it.product_name} tam="xs" />
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs text-neutral-400 font-mono">{it.product_code}</div>
+                        <div className="text-xs text-texto-apagado font-mono">{it.product_code}</div>
                         <div>{it.product_name}</div>
                       </div>
-                      <button type="button" onClick={() => removeItem(idx)} aria-label="Quitar" className="-mr-1 -mt-1 px-2 py-1 text-red-500 hover:text-red-700">✕</button>
+                      <button type="button" onClick={() => removeItem(idx)} aria-label="Quitar" className="-mr-1 -mt-1 px-2 py-1 text-problema-texto-claro hover:text-problema-texto">✕</button>
                     </div>
                     <div className="flex items-end gap-2">
-                      <label className="w-20 text-[11px] text-neutral-500">Cant.
+                      <label className="w-20 text-[11px] text-texto-tenue">Cant.
                         <NumberInput int min={1} value={it.quantity}
                           onValueChange={n => updateItem(idx, { quantity: n })}
-                          className="mt-0.5 w-full border rounded px-2 py-1 text-sm" />
+                          className="mt-0.5 w-full border border-linea rounded px-2 py-1 text-sm" />
                       </label>
-                      <label className="w-28 text-[11px] text-neutral-500">Costo $/u
+                      <label className="w-28 text-[11px] text-texto-tenue">Costo $/u
                         <NumberInput step="0.01" min={0} value={it.unit_cost_usd}
                           onValueChange={n => updateItem(idx, { unit_cost_usd: n })}
-                          className="mt-0.5 w-full border rounded px-2 py-1 text-sm" />
+                          className="mt-0.5 w-full border border-linea rounded px-2 py-1 text-sm" />
                       </label>
                       <span className="ml-auto pb-1.5 text-right text-sm">${fmt(it.quantity * it.unit_cost_usd)}</span>
                     </div>
@@ -248,7 +248,7 @@ export default function ImportsForm({ editing, suppliers, carriers = [], onClose
                 ))}
               </div>
               <table className="hidden sm:table w-full text-sm">
-                <thead className="bg-neutral-50 text-xs text-neutral-500">
+                <thead className="bg-suave text-xs text-texto-tenue">
                   <tr>
                     <th className="px-3 py-2 text-left">Producto</th>
                     <th className="px-3 py-2 w-20">Cant.</th>
@@ -259,26 +259,26 @@ export default function ImportsForm({ editing, suppliers, carriers = [], onClose
                 </thead>
                 <tbody>
                   {items.map((it, idx) => (
-                    <tr key={idx} className="border-t">
+                    <tr key={idx} className="border-t border-linea-suave">
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-2"><FotoProducto id={it.product_id} nombre={it.product_name} tam="xs" /><div className="min-w-0">
-                        <div className="text-xs text-neutral-400 font-mono">{it.product_code}</div>
+                        <div className="text-xs text-texto-apagado font-mono">{it.product_code}</div>
                         <div>{it.product_name}</div>
                         </div></div>
                       </td>
                       <td className="px-2 py-1">
                         <NumberInput int min={1} value={it.quantity}
                           onValueChange={n => updateItem(idx, { quantity: n })}
-                          className="w-full border rounded px-2 py-1 text-sm" />
+                          className="w-full border border-linea rounded px-2 py-1 text-sm" />
                       </td>
                       <td className="px-2 py-1">
                         <NumberInput step="0.01" min={0} value={it.unit_cost_usd}
                           onValueChange={n => updateItem(idx, { unit_cost_usd: n })}
-                          className="w-full border rounded px-2 py-1 text-sm" />
+                          className="w-full border border-linea rounded px-2 py-1 text-sm" />
                       </td>
                       <td className="px-3 py-2 text-right">${fmt(it.quantity * it.unit_cost_usd)}</td>
                       <td className="px-2 py-1">
-                        <button onClick={() => removeItem(idx)} className="text-red-500 hover:text-red-700">✕</button>
+                        <button onClick={() => removeItem(idx)} className="text-problema-texto-claro hover:text-problema-texto">✕</button>
                       </td>
                     </tr>
                   ))}
@@ -290,7 +290,7 @@ export default function ImportsForm({ editing, suppliers, carriers = [], onClose
           <div className="text-right text-lg font-bold">Total: ${fmt(total)}</div>
         </div>
 
-        <div className="px-5 py-4 border-t flex flex-wrap justify-end gap-2 bg-neutral-50 shrink-0">
+        <div className="px-5 py-4 border-t border-linea flex flex-wrap justify-end gap-2 bg-suave shrink-0">
           <button onClick={closePanel} className="btn-secondary text-sm">Cancelar</button>
           {editing ? (
             <button onClick={() => save('close')} disabled={busy} className="btn-primary text-sm">

@@ -58,25 +58,25 @@ export default function NegocioSettings({ conDespachos, soloRemitente = false, i
   if (conectadas === null && !soloRemitente) return null            // sin parpadeo del campo mientras se averigua
   if (automaticas && !conDespachos) return null                       // nada que configurar
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3">
-      <h2 className="text-sm font-semibold text-neutral-800">{soloRemitente ? 'Manifiesto' : 'Tu negocio'}</h2>
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
-      {okMsg && <div className="bg-green-50 border border-green-200 text-green-700 px-3 py-2 rounded text-sm">{okMsg}</div>}
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-3">
+      <h2 className="text-sm font-semibold text-texto">{soloRemitente ? 'Manifiesto' : 'Tu negocio'}</h2>
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-3 py-2 rounded text-sm">{error}</div>}
+      {okMsg && <div className="bg-listo-fondo border border-listo-linea text-listo-texto px-3 py-2 rounded text-sm">{okMsg}</div>}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {conCampoCuentas && <label className="text-xs text-neutral-600">Cuentas de MercadoLibre (separadas por coma)
-          <input className="mt-1 w-full border border-neutral-300 rounded px-2 py-1.5 text-sm font-mono"
+        {conCampoCuentas && <label className="text-xs text-texto-suave">Cuentas de MercadoLibre (separadas por coma)
+          <input className="mt-1 w-full border border-linea-control rounded px-2 py-1.5 text-sm font-mono"
             value={cuentas} onChange={e => setCuentas(e.target.value)} placeholder="p.ej. MITIENDA, MITIENDA2" />
-          <span className="text-[11px] text-neutral-400">Cada producto guarda su código de publicación en cada cuenta.</span>
+          <span className="text-[11px] text-texto-apagado">Cada producto guarda su código de publicación en cada cuenta.</span>
         </label>}
         {automaticas && (
-          <div className="text-xs text-neutral-600">Cuentas de MercadoLibre
-            <p className="mt-1 py-1.5 text-sm font-mono text-neutral-800">{conectadas!.join(', ')}</p>
-            <span className="text-[11px] text-neutral-400">Las que conectaste: se toman solas.</span>
+          <div className="text-xs text-texto-suave">Cuentas de MercadoLibre
+            <p className="mt-1 py-1.5 text-sm font-mono text-texto">{conectadas!.join(', ')}</p>
+            <span className="text-[11px] text-texto-apagado">Las que conectaste: se toman solas.</span>
           </div>
         )}
         {conDespachos && (
-          <label className="text-xs text-neutral-600">Remitente en el manifiesto de despachos
-            <input className="mt-1 w-full border border-neutral-300 rounded px-2 py-1.5 text-sm"
+          <label className="text-xs text-texto-suave">Remitente en el manifiesto de despachos
+            <input className="mt-1 w-full border border-linea-control rounded px-2 py-1.5 text-sm"
               value={remitente} onChange={e => setRemitente(e.target.value)} placeholder="Vacío = el nombre de tu empresa" />
           </label>
         )}

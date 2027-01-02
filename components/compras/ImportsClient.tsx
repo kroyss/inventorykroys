@@ -54,18 +54,18 @@ const STATUS_LABELS: Record<string, string> = {
 const IMPORT_STATUSES = Object.keys(STATUS_LABELS) as readonly string[]
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDIENTE:           'bg-neutral-100 text-neutral-700',
-  PAGO_PARCIAL:        'bg-neutral-100 text-neutral-700',
-  ESPERANDO_FOTOS:     'bg-neutral-100 text-neutral-700',
-  PAGADA:              'bg-neutral-100 text-neutral-700',
-  EN_TRANSITO:         'bg-neutral-100 text-neutral-700',
-  ADUANA:              'bg-neutral-100 text-neutral-700',
-  EN_IMPORTADOR_PAGAR: 'bg-neutral-100 text-neutral-700',
-  EN_CAMINO:           'bg-neutral-100 text-neutral-700',
-  RECIBIDA:            'bg-neutral-100 text-neutral-700',
-  PARCIAL:             'bg-neutral-100 text-neutral-700',
-  FINALIZADA:          'bg-neutral-100 text-neutral-700',
-  INCONSISTENTE:       'bg-neutral-100 text-neutral-700',
+  PENDIENTE:           'bg-relleno text-texto-medio',
+  PAGO_PARCIAL:        'bg-relleno text-texto-medio',
+  ESPERANDO_FOTOS:     'bg-relleno text-texto-medio',
+  PAGADA:              'bg-relleno text-texto-medio',
+  EN_TRANSITO:         'bg-relleno text-texto-medio',
+  ADUANA:              'bg-relleno text-texto-medio',
+  EN_IMPORTADOR_PAGAR: 'bg-relleno text-texto-medio',
+  EN_CAMINO:           'bg-relleno text-texto-medio',
+  RECIBIDA:            'bg-relleno text-texto-medio',
+  PARCIAL:             'bg-relleno text-texto-medio',
+  FINALIZADA:          'bg-relleno text-texto-medio',
+  INCONSISTENTE:       'bg-relleno text-texto-medio',
 }
 
 interface RecvItem {
@@ -660,12 +660,12 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
   return (
     <div>
       {error && (
-        <div className="mb-3 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">{error}</div>
+        <div className="mb-3 bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2 rounded text-sm">{error}</div>
       )}
 
       {/* Filtro que llegó por URL desde el dashboard — visible y quitable. */}
       {urlStatuses && (
-        <div className="mb-3 flex items-center gap-2 text-xs bg-neutral-50 border border-neutral-200 text-neutral-700 rounded-lg px-3 py-2">
+        <div className="mb-3 flex items-center gap-2 text-xs bg-suave border border-linea text-texto-medio rounded-lg px-3 py-2">
           <span>
             Mostrando solo: <b>{urlStatuses.map(s => STATUS_LABELS[s] ?? s).join(', ')}</b>
           </span>
@@ -684,7 +684,7 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
               return (
                 <button key={c} onClick={() => setChipFilter(c)}
                   className={chipCls(active)}>
-                  {CHIP_LABELS_I[c]} <span className={active ? 'text-white/60' : 'text-neutral-400'}>{chipCountI(c)}</span>
+                  {CHIP_LABELS_I[c]} <span className={active ? 'text-sobre-principal/60' : 'text-texto-apagado'}>{chipCountI(c)}</span>
                 </button>
               )
             })}
@@ -696,25 +696,25 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Buscar…"
-            className="border border-neutral-300 rounded-lg px-3 py-2 text-sm flex-1 min-w-[140px] md:flex-none md:w-40 focus:outline-none focus:ring-2 focus:ring-neutral-800"
+            className="border border-linea-control rounded-lg px-3 py-2 text-sm flex-1 min-w-[140px] md:flex-none md:w-40 focus:outline-none focus:ring-2 focus:ring-foco"
           />
         </div>
       </div>
 
       {/* Resumen financiero compacto */}
       {verCostos && (
-        <div className="text-xs text-neutral-500 -mt-2 mb-2">
-          Valor activo: <span className="font-semibold text-neutral-800">${fmt(kpis.valorActivo)}</span>
-          <span className="mx-2 text-neutral-300">·</span>
-          Pagado: <span className="font-semibold text-green-700">${fmt(kpis.pagado)}</span>
+        <div className="text-xs text-texto-tenue -mt-2 mb-2">
+          Valor activo: <span className="font-semibold text-texto">${fmt(kpis.valorActivo)}</span>
+          <span className="mx-2 text-texto-minimo">·</span>
+          Pagado: <span className="font-semibold text-listo-texto">${fmt(kpis.pagado)}</span>
         </div>
       )}
 
       {/* Tabla ancha */}
-      <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
+      <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
         {/* Celular (20-11): tarjetas; la tabla ancha queda para la computadora. */}
-        <div className="md:hidden divide-y divide-neutral-100">
-          {visibleOrders.length === 0 && <p className="px-3 py-8 text-center text-neutral-400">Sin órdenes</p>}
+        <div className="md:hidden divide-y divide-linea-suave">
+          {visibleOrders.length === 0 && <p className="px-3 py-8 text-center text-texto-apagado">Sin órdenes</p>}
           {paginatedOrders.map(o => {
             const dateSrc = o.updated_at ?? o.created_at
             const date = dateSrc ? new Date(dateSrc).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : ''
@@ -724,30 +724,30 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
             const receiving = ['PARCIAL','RECIBIDA'].includes(o.status)
             return (
               <button key={o.id} type="button" onClick={() => setSelected(o)}
-                className={`block w-full px-4 py-3 text-left active:bg-neutral-50 ${selected?.id === o.id ? 'bg-lime-50/70' : ''}`}>
+                className={`block w-full px-4 py-3 text-left active:bg-suave ${selected?.id === o.id ? 'bg-marca-fondo/70' : ''}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-mono text-xs font-bold text-neutral-900">{o.order_number}
-                      {o.file_count > 0 && <span className="ml-1 font-normal text-neutral-500">📎{o.file_count}</span>}
-                      {historyMode && o.status === 'INCONSISTENTE' && <span className="ml-1.5 text-red-600" title={o.notes || 'Inconsistente'}>⚠</span>}</div>
-                    <div className="truncate text-sm text-neutral-700">{o.supplier_name || '—'}</div>
+                    <div className="font-mono text-xs font-bold text-texto-fuerte">{o.order_number}
+                      {o.file_count > 0 && <span className="ml-1 font-normal text-texto-tenue">📎{o.file_count}</span>}
+                      {historyMode && o.status === 'INCONSISTENTE' && <span className="ml-1.5 text-problema-texto-suave" title={o.notes || 'Inconsistente'}>⚠</span>}</div>
+                    <div className="truncate text-sm text-texto-medio">{o.supplier_name || '—'}</div>
                   </div>
                   <span className="shrink-0"><StatusBadge status={o.status} label={STATUS_LABELS[o.status]} /></span>
                 </div>
-                <div className="mt-1 truncate text-xs text-neutral-500">
-                  {o.items.map((i, k) => <span key={i.id}>{k > 0 && <span className="text-neutral-300"> · </span>}{i.product_name} <span className="text-neutral-400">x{i.quantity}</span></span>)}
+                <div className="mt-1 truncate text-xs text-texto-tenue">
+                  {o.items.map((i, k) => <span key={i.id}>{k > 0 && <span className="text-texto-minimo"> · </span>}{i.product_name} <span className="text-texto-apagado">x{i.quantity}</span></span>)}
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-neutral-500">
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-texto-tenue">
                   <span>{prods} {prods === 1 ? 'producto' : 'productos'}</span>
                   <span>{receiving
-                    ? <span className={recUnits >= units ? 'font-medium text-green-600' : 'font-medium text-amber-600'}>{recUnits}/{units}</span>
-                    : <span className="font-medium text-neutral-700">{units}</span>} und</span>
+                    ? <span className={recUnits >= units ? 'font-medium text-listo-texto-suave' : 'font-medium text-atencion-texto-suave'}>{recUnits}/{units}</span>
+                    : <span className="font-medium text-texto-medio">{units}</span>} und</span>
                   {o.box_count > 0 && <span>{o.box_count} {o.box_count === 1 ? 'caja' : 'cajas'}</span>}
-                  {verCostos && <span className="font-semibold text-neutral-900">${fmt(o.total_usd)}</span>}
-                  <span className="ml-auto text-neutral-400">{date}</span>
+                  {verCostos && <span className="font-semibold text-texto-fuerte">${fmt(o.total_usd)}</span>}
+                  <span className="ml-auto text-texto-apagado">{date}</span>
                 </div>
                 {(o.origin_country || o.tracking_number || o.container_code) && (
-                  <div className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-neutral-500">
+                  <div className="mt-1 flex flex-wrap gap-x-3 text-[11px] text-texto-tenue">
                     {o.origin_country && <span>🚚 {o.origin_country}</span>}
                     {o.tracking_number && <span className="max-w-full truncate font-mono">{o.tracking_number}</span>}
                     {o.container_code && <span className="font-mono">{o.container_code}</span>}
@@ -759,8 +759,8 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
         </div>
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-neutral-50 text-xs text-neutral-500">
-              <tr className="border-b border-neutral-100">
+            <thead className="bg-suave text-xs text-texto-tenue">
+              <tr className="border-b border-linea-suave">
                 <SortableTh label="Orden" sortKey="order_number" sort={sort} onSort={onSort} />
                 <SortableTh label="Prov." sortKey="supplier" sort={sort} onSort={onSort} className="px-2" title="Proveedor" />
                 <th className="px-3 py-2 text-left">Detalle</th>
@@ -778,7 +778,7 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
             </thead>
             <tbody>
               {visibleOrders.length === 0 && (
-                <tr><td colSpan={(verCostos ? 12 : 11) + (historyMode ? 1 : 0)} className="px-3 py-8 text-center text-neutral-400">Sin órdenes</td></tr>
+                <tr><td colSpan={(verCostos ? 12 : 11) + (historyMode ? 1 : 0)} className="px-3 py-8 text-center text-texto-apagado">Sin órdenes</td></tr>
               )}
               {paginatedOrders.map((o, idx) => {
                 const dateSrc = o.updated_at ?? o.created_at
@@ -790,58 +790,58 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                 const receiving = ['PARCIAL','RECIBIDA'].includes(o.status)
                 return (
                   <tr key={o.id} onClick={() => setSelected(o)}
-                    className={`border-b border-neutral-50 hover:bg-neutral-50 cursor-pointer ${idx % 2 ? 'bg-neutral-50/40' : ''} ${selected?.id === o.id ? 'bg-lime-50/70' : ''}`}>
-                    <td className="px-3 py-2 font-mono text-xs font-bold text-neutral-900 whitespace-nowrap">
+                    className={`border-b border-linea-tenue hover:bg-suave cursor-pointer ${idx % 2 ? 'bg-suave/40' : ''} ${selected?.id === o.id ? 'bg-marca-fondo/70' : ''}`}>
+                    <td className="px-3 py-2 font-mono text-xs font-bold text-texto-fuerte whitespace-nowrap">
                       {o.order_number}
-                      {o.file_count > 0 && <span className="ml-1 text-neutral-500 font-normal">📎{o.file_count}</span>}
+                      {o.file_count > 0 && <span className="ml-1 text-texto-tenue font-normal">📎{o.file_count}</span>}
                     </td>
-                    <td className="px-2 py-2 text-neutral-700 max-w-[7rem] truncate" title={o.supplier_name || ''}>{o.supplier_name || '—'}</td>
-                    <td className="px-3 py-2 text-xs text-neutral-500 max-w-[18rem] truncate cursor-help"
+                    <td className="px-2 py-2 text-texto-medio max-w-[7rem] truncate" title={o.supplier_name || ''}>{o.supplier_name || '—'}</td>
+                    <td className="px-3 py-2 text-xs text-texto-tenue max-w-[18rem] truncate cursor-help"
                       title={itemsTooltip(o.items, o.notes)}>
                       {o.items.map((i, k) => (
                         <span key={i.id}>
-                          {k > 0 && <span className="text-neutral-300"> · </span>}
-                          <FotoProducto id={i.product_id} nombre={i.product_name} tam="xs" className="mr-1 inline-block align-middle" />{i.product_name} <span className="text-neutral-400">x{i.quantity}</span>
+                          {k > 0 && <span className="text-texto-minimo"> · </span>}
+                          <FotoProducto id={i.product_id} nombre={i.product_name} tam="xs" className="mr-1 inline-block align-middle" />{i.product_name} <span className="text-texto-apagado">x{i.quantity}</span>
                         </span>
                       ))}
-                      {o.notes && <span className="text-neutral-500 italic"> · {o.notes}</span>}
+                      {o.notes && <span className="text-texto-tenue italic"> · {o.notes}</span>}
                     </td>
                     <td className="px-1 py-2 text-right whitespace-nowrap">
                       {receiving ? (
-                        <span className={recProds >= prods ? 'text-green-600 font-medium' : 'text-amber-500 font-medium'}>
+                        <span className={recProds >= prods ? 'text-listo-texto-suave font-medium' : 'text-atencion-texto-claro font-medium'}>
                           {recProds}/{prods}
                         </span>
                       ) : (
-                        <span className="text-neutral-700 font-medium">{prods}</span>
+                        <span className="text-texto-medio font-medium">{prods}</span>
                       )}
                     </td>
                     <td className="px-1 py-2 text-right whitespace-nowrap">
                       {receiving ? (
-                        <span className={recUnits >= units ? 'text-green-600 font-medium' : 'text-amber-500 font-medium'}>
+                        <span className={recUnits >= units ? 'text-listo-texto-suave font-medium' : 'text-atencion-texto-claro font-medium'}>
                           {recUnits}/{units}
                         </span>
                       ) : (
-                        <span className="text-neutral-700 font-medium">{units}</span>
+                        <span className="text-texto-medio font-medium">{units}</span>
                       )}
-                      <span className="text-neutral-400 text-xs"> und</span>
+                      <span className="text-texto-apagado text-xs"> und</span>
                     </td>
                     <td className="px-1 py-2 text-right whitespace-nowrap">
                       {o.box_count
-                        ? <span className="font-medium text-neutral-700">{o.box_count}</span>
-                        : <span className="text-neutral-300">—</span>}
+                        ? <span className="font-medium text-texto-medio">{o.box_count}</span>
+                        : <span className="text-texto-minimo">—</span>}
                     </td>
-                    {verCostos && <td className="px-3 py-2 text-right font-bold text-neutral-900 whitespace-nowrap">${fmt(o.total_usd)}</td>}
-                    <td className="px-3 py-2 text-right text-neutral-400 text-xs whitespace-nowrap">{date}</td>
-                    <td className="px-3 py-2 text-xs text-neutral-600 whitespace-nowrap max-w-[10rem] truncate">
-                      {o.origin_country || <span className="text-neutral-300">—</span>}
+                    {verCostos && <td className="px-3 py-2 text-right font-bold text-texto-fuerte whitespace-nowrap">${fmt(o.total_usd)}</td>}
+                    <td className="px-3 py-2 text-right text-texto-apagado text-xs whitespace-nowrap">{date}</td>
+                    <td className="px-3 py-2 text-xs text-texto-suave whitespace-nowrap max-w-[10rem] truncate">
+                      {o.origin_country || <span className="text-texto-minimo">—</span>}
                     </td>
                     <td className="px-3 py-2 text-xs whitespace-nowrap font-mono max-w-[10rem] truncate" title={o.tracking_number ?? ''}>
-                      {o.tracking_number || <span className="text-neutral-300">—</span>}
+                      {o.tracking_number || <span className="text-texto-minimo">—</span>}
                     </td>
                     <td className="px-3 py-2 text-xs whitespace-nowrap font-mono">
                       {o.container_code
-                        ? <span className="text-neutral-800">{o.container_code}</span>
-                        : <span className="text-neutral-300">—</span>}
+                        ? <span className="text-texto">{o.container_code}</span>
+                        : <span className="text-texto-minimo">—</span>}
                     </td>
                     <td className="px-3 py-2 text-center">
                       <StatusBadge status={o.status} label={STATUS_LABELS[o.status]} />
@@ -849,9 +849,9 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                     {historyMode && (
                       <td className="px-2 py-2 text-center">
                         {o.status === 'INCONSISTENTE' ? (
-                          <span className="text-red-600 cursor-help" title={o.notes || 'Inconsistente'}>⚠</span>
+                          <span className="text-problema-texto-suave cursor-help" title={o.notes || 'Inconsistente'}>⚠</span>
                         ) : (
-                          <span className="text-neutral-300 text-xs">—</span>
+                          <span className="text-texto-minimo text-xs">—</span>
                         )}
                       </td>
                     )}
@@ -867,30 +867,30 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
       {/* Slide-over detalle */}
       {selected && (
         <div className="fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/30" onClick={() => setSelected(null)} />
-          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-white shadow-2xl flex flex-col">
+          <div className="absolute inset-0 bg-velo/30" onClick={() => setSelected(null)} />
+          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-tarjeta shadow-2xl flex flex-col">
             {/* Header bar */}
-            <div className="px-4 py-3 border-b border-neutral-100 shrink-0 flex items-start justify-between gap-3">
+            <div className="px-4 py-3 border-b border-linea-suave shrink-0 flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="font-mono text-sm text-neutral-500">{selected.order_number}</div>
+                <div className="font-mono text-sm text-texto-tenue">{selected.order_number}</div>
                 <div className="font-semibold mt-0.5">{selected.supplier_name}</div>
-                <div className="text-xs text-neutral-400 mt-0.5">
+                <div className="text-xs text-texto-apagado mt-0.5">
                   {verCostos && <>Total: <span className="font-medium">${fmt(selected.total_usd)}</span></>}
                   {selected.origin_country && <span className={verCostos ? 'ml-2' : ''}>{verCostos ? '· ' : ''}🚚 {selected.origin_country}</span>}
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`px-2 py-1 rounded text-xs ${STATUS_COLORS[selected.status] ?? 'bg-gray-100'}`}>
+                <span className={`px-2 py-1 rounded text-xs ${STATUS_COLORS[selected.status] ?? 'bg-relleno'}`}>
                   {STATUS_LABELS[selected.status] ?? selected.status}
                 </span>
-                <button onClick={() => setSelected(null)} aria-label="Cerrar" className="-mr-2 p-2 text-neutral-400 hover:text-neutral-700 text-xl leading-none">×</button>
+                <button onClick={() => setSelected(null)} aria-label="Cerrar" className="-mr-2 p-2 text-texto-apagado hover:text-texto-medio text-xl leading-none">×</button>
               </div>
             </div>
 
             {/* Scrollable body */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {/* Stepper */}
-              <div className="bg-white rounded-lg border shadow-sm p-4">
+              <div className="bg-tarjeta rounded-lg border border-linea shadow-sm p-4">
                 <Stepper
                   steps={IMPORT_STEPS}
                   current={selected.status === 'PARCIAL' ? 'RECIBIDA' : selected.status}
@@ -900,24 +900,24 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                 {/* Payment summary — solo admin (montos) */}
                 {verCostos && (
                   <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
-                    <div className={`p-2 rounded ${selected.paid_50_done ? 'bg-green-50' : 'bg-neutral-100'}`}>
-                      <div className="text-neutral-500">Pago 50%</div>
+                    <div className={`p-2 rounded ${selected.paid_50_done ? 'bg-listo-fondo' : 'bg-relleno'}`}>
+                      <div className="text-texto-tenue">Pago 50%</div>
                       {selected.paid_50_done ? (
-                        <div className="font-medium text-green-700">${fmt(selected.paid_50_amount)}</div>
-                      ) : <div className="text-neutral-400">Pendiente</div>}
+                        <div className="font-medium text-listo-texto">${fmt(selected.paid_50_amount)}</div>
+                      ) : <div className="text-texto-apagado">Pendiente</div>}
                     </div>
-                    <div className={`p-2 rounded ${selected.paid_100_done ? 'bg-green-50' : 'bg-neutral-100'}`}>
-                      <div className="text-neutral-500">Pago 100%</div>
+                    <div className={`p-2 rounded ${selected.paid_100_done ? 'bg-listo-fondo' : 'bg-relleno'}`}>
+                      <div className="text-texto-tenue">Pago 100%</div>
                       {selected.paid_100_done ? (
-                        <div className="font-medium text-green-700">${fmt(selected.paid_100_amount)}</div>
-                      ) : <div className="text-neutral-400">Pendiente</div>}
+                        <div className="font-medium text-listo-texto">${fmt(selected.paid_100_amount)}</div>
+                      ) : <div className="text-texto-apagado">Pendiente</div>}
                     </div>
                   </div>
                 )}
 
                 {/* Shipping info — tracking y cajas siempre; envío (monto) solo admin */}
                 {(selected.tracking_number || selected.box_count > 0 || (verCostos && selected.shipping_cost > 0)) && (
-                  <div className="mt-3 text-xs space-y-1 text-neutral-600">
+                  <div className="mt-3 text-xs space-y-1 text-texto-suave">
                     {selected.tracking_number && <div>Tracking: <span className="font-mono">{selected.tracking_number}</span></div>}
                     {verCostos && selected.shipping_cost > 0 && <div>Envío: ${fmt(selected.shipping_cost)}</div>}
                     {selected.box_count > 0 && <div>Cajas: {selected.box_count}</div>}
@@ -929,8 +929,8 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                   para completar tracking/contenedor/transportista en órdenes viejas o que
                   ya avanzaron de estado sin tener estos campos cargados. */}
               {isAdmin && selected.status !== 'PENDIENTE' && (
-                <div className="bg-white rounded-lg border shadow-sm p-4">
-                  <div className="text-xs text-neutral-500 mb-2">Datos de envío</div>
+                <div className="bg-tarjeta rounded-lg border border-linea shadow-sm p-4">
+                  <div className="text-xs text-texto-tenue mb-2">Datos de envío</div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-start">
                     <Combobox
                       value={trackingInput}
@@ -939,7 +939,7 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                       createLabel="Agregar"
                       onChange={(name) => setTrackingInput(name)}
                       onCreate={(name) => { setTrackingInput(name); saveShipping({ tracking_number: name || null }) }}
-                      className="w-full min-w-0 border rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                      className="w-full min-w-0 border border-linea rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-foco"
                     />
                     <Combobox
                       value={trkContName}
@@ -948,7 +948,7 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                       createLabel="Agregar"
                       onChange={(name, id) => { setTrkContName(name); setTrkContId(id); if (id != null) saveShipping({ container_id: id }) }}
                       onCreate={(name) => createAndSaveContainer(name)}
-                      className="w-full min-w-0 border rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                      className="w-full min-w-0 border border-linea rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-foco"
                     />
                     <Combobox
                       value={carrierInput}
@@ -957,10 +957,10 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                       createLabel="Agregar"
                       onChange={(name, id) => { setCarrierInput(name); if (id != null) saveShipping({ origin_country: name || null }) }}
                       onCreate={(name) => { setCarrierInput(name); saveShipping({ origin_country: name || null }) }}
-                      className="w-full min-w-0 border rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                      className="w-full min-w-0 border border-linea rounded px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-foco"
                     />
                   </div>
-                  {trkSaved && <span className="text-xs text-green-600">✓ Guardado</span>}
+                  {trkSaved && <span className="text-xs text-listo-texto-suave">✓ Guardado</span>}
                 </div>
               )}
 
@@ -968,7 +968,7 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
               {['EN_TRANSITO','ADUANA','EN_IMPORTADOR_PAGAR','EN_CAMINO','RECIBIDA','PARCIAL'].includes(selected.status) && (
                 <div>
                   <a href={`/recepcion/import/${selected.id}`} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 border border-neutral-300 rounded-lg text-neutral-700 hover:bg-neutral-50">
+                    className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 border border-linea-control rounded-lg text-texto-medio hover:bg-suave">
                     🖨 Imprimir lista de recepción
                   </a>
                 </div>
@@ -976,8 +976,8 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
 
               {/* Action buttons by state */}
               {isAdmin && !historyMode && (
-                <div className="bg-white rounded-lg border shadow-sm p-4">
-                  <div className="text-xs text-neutral-500 mb-2">Acciones</div>
+                <div className="bg-tarjeta rounded-lg border border-linea shadow-sm p-4">
+                  <div className="text-xs text-texto-tenue mb-2">Acciones</div>
                   <div className="flex flex-wrap gap-2">
                     {/* Editar: disponible en cualquier estado previo a la recepción física
                         (el inventario recién se toca al recibir, así que hasta entonces
@@ -1006,7 +1006,7 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                         <button onClick={() => advanceTo('PAGADA')} disabled={busy} className="btn-primary text-sm">
                           Marcar pagada
                         </button>
-                        <span className="text-xs text-neutral-400 self-center">(necesita ≥1 archivo)</span>
+                        <span className="text-xs text-texto-apagado self-center">(necesita ≥1 archivo)</span>
                       </>
                     )}
                     {selected.status === 'PAGADA' && (
@@ -1016,9 +1016,9 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                           className="btn-primary text-sm">
                           En tránsito
                         </button>
-                        <div className="text-[11px] text-neutral-400 mt-1">
+                        <div className="text-[11px] text-texto-apagado mt-1">
                           Completá tracking + contenedor + transportista arriba en "Datos de envío" (≥1 foto también) para poder pasar a <b>tránsito</b>.
-                          {(selected.file_count ?? 0) < 1 && <span className="text-amber-500"> ⚠ Falta adjuntar foto.</span>}
+                          {(selected.file_count ?? 0) < 1 && <span className="text-atencion-texto-claro"> ⚠ Falta adjuntar foto.</span>}
                         </div>
                       </div>
                     )}
@@ -1033,9 +1033,9 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                     {selected.status === 'EN_IMPORTADOR_PAGAR' && (
                       <>
                         <input type="number" step="0.01" value={shippingInput} onKeyDown={blockNumberKeys} onChange={e => setShippingInput(e.target.value)}
-                          placeholder="Costo envío $" className="border rounded px-2 py-1 text-sm w-32" />
+                          placeholder="Costo envío $" className="border border-linea-control rounded px-2 py-1 text-sm w-32" />
                         <input type="number" value={boxCountInput} onKeyDown={blockIntKeys} onChange={e => setBoxCountInput(e.target.value)}
-                          placeholder="# cajas" className="border rounded px-2 py-1 text-sm w-24" />
+                          placeholder="# cajas" className="border border-linea-control rounded px-2 py-1 text-sm w-24" />
                         <button onClick={openEnCaminoVisibility} disabled={busy} className="btn-primary text-sm">
                           En camino
                         </button>
@@ -1069,8 +1069,8 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
 
               {/* Acciones de recepción — usuario normal */}
               {!isAdmin && !historyMode && (
-                <div className="bg-white rounded-lg border shadow-sm p-4">
-                  <div className="text-xs text-neutral-500 mb-2">Recepción</div>
+                <div className="bg-tarjeta rounded-lg border border-linea shadow-sm p-4">
+                  <div className="text-xs text-texto-tenue mb-2">Recepción</div>
                   <div className="flex flex-wrap gap-2">
                     {selected.status === 'EN_CAMINO' && (
                       <button onClick={openReceive} className="btn-primary text-sm">Recibir mercancía</button>
@@ -1090,7 +1090,7 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                       </>
                     )}
                     {!['EN_CAMINO','PARCIAL','RECIBIDA','FINALIZADA','INCONSISTENTE'].includes(selected.status) && (
-                      <span className="text-xs text-neutral-400">Esta orden aún no está lista para recepción.</span>
+                      <span className="text-xs text-texto-apagado">Esta orden aún no está lista para recepción.</span>
                     )}
                   </div>
                 </div>
@@ -1099,14 +1099,14 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
               {/* En Historial el usuario normal puede reabrir una importación finalizada
                   (vuelve a EN CAMINO y reaparece en su lista activa). */}
               {!isAdmin && historyMode && ['FINALIZADA','INCONSISTENTE'].includes(selected.status) && (
-                <div className="bg-white rounded-lg border shadow-sm p-4">
-                  <div className="text-xs text-neutral-500 mb-2">Recepción</div>
+                <div className="bg-tarjeta rounded-lg border border-linea shadow-sm p-4">
+                  <div className="text-xs text-texto-tenue mb-2">Recepción</div>
                   <button onClick={resetReception} disabled={busy} className="btn-warning text-sm">Reabrir recepción</button>
                 </div>
               )}
               {isAdmin && historyMode && ['FINALIZADA','INCONSISTENTE'].includes(selected.status) && (
-                <div className="bg-white rounded-lg border shadow-sm p-4">
-                  <div className="text-xs text-neutral-500 mb-2">Recepción</div>
+                <div className="bg-tarjeta rounded-lg border border-linea shadow-sm p-4">
+                  <div className="text-xs text-texto-tenue mb-2">Recepción</div>
                   <div className="flex flex-wrap gap-2">
                     <button onClick={undoLast} disabled={busy} className="btn-secondary text-sm">↩ Volver al paso anterior</button>
                     <button onClick={reopen} disabled={busy} className="btn-warning text-sm" title="Vuelve a PENDIENTE y borra pagos, envío e inventario cargado">Reabrir orden desde cero</button>
@@ -1119,30 +1119,30 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
 
               {/* Notes editor — oculto en historial (solo lectura) */}
               {!historyMode ? (
-                <div className="bg-white rounded-lg border shadow-sm p-4">
-                  <div className="text-xs text-neutral-500 mb-2">Notas (guardar sin cambiar estado)</div>
+                <div className="bg-tarjeta rounded-lg border border-linea shadow-sm p-4">
+                  <div className="text-xs text-texto-tenue mb-2">Notas (guardar sin cambiar estado)</div>
                   <textarea value={notesInput} onChange={e => setNotesInput(e.target.value)}
                     rows={3}
-                    className="w-full border rounded px-3 py-2 text-sm text-neutral-500 italic" />
+                    className="w-full border border-linea-control rounded px-3 py-2 text-sm text-texto-tenue italic" />
                   <div className="mt-2 flex justify-end">
                     <button onClick={saveNotes} disabled={busy} className="btn-secondary text-sm">Guardar notas</button>
                   </div>
                 </div>
               ) : selected.notes ? (
-                <div className="bg-white rounded-lg border shadow-sm p-4">
-                  <div className="text-xs text-neutral-500 mb-1">Notas</div>
-                  <div className="text-sm text-neutral-500 italic whitespace-pre-line">{selected.notes}</div>
+                <div className="bg-tarjeta rounded-lg border border-linea shadow-sm p-4">
+                  <div className="text-xs text-texto-tenue mb-1">Notas</div>
+                  <div className="text-sm text-texto-tenue italic whitespace-pre-line">{selected.notes}</div>
                 </div>
               ) : null}
 
               {/* Items */}
-              <div className="bg-white rounded-lg border shadow-sm overflow-hidden">
-                <div className="px-4 py-2 border-b bg-neutral-50 text-xs text-neutral-500">
+              <div className="bg-tarjeta rounded-lg border border-linea shadow-sm overflow-hidden">
+                <div className="px-4 py-2 border-b border-linea bg-suave text-xs text-texto-tenue">
                   Productos ({selected.items.length})
                 </div>
                 <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="bg-neutral-50 text-xs text-neutral-500">
+                  <thead className="bg-suave text-xs text-texto-tenue">
                     <tr>
                       <th className="px-2 sm:px-3 py-2 text-left">Producto</th>
                       <th className="px-2 sm:px-3 py-2 text-right">Cant.</th>
@@ -1153,10 +1153,10 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                   </thead>
                   <tbody>
                     {selected.items.map(i => (
-                      <tr key={i.id} className="border-t">
+                      <tr key={i.id} className="border-t border-linea-suave">
                         <td className="px-2 sm:px-3 py-2">
                           <div className="flex items-center gap-2"><FotoProducto id={i.product_id} nombre={i.product_name} tam="xs" /><span>
-                          <span className="block sm:inline font-mono text-xs text-neutral-400 sm:mr-2">{i.product_code}</span>
+                          <span className="block sm:inline font-mono text-xs text-texto-apagado sm:mr-2">{i.product_code}</span>
                           {i.product_name}
                           </span></div>
                         </td>
@@ -1181,16 +1181,16 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
 
       {/* Receive modal */}
       {showReceive && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-end sm:items-center justify-center sm:p-4">
+        <div className="fixed inset-0 bg-velo/40 z-50 flex items-end sm:items-center justify-center sm:p-4">
           {/* 20-11: lista desplazable y botones siempre a la vista (en el celular sale desde abajo). */}
-          <div className="bg-white rounded-t-2xl sm:rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
-            <div className="p-4 border-b flex items-start justify-between gap-3 shrink-0">
+          <div className="bg-tarjeta rounded-t-2xl sm:rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+            <div className="p-4 border-b border-linea flex items-start justify-between gap-3 shrink-0">
               <h2 className="font-semibold">Recibir mercancía</h2>
-              <button onClick={() => setShowReceive(false)} aria-label="Cerrar" className="-mr-2 -mt-2 p-2 text-neutral-400 hover:text-neutral-700 text-xl leading-none">×</button>
+              <button onClick={() => setShowReceive(false)} aria-label="Cerrar" className="-mr-2 -mt-2 p-2 text-texto-apagado hover:text-texto-medio text-xl leading-none">×</button>
             </div>
             <div className="p-2 sm:p-4 flex-1 overflow-y-auto">
               <table className="w-full text-sm">
-                <thead className="bg-neutral-50 text-xs text-neutral-500">
+                <thead className="bg-suave text-xs text-texto-tenue">
                   <tr>
                     <th className="px-2 sm:px-3 py-2 text-left">Producto</th>
                     <th className="px-2 sm:px-3 py-2 text-right">Pedido</th>
@@ -1200,16 +1200,16 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                 </thead>
                 <tbody>
                   {recvItems.map((it, idx) => (
-                    <tr key={it.product_id} className="border-t">
+                    <tr key={it.product_id} className="border-t border-linea-suave">
                       <td className="px-2 sm:px-3 py-2">
                         <div className="flex items-center gap-2"><FotoProducto id={it.product_id} nombre={it.product_name} /><span>
-                        <span className="block sm:inline font-mono text-xs text-neutral-400 sm:mr-2">{it.product_code}</span>
+                        <span className="block sm:inline font-mono text-xs text-texto-apagado sm:mr-2">{it.product_code}</span>
                         {it.product_name}
-                        {it.already_received > 0 && <span className="sm:hidden ml-1 text-xs text-amber-600">(ya {it.already_received})</span>}
+                        {it.already_received > 0 && <span className="sm:hidden ml-1 text-xs text-atencion-texto-suave">(ya {it.already_received})</span>}
                         </span></div>
                       </td>
                       <td className="px-2 sm:px-3 py-2 text-right">{it.expected}</td>
-                      <td className="hidden sm:table-cell px-3 py-2 text-right text-neutral-500">{it.already_received}</td>
+                      <td className="hidden sm:table-cell px-3 py-2 text-right text-texto-tenue">{it.already_received}</td>
                       <td className="px-2 sm:px-3 py-2 text-right">
                         <NumberInput int min={0} value={it.received_qty}
                           onValueChange={n => {
@@ -1217,19 +1217,19 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                             next[idx].received_qty = n
                             setRecvItems(next)
                           }}
-                          className="w-20 border rounded px-2 py-1 text-sm text-right" />
+                          className="w-20 border border-linea rounded px-2 py-1 text-sm text-right" />
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className={`px-4 py-2 text-xs shrink-0 ${recvPartial && recvTotal > 0 ? 'text-amber-800' : 'text-neutral-500'}`}>
+            <p className={`px-4 py-2 text-xs shrink-0 ${recvPartial && recvTotal > 0 ? 'text-atencion-texto-medio' : 'text-texto-tenue'}`}>
               {recvTotal === 0 ? 'Pon las cantidades que llegaron.'
                 : recvPartial ? `Faltan ${recvFaltan} por llegar: lo recibido entra ya al inventario y la orden queda Parcial para recibir el resto (o Finalizar si no llega más).`
                 : 'Llegó todo lo esperado: queda finalizada y se carga al inventario.'}
             </p>
-            <div className="p-4 border-t flex flex-wrap justify-end gap-2 bg-neutral-50 shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4">
+            <div className="p-4 border-t border-linea flex flex-wrap justify-end gap-2 bg-suave shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-4">
               <button onClick={() => setShowReceive(false)} className="btn-secondary text-sm">Cancelar</button>
               <button onClick={submitReceive} disabled={busy} className="btn-primary text-sm">{recibeTodo ? 'Recibir y finalizar' : recvPartial && recvTotal > 0 ? `Recibir ${recvTotal} de ${recvPend}` : 'Confirmar recepción'}</button>
             </div>
@@ -1239,20 +1239,20 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
 
       {/* Payment modal — el monto se calcula solo desde el total (no se pide) */}
       {showPay && selected && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-            <div className="p-4 border-b">
+        <div className="fixed inset-0 bg-velo/40 z-50 flex items-center justify-center p-4">
+          <div className="bg-tarjeta rounded-lg shadow-xl w-full max-w-md">
+            <div className="p-4 border-b border-linea">
               <h2 className="font-semibold">Registrar pago {showPay}%</h2>
             </div>
             <div className="p-4">
-              <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 flex items-baseline justify-between">
-                <span className="text-xs text-neutral-500">
+              <div className="rounded-lg border border-linea bg-suave p-3 flex items-baseline justify-between">
+                <span className="text-xs text-texto-tenue">
                   {showPay === '50' ? 'Pago 50% (mitad del total)'
                     : selected.paid_50_done ? 'Pago 100% (lo que falta)' : 'Pago 100% (total)'}
                 </span>
-                <span className="text-xl font-bold text-neutral-900">${fmt(calcPay(showPay))}</span>
+                <span className="text-xl font-bold text-texto-fuerte">${fmt(calcPay(showPay))}</span>
               </div>
-              <p className="mt-2 text-[11px] text-neutral-500 leading-relaxed">
+              <p className="mt-2 text-[11px] text-texto-tenue leading-relaxed">
                 {showPay === '50'
                   ? <>Mitad del total (${fmt(selected.total_usd)}). Es la plata que sale ahora; va a Finanzas, no cambia el costo del producto.</>
                   : selected.paid_50_done
@@ -1260,7 +1260,7 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                     : <>El total (${fmt(selected.total_usd)}), porque no hubo pago del 50%. Va a Finanzas como la plata que sale.</>}
               </p>
             </div>
-            <div className="p-4 border-t flex justify-end gap-2 bg-neutral-50">
+            <div className="p-4 border-t border-linea flex justify-end gap-2 bg-suave">
               <button onClick={closePay} className="btn-secondary text-sm">Cancelar</button>
               <button onClick={submitPayment} disabled={busy} className="btn-primary text-sm">Confirmar pago</button>
             </div>
@@ -1270,18 +1270,18 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
 
       {/* Inconsistente note modal */}
       {showIncNote && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-md">
-            <div className="p-4 border-b">
+        <div className="fixed inset-0 bg-velo/40 z-50 flex items-center justify-center p-4">
+          <div className="bg-tarjeta rounded-lg shadow-xl w-full max-w-md">
+            <div className="p-4 border-b border-linea">
               <h2 className="font-semibold">Marcar inconsistente</h2>
             </div>
             <div className="p-4">
-              <label className="text-xs text-neutral-500">Nota (qué llegó incorrecto)</label>
+              <label className="text-xs text-texto-tenue">Nota (qué llegó incorrecto)</label>
               <textarea value={incNote} onChange={e => setIncNote(e.target.value)}
                 rows={3} autoFocus
-                className="mt-1 w-full border rounded px-3 py-2 text-sm" />
+                className="mt-1 w-full border border-linea-control rounded px-3 py-2 text-sm" />
             </div>
-            <div className="p-4 border-t flex justify-end gap-2 bg-neutral-50">
+            <div className="p-4 border-t border-linea flex justify-end gap-2 bg-suave">
               <button onClick={() => { setShowIncNote(false); setIncNote('') }} className="btn-secondary text-sm">Cancelar</button>
               <button onClick={() => finalize('INCONSISTENTE')} disabled={busy || !incNote.trim()} className="btn-danger text-sm">
                 Confirmar inconsistente
@@ -1293,25 +1293,25 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
 
       {/* Fotos visibles al usuario — al pasar a EN_CAMINO */}
       {showVisModal && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
-            <div className="p-4 border-b">
+        <div className="fixed inset-0 bg-velo/40 z-50 flex items-center justify-center p-4">
+          <div className="bg-tarjeta rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+            <div className="p-4 border-b border-linea">
               <h2 className="font-semibold">¿Qué fotos verá el usuario?</h2>
-              <p className="text-xs text-neutral-500 mt-1">
+              <p className="text-xs text-texto-tenue mt-1">
                 Marcá solo las fotos de la mercancía que el usuario normal debe ver en la recepción.
                 Las de pagos u otras internas dejalas sin marcar. Podés cambiarlo después con el 👁 en cada foto.
               </p>
             </div>
             <div className="p-4 overflow-y-auto">
               {visFiles.length === 0 ? (
-                <div className="text-sm text-neutral-400 py-6 text-center">Esta orden no tiene archivos.</div>
+                <div className="text-sm text-texto-apagado py-6 text-center">Esta orden no tiene archivos.</div>
               ) : (
                 <>
                   <div className="flex items-center justify-between mb-3 text-xs">
-                    <span className="text-neutral-500">{visSel.size} de {visFiles.length} seleccionadas</span>
+                    <span className="text-texto-tenue">{visSel.size} de {visFiles.length} seleccionadas</span>
                     <div className="flex gap-2">
-                      <button onClick={() => setVisSel(new Set(visFiles.map(f => f.id)))} className="text-neutral-700 underline underline-offset-2 hover:text-neutral-900">Todas</button>
-                      <button onClick={() => setVisSel(new Set())} className="text-neutral-500 hover:underline">Ninguna</button>
+                      <button onClick={() => setVisSel(new Set(visFiles.map(f => f.id)))} className="text-texto-medio underline underline-offset-2 hover:text-texto-fuerte">Todas</button>
+                      <button onClick={() => setVisSel(new Set())} className="text-texto-tenue hover:underline">Ninguna</button>
                     </div>
                   </div>
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
@@ -1322,16 +1322,16 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                       return (
                         <button key={f.id} type="button"
                           onClick={() => setVisSel(prev => { const n = new Set(prev); n.has(f.id) ? n.delete(f.id) : n.add(f.id); return n })}
-                          className={`relative rounded-lg overflow-hidden aspect-square border-2 transition ${on ? 'border-green-600 ring-2 ring-green-200' : 'border-neutral-200 opacity-70 hover:opacity-100'}`}>
+                          className={`relative rounded-lg overflow-hidden aspect-square border-2 transition ${on ? 'border-listo-solido ring-2 ring-listo-linea' : 'border-linea opacity-70 hover:opacity-100'}`}>
                           {img ? (
                             <img src={src} alt={f.file_name} loading="lazy" className="w-full h-full object-cover" />
                           ) : (
-                            <span className="w-full h-full flex flex-col items-center justify-center p-1 bg-neutral-50">
+                            <span className="w-full h-full flex flex-col items-center justify-center p-1 bg-suave">
                               <span className="text-2xl">📄</span>
-                              <span className="text-[9px] text-neutral-600 truncate w-full text-center">{f.file_name}</span>
+                              <span className="text-[9px] text-texto-suave truncate w-full text-center">{f.file_name}</span>
                             </span>
                           )}
-                          <span className={`absolute top-1 left-1 rounded-full w-5 h-5 text-[11px] font-bold flex items-center justify-center ${on ? 'bg-green-600 text-white' : 'bg-black/40 text-white'}`}>
+                          <span className={`absolute top-1 left-1 rounded-full w-5 h-5 text-[11px] font-bold flex items-center justify-center ${on ? 'bg-listo-solido text-sobre-color' : 'bg-velo/40 text-sobre-oscuro'}`}>
                             {on ? '✓' : ''}
                           </span>
                         </button>
@@ -1341,7 +1341,7 @@ export default function ImportsClient({ initialOrders, suppliers, acceso, histor
                 </>
               )}
             </div>
-            <div className="p-4 border-t flex justify-end gap-2 bg-neutral-50">
+            <div className="p-4 border-t border-linea flex justify-end gap-2 bg-suave">
               <button onClick={() => setShowVisModal(false)} className="btn-secondary text-sm">Cancelar</button>
               <button onClick={confirmEnCamino} disabled={busy} className="btn-primary text-sm">
                 Pasar a En camino

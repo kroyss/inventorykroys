@@ -43,14 +43,14 @@ const STATUS_LABELS: Record<string, string> = {
 const PURCHASE_STATUSES = Object.keys(STATUS_LABELS) as readonly string[]
 
 const STATUS_COLORS: Record<string, string> = {
-  PENDIENTE:     'bg-neutral-100 text-neutral-700',
-  PAGADA:        'bg-neutral-100 text-neutral-700',
-  EN_CAMINO:     'bg-neutral-100 text-neutral-700',
-  RECIBIDA:      'bg-neutral-100 text-neutral-700',
-  PARCIAL:       'bg-neutral-100 text-neutral-700',
-  FINALIZADA:    'bg-neutral-100 text-neutral-700',
-  INCONSISTENTE: 'bg-neutral-100 text-neutral-700',
-  REABIERTA:     'bg-neutral-100 text-neutral-700',
+  PENDIENTE:     'bg-relleno text-texto-medio',
+  PAGADA:        'bg-relleno text-texto-medio',
+  EN_CAMINO:     'bg-relleno text-texto-medio',
+  RECIBIDA:      'bg-relleno text-texto-medio',
+  PARCIAL:       'bg-relleno text-texto-medio',
+  FINALIZADA:    'bg-relleno text-texto-medio',
+  INCONSISTENTE: 'bg-relleno text-texto-medio',
+  REABIERTA:     'bg-relleno text-texto-medio',
 }
 
 interface FormItem {
@@ -629,7 +629,7 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
       {/* Filtro que llegó por URL desde el dashboard — visible y quitable, para
           que no parezca que faltan órdenes. */}
       {urlStatuses && (
-        <div className="flex items-center gap-2 text-xs bg-neutral-50 border border-neutral-200 text-neutral-700 rounded-lg px-3 py-2">
+        <div className="flex items-center gap-2 text-xs bg-suave border border-linea text-texto-medio rounded-lg px-3 py-2">
           <span>
             Mostrando solo: <b>{urlStatuses.map(s => STATUS_LABELS[s] ?? s).join(', ')}</b>
           </span>
@@ -648,7 +648,7 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
               return (
                 <button key={c} onClick={() => setChipFilter(c)}
                   className={chipCls(active)}>
-                  {CHIP_LABELS[c]} <span className={active ? 'text-white/60' : 'text-neutral-400'}>{chipCount(c)}</span>
+                  {CHIP_LABELS[c]} <span className={active ? 'text-sobre-principal/60' : 'text-texto-apagado'}>{chipCount(c)}</span>
                 </button>
               )
             })}
@@ -660,17 +660,17 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Buscar…"
-            className="border border-neutral-300 rounded-lg px-3 py-2 text-sm flex-1 min-w-[140px] md:flex-none md:w-40 focus:outline-none focus:ring-2 focus:ring-neutral-800"
+            className="border border-linea-control rounded-lg px-3 py-2 text-sm flex-1 min-w-[140px] md:flex-none md:w-40 focus:outline-none focus:ring-2 focus:ring-foco"
           />
         </div>
       </div>
 
       {borrador && !showForm && !historyMode && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-4 py-2.5 text-sm">
-          <span className="flex items-center gap-2 text-amber-900">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-atencion-linea bg-atencion-fondo/70 px-4 py-2.5 text-sm">
+          <span className="flex items-center gap-2 text-atencion-texto-fuerte">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-atencion-vivo" />
             Tienes una compra sin terminar{borrador.supplierName.trim() ? <> de <b>{borrador.supplierName}</b></> : ''}
-            {borrador.items.length > 0 && <span className="text-amber-700"> · {borrador.items.length} {borrador.items.length === 1 ? 'producto' : 'productos'}</span>}
+            {borrador.items.length > 0 && <span className="text-atencion-texto"> · {borrador.items.length} {borrador.items.length === 1 ? 'producto' : 'productos'}</span>}
           </span>
           <span className="flex gap-2">
             <button type="button" onClick={descartarBorrador} className="btn-secondary text-xs">Descartar</button>
@@ -681,18 +681,18 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
 
       {/* Resumen financiero compacto */}
       {verCostos && (
-        <div className="text-xs text-neutral-500 -mt-2">
-          Valor activo: <span className="font-semibold text-neutral-800">${fmt(kpis.valorActivo)}</span>
-          <span className="mx-2 text-neutral-300">·</span>
-          Total pagado: <span className="font-semibold text-green-700">${fmt(kpis.totalPagado)}</span>
+        <div className="text-xs text-texto-tenue -mt-2">
+          Valor activo: <span className="font-semibold text-texto">${fmt(kpis.valorActivo)}</span>
+          <span className="mx-2 text-texto-minimo">·</span>
+          Total pagado: <span className="font-semibold text-listo-texto">${fmt(kpis.totalPagado)}</span>
         </div>
       )}
 
     {/* Tabla ancha */}
-    <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
+    <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
       {/* Celular (20-11): tarjetas; la tabla ancha queda para la computadora. */}
-      <div className="md:hidden divide-y divide-neutral-100">
-        {visibleOrders.length === 0 && <p className="px-3 py-8 text-center text-neutral-400">Sin órdenes</p>}
+      <div className="md:hidden divide-y divide-linea-suave">
+        {visibleOrders.length === 0 && <p className="px-3 py-8 text-center text-texto-apagado">Sin órdenes</p>}
         {paginatedOrders.map(o => {
           const dateSrc = o.updated_at ?? o.created_at
           const date = dateSrc ? new Date(dateSrc).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : ''
@@ -702,25 +702,25 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
           const receiving = ['PARCIAL','RECIBIDA'].includes(o.status)
           return (
             <button key={o.id} type="button" onClick={() => setSelected(o)}
-              className={`block w-full px-4 py-3 text-left active:bg-neutral-50 ${selected?.id === o.id ? 'bg-lime-50/70' : ''}`}>
+              className={`block w-full px-4 py-3 text-left active:bg-suave ${selected?.id === o.id ? 'bg-marca-fondo/70' : ''}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="font-mono text-xs font-bold text-neutral-900">{o.order_number}
-                    {historyMode && (o.is_incomplete || o.status === 'INCONSISTENTE') && <span className="ml-1.5 text-red-600" title={o.incomplete_note || o.notes || 'Inconsistente'}>⚠</span>}</div>
-                  <div className="truncate text-sm text-neutral-700">{o.supplier_name || '—'}</div>
+                  <div className="font-mono text-xs font-bold text-texto-fuerte">{o.order_number}
+                    {historyMode && (o.is_incomplete || o.status === 'INCONSISTENTE') && <span className="ml-1.5 text-problema-texto-suave" title={o.incomplete_note || o.notes || 'Inconsistente'}>⚠</span>}</div>
+                  <div className="truncate text-sm text-texto-medio">{o.supplier_name || '—'}</div>
                 </div>
                 <span className="shrink-0"><StatusBadge status={o.status} label={STATUS_LABELS[o.status]} /></span>
               </div>
-              <div className="mt-1 truncate text-xs text-neutral-500">
-                {o.items.map((i, k) => <span key={i.id}>{k > 0 && <span className="text-neutral-300"> · </span>}{i.product_name} <span className="text-neutral-400">x{i.quantity}</span></span>)}
+              <div className="mt-1 truncate text-xs text-texto-tenue">
+                {o.items.map((i, k) => <span key={i.id}>{k > 0 && <span className="text-texto-minimo"> · </span>}{i.product_name} <span className="text-texto-apagado">x{i.quantity}</span></span>)}
               </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-neutral-500">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-texto-tenue">
                 <span>{prods} {prods === 1 ? 'producto' : 'productos'}</span>
                 <span>{receiving
-                  ? <span className={recUnits >= units ? 'font-medium text-green-600' : 'font-medium text-amber-600'}>{recUnits}/{units}</span>
-                  : <span className="font-medium text-neutral-700">{units}</span>} und</span>
-                {verCostos && <span className="font-semibold text-neutral-900">${fmt(o.total_usd)}</span>}
-                <span className="ml-auto text-neutral-400">{date}</span>
+                  ? <span className={recUnits >= units ? 'font-medium text-listo-texto-suave' : 'font-medium text-atencion-texto-suave'}>{recUnits}/{units}</span>
+                  : <span className="font-medium text-texto-medio">{units}</span>} und</span>
+                {verCostos && <span className="font-semibold text-texto-fuerte">${fmt(o.total_usd)}</span>}
+                <span className="ml-auto text-texto-apagado">{date}</span>
               </div>
             </button>
           )
@@ -728,8 +728,8 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
       </div>
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-neutral-50 text-xs text-neutral-500">
-            <tr className="border-b border-neutral-100">
+          <thead className="bg-suave text-xs text-texto-tenue">
+            <tr className="border-b border-linea-suave">
               <SortableTh label="Orden" sortKey="order_number" sort={sort} onSort={onSort} />
               <SortableTh label="Proveedor" sortKey="supplier" sort={sort} onSort={onSort} />
               <th className="px-3 py-2 text-left">Detalle</th>
@@ -743,7 +743,7 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
           </thead>
           <tbody>
             {visibleOrders.length === 0 && (
-              <tr><td colSpan={(verCostos ? 8 : 7) + (historyMode ? 1 : 0)} className="px-3 py-8 text-center text-neutral-400">Sin órdenes</td></tr>
+              <tr><td colSpan={(verCostos ? 8 : 7) + (historyMode ? 1 : 0)} className="px-3 py-8 text-center text-texto-apagado">Sin órdenes</td></tr>
             )}
             {paginatedOrders.map((o, idx) => {
               const dateSrc = o.updated_at ?? o.created_at
@@ -755,49 +755,49 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
               const receiving = ['PARCIAL','RECIBIDA'].includes(o.status)
               return (
                 <tr key={o.id} onClick={() => setSelected(o)}
-                  className={`border-b border-neutral-50 hover:bg-neutral-50 cursor-pointer ${idx % 2 ? 'bg-neutral-50/40' : ''} ${selected?.id === o.id ? 'bg-lime-50/70' : ''}`}>
-                  <td className="px-3 py-2 font-mono text-xs font-bold text-neutral-900 whitespace-nowrap">{o.order_number}</td>
-                  <td className="px-3 py-2 text-neutral-700 max-w-[12rem] truncate">{o.supplier_name || '—'}</td>
-                  <td className="px-3 py-2 text-xs text-neutral-500 max-w-[18rem] truncate cursor-help"
+                  className={`border-b border-linea-tenue hover:bg-suave cursor-pointer ${idx % 2 ? 'bg-suave/40' : ''} ${selected?.id === o.id ? 'bg-marca-fondo/70' : ''}`}>
+                  <td className="px-3 py-2 font-mono text-xs font-bold text-texto-fuerte whitespace-nowrap">{o.order_number}</td>
+                  <td className="px-3 py-2 text-texto-medio max-w-[12rem] truncate">{o.supplier_name || '—'}</td>
+                  <td className="px-3 py-2 text-xs text-texto-tenue max-w-[18rem] truncate cursor-help"
                     title={itemsTooltip(o.items, o.notes)}>
                     {o.items.map((i, k) => (
                       <span key={i.id}>
-                        {k > 0 && <span className="text-neutral-300"> · </span>}
-                        <FotoProducto id={i.product_id} nombre={i.product_name} tam="xs" className="mr-1 inline-block align-middle" />{i.product_name} <span className="text-neutral-400">x{i.quantity}</span>
+                        {k > 0 && <span className="text-texto-minimo"> · </span>}
+                        <FotoProducto id={i.product_id} nombre={i.product_name} tam="xs" className="mr-1 inline-block align-middle" />{i.product_name} <span className="text-texto-apagado">x{i.quantity}</span>
                       </span>
                     ))}
-                    {o.notes && <span className="text-neutral-500 italic"> · {o.notes}</span>}
+                    {o.notes && <span className="text-texto-tenue italic"> · {o.notes}</span>}
                   </td>
                   <td className="px-3 py-2 text-right whitespace-nowrap">
                     {receiving ? (
-                      <span className={recProds >= prods ? 'text-green-600 font-medium' : 'text-amber-500 font-medium'}>
+                      <span className={recProds >= prods ? 'text-listo-texto-suave font-medium' : 'text-atencion-texto-claro font-medium'}>
                         {recProds}/{prods}
                       </span>
                     ) : (
-                      <span className="text-neutral-700 font-medium">{prods}</span>
+                      <span className="text-texto-medio font-medium">{prods}</span>
                     )}
                   </td>
                   <td className="px-3 py-2 text-right whitespace-nowrap">
                     {receiving ? (
-                      <span className={recUnits >= units ? 'text-green-600 font-medium' : 'text-amber-500 font-medium'}>
+                      <span className={recUnits >= units ? 'text-listo-texto-suave font-medium' : 'text-atencion-texto-claro font-medium'}>
                         {recUnits}/{units}
                       </span>
                     ) : (
-                      <span className="text-neutral-700 font-medium">{units}</span>
+                      <span className="text-texto-medio font-medium">{units}</span>
                     )}
-                    <span className="text-neutral-400 text-xs"> und</span>
+                    <span className="text-texto-apagado text-xs"> und</span>
                   </td>
-                  {verCostos && <td className="px-3 py-2 text-right font-bold text-neutral-900 whitespace-nowrap">${fmt(o.total_usd)}</td>}
-                  <td className="px-3 py-2 text-right text-neutral-400 text-xs whitespace-nowrap">{date}</td>
+                  {verCostos && <td className="px-3 py-2 text-right font-bold text-texto-fuerte whitespace-nowrap">${fmt(o.total_usd)}</td>}
+                  <td className="px-3 py-2 text-right text-texto-apagado text-xs whitespace-nowrap">{date}</td>
                   <td className="px-3 py-2 text-center">
                     <StatusBadge status={o.status} label={STATUS_LABELS[o.status]} />
                   </td>
                   {historyMode && (
                     <td className="px-2 py-2 text-center">
                       {(o.is_incomplete || o.status === 'INCONSISTENTE') ? (
-                        <span className="text-red-600 cursor-help" title={o.incomplete_note || o.notes || 'Inconsistente'}>⚠</span>
+                        <span className="text-problema-texto-suave cursor-help" title={o.incomplete_note || o.notes || 'Inconsistente'}>⚠</span>
                       ) : (
-                        <span className="text-neutral-300 text-xs">—</span>
+                        <span className="text-texto-minimo text-xs">—</span>
                       )}
                     </td>
                   )}
@@ -813,27 +813,27 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
     {/* Slide-over detalle */}
     {selected && (
       <div className="fixed inset-0 z-50">
-        <div className="absolute inset-0 bg-black/30" onClick={() => setSelected(null)} />
-        <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-white shadow-2xl flex flex-col overflow-y-auto md:overflow-hidden">
+        <div className="absolute inset-0 bg-velo/30" onClick={() => setSelected(null)} />
+        <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-tarjeta shadow-2xl flex flex-col overflow-y-auto md:overflow-hidden">
           {/* Header (celular: se desplaza junto con los productos) */}
-          <div className="p-4 sm:p-5 border-b border-neutral-100 shrink-0">
+          <div className="p-4 sm:p-5 border-b border-linea-suave shrink-0">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="text-xl font-bold text-neutral-800 font-mono">{selected.order_number}</h3>
-                <p className="text-neutral-600 mt-1">{selected.supplier_name}</p>
+                <h3 className="text-xl font-bold text-texto font-mono">{selected.order_number}</h3>
+                <p className="text-texto-suave mt-1">{selected.supplier_name}</p>
                 {selected.reopen_count > 0 && (
-                  <p className="text-xs text-amber-600 mt-1">Reabierta {selected.reopen_count} vez(ces)</p>
+                  <p className="text-xs text-atencion-texto-suave mt-1">Reabierta {selected.reopen_count} vez(ces)</p>
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <span className={`px-3 py-1 rounded-full text-sm font-semibold ${STATUS_COLORS[selected.status] ?? 'bg-gray-100'}`}>
+                <span className={`px-3 py-1 rounded-full text-sm font-semibold ${STATUS_COLORS[selected.status] ?? 'bg-relleno'}`}>
                   {STATUS_LABELS[selected.status] ?? selected.status}
                 </span>
-                <button onClick={() => setSelected(null)} aria-label="Cerrar" className="-mr-2 p-2 text-neutral-400 hover:text-neutral-700 text-xl leading-none">×</button>
+                <button onClick={() => setSelected(null)} aria-label="Cerrar" className="-mr-2 p-2 text-texto-apagado hover:text-texto-medio text-xl leading-none">×</button>
               </div>
             </div>
 
-            <div className="mt-4 border-t border-neutral-100 pt-3">
+            <div className="mt-4 border-t border-linea-suave pt-3">
               <Stepper
                 steps={LOCAL_STEPS}
                 current={selected.status === 'PARCIAL' ? 'RECIBIDA' : selected.status === 'REABIERTA' ? 'PENDIENTE' : selected.status}
@@ -844,36 +844,36 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm">
               {verCostos && (
                 <div>
-                  <span className="text-neutral-500">Total:</span>
+                  <span className="text-texto-tenue">Total:</span>
                   <span className="ml-2 font-semibold">${fmt(selected.total_usd)}</span>
                 </div>
               )}
               {selected.received_by && (
                 <div>
-                  <span className="text-neutral-500">Recibido por:</span>
+                  <span className="text-texto-tenue">Recibido por:</span>
                   <span className="ml-2">{selected.received_by}</span>
                 </div>
               )}
               {selected.notes && (
                 <div className="sm:col-span-2">
-                  <span className="text-neutral-500">Notas:</span>
-                  <span className="ml-2 text-neutral-500 italic">{selected.notes}</span>
+                  <span className="text-texto-tenue">Notas:</span>
+                  <span className="ml-2 text-texto-tenue italic">{selected.notes}</span>
                 </div>
               )}
               {selected.is_incomplete && selected.incomplete_note && (
-                <div className="sm:col-span-2 text-red-600">
+                <div className="sm:col-span-2 text-problema-texto-suave">
                   <span className="font-semibold">Inconsistencia:</span>
                   <span className="ml-2">{selected.incomplete_note}</span>
                 </div>
               )}
             </div>
 
-            {error && <div className="mt-3 bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
+            {error && <div className="mt-3 bg-problema-fondo text-problema-texto p-3 rounded text-sm">{error}</div>}
 
             {['PAGADA','EN_CAMINO','RECIBIDA','PARCIAL'].includes(selected.status) && (
               <div className="mt-4">
                 <a href={`/recepcion/local/${selected.id}`} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 border border-neutral-300 rounded-lg text-neutral-700 hover:bg-neutral-50">
+                  className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 border border-linea-control rounded-lg text-texto-medio hover:bg-suave">
                   🖨 Imprimir lista de recepción
                 </a>
               </div>
@@ -966,12 +966,12 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
 
           {/* Items table */}
           <div className="md:flex-1 md:overflow-y-auto">
-            <div className="px-4 sm:px-5 py-3 border-b bg-neutral-50 sticky top-0 z-10">
-              <h4 className="font-semibold text-neutral-700 text-sm">Productos ({selected.items.length})</h4>
+            <div className="px-4 sm:px-5 py-3 border-b border-linea bg-suave sticky top-0 z-10">
+              <h4 className="font-semibold text-texto-medio text-sm">Productos ({selected.items.length})</h4>
             </div>
             <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-neutral-50 text-neutral-500 text-xs">
+              <thead className="bg-suave text-texto-tenue text-xs">
                 <tr>
                   <th className="px-2 sm:px-4 py-2 text-left">Producto</th>
                   <th className="px-2 sm:px-4 py-2 text-right">Cant.</th>
@@ -982,10 +982,10 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
               </thead>
               <tbody>
                 {selected.items.map((item, idx) => (
-                  <tr key={idx} className="border-t hover:bg-neutral-50">
+                  <tr key={idx} className="border-t border-linea-suave hover:bg-suave">
                     <td className="px-2 sm:px-4 py-2">
                       <div className="flex items-center gap-2"><FotoProducto id={item.product_id} nombre={item.product_name} tam="xs" /><span>
-                      <span className="block sm:inline text-neutral-500 font-mono text-xs sm:mr-2">{item.product_code}</span>
+                      <span className="block sm:inline text-texto-tenue font-mono text-xs sm:mr-2">{item.product_code}</span>
                       {item.product_name}
                       </span></div>
                     </td>
@@ -999,7 +999,7 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
                         const rec = item.total_received_qty || item.received_qty ||
                           (selected.status === 'FINALIZADA' ? item.quantity : 0)
                         return (
-                          <span className={rec >= item.quantity ? 'text-green-600 font-semibold' : 'text-amber-500'}>
+                          <span className={rec >= item.quantity ? 'text-listo-texto-suave font-semibold' : 'text-atencion-texto-claro'}>
                             {rec}/{item.quantity}
                           </span>
                         )
@@ -1008,8 +1008,8 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
                   </tr>
                 ))}
                 {verCostos && (
-                  <tr className="border-t bg-neutral-50 font-semibold">
-                    <td colSpan={2} className="px-2 sm:px-4 py-2 text-right text-neutral-600">Total:</td>
+                  <tr className="border-t border-linea-suave bg-suave font-semibold">
+                    <td colSpan={2} className="px-2 sm:px-4 py-2 text-right text-texto-suave">Total:</td>
                     <td className="hidden sm:table-cell" />
                     <td className="px-2 sm:px-4 py-2 text-right whitespace-nowrap">${fmt(selected.total_usd)}</td>
                     <td />
@@ -1026,30 +1026,30 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
       {/* Create/Edit slide-over */}
       {showForm && (
         <div className="fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/30" onClick={() => setShowForm(false)} />
-          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-white shadow-2xl flex flex-col">
-            <div className="p-4 sm:p-5 border-b flex justify-between gap-3 shrink-0">
+          <div className="absolute inset-0 bg-velo/30" onClick={() => setShowForm(false)} />
+          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-tarjeta shadow-2xl flex flex-col">
+            <div className="p-4 sm:p-5 border-b border-linea flex justify-between gap-3 shrink-0">
               <div>
                 <h3 className="font-semibold text-lg">{editId ? 'Editar orden' : etapas ? 'Nueva orden de compra' : 'Nueva compra'}</h3>
                 {!etapas && !editId && (
-                  <p className="text-xs text-neutral-500 mt-0.5">Se suma al stock al guardar, y el costo de cada producto pasa a ser lo que pagaste.</p>
+                  <p className="text-xs text-texto-tenue mt-0.5">Se suma al stock al guardar, y el costo de cada producto pasa a ser lo que pagaste.</p>
                 )}
               </div>
-              <button onClick={() => setShowForm(false)} aria-label="Cerrar" className="-mr-2 -mt-1 self-start p-2 text-neutral-400 hover:text-neutral-700 text-xl leading-none">×</button>
+              <button onClick={() => setShowForm(false)} aria-label="Cerrar" className="-mr-2 -mt-1 self-start p-2 text-texto-apagado hover:text-texto-medio text-xl leading-none">×</button>
             </div>
             <div className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto">
-              {error && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
-              {formMsg && <div className="bg-green-50 text-green-700 border border-green-200 p-3 rounded text-sm">{formMsg}</div>}
+              {error && <div className="bg-problema-fondo text-problema-texto p-3 rounded text-sm">{error}</div>}
+              {formMsg && <div className="bg-listo-fondo text-listo-texto border border-listo-linea p-3 rounded text-sm">{formMsg}</div>}
               {recuperado && !editId && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-xs text-atencion-texto-fuerte">
                   <span>Seguiste donde lo dejaste: esta compra no se había guardado.</span>
-                  <button type="button" onClick={descartarBorrador} className="font-semibold text-amber-800 underline-offset-2 hover:underline">Empezar de cero</button>
+                  <button type="button" onClick={descartarBorrador} className="font-semibold text-atencion-texto-medio underline-offset-2 hover:underline">Empezar de cero</button>
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Proveedor *</label>
+                  <label className="block text-sm font-medium text-texto-medio mb-1">Proveedor *</label>
                   <Combobox
                     value={formSupplierName}
                     options={suppliers}
@@ -1059,41 +1059,41 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-neutral-700 mb-1">Notas</label>
+                  <label className="block text-sm font-medium text-texto-medio mb-1">Notas</label>
                   <input
                     value={formNotes}
                     onChange={e => setFormNotes(e.target.value)}
-                    className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                    className="w-full border border-linea-control rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco"
                     placeholder="Notas opcionales..."
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-1">Buscar Producto</label>
+                <label className="block text-sm font-medium text-texto-medio mb-1">Buscar Producto</label>
                 <div className="relative">
                   <input
                     value={productSearch}
                     onChange={e => { setProductSearch(e.target.value); setShowProductList(true) }}
                     onFocus={() => setShowProductList(true)}
                     placeholder="Código o nombre..."
-                    className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                    className="w-full border border-linea-control rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco"
                   />
                   {showProductList && filteredProducts.length > 0 && (
-                    <div className="absolute z-10 w-full mt-1 bg-white border rounded shadow-lg max-h-48 overflow-y-auto">
+                    <div className="absolute z-10 w-full mt-1 bg-tarjeta border border-linea rounded shadow-lg max-h-48 overflow-y-auto">
                       {filteredProducts.map(p => (
                         <button
                           key={p.id}
                           type="button"
                           onClick={() => addProductToForm(p)}
-                          className="w-full text-left px-3 py-2 text-sm hover:bg-neutral-50 flex justify-between gap-2"
+                          className="w-full text-left px-3 py-2 text-sm hover:bg-suave flex justify-between gap-2"
                         >
                           <span className="flex min-w-0 items-center gap-2"><FotoProducto id={p.id} nombre={p.name} tam="xs" /><span className="truncate">
-                            <span className="font-mono text-neutral-500 mr-2">{p.code}</span>
+                            <span className="font-mono text-texto-tenue mr-2">{p.code}</span>
                             {p.name}
                           </span></span>
                           {(p.total_cost ?? 0) > 0 && (
-                            <span className="text-neutral-400 whitespace-nowrap">${fmt(p.total_cost!)}</span>
+                            <span className="text-texto-apagado whitespace-nowrap">${fmt(p.total_cost!)}</span>
                           )}
                         </button>
                       ))}
@@ -1103,37 +1103,37 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
               </div>
 
               {formItems.length > 0 && (
-                <div className="border rounded overflow-hidden">
+                <div className="border border-linea rounded overflow-hidden">
                   {/* Celular (20-11): cada producto en dos líneas (nombre arriba; cantidad, costo y total abajo). */}
-                  <div className="sm:hidden divide-y divide-neutral-100">
+                  <div className="sm:hidden divide-y divide-linea-suave">
                     {formItems.map((item, idx) => (
                       <div key={idx} className="px-3 py-2.5 space-y-2">
                         <div className="flex items-start gap-2 text-xs">
                           <FotoProducto id={item.product_id} nombre={item.product_name} tam="xs" />
-                          <span className="min-w-0 flex-1"><span className="text-neutral-400 mr-1">{item.product_code}</span>{item.product_name}</span>
-                          <button type="button" onClick={() => removeFormItem(idx)} aria-label="Quitar" className="-mr-1 -mt-1 px-2 py-1 text-lg leading-none text-red-400 hover:text-red-600">×</button>
+                          <span className="min-w-0 flex-1"><span className="text-texto-apagado mr-1">{item.product_code}</span>{item.product_name}</span>
+                          <button type="button" onClick={() => removeFormItem(idx)} aria-label="Quitar" className="-mr-1 -mt-1 px-2 py-1 text-lg leading-none text-problema-texto-tenue hover:text-problema-texto-suave">×</button>
                         </div>
                         <div className="flex items-end gap-2">
-                          <label className="w-20 text-[11px] text-neutral-500">Cant.
+                          <label className="w-20 text-[11px] text-texto-tenue">Cant.
                             <NumberInput int min={1} value={item.quantity}
                               onValueChange={n => updateFormItem(idx, 'quantity', String(n))}
-                              className="mt-0.5 w-full text-right border rounded px-2 py-1 text-sm" />
+                              className="mt-0.5 w-full text-right border border-linea rounded px-2 py-1 text-sm" />
                           </label>
-                          <label className="w-28 text-[11px] text-neutral-500">Costo U.
+                          <label className="w-28 text-[11px] text-texto-tenue">Costo U.
                             <NumberInput min={0} step="0.01" value={item.unit_cost_usd}
                               onValueChange={n => updateFormItem(idx, 'unit_cost_usd', String(n))}
-                              className="mt-0.5 w-full text-right border rounded px-2 py-1 text-sm" />
+                              className="mt-0.5 w-full text-right border border-linea rounded px-2 py-1 text-sm" />
                           </label>
                           <span className="ml-auto pb-1.5 text-right text-sm font-semibold">${fmt(item.quantity * item.unit_cost_usd)}</span>
                         </div>
                       </div>
                     ))}
-                    <div className="flex justify-between bg-neutral-50 px-3 py-2 text-sm">
+                    <div className="flex justify-between bg-suave px-3 py-2 text-sm">
                       <span className="font-semibold">Total:</span><span className="font-bold">${fmt(formTotal)}</span>
                     </div>
                   </div>
                   <table className="hidden sm:table w-full text-sm">
-                    <thead className="bg-neutral-50 text-xs text-neutral-500">
+                    <thead className="bg-suave text-xs text-texto-tenue">
                       <tr>
                         <th className="px-3 py-2 text-left">Producto</th>
                         <th className="px-3 py-2 text-right w-20">Cant.</th>
@@ -1144,10 +1144,10 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
                     </thead>
                     <tbody>
                       {formItems.map((item, idx) => (
-                        <tr key={idx} className="border-t">
+                        <tr key={idx} className="border-t border-linea-suave">
                           <td className="px-3 py-1.5 text-xs">
                             <div className="flex items-center gap-2"><FotoProducto id={item.product_id} nombre={item.product_name} tam="xs" /><span>
-                            <span className="text-neutral-400 mr-1">{item.product_code}</span>
+                            <span className="text-texto-apagado mr-1">{item.product_code}</span>
                             {item.product_name}
                             </span></div>
                           </td>
@@ -1156,7 +1156,7 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
                               int min={1}
                               value={item.quantity}
                               onValueChange={n => updateFormItem(idx, 'quantity', String(n))}
-                              className="w-full text-right border rounded px-2 py-1 text-sm"
+                              className="w-full text-right border border-linea rounded px-2 py-1 text-sm"
                             />
                           </td>
                           <td className="px-3 py-1.5">
@@ -1164,18 +1164,18 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
                               min={0} step="0.01"
                               value={item.unit_cost_usd}
                               onValueChange={n => updateFormItem(idx, 'unit_cost_usd', String(n))}
-                              className="w-full text-right border rounded px-2 py-1 text-sm"
+                              className="w-full text-right border border-linea rounded px-2 py-1 text-sm"
                             />
                           </td>
                           <td className="px-3 py-1.5 text-right font-semibold">
                             ${fmt(item.quantity * item.unit_cost_usd)}
                           </td>
                           <td className="px-3 py-1.5 text-center">
-                            <button onClick={() => removeFormItem(idx)} className="text-red-400 hover:text-red-600">×</button>
+                            <button onClick={() => removeFormItem(idx)} className="text-problema-texto-tenue hover:text-problema-texto-suave">×</button>
                           </td>
                         </tr>
                       ))}
-                      <tr className="border-t bg-neutral-50">
+                      <tr className="border-t border-linea-suave bg-suave">
                         <td colSpan={3} className="px-3 py-2 text-right font-semibold text-sm">Total:</td>
                         <td className="px-3 py-2 text-right font-bold">${fmt(formTotal)}</td>
                         <td />
@@ -1185,7 +1185,7 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
                 </div>
               )}
             </div>
-            <div className="p-4 sm:p-5 border-t flex flex-wrap justify-end gap-2 shrink-0 bg-neutral-50">
+            <div className="p-4 sm:p-5 border-t border-linea flex flex-wrap justify-end gap-2 shrink-0 bg-suave">
               <button onClick={() => setShowForm(false)} className="btn-secondary">Cancelar</button>
               {editId ? (
                 <button onClick={() => saveOrder('close')} disabled={saving} className="btn-primary">
@@ -1212,17 +1212,17 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
 
       {/* Receive Modal */}
       {showReceive && (
-        <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 sm:p-4">
+        <div className="fixed inset-0 bg-velo/50 flex items-end sm:items-center justify-center z-50 sm:p-4">
           {/* 20-11: alto máximo y lista desplazable; Cancelar/Confirmar siempre a la vista (antes en el celular quedaban fuera). */}
-          <div className="bg-white rounded-t-2xl sm:rounded-lg w-full max-w-lg max-h-[90vh] flex flex-col">
-            <div className="p-4 sm:p-5 border-b flex justify-between gap-3 shrink-0">
+          <div className="bg-tarjeta rounded-t-2xl sm:rounded-lg w-full max-w-lg max-h-[90vh] flex flex-col">
+            <div className="p-4 sm:p-5 border-b border-linea flex justify-between gap-3 shrink-0">
               <h3 className="font-semibold text-lg">Recibir Mercancía — {selected?.order_number}</h3>
-              <button onClick={() => setShowReceive(false)} aria-label="Cerrar" className="-mr-2 -mt-1 self-start p-2 text-neutral-400 hover:text-neutral-600 text-xl leading-none">×</button>
+              <button onClick={() => setShowReceive(false)} aria-label="Cerrar" className="-mr-2 -mt-1 self-start p-2 text-texto-apagado hover:text-texto-suave text-xl leading-none">×</button>
             </div>
             <div className="p-4 sm:p-5 space-y-4 flex-1 overflow-y-auto">
-              {error && <div className="bg-red-50 text-red-700 p-3 rounded text-sm">{error}</div>}
+              {error && <div className="bg-problema-fondo text-problema-texto p-3 rounded text-sm">{error}</div>}
               <table className="w-full text-sm">
-                <thead className="bg-neutral-50 text-xs text-neutral-500">
+                <thead className="bg-suave text-xs text-texto-tenue">
                   <tr>
                     <th className="px-2 sm:px-3 py-2 text-left">Producto</th>
                     <th className="px-2 sm:px-3 py-2 text-right">Esperado</th>
@@ -1231,17 +1231,17 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
                 </thead>
                 <tbody>
                   {recvItems.map((item, idx) => (
-                    <tr key={idx} className="border-t">
+                    <tr key={idx} className="border-t border-linea-suave">
                       <td className="px-2 sm:px-3 py-2 text-xs">
                         <div className="flex items-center gap-2"><FotoProducto id={item.product_id} nombre={item.product_name} /><span>
-                        <span className="text-neutral-400 mr-1">{item.product_code}</span>
+                        <span className="text-texto-apagado mr-1">{item.product_code}</span>
                         {item.product_name}
                         {item.already_received > 0 && (
-                          <span className="ml-1 text-amber-500">(ya {item.already_received})</span>
+                          <span className="ml-1 text-atencion-texto-claro">(ya {item.already_received})</span>
                         )}
                         </span></div>
                       </td>
-                      <td className="px-2 sm:px-3 py-2 text-right text-neutral-500">{item.expected - item.already_received}</td>
+                      <td className="px-2 sm:px-3 py-2 text-right text-texto-tenue">{item.expected - item.already_received}</td>
                       <td className="px-2 sm:px-3 py-2">
                         <NumberInput
                           int min={0}
@@ -1249,7 +1249,7 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
                           onValueChange={n => setRecvItems(prev =>
                             prev.map((r, i) => i === idx ? { ...r, received_qty: n } : r)
                           )}
-                          className="w-full text-right border rounded px-2 py-1"
+                          className="w-full text-right border border-linea rounded px-2 py-1"
                         />
                       </td>
                     </tr>
@@ -1257,13 +1257,13 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
                 </tbody>
               </table>
 
-              <p className={`text-xs ${recvPartial ? 'text-amber-800' : 'text-neutral-500'}`}>
+              <p className={`text-xs ${recvPartial ? 'text-atencion-texto-medio' : 'text-texto-tenue'}`}>
                 {recvTotal === 0 ? 'Pon las cantidades que llegaron.'
                   : recvPartial ? `Faltan ${recvFaltan} por llegar: lo recibido entra ya al inventario y la orden queda Parcial para recibir el resto (o Finalizar si no llega más).`
                   : 'Llegó todo lo esperado: queda finalizada y se carga al inventario.'}
               </p>
             </div>
-            <div className="p-4 sm:p-5 border-t flex flex-wrap justify-end gap-3 shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-5">
+            <div className="p-4 sm:p-5 border-t border-linea flex flex-wrap justify-end gap-3 shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-5">
               <button onClick={() => setShowReceive(false)} className="btn-secondary">Cancelar</button>
               <button onClick={submitReceive} disabled={saving} className="btn-primary">
                 {saving ? 'Guardando...' : recibeTodo ? 'Recibir y finalizar' : recvPartial ? `Recibir ${recvTotal} de ${recvPend}` : 'Confirmar Recepción'}
@@ -1275,22 +1275,22 @@ export default function ComprasClient({ initialOrders, initialSuppliers, acceso,
 
       {/* Inconsistente note modal */}
       {showIncNote && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg w-full max-w-sm">
-            <div className="p-5 border-b">
+        <div className="fixed inset-0 bg-velo/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-tarjeta rounded-lg w-full max-w-sm">
+            <div className="p-5 border-b border-linea">
               <h3 className="font-semibold">Marcar como Inconsistente</h3>
             </div>
             <div className="p-5">
-              <label className="block text-sm font-medium text-neutral-700 mb-1">Nota explicativa *</label>
+              <label className="block text-sm font-medium text-texto-medio mb-1">Nota explicativa *</label>
               <textarea
                 value={incNote}
                 onChange={e => setIncNote(e.target.value)}
                 rows={3}
-                className="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                className="w-full border border-linea-control rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco"
                 placeholder="Describe la inconsistencia..."
               />
             </div>
-            <div className="p-5 border-t flex justify-end gap-3">
+            <div className="p-5 border-t border-linea flex justify-end gap-3">
               <button onClick={() => setShowIncNote(false)} className="btn-secondary">Cancelar</button>
               <button
                 onClick={async () => {

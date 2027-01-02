@@ -114,7 +114,7 @@ export default function ReportesClient({ analisisStock, importaciones, despachaV
   return (
     <div className="space-y-4">
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
-      <EncabezadoInfo info={<><li>El detalle con Excel. <b className="font-medium text-neutral-800">Por fechas</b>: Ventas y Compras. <b className="font-medium text-neutral-800">Cómo estás hoy</b>: Inventario y En tránsito.</li><li><b className="font-medium text-neutral-800">Ventas → Por producto</b>: el top de lo vendido y cuánto subió o bajó cada uno contra los días anteriores.</li><li>La ganancia se ve solo con permiso de costos.</li>{(desdeML.agotadas || desdeML.envios) && <li><b className="font-medium text-neutral-800">Desde MercadoLibre</b>: {desdeML.agotadas ? 'todas tus ventas de ML con el top de productos, las tendencias (qué sube, baja o dejó de venderse, para comprar) y las publicaciones agotadas que venían vendiendo' : ''}{desdeML.agotadas && desdeML.envios ? ' y ' : ''}{desdeML.envios ? 'lo que MercadoEnvíos debía cobrarte contra lo que te facturó' : ''}.</li>}<li>El resumen del negocio está en el <b className="font-medium text-neutral-800">Inicio</b>; qué comprar, en <b className="font-medium text-neutral-800">Inventario → Reponer</b>.</li></>} title="Reportes" subtitle="El detalle con Excel: ventas y compras por fechas, y cómo está tu inventario hoy. El resumen del negocio está en el Inicio." />
+      <EncabezadoInfo info={<><li>El detalle con Excel. <b className="font-medium text-texto">Por fechas</b>: Ventas y Compras. <b className="font-medium text-texto">Cómo estás hoy</b>: Inventario y En tránsito.</li><li><b className="font-medium text-texto">Ventas → Por producto</b>: el top de lo vendido y cuánto subió o bajó cada uno contra los días anteriores.</li><li>La ganancia se ve solo con permiso de costos.</li>{(desdeML.agotadas || desdeML.envios) && <li><b className="font-medium text-texto">Desde MercadoLibre</b>: {desdeML.agotadas ? 'todas tus ventas de ML con el top de productos, las tendencias (qué sube, baja o dejó de venderse, para comprar) y las publicaciones agotadas que venían vendiendo' : ''}{desdeML.agotadas && desdeML.envios ? ' y ' : ''}{desdeML.envios ? 'lo que MercadoEnvíos debía cobrarte contra lo que te facturó' : ''}.</li>}<li>El resumen del negocio está en el <b className="font-medium text-texto">Inicio</b>; qué comprar, en <b className="font-medium text-texto">Inventario → Reponer</b>.</li></>} title="Reportes" subtitle="El detalle con Excel: ventas y compras por fechas, y cómo está tu inventario hoy. El resumen del negocio está en el Inicio." />
       {/* pestañas en dos grupos: por período | estado actual */}
       <Tabs value={tab} onChange={t => { setData(null); setTab(t) }} items={[
         ...PERIOD_TABS.map(t => ({ value: t.key, label: t.label, group: 'periodo' })),
@@ -131,10 +131,10 @@ export default function ReportesClient({ analisisStock, importaciones, despachaV
 
       {/* date filters */}
       {tab === 'ventas' && (
-        <div role="tablist" aria-label="Ver ventas" className="inline-flex rounded-lg bg-neutral-100 p-0.5">
+        <div role="tablist" aria-label="Ver ventas" className="inline-flex rounded-lg bg-relleno p-0.5">
           {([['venta', 'Por venta'], ['producto', 'Por producto']] as const).map(([k, t]) => (
             <button key={k} type="button" role="tab" aria-selected={vista === k} onClick={() => { setData(null); setVista(k) }}
-              className={`rounded-md px-3 py-1 text-sm transition-colors ${vista === k ? 'bg-white font-medium text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}>{t}</button>
+              className={`rounded-md px-3 py-1 text-sm transition-colors ${vista === k ? 'bg-tarjeta font-medium text-texto-fuerte shadow-sm' : 'text-texto-tenue hover:text-texto'}`}>{t}</button>
           ))}
         </div>
       )}
@@ -149,7 +149,7 @@ export default function ReportesClient({ analisisStock, importaciones, despachaV
         </div>
       )}
 
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded">{error}</div>}
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2 rounded">{error}</div>}
       {loading && <Cargando />}
 
       {tab === 'ventas' && vista === 'producto' && <PorProducto key={`${dateFrom}_${dateTo}`} dateFrom={dateFrom} dateTo={dateTo} />}
@@ -173,7 +173,7 @@ export default function ReportesClient({ analisisStock, importaciones, despachaV
 function SearchBar({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
     <input type="search" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-      className="border border-neutral-300 rounded-lg px-3 py-1.5 text-sm w-full min-w-0 md:w-64 focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+      className="border border-linea-control rounded-lg px-3 py-1.5 text-sm w-full min-w-0 md:w-64 focus:outline-none focus:ring-2 focus:ring-foco" />
   )
 }
 
@@ -196,8 +196,8 @@ function SalesReport({ data, search, setSearch, statusF, setStatusF, despachaVE 
     { key: 'status', label: 'Estado', render: s => <StatusBadge status={s.status} label={(despachaVE && ESTADOS_VENTA_VE[s.status]) || undefined} />, sortValue: s => s.status },
     { key: 'total_amount', label: 'Total', align: 'right', render: s => `$${money(s.total_amount)}`, sortValue: s => s.total_amount, total: rs => `$${money(rs.reduce((a, x) => a + x.total_amount, 0))}`, exportValue: s => s.total_amount },
     { key: 'cost', label: 'Costo', align: 'right', render: s => `$${money(s.cost)}`, sortValue: s => s.cost, total: rs => `$${money(rs.reduce((a, x) => a + x.cost, 0))}`, exportValue: s => s.cost },
-    { key: 'commission', label: 'Comisión', align: 'right', render: s => <span className="text-neutral-600">${money(s.commission || 0)}</span>, sortValue: s => s.commission || 0, total: rs => `$${money(rs.reduce((a, x) => a + (x.commission || 0), 0))}`, exportValue: s => s.commission || 0 },
-    { key: 'ganancia', label: 'Ganancia', align: 'right', render: s => <span className="text-emerald-600 font-medium">${money(s.total_amount - s.cost - (s.commission || 0))}</span>, sortValue: s => s.total_amount - s.cost - (s.commission || 0), total: rs => `$${money(rs.reduce((a, x) => a + (x.total_amount - x.cost - (x.commission || 0)), 0))}`, exportValue: s => s.total_amount - s.cost - (s.commission || 0) },
+    { key: 'commission', label: 'Comisión', align: 'right', render: s => <span className="text-texto-suave">${money(s.commission || 0)}</span>, sortValue: s => s.commission || 0, total: rs => `$${money(rs.reduce((a, x) => a + (x.commission || 0), 0))}`, exportValue: s => s.commission || 0 },
+    { key: 'ganancia', label: 'Ganancia', align: 'right', render: s => <span className="text-bien-texto-suave font-medium">${money(s.total_amount - s.cost - (s.commission || 0))}</span>, sortValue: s => s.total_amount - s.cost - (s.commission || 0), total: rs => `$${money(rs.reduce((a, x) => a + (x.total_amount - x.cost - (x.commission || 0)), 0))}`, exportValue: s => s.total_amount - s.cost - (s.commission || 0) },
   ]
 
   return (
@@ -212,7 +212,7 @@ function SalesReport({ data, search, setSearch, statusF, setStatusF, despachaVE 
       </div>
       <div className="flex flex-wrap gap-2 items-center">
         <SearchBar value={search} onChange={setSearch} placeholder="Buscar orden o cliente…" />
-        <select value={statusF} onChange={e => setStatusF(e.target.value)} className="border border-neutral-300 rounded-lg px-2 py-1.5 text-sm">
+        <select value={statusF} onChange={e => setStatusF(e.target.value)} className="border border-linea-control rounded-lg px-2 py-1.5 text-sm">
           <option value="">Todos los estados</option>
           <option value="PROCESADA">{despachaVE ? 'Por despachar' : 'Procesada'}</option>
           <option value="DESCARGADA">{despachaVE ? 'Despachada' : 'Descargada'}</option>
@@ -240,7 +240,7 @@ function PurchasesReport({ data, search, setSearch, tipo, setTipo, importaciones
     { key: 'order_number', label: 'Orden', render: o => <span className="font-mono text-xs whitespace-nowrap">{o.order_number}</span>, sortValue: o => o.order_number },
     { key: 'order_type', label: 'Tipo', render: o => <span className="text-xs">{o.order_type}</span>, sortValue: o => o.order_type },
     { key: 'supplier_name', label: 'Proveedor', sortValue: o => o.supplier_name ?? '' },
-    { key: 'status', label: 'Estado', render: o => <span className="px-2 py-0.5 bg-neutral-100 rounded text-xs">{o.status}</span>, sortValue: o => o.status },
+    { key: 'status', label: 'Estado', render: o => <span className="px-2 py-0.5 bg-relleno rounded text-xs">{o.status}</span>, sortValue: o => o.status },
     { key: 'total_usd', label: 'Total', align: 'right', render: o => `$${money(o.total_usd)}`, sortValue: o => o.total_usd, total: rs => `$${money(rs.reduce((a, x) => a + x.total_usd, 0))}`, exportValue: o => o.total_usd },
     { key: 'total_paid', label: 'Pagado', align: 'right', render: o => `$${money(o.total_paid)}`, sortValue: o => o.total_paid, total: rs => `$${money(rs.reduce((a, x) => a + x.total_paid, 0))}`, exportValue: o => o.total_paid },
   ]
@@ -254,7 +254,7 @@ function PurchasesReport({ data, search, setSearch, tipo, setTipo, importaciones
       </div>
       <div className="flex flex-wrap gap-2 items-center">
         <SearchBar value={search} onChange={setSearch} placeholder="Buscar orden o proveedor…" />
-        {importaciones && <select value={tipo} onChange={e => setTipo(e.target.value)} className="border border-neutral-300 rounded-lg px-2 py-1.5 text-sm">
+        {importaciones && <select value={tipo} onChange={e => setTipo(e.target.value)} className="border border-linea-control rounded-lg px-2 py-1.5 text-sm">
           <option value="">Local + Importación</option>
           <option value="local">Solo local</option>
           <option value="import">Solo importación</option>
@@ -298,7 +298,7 @@ function InventoryReport({ data, search, setSearch }: any) {
         <SearchBar value={search} onChange={setSearch} placeholder="Buscar código o producto…" />
         <button onClick={() => window.open('/hoja-inventario', '_blank')}
           title="Hoja configurable: elegís las columnas y la sacás en PDF o Excel (incluye columna en blanco para el conteo físico)"
-          className="shrink-0 px-3 py-2 text-sm bg-white border border-neutral-300 rounded-lg text-neutral-700 hover:bg-neutral-100">
+          className="shrink-0 px-3 py-2 text-sm bg-tarjeta border border-linea-control rounded-lg text-texto-medio hover:bg-relleno">
           🖨 Hoja configurable
         </button>
       </div>
@@ -324,29 +324,29 @@ function InTransitReport({ rows, tipo, setTipo, importaciones }: any) {
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2 items-center justify-between">
         <div className="flex items-center gap-3">
-          {importaciones && <select value={tipo} onChange={e => setTipo(e.target.value)} className="border border-neutral-300 rounded-lg px-2 py-1.5 text-sm">
+          {importaciones && <select value={tipo} onChange={e => setTipo(e.target.value)} className="border border-linea-control rounded-lg px-2 py-1.5 text-sm">
             <option value="">Local + Importación</option>
             <option value="local">Solo local</option>
             <option value="import">Solo importación</option>
           </select>}
-          <span className="text-xs text-neutral-500">
-            {filtered.length} orden{filtered.length === 1 ? '' : 'es'} · <span className="text-amber-600 font-semibold">{totalPend}</span> und pendientes
+          <span className="text-xs text-texto-tenue">
+            {filtered.length} orden{filtered.length === 1 ? '' : 'es'} · <span className="text-atencion-texto-suave font-semibold">{totalPend}</span> und pendientes
           </span>
         </div>
         <button onClick={exportFlat} disabled={filtered.length === 0}
-          className="text-xs px-3 py-1.5 border border-neutral-200 rounded-lg text-neutral-600 hover:bg-neutral-50 disabled:opacity-40">
+          className="text-xs px-3 py-1.5 border border-linea rounded-lg text-texto-suave hover:bg-suave disabled:opacity-40">
           ↓ Exportar Excel
         </button>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="text-neutral-400 text-sm py-8 text-center">Sin órdenes en tránsito</div>
+        <div className="text-texto-apagado text-sm py-8 text-center">Sin órdenes en tránsito</div>
       ) : (
-        <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
+        <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
           <div className="overflow-auto max-h-[70vh]">
           <table className="w-full text-sm">
-            <thead className="bg-neutral-50 text-xs text-neutral-500 sticky top-0 z-10 shadow-[0_1px_0_rgba(0,0,0,0.06)]">
-              <tr className="border-b border-neutral-100">
+            <thead className="bg-suave text-xs text-texto-tenue sticky top-0 z-10 shadow-[0_1px_0_rgba(0,0,0,0.06)]">
+              <tr className="border-b border-linea-suave">
                 <th className="px-3 py-2 text-left">Producto</th>
                 <th className="px-3 py-2 text-right w-20">Cant.</th>
                 <th className="px-3 py-2 text-right w-24">Recibido</th>
@@ -358,22 +358,22 @@ function InTransitReport({ rows, tipo, setTipo, importaciones }: any) {
                 const pend = o.items.reduce((a: number, i: any) => a + i.pending, 0)
                 return (
                   <Fragment key={idx}>
-                    <tr className="bg-neutral-50/70 border-t border-neutral-200">
+                    <tr className="bg-suave/70 border-t border-linea">
                       <td colSpan={3} className="px-3 py-1.5">
-                        <span className="font-mono font-semibold text-neutral-800">{o.order_number}</span>
-                        {importaciones && <span className="text-neutral-400 text-xs"> · {o.tipo}</span>}
-                        {o.supplier_name && <span className="text-neutral-500 text-xs"> · {o.supplier_name}</span>}
-                        <span className="ml-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-neutral-200 text-neutral-700">{o.status}</span>
+                        <span className="font-mono font-semibold text-texto">{o.order_number}</span>
+                        {importaciones && <span className="text-texto-apagado text-xs"> · {o.tipo}</span>}
+                        {o.supplier_name && <span className="text-texto-tenue text-xs"> · {o.supplier_name}</span>}
+                        <span className="ml-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-relleno-fuerte text-texto-medio">{o.status}</span>
                       </td>
-                      <td className="px-3 py-1.5 text-right text-xs text-amber-600 font-semibold whitespace-nowrap">{pend} pend.</td>
+                      <td className="px-3 py-1.5 text-right text-xs text-atencion-texto-suave font-semibold whitespace-nowrap">{pend} pend.</td>
                     </tr>
                     {o.items.map((i: any, k: number) => (
-                      <tr key={k} className="border-t border-neutral-50">
+                      <tr key={k} className="border-t border-linea-tenue">
                         <td className="px-3 py-1.5">
-                          <span className="flex items-center gap-2"><FotoProducto id={i.id} nombre={i.name} tam="xs" /><span><span className="font-mono text-xs text-neutral-400 mr-2">{i.code}</span>{i.name}</span></span>
+                          <span className="flex items-center gap-2"><FotoProducto id={i.id} nombre={i.name} tam="xs" /><span><span className="font-mono text-xs text-texto-apagado mr-2">{i.code}</span>{i.name}</span></span>
                         </td>
                         <td className="px-3 py-1.5 text-right">{i.quantity}</td>
-                        <td className="px-3 py-1.5 text-right text-green-600">{i.received}</td>
+                        <td className="px-3 py-1.5 text-right text-listo-texto-suave">{i.received}</td>
                         <td className="px-3 py-1.5 text-right font-semibold">{i.pending}</td>
                       </tr>
                     ))}

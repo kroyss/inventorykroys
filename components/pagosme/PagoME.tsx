@@ -13,10 +13,10 @@ const METODO: Record<string, string> = {
 export const metodoPago = (m: string | null) => (m ? METODO[m] ?? m : '—')
 
 const TONO = {
-  verde:   'bg-green-100 text-green-800',
-  azul:    'bg-sky-100 text-sky-800',
-  naranja: 'bg-amber-100 text-amber-800',
-  gris:    'bg-neutral-100 text-neutral-600',
+  verde:   'bg-listo-fondo-fuerte text-listo-texto-medio',
+  azul:    'bg-info-fondo-fuerte text-info-texto-medio',
+  naranja: 'bg-atencion-fondo-fuerte text-atencion-texto-medio',
+  gris:    'bg-relleno text-texto-suave',
 }
 
 /** Pagado vs. total de la orden: 🟢 coincide · 🔵 de más (o embalaje) · 🟠 de menos.
@@ -36,31 +36,31 @@ export function Monto({ p, banco = false }: { p: Pick<PagoME, 'monto_pagado' | '
 }
 
 export const VERIF = {
-  pendiente: { t: 'Sin verificar', c: 'bg-amber-100 text-amber-800' },
-  valido:    { t: '✓ Verificado',  c: 'bg-green-100 text-green-800' },
-  invalido:  { t: '✗ Inválido',    c: 'bg-red-100 text-red-800' },
+  pendiente: { t: 'Sin verificar', c: 'bg-atencion-fondo-fuerte text-atencion-texto-medio' },
+  valido:    { t: '✓ Verificado',  c: 'bg-listo-fondo-fuerte text-listo-texto-medio' },
+  invalido:  { t: '✗ Inválido',    c: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
 } as const
 
 /** Recuadro de "Nueva venta": el pago de esta venta traído de MercadoEnvíos. */
 export function PagoVenta({ p }: { p: PagoME }) {
   const v = VERIF[p.verificacion]
   return (
-    <div className="rounded-lg border border-violet-200 bg-violet-50/60 px-3 py-2 text-xs space-y-1">
+    <div className="rounded-lg border border-especial-linea bg-especial-fondo/60 px-3 py-2 text-xs space-y-1">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium text-violet-900">Pago en MercadoEnvíos{p.cuenta ? ` (${p.cuenta})` : ''}</span>
+        <span className="font-medium text-especial-texto-fuerte">Pago en MercadoEnvíos{p.cuenta ? ` (${p.cuenta})` : ''}</span>
         <span className={`px-2 py-0.5 rounded-full ${v.c}`}>{v.t}{p.verificado_por ? ` · ${p.verificado_por}` : ''}</span>
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-neutral-700">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-texto-medio">
         <span>{metodoPago(p.metodo_pago)}</span>
         {(p.banco_emisor || p.banco_receptor) && <span>{p.banco_emisor ?? '?'} → {p.banco_receptor ?? '?'}</span>}
         {p.referencia && <span>Ref <b className="font-mono">{p.referencia}</b></span>}
         <span><b>{bs(p.monto_pagado)}</b></span>
         <Monto p={p} />
         {p.tiene_comprobante && (
-          <a href={`/api/pagos-me/${p.id}/archivo?tipo=comprobante`} target="_blank" rel="noreferrer" className="underline text-violet-800">Ver comprobante</a>
+          <a href={`/api/pagos-me/${p.id}/archivo?tipo=comprobante`} target="_blank" rel="noreferrer" className="underline text-especial-texto-medio">Ver comprobante</a>
         )}
       </div>
-      <p className="text-neutral-500">
+      <p className="text-texto-tenue">
         {p.verificacion === 'valido'
           ? 'Al guardar, la venta queda en Pago verificado y su guía entra al lote de Despachos.'
           : p.verificacion === 'invalido'

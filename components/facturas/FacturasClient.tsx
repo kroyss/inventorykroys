@@ -102,7 +102,7 @@ export default function FacturasClient({ inicial = null }: { userRole: UserRole
   return (
     <div>
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
-      <EncabezadoInfo info={<><li>Las facturas fiscales emitidas desde las ventas.</li><li><b className="font-medium text-neutral-800">Retención pendiente</b>: facturas que esperan el comprobante de retención del cliente.</li><li><b className="font-medium text-neutral-800">Hoja de prueba</b>: imprime una de prueba para cuadrar el papel. <b className="font-medium text-neutral-800">Configuración</b>: el número siguiente y el corrimiento al imprimir.</li></>} title="Facturas" subtitle="Facturas fiscales emitidas desde las ventas" actions={<>
+      <EncabezadoInfo info={<><li>Las facturas fiscales emitidas desde las ventas.</li><li><b className="font-medium text-texto">Retención pendiente</b>: facturas que esperan el comprobante de retención del cliente.</li><li><b className="font-medium text-texto">Hoja de prueba</b>: imprime una de prueba para cuadrar el papel. <b className="font-medium text-texto">Configuración</b>: el número siguiente y el corrimiento al imprimir.</li></>} title="Facturas" subtitle="Facturas fiscales emitidas desde las ventas" actions={<>
         <a href="/factura/prueba" target="_blank" rel="noreferrer" className="btn-secondary text-sm whitespace-nowrap">Hoja de prueba</a>
         {/* Configuración: también los usuarios, por si hay que corregir el número o el corrimiento al imprimir. */}
         <button onClick={() => setShowConfig(true)} className="btn-secondary text-sm whitespace-nowrap">Configuración</button>
@@ -118,20 +118,20 @@ export default function FacturasClient({ inicial = null }: { userRole: UserRole
         <div className="flex items-center gap-2">
           <input type="search" value={searchInput} onChange={e => setSearchInput(e.target.value)}
             placeholder="N°, cliente, RIF u orden…"
-            className="border border-neutral-300 rounded-lg px-3 py-2 text-sm w-full sm:w-72" />
+            className="border border-linea-control rounded-lg px-3 py-2 text-sm w-full sm:w-72" />
         </div>
       </div>
 
       {filter === 'RET_PENDIENTE' && pendingRet.length > 0 && (
-        <div className="mb-3 text-sm bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-4 py-2">
+        <div className="mb-3 text-sm bg-atencion-fondo border border-atencion-linea text-atencion-texto-medio rounded-lg px-4 py-2">
           {pendingRet.length} {pendingRet.length === 1 ? 'factura espera' : 'facturas esperan'} comprobante de retención ·
           Bs {bs(pendingRet.reduce((a, r) => a + r.retention_bs, 0))} retenidos sin respaldo todavía.
         </div>
       )}
 
       {borradores.length > 0 && (
-        <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm">
-          <p className="font-medium text-amber-900">
+        <div className="mb-3 rounded-xl border border-atencion-linea bg-atencion-fondo px-4 py-3 text-sm">
+          <p className="font-medium text-atencion-texto-fuerte">
             {borradores.length === 1 ? '1 factura quedó a medio llenar' : `${borradores.length} facturas quedaron a medio llenar`}
           </p>
           <ul className="mt-2 space-y-1.5">
@@ -139,25 +139,25 @@ export default function FacturasClient({ inicial = null }: { userRole: UserRole
               <li key={b.sale_id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="font-mono text-xs">{b.ml_order_number}</span>
                 <span>{b.cliente ?? '—'}</span>
-                <span className="text-xs text-amber-800/70">
+                <span className="text-xs text-atencion-texto-medio/70">
                   guardado {new Date(b.updated_at).toLocaleString('es-VE', { timeZone: 'America/Caracas', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                   {b.updated_by ? ` · ${b.updated_by}` : ''}
                 </span>
                 <button onClick={async () => {
                   const s = await fetch(`/api/sales/${b.sale_id}`).then(r => (r.ok ? r.json() : null)).catch(() => null)
                   if (s) setRetomar(s)
-                }} className="ml-auto underline text-amber-900 hover:text-amber-950">Continuar</button>
+                }} className="ml-auto underline text-atencion-texto-fuerte hover:text-atencion-texto-intenso">Continuar</button>
               </li>
             ))}
           </ul>
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
+      <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-neutral-50 text-xs text-neutral-500">
-              <tr className="border-b border-neutral-100">
+            <thead className="bg-suave text-xs text-texto-tenue">
+              <tr className="border-b border-linea-suave">
                 <th className="px-3 py-2 text-left">N°</th>
                 <th className="px-3 py-2 text-left">Fecha</th>
                 <th className="px-3 py-2 text-left">Cliente</th>
@@ -167,33 +167,33 @@ export default function FacturasClient({ inicial = null }: { userRole: UserRole
               </tr>
             </thead>
             <tbody>
-              {loading && <tr><td colSpan={6} className="px-3 py-8 text-center text-neutral-400">Cargando…</td></tr>}
+              {loading && <tr><td colSpan={6} className="px-3 py-8 text-center text-texto-apagado">Cargando…</td></tr>}
               {!loading && rows.length === 0 && (
-                <tr><td colSpan={6} className="px-3 py-8 text-center text-neutral-400">
+                <tr><td colSpan={6} className="px-3 py-8 text-center text-texto-apagado">
                   Sin facturas. Se emiten desde Ventas → abrir la venta → “Facturar”.
                 </td></tr>
               )}
               {!loading && rows.map(r => (
                 <tr key={r.id} onClick={() => openDetail(r.id)}
-                  className={`border-b border-neutral-50 hover:bg-neutral-50 cursor-pointer ${r.status === 'ANULADA' ? 'text-neutral-400' : ''} ${selected?.id === r.id ? 'bg-lime-50/70' : ''}`}>
+                  className={`border-b border-linea-tenue hover:bg-suave cursor-pointer ${r.status === 'ANULADA' ? 'text-texto-apagado' : ''} ${selected?.id === r.id ? 'bg-marca-fondo/70' : ''}`}>
                   <td className="px-3 py-2 font-mono font-bold">{r.invoice_number}</td>
                   <td className="px-3 py-2 whitespace-nowrap">{fmtDate(r.invoice_date)}</td>
                   <td className="px-3 py-2 max-w-[16rem] truncate">
                     {r.customer_name}
-                    {r.customer_doc && <span className="text-xs text-neutral-400 ml-1">{r.customer_doc}</span>}
+                    {r.customer_doc && <span className="text-xs text-texto-apagado ml-1">{r.customer_doc}</span>}
                   </td>
                   <td className="px-3 py-2 font-mono text-xs hidden md:table-cell">{r.sale_order_number ?? '—'}
-                    {!!r.otras_ventas?.length && <span className="ml-1 font-sans text-neutral-500">+{r.otras_ventas.length}</span>}</td>
+                    {!!r.otras_ventas?.length && <span className="ml-1 font-sans text-texto-tenue">+{r.otras_ventas.length}</span>}</td>
                   <td className={`px-3 py-2 text-right tabular-nums whitespace-nowrap ${r.status === 'ANULADA' ? 'line-through' : 'font-semibold'}`}>{bs(r.total_bs)}</td>
                   <td className="px-3 py-2 text-center whitespace-nowrap">
                     {r.status === 'ANULADA' ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-red-50 text-red-700">Anulada</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-problema-fondo text-problema-texto">Anulada</span>
                     ) : r.retention_status !== 'NO_APLICA' ? (
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] ${r.retention_status === 'PENDIENTE' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] ${r.retention_status === 'PENDIENTE' ? 'bg-atencion-fondo-fuerte text-atencion-texto-medio' : 'bg-listo-fondo-fuerte text-listo-texto-medio'}`}>
                         {RET_LABEL[r.retention_status]}
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-neutral-100 text-neutral-700">Emitida</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] bg-relleno text-texto-medio">Emitida</span>
                     )}
                   </td>
                 </tr>
@@ -233,10 +233,10 @@ export default function FacturasClient({ inicial = null }: { userRole: UserRole
         }} />
       )}
       {movida && (
-        <div className="fixed bottom-4 left-1/2 z-[80] w-[min(92vw,32rem)] -translate-x-1/2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-lg">
+        <div className="fixed bottom-4 left-1/2 z-[80] w-[min(92vw,32rem)] -translate-x-1/2 rounded-xl border border-bien-linea bg-bien-fondo px-4 py-3 text-sm text-bien-texto-fuerte shadow-lg">
           <div className="flex items-start gap-3">
             <span className="flex-1">{movida}</span>
-            <button onClick={() => setMovida(null)} className="text-emerald-700 hover:text-emerald-900">×</button>
+            <button onClick={() => setMovida(null)} className="text-bien-texto hover:text-bien-texto-fuerte">×</button>
           </div>
         </div>
       )}
@@ -365,23 +365,23 @@ function InvoiceDetail({ invoice: inv, onClose, onChanged, onReemit, onOpen }: {
 
   return (
     <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <div className="absolute right-0 top-0 h-full w-full max-w-lg bg-white shadow-2xl flex flex-col">
-        <div className="p-4 border-b shrink-0">
+      <div className="absolute inset-0 bg-velo/30" onClick={onClose} />
+      <div className="absolute right-0 top-0 h-full w-full max-w-lg bg-tarjeta shadow-2xl flex flex-col">
+        <div className="p-4 border-b border-linea shrink-0">
           <div className="flex items-start justify-between">
             <div>
-              <div className="text-sm text-neutral-500">Factura</div>
+              <div className="text-sm text-texto-tenue">Factura</div>
               <div className="text-2xl font-bold font-mono">#{inv.invoice_number}</div>
             </div>
             <div className="flex items-center gap-2">
               {voided
-                ? <span className="px-2 py-1 rounded text-xs bg-red-50 text-red-700">ANULADA</span>
-                : <span className="px-2 py-1 rounded text-xs bg-neutral-100 text-neutral-700">Emitida</span>}
-              <button onClick={onClose} className="text-neutral-400 hover:text-neutral-700 text-xl leading-none">×</button>
+                ? <span className="px-2 py-1 rounded text-xs bg-problema-fondo text-problema-texto">ANULADA</span>
+                : <span className="px-2 py-1 rounded text-xs bg-relleno text-texto-medio">Emitida</span>}
+              <button onClick={onClose} className="text-texto-apagado hover:text-texto-medio text-xl leading-none">×</button>
             </div>
           </div>
           {voided && (
-            <div className="mt-2 text-xs bg-red-50 border border-red-200 text-red-800 rounded px-2 py-1.5">
+            <div className="mt-2 text-xs bg-problema-fondo border border-problema-linea text-problema-texto-medio rounded px-2 py-1.5">
               Anulada {inv.voided_by ? `por ${inv.voided_by}` : ''}: {inv.void_reason}
               {inv.replaced_by && inv.replaced_by_number && (
                 <> · Reemplazada por <button onClick={() => onOpen(inv.replaced_by!)} className="underline font-semibold">#{inv.replaced_by_number}</button></>
@@ -389,10 +389,10 @@ function InvoiceDetail({ invoice: inv, onClose, onChanged, onReemit, onOpen }: {
             </div>
           )}
           {inv.replaces_number && (
-            <div className="mt-2 text-xs text-neutral-500">Reemplaza a la #{inv.replaces_number} (anulada).</div>
+            <div className="mt-2 text-xs text-texto-tenue">Reemplaza a la #{inv.replaces_number} (anulada).</div>
           )}
           {!!inv.correcciones?.length && (
-            <div className="mt-2 text-xs text-sky-800 bg-sky-50 border border-sky-200 rounded px-2 py-1.5 space-y-0.5">
+            <div className="mt-2 text-xs text-info-texto-medio bg-info-fondo border border-info-linea rounded px-2 py-1.5 space-y-0.5">
               <div className="font-medium">Cambios con el mismo número ({inv.correcciones.length}):</div>
               {inv.correcciones.map((c, i) => (
                 <div key={i}>
@@ -405,46 +405,46 @@ function InvoiceDetail({ invoice: inv, onClose, onChanged, onReemit, onOpen }: {
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4 text-sm">
-          {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded">{error}</div>}
+          {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-3 py-2 rounded">{error}</div>}
 
           <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
-            <div><div className="text-neutral-500">Fecha</div><div className="font-medium">{fmtDate(inv.invoice_date)}</div></div>
-            <div><div className="text-neutral-500">{inv.otras_ventas?.length ? `Ventas (${inv.otras_ventas.length + 1})` : 'Venta'}</div>
+            <div><div className="text-texto-tenue">Fecha</div><div className="font-medium">{fmtDate(inv.invoice_date)}</div></div>
+            <div><div className="text-texto-tenue">{inv.otras_ventas?.length ? `Ventas (${inv.otras_ventas.length + 1})` : 'Venta'}</div>
               <div className="font-mono">{inv.sale_order_number ?? '—'}</div>
               {inv.otras_ventas?.map(v => <div key={v.id} className="font-mono">{v.ml_order_number}</div>)}</div>
-            <div className="col-span-2"><div className="text-neutral-500">Cliente</div>
+            <div className="col-span-2"><div className="text-texto-tenue">Cliente</div>
               <div className="font-medium">{inv.customer_name}</div>
-              <div className="text-neutral-500">
+              <div className="text-texto-tenue">
                 {inv.customer_doc || 'Consumidor final'}
                 {inv.customer_phone && ` · ${inv.customer_phone}`}
               </div>
-              {inv.customer_address && <div className="text-neutral-500">{inv.customer_address}</div>}
+              {inv.customer_address && <div className="text-texto-tenue">{inv.customer_address}</div>}
             </div>
-            <div><div className="text-neutral-500">Tasa</div><div>{bs(inv.exchange_rate)} Bs/$</div></div>
-            <div><div className="text-neutral-500">Emitida por</div><div>{inv.created_by ?? '—'}</div></div>
-            <div><div className="text-neutral-500">Impresiones</div><div>{inv.print_count}</div></div>
+            <div><div className="text-texto-tenue">Tasa</div><div>{bs(inv.exchange_rate)} Bs/$</div></div>
+            <div><div className="text-texto-tenue">Emitida por</div><div>{inv.created_by ?? '—'}</div></div>
+            <div><div className="text-texto-tenue">Impresiones</div><div>{inv.print_count}</div></div>
           </div>
 
-          <div className="border rounded-lg divide-y">
+          <div className="border border-linea rounded-lg divide-y divide-linea">
             {inv.items.map((it, k) => (
               <div key={k} className="flex justify-between gap-2 px-3 py-1.5">
                 <span className="min-w-0 truncate">{it.description}</span>
-                <span className="shrink-0 tabular-nums text-neutral-600">{it.quantity} × {bs(it.unit_price_bs)}</span>
+                <span className="shrink-0 tabular-nums text-texto-suave">{it.quantity} × {bs(it.unit_price_bs)}</span>
               </div>
             ))}
-            <div className="px-3 py-2 space-y-0.5 tabular-nums bg-neutral-50">
-              <div className="flex justify-between"><span className="text-neutral-500">Monto base</span><span>{bs(inv.base_bs)}</span></div>
-              <div className="flex justify-between"><span className="text-neutral-500">IVA ({inv.iva_rate}%)</span><span>{bs(inv.iva_bs)}</span></div>
+            <div className="px-3 py-2 space-y-0.5 tabular-nums bg-suave">
+              <div className="flex justify-between"><span className="text-texto-tenue">Monto base</span><span>{bs(inv.base_bs)}</span></div>
+              <div className="flex justify-between"><span className="text-texto-tenue">IVA ({inv.iva_rate}%)</span><span>{bs(inv.iva_bs)}</span></div>
               <div className="flex justify-between font-semibold"><span>Total a pagar</span><span>Bs {bs(inv.total_bs)}</span></div>
             </div>
           </div>
 
           {/* N° de control de la hoja */}
           <div>
-            <label className="text-xs text-neutral-500">N° de control (hoja preimpresa)</label>
+            <label className="text-xs text-texto-tenue">N° de control (hoja preimpresa)</label>
             <div className="flex gap-2 mt-1">
               <input value={control} onChange={e => setControl(e.target.value)} placeholder="Opcional"
-                className="flex-1 border border-neutral-300 rounded px-3 py-1.5 text-sm" />
+                className="flex-1 border border-linea-control rounded px-3 py-1.5 text-sm" />
               {control !== (inv.control_number ?? '') && (
                 <button onClick={() => put({ control_number: control })} disabled={busy} className="btn-secondary text-xs">Guardar</button>
               )}
@@ -453,36 +453,36 @@ function InvoiceDetail({ invoice: inv, onClose, onChanged, onReemit, onOpen }: {
 
           {/* Retención */}
           {hasRetention && (
-            <div className={`rounded-lg border p-3 space-y-3 ${inv.retention_status === 'PENDIENTE' ? 'border-amber-300 bg-amber-50/50' : 'border-green-300 bg-green-50/50'}`}>
+            <div className={`rounded-lg border p-3 space-y-3 ${inv.retention_status === 'PENDIENTE' ? 'border-atencion-linea-media bg-atencion-fondo/50' : 'border-listo-linea-media bg-listo-fondo/50'}`}>
               <div className="flex items-center justify-between">
                 <div className="font-semibold">Retención de IVA ({inv.retention_percent}%)</div>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] ${inv.retention_status === 'PENDIENTE' ? 'bg-amber-100 text-amber-800' : 'bg-green-100 text-green-800'}`}>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] ${inv.retention_status === 'PENDIENTE' ? 'bg-atencion-fondo-fuerte text-atencion-texto-medio' : 'bg-listo-fondo-fuerte text-listo-texto-medio'}`}>
                   {inv.retention_status === 'PENDIENTE' ? 'Esperando comprobante' : 'Comprobante recibido'}
                 </span>
               </div>
               <div className="text-xs tabular-nums space-y-0.5">
-                <div className="flex justify-between"><span className="text-neutral-500">Retención calculada</span><span>Bs {bs(inv.retention_bs)}</span></div>
+                <div className="flex justify-between"><span className="text-texto-tenue">Retención calculada</span><span>Bs {bs(inv.retention_bs)}</span></div>
                 <div className="flex justify-between font-semibold"><span>Neto a cobrar</span><span>Bs {bs(inv.total_bs - inv.retention_bs)}</span></div>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div className="col-span-2">
-                  <label className="text-xs text-neutral-500">N° de comprobante</label>
+                  <label className="text-xs text-texto-tenue">N° de comprobante</label>
                   <input value={voucher} onChange={e => setVoucher(e.target.value)} placeholder="Ej: 20260900000123"
-                    className="mt-1 w-full border border-neutral-300 rounded px-3 py-1.5 text-sm font-mono" />
+                    className="mt-1 w-full border border-linea-control rounded px-3 py-1.5 text-sm font-mono" />
                 </div>
                 <div>
-                  <label className="text-xs text-neutral-500">Fecha comprobante</label>
+                  <label className="text-xs text-texto-tenue">Fecha comprobante</label>
                   <DateField value={retDate} onChange={(v: string) => setRetDate(v)}
-                    className="mt-1 w-full border border-neutral-300 rounded px-2 py-1.5 text-sm" />
+                    className="mt-1 w-full border border-linea-control rounded px-2 py-1.5 text-sm" />
                 </div>
                 <div>
-                  <label className="text-xs text-neutral-500">Monto retenido (Bs)</label>
+                  <label className="text-xs text-texto-tenue">Monto retenido (Bs)</label>
                   <NumberInput value={retAmount} onValueChange={setRetAmount}
-                    className="mt-1 w-full border border-neutral-300 rounded px-2 py-1.5 text-sm text-right" />
+                    className="mt-1 w-full border border-linea-control rounded px-2 py-1.5 text-sm text-right" />
                 </div>
               </div>
               {Math.abs(retAmount - inv.retention_bs) > 0.01 && (
-                <p className="text-[11px] text-amber-700">El monto del comprobante no coincide con el calculado (Bs {bs(inv.retention_bs)}).</p>
+                <p className="text-[11px] text-atencion-texto">El monto del comprobante no coincide con el calculado (Bs {bs(inv.retention_bs)}).</p>
               )}
               <button disabled={busy}
                 onClick={() => put({ retention: { voucher: voucher.trim(), date: retDate || null, amount_bs: retAmount } })}
@@ -492,22 +492,22 @@ function InvoiceDetail({ invoice: inv, onClose, onChanged, onReemit, onOpen }: {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-neutral-500">Archivo del comprobante (imagen o PDF)</span>
+                  <span className="text-xs text-texto-tenue">Archivo del comprobante (imagen o PDF)</span>
                   <button onClick={() => fileRef.current?.click()} disabled={busy} className="text-xs underline">+ Adjuntar</button>
                   <input ref={fileRef} type="file" accept="image/*,application/pdf" multiple className="hidden"
                     onChange={e => { if (e.target.files?.length) upload(e.target.files); e.target.value = '' }} />
                 </div>
                 {(inv.files ?? []).length === 0 ? (
-                  <p className="text-[11px] text-neutral-400">Sin archivos. También podés pegar una captura con Ctrl+V.</p>
+                  <p className="text-[11px] text-texto-apagado">Sin archivos. También podés pegar una captura con Ctrl+V.</p>
                 ) : (
                   <ul className="space-y-1">
                     {inv.files!.map(f => (
-                      <li key={f.id} className="flex items-center justify-between gap-2 text-xs bg-white border rounded px-2 py-1">
+                      <li key={f.id} className="flex items-center justify-between gap-2 text-xs bg-tarjeta border border-linea rounded px-2 py-1">
                         <a href={`/api/invoices/${inv.id}/files/${f.id}`} target="_blank" rel="noreferrer" className="truncate underline">
                           {f.file_name}
                         </a>
-                        <span className="shrink-0 text-neutral-400">{f.file_size_kb} KB</span>
-                        <button onClick={() => removeFile(f.id, f.file_name)} className="shrink-0 text-neutral-400 hover:text-red-600">×</button>
+                        <span className="shrink-0 text-texto-apagado">{f.file_size_kb} KB</span>
+                        <button onClick={() => removeFile(f.id, f.file_name)} className="shrink-0 text-texto-apagado hover:text-problema-texto-suave">×</button>
                       </li>
                     ))}
                   </ul>
@@ -516,16 +516,16 @@ function InvoiceDetail({ invoice: inv, onClose, onChanged, onReemit, onOpen }: {
             </div>
           )}
 
-          {inv.notes && <div className="text-xs"><div className="text-neutral-500">Notas</div><div>{inv.notes}</div></div>}
+          {inv.notes && <div className="text-xs"><div className="text-texto-tenue">Notas</div><div>{inv.notes}</div></div>}
 
           {voiding && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 space-y-2">
-              <p className="text-xs text-red-800">
+            <div className="rounded-lg border border-problema-linea bg-problema-fondo p-3 space-y-2">
+              <p className="text-xs text-problema-texto-medio">
                 Anular sin reemplazo: usalo si la factura no debía emitirse (venta equivocada, datos del cliente mal).
                 Si te equivocaste en algún dato o se dañó la hoja, usa “¿Salió mal?”.
               </p>
               <input value={voidReason} onChange={e => setVoidReason(e.target.value)} placeholder="Motivo de la anulación"
-                className="w-full border border-neutral-300 rounded px-3 py-1.5 text-sm" />
+                className="w-full border border-linea-control rounded px-3 py-1.5 text-sm" />
               <div className="flex gap-2">
                 <button onClick={doVoid} disabled={busy} className="btn-danger text-xs">Anular factura</button>
                 <button onClick={() => setVoiding(false)} className="btn-secondary text-xs">Cancelar</button>
@@ -534,7 +534,7 @@ function InvoiceDetail({ invoice: inv, onClose, onChanged, onReemit, onOpen }: {
           )}
         </div>
 
-        <div className="p-4 border-t flex flex-wrap gap-2 shrink-0 bg-neutral-50">
+        <div className="p-4 border-t border-linea flex flex-wrap gap-2 shrink-0 bg-suave">
           {marco}
           {voided ? (
             <a href={`/factura/${inv.id}`} target="_blank" rel="noreferrer" className="btn-secondary text-sm">Ver hoja</a>
@@ -632,7 +632,7 @@ function ConfigPanel({ onClose }: { onClose: () => void }) {
       const cv = document.createElement('canvas')
       cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k)
       const ctx = cv.getContext('2d')!
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height)
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height) // colores: fijo (fondo del logo)
       ctx.drawImage(img, 0, 0, cv.width, cv.height)
       URL.revokeObjectURL(url)
       const r = await fetch('/api/invoices/membrete', {
@@ -654,64 +654,64 @@ function ConfigPanel({ onClose }: { onClose: () => void }) {
     if (r.ok) { aplicarMembrete(null); setMsg('Membrete quitado') }
   }
 
-  const field = 'mt-1 w-full border border-neutral-300 rounded px-3 py-2 text-sm'
+  const field = 'mt-1 w-full border border-linea-control rounded px-3 py-2 text-sm'
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
-      <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-md p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div className="absolute inset-0 bg-velo/30" onClick={onClose} />
+      <div className="relative bg-tarjeta rounded-xl shadow-2xl w-full max-w-md p-5 space-y-4 max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-lg">Configuración de facturación</h2>
-          <button onClick={onClose} className="text-neutral-400 hover:text-neutral-700 text-xl leading-none">×</button>
+          <button onClick={onClose} className="text-texto-apagado hover:text-texto-medio text-xl leading-none">×</button>
         </div>
-        {!loaded ? <p className="text-sm text-neutral-400">Cargando…</p> : (
+        {!loaded ? <p className="text-sm text-texto-apagado">Cargando…</p> : (
           <>
             <div>
-              <label className="text-xs text-neutral-500">Número inicial</label>
+              <label className="text-xs text-texto-tenue">Número inicial</label>
               <NumberInput int value={start} onValueChange={setStart} className={field} />
-              <p className="text-[11px] text-neutral-400 mt-1">
+              <p className="text-[11px] text-texto-apagado mt-1">
                 La próxima factura toma el mayor entre este número y la última emitida + 1. Próxima: <b>#{next}</b>.
                 Ponelo en el número siguiente al último que se usó en Excel.
               </p>
             </div>
             <div>
-              <label className="text-xs text-neutral-500">IVA por defecto (%)</label>
+              <label className="text-xs text-texto-tenue">IVA por defecto (%)</label>
               <NumberInput value={iva} onValueChange={setIva} className={field} />
             </div>
             <div>
-              <div className="text-xs text-neutral-500">Calibración de impresora — toda la hoja (mm)</div>
+              <div className="text-xs text-texto-tenue">Calibración de impresora — toda la hoja (mm)</div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-neutral-400">Horizontal (+ = derecha)</label>
+                  <label className="text-[11px] text-texto-apagado">Horizontal (+ = derecha)</label>
                   <NumberInput value={ox} onValueChange={setOx} emptyValue={0} signed className={field} />
                 </div>
                 <div>
-                  <label className="text-[11px] text-neutral-400">Vertical (+ = abajo)</label>
+                  <label className="text-[11px] text-texto-apagado">Vertical (+ = abajo)</label>
                   <NumberInput value={oy} onValueChange={setOy} emptyValue={0} signed className={field} />
                 </div>
               </div>
-              <div className="text-xs text-neutral-500 mt-3">Ajuste extra solo para la COPIA (mm)</div>
+              <div className="text-xs text-texto-tenue mt-3">Ajuste extra solo para la COPIA (mm)</div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-neutral-400">Horizontal (+ = derecha)</label>
+                  <label className="text-[11px] text-texto-apagado">Horizontal (+ = derecha)</label>
                   <NumberInput value={cx} onValueChange={setCx} emptyValue={0} signed className={field} />
                 </div>
                 <div>
-                  <label className="text-[11px] text-neutral-400">Vertical (− = subir)</label>
+                  <label className="text-[11px] text-texto-apagado">Vertical (− = subir)</label>
                   <NumberInput value={cy} onValueChange={setCy} emptyValue={0} signed className={field} />
                 </div>
               </div>
-              <p className="text-[11px] text-neutral-400 mt-1">
+              <p className="text-[11px] text-texto-apagado mt-1">
                 Primero cuadrá el original con “toda la hoja”; después, si la copia sale corrida, movela solo a ella acá
                 (ej.: sale 5 mm más abajo → Vertical −5).
               </p>
-              <p className="text-[11px] text-neutral-400 mt-1">
+              <p className="text-[11px] text-texto-apagado mt-1">
                 Imprimí la <a href="/factura/prueba" target="_blank" rel="noreferrer" className="underline">hoja de prueba</a> en
                 papel blanco y ponela al trasluz sobre una impresa desde Excel. Si está corrida, medí la diferencia en mm y cargala acá.
               </p>
             </div>
-            <div className="border-t pt-3">
-              <div className="text-xs text-neutral-500">Membrete de la hoja (solo se ve en pantalla, nunca se imprime)</div>
-              <p className="text-[11px] text-neutral-400 mt-1">
+            <div className="border-t border-linea pt-3">
+              <div className="text-xs text-texto-tenue">Membrete de la hoja (solo se ve en pantalla, nunca se imprime)</div>
+              <p className="text-[11px] text-texto-apagado mt-1">
                 Sube un escaneo de una hoja preimpresa <b>en blanco</b> (completa: original y copia, derecha, JPG o PNG).
                 La vista previa la muestra de fondo para ver cómo va a quedar la factura. Si cambia el formato, sube la nueva.
               </p>
@@ -723,28 +723,28 @@ function ConfigPanel({ onClose }: { onClose: () => void }) {
                 </label>
                 {membrete && <>
                   <a href="/factura/prueba" target="_blank" rel="noreferrer" className="btn-secondary text-xs">Ver en la hoja de prueba</a>
-                  <button onClick={quitarMembrete} className="text-xs text-neutral-500 hover:text-red-600 underline">Quitar</button>
+                  <button onClick={quitarMembrete} className="text-xs text-texto-tenue hover:text-problema-texto-suave underline">Quitar</button>
                 </>}
               </div>
               {membrete && (
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] text-neutral-400">Transparencia ({Math.round(mOp * 100)} %)</label>
+                    <label className="text-[11px] text-texto-apagado">Transparencia ({Math.round(mOp * 100)} %)</label>
                     <input type="range" min={0.1} max={1} step={0.05} value={mOp} onChange={e => setMOp(Number(e.target.value))} className="w-full" />
                   </div>
                   <div>
-                    <label className="text-[11px] text-neutral-400">Tamaño (% del ancho A4)</label>
+                    <label className="text-[11px] text-texto-apagado">Tamaño (% del ancho A4)</label>
                     <NumberInput value={mEsc} onValueChange={setMEsc} emptyValue={100} className={field} />
                   </div>
                   <div>
-                    <label className="text-[11px] text-neutral-400">Mover horizontal mm (+ = derecha)</label>
+                    <label className="text-[11px] text-texto-apagado">Mover horizontal mm (+ = derecha)</label>
                     <NumberInput value={mX} onValueChange={setMX} emptyValue={0} signed className={field} />
                   </div>
                   <div>
-                    <label className="text-[11px] text-neutral-400">Mover vertical mm (+ = abajo)</label>
+                    <label className="text-[11px] text-texto-apagado">Mover vertical mm (+ = abajo)</label>
                     <NumberInput value={mY} onValueChange={setMY} emptyValue={0} signed className={field} />
                   </div>
-                  <p className="col-span-2 text-[11px] text-neutral-400">
+                  <p className="col-span-2 text-[11px] text-texto-apagado">
                     Si el membrete no calza con las casillas, ajústalo aquí y toca Guardar. Esto no mueve lo que se imprime
                     (eso es la calibración de arriba).
                   </p>
@@ -752,7 +752,7 @@ function ConfigPanel({ onClose }: { onClose: () => void }) {
               )}
             </div>
             <div className="flex items-center justify-end gap-2">
-              {msg && <span className="text-xs text-neutral-500 mr-auto">{msg}</span>}
+              {msg && <span className="text-xs text-texto-tenue mr-auto">{msg}</span>}
               <button onClick={onClose} className="btn-secondary text-sm">Cerrar</button>
               <button onClick={save} disabled={busy} className="btn-primary text-sm">Guardar</button>
             </div>

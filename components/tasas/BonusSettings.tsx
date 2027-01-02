@@ -49,42 +49,42 @@ export default function BonusSettings() {
   }
 
   return (
-    <div className="mt-1 border-t border-neutral-100 pt-4">
-      <p className="text-sm font-semibold text-neutral-700 mb-1">Bonos por ventas del mes</p>
-      <p className="text-[11px] text-neutral-500 mb-2">
+    <div className="mt-1 border-t border-linea-suave pt-4">
+      <p className="text-sm font-semibold text-texto-medio mb-1">Bonos por ventas del mes</p>
+      <p className="text-[11px] text-texto-tenue mb-2">
         Ventas del mes necesarias para cobrar cada bono. <b>No se suman</b>: se cobra el bono de la
         última meta alcanzada (al llegar a la meta 2 se cobra el bono 2, no el 1 + el 2). Es lo que muestra la barra de bonos del dashboard.
       </p>
 
       <div className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-x-2 gap-y-1.5 items-center">
         <div />
-        <div className="text-[11px] text-neutral-500">Meta de ventas $</div>
-        <div className="text-[11px] text-neutral-500">Bono</div>
+        <div className="text-[11px] text-texto-tenue">Meta de ventas $</div>
+        <div className="text-[11px] text-texto-tenue">Bono</div>
         {metas.map((m, i) => (
           <div key={i} className="contents">
-            <span className="text-[11px] text-neutral-500 whitespace-nowrap pr-1">Fase {i + 1}</span>
+            <span className="text-[11px] text-texto-tenue whitespace-nowrap pr-1">Fase {i + 1}</span>
             <input type="number" step="100" min="1" value={m}
               onChange={e => setMetas(a => setAt(a, i, e.target.value))}
-              className="w-full min-w-0 border rounded px-2 py-1.5 text-sm" />
+              className="w-full min-w-0 border border-linea-control rounded px-2 py-1.5 text-sm" />
             <input type="number" step="10" min="0" value={montos[i]}
               onChange={e => setMontos(a => setAt(a, i, e.target.value))}
-              className="w-full min-w-0 border rounded px-2 py-1.5 text-sm" />
+              className="w-full min-w-0 border border-linea-control rounded px-2 py-1.5 text-sm" />
           </div>
         ))}
       </div>
 
       <div className="flex items-center justify-between gap-2 mt-3">
-        <span className="text-[11px] text-neutral-500">
+        <span className="text-[11px] text-texto-tenue">
           Máximo por mes: <b>{int(totalM)}</b>
         </span>
         <button onClick={save} disabled={busy}
-          className="text-xs px-3 py-1.5 rounded-lg border-2 border-neutral-900/40 font-semibold text-neutral-800 hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition-colors disabled:opacity-60 whitespace-nowrap">
+          className="text-xs px-3 py-1.5 rounded-lg border-2 border-principal/40 font-semibold text-texto hover:bg-principal hover:text-sobre-principal hover:border-principal transition-colors disabled:opacity-60 whitespace-nowrap">
           {busy ? 'Guardando…' : '💾 Guardar bonos'}
         </button>
       </div>
 
-      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
-      {okMsg && <p className="mt-2 text-xs text-green-600">{okMsg}</p>}
+      {error && <p className="mt-2 text-xs text-problema-texto-suave">{error}</p>}
+      {okMsg && <p className="mt-2 text-xs text-listo-texto-suave">{okMsg}</p>}
     </div>
   )
 }

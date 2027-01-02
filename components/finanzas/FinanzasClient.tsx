@@ -140,11 +140,11 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
   return (
     <div className="space-y-4">
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
-      <EncabezadoInfo info={<><li>De toda la organización: Venezuela y Colombia juntas, en dólares.</li><li><b className="font-medium text-neutral-800">Movimientos</b>: ingresos y gastos del mes, por país. <b className="font-medium text-neutral-800">Cierre mensual</b>: cómo terminó cada mes.</li><li><b className="font-medium text-neutral-800">Capital / Liquidez</b>: cuánto hay en las cuentas, aparte las reservas. Los envíos de ML contra lo facturado están en <b className="font-medium text-neutral-800">Reportes → Cobros de envíos ME</b>.</li></>} title="Finanzas" subtitle="De toda la organización: Venezuela y Colombia juntas, en USD" />
+      <EncabezadoInfo info={<><li>De toda la organización: Venezuela y Colombia juntas, en dólares.</li><li><b className="font-medium text-texto">Movimientos</b>: ingresos y gastos del mes, por país. <b className="font-medium text-texto">Cierre mensual</b>: cómo terminó cada mes.</li><li><b className="font-medium text-texto">Capital / Liquidez</b>: cuánto hay en las cuentas, aparte las reservas. Los envíos de ML contra lo facturado están en <b className="font-medium text-texto">Reportes → Cobros de envíos ME</b>.</li></>} title="Finanzas" subtitle="De toda la organización: Venezuela y Colombia juntas, en USD" />
 
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">{error}</div>}
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2 rounded text-sm">{error}</div>}
       {venia && (
-        <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
+        <div className="rounded-lg border border-info-linea bg-info-fondo px-3 py-2 text-sm text-info-texto-fuerte">
           «Costos ML» ahora está en <a href="/reportes?tab=envios" className="font-medium underline">Reportes → Cobros de envíos ME</a>, con la lista de guías y la tabla.
         </div>
       )}
@@ -161,11 +161,11 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
             <div className="flex flex-wrap items-center gap-2">
               <MonthField value={month} onChange={(v: string) => setMonth(v)} />
               {/* switch país */}
-              <div className="flex rounded-lg border border-neutral-200 overflow-hidden text-sm">
+              <div className="flex rounded-lg border border-linea overflow-hidden text-sm">
                 {([['all', 'Ambos'], ['VE', 'VE'], ['CO', 'CO']] as const).map(([v, label]) => (
                   <button key={v} onClick={() => setMovPais(v)}
                     className={`px-3 py-2 font-medium transition-colors ${
-                      movPais === v ? 'bg-neutral-900 text-white' : 'bg-white text-neutral-500 hover:bg-neutral-100'
+                      movPais === v ? 'bg-principal text-sobre-principal' : 'bg-tarjeta text-texto-tenue hover:bg-relleno'
                     }`}>
                     {label}
                   </button>
@@ -181,16 +181,16 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
             <KPICard compact label="Gastos" value={`$${money(gastos)}`} />
             <KPICard compact label="Sobrante" value={`$${money(neto)}`} tone={neto >= 0 ? 'neutro' : 'problema'} />
           </div>
-          <p className="text-xs text-neutral-400 -mt-2">
-            Ventas, compras locales e importaciones se traen automáticamente del sistema (etiqueta <span className="text-sky-600">auto</span>). Agrega a mano sueldos, comisiones, envíos, etc. Todo consolidado en USD · COP/USD {capital?.rates.cop ?? '—'}.
+          <p className="text-xs text-texto-apagado -mt-2">
+            Ventas, compras locales e importaciones se traen automáticamente del sistema (etiqueta <span className="text-info-texto-suave">auto</span>). Agrega a mano sueldos, comisiones, envíos, etc. Todo consolidado en USD · COP/USD {capital?.rates.cop ?? '—'}.
           </p>
 
           {/* Tabla — libro de movimientos */}
-          <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
+          <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-neutral-50 text-xs text-neutral-500">
-                  <tr className="border-b border-neutral-100">
+                <thead className="bg-suave text-xs text-texto-tenue">
+                  <tr className="border-b border-linea-suave">
                     <th className="px-3 py-2 text-left">Fecha</th>
                     <th className="px-3 py-2 text-left">Categoría</th>
                     <th className="px-3 py-2 text-left">Descripción</th>
@@ -201,40 +201,40 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
                 </thead>
                 <tbody>
                   {visibleMov.length === 0 && (
-                    <tr><td colSpan={6} className="px-3 py-8 text-center text-neutral-400">Sin movimientos este mes</td></tr>
+                    <tr><td colSpan={6} className="px-3 py-8 text-center text-texto-apagado">Sin movimientos este mes</td></tr>
                   )}
                   {visibleMov.map((m, i) => (
-                    <tr key={m.key} className={`border-b border-neutral-50 hover:bg-neutral-50 ${i % 2 ? 'bg-neutral-50/40' : ''}`}>
-                      <td className="px-3 py-2 whitespace-nowrap text-neutral-600">
-                        {m.date ? parseLocalDate(m.date).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' }) : <span className="text-neutral-300">mes</span>}
+                    <tr key={m.key} className={`border-b border-linea-tenue hover:bg-suave ${i % 2 ? 'bg-suave/40' : ''}`}>
+                      <td className="px-3 py-2 whitespace-nowrap text-texto-suave">
+                        {m.date ? parseLocalDate(m.date).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' }) : <span className="text-texto-minimo">mes</span>}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        {m.category_name ?? <span className="text-neutral-300">—</span>}
-                        {m.source === 'auto' && <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-sky-50 text-sky-600">auto</span>}
+                        {m.category_name ?? <span className="text-texto-minimo">—</span>}
+                        {m.source === 'auto' && <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-info-fondo text-info-texto-suave">auto</span>}
                       </td>
-                      <td className="px-3 py-2 text-neutral-500 max-w-[16rem] truncate" title={[m.description, m.account_name].filter(Boolean).join(' · ')}>
+                      <td className="px-3 py-2 text-texto-tenue max-w-[16rem] truncate" title={[m.description, m.account_name].filter(Boolean).join(' · ')}>
                         {m.description ?? ''}
-                        {m.account_name && <span className="text-neutral-400"> · {m.account_name}</span>}
+                        {m.account_name && <span className="text-texto-apagado"> · {m.account_name}</span>}
                       </td>
                       <td className="px-3 py-2 text-center">
                         {m.country
-                          ? <span className={`text-[10px] px-1.5 py-0.5 rounded ${m.country === 'VE' ? 'bg-amber-50 text-amber-700' : 'bg-sky-50 text-sky-700'}`}>{m.country}</span>
-                          : <span className="text-neutral-300">—</span>}
+                          ? <span className={`text-[10px] px-1.5 py-0.5 rounded ${m.country === 'VE' ? 'bg-atencion-fondo text-atencion-texto' : 'bg-info-fondo text-info-texto'}`}>{m.country}</span>
+                          : <span className="text-texto-minimo">—</span>}
                       </td>
-                      <td className={`px-3 py-2 text-right font-semibold whitespace-nowrap ${m.kind === 'income' ? 'text-green-600' : 'text-red-600'}`}>
-                        {m.kind === 'income' ? '+' : '−'}${money(m.usd)} <span className="text-neutral-400 text-xs">USD</span>
-                        {m.currency !== 'USD' && <span className="block text-[10px] text-neutral-400 font-normal">{money(m.amount)} {m.currency}</span>}
+                      <td className={`px-3 py-2 text-right font-semibold whitespace-nowrap ${m.kind === 'income' ? 'text-listo-texto-suave' : 'text-problema-texto-suave'}`}>
+                        {m.kind === 'income' ? '+' : '−'}${money(m.usd)} <span className="text-texto-apagado text-xs">USD</span>
+                        {m.currency !== 'USD' && <span className="block text-[10px] text-texto-apagado font-normal">{money(m.amount)} {m.currency}</span>}
                       </td>
                       <td className="px-3 py-2 text-right whitespace-nowrap">
                         {m.source === 'manual' && (
                           <>
                             <button onClick={() => { setMovModal(m); setShowMov(true) }}
-                              className="text-xs px-2 py-1 rounded hover:bg-neutral-100 text-neutral-500">Editar</button>
+                              className="text-xs px-2 py-1 rounded hover:bg-relleno text-texto-tenue">Editar</button>
                             <button onClick={async () => {
                               if (!await confirm({ title: 'Eliminar movimiento', message: '¿Eliminar este movimiento?', confirmText: 'Eliminar', danger: true })) return
                               const r = await fetch(`/api/finance/movements/${m.id}`, { method: 'DELETE' })
                               if (r.ok) loadMovements()
-                            }} className="text-xs px-2 py-1 rounded hover:bg-red-50 text-neutral-400 hover:text-red-600">Eliminar</button>
+                            }} className="text-xs px-2 py-1 rounded hover:bg-problema-fondo text-texto-apagado hover:text-problema-texto-suave">Eliminar</button>
                           </>
                         )}
                       </td>
@@ -252,58 +252,58 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <MonthField value={month} onChange={(v: string) => setMonth(v)} />
-            <span className="text-xs text-neutral-400">
+            <span className="text-xs text-texto-apagado">
               Consolidado en USD · COP/USD {summary.rates.cop} · VES/USD {summary.rates.ves || '—'}
             </span>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="bg-white rounded-xl border border-neutral-200 p-3 shadow-sm">
-              <div className="text-xs text-neutral-500 mb-1">Ingresos</div>
-              <div className="text-xl font-bold text-green-600">${money(summary.totalIncome)}</div>
-              <div className="text-[11px] text-neutral-400 mt-0.5">{split(summary.incomeVE, summary.incomeCO, summary.incomeOther)}</div>
+            <div className="bg-tarjeta rounded-xl border border-linea p-3 shadow-sm">
+              <div className="text-xs text-texto-tenue mb-1">Ingresos</div>
+              <div className="text-xl font-bold text-listo-texto-suave">${money(summary.totalIncome)}</div>
+              <div className="text-[11px] text-texto-apagado mt-0.5">{split(summary.incomeVE, summary.incomeCO, summary.incomeOther)}</div>
             </div>
-            <div className="bg-white rounded-xl border border-neutral-200 p-3 shadow-sm">
-              <div className="text-xs text-neutral-500 mb-1">Gastos</div>
-              <div className="text-xl font-bold text-red-600">${money(summary.totalExpense)}</div>
-              <div className="text-[11px] text-neutral-400 mt-0.5">{split(summary.expenseVE, summary.expenseCO, summary.expenseOther)}</div>
+            <div className="bg-tarjeta rounded-xl border border-linea p-3 shadow-sm">
+              <div className="text-xs text-texto-tenue mb-1">Gastos</div>
+              <div className="text-xl font-bold text-problema-texto-suave">${money(summary.totalExpense)}</div>
+              <div className="text-[11px] text-texto-apagado mt-0.5">{split(summary.expenseVE, summary.expenseCO, summary.expenseOther)}</div>
             </div>
-            <div className={`rounded-xl border p-3 shadow-sm ${summary.surplus >= 0 ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
-              <div className="text-xs text-neutral-500 mb-1">Sobrante</div>
-              <div className={`text-xl font-bold ${summary.surplus >= 0 ? 'text-green-700' : 'text-red-600'}`}>${money(summary.surplus)}</div>
-              <div className="text-[11px] text-neutral-400 mt-0.5">{split(summary.surplusVE, summary.surplusCO, summary.incomeOther - summary.expenseOther)}</div>
+            <div className={`rounded-xl border p-3 shadow-sm ${summary.surplus >= 0 ? 'bg-listo-fondo border-listo-linea' : 'bg-problema-fondo border-problema-linea'}`}>
+              <div className="text-xs text-texto-tenue mb-1">Sobrante</div>
+              <div className={`text-xl font-bold ${summary.surplus >= 0 ? 'text-listo-texto' : 'text-problema-texto-suave'}`}>${money(summary.surplus)}</div>
+              <div className="text-[11px] text-texto-apagado mt-0.5">{split(summary.surplusVE, summary.surplusCO, summary.incomeOther - summary.expenseOther)}</div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
-              <div className="px-4 py-2 border-b bg-neutral-50 text-sm font-semibold text-green-700">Ingresos</div>
+            <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
+              <div className="px-4 py-2 border-b border-linea bg-suave text-sm font-semibold text-listo-texto">Ingresos</div>
               <table className="w-full text-sm">
                 <tbody>
-                  {summary.income.length === 0 && <tr><td className="px-4 py-3 text-neutral-400">Sin ingresos</td></tr>}
+                  {summary.income.length === 0 && <tr><td className="px-4 py-3 text-texto-apagado">Sin ingresos</td></tr>}
                   {summary.income.map(l => (
-                    <tr key={l.label} className="border-t border-neutral-50" title={split(l.ve, l.co, l.other)}>
-                      <td className="px-4 py-2 text-neutral-700">{l.label}</td>
+                    <tr key={l.label} className="border-t border-linea-tenue" title={split(l.ve, l.co, l.other)}>
+                      <td className="px-4 py-2 text-texto-medio">{l.label}</td>
                       <td className="px-4 py-2 text-right">
-                        <span className="font-medium text-green-600">${money(l.usd)}</span>
-                        <span className="block text-[10px] text-neutral-400">{split(l.ve, l.co, l.other)}</span>
+                        <span className="font-medium text-listo-texto-suave">${money(l.usd)}</span>
+                        <span className="block text-[10px] text-texto-apagado">{split(l.ve, l.co, l.other)}</span>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
-              <div className="px-4 py-2 border-b bg-neutral-50 text-sm font-semibold text-red-700">Gastos</div>
+            <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
+              <div className="px-4 py-2 border-b border-linea bg-suave text-sm font-semibold text-problema-texto">Gastos</div>
               <table className="w-full text-sm">
                 <tbody>
-                  {summary.expenses.length === 0 && <tr><td className="px-4 py-3 text-neutral-400">Sin gastos</td></tr>}
+                  {summary.expenses.length === 0 && <tr><td className="px-4 py-3 text-texto-apagado">Sin gastos</td></tr>}
                   {summary.expenses.map(l => (
-                    <tr key={l.label} className="border-t border-neutral-50" title={split(l.ve, l.co, l.other)}>
-                      <td className="px-4 py-2 text-neutral-700">{l.label}</td>
+                    <tr key={l.label} className="border-t border-linea-tenue" title={split(l.ve, l.co, l.other)}>
+                      <td className="px-4 py-2 text-texto-medio">{l.label}</td>
                       <td className="px-4 py-2 text-right">
-                        <span className="font-medium text-red-600">${money(l.usd)}</span>
-                        <span className="block text-[10px] text-neutral-400">{split(l.ve, l.co, l.other)}</span>
+                        <span className="font-medium text-problema-texto-suave">${money(l.usd)}</span>
+                        <span className="block text-[10px] text-texto-apagado">{split(l.ve, l.co, l.other)}</span>
                       </td>
                     </tr>
                   ))}
@@ -311,7 +311,7 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
               </table>
             </div>
           </div>
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-texto-apagado">
             Ventas (ingreso) y Compras locales / Importaciones (gastos) se traen automáticamente del sistema (VE + CO). El resto son tus movimientos manuales.
           </p>
         </div>
@@ -322,68 +322,68 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
         <div className="space-y-4">
           {/* Dos capitales: a costo y a venta (potencial) */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-neutral-900 bg-neutral-900 text-white p-4 shadow-sm">
-              <div className="text-xs text-white/60 mb-1">Capital a costo (USD)</div>
+            <div className="rounded-xl border border-principal bg-principal text-sobre-principal p-4 shadow-sm">
+              <div className="text-xs text-sobre-principal/60 mb-1">Capital a costo (USD)</div>
               <div className="text-2xl md:text-3xl font-bold">${money(capital.totalCost)}</div>
             </div>
-            <div className="rounded-xl border border-green-700 bg-green-700 text-white p-4 shadow-sm">
-              <div className="text-xs text-white/70 mb-1">Capital a venta · potencial (USD)</div>
+            <div className="rounded-xl border border-listo-solido-fuerte bg-listo-solido-fuerte text-sobre-color p-4 shadow-sm">
+              <div className="text-xs text-sobre-color/70 mb-1">Capital a venta · potencial (USD)</div>
               <div className="text-2xl md:text-3xl font-bold">${money(capital.totalSale)}</div>
             </div>
           </div>
 
           {/* Mercancía (costo y venta) + tránsito + liquidez + reservas */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-            <div className="bg-white rounded-xl border border-neutral-200 p-3 shadow-sm">
-              <div className="text-xs text-neutral-500 mb-1">Mercancía VE</div>
-              <div className="text-sm">costo <span className="font-bold text-neutral-900">${money(capital.mercanciaVE_cost)}</span></div>
-              <div className="text-sm">venta <span className="font-bold text-green-700">${money(capital.mercanciaVE_sale)}</span></div>
+            <div className="bg-tarjeta rounded-xl border border-linea p-3 shadow-sm">
+              <div className="text-xs text-texto-tenue mb-1">Mercancía VE</div>
+              <div className="text-sm">costo <span className="font-bold text-texto-fuerte">${money(capital.mercanciaVE_cost)}</span></div>
+              <div className="text-sm">venta <span className="font-bold text-listo-texto">${money(capital.mercanciaVE_sale)}</span></div>
             </div>
-            <div className="bg-white rounded-xl border border-neutral-200 p-3 shadow-sm">
-              <div className="text-xs text-neutral-500 mb-1">Mercancía CO</div>
-              <div className="text-sm">costo <span className="font-bold text-neutral-900">${money(capital.mercanciaCO_cost)}</span> <span className="text-[10px] text-neutral-400">COP {money(capital.mercanciaCO_cost_cop)}</span></div>
-              <div className="text-sm">venta <span className="font-bold text-green-700">${money(capital.mercanciaCO_sale)}</span> <span className="text-[10px] text-neutral-400">COP {money(capital.mercanciaCO_sale_cop)}</span></div>
+            <div className="bg-tarjeta rounded-xl border border-linea p-3 shadow-sm">
+              <div className="text-xs text-texto-tenue mb-1">Mercancía CO</div>
+              <div className="text-sm">costo <span className="font-bold text-texto-fuerte">${money(capital.mercanciaCO_cost)}</span> <span className="text-[10px] text-texto-apagado">COP {money(capital.mercanciaCO_cost_cop)}</span></div>
+              <div className="text-sm">venta <span className="font-bold text-listo-texto">${money(capital.mercanciaCO_sale)}</span> <span className="text-[10px] text-texto-apagado">COP {money(capital.mercanciaCO_sale_cop)}</span></div>
             </div>
-            <div className="bg-white rounded-xl border border-neutral-200 p-3 shadow-sm">
-              <div className="text-xs text-neutral-500 mb-1">Mercancía en tránsito</div>
-              <div className="text-sm">costo <span className="font-bold text-sky-700">${money(capital.transito)}</span></div>
-              <div className="text-[10px] text-neutral-400">VE ${money(capital.transitoVE)} · CO ${money(capital.transitoCO)}</div>
-              <div className="text-sm mt-0.5">venta <span className="font-bold text-green-700">${money(capital.transitoSale)}</span> <span className="text-[10px] text-neutral-400">est. ×{capital.transitoFactor}</span></div>
-              <div className="text-[10px] text-neutral-400">importac.+locales 100% pagadas, sin recibir</div>
+            <div className="bg-tarjeta rounded-xl border border-linea p-3 shadow-sm">
+              <div className="text-xs text-texto-tenue mb-1">Mercancía en tránsito</div>
+              <div className="text-sm">costo <span className="font-bold text-info-texto">${money(capital.transito)}</span></div>
+              <div className="text-[10px] text-texto-apagado">VE ${money(capital.transitoVE)} · CO ${money(capital.transitoCO)}</div>
+              <div className="text-sm mt-0.5">venta <span className="font-bold text-listo-texto">${money(capital.transitoSale)}</span> <span className="text-[10px] text-texto-apagado">est. ×{capital.transitoFactor}</span></div>
+              <div className="text-[10px] text-texto-apagado">importac.+locales 100% pagadas, sin recibir</div>
             </div>
-            <div className="bg-white rounded-xl border border-neutral-200 p-3 shadow-sm">
-              <div className="text-xs text-neutral-500 mb-1">Liquidez</div>
-              <div className="text-lg font-bold text-green-700">${money(capital.liquidez)}</div>
+            <div className="bg-tarjeta rounded-xl border border-linea p-3 shadow-sm">
+              <div className="text-xs text-texto-tenue mb-1">Liquidez</div>
+              <div className="text-lg font-bold text-listo-texto">${money(capital.liquidez)}</div>
             </div>
-            <div className="bg-white rounded-xl border border-neutral-200 p-3 shadow-sm">
-              <div className="text-xs text-neutral-500 mb-1">Deudas / Reservas (−)</div>
-              <div className="text-lg font-bold text-amber-600">${money(capital.reservas)}</div>
+            <div className="bg-tarjeta rounded-xl border border-linea p-3 shadow-sm">
+              <div className="text-xs text-texto-tenue mb-1">Deudas / Reservas (−)</div>
+              <div className="text-lg font-bold text-atencion-texto-suave">${money(capital.reservas)}</div>
             </div>
           </div>
-          <p className="text-xs text-neutral-400 -mt-2">
+          <p className="text-xs text-texto-apagado -mt-2">
             Mercancía a <b>costo</b> = inventario por su costo · a <b>venta</b> = inventario por su precio de venta (valor potencial si se vende todo). <b>En tránsito</b> = valor de importaciones <b>y</b> compras locales (VE + CO) <b>100% pagadas</b> que aún no recibís (importaciones desde "Pagada/100%", locales desde "Pagada"). Al recibirlas/finalizarlas pasan a Mercancía (por eso no incluye las finalizadas ni las que están a 50% o sin pagar). En el capital a costo va a su costo y en el potencial de venta se estima a <b>×{capital.transitoFactor}</b> (editable en Ajustes VE). Liquidez y deudas/reservas se aplican igual en ambos capitales.
           </p>
 
           {/* Tasas automáticas (solo lectura) */}
-          <div className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 flex flex-wrap items-center gap-6">
+          <div className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 flex flex-wrap items-center gap-6">
             <div>
-              <div className="text-xs text-neutral-500 mb-0.5">TRM COP/USD (Colombia)</div>
-              <div className="text-lg font-bold text-neutral-900">{capital.rates.cop > 0 ? money(capital.rates.cop) : '—'}</div>
+              <div className="text-xs text-texto-tenue mb-0.5">TRM COP/USD (Colombia)</div>
+              <div className="text-lg font-bold text-texto-fuerte">{capital.rates.cop > 0 ? money(capital.rates.cop) : '—'}</div>
             </div>
             <div>
-              <div className="text-xs text-neutral-500 mb-0.5">VES/USD oficial BCV (Venezuela)</div>
-              <div className="text-lg font-bold text-neutral-900">{capital.rates.ves > 0 ? money(capital.rates.ves) : '—'}</div>
+              <div className="text-xs text-texto-tenue mb-0.5">VES/USD oficial BCV (Venezuela)</div>
+              <div className="text-lg font-bold text-texto-fuerte">{capital.rates.ves > 0 ? money(capital.rates.ves) : '—'}</div>
             </div>
-            <span className="text-xs text-neutral-400 ml-auto">Ambas tasas se actualizan solas (cron) · TRM de co.dolarapi.com</span>
+            <span className="text-xs text-texto-apagado ml-auto">Ambas tasas se actualizan solas (cron) · TRM de co.dolarapi.com</span>
           </div>
 
           {/* Cuentas con su valor en USD */}
-          <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
-            <div className="px-4 py-2 border-b bg-neutral-50 text-sm font-semibold text-neutral-700">Cuentas de liquidez</div>
+          <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
+            <div className="px-4 py-2 border-b border-linea bg-suave text-sm font-semibold text-texto-medio">Cuentas de liquidez</div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-neutral-50 text-xs text-neutral-500">
-                  <tr className="border-b border-neutral-100">
+                <thead className="bg-suave text-xs text-texto-tenue">
+                  <tr className="border-b border-linea-suave">
                     <th className="px-3 py-2 text-left">Cuenta</th>
                     <th className="px-3 py-2 text-center">Moneda</th>
                     <th className="px-3 py-2 text-right">Saldo</th>
@@ -392,16 +392,16 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
                 </thead>
                 <tbody>
                   {capital.accounts.length === 0 && (
-                    <tr><td colSpan={4} className="px-3 py-6 text-center text-neutral-400">Sin cuentas (agrégalas en la pestaña Cuentas)</td></tr>
+                    <tr><td colSpan={4} className="px-3 py-6 text-center text-texto-apagado">Sin cuentas (agrégalas en la pestaña Cuentas)</td></tr>
                   )}
                   {capital.accounts.map((a, i) => (
-                    <tr key={a.id} className={`border-b border-neutral-50 ${i % 2 ? 'bg-neutral-50/40' : ''}`}>
-                      <td className="px-3 py-2 text-neutral-800">
-                        {a.name}{a.is_reserve && <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-600">deuda/reserva</span>}
+                    <tr key={a.id} className={`border-b border-linea-tenue ${i % 2 ? 'bg-suave/40' : ''}`}>
+                      <td className="px-3 py-2 text-texto">
+                        {a.name}{a.is_reserve && <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-atencion-fondo text-atencion-texto-suave">deuda/reserva</span>}
                       </td>
-                      <td className="px-3 py-2 text-center text-neutral-500">{a.currency}</td>
-                      <td className="px-3 py-2 text-right text-neutral-600">{money(a.balance)}</td>
-                      <td className={`px-3 py-2 text-right font-semibold ${a.is_reserve ? 'text-amber-600' : 'text-neutral-900'}`}>${money(a.usd)}</td>
+                      <td className="px-3 py-2 text-center text-texto-tenue">{a.currency}</td>
+                      <td className="px-3 py-2 text-right text-texto-suave">{money(a.balance)}</td>
+                      <td className={`px-3 py-2 text-right font-semibold ${a.is_reserve ? 'text-atencion-texto-suave' : 'text-texto-fuerte'}`}>${money(a.usd)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -415,22 +415,22 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
       {tab === 'cuentas' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-sm text-neutral-600 flex flex-wrap gap-x-4 gap-y-1">
+            <div className="text-sm text-texto-suave flex flex-wrap gap-x-4 gap-y-1">
               {Object.entries(liquidezPorMoneda).map(([cur, v]) => (
-                <span key={cur}>Liquidez {cur}: <span className="font-semibold text-neutral-900">{money(v)}</span></span>
+                <span key={cur}>Liquidez {cur}: <span className="font-semibold text-texto-fuerte">{money(v)}</span></span>
               ))}
               {Object.entries(reservasPorMoneda).map(([cur, v]) => (
-                <span key={cur}>Deuda/Reserva {cur}: <span className="font-semibold text-amber-600">{money(v)}</span></span>
+                <span key={cur}>Deuda/Reserva {cur}: <span className="font-semibold text-atencion-texto-suave">{money(v)}</span></span>
               ))}
             </div>
             <button onClick={() => { setAccModal(null); setShowAcc(true) }} className="btn-primary text-sm">+ Cuenta</button>
           </div>
 
-          <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
+          <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-neutral-50 text-xs text-neutral-500">
-                  <tr className="border-b border-neutral-100">
+                <thead className="bg-suave text-xs text-texto-tenue">
+                  <tr className="border-b border-linea-suave">
                     <th className="px-3 py-2 text-left">Cuenta</th>
                     <th className="px-3 py-2 text-center">Moneda</th>
                     <th className="px-3 py-2 text-right">Saldo</th>
@@ -439,24 +439,24 @@ export default function FinanzasClient({ inicial = null }: { inicial?: FinanzasI
                 </thead>
                 <tbody>
                   {accounts.length === 0 && (
-                    <tr><td colSpan={4} className="px-3 py-8 text-center text-neutral-400">Sin cuentas. Agrega tus cuentas de liquidez.</td></tr>
+                    <tr><td colSpan={4} className="px-3 py-8 text-center text-texto-apagado">Sin cuentas. Agrega tus cuentas de liquidez.</td></tr>
                   )}
                   {accounts.map((a, i) => (
-                    <tr key={a.id} className={`border-b border-neutral-50 hover:bg-neutral-50 ${i % 2 ? 'bg-neutral-50/40' : ''}`}>
-                      <td className="px-3 py-2 font-medium text-neutral-900">
+                    <tr key={a.id} className={`border-b border-linea-tenue hover:bg-suave ${i % 2 ? 'bg-suave/40' : ''}`}>
+                      <td className="px-3 py-2 font-medium text-texto-fuerte">
                         {a.name}
-                        {a.is_reserve && <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-600">deuda/reserva</span>}
+                        {a.is_reserve && <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-atencion-fondo text-atencion-texto-suave">deuda/reserva</span>}
                       </td>
-                      <td className="px-3 py-2 text-center text-neutral-500">{a.currency}</td>
-                      <td className="px-3 py-2 text-right font-semibold text-neutral-900 whitespace-nowrap">{money(a.balance)}</td>
+                      <td className="px-3 py-2 text-center text-texto-tenue">{a.currency}</td>
+                      <td className="px-3 py-2 text-right font-semibold text-texto-fuerte whitespace-nowrap">{money(a.balance)}</td>
                       <td className="px-3 py-2 text-right whitespace-nowrap">
                         <button onClick={() => { setAccModal(a); setShowAcc(true) }}
-                          className="text-xs px-2 py-1 rounded hover:bg-neutral-100 text-neutral-500">Editar</button>
+                          className="text-xs px-2 py-1 rounded hover:bg-relleno text-texto-tenue">Editar</button>
                         <button onClick={async () => {
                           if (!await confirm({ title: 'Eliminar cuenta', message: `¿Eliminar la cuenta "${a.name}"? Si tiene movimientos, se desactiva.`, confirmText: 'Eliminar', danger: true })) return
                           const r = await fetch(`/api/finance/accounts/${a.id}`, { method: 'DELETE' })
                           if (r.ok) { loadStatic(); loadCapital() }  // el capital suma/resta los saldos
-                        }} className="text-xs px-2 py-1 rounded hover:bg-red-50 text-neutral-400 hover:text-red-600">Eliminar</button>
+                        }} className="text-xs px-2 py-1 rounded hover:bg-problema-fondo text-texto-apagado hover:text-problema-texto-suave">Eliminar</button>
                       </td>
                     </tr>
                   ))}
@@ -529,15 +529,15 @@ function AccountModal({ initial, names = [], busy, onClose, onSave }: {
   const [notes, setNotes]       = useState(initial?.notes ?? '')
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl w-full max-w-md" onClick={e => e.stopPropagation()}>
-        <div className="p-5 border-b flex justify-between">
+    <div className="fixed inset-0 z-50 bg-velo/40 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-tarjeta rounded-xl w-full max-w-md" onClick={e => e.stopPropagation()}>
+        <div className="p-5 border-b border-linea flex justify-between">
           <h3 className="font-semibold">{initial ? 'Editar cuenta' : 'Nueva cuenta'}</h3>
-          <button onClick={onClose} className="text-neutral-400 hover:text-neutral-700 text-xl leading-none">×</button>
+          <button onClick={onClose} className="text-texto-apagado hover:text-texto-medio text-xl leading-none">×</button>
         </div>
         <div className="p-5 space-y-3">
           <div>
-            <label className="block text-xs text-neutral-500 mb-1">Nombre</label>
+            <label className="block text-xs text-texto-tenue mb-1">Nombre</label>
             <Combobox
               value={name}
               options={names.map((n, i) => ({ id: i, name: n }))}
@@ -547,15 +547,15 @@ function AccountModal({ initial, names = [], busy, onClose, onSave }: {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-neutral-500 mb-1">Moneda</label>
-              <select value={currency} onChange={e => setCurrency(e.target.value)} className="w-full border rounded-lg px-2 py-2 text-sm bg-white">
+              <label className="block text-xs text-texto-tenue mb-1">Moneda</label>
+              <select value={currency} onChange={e => setCurrency(e.target.value)} className="w-full border border-linea-control rounded-lg px-2 py-2 text-sm bg-tarjeta">
                 {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs text-neutral-500 mb-1">Saldo</label>
+              <label className="block text-xs text-texto-tenue mb-1">Saldo</label>
               <input type="number" step="0.01" value={balance} onChange={e => setBalance(e.target.value)}
-                className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+                className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco" />
             </div>
           </div>
           <div>
@@ -563,15 +563,15 @@ function AccountModal({ initial, names = [], busy, onClose, onSave }: {
               <input type="checkbox" checked={isReserve} onChange={e => setReserve(e.target.checked)} className="rounded" />
               <span>Es deuda / reserva (se resta del capital)</span>
             </label>
-            <p className="text-[11px] text-neutral-400 mt-1 ml-6">Marca esto si es plata que <b>debés</b> o que tenés <b>apartada</b> (no cuenta como disponible).</p>
+            <p className="text-[11px] text-texto-apagado mt-1 ml-6">Marca esto si es plata que <b>debés</b> o que tenés <b>apartada</b> (no cuenta como disponible).</p>
           </div>
           <div>
-            <label className="block text-xs text-neutral-500 mb-1">Notas</label>
+            <label className="block text-xs text-texto-tenue mb-1">Notas</label>
             <input value={notes ?? ''} onChange={e => setNotes(e.target.value)}
-              className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+              className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco" />
           </div>
         </div>
-        <div className="p-5 border-t flex justify-end gap-2 bg-neutral-50">
+        <div className="p-5 border-t border-linea flex justify-end gap-2 bg-suave">
           <button onClick={onClose} className="btn-secondary text-sm">Cancelar</button>
           <button disabled={busy || !name.trim()} className="btn-primary text-sm"
             onClick={() => onSave({
@@ -635,11 +635,11 @@ function MovementModal({ initial, categories, accounts, busy, onClose, onSave, o
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl w-full max-w-md" onClick={e => e.stopPropagation()}>
-        <div className="p-5 border-b flex justify-between">
+    <div className="fixed inset-0 z-50 bg-velo/40 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-tarjeta rounded-xl w-full max-w-md" onClick={e => e.stopPropagation()}>
+        <div className="p-5 border-b border-linea flex justify-between">
           <h3 className="font-semibold">{initial ? 'Editar movimiento' : 'Nuevo movimiento'}</h3>
-          <button onClick={onClose} className="text-neutral-400 hover:text-neutral-700 text-xl leading-none">×</button>
+          <button onClick={onClose} className="text-texto-apagado hover:text-texto-medio text-xl leading-none">×</button>
         </div>
         <div className="p-5 space-y-3">
           {/* tipo */}
@@ -648,8 +648,8 @@ function MovementModal({ initial, categories, accounts, busy, onClose, onSave, o
               <button key={k} onClick={() => { setKind(k); setCatName(''); setCatId(null) }}
                 className={`py-2 rounded-lg text-sm font-medium border ${
                   kind === k
-                    ? k === 'income' ? 'bg-green-600 border-green-600 text-white' : 'bg-red-600 border-red-600 text-white'
-                    : 'bg-white border-neutral-200 text-neutral-600'
+                    ? k === 'income' ? 'bg-listo-solido border-listo-solido text-sobre-color' : 'bg-problema-solido border-problema-solido text-sobre-color'
+                    : 'bg-tarjeta border-linea text-texto-suave'
                 }`}>
                 {k === 'income' ? 'Ingreso' : 'Gasto'}
               </button>
@@ -657,12 +657,12 @@ function MovementModal({ initial, categories, accounts, busy, onClose, onSave, o
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-neutral-500 mb-1">Fecha</label>
+              <label className="block text-xs text-texto-tenue mb-1">Fecha</label>
               <DateField value={date} onChange={(v: string) => setDate(v)}
-                className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+                className="w-full border border-linea rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco" />
             </div>
             <div>
-              <label className="block text-xs text-neutral-500 mb-1">Categoría</label>
+              <label className="block text-xs text-texto-tenue mb-1">Categoría</label>
               <Combobox
                 value={catName}
                 options={cats.map(c => ({ id: c.id, name: c.name }))}
@@ -670,24 +670,24 @@ function MovementModal({ initial, categories, accounts, busy, onClose, onSave, o
                 onChange={(name, id) => { setCatName(name); setCatId(id) }}
                 onDelete={onDeleteCategory}
               />
-              {catErr && <p className="mt-1 text-[11px] text-red-600">{catErr}</p>}
+              {catErr && <p className="mt-1 text-[11px] text-problema-texto-suave">{catErr}</p>}
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs text-neutral-500 mb-1">Monto</label>
+              <label className="block text-xs text-texto-tenue mb-1">Monto</label>
               <input type="number" step="0.01" value={amount} onChange={e => setAmount(e.target.value)}
-                className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+                className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco" />
             </div>
             <div>
-              <label className="block text-xs text-neutral-500 mb-1">Moneda</label>
-              <select value={currency} onChange={e => setCurrency(e.target.value)} className="w-full border rounded-lg px-2 py-2 text-sm bg-white">
+              <label className="block text-xs text-texto-tenue mb-1">Moneda</label>
+              <select value={currency} onChange={e => setCurrency(e.target.value)} className="w-full border border-linea-control rounded-lg px-2 py-2 text-sm bg-tarjeta">
                 {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-xs text-neutral-500 mb-1">País</label>
-              <select value={country} onChange={e => setCountry(e.target.value)} className="w-full border rounded-lg px-2 py-2 text-sm bg-white">
+              <label className="block text-xs text-texto-tenue mb-1">País</label>
+              <select value={country} onChange={e => setCountry(e.target.value)} className="w-full border border-linea-control rounded-lg px-2 py-2 text-sm bg-tarjeta">
                 <option value="">—</option>
                 <option value="VE">VE</option>
                 <option value="CO">CO</option>
@@ -695,19 +695,19 @@ function MovementModal({ initial, categories, accounts, busy, onClose, onSave, o
             </div>
           </div>
           <div>
-            <label className="block text-xs text-neutral-500 mb-1">Cuenta (de dónde sale / entra)</label>
-            <select value={accountId} onChange={e => setAccId(e.target.value)} className="w-full border rounded-lg px-2 py-2 text-sm bg-white">
+            <label className="block text-xs text-texto-tenue mb-1">Cuenta (de dónde sale / entra)</label>
+            <select value={accountId} onChange={e => setAccId(e.target.value)} className="w-full border border-linea-control rounded-lg px-2 py-2 text-sm bg-tarjeta">
               <option value="">Sin cuenta</option>
               {accounts.map(a => <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>)}
             </select>
           </div>
           <div>
-            <label className="block text-xs text-neutral-500 mb-1">Descripción</label>
+            <label className="block text-xs text-texto-tenue mb-1">Descripción</label>
             <input value={description ?? ''} onChange={e => setDesc(e.target.value)} placeholder="Sueldo Tía Mote, comisiones ML…"
-              className="w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+              className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco" />
           </div>
         </div>
-        <div className="p-5 border-t flex justify-end gap-2 bg-neutral-50">
+        <div className="p-5 border-t border-linea flex justify-end gap-2 bg-suave">
           <button onClick={onClose} className="btn-secondary text-sm">Cancelar</button>
           <button disabled={busy || !amount || parseFloat(amount) <= 0} className="btn-primary text-sm"
             onClick={submit}>

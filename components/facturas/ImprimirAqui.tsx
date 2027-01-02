@@ -16,9 +16,9 @@ export function useImprimirFactura() {
     return () => document.removeEventListener('keydown', h, true)
   }, [src])
   const marco = src ? (
-    <div className="fixed inset-0 z-[80] flex flex-col bg-black/50 sm:p-4">
-      <div className="mx-auto flex h-full w-full max-w-5xl flex-col overflow-hidden bg-white shadow-2xl sm:rounded-xl">
-        <div className="flex items-center justify-between gap-2 border-b px-4 py-2">
+    <div className="fixed inset-0 z-[80] flex flex-col bg-velo/50 sm:p-4">
+      <div className="mx-auto flex h-full w-full max-w-5xl flex-col overflow-hidden bg-tarjeta shadow-2xl sm:rounded-xl">
+        <div className="flex items-center justify-between gap-2 border-b border-linea px-4 py-2">
           <span className="text-sm font-semibold">Vista previa de la factura</span>
           <button onClick={() => setSrc(null)} className="btn-secondary text-sm">Cerrar</button>
         </div>

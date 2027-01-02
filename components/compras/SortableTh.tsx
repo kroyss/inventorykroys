@@ -30,13 +30,13 @@ export function SortableTh({ label, sortKey, sort, onSort, align = 'left', title
   const rowCls = align === 'right' ? 'flex-row-reverse' : align === 'center' ? 'justify-center' : ''
   return (
     <th
-      className={`${className ?? 'px-3'} py-2 ${alignCls} cursor-pointer select-none hover:text-neutral-800 transition-colors`}
+      className={`${className ?? 'px-3'} py-2 ${alignCls} cursor-pointer select-none hover:text-texto transition-colors`}
       title={title ?? `Ordenar por ${label.toLowerCase()}`}
       onClick={() => onSort(sortKey)}
     >
       <span className={`inline-flex items-center gap-1 ${rowCls}`}>
         {label}
-        {active && <span className="text-neutral-800 text-[9px]">{sort.dir === 'asc' ? '▲' : '▼'}</span>}
+        {active && <span className="text-texto text-[9px]">{sort.dir === 'asc' ? '▲' : '▼'}</span>}
       </span>
     </th>
   )

@@ -33,15 +33,15 @@ function ShipRowInputs({ row, onChange, onRemove, soloLectura }: {
     <>
       <input type="number" step="0.001" min="0" value={row.maxKg === 0 ? '' : row.maxKg}
         onChange={e => onChange('maxKg', Number(e.target.value))} placeholder="0.5" disabled={soloLectura}
-        className="border rounded px-2 py-1 text-sm disabled:bg-neutral-50 disabled:text-neutral-700" />
+        className="border border-linea-control rounded px-2 py-1 text-sm disabled:bg-suave disabled:text-texto-medio" />
       <input type="number" step="0.01" min="0" value={row.zoom === 0 ? '' : row.zoom}
         onChange={e => onChange('zoom', Number(e.target.value))} placeholder="3" disabled={soloLectura}
-        className="border rounded px-2 py-1 text-sm disabled:bg-neutral-50 disabled:text-neutral-700" />
+        className="border border-linea-control rounded px-2 py-1 text-sm disabled:bg-suave disabled:text-texto-medio" />
       <input type="number" step="0.01" min="0" value={row.tealca === 0 ? '' : row.tealca}
         onChange={e => onChange('tealca', Number(e.target.value))} placeholder="3" disabled={soloLectura}
-        className="border rounded px-2 py-1 text-sm disabled:bg-neutral-50 disabled:text-neutral-700" />
+        className="border border-linea-control rounded px-2 py-1 text-sm disabled:bg-suave disabled:text-texto-medio" />
       {soloLectura ? <span /> : <button onClick={onRemove} title="Quitar rango"
-        className="text-neutral-300 hover:text-red-600 px-1 text-sm">✕</button>}
+        className="text-texto-minimo hover:text-problema-texto-suave px-1 text-sm">✕</button>}
     </>
   )
 }
@@ -208,39 +208,39 @@ export default function TasasClient({ bonos, puedeTasas, descuento, finanzas, ca
     setOkMsg('Tabla de MercadoEnvíos guardada'); setTimeout(() => setOkMsg(null), 2500)
   }
 
-  if (!latest) return <div className="p-8 text-neutral-500">Cargando…</div>
+  if (!latest) return <div className="p-8 text-texto-tenue">Cargando…</div>
 
 
   return (
     <div className="space-y-4">
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded">{error}</div>}
-      {okMsg && <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded">{okMsg}</div>}
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2 rounded">{error}</div>}
+      {okMsg && <div className="bg-listo-fondo border border-listo-linea text-listo-texto px-4 py-2 rounded">{okMsg}</div>}
 
       {/* KPI header */}
       <div className={`grid grid-cols-2 gap-3 ${descuento ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
         <KPICard label="Oficial"  value={`Bs ${money(latest.official_rate)}`} />
         <KPICard label="Paralelo" value={`Bs ${money(latest.parallel_rate)}`} />
-        <KPICard label="Diferencial"   value={`${latest.spread_percentage}%`} accent="text-amber-600" />
-        {descuento && <KPICard label="Descuento recom." value={`${latest.recommended_discount}%`} accent="text-neutral-900" />}
+        <KPICard label="Diferencial"   value={`${latest.spread_percentage}%`} accent="text-atencion-texto-suave" />
+        {descuento && <KPICard label="Descuento recom." value={`${latest.recommended_discount}%`} accent="text-texto-fuerte" />}
       </div>
 
       {/* Barra superior (una sola línea): estado+TASA │ edición manual │ tabla envíos │ exceso │ descuento */}
-      <div className="flex items-end gap-3 bg-white rounded-xl border border-neutral-200 shadow-sm px-5 py-3 overflow-x-auto">
+      <div className="flex items-end gap-3 bg-tarjeta rounded-xl border border-linea shadow-sm px-5 py-3 overflow-x-auto">
         {/* Estado de la tasa + Actualizar TASA */}
         <div className="flex items-center gap-3 shrink-0">
           <div className="text-sm">
-            <div className="text-[11px] text-neutral-400">Última actualización</div>
+            <div className="text-[11px] text-texto-apagado">Última actualización</div>
             {latest.rate_date ? (
               <div className="flex items-center gap-2">
                 <span className="font-medium">{parseLocalDate(latest.rate_date).toLocaleDateString('es-VE')}</span>
                 {freshness && (
-                  <span className={`px-2 py-0.5 rounded-full text-xs ${freshness.stale ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700'}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-xs ${freshness.stale ? 'bg-atencion-fondo-fuerte text-atencion-texto' : 'bg-listo-fondo-fuerte text-listo-texto'}`}>
                     {freshness.days === 0 ? 'Hoy' : freshness.days === 1 ? 'hace 1 día' : `hace ${freshness.days} días`}
                     {freshness.stale ? ' · desact.' : ''}
                   </span>
                 )}
               </div>
-            ) : <span className="text-neutral-400">Sin fecha</span>}
+            ) : <span className="text-texto-apagado">Sin fecha</span>}
           </div>
           {puedeTasas && (
             <button onClick={fetchBcv} disabled={busy} className="btn-primary text-sm whitespace-nowrap">
@@ -250,46 +250,46 @@ export default function TasasClient({ bonos, puedeTasas, descuento, finanzas, ca
         </div>
 
         {/* Edición manual (bloqueada por defecto, poco usada; solo el dueño de la plataforma) */}
-        {puedeTasas && <div className="border-l border-neutral-200 pl-3 shrink-0">
+        {puedeTasas && <div className="border-l border-linea pl-3 shrink-0">
           <button type="button" onClick={() => setManualOpen(o => !o)}
-            className="text-[11px] text-neutral-500 hover:text-neutral-800 flex items-center gap-1 mb-1">
+            className="text-[11px] text-texto-tenue hover:text-texto flex items-center gap-1 mb-1">
             <span>{manualOpen ? '🔓' : '🔒'}</span> Edición manual
           </button>
           <div className="flex items-end gap-1.5">
             <input type="number" step="0.01" value={official} onChange={e => setOfficial(e.target.value)} disabled={!manualOpen}
               title="Tasa oficial" placeholder="Oficial"
-              className="w-16 border rounded px-2 py-1.5 text-sm disabled:bg-neutral-100 disabled:text-neutral-400 disabled:cursor-not-allowed" />
+              className="w-16 border border-linea-control rounded px-2 py-1.5 text-sm disabled:bg-relleno disabled:text-texto-apagado disabled:cursor-not-allowed" />
             <input type="number" step="0.01" value={parallel} onChange={e => setParallel(e.target.value)} disabled={!manualOpen}
               title="Tasa paralela" placeholder="Paralela"
-              className="w-16 border rounded px-2 py-1.5 text-sm disabled:bg-neutral-100 disabled:text-neutral-400 disabled:cursor-not-allowed" />
+              className="w-16 border border-linea-control rounded px-2 py-1.5 text-sm disabled:bg-relleno disabled:text-texto-apagado disabled:cursor-not-allowed" />
             <button onClick={saveManual} disabled={!manualOpen || busy || !official || !parallel}
-              className="text-xs px-3 py-1.5 rounded-lg bg-neutral-900 text-white font-medium hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap">Guardar</button>
+              className="text-xs px-3 py-1.5 rounded-lg bg-principal text-sobre-principal font-medium hover:bg-principal-hover disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap">Guardar</button>
           </div>
         </div>}
 
         {/* Tabla MercadoEnvíos (abre modal de edición) */}
-        {descuento && <div className="border-l border-neutral-200 pl-3 self-center shrink-0">
+        {descuento && <div className="border-l border-linea pl-3 self-center shrink-0">
           <button type="button" onClick={() => setShipOpen(true)}
             title={puedeTasas ? 'Editar la tabla de envío gratis por peso de MercadoLibre (global, para todas las empresas)' : 'Ver la tabla de envío gratis por peso de MercadoLibre'}
-            className="text-sm px-3 py-1.5 rounded-lg border border-neutral-300 text-neutral-700 font-medium hover:bg-neutral-100 whitespace-nowrap">
+            className="text-sm px-3 py-1.5 rounded-lg border border-linea-control text-texto-medio font-medium hover:bg-relleno whitespace-nowrap">
             📦 Tabla MercadoEnvíos
           </button>
         </div>}
 
         {/* Config Exceso ML */}
-        {categorias && <div className="border-l border-neutral-200 pl-3 shrink-0">
-          <label className="text-[11px] text-neutral-500 block mb-1 whitespace-nowrap"
+        {categorias && <div className="border-l border-linea pl-3 shrink-0">
+          <label className="text-[11px] text-texto-tenue block mb-1 whitespace-nowrap"
             title={descuento ? 'Margen del precio publicado sobre el base. Afecta el descuento recomendado.'
               : 'Cuánto subes el precio publicado sobre lo que quieres recibir, para cubrir el diferencial: MercadoLibre te paga en bolívares a tasa oficial y tú los cambias al paralelo.'}>Exceso ML</label>
           <div className="flex items-end gap-1.5">
             <input type="number" step="0.1" min={0} max={500} value={excess} onChange={e => setExcess(e.target.value)}
-              className="w-16 border rounded px-2 py-1.5 text-sm" />
+              className="w-16 border border-linea-control rounded px-2 py-1.5 text-sm" />
             <button onClick={saveExcess} disabled={busy}
-              className="text-xs px-2.5 py-1.5 rounded-lg border border-neutral-300 text-neutral-700 font-medium hover:bg-neutral-100 disabled:opacity-50 whitespace-nowrap">OK</button>
+              className="text-xs px-2.5 py-1.5 rounded-lg border border-linea-control text-texto-medio font-medium hover:bg-relleno disabled:opacity-50 whitespace-nowrap">OK</button>
             {descuento && excessPreview && (
               <div className="text-sm leading-tight">
-                <div className="text-[10px] text-neutral-500">Desc.</div>
-                <div className={`font-bold ${Math.abs(excessPreview.recommended_discount - latest.recommended_discount) > 0.01 ? 'text-sky-600' : 'text-neutral-900'}`}>
+                <div className="text-[10px] text-texto-tenue">Desc.</div>
+                <div className={`font-bold ${Math.abs(excessPreview.recommended_discount - latest.recommended_discount) > 0.01 ? 'text-info-texto-suave' : 'text-texto-fuerte'}`}>
                   {excessPreview.recommended_discount}%
                 </div>
               </div>
@@ -298,17 +298,17 @@ export default function TasasClient({ bonos, puedeTasas, descuento, finanzas, ca
         </div>}
 
         {/* Config Descuento ML (manual GLOBAL) — se aplica a TODOS los productos */}
-        {descuento && <div className="border-l border-neutral-200 pl-3 shrink-0">
-          <label className="text-[11px] text-neutral-500 block mb-1 whitespace-nowrap" title="Descuento general aplicado a TODOS los productos. Si lo dejás vacío, se usa el recomendado.">Descuento ML</label>
+        {descuento && <div className="border-l border-linea pl-3 shrink-0">
+          <label className="text-[11px] text-texto-tenue block mb-1 whitespace-nowrap" title="Descuento general aplicado a TODOS los productos. Si lo dejás vacío, se usa el recomendado.">Descuento ML</label>
           <div className="flex items-end gap-1.5">
             <input type="number" step="0.1" min={0} max={99} value={veDescuento} onChange={e => setVeDescuento(e.target.value)}
               placeholder={`${latest.recommended_discount}`}
-              className="w-16 border rounded px-2 py-1.5 text-sm" />
+              className="w-16 border border-linea-control rounded px-2 py-1.5 text-sm" />
             <button onClick={saveDescuento} disabled={busy}
-              className="text-xs px-2.5 py-1.5 rounded-lg border border-neutral-300 text-neutral-700 font-medium hover:bg-neutral-100 disabled:opacity-50 whitespace-nowrap">OK</button>
+              className="text-xs px-2.5 py-1.5 rounded-lg border border-linea-control text-texto-medio font-medium hover:bg-relleno disabled:opacity-50 whitespace-nowrap">OK</button>
             <div className="text-sm leading-tight">
-              <div className="text-[10px] text-neutral-500">Rec.</div>
-              <div className="font-bold text-sky-600">{latest.recommended_discount}%</div>
+              <div className="text-[10px] text-texto-tenue">Rec.</div>
+              <div className="font-bold text-info-texto-suave">{latest.recommended_discount}%</div>
             </div>
           </div>
         </div>}
@@ -317,27 +317,27 @@ export default function TasasClient({ bonos, puedeTasas, descuento, finanzas, ca
       {/* Tabla MercadoEnvíos — modal (se abre solo al hacer clic en el botón de la barra) */}
       {shipOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => setShipOpen(false)}>
-          <div className="absolute inset-0 bg-black/30" />
-          <div className="relative bg-white rounded-xl border border-neutral-200 shadow-2xl p-5 w-full max-w-md max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+          <div className="absolute inset-0 bg-velo/30" />
+          <div className="relative bg-tarjeta rounded-xl border border-linea shadow-2xl p-5 w-full max-w-md max-h-[92vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-1">
               <h2 className="font-semibold">📦 Tabla MercadoEnvíos</h2>
-              <button onClick={() => setShipOpen(false)} className="text-neutral-400 hover:text-neutral-700 text-lg">✕</button>
+              <button onClick={() => setShipOpen(false)} className="text-texto-apagado hover:text-texto-medio text-lg">✕</button>
             </div>
-            <p className="text-xs text-neutral-500 mb-3">
+            <p className="text-xs text-texto-tenue mb-3">
               Peso máximo del rango → precio mínimo (USD) para tener envío gratis con cada transportista. Se usa en todo el
               sistema (Productos, Promociones, Preguntas, Mensajes, la IA y la ficha). TEALCA también es la que usa Productos
               para el tope de descuento y el costo de envío.
             </p>
             {/* 14-11: la tabla es GLOBAL (lib/tablasEnvioGlobal.ts): la política de ML es la misma para todos los vendedores. */}
-            <p className={`text-xs rounded-lg px-3 py-2 mb-3 ${puedeTasas ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-neutral-50 text-neutral-600 border border-neutral-200'}`}>
+            <p className={`text-xs rounded-lg px-3 py-2 mb-3 ${puedeTasas ? 'bg-atencion-fondo text-atencion-texto-medio border border-atencion-linea' : 'bg-suave text-texto-suave border border-linea'}`}>
               {puedeTasas
                 ? 'Es la misma para todas las empresas de Venezuela: lo que guardes aquí cambia para todos tus clientes.'
                 : 'Es la misma para todos los vendedores de MercadoLibre Venezuela. La mantiene al día El Comerciante Digital cuando ML la cambia.'}
             </p>
             <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-center">
-              <div className="text-[11px] text-neutral-500">Hasta (kg)</div>
-              <div className="text-[11px] text-neutral-500">ZOOM (USD)</div>
-              <div className="text-[11px] text-neutral-500">TEALCA (USD)</div>
+              <div className="text-[11px] text-texto-tenue">Hasta (kg)</div>
+              <div className="text-[11px] text-texto-tenue">ZOOM (USD)</div>
+              <div className="text-[11px] text-texto-tenue">TEALCA (USD)</div>
               <div></div>
               {shipRows.map((r, i) => (
                 <ShipRowInputs key={i} row={r} soloLectura={!puedeTasas}
@@ -347,65 +347,65 @@ export default function TasasClient({ bonos, puedeTasas, descuento, finanzas, ca
             </div>
             {puedeTasas && <div className="flex items-center justify-between gap-2 mt-4">
               <button onClick={() => setShipRows(rows => [...rows, { maxKg: 0, zoom: 0, tealca: 0 }])}
-                className="text-xs px-3 py-1.5 rounded-lg border border-neutral-300 text-neutral-700 font-medium hover:bg-neutral-100">
+                className="text-xs px-3 py-1.5 rounded-lg border border-linea-control text-texto-medio font-medium hover:bg-relleno">
                 + Agregar rango
               </button>
               <button onClick={saveShipTable} disabled={busy}
-                className="text-xs px-3 py-1.5 rounded-lg bg-neutral-900 text-white font-medium hover:bg-neutral-700 disabled:opacity-50">
+                className="text-xs px-3 py-1.5 rounded-lg bg-principal text-sobre-principal font-medium hover:bg-principal-hover disabled:opacity-50">
                 {busy ? 'Guardando…' : '💾 Guardar tabla'}
               </button>
             </div>}
-            <a href="/productos/mercadoenvios" className="block mt-3 text-xs text-neutral-700 underline underline-offset-2 hover:text-neutral-900">Ir a gestión de pesos →</a>
+            <a href="/productos/mercadoenvios" className="block mt-3 text-xs text-texto-medio underline underline-offset-2 hover:text-texto-fuerte">Ir a gestión de pesos →</a>
           </div>
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         {/* Price simulator */}
-        <div className="bg-white rounded-xl border border-neutral-200 shadow-sm p-5">
+        <div className="bg-tarjeta rounded-xl border border-linea shadow-sm p-5">
           <h2 className="font-semibold mb-1">Simulador de ganancia</h2>
-          <p className="text-xs text-neutral-500 mb-3">Costo (compra + envío) + precio de venta estimado → lo que te queda y tu rentabilidad sobre costo.</p>
+          <p className="text-xs text-texto-tenue mb-3">Costo (compra + envío) + precio de venta estimado → lo que te queda y tu rentabilidad sobre costo.</p>
           <div className="flex items-end gap-3 mb-4">
             <div className="flex-1">
-              <label className="text-xs text-neutral-500">Costo (compra + envío) USD</label>
+              <label className="text-xs text-texto-tenue">Costo (compra + envío) USD</label>
               <input type="number" step="0.01" min={0} value={simCost} onChange={e => setSimCost(e.target.value)}
-                placeholder="0.00" className="mt-1 w-full border rounded px-3 py-2 text-sm" />
+                placeholder="0.00" className="mt-1 w-full border border-linea-control rounded px-3 py-2 text-sm" />
             </div>
             <div className="flex-1">
-              <label className="text-xs text-neutral-500">Precio de venta estimado USD</label>
+              <label className="text-xs text-texto-tenue">Precio de venta estimado USD</label>
               <input type="number" step="0.01" min={0} value={simUsd} onChange={e => setSimUsd(e.target.value)}
-                className="mt-1 w-full border rounded px-3 py-2 text-sm" />
+                className="mt-1 w-full border border-linea-control rounded px-3 py-2 text-sm" />
             </div>
           </div>
 
           {/* Parámetros + lo que te queda en ML Venezuela */}
-          <div className="mt-1 border-t border-neutral-100 pt-4">
+          <div className="mt-1 border-t border-linea-suave pt-4">
             {(() => {
               const parametros = (
                 <>
                 <div className="grid grid-cols-3 gap-2 mb-3">
                   <div>
-                    <label className="text-[11px] text-neutral-500">Comisión %</label>
+                    <label className="text-[11px] text-texto-tenue">Comisión %</label>
                     <input type="number" step="0.5" value={veComision} onChange={e => setVeComision(e.target.value)}
-                      className="mt-1 w-full border rounded px-2 py-1.5 text-sm" />
+                      className="mt-1 w-full border border-linea-control rounded px-2 py-1.5 text-sm" />
                   </div>
                   <div>
-                    <label className="text-[11px] text-neutral-500">Envío $</label>
+                    <label className="text-[11px] text-texto-tenue">Envío $</label>
                     <input type="number" step="0.01" value={veEnvio} onChange={e => setVeEnvio(e.target.value)}
-                      className="mt-1 w-full border rounded px-2 py-1.5 text-sm" />
+                      className="mt-1 w-full border border-linea-control rounded px-2 py-1.5 text-sm" />
                   </div>
                   <div>
-                    <label className="text-[11px] text-neutral-500"
+                    <label className="text-[11px] text-texto-tenue"
                       title="Solo se usa para productos SIN peso registrado. Los que tienen peso toman el mínimo de su rango en la Tabla MercadoEnvíos.">
-                      Envío gratis desde $ <span className="text-neutral-400">(sin peso)</span>
+                      Envío gratis desde $ <span className="text-texto-apagado">(sin peso)</span>
                     </label>
                     <input type="number" step="0.5" value={veUmbral} onChange={e => setVeUmbral(e.target.value)}
-                      className="mt-1 w-full border rounded px-2 py-1.5 text-sm" />
+                      className="mt-1 w-full border border-linea-control rounded px-2 py-1.5 text-sm" />
                   </div>
                 </div>
                 <div className="flex justify-end mb-3">
                   <button onClick={saveSettings} disabled={busy}
-                    className="text-xs px-3 py-1.5 rounded-lg border-2 border-neutral-900/40 font-semibold text-neutral-800 hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition-colors disabled:opacity-60 whitespace-nowrap">
+                    className="text-xs px-3 py-1.5 rounded-lg border-2 border-principal/40 font-semibold text-texto hover:bg-principal hover:text-sobre-principal hover:border-principal transition-colors disabled:opacity-60 whitespace-nowrap">
                     {busy ? 'Guardando…' : '💾 Guardar parámetros'}
                   </button>
                 </div>
@@ -414,12 +414,12 @@ export default function TasasClient({ bonos, puedeTasas, descuento, finanzas, ca
               // Inventario simple (Fundadores): los costos de ML quedan con los valores normales, cerrados.
               return categorias ? (
                 <>
-                  <p className="text-sm font-semibold text-neutral-700 mb-2">Costos de ML Venezuela</p>
+                  <p className="text-sm font-semibold text-texto-medio mb-2">Costos de ML Venezuela</p>
                   {parametros}
                 </>
               ) : (
-                <details className="mb-3 rounded-lg border border-neutral-200 px-3 py-2 [&[open]]:pb-0">
-                  <summary className="cursor-pointer select-none text-xs text-neutral-500 hover:text-neutral-800">
+                <details className="mb-3 rounded-lg border border-linea px-3 py-2 [&[open]]:pb-0">
+                  <summary className="cursor-pointer select-none text-xs text-texto-tenue hover:text-texto">
                     Ajustar costos de ML (avanzado) · comisión {veComision}% · envío ${veEnvio}
                   </summary>
                   <div className="mt-3">{parametros}</div>
@@ -434,26 +434,26 @@ export default function TasasClient({ bonos, puedeTasas, descuento, finanzas, ca
               veRate={latest ? { official: latest.official_rate, parallel: latest.parallel_rate } : null}
               priceBs={(parseFloat(simUsd) || 0) * (latest?.official_rate ?? 0)}
             />
-            <div className="mt-3 text-[11px] text-neutral-500 bg-neutral-50 rounded-lg p-3 leading-relaxed">
+            <div className="mt-3 text-[11px] text-texto-tenue bg-suave rounded-lg p-3 leading-relaxed">
               <b>Cómo se calcula:</b> ML descuenta la comisión ({veComision}%) sobre el precio en bolívares; lo que queda se cambia a <b>dólar paralelo</b> (por eso se multiplica sobre "lo que recibes"). El <b>envío</b> (${veEnvio}) es gratis solo desde <b>${veUmbral}</b>: si el precio es menor, el cliente debe juntar varias unidades hasta llegar a ${veUmbral}, así que el costo de envío se reparte → <b>envío = ${veEnvio} × (precio / {veUmbral})</b>. Ej: precio $2 → envío ≈ ${money((parseFloat(veEnvio) || 0) * 2 / (parseFloat(veUmbral) || 5))}.
             </div>
           </div>
 
           {/* Finanzas: factor de venta de la mercancía en tránsito (global) */}
-          {finanzas && <div className="mt-1 border-t border-neutral-100 pt-4">
-            <p className="text-sm font-semibold text-neutral-700 mb-1">Finanzas · Mercancía en tránsito</p>
-            <p className="text-[11px] text-neutral-500 mb-2">
+          {finanzas && <div className="mt-1 border-t border-linea-suave pt-4">
+            <p className="text-sm font-semibold text-texto-medio mb-1">Finanzas · Mercancía en tránsito</p>
+            <p className="text-[11px] text-texto-tenue mb-2">
               Factor con el que se estima el <b>valor de venta</b> de la mercancía pagada que aún no recibes,
               en el <b>Capital a venta · potencial</b> de Finanzas. Ej: <b>1.4</b> = +40%. Es global (VE + CO).
             </p>
             <div className="flex items-end gap-2">
               <div className="w-40">
-                <label className="text-[11px] text-neutral-500">Factor (× costo)</label>
+                <label className="text-[11px] text-texto-tenue">Factor (× costo)</label>
                 <input type="number" step="0.05" min="1" value={transitoFactor} onChange={e => setTransitoFactor(e.target.value)}
-                  className="mt-1 w-full border rounded px-2 py-1.5 text-sm" />
+                  className="mt-1 w-full border border-linea-control rounded px-2 py-1.5 text-sm" />
               </div>
               <button onClick={saveTransitoFactor} disabled={busy}
-                className="text-xs px-3 py-1.5 rounded-lg border-2 border-neutral-900/40 font-semibold text-neutral-800 hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition-colors disabled:opacity-60 whitespace-nowrap">
+                className="text-xs px-3 py-1.5 rounded-lg border-2 border-principal/40 font-semibold text-texto hover:bg-principal hover:text-sobre-principal hover:border-principal transition-colors disabled:opacity-60 whitespace-nowrap">
                 {busy ? 'Guardando…' : '💾 Guardar'}
               </button>
             </div>
@@ -467,7 +467,7 @@ export default function TasasClient({ bonos, puedeTasas, descuento, finanzas, ca
         {/* History — compacto, scroll, últimos 30 días (solo referencia) */}
         <HistorialTasas filas={history} tabla={filas => (
             <table className="w-full text-sm">
-              <thead className="bg-neutral-50 text-neutral-500 text-xs sticky top-0 z-10">
+              <thead className="bg-suave text-texto-tenue text-xs sticky top-0 z-10">
                 <tr>
                   <th className="px-2 sm:px-4 py-2 whitespace-nowrap text-left">Fecha</th>
                   <th className="px-2 sm:px-4 py-2 whitespace-nowrap text-right">Oficial</th>
@@ -479,19 +479,19 @@ export default function TasasClient({ bonos, puedeTasas, descuento, finanzas, ca
               </thead>
               <tbody>
                 {filas.map((r, i) => (
-                  <tr key={r.id} className={`border-t border-neutral-50 hover:bg-neutral-50 ${i % 2 ? 'bg-neutral-50/40' : ''}`}>
+                  <tr key={r.id} className={`border-t border-linea-tenue hover:bg-suave ${i % 2 ? 'bg-suave/40' : ''}`}>
                     <td className="px-2 sm:px-4 py-2 whitespace-nowrap">{r.rate_date ? parseLocalDate(r.rate_date).toLocaleDateString('es-VE') : ''}</td>
                     <td className="px-2 sm:px-4 py-2 whitespace-nowrap text-right">Bs {money(r.official_rate)}</td>
                     <td className="px-2 sm:px-4 py-2 whitespace-nowrap text-right">Bs {money(r.parallel_rate)}</td>
                     <td className="px-2 sm:px-4 py-2 whitespace-nowrap text-right">{r.spread_percentage}%</td>
                     {descuento && <td className="px-2 sm:px-4 py-2 whitespace-nowrap text-right">{r.recommended_discount}%</td>}
                     <td className="px-2 sm:px-4 py-2 whitespace-nowrap text-center text-xs">
-                      <span className={`px-2 py-0.5 rounded ${r.source === 'api' ? 'bg-green-100 text-green-700' : 'bg-sky-100 text-sky-700'}`}>{r.source}</span>
+                      <span className={`px-2 py-0.5 rounded ${r.source === 'api' ? 'bg-listo-fondo-fuerte text-listo-texto' : 'bg-info-fondo-fuerte text-info-texto'}`}>{r.source}</span>
                     </td>
                   </tr>
                 ))}
                 {filas.length === 0 && (
-                  <tr><td colSpan={6} className="px-4 py-6 text-center text-neutral-400">Sin historial</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-6 text-center text-texto-apagado">Sin historial</td></tr>
                 )}
               </tbody>
             </table>

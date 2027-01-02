@@ -102,7 +102,7 @@ export default function ComprasTabs({
   return (
     <div>
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
-      <EncabezadoInfo info={<><li><b className="font-medium text-neutral-800">+ Compra</b>: lo que le compraste a un proveedor, con su costo. El stock entra cuando la recibes.</li><li>Si la llevas por etapas: Pendiente → Pagada → En camino → Recibida → Finalizada. Una entrega a medias queda Parcial.</li><li><b className="font-medium text-neutral-800">Importaciones</b> (si las usas): pagos del 50 % y 100 %, fotos, datos de envío y costos de traerla.</li><li>La lista va ordenada por el último movimiento; toca una para ver su detalle.</li></>} title={isAdmin ? 'Compras' : 'Recepciones'}
+      <EncabezadoInfo info={<><li><b className="font-medium text-texto">+ Compra</b>: lo que le compraste a un proveedor, con su costo. El stock entra cuando la recibes.</li><li>Si la llevas por etapas: Pendiente → Pagada → En camino → Recibida → Finalizada. Una entrega a medias queda Parcial.</li><li><b className="font-medium text-texto">Importaciones</b> (si las usas): pagos del 50 % y 100 %, fotos, datos de envío y costos de traerla.</li><li>La lista va ordenada por el último movimiento; toca una para ver su detalle.</li></>} title={isAdmin ? 'Compras' : 'Recepciones'}
         subtitle={isAdmin ? (importaciones ? 'Importaciones y compras locales, del pago a la recepción'
           : etapas ? 'Compras a tus proveedores, del pago a la recepción' : 'La mercancía que entra: suma al stock y registra lo que pagaste')
           : 'Mercancía que llega y hay que recibir'}
@@ -116,11 +116,11 @@ export default function ComprasTabs({
             {createOpen && (
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setCreateOpen(false)} />
-                <div className="absolute right-0 mt-1 w-44 bg-white border border-neutral-200 rounded-lg shadow-lg z-20 overflow-hidden">
+                <div className="absolute right-0 mt-1 w-44 bg-tarjeta border border-linea rounded-lg shadow-lg z-20 overflow-hidden">
                   <button onClick={() => startCreate('import')}
-                    className="block w-full text-left px-3 py-2 text-sm hover:bg-neutral-50">📦 Importación</button>
+                    className="block w-full text-left px-3 py-2 text-sm hover:bg-suave">📦 Importación</button>
                   <button onClick={() => startCreate('local')}
-                    className="block w-full text-left px-3 py-2 text-sm hover:bg-neutral-50 border-t border-neutral-100">🧾 Compra local</button>
+                    className="block w-full text-left px-3 py-2 text-sm hover:bg-suave border-t border-linea-suave">🧾 Compra local</button>
                 </div>
               </>
             )}
@@ -145,7 +145,7 @@ export default function ComprasTabs({
       {tab === 'history' && (
         <div className="space-y-3">
           {importaciones && <div className="flex items-center gap-2">
-            <span className="text-xs text-neutral-400">Historial (finalizadas):</span>
+            <span className="text-xs text-texto-apagado">Historial (finalizadas):</span>
             {subBtn('local', `Locales (${localHist})`)}
             {subBtn('import', `Importaciones (${importHist})`)}
           </div>}

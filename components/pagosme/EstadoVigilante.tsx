@@ -61,39 +61,39 @@ export default function EstadoVigilante({ d, conexion, onAgregar, extra }: {
   const hrefConexion = conexion && 'href' in conexion ? conexion.href : CONEXION_HREF
 
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white px-4 py-2 text-xs text-neutral-600">
+    <div className="rounded-xl border border-linea bg-tarjeta px-4 py-2 text-xs text-texto-suave">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {despertador ? (
           <span className="flex items-center gap-1.5">
             {/* 14-11: si el despertador no corre pero Chrome sí (la extensión tiene señal), igual trae: naranja. Rojo: ninguno. */}
-            <span className={`h-2 w-2 rounded-full ${despertador.conectado ? 'bg-green-500' : perfiles.some(l => l.conectado) ? 'bg-orange-400' : 'bg-red-400'}`} />
-            {despertador.conectado ? <span className="text-neutral-800">PC en espera</span>
+            <span className={`h-2 w-2 rounded-full ${despertador.conectado ? 'bg-listo-vivo' : perfiles.some(l => l.conectado) ? 'bg-alerta-solido-apagado' : 'bg-problema-solido-apagado'}`} />
+            {despertador.conectado ? <span className="text-texto">PC en espera</span>
               : perfiles.some(l => l.conectado)
-                ? <span className="text-orange-700" title="Con Chrome abierto trae igual. Para que lo abra solo: reinicia la PC o abre instalar-despertador.cmd">Chrome conectado · el despertador no corre (reinicia la PC)</span>
-                : <span className="text-red-700">PC sin señal desde {hora(despertador.visto_at)} (¿apagada?)</span>}
-            {perfiles.length > 0 && <span className="text-neutral-400">· {perfiles.map(l => l.cuenta ?? l.perfil).join(' · ')}</span>}
+                ? <span className="text-alerta-texto" title="Con Chrome abierto trae igual. Para que lo abra solo: reinicia la PC o abre instalar-despertador.cmd">Chrome conectado · el despertador no corre (reinicia la PC)</span>
+                : <span className="text-problema-texto">PC sin señal desde {hora(despertador.visto_at)} (¿apagada?)</span>}
+            {perfiles.length > 0 && <span className="text-texto-apagado">· {perfiles.map(l => l.cuenta ?? l.perfil).join(' · ')}</span>}
           </span>
         ) : perfiles.length === 0 ? (
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-400" /><span className="text-amber-700">ninguna PC conectada todavía</span></span>
+          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-atencion-solido-apagado" /><span className="text-atencion-texto">ninguna PC conectada todavía</span></span>
         ) : perfiles.map(l => (
           <span key={l.perfil} className="flex items-center gap-1.5">
-            <span className={`h-2 w-2 rounded-full ${l.conectado ? 'bg-green-500' : 'bg-red-400'}`} />
-            {l.cuenta ?? l.perfil} <span className="text-neutral-400">{l.conectado ? 'conectado' : `sin señal desde ${hora(l.visto_at)}`}</span>
+            <span className={`h-2 w-2 rounded-full ${l.conectado ? 'bg-listo-vivo' : 'bg-problema-solido-apagado'}`} />
+            {l.cuenta ?? l.perfil} <span className="text-texto-apagado">{l.conectado ? 'conectado' : `sin señal desde ${hora(l.visto_at)}`}</span>
           </span>
         ))}
         {completa && (
-          <span className="text-emerald-700" title={res.map(([p, r]) => `${nombre(p)}: ${r.nuevas} nuevas`).join(' · ')}>
+          <span className="text-bien-texto" title={res.map(([p, r]) => `${nombre(p)}: ${r.nuevas} nuevas`).join(' · ')}>
             ✓ traído {hora(fin)} · {nuevas === 0 ? 'nada nuevo' : `${nuevas} pago${nuevas === 1 ? '' : 's'} nuevo${nuevas === 1 ? '' : 's'}`}
           </span>
         )}
         {conexion && ('href' in conexion
-          ? <Link href={conexion.href} className="ml-auto font-medium text-neutral-500 underline-offset-2 hover:text-neutral-900 hover:underline">⚙ Conexión</Link>
+          ? <Link href={conexion.href} className="ml-auto font-medium text-texto-tenue underline-offset-2 hover:text-texto-fuerte hover:underline">⚙ Conexión</Link>
           : <button type="button" onClick={conexion.onToggle} aria-expanded={conexion.abierto}
-              className={`ml-auto font-medium underline-offset-2 hover:underline ${conexion.abierto ? 'text-neutral-900' : 'text-neutral-500 hover:text-neutral-900'}`}>
+              className={`ml-auto font-medium underline-offset-2 hover:underline ${conexion.abierto ? 'text-texto-fuerte' : 'text-texto-tenue hover:text-texto-fuerte'}`}>
               ⚙ Conexión {conexion.abierto ? '▴' : '▾'}</button>)}
       </div>
       {d.vigilante.latidos.filter(l => l.verificacion === 'distinta').map(l => (
-        <div key={l.perfil} className="mt-2 rounded-lg border border-red-200 bg-red-50 p-2 text-red-800">
+        <div key={l.perfil} className="mt-2 rounded-lg border border-problema-linea bg-problema-fondo p-2 text-problema-texto-medio">
           ⚠ Un Chrome de la PC tiene abierta la cuenta de MercadoEnvíos <b>{l.cuenta_portal ?? l.perfil}</b>, que no corresponde a ninguna
           cuenta de MercadoLibre conectada. No se trae nada de ella: entra al portal con la cuenta correcta en ese Chrome.
         </div>
@@ -102,12 +102,12 @@ export default function EstadoVigilante({ d, conexion, onAgregar, extra }: {
       {perfiles.length > 0 && faltanCuentas.length > 0 && (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
           {faltanCuentas.map(c => c.estado !== 'activa' ? (
-            <span key={c.nickname} className="text-red-700">
+            <span key={c.nickname} className="text-problema-texto">
               ⚠ <b>{c.nickname}</b> está desconectada de MercadoLibre: no se traen sus guías.{' '}
               <a href="/cuentas-ml" className="font-medium underline">Conectarla</a>
             </span>
           ) : (
-            <span key={c.nickname} className="text-amber-700">
+            <span key={c.nickname} className="text-atencion-texto">
               ○ <b>{c.nickname}</b> no tiene su Chrome conectado: no se traen sus pagos ni guías.{' '}
               {onAgregar
                 ? <button type="button" onClick={() => onAgregar(c.nickname)} className="font-medium underline">Agregar</button>

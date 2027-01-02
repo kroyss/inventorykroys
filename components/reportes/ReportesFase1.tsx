@@ -33,7 +33,7 @@ async function pedir<T>(url: string): Promise<T> {
 }
 
 function Aviso({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{children}</div>
+  return <div className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{children}</div>
 }
 
 export function Agotadas() {
@@ -49,28 +49,28 @@ export function Agotadas() {
   if (!d) return <Cargando filas={4} />
   return (
     <div className="space-y-2">
-      <p className="text-sm text-neutral-500">Publicaciones sin stock en MercadoLibre que tuvieron ventas en los últimos 30 días. Lo perdido es una estimación con su ritmo de venta.</p>
+      <p className="text-sm text-texto-tenue">Publicaciones sin stock en MercadoLibre que tuvieron ventas en los últimos 30 días. Lo perdido es una estimación con su ritmo de venta.</p>
       {d.length === 0 ? (
-        <div className="rounded-xl border border-neutral-200 bg-white px-4 py-8 text-center text-sm text-neutral-600 shadow-sm">No tienes publicaciones agotadas que se estuvieran vendiendo.</div>
+        <div className="rounded-xl border border-linea bg-tarjeta px-4 py-8 text-center text-sm text-texto-suave shadow-sm">No tienes publicaciones agotadas que se estuvieran vendiendo.</div>
       ) : (
-        <ul className="divide-y divide-neutral-100 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+        <ul className="divide-y divide-linea-suave overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm">
           {d.map((g, i) => (
             <li key={i} className="flex items-center gap-3 px-4 py-2.5">
               {g.imagen
-                ? <img src={g.imagen} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md border border-neutral-200 bg-white object-contain" />
-                : <span className="h-10 w-10 shrink-0 rounded-md border border-neutral-200 bg-neutral-100" aria-hidden />}
+                ? <img src={g.imagen} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md border border-linea bg-foto object-contain" />
+                : <span className="h-10 w-10 shrink-0 rounded-md border border-linea bg-relleno" aria-hidden />}
               <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-sm text-neutral-900 sm:truncate" title={g.titulo}>
-                  {g.titulo}{g.variante && <span className="text-neutral-500"> · {g.variante}</span>}
+                <p className="line-clamp-2 text-sm text-texto-fuerte sm:truncate" title={g.titulo}>
+                  {g.titulo}{g.variante && <span className="text-texto-tenue"> · {g.variante}</span>}
                 </p>
-                <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-neutral-500">
+                <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-texto-tenue">
                   <span>Agotada hace {g.dias} {g.dias === 1 ? 'día' : 'días'}</span>
-                  {g.permalink && <a href={g.permalink} target="_blank" rel="noreferrer" className="font-medium text-sky-700 hover:underline">Ver en ML ↗</a>}
+                  {g.permalink && <a href={g.permalink} target="_blank" rel="noreferrer" className="font-medium text-info-texto hover:underline">Ver en ML ↗</a>}
                 </p>
               </div>
               <div className="shrink-0 text-right">
-                <span className="num block text-sm font-semibold text-red-600">≈ {n(g.perdidas)}</span>
-                <span className="block text-[11px] text-neutral-500">{g.perdidas === 1 ? 'venta perdida' : 'ventas perdidas'}</span>
+                <span className="num block text-sm font-semibold text-problema-texto-suave">≈ {n(g.perdidas)}</span>
+                <span className="block text-[11px] text-texto-tenue">{g.perdidas === 1 ? 'venta perdida' : 'ventas perdidas'}</span>
               </div>
             </li>
           ))}
@@ -80,12 +80,12 @@ export function Agotadas() {
   )
 }
 
-function Dato({ t, v, sub, cls = 'text-neutral-900' }: { t: string; v: string; sub?: string; cls?: string }) {
+function Dato({ t, v, sub, cls = 'text-texto-fuerte' }: { t: string; v: string; sub?: string; cls?: string }) {
   return (
     <div className="min-w-0">
-      <div className="text-xs text-neutral-500">{t}</div>
+      <div className="text-xs text-texto-tenue">{t}</div>
       <div className={`num truncate text-sm font-semibold ${cls}`}>{v}</div>
-      {sub && <div className="num text-xs text-neutral-500">{sub}</div>}
+      {sub && <div className="num text-xs text-texto-tenue">{sub}</div>}
     </div>
   )
 }
@@ -110,7 +110,7 @@ function NotaPesos({ d, onRecargar }: { d: DatosEnvios; onRecargar: () => void }
   // estar oculto, p. ej. con el mes incompleto en Pagos ME).
   const lista = d.cuentas.flatMap(c => c.guias.filter(g => g.sinPeso).map(g => ({ ...g, cuenta: c.cuenta })))
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+    <div className="rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-sm text-atencion-texto-fuerte">
       {!d.pesos.extension ? (
         <>Para calcular con el <b>peso real</b> de cada envío hace falta la extensión de {ir}: instálala y trae tus pagos, y los pesos de tus publicaciones llegan solos.{sinPeso > 0 && ` Mientras tanto, ${guias} con el promedio: lo real puede ser más.`}</>
       ) : viejos || d.pesos.publicaciones === 0 ? (
@@ -184,13 +184,13 @@ function TraerAhora({ onListo }: { onListo: () => void }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <button type="button" onClick={traer} disabled={estado === 'pidiendo' || estado === 'esperando'}
-        className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-0.5 text-xs font-medium text-amber-900 hover:bg-amber-100 disabled:opacity-60">
+        className="inline-flex items-center gap-1 rounded-md border border-atencion-linea-media bg-tarjeta px-2 py-0.5 text-xs font-medium text-atencion-texto-fuerte hover:bg-atencion-fondo-fuerte disabled:opacity-60">
         <span className={estado === 'esperando' || estado === 'pidiendo' ? 'inline-block animate-spin' : ''}>⟳</span>
         {estado === 'pidiendo' ? 'Pidiendo…' : estado === 'esperando' ? 'Trayendo pagos y pesos…' : estado === 'hecho' ? 'Traer otra vez' : 'Traer ahora'}
       </button>
-      {estado === 'esperando' && <span className="text-xs text-amber-800">tu computadora lo toma en un minuto; al terminar se recalcula solo</span>}
-      {estado === 'hecho' && !aviso && <span className="text-xs text-emerald-700">✓ Listo, recalculado</span>}
-      {aviso && <span className="text-xs text-red-700">{aviso}</span>}
+      {estado === 'esperando' && <span className="text-xs text-atencion-texto-medio">tu computadora lo toma en un minuto; al terminar se recalcula solo</span>}
+      {estado === 'hecho' && !aviso && <span className="text-xs text-bien-texto">✓ Listo, recalculado</span>}
+      {aviso && <span className="text-xs text-problema-texto">{aviso}</span>}
     </span>
   )
 }
@@ -198,17 +198,17 @@ function TraerAhora({ onListo }: { onListo: () => void }) {
 function TablaSinPeso({ lista }: { lista: (GuiaCosto & { cuenta?: string })[] }) {
   const conCuenta = lista.some(g => g.cuenta)
   return (
-    <div className="mt-2 overflow-x-auto rounded-lg border border-amber-200 bg-white text-xs text-neutral-700">
+    <div className="mt-2 overflow-x-auto rounded-lg border border-atencion-linea bg-tarjeta text-xs text-texto-medio">
       <table className="w-full">
-        <thead className="bg-neutral-50 text-left text-[11px] text-neutral-500">
+        <thead className="bg-suave text-left text-[11px] text-texto-tenue">
           <tr><th className="px-2 py-1 font-medium">Día</th>{conCuenta && <th className="px-2 py-1 font-medium">Cuenta</th>}<th className="px-2 py-1 font-medium">Producto</th><th className="px-2 py-1 font-medium">Venta</th><th className="px-2 py-1 font-medium">Guía</th></tr>
         </thead>
         <tbody>
           {lista.map(g => (
-            <tr key={`${g.cuenta ?? ''}-${g.guia}`} className="border-t border-neutral-100">
+            <tr key={`${g.cuenta ?? ''}-${g.guia}`} className="border-t border-linea-suave">
               <td className="whitespace-nowrap px-2 py-1">{g.dia.split('-').reverse().slice(0, 2).join('/')}</td>
               {conCuenta && <td className="px-2 py-1">{g.cuenta}</td>}
-              <td className="px-2 py-1">{g.productos ?? <span className="text-neutral-400">sin título</span>}</td>
+              <td className="px-2 py-1">{g.productos ?? <span className="text-texto-apagado">sin título</span>}</td>
               <td className="whitespace-nowrap px-2 py-1">{g.venta ?? '—'}</td>
               <td className="whitespace-nowrap px-2 py-1">{g.guia}</td>
             </tr>
@@ -268,53 +268,53 @@ export function CobrosEnvios() {
     const deEse = (meses ?? []).filter(m => m.startsWith(a))
     setMes(deEse.find(m => m < actual) ?? deEse[0] ?? null)
   }
-  const sel = 'mt-1 w-full rounded-lg border border-neutral-300 bg-white px-2 py-2 text-sm disabled:opacity-60'
+  const sel = 'mt-1 w-full rounded-lg border border-linea-control bg-tarjeta px-2 py-2 text-sm disabled:opacity-60'
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-neutral-500">Lo que MercadoEnvíos debía cobrarte por tus guías de cada mes (por el peso de cada publicación) contra lo que te facturó. ML factura los envíos de un mes en los primeros días del siguiente.</p>
+      <p className="text-sm text-texto-tenue">Lo que MercadoEnvíos debía cobrarte por tus guías de cada mes (por el peso de cada publicación) contra lo que te facturó. ML factura los envíos de un mes en los primeros días del siguiente.</p>
       {error && <Aviso>{error}</Aviso>}
       {meses === null && !error && <Cargando filas={2} />}
       {meses?.length === 0 && (
-        <div className="rounded-xl border border-neutral-200 bg-white px-4 py-8 text-center text-sm text-neutral-600 shadow-sm">
-          Todavía no hay guías para comparar. Este reporte sale de tus pagos de <b className="font-medium text-neutral-800">Pagos ME</b> y de las guías que subes en <b className="font-medium text-neutral-800">Despachos</b>: cuando tengas las de un mes, aparece aquí.
+        <div className="rounded-xl border border-linea bg-tarjeta px-4 py-8 text-center text-sm text-texto-suave shadow-sm">
+          Todavía no hay guías para comparar. Este reporte sale de tus pagos de <b className="font-medium text-texto">Pagos ME</b> y de las guías que subes en <b className="font-medium text-texto">Despachos</b>: cuando tengas las de un mes, aparece aquí.
         </div>
       )}
       {meses && meses.length > 0 && mes && (
-        <div className="rounded-xl border border-neutral-200 bg-white p-3 shadow-sm">
+        <div className="rounded-xl border border-linea bg-tarjeta p-3 shadow-sm">
           <div className={`grid gap-2 ${anios.length > 1 ? 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:max-w-md' : 'sm:max-w-xs'}`}>
             {anios.length > 1 && (
-              <label className="block"><span className="block text-xs text-neutral-500">Año</span>
+              <label className="block"><span className="block text-xs text-texto-tenue">Año</span>
                 <select value={anio} onChange={e => elegirAnio(e.target.value)} disabled={cargando} className={sel}>
                   {anios.map(a => <option key={a} value={a}>{a}{a === actual.slice(0, 4) ? ' (este año)' : ''}</option>)}
                 </select></label>
             )}
-            <label className="block"><span className="block text-xs text-neutral-500">Mes</span>
+            <label className="block"><span className="block text-xs text-texto-tenue">Mes</span>
               <select value={mes} onChange={e => setMes(e.target.value)} disabled={cargando} className={sel}>
                 {delAnio.map(m => <option key={m} value={m}>{mayus(MESES[Number(m.slice(5, 7)) - 1])}{m === actual ? ' (en curso)' : ''}</option>)}
               </select></label>
           </div>
-          <p className="mt-2 text-[11px] text-neutral-500">Solo salen los meses con guías en Despachos o en Pagos ME.</p>
+          <p className="mt-2 text-[11px] text-texto-tenue">Solo salen los meses con guías en Despachos o en Pagos ME.</p>
         </div>
       )}
       {mes && cargando && (
         <div className="space-y-1.5">
-          <p className="text-xs text-neutral-500">Consultando {nombreMes(mes)} a MercadoLibre…</p>
+          <p className="text-xs text-texto-tenue">Consultando {nombreMes(mes)} a MercadoLibre…</p>
           <Cargando filas={3} />
         </div>
       )}
       {d && !cargando && (d.cuentas.length === 0
-        ? <div className="rounded-xl border border-neutral-200 bg-white px-4 py-8 text-center text-sm text-neutral-600 shadow-sm">Sin guías ni cobros de envíos en {nombreMes(d.mes)}.</div>
+        ? <div className="rounded-xl border border-linea bg-tarjeta px-4 py-8 text-center text-sm text-texto-suave shadow-sm">Sin guías ni cobros de envíos en {nombreMes(d.mes)}.</div>
         : (
           <div className="space-y-3">
-            <p className="text-xs text-neutral-500">{mayus(nombreMes(d.mes))}{d.enCurso ? ' · en curso' : ''}{d.bcv ? (d.cuentas.some(c => c.tasaFactura) ? ' · en bolívares, a la tasa BCV del día en que facturó MercadoLibre' : ' · en bolívares, estimado con la tasa BCV de cada día (MercadoLibre usa la del día en que factura)') : ''}</p>
+            <p className="text-xs text-texto-tenue">{mayus(nombreMes(d.mes))}{d.enCurso ? ' · en curso' : ''}{d.bcv ? (d.cuentas.some(c => c.tasaFactura) ? ' · en bolívares, a la tasa BCV del día en que facturó MercadoLibre' : ' · en bolívares, estimado con la tasa BCV de cada día (MercadoLibre usa la del día en que factura)') : ''}</p>
             {d.enCurso && (
-              <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
+              <p className="rounded-lg border border-info-linea bg-info-fondo px-3 py-2 text-sm text-info-texto-fuerte">
                 El mes todavía no termina: aquí va lo que llevas. MercadoLibre lo factura en los primeros días de {nombreMes(mesSiguiente(d.mes))}.
               </p>
             )}
             {!d.enCurso && !d.bcv && (
-              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <p className="rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-sm text-atencion-texto-fuerte">
                 No hay tasa BCV guardada de {nombreMes(d.mes)}: lo facturado sale solo en bolívares, sin la diferencia en dólares.
               </p>
             )}
@@ -352,12 +352,12 @@ function motivosDe(k: Conciliacion, especialesN: number): Motivo[] {
   return m.sort((a, b) => (a.rojo ? 1 : 0) - (b.rojo ? 1 : 0) || Math.abs(b.v) - Math.abs(a.v))
 }
 
-function Numero({ t, v, sub, cls = 'text-neutral-900' }: { t: string; v: string; sub?: string; cls?: string }) {
+function Numero({ t, v, sub, cls = 'text-texto-fuerte' }: { t: string; v: string; sub?: string; cls?: string }) {
   return (
-    <div className="min-w-0 rounded-lg bg-neutral-50 px-2.5 py-2 sm:px-3 sm:py-2.5">
-      <div className="truncate text-[11px] text-neutral-500 sm:text-xs">{t}</div>
+    <div className="min-w-0 rounded-lg bg-suave px-2.5 py-2 sm:px-3 sm:py-2.5">
+      <div className="truncate text-[11px] text-texto-tenue sm:text-xs">{t}</div>
       <div className={`num truncate text-base font-semibold sm:text-2xl ${cls}`}>{v}</div>
-      {sub && <div className="truncate text-[11px] text-neutral-500">{sub}</div>}
+      {sub && <div className="truncate text-[11px] text-texto-tenue">{sub}</div>}
     </div>
   )
 }
@@ -375,7 +375,7 @@ function Reintentar({ esperar, onReintentar }: { esperar: boolean; onReintentar:
   }, [faltan, pedido, onReintentar])
   return (
     <button type="button" onClick={() => { if (faltan <= 0) onReintentar(); else setPedido(true) }}
-      className="font-medium text-sky-700 underline underline-offset-2 hover:text-sky-900">
+      className="font-medium text-info-texto underline underline-offset-2 hover:text-info-texto-fuerte">
       {faltan > 0 ? `Reintentar en ${faltan} s` : 'Reintentar'}
     </button>
   )
@@ -401,24 +401,24 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
   const normal = dif != null && (Math.abs(dif) < 1 || (pct != null && Math.abs(pct) <= MARGEN_NORMAL_PCT))
   // 08-12 (el dueño): si la factura no se pudo leer (p. ej. ML pidió esperar un minuto) no es «Aún no factura».
   const fallo = !!c.error && cobro == null && !d.enCurso
-  const estado: { t: string; cls: string } = fallo ? { t: 'No se pudo leer la factura', cls: 'bg-red-50 text-red-700' }
+  const estado: { t: string; cls: string } = fallo ? { t: 'No se pudo leer la factura', cls: 'bg-problema-fondo text-problema-texto' }
     : dif == null
-    ? { t: d.enCurso ? 'En curso' : 'Aún no factura', cls: 'bg-neutral-100 text-neutral-700' }
-    : sinExpl ? { t: 'Revisar', cls: 'bg-red-50 text-red-700' }
-    : normal ? { t: '✓ Todo en orden', cls: 'bg-emerald-50 text-emerald-800' }
-    : dif > 0 ? { t: 'Revisar', cls: 'bg-amber-50 text-amber-800' }
-    : { t: 'A tu favor', cls: 'bg-emerald-50 text-emerald-800' }
+    ? { t: d.enCurso ? 'En curso' : 'Aún no factura', cls: 'bg-relleno text-texto-medio' }
+    : sinExpl ? { t: 'Revisar', cls: 'bg-problema-fondo text-problema-texto' }
+    : normal ? { t: '✓ Todo en orden', cls: 'bg-bien-fondo text-bien-texto-medio' }
+    : dif > 0 ? { t: 'Revisar', cls: 'bg-atencion-fondo text-atencion-texto-medio' }
+    : { t: 'A tu favor', cls: 'bg-bien-fondo text-bien-texto-medio' }
   const fechaFact = k?.factura?.fecha ?? c.fechaFactura
   const verLista = (id: string) => setLista(x => x === id ? null : id)
-  const link = 'inline-flex items-center gap-1 text-xs font-medium text-sky-700 hover:underline'
+  const link = 'inline-flex items-center gap-1 text-xs font-medium text-info-texto hover:underline'
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-linea bg-tarjeta p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 text-sm font-semibold text-neutral-800">{c.cuenta} <span className="font-normal text-neutral-500">· {nombreMes(d.mes).split(' ')[0]}</span></div>
+        <div className="min-w-0 text-sm font-semibold text-texto">{c.cuenta} <span className="font-normal text-texto-tenue">· {nombreMes(d.mes).split(' ')[0]}</span></div>
         <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-medium ${estado.cls}`}>{estado.t}</span>
       </div>
       {c.cobertura !== 'ok' && (
-        <p className="mt-1 text-xs text-amber-700">Faltan los días {c.faltan.join(', ')}: las guías de esos días que no subiste a Despachos no están contadas.</p>
+        <p className="mt-1 text-xs text-atencion-texto">Faltan los días {c.faltan.join(', ')}: las guías de esos días que no subiste a Despachos no están contadas.</p>
       )}
       <div className="mt-3 grid grid-cols-3 gap-2">
         <Numero t={d.enCurso ? 'Llevas para pagar' : 'Debías pagar'} v={usd(debia, 2)} sub={`${n(c.envios)} ${c.envios === 1 ? 'guía' : 'guías'}`} />
@@ -426,20 +426,20 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
           sub={cobro == null ? (d.enCurso ? 'Mes en curso' : fallo ? 'No se pudo leer' : 'Aún no factura') : fechaFact ? `Factura del ${ddmm(fechaFact)}` : pt ? 'Según MercadoEnvíos' : undefined} />
         <Numero t="Diferencia" v={dif == null ? '—' : signo(dif)}
           sub={pct == null ? undefined : `${Math.abs(pct).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % · ${normal ? 'normal' : 'revisar'}`}
-          cls={dif == null ? 'text-neutral-400' : sinExpl || (!normal && dif > 0) ? 'text-red-600' : 'text-neutral-900'} />
+          cls={dif == null ? 'text-texto-apagado' : sinExpl || (!normal && dif > 0) ? 'text-problema-texto-suave' : 'text-texto-fuerte'} />
       </div>
       {motivos.length > 0 && dif != null && Math.abs(dif) >= 0.005 && (
         <div className="mt-3">
-          <div className="text-xs text-neutral-500">Por qué</div>
-          <ul className="mt-1 divide-y divide-neutral-100 text-sm">
+          <div className="text-xs text-texto-tenue">Por qué</div>
+          <ul className="mt-1 divide-y divide-linea-suave text-sm">
             {motivos.map(m => (
               <li key={m.id}>
                 <button type="button" onClick={() => verLista(m.id)} disabled={m.id === 'sin'} aria-expanded={lista === m.id}
-                  className="flex w-full items-center justify-between gap-3 py-1.5 text-left hover:bg-neutral-50 disabled:hover:bg-transparent">
-                  <span className={`min-w-0 ${m.rojo ? 'font-medium text-red-700' : 'text-neutral-800'}`}>
-                    {m.t}{m.id !== 'sin' && <span className="ml-1.5 text-xs text-sky-700">{lista === m.id ? 'ocultar' : 'ver'}</span>}
+                  className="flex w-full items-center justify-between gap-3 py-1.5 text-left hover:bg-suave disabled:hover:bg-transparent">
+                  <span className={`min-w-0 ${m.rojo ? 'font-medium text-problema-texto' : 'text-texto'}`}>
+                    {m.t}{m.id !== 'sin' && <span className="ml-1.5 text-xs text-info-texto">{lista === m.id ? 'ocultar' : 'ver'}</span>}
                   </span>
-                  <span className={`num shrink-0 ${m.rojo ? 'font-medium text-red-700' : 'text-neutral-900'}`}>{signo(m.v)}</span>
+                  <span className={`num shrink-0 ${m.rojo ? 'font-medium text-problema-texto' : 'text-texto-fuerte'}`}>{signo(m.v)}</span>
                 </button>
                 {lista === m.id && k && <ListaMotivo id={m.id} k={k} pt={pt} />}
               </li>
@@ -448,7 +448,7 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
         </div>
       )}
       {dif != null && (
-        <p className={`mt-2 text-xs ${sinExpl ? 'text-red-700' : normal || dif < 0 ? 'text-emerald-800' : 'text-amber-800'}`}>
+        <p className={`mt-2 text-xs ${sinExpl ? 'text-problema-texto' : normal || dif < 0 ? 'text-bien-texto-medio' : 'text-atencion-texto-medio'}`}>
           {sinExpl ? `Hay ${usd(Math.abs(k!.sinExplicar), 2)} que no se explican: mira el detalle.`
             : normal ? (Math.abs(dif) < 0.005 ? '✓ Te cobraron exacto lo que debías.' : `✓ No vale la pena revisar: la diferencia es ${Math.abs(dif) < 1 ? 'de menos de $1' : 'menor al 2 %'}.`)
             : dif > 0 ? (k && deMasN > 0
@@ -458,11 +458,11 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
         </p>
       )}
       {lista === 'demas' && k && <ListaMotivo id="demas" k={k} pt={pt} />}
-      {dif == null && !d.enCurso && !fallo && <p className="mt-2 text-xs text-neutral-600">MercadoLibre factura los envíos en los primeros días de {nombreMes(mesSiguiente(d.mes))}.</p>}
-      {c.error && <p className="mt-2 break-words text-xs text-red-600">No se pudo leer la factura de MercadoLibre: {c.error}.{' '}
+      {dif == null && !d.enCurso && !fallo && <p className="mt-2 text-xs text-texto-suave">MercadoLibre factura los envíos en los primeros días de {nombreMes(mesSiguiente(d.mes))}.</p>}
+      {c.error && <p className="mt-2 break-words text-xs text-problema-texto-suave">No se pudo leer la factura de MercadoLibre: {c.error}.{' '}
         <Reintentar esperar={/minuto/i.test(c.error)} onReintentar={onCambio} /></p>}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-neutral-100 pt-2.5">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-linea-suave pt-2.5">
         <button type="button" onClick={() => setDetalle(v => !v)} aria-expanded={detalle} className={link}>
           <svg className={`h-3.5 w-3.5 transition-transform ${detalle ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M5.22 8.22a.75.75 0 011.06 0L10 11.94l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 9.28a.75.75 0 010-1.06z" clipRule="evenodd" /></svg>
           {detalle ? 'Ocultar detalle' : 'Ver detalle'}
@@ -477,26 +477,26 @@ function TarjetaCuenta({ c, d, onCambio }: { c: EnviosCuenta; d: DatosEnvios; on
       </div>
       {descargar && <Descargas c={c} mes={d.mes} conciliacion={k} />}
       {detalle && (
-        <div className="mt-2 space-y-1 border-t border-neutral-100 pt-2">
-          {c.cobertura === 'ok' && <p className="text-xs text-emerald-700">✓ Están todas tus ventas {d.enCurso ? 'de lo que va del mes' : `de ${nombreMes(d.mes)}`} (Pagos ME y Despachos)</p>}
-          <p className="text-xs text-neutral-600">
-            <b className="font-medium text-neutral-800">Debías pagar: {usd(debia, 2)}</b>{c.calculadoBs != null && ` (${bsTxt(c.calculadoBs)}${c.tasaFactura ? ` a ${tasaTxt(c.tasaFactura)}` : ''})`}
-            {c.sinPeso > 0 && <> · <span className="text-amber-700">{c.sinPeso === 1 ? '1 guía estimada' : `${n(c.sinPeso)} guías estimadas`} con el promedio</span> — <button type="button" onClick={() => setVerSinPeso(v => !v)} className="font-medium text-amber-800 underline">{verSinPeso ? 'Ocultar' : 'Ver cuáles'}</button></>}
+        <div className="mt-2 space-y-1 border-t border-linea-suave pt-2">
+          {c.cobertura === 'ok' && <p className="text-xs text-bien-texto">✓ Están todas tus ventas {d.enCurso ? 'de lo que va del mes' : `de ${nombreMes(d.mes)}`} (Pagos ME y Despachos)</p>}
+          <p className="text-xs text-texto-suave">
+            <b className="font-medium text-texto">Debías pagar: {usd(debia, 2)}</b>{c.calculadoBs != null && ` (${bsTxt(c.calculadoBs)}${c.tasaFactura ? ` a ${tasaTxt(c.tasaFactura)}` : ''})`}
+            {c.sinPeso > 0 && <> · <span className="text-atencion-texto">{c.sinPeso === 1 ? '1 guía estimada' : `${n(c.sinPeso)} guías estimadas`} con el promedio</span> — <button type="button" onClick={() => setVerSinPeso(v => !v)} className="font-medium text-atencion-texto-medio underline">{verSinPeso ? 'Ocultar' : 'Ver cuáles'}</button></>}
             {pt && <> · MercadoEnvíos: {usd(pt.cargos ?? 0, 2)} de envíos{(pt.especiales ?? 0) > 0 && <> + {usd(pt.especiales!, 2)} de cargos especiales</>}{pt.envios != null && ` (${n(pt.envios)} envíos)`}</>}
           </p>
           {verSinPeso && <TablaSinPeso lista={c.guias.filter(g => g.sinPeso)} />}
           {pt && <ResumenPortal pt={pt} c={c} />}
           {c.concilia && <ConciliacionCuenta c={c} />}
           {pt && !c.concilia && c.explica && dif != null && Math.abs(dif) >= 0.01 && <ExplicaDiferencia e={c.explica} />}
-          {c.sinTasa > 0 && <p className="mt-2 text-xs text-amber-700">{c.sinTasa} {c.sinTasa === 1 ? 'guía no tiene' : 'guías no tienen'} tasa BCV guardada de su día: se usó la de fin de mes.</p>}
+          {c.sinTasa > 0 && <p className="mt-2 text-xs text-atencion-texto">{c.sinTasa} {c.sinTasa === 1 ? 'guía no tiene' : 'guías no tienen'} tasa BCV guardada de su día: se usó la de fin de mes.</p>}
           {c.soloPagos > 0 && (
-            <p className="mt-2 text-xs text-neutral-600">
-              <b className="font-medium text-neutral-800">{n(c.soloPagos)} {c.soloPagos === 1 ? 'guía no pasó' : 'guías no pasaron'} por Despachos</b>: {c.soloPagos === 1 ? 'se cuenta' : 'se cuentan'} igual porque {c.soloPagos === 1 ? 'la trajo' : 'las trajo'} Pagos ME. Si despachas por Despachos, revisa {c.soloPagos === 1 ? 'esa venta' : 'esas ventas'}.
+            <p className="mt-2 text-xs text-texto-suave">
+              <b className="font-medium text-texto">{n(c.soloPagos)} {c.soloPagos === 1 ? 'guía no pasó' : 'guías no pasaron'} por Despachos</b>: {c.soloPagos === 1 ? 'se cuenta' : 'se cuentan'} igual porque {c.soloPagos === 1 ? 'la trajo' : 'las trajo'} Pagos ME. Si despachas por Despachos, revisa {c.soloPagos === 1 ? 'esa venta' : 'esas ventas'}.
             </p>
           )}
           {pt && c.facturadoBs != null && !c.concilia?.factura && <FacturaVsPortal c={c} pt={pt} />}
           {!pt && c.otros.length > 0 && <OtrosCargos c={c} mes={d.mes} />}
-          {c.miPaginaBs > 0 && <p className="mt-2 text-xs text-neutral-600">Mi página (aparte de los envíos): {bsTxt(c.miPaginaBs)}{c.miPaginaUsd != null && ` (≈ ${usd(c.miPaginaUsd, 2)})`}</p>}
+          {c.miPaginaBs > 0 && <p className="mt-2 text-xs text-texto-suave">Mi página (aparte de los envíos): {bsTxt(c.miPaginaBs)}{c.miPaginaUsd != null && ` (≈ ${usd(c.miPaginaUsd, 2)})`}</p>}
           {pt ? <CargosPortal pt={pt} /> : !d.enCurso && <CargosPendientes mes={d.mes} onListo={onCambio} />}
           {c.guias.length > 0 && <GuiasCuenta c={c} />}
           <TablaEnvios tabla={d.tabla} columna={c.columna} cuenta={c.cuenta} mes={d.mes} editar={!!d.editarTabla} onGuardada={onCambio} />
@@ -547,21 +547,21 @@ function CierreMes({ c, mes, editar, onCambio }: { c: EnviosCuenta; mes: string;
   }
   if (!c.cierre && (!editar || !puedeCerrar)) return null
   return (
-    <span className="inline-flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+    <span className="inline-flex flex-wrap items-center gap-2 text-xs text-texto-tenue">
       {c.cierre && <span title={`Cerrado el ${fechaHora(c.cierre.cerradoAt)}${c.cierre.cerradoPor ? ` por ${c.cierre.cerradoPor}` : ''}: los números quedan fijos`}>🔒 Cerrado el {ddmm(c.cierre.cerradoAt.slice(0, 10))}</span>}
       {editar && !confirmar && (
-        <button type="button" onClick={() => setConfirmar(true)} className="font-medium text-neutral-600 hover:underline">{c.cierre ? 'Reabrir' : 'Cerrar mes'}</button>
+        <button type="button" onClick={() => setConfirmar(true)} className="font-medium text-texto-suave hover:underline">{c.cierre ? 'Reabrir' : 'Cerrar mes'}</button>
       )}
       {confirmar && (
         <>
-          <span className="text-neutral-700">{que === 'cerrar' ? 'Los números quedan fijos aunque vuelvas a traer.' : 'El cierre queda en el historial.'}</span>
-          <button type="button" onClick={ejecutar} disabled={guardando} className="rounded-md bg-neutral-900 px-2.5 py-1 font-medium text-white hover:bg-neutral-700 disabled:opacity-60">
+          <span className="text-texto-medio">{que === 'cerrar' ? 'Los números quedan fijos aunque vuelvas a traer.' : 'El cierre queda en el historial.'}</span>
+          <button type="button" onClick={ejecutar} disabled={guardando} className="rounded-md bg-principal px-2.5 py-1 font-medium text-sobre-principal hover:bg-principal-hover disabled:opacity-60">
             {guardando ? 'Guardando…' : que === 'cerrar' ? 'Sí, cerrar' : 'Sí, reabrir'}
           </button>
           <button type="button" onClick={() => setConfirmar(false)} disabled={guardando} className="hover:underline">Cancelar</button>
         </>
       )}
-      {msg && <span className="basis-full text-red-600">{msg}</span>}
+      {msg && <span className="basis-full text-problema-texto-suave">{msg}</span>}
     </span>
   )
 }
@@ -574,13 +574,13 @@ const signo = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${usd(Math.abs(
 function FacturaVsPortal({ c, pt }: { c: EnviosCuenta; pt: PortalCargos }) {
   const coincide = c.facturadoUsd != null && pt.cargos != null && Math.abs(c.facturadoUsd - pt.cargos) <= Math.max(0.5, pt.cargos * 0.002)
   return (
-    <p className="mt-2 text-xs text-neutral-600">
+    <p className="mt-2 text-xs text-texto-suave">
       Factura de MercadoLibre (Cargo especial de envíos{c.fechaFactura ? `, ${ddmm(c.fechaFactura)}` : ''}): {bsTxt(c.facturadoBs!)}
       {c.facturadoUsd != null && c.tasaFactura != null && <> = {usd(c.facturadoUsd, 2)} a la tasa BCV del día en que facturó ({tasaTxt(c.tasaFactura)})</>}
       {c.facturadoUsd != null && pt.cargos != null && (coincide
-        ? <span className="text-emerald-700"> · ✓ coincide con los Cargos por envíos de MercadoEnvíos ({usd(pt.cargos, 2)})</span>
-        : <span className="text-amber-700"> · no coincide con los Cargos por envíos de MercadoEnvíos ({usd(pt.cargos, 2)}, diferencia {signo(c.facturadoUsd - pt.cargos)})</span>)}.
-      {(pt.especiales ?? 0) > 0 && <span className="block text-[11px] text-neutral-500">Los cargos especiales ({usd(pt.especiales!, 2)}) vienen en otra línea de la factura.</span>}
+        ? <span className="text-bien-texto"> · ✓ coincide con los Cargos por envíos de MercadoEnvíos ({usd(pt.cargos, 2)})</span>
+        : <span className="text-atencion-texto"> · no coincide con los Cargos por envíos de MercadoEnvíos ({usd(pt.cargos, 2)}, diferencia {signo(c.facturadoUsd - pt.cargos)})</span>)}.
+      {(pt.especiales ?? 0) > 0 && <span className="block text-[11px] text-texto-tenue">Los cargos especiales ({usd(pt.especiales!, 2)}) vienen en otra línea de la factura.</span>}
     </p>
   )
 }
@@ -596,7 +596,7 @@ function ExplicaDiferencia({ e }: { e: NonNullable<EnviosCuenta['explica']> }) {
   if (Math.abs(e.pesos) >= 0.01) partes.push(<span key="pe"><b className="font-medium">{signo(e.pesos)}</b> por pesos o montos distintos en las que sí cobró</span>)
   if (!partes.length) return null
   return (
-    <p className="mt-1 text-xs text-neutral-700">
+    <p className="mt-1 text-xs text-texto-medio">
       De dónde sale la diferencia: {partes.map((p, i) => <span key={i}>{i > 0 && ' · '}{p}</span>)}.
     </p>
   )
@@ -644,30 +644,30 @@ function ConciliacionCuenta({ c }: { c: EnviosCuenta }) {
   const cambios = c.cierre ? lineasConcilia(vivo).map(l => ({ l, antes: lineasConcilia(k).find(x => x.id === l.id)?.v ?? 0 }))
     .filter(x => Math.abs(x.l.v - x.antes) >= 0.005) : []
   return (
-    <div className={`mt-2 rounded-lg border px-3 py-2 ${cuadra && ef !== 'mal' ? 'border-emerald-200 bg-emerald-50/60' : 'border-red-200 bg-red-50'}`}>
+    <div className={`mt-2 rounded-lg border px-3 py-2 ${cuadra && ef !== 'mal' ? 'border-bien-linea bg-bien-fondo/60' : 'border-problema-linea bg-problema-fondo'}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 text-xs text-neutral-800">
-          {c.cierre && <span className="mr-1.5 inline-block rounded bg-neutral-800 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Cerrado</span>}
+        <div className="min-w-0 text-xs text-texto">
+          {c.cierre && <span className="mr-1.5 inline-block rounded bg-principal-fuerte px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sobre-principal">Cerrado</span>}
           {cuadra
-            ? <b className="font-semibold text-emerald-800">✓ Cuadra al centavo</b>
-            : <b className="font-semibold text-red-700">No cuadra: {signo(k.sinExplicar)} sin explicar</b>}
+            ? <b className="font-semibold text-bien-texto-medio">✓ Cuadra al centavo</b>
+            : <b className="font-semibold text-problema-texto">No cuadra: {signo(k.sinExplicar)} sin explicar</b>}
           {f && f.tasaBcv != null && f.esperadoBs != null && (
             <span className="block sm:inline"> · Factura ML {bsTxt(f.bs)} = portal {usd(k.portalEnviosUsd, 2)} × BCV {tasa4(f.tasaBcv)}
-              {ef === 'ok' && <span className="text-emerald-800"> ✓ al bolívar</span>}
-              {ef === 'tasa' && <span className="text-emerald-800"> ✓ (ML usó {tasa4(f.tasaML!)}: {f.difBs! > 0 ? '+' : '−'}{bsTxt(Math.abs(f.difBs!))} por la tasa)</span>}
-              {ef === 'mal' && <span className="font-semibold text-red-700"> · no cierra: {f.difBs! > 0 ? '+' : '−'}{bsTxt(Math.abs(f.difBs!))}</span>}
+              {ef === 'ok' && <span className="text-bien-texto-medio"> ✓ al bolívar</span>}
+              {ef === 'tasa' && <span className="text-bien-texto-medio"> ✓ (ML usó {tasa4(f.tasaML!)}: {f.difBs! > 0 ? '+' : '−'}{bsTxt(Math.abs(f.difBs!))} por la tasa)</span>}
+              {ef === 'mal' && <span className="font-semibold text-problema-texto"> · no cierra: {f.difBs! > 0 ? '+' : '−'}{bsTxt(Math.abs(f.difBs!))}</span>}
             </span>
           )}
-          {f && !f.exacta && <span className="block text-[11px] text-amber-800">No hay tasa BCV con decimales de ese día: se usó la redondeada ({tasa4(f.tasaBcv ?? 0)}).</span>}
-          {!f && <span className="block text-[11px] text-neutral-600">MercadoLibre todavía no facturó este mes: falta comparar la factura.</span>}
+          {f && !f.exacta && <span className="block text-[11px] text-atencion-texto-medio">No hay tasa BCV con decimales de ese día: se usó la redondeada ({tasa4(f.tasaBcv ?? 0)}).</span>}
+          {!f && <span className="block text-[11px] text-texto-suave">MercadoLibre todavía no facturó este mes: falta comparar la factura.</span>}
         </div>
-        <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-neutral-500">Para el contador</span>
+        <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-texto-tenue">Para el contador</span>
       </div>
       {c.cierre && (
-        <p className="mt-1 text-[11px] text-neutral-600">Mes cerrado el {fechaHora(c.cierre.cerradoAt)}{c.cierre.cerradoPor ? ` por ${c.cierre.cerradoPor}` : ''}: estos números quedan fijos aunque se vuelva a traer.</p>
+        <p className="mt-1 text-[11px] text-texto-suave">Mes cerrado el {fechaHora(c.cierre.cerradoAt)}{c.cierre.cerradoPor ? ` por ${c.cierre.cerradoPor}` : ''}: estos números quedan fijos aunque se vuelva a traer.</p>
       )}
       {cambios.length > 0 && (
-        <p className="mt-1 text-[11px] font-medium text-amber-800">
+        <p className="mt-1 text-[11px] font-medium text-atencion-texto-medio">
           Cambió después del cierre: {cambios.map(x => `${x.l.t.replace(/^[−±+] /, '')} ${signo(x.l.v - x.antes)}`).join(' · ')}. Si corresponde, reabre el mes y vuelve a cerrarlo.
         </p>
       )}
@@ -678,24 +678,24 @@ function ConciliacionCuenta({ c }: { c: EnviosCuenta }) {
               {lineasConcilia(k).map(l => {
                 const tieneDetalle = (l.id === 'nocobradas' && k.noCobradas.length) || (l.id === 'distintas' && k.distintas.length) || (l.id === 'faltan' && k.faltan.length) || (l.id === 'especiales' && k.enEspeciales?.length)
                 return (
-                  <tr key={l.id} className={l.total ? 'border-t border-neutral-300 font-semibold' : ''}>
-                    <td className="py-1 pr-2 text-neutral-800">
+                  <tr key={l.id} className={l.total ? 'border-t border-linea-control font-semibold' : ''}>
+                    <td className="py-1 pr-2 text-texto">
                       {l.t}
-                      {tieneDetalle ? <button type="button" onClick={() => setDetalle(x => x === l.id ? null : l.id)} className="ml-1.5 text-sky-700 hover:underline">{detalle === l.id ? 'ocultar' : 'ver guías'}</button> : null}
+                      {tieneDetalle ? <button type="button" onClick={() => setDetalle(x => x === l.id ? null : l.id)} className="ml-1.5 text-info-texto hover:underline">{detalle === l.id ? 'ocultar' : 'ver guías'}</button> : null}
                     </td>
-                    <td className={`num py-1 text-right ${l.id === 'sin' ? (cuadra ? 'text-emerald-700' : 'text-red-700') : 'text-neutral-900'}`}>
+                    <td className={`num py-1 text-right ${l.id === 'sin' ? (cuadra ? 'text-bien-texto' : 'text-problema-texto') : 'text-texto-fuerte'}`}>
                       {l.id === 'nuestro' || l.id === 'portal' || l.id === 'detalle' ? usd(l.v, 2) : signo(l.v)}{l.id === 'sin' && cuadra ? ' ✓' : ''}
                     </td>
                   </tr>
                 )
               })}
               {k.especiales >= 0.01 && (
-                <tr className="text-neutral-500"><td className="py-1 pr-2">Aparte: cargos especiales (otra línea de la factura)</td><td className="num py-1 text-right">{usd(k.especiales, 2)}</td></tr>
+                <tr className="text-texto-tenue"><td className="py-1 pr-2">Aparte: cargos especiales (otra línea de la factura)</td><td className="num py-1 text-right">{usd(k.especiales, 2)}</td></tr>
               )}
             </tbody>
           </table>
           {Math.abs(k.portalEnviosUsd - k.portalDetalleUsd) >= 0.05 && (
-            <p className="text-[11px] font-medium text-red-700">El total de Cargos por envíos del portal ({usd(k.portalEnviosUsd, 2)}) se separa más que un redondeo de la suma de su detalle guía por guía ({usd(k.portalDetalleUsd, 2)}).</p>
+            <p className="text-[11px] font-medium text-problema-texto">El total de Cargos por envíos del portal ({usd(k.portalEnviosUsd, 2)}) se separa más que un redondeo de la suma de su detalle guía por guía ({usd(k.portalDetalleUsd, 2)}).</p>
           )}
           {detalle === 'especiales' && (
             <DetalleTabla cab={['Día', 'Guía', 'Orden', 'Tuyo', 'Cargo especial de ML']}
@@ -723,14 +723,14 @@ function ConciliacionCuenta({ c }: { c: EnviosCuenta }) {
 
 function DetalleTabla({ cab, filas, nota }: { cab: string[]; filas: (string | number)[][]; nota?: string }) {
   return (
-    <div className="max-h-72 overflow-auto rounded-lg border border-neutral-200 bg-white">
+    <div className="max-h-72 overflow-auto rounded-lg border border-linea bg-tarjeta">
       <table className="w-full text-xs">
-        <thead className="sticky top-0 bg-neutral-50 text-left text-neutral-500"><tr>{cab.map(h => <th key={h} className="px-2 py-1.5 font-medium">{h}</th>)}</tr></thead>
-        <tbody className="divide-y divide-neutral-100">
-          {filas.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className="num whitespace-nowrap px-2 py-1 text-neutral-800">{v}</td>)}</tr>)}
+        <thead className="sticky top-0 bg-suave text-left text-texto-tenue"><tr>{cab.map(h => <th key={h} className="px-2 py-1.5 font-medium">{h}</th>)}</tr></thead>
+        <tbody className="divide-y divide-linea-suave">
+          {filas.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className="num whitespace-nowrap px-2 py-1 text-texto">{v}</td>)}</tr>)}
         </tbody>
       </table>
-      {nota && <p className="border-t border-neutral-100 px-2 py-1.5 text-[11px] text-neutral-500">{nota}</p>}
+      {nota && <p className="border-t border-linea-suave px-2 py-1.5 text-[11px] text-texto-tenue">{nota}</p>}
     </div>
   )
 }
@@ -770,8 +770,8 @@ const ESTADO_TXT: Record<PortalFila['estado'], string> = {
   igual: 'Igual', peso: 'Otro peso', monto: 'Otro monto', estimada: 'Sin peso aquí', falta: 'No está aquí',
 }
 const ESTADO_CLS: Record<PortalFila['estado'], string> = {
-  igual: 'bg-emerald-50 text-emerald-800', peso: 'bg-amber-50 text-amber-800', monto: 'bg-amber-50 text-amber-800',
-  estimada: 'bg-neutral-100 text-neutral-700', falta: 'bg-red-50 text-red-700',
+  igual: 'bg-bien-fondo text-bien-texto-medio', peso: 'bg-atencion-fondo text-atencion-texto-medio', monto: 'bg-atencion-fondo text-atencion-texto-medio',
+  estimada: 'bg-relleno text-texto-medio', falta: 'bg-problema-fondo text-problema-texto',
 }
 
 /** 04-12: en una línea, cuánto coincide lo nuestro con los Cargos del portal y qué conviene revisar. */
@@ -781,16 +781,16 @@ function ResumenPortal({ pt, c }: { pt: PortalCargos; c: EnviosCuenta }) {
   const iguales = cuenta('igual'), distintas = cuenta('peso') + cuenta('monto'), faltan = cuenta('falta'), est = cuenta('estimada')
   const todo = !distintas && !faltan && !est && !pt.noCobradas.length
   return (
-    <p className={`mt-2 text-xs ${todo ? 'text-emerald-800' : 'text-neutral-700'}`}>
+    <p className={`mt-2 text-xs ${todo ? 'text-bien-texto-medio' : 'text-texto-medio'}`}>
       {todo ? '✓ Todas las guías coinciden con lo que cobra MercadoEnvíos.' : (
         <>Comparado con MercadoEnvíos, guía por guía: <b className="font-medium">{n(iguales)} iguales</b>
-          {distintas > 0 && <> · <b className="font-medium text-amber-800">{n(distintas)} con otro peso o monto</b></>}
+          {distintas > 0 && <> · <b className="font-medium text-atencion-texto-medio">{n(distintas)} con otro peso o monto</b></>}
           {est > 0 && <> · {n(est)} sin peso aquí</>}
-          {faltan > 0 && <> · <b className="font-medium text-red-700">{n(faltan)} {faltan === 1 ? 'cobrada que no está' : 'cobradas que no están'} en Despachos ni Pagos ME</b></>}
-          {pt.noCobradas.length > 0 && <> · <b className="font-medium text-red-700">{n(pt.noCobradas.length)} de las tuyas que ML no cobró</b></>}.
+          {faltan > 0 && <> · <b className="font-medium text-problema-texto">{n(faltan)} {faltan === 1 ? 'cobrada que no está' : 'cobradas que no están'} en Despachos ni Pagos ME</b></>}
+          {pt.noCobradas.length > 0 && <> · <b className="font-medium text-problema-texto">{n(pt.noCobradas.length)} de las tuyas que ML no cobró</b></>}.
           {c.cobertura !== 'ok' && ' Faltan días en Pagos ME: por eso algunas ventas no están aquí.'}</>
       )}
-      <span className="block text-[11px] text-neutral-500">Cargos leídos del portal de MercadoEnvíos el {pt.leidoAt.slice(8, 10)}/{pt.leidoAt.slice(5, 7)} a las {pt.leidoAt.slice(11)}.</span>
+      <span className="block text-[11px] text-texto-tenue">Cargos leídos del portal de MercadoEnvíos el {pt.leidoAt.slice(8, 10)}/{pt.leidoAt.slice(5, 7)} a las {pt.leidoAt.slice(11)}.</span>
     </p>
   )
 }
@@ -807,50 +807,50 @@ function CargosPortal({ pt }: { pt: PortalCargos }) {
   const lista = vista === 'charge' ? (soloDistintas ? distintas : car) : esp
   const pesta = (k: typeof vista, t: string) => (
     <button type="button" onClick={() => setVista(k)} aria-pressed={vista === k}
-      className={`border-b-2 px-2 py-1.5 text-xs ${vista === k ? 'border-sky-600 font-medium text-sky-700' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>{t}</button>
+      className={`border-b-2 px-2 py-1.5 text-xs ${vista === k ? 'border-info-solido font-medium text-info-texto' : 'border-transparent text-texto-tenue hover:text-texto'}`}>{t}</button>
   )
   return (
-    <div className="mt-3 border-t border-neutral-100 pt-2">
-      <button type="button" onClick={() => setAbierta(a => !a)} aria-expanded={abierta} className="text-xs font-medium text-sky-700 hover:text-sky-900">
+    <div className="mt-3 border-t border-linea-suave pt-2">
+      <button type="button" onClick={() => setAbierta(a => !a)} aria-expanded={abierta} className="text-xs font-medium text-info-texto hover:text-info-texto-fuerte">
         {abierta ? 'Ocultar los cargos de MercadoEnvíos' : `Ver los cargos de MercadoEnvíos (${n(car.length)}${esp.length ? ` + ${n(esp.length)} especiales` : ''})`}
       </button>
       {abierta && (
         <div className="mt-2 space-y-2">
-          <div className="flex flex-wrap items-end gap-x-1 border-b border-neutral-200">
+          <div className="flex flex-wrap items-end gap-x-1 border-b border-linea">
             {pesta('charge', `Cargos por envíos (${n(car.length)})`)}
             {pesta('overweight', `Cargos especiales (${n(esp.length)})`)}
             {pesta('nocobradas', `Que ML no cobró (${n(pt.noCobradas.length)})`)}
           </div>
           {vista === 'charge' && distintas.length > 0 && (
-            <label className="flex items-center gap-1.5 text-xs text-neutral-600">
+            <label className="flex items-center gap-1.5 text-xs text-texto-suave">
               <input type="checkbox" checked={soloDistintas} onChange={e => setSoloDistintas(e.target.checked)} />
               Solo las que no coinciden ({n(distintas.length)})
             </label>
           )}
           {vista === 'nocobradas' ? (
-            pt.noCobradas.length === 0 ? <p className="text-xs text-neutral-500">MercadoEnvíos cobró todas tus guías de este mes.</p> : (
+            pt.noCobradas.length === 0 ? <p className="text-xs text-texto-tenue">MercadoEnvíos cobró todas tus guías de este mes.</p> : (
               <>
-                <p className="text-[11px] text-neutral-500">Guías tuyas del mes (Despachos o Pagos ME) que no están en los cargos de MercadoEnvíos: suelen ser «cobro a destino» de días que Pagos ME no leyó, ventas de otra cuenta o guías anuladas.</p>
-                <div className="max-h-96 overflow-auto rounded-lg border border-neutral-200">
+                <p className="text-[11px] text-texto-tenue">Guías tuyas del mes (Despachos o Pagos ME) que no están en los cargos de MercadoEnvíos: suelen ser «cobro a destino» de días que Pagos ME no leyó, ventas de otra cuenta o guías anuladas.</p>
+                <div className="max-h-96 overflow-auto rounded-lg border border-linea">
                   <table className="w-full text-xs">
-                    <thead className="sticky top-0 bg-neutral-50 text-neutral-500"><tr>
+                    <thead className="sticky top-0 bg-suave text-texto-tenue"><tr>
                       <th className="p-2 text-left font-normal">Día</th><th className="p-2 text-left font-normal">Guía</th><th className="p-2 text-left font-normal">Productos</th><th className="p-2 text-right font-normal">Según la tabla</th>
                     </tr></thead>
                     <tbody>{pt.noCobradas.map(g => (
-                      <tr key={g.guia} className="border-t border-neutral-100 align-top">
+                      <tr key={g.guia} className="border-t border-linea-suave align-top">
                         <td className="whitespace-nowrap p-2">{ddmm(g.fecha)}</td>
-                        <td className="whitespace-nowrap p-2">{g.guia}<span className="block text-neutral-400">{g.venta}</span></td>
-                        <td className="p-2 text-neutral-600">{g.productos ?? '—'}</td>
+                        <td className="whitespace-nowrap p-2">{g.guia}<span className="block text-texto-apagado">{g.venta}</span></td>
+                        <td className="p-2 text-texto-suave">{g.productos ?? '—'}</td>
                         <td className="whitespace-nowrap p-2 text-right tabular-nums">{usd(g.usd, 2)}</td>
                       </tr>))}</tbody>
                   </table>
                 </div>
               </>
             )
-          ) : lista.length === 0 ? <p className="text-xs text-neutral-500">{vista === 'overweight' ? 'Sin cargos especiales este mes.' : 'Sin cargos.'}</p> : (
-            <div className="max-h-96 overflow-auto rounded-lg border border-neutral-200">
+          ) : lista.length === 0 ? <p className="text-xs text-texto-tenue">{vista === 'overweight' ? 'Sin cargos especiales este mes.' : 'Sin cargos.'}</p> : (
+            <div className="max-h-96 overflow-auto rounded-lg border border-linea">
               <table className="w-full text-xs">
-                <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
+                <thead className="sticky top-0 bg-suave text-texto-tenue">
                   {vista === 'charge' ? (
                     <tr><th className="p-2 text-left font-normal">Fecha</th><th className="p-2 text-left font-normal">Orden · producto</th><th className="p-2 text-left font-normal">Tracking</th>
                       <th className="p-2 text-right font-normal">Peso real</th><th className="p-2 text-right font-normal">Monto</th><th className="p-2 text-left font-normal">Aquí</th></tr>
@@ -861,13 +861,13 @@ function CargosPortal({ pt }: { pt: PortalCargos }) {
                 </thead>
                 <tbody>
                   {lista.map((f, i) => (
-                    <tr key={`${f.guia}-${i}`} className="border-t border-neutral-100 align-top">
+                    <tr key={`${f.guia}-${i}`} className="border-t border-linea-suave align-top">
                       <td className="whitespace-nowrap p-2">{f.fecha ? ddmm(f.fecha) : '—'}</td>
-                      <td className="p-2"><span className="block text-neutral-400">{f.orden}</span><span className="text-neutral-700">{f.titulo ?? '—'}</span></td>
-                      <td className="whitespace-nowrap p-2">{f.guia}<span className="block text-neutral-400">{f.carrier}</span></td>
+                      <td className="p-2"><span className="block text-texto-apagado">{f.orden}</span><span className="text-texto-medio">{f.titulo ?? '—'}</span></td>
+                      <td className="whitespace-nowrap p-2">{f.guia}<span className="block text-texto-apagado">{f.carrier}</span></td>
                       {vista === 'charge' ? (<>
-                        <td className="whitespace-nowrap p-2 text-right tabular-nums">{kgTxt(f.pesoFinal)}{f.estado === 'peso' && <span className="block text-amber-700">aquí {kgTxt(f.nuestroPeso)}</span>}</td>
-                        <td className="whitespace-nowrap p-2 text-right tabular-nums">{f.monto != null ? usd(f.monto, 2) : '—'}{(f.estado === 'peso' || f.estado === 'monto') && f.nuestroUsd != null && <span className="block text-amber-700">aquí {usd(f.nuestroUsd, 2)}</span>}</td>
+                        <td className="whitespace-nowrap p-2 text-right tabular-nums">{kgTxt(f.pesoFinal)}{f.estado === 'peso' && <span className="block text-atencion-texto">aquí {kgTxt(f.nuestroPeso)}</span>}</td>
+                        <td className="whitespace-nowrap p-2 text-right tabular-nums">{f.monto != null ? usd(f.monto, 2) : '—'}{(f.estado === 'peso' || f.estado === 'monto') && f.nuestroUsd != null && <span className="block text-atencion-texto">aquí {usd(f.nuestroUsd, 2)}</span>}</td>
                         <td className="whitespace-nowrap p-2"><span className={`rounded px-1.5 py-0.5 text-[10px] ${ESTADO_CLS[f.estado]}`}>{ESTADO_TXT[f.estado]}</span></td>
                       </>) : (<>
                         <td className="whitespace-nowrap p-2 text-right tabular-nums">{kgTxt(f.pesoOrden)}</td>
@@ -880,8 +880,8 @@ function CargosPortal({ pt }: { pt: PortalCargos }) {
               </table>
             </div>
           )}
-          {vista === 'charge' && <p className="text-[11px] text-neutral-500">«Aquí» = lo que dicen tus guías de Despachos o Pagos ME con la tabla de MercadoEnvíos. «Otro peso»: revisa el peso de esa publicación en el portal o el del producto en Inventario. «No está aquí»: ML la cobró y no está en Despachos ni en Pagos ME.</p>}
-          {vista === 'overweight' && <p className="text-[11px] text-neutral-500">Sobrepeso: el paquete pesó más de lo declarado en la publicación. Corrige el peso en el portal de MercadoEnvíos para que no se repita.</p>}
+          {vista === 'charge' && <p className="text-[11px] text-texto-tenue">«Aquí» = lo que dicen tus guías de Despachos o Pagos ME con la tabla de MercadoEnvíos. «Otro peso»: revisa el peso de esa publicación en el portal o el del producto en Inventario. «No está aquí»: ML la cobró y no está en Despachos ni en Pagos ME.</p>}
+          {vista === 'overweight' && <p className="text-[11px] text-texto-tenue">Sobrepeso: el paquete pesó más de lo declarado en la publicación. Corrige el peso en el portal de MercadoEnvíos para que no se repita.</p>}
         </div>
       )}
     </div>
@@ -925,7 +925,7 @@ function Descargas({ c, mes, conciliacion }: { c: EnviosCuenta; mes: string; con
     } catch (e) { console.error('[cobros envíos] excel', e); setMsg('No se pudo armar el Excel. Intenta de nuevo.') }
     finally { setBajando(null) }
   }
-  const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-60'
+  const btn = 'inline-flex items-center gap-1.5 rounded-lg border border-linea-control bg-tarjeta px-3 py-1.5 text-xs font-medium text-texto-medio hover:bg-suave disabled:opacity-60'
   const icono = <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.75 2.75a.75.75 0 00-1.5 0v8.69L6.28 8.47a.75.75 0 00-1.06 1.06l4.25 4.25a.75.75 0 001.06 0l4.25-4.25a.75.75 0 10-1.06-1.06l-2.97 2.97V2.75z" /><path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" /></svg>
   if (!pt && !c.guias.length) return null
   return (
@@ -935,7 +935,7 @@ function Descargas({ c, mes, conciliacion }: { c: EnviosCuenta; mes: string; con
         {c.guias.length > 0 && <button type="button" onClick={() => bajar('nuestro')} disabled={!!bajando} className={btn}>{icono}{bajando === 'nuestro' ? 'Armando…' : 'Nuestro reporte'}</button>}
         {conciliacion && <button type="button" onClick={() => excelConciliacion(c, conciliacion, mes).catch(e => { console.error('[conciliación] excel', e); setMsg('No se pudo armar el Excel. Intenta de nuevo.') })} disabled={!!bajando} className={btn}>{icono}Conciliación para el contador</button>}
       </div>
-      {msg && <p className="mt-1 text-xs text-red-600">{msg}</p>}
+      {msg && <p className="mt-1 text-xs text-problema-texto-suave">{msg}</p>}
     </div>
   )
 }
@@ -944,12 +944,12 @@ function Descargas({ c, mes, conciliacion }: { c: EnviosCuenta; mes: string; con
  *  qué son ni de qué guía (suelen ser excesos de peso); van aparte y no entran en la diferencia. */
 function OtrosCargos({ c, mes }: { c: EnviosCuenta; mes: string }) {
   return (
-    <div className="mt-3 border-t border-neutral-100 pt-2">
-      <div className="text-xs font-semibold text-amber-800">Otros cargos especiales de {MESES[Number(mes.slice(5, 7)) - 1]}</div>
-      <ul className="mt-0.5 text-xs text-neutral-600">
+    <div className="mt-3 border-t border-linea-suave pt-2">
+      <div className="text-xs font-semibold text-atencion-texto-medio">Otros cargos especiales de {MESES[Number(mes.slice(5, 7)) - 1]}</div>
+      <ul className="mt-0.5 text-xs text-texto-suave">
         {c.otros.map((x, i) => <li key={i}>{ddmm(x.fecha)} · {bsTxt(x.bs)}{x.usd != null && ` (≈ ${usd(x.usd, 2)})`}</li>)}
       </ul>
-      <p className="mt-0.5 text-[11px] text-neutral-500">No son de la tabla de envíos (suelen ser excesos de peso) y no entran en la diferencia. El detalle de cada uno está en MercadoEnvíos.</p>
+      <p className="mt-0.5 text-[11px] text-texto-tenue">No son de la tabla de envíos (suelen ser excesos de peso) y no entran en la diferencia. El detalle de cada uno está en MercadoEnvíos.</p>
     </div>
   )
 }
@@ -962,22 +962,22 @@ function TablaEnvios({ tabla, columna, cuenta, mes, editar, onGuardada }: { tabl
   const [abierta, setAbierta] = useState(false)
   const [editando, setEditando] = useState(false)
   const kg = (v: number) => v.toLocaleString('de-DE', { maximumFractionDigits: 1 })
-  const cel = (k: 'c1' | 'c2' | 'c3') => `px-1.5 py-1 text-right tabular-nums ${k === columna ? 'bg-sky-50 font-medium text-sky-800' : ''}`
+  const cel = (k: 'c1' | 'c2' | 'c3') => `px-1.5 py-1 text-right tabular-nums ${k === columna ? 'bg-info-fondo font-medium text-info-texto-medio' : ''}`
   return (
-    <div className="mt-3 border-t border-neutral-100 pt-2">
+    <div className="mt-3 border-t border-linea-suave pt-2">
       <button type="button" onClick={() => setAbierta(a => !a)} aria-expanded={abierta}
-        className="flex items-center gap-1 text-xs font-medium text-neutral-700 hover:text-neutral-900">
+        className="flex items-center gap-1 text-xs font-medium text-texto-medio hover:text-texto-fuerte">
         <svg className={`h-3.5 w-3.5 transition-transform ${abierta ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" /></svg>
         {abierta ? 'Ocultar la tabla' : 'Ver la tabla con la que se calcula'}
       </button>
       {abierta && (
         <div className="mt-2">
           <table className="w-full table-fixed text-[11px]">
-            <thead><tr className="text-neutral-500">
+            <thead><tr className="text-texto-tenue">
               <th className="w-[34%] py-1 text-left font-normal">Peso</th>
               {(['c1', 'c2', 'c3'] as const).map(k => <th key={k} className={`${cel(k)} font-normal`}>{RANGO_COL[k]}</th>)}
             </tr></thead>
-            <tbody className="divide-y divide-neutral-100 text-neutral-700">
+            <tbody className="divide-y divide-linea-suave text-texto-medio">
               {tabla.map((t, i) => (
                 <tr key={t.maxKg}>
                   <td className="py-1">{i === 0 ? `hasta ${kg(t.maxKg)} kg` : `${kg(tabla[i - 1].maxKg)}–${kg(t.maxKg)} kg`}</td>
@@ -986,11 +986,11 @@ function TablaEnvios({ tabla, columna, cuenta, mes, editar, onGuardada }: { tabl
               ))}
             </tbody>
           </table>
-          <p className="mt-1 text-[11px] text-neutral-500">
+          <p className="mt-1 text-[11px] text-texto-tenue">
             {columna ? `Resaltada: la columna de ${cuenta} en ${MESES[Number(mes.slice(5, 7)) - 1]} (${RANGO_COL[columna]} envíos). ` : 'Con menos de 3 envíos en el mes la tabla de ML no indica costo. '}
             Precios en dólares por guía; MercadoLibre pasa el total del mes a bolívares con la tasa BCV del día en que factura.
           </p>
-          {editar && !editando && <button type="button" onClick={() => setEditando(true)} className="mt-1.5 text-xs font-medium text-sky-700 underline">Editar la tabla</button>}
+          {editar && !editando && <button type="button" onClick={() => setEditando(true)} className="mt-1.5 text-xs font-medium text-info-texto underline">Editar la tabla</button>}
           {editando && <EditarTabla tabla={tabla} onCerrar={() => setEditando(false)} onGuardada={() => { setEditando(false); onGuardada() }} />}
         </div>
       )}
@@ -1006,40 +1006,40 @@ function GuiasCuenta({ c }: { c: EnviosCuenta }) {
   const lista = soloRevisar ? c.guias.filter(g => g.sinPeso || g.soloPagos) : c.guias
   const revisar = c.guias.filter(g => g.sinPeso || g.soloPagos).length
   return (
-    <div className="mt-3 border-t border-neutral-100 pt-2">
-      <button type="button" onClick={() => setAbierta(a => !a)} aria-expanded={abierta} className="text-xs font-medium text-sky-700 hover:text-sky-900">
+    <div className="mt-3 border-t border-linea-suave pt-2">
+      <button type="button" onClick={() => setAbierta(a => !a)} aria-expanded={abierta} className="text-xs font-medium text-info-texto hover:text-info-texto-fuerte">
         {abierta ? 'Ocultar las guías' : `Ver las ${n(c.guias.length)} guías`}
       </button>
       {abierta && (
         <div className="mt-2 space-y-1.5">
           {revisar > 0 && (
-            <label className="flex items-center gap-1.5 text-xs text-neutral-600">
+            <label className="flex items-center gap-1.5 text-xs text-texto-suave">
               <input type="checkbox" checked={soloRevisar} onChange={e => setSoloRevisar(e.target.checked)} />
               Solo las que conviene revisar ({n(revisar)}: sin peso o fuera de Despachos)
             </label>
           )}
-          <div className="max-h-96 overflow-auto rounded-lg border border-neutral-200">
+          <div className="max-h-96 overflow-auto rounded-lg border border-linea">
             <table className="w-full text-xs">
-              <thead className="sticky top-0 bg-neutral-50 text-neutral-500">
+              <thead className="sticky top-0 bg-suave text-texto-tenue">
                 <tr><th className="p-2 text-left font-normal">Día</th><th className="p-2 text-left font-normal">Guía</th><th className="p-2 text-left font-normal">Productos</th><th className="p-2 text-right font-normal">Peso</th><th className="p-2 text-right font-normal">Costo</th></tr>
               </thead>
               <tbody>
                 {lista.map(g => (
-                  <tr key={g.guia} className="border-t border-neutral-100 align-top">
+                  <tr key={g.guia} className="border-t border-linea-suave align-top">
                     <td className="whitespace-nowrap p-2">{ddmm(g.dia)}</td>
                     <td className="whitespace-nowrap p-2">{g.guia}
-                      <span className="block text-neutral-400">{[g.carrier, g.venta].filter(Boolean).join(' · ')}</span>
-                      {g.soloPagos && <span className="mt-0.5 inline-block rounded bg-sky-50 px-1 text-[10px] text-sky-800">Pagos ME · no está en Despachos</span>}
+                      <span className="block text-texto-apagado">{[g.carrier, g.venta].filter(Boolean).join(' · ')}</span>
+                      {g.soloPagos && <span className="mt-0.5 inline-block rounded bg-info-fondo px-1 text-[10px] text-info-texto-medio">Pagos ME · no está en Despachos</span>}
                     </td>
-                    <td className="p-2 text-neutral-600">{g.productos ?? '—'}</td>
-                    <td className="whitespace-nowrap p-2 text-right tabular-nums">{g.peso != null ? `${g.peso.toLocaleString('de-DE', { maximumFractionDigits: 3 })} kg` : <span className="text-amber-700">sin peso</span>}</td>
-                    <td className="whitespace-nowrap p-2 text-right tabular-nums">{usd(g.usd, 2)}{g.estimado && <span className="text-neutral-400" title="Estimada con el promedio"> ~</span>}</td>
+                    <td className="p-2 text-texto-suave">{g.productos ?? '—'}</td>
+                    <td className="whitespace-nowrap p-2 text-right tabular-nums">{g.peso != null ? `${g.peso.toLocaleString('de-DE', { maximumFractionDigits: 3 })} kg` : <span className="text-atencion-texto">sin peso</span>}</td>
+                    <td className="whitespace-nowrap p-2 text-right tabular-nums">{usd(g.usd, 2)}{g.estimado && <span className="text-texto-apagado" title="Estimada con el promedio"> ~</span>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {c.sinPeso > 0 && <p className="text-[11px] text-neutral-500">«~» = sin peso, estimada con el promedio. El peso sale del producto de la venta o, si no tiene, del de la publicación en MercadoEnvíos. <a href="/productos/mercadoenvios" className="underline">Cargar pesos</a></p>}
+          {c.sinPeso > 0 && <p className="text-[11px] text-texto-tenue">«~» = sin peso, estimada con el promedio. El peso sale del producto de la venta o, si no tiene, del de la publicación en MercadoEnvíos. <a href="/productos/mercadoenvios" className="underline">Cargar pesos</a></p>}
         </div>
       )}
     </div>
@@ -1067,27 +1067,27 @@ function EditarTabla({ tabla, onCerrar, onGuardada }: { tabla: TramoCosto[]; onC
   const campo = (i: number, k: 'maxKg' | 'c1' | 'c2' | 'c3') => (
     <input value={filas[i][k]} inputMode="decimal" aria-label={k === 'maxKg' ? 'Hasta kg' : `Precio ${RANGO_COL[k]}`}
       onChange={e => setFilas(fs => fs.map((f, j) => j === i ? { ...f, [k]: e.target.value } : f))}
-      className="w-full rounded border border-neutral-300 px-1.5 py-1 text-right text-xs" />
+      className="w-full rounded border border-linea-control px-1.5 py-1 text-right text-xs" />
   )
   return (
-    <div className="mt-2 rounded-lg border border-neutral-200 bg-neutral-50 p-2.5">
-      <p className="text-[11px] text-neutral-500">Cada fila es «hasta X kg», con el precio en dólares por guía. Cámbiala solo si MercadoLibre publica una nueva: recalcula todos los meses.</p>
+    <div className="mt-2 rounded-lg border border-linea bg-suave p-2.5">
+      <p className="text-[11px] text-texto-tenue">Cada fila es «hasta X kg», con el precio en dólares por guía. Cámbiala solo si MercadoLibre publica una nueva: recalcula todos los meses.</p>
       <table className="mt-1.5 w-full table-fixed text-[11px]">
-        <thead className="text-neutral-500"><tr><th className="p-0.5 text-left font-normal">Hasta kg</th><th className="p-0.5 font-normal">3–50</th><th className="p-0.5 font-normal">51–150</th><th className="p-0.5 font-normal">+150</th><th className="w-6" /></tr></thead>
+        <thead className="text-texto-tenue"><tr><th className="p-0.5 text-left font-normal">Hasta kg</th><th className="p-0.5 font-normal">3–50</th><th className="p-0.5 font-normal">51–150</th><th className="p-0.5 font-normal">+150</th><th className="w-6" /></tr></thead>
         <tbody>
           {filas.map((_, i) => (
             <tr key={i}><td className="p-0.5">{campo(i, 'maxKg')}</td><td className="p-0.5">{campo(i, 'c1')}</td><td className="p-0.5">{campo(i, 'c2')}</td><td className="p-0.5">{campo(i, 'c3')}</td>
-              <td className="p-0.5 text-center"><button type="button" aria-label="Quitar fila" onClick={() => setFilas(fs => fs.filter((_, j) => j !== i))} className="text-neutral-400 hover:text-red-600">✕</button></td></tr>
+              <td className="p-0.5 text-center"><button type="button" aria-label="Quitar fila" onClick={() => setFilas(fs => fs.filter((_, j) => j !== i))} className="text-texto-apagado hover:text-problema-texto-suave">✕</button></td></tr>
           ))}
         </tbody>
       </table>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setFilas(fs => [...fs, { maxKg: '', c1: '', c2: '', c3: '' }])} className="text-xs text-sky-700">+ Agregar fila</button>
+        <button type="button" onClick={() => setFilas(fs => [...fs, { maxKg: '', c1: '', c2: '', c3: '' }])} className="text-xs text-info-texto">+ Agregar fila</button>
         <span className="flex-1" />
-        <button type="button" onClick={onCerrar} disabled={guardando} className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs">Cancelar</button>
-        <button type="button" onClick={guardar} disabled={guardando} className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-60">{guardando ? 'Guardando…' : 'Guardar tabla'}</button>
+        <button type="button" onClick={onCerrar} disabled={guardando} className="rounded-lg border border-linea-control bg-tarjeta px-3 py-1.5 text-xs">Cancelar</button>
+        <button type="button" onClick={guardar} disabled={guardando} className="rounded-lg bg-principal px-3 py-1.5 text-xs font-medium text-sobre-principal disabled:opacity-60">{guardando ? 'Guardando…' : 'Guardar tabla'}</button>
       </div>
-      {msg && <p className="mt-1.5 text-xs text-red-600">{msg}</p>}
+      {msg && <p className="mt-1.5 text-xs text-problema-texto-suave">{msg}</p>}
     </div>
   )
 }
@@ -1098,24 +1098,24 @@ function EditarTabla({ tabla, onCerrar, onGuardada }: { tabla: TramoCosto[]; onC
 function SinCobertura({ c, d, onVer }: { c: EnviosCuenta; d: DatosEnvios; onVer: () => void }) {
   const [y, m] = d.mes.split('-').map(Number)
   const ultimo = new Date(y, m, 0).getDate()
-  const ir = (href: string, t: string) => <a href={href} className="font-medium text-sky-700 underline">{t}</a>
+  const ir = (href: string, t: string) => <a href={href} className="font-medium text-info-texto underline">{t}</a>
   return (
-    <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-4 shadow-sm">
-      <div className="text-sm font-semibold text-neutral-800">{c.cuenta}</div>
+    <div className="rounded-xl border border-info-linea bg-info-fondo/60 p-4 shadow-sm">
+      <div className="text-sm font-semibold text-texto">{c.cuenta}</div>
       {c.cobertura === 'sin_pagos' ? (
-        <p className="mt-1.5 text-sm text-neutral-700">
+        <p className="mt-1.5 text-sm text-texto-medio">
           Para comparar lo que te cobra MercadoEnvíos hacen falta <b className="font-medium">todas tus ventas del mes</b> (del 1 al {ultimo} de {MESES[m - 1]}): trae tus pagos con {ir('/pagos-me', 'Pagos ME')} y sube tus guías en {ir('/despachos', 'Despachos')}. Con eso aquí ves, guía por guía, si te cobró lo justo.
         </p>
       ) : (
         <>
-          <p className="mt-1.5 text-sm text-neutral-700">
+          <p className="mt-1.5 text-sm text-texto-medio">
             {c.empezoEnElMes && c.faltan[0]?.startsWith('01/') ? <>
               Empezaste a usar {ir('/pagos-me', 'Pagos ME')} a mitad de {MESES[m - 1]}: las ventas de antes ({c.faltan.join(', ')}) ya no se pueden traer, porque el portal de MercadoEnvíos guarda solo los últimos 7 días. {MESES[m - 1]} no se puede comparar completo; {d.enCurso ? 'el mes que viene' : MESES[Number(mesSiguiente(d.mes).slice(5, 7)) - 1]} sí, si traes tus pagos al menos una vez por semana.
             </> : <>
             A {MESES[m - 1]} le faltan días en {ir('/pagos-me', 'Pagos ME')} ({c.faltan.join(', ')}), así que la comparación saldría incompleta. Pagos ME guarda las ventas de los últimos 7 días: si traes tus pagos al menos una vez por semana, {d.enCurso ? 'el mes sale' : `${MESES[Number(mesSiguiente(d.mes).slice(5, 7)) - 1]} sale`} completo.
             </>}
           </p>
-          <button type="button" onClick={onVer} className="mt-2 text-xs font-medium text-sky-700 underline">Ver lo que hay igual</button>
+          <button type="button" onClick={onVer} className="mt-2 text-xs font-medium text-info-texto underline">Ver lo que hay igual</button>
         </>
       )}
     </div>
@@ -1128,10 +1128,10 @@ function SinCobertura({ c, d, onVer }: { c: EnviosCuenta; d: DatosEnvios; onVer:
 function ComoCobraML() {
   // 05-12 (el dueño: «está bien estructurado?… se ve más extenso»): corta; lo técnico (tasa del día de la factura, estimado
   // mientras no factura) ya lo dicen la tarjeta y Ver detalle.
-  const b = 'font-medium text-neutral-700'
+  const b = 'font-medium text-texto-medio'
   return (
-    <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-xs text-neutral-600">
-      <div className="font-semibold text-neutral-700">Cómo cobra MercadoLibre los envíos</div>
+    <div className="rounded-lg border border-linea bg-suave px-3 py-2.5 text-xs text-texto-suave">
+      <div className="font-semibold text-texto-medio">Cómo cobra MercadoLibre los envíos</div>
       <ul className="mt-1 list-disc space-y-0.5 pl-4">
         <li><b className={b}>Cada guía según su peso</b>; más envíos en el mes, más barato cada uno. Cobro a destino no se cobra.</li>
         <li>Suma las guías del mes y te cobra el total <b className={b}>hacia el día 6 del mes siguiente</b>, en bolívares a la tasa BCV de ese día.</li>
@@ -1149,8 +1149,8 @@ function CargosPendientes({ mes, onListo }: { mes: string; onListo: () => void }
   const hoy = currentDate(COUNTRY_TZ.VE)
   const nom = MESES[Number(mes.slice(5, 7)) - 1], nomSig = MESES[Number(sig.slice(5, 7)) - 1]
   return hoy < `${sig}-06`
-    ? <p className="mt-2 text-xs text-neutral-600">⏳ MercadoEnvíos publica los cargos de {nom} hacia el 6 de {nomSig}: ese día aparecen aquí guía por guía.</p>
-    : <div className="mt-2 text-xs text-neutral-600">MercadoEnvíos ya debió publicar los cargos de {nom}. Tráelos ahora: <TraerAhora onListo={onListo} /></div>
+    ? <p className="mt-2 text-xs text-texto-suave">⏳ MercadoEnvíos publica los cargos de {nom} hacia el 6 de {nomSig}: ese día aparecen aquí guía por guía.</p>
+    : <div className="mt-2 text-xs text-texto-suave">MercadoEnvíos ya debió publicar los cargos de {nom}. Tráelos ahora: <TraerAhora onListo={onListo} /></div>
 }
 
 // ── Ventas en ML (03-12, el dueño: «un desglose general de ventas», sobre todo para el Básico) ─────────────────────────
@@ -1172,17 +1172,17 @@ function fechasDe(r: Rango): [string, string] {
 const diaCorto = (f: string) => { const [y, m, d] = f.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('es-VE', { day: 'numeric', month: 'short' }).replace('.', '') }
 const hora = (f: string) => f.slice(11, 16)
 function Cambio({ ahora, antes }: { ahora: number | null; antes: number | null }) {
-  if (ahora == null || !antes) return <span className="text-neutral-400">antes {antes == null ? '—' : '0'}</span>
+  if (ahora == null || !antes) return <span className="text-texto-apagado">antes {antes == null ? '—' : '0'}</span>
   const c = Math.round((ahora - antes) / antes * 100)
-  if (!c) return <span className="text-neutral-500">igual que antes</span>
-  return <span className={c > 0 ? 'text-emerald-600' : 'text-red-600'}>{c > 0 ? '▲' : '▼'} {Math.abs(c)}%</span>
+  if (!c) return <span className="text-texto-tenue">igual que antes</span>
+  return <span className={c > 0 ? 'text-bien-texto-suave' : 'text-problema-texto-suave'}>{c > 0 ? '▲' : '▼'} {Math.abs(c)}%</span>
 }
 function Tarjeta({ t, v, sub, delta }: { t: string; v: string; sub?: string; delta?: React.ReactNode }) {
   return (
-    <div className="min-w-0 rounded-xl border border-neutral-200 bg-white p-3 shadow-sm sm:p-4">
-      <div className="text-xs text-neutral-500">{t}</div>
-      <div className="num mt-0.5 truncate text-lg font-semibold text-neutral-900 sm:text-xl">{v}</div>
-      {(sub || delta) && <div className="num mt-0.5 flex flex-wrap gap-x-2 text-[11px] text-neutral-500">{delta}{sub && <span>{sub}</span>}</div>}
+    <div className="min-w-0 rounded-xl border border-linea bg-tarjeta p-3 shadow-sm sm:p-4">
+      <div className="text-xs text-texto-tenue">{t}</div>
+      <div className="num mt-0.5 truncate text-lg font-semibold text-texto-fuerte sm:text-xl">{v}</div>
+      {(sub || delta) && <div className="num mt-0.5 flex flex-wrap gap-x-2 text-[11px] text-texto-tenue">{delta}{sub && <span>{sub}</span>}</div>}
     </div>
   )
 }
@@ -1219,7 +1219,7 @@ export function VentasML({ inicial }: { inicial?: { desde: string; hasta: string
 
   return (
     <div className="space-y-4">
-      <div className="space-y-3 rounded-xl border border-neutral-200 bg-white p-3 shadow-sm">
+      <div className="space-y-3 rounded-xl border border-linea bg-tarjeta p-3 shadow-sm">
         <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
           {RANGOS.map(x => (
             <button key={x.v} type="button" onClick={() => elegir(x.v)} aria-pressed={rango === x.v} className={`${chipCls(rango === x.v)} shrink-0 whitespace-nowrap`}>{x.t}</button>
@@ -1227,16 +1227,16 @@ export function VentasML({ inicial }: { inicial?: { desde: string; hasta: string
         </div>
         {rango === 'otro' && (
           <div className="flex flex-wrap items-end gap-2">
-            <label className="block"><span className="block text-xs text-neutral-500">Desde</span>
-              <DateField value={borrador[0]} onChange={v => setBorrador([v, borrador[1]])} className="mt-1 w-36 rounded-lg border border-neutral-300 px-2 py-1.5 text-sm" /></label>
-            <label className="block"><span className="block text-xs text-neutral-500">Hasta</span>
-              <DateField value={borrador[1]} onChange={v => setBorrador([borrador[0], v])} className="mt-1 w-36 rounded-lg border border-neutral-300 px-2 py-1.5 text-sm" /></label>
+            <label className="block"><span className="block text-xs text-texto-tenue">Desde</span>
+              <DateField value={borrador[0]} onChange={v => setBorrador([v, borrador[1]])} className="mt-1 w-36 rounded-lg border border-linea-control px-2 py-1.5 text-sm" /></label>
+            <label className="block"><span className="block text-xs text-texto-tenue">Hasta</span>
+              <DateField value={borrador[1]} onChange={v => setBorrador([borrador[0], v])} className="mt-1 w-36 rounded-lg border border-linea-control px-2 py-1.5 text-sm" /></label>
             <button type="button" onClick={aplicar} className="btn-primary text-sm">Ver</button>
           </div>
         )}
         {d && d.cuentas.length > 1 && (
-          <label className="flex items-center gap-2 text-sm"><span className="text-xs text-neutral-500">Cuenta</span>
-            <select value={cuenta} onChange={e => { setCuenta(e.target.value); setPagina(1) }} className="rounded-lg border border-neutral-300 px-2 py-1.5 text-sm">
+          <label className="flex items-center gap-2 text-sm"><span className="text-xs text-texto-tenue">Cuenta</span>
+            <select value={cuenta} onChange={e => { setCuenta(e.target.value); setPagina(1) }} className="rounded-lg border border-linea-control px-2 py-1.5 text-sm">
               <option value="">Todas</option>
               {d.cuentas.map(c => <option key={c.cuenta} value={c.cuenta}>{c.cuenta}</option>)}
             </select></label>
@@ -1252,16 +1252,16 @@ export function VentasML({ inicial }: { inicial?: { desde: string; hasta: string
             delta={ve ? <Cambio ahora={r!.usd} antes={r!.antesUsd} /> : <Cambio ahora={r!.monto} antes={r!.antesMonto} />}
             sub={ve && r!.monto ? `Bs ${n(Math.round(r!.monto))}` : undefined} />
         </div>
-        <p className="text-xs text-neutral-500">Ventas de MercadoLibre no canceladas, {contra}.{ve ? ' Los $ salen con el BCV del día de cada venta, como en el Inicio.' : ''}</p>
+        <p className="text-xs text-texto-tenue">Ventas de MercadoLibre no canceladas, {contra}.{ve ? ' Los $ salen con el BCV del día de cada venta, como en el Inicio.' : ''}</p>
 
         {d.cuentas.length > 1 && !cuenta && (
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {d.cuentas.map(c => (
               <button key={c.cuenta} type="button" onClick={() => { setCuenta(c.cuenta); setPagina(1) }}
-                className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-left shadow-sm transition-colors hover:bg-neutral-50">
-                <span className="min-w-0"><span className="block truncate text-xs font-medium text-neutral-500">{c.cuenta}</span>
-                  <span className="num text-sm font-semibold text-neutral-900">{n(c.ventas)} {c.ventas === 1 ? 'venta' : 'ventas'} · {n(c.unidades)} u.</span></span>
-                <span className="num shrink-0 text-sm text-neutral-700">{fmtMonto(c.monto, c.usd)}</span>
+                className="flex items-center justify-between gap-3 rounded-xl border border-linea bg-tarjeta px-4 py-2.5 text-left shadow-sm transition-colors hover:bg-suave">
+                <span className="min-w-0"><span className="block truncate text-xs font-medium text-texto-tenue">{c.cuenta}</span>
+                  <span className="num text-sm font-semibold text-texto-fuerte">{n(c.ventas)} {c.ventas === 1 ? 'venta' : 'ventas'} · {n(c.unidades)} u.</span></span>
+                <span className="num shrink-0 text-sm text-texto-medio">{fmtMonto(c.monto, c.usd)}</span>
               </button>
             ))}
           </div>
@@ -1269,21 +1269,21 @@ export function VentasML({ inicial }: { inicial?: { desde: string; hasta: string
 
         <TopsML desde={fechas[0]} hasta={fechas[1]} cuenta={cuenta} ve={ve} />
 
-        <h2 className="pt-1 text-sm font-semibold text-neutral-900">Todas las ventas</h2>
-        <div className={`overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-opacity ${cargando ? 'opacity-60' : ''}`}>
+        <h2 className="pt-1 text-sm font-semibold text-texto-fuerte">Todas las ventas</h2>
+        <div className={`overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm transition-opacity ${cargando ? 'opacity-60' : ''}`}>
           {!d.ventas.length ? (
-            <div className="px-4 py-10 text-center text-sm text-neutral-600">No hay ventas de MercadoLibre en estas fechas.</div>
+            <div className="px-4 py-10 text-center text-sm text-texto-suave">No hay ventas de MercadoLibre en estas fechas.</div>
           ) : <>
             {/* Celular: tarjetas */}
-            <ul className="divide-y divide-neutral-100 sm:hidden">
+            <ul className="divide-y divide-linea-suave sm:hidden">
               {d.ventas.map(v => (
                 <li key={v.id} className="px-3 py-2.5">
                   <div className="flex items-start gap-3">
                     <Miniatura src={v.foto} />
-                    <p className="line-clamp-2 min-w-0 flex-1 text-sm text-neutral-900">{v.productos}</p>
-                    <span className="num shrink-0 text-sm font-semibold text-neutral-900">{fmtMonto(v.monto, v.usd)}</span>
+                    <p className="line-clamp-2 min-w-0 flex-1 text-sm text-texto-fuerte">{v.productos}</p>
+                    <span className="num shrink-0 text-sm font-semibold text-texto-fuerte">{fmtMonto(v.monto, v.usd)}</span>
                   </div>
-                  <p className="num mt-0.5 flex flex-wrap gap-x-2 text-[11px] text-neutral-500">
+                  <p className="num mt-0.5 flex flex-wrap gap-x-2 text-[11px] text-texto-tenue">
                     <span>{diaCorto(v.fecha)} {hora(v.fecha)}</span><span>{v.cuenta}</span><span>{n(v.unidades)} u.</span>{v.comprador && <span className="truncate">{v.comprador}</span>}
                   </p>
                 </li>
@@ -1292,19 +1292,19 @@ export function VentasML({ inicial }: { inicial?: { desde: string; hasta: string
             {/* Computadora: tabla */}
             <div className="hidden overflow-x-auto sm:block">
               <table className="w-full text-sm">
-                <thead className="bg-neutral-50 text-left text-xs text-neutral-500">
+                <thead className="bg-suave text-left text-xs text-texto-tenue">
                   <tr><th className="px-4 py-2 font-medium">Fecha</th><th className="px-3 py-2 font-medium">Venta</th><th className="px-3 py-2 font-medium">Productos</th>
                     <th className="px-3 py-2 text-right font-medium">Unid.</th><th className="px-4 py-2 text-right font-medium">Monto</th></tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100">
+                <tbody className="divide-y divide-linea-suave">
                   {d.ventas.map(v => (
                     <tr key={v.id} className="align-top">
-                      <td className="num whitespace-nowrap px-4 py-2 text-neutral-700">{diaCorto(v.fecha)} <span className="text-neutral-400">{hora(v.fecha)}</span></td>
-                      <td className="px-3 py-2"><span className="num block text-xs text-neutral-700">{v.numero}</span><span className="block text-[11px] text-neutral-500">{v.cuenta}{v.comprador ? ` · ${v.comprador}` : ''}</span></td>
-                      <td className="max-w-md px-3 py-2 text-neutral-900"><div className="flex items-start gap-2.5"><Miniatura src={v.foto} /><span className="line-clamp-2 min-w-0" title={v.productos}>{v.productos}</span></div></td>
-                      <td className="num px-3 py-2 text-right text-neutral-700">{n(v.unidades)}</td>
-                      <td className="num whitespace-nowrap px-4 py-2 text-right font-medium text-neutral-900">{fmtMonto(v.monto, v.usd)}
-                        {v.usd != null && <span className="block text-[11px] font-normal text-neutral-500">Bs {n(Math.round(v.monto))}</span>}</td>
+                      <td className="num whitespace-nowrap px-4 py-2 text-texto-medio">{diaCorto(v.fecha)} <span className="text-texto-apagado">{hora(v.fecha)}</span></td>
+                      <td className="px-3 py-2"><span className="num block text-xs text-texto-medio">{v.numero}</span><span className="block text-[11px] text-texto-tenue">{v.cuenta}{v.comprador ? ` · ${v.comprador}` : ''}</span></td>
+                      <td className="max-w-md px-3 py-2 text-texto-fuerte"><div className="flex items-start gap-2.5"><Miniatura src={v.foto} /><span className="line-clamp-2 min-w-0" title={v.productos}>{v.productos}</span></div></td>
+                      <td className="num px-3 py-2 text-right text-texto-medio">{n(v.unidades)}</td>
+                      <td className="num whitespace-nowrap px-4 py-2 text-right font-medium text-texto-fuerte">{fmtMonto(v.monto, v.usd)}
+                        {v.usd != null && <span className="block text-[11px] font-normal text-texto-tenue">Bs {n(Math.round(v.monto))}</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1336,11 +1336,11 @@ export default function ReportesFase1({ pais, inicial }: { pais: string; inicial
   return (
     <div className="space-y-4">
       <EncabezadoInfo title="Reportes" subtitle="Lo que sale solo de tu MercadoLibre."
-        info={<><li><b className="font-medium text-neutral-800">Ventas en ML</b>: todas tus ventas de MercadoLibre (sin las canceladas) en las fechas que elijas: el top de productos por unidades y por monto, por cuenta y una por una.</li>
-          <li><b className="font-medium text-neutral-800">Tendencias</b>: qué productos van subiendo, bajando, son nuevos o dejaron de venderse contra meses anteriores, con su stock de hoy: para saber qué comprar.</li>
-          <li><b className="font-medium text-neutral-800">Agotadas que se vendían</b>: publicaciones sin stock en ML que venían vendiendo y cuánto dejaste de vender (estimado).</li>
-          {pais === 'VE' && <li><b className="font-medium text-neutral-800">Cobros de envíos ME</b>: lo que MercadoEnvíos debía cobrarte por tus guías de cada mes (eliges año y mes) contra lo que te facturó.</li>}
-          <li>Estás en el <b className="font-medium text-neutral-800">Inventario Básico</b>: se llena solo desde MercadoLibre. Las ventas fuera de ML, las compras y el stock real llegan con el Modo Completo.</li></>} />
+        info={<><li><b className="font-medium text-texto">Ventas en ML</b>: todas tus ventas de MercadoLibre (sin las canceladas) en las fechas que elijas: el top de productos por unidades y por monto, por cuenta y una por una.</li>
+          <li><b className="font-medium text-texto">Tendencias</b>: qué productos van subiendo, bajando, son nuevos o dejaron de venderse contra meses anteriores, con su stock de hoy: para saber qué comprar.</li>
+          <li><b className="font-medium text-texto">Agotadas que se vendían</b>: publicaciones sin stock en ML que venían vendiendo y cuánto dejaste de vender (estimado).</li>
+          {pais === 'VE' && <li><b className="font-medium text-texto">Cobros de envíos ME</b>: lo que MercadoEnvíos debía cobrarte por tus guías de cada mes (eliges año y mes) contra lo que te facturó.</li>}
+          <li>Estás en el <b className="font-medium text-texto">Inventario Básico</b>: se llena solo desde MercadoLibre. Las ventas fuera de ML, las compras y el stock real llegan con el Modo Completo.</li></>} />
       <Tabs value={tab} onChange={t => { setUsoPedida(false); setTab(t) }} items={items} />
       {tab === 'ventas' ? <VentasML inicial={pedida === 'ventas' ? fechasIniciales : undefined} /> : tab === 'tendencias' ? <TendenciasML /> : tab === 'agotadas' ? <Agotadas /> : <CobrosEnvios />}
     </div>
@@ -1350,6 +1350,6 @@ export default function ReportesFase1({ pais, inicial }: { pais: string; inicial
 /** Foto de la publicación vendida (ml_catalogo); sin foto, un cuadro gris del mismo tamaño para no correr la lista. */
 function Miniatura({ src }: { src: string | null }) {
   return src
-    ? <img src={src} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md border border-neutral-200 bg-white object-contain" />
-    : <span className="h-10 w-10 shrink-0 rounded-md border border-neutral-200 bg-neutral-100" aria-hidden />
+    ? <img src={src} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md border border-linea bg-foto object-contain" />
+    : <span className="h-10 w-10 shrink-0 rounded-md border border-linea bg-relleno" aria-hidden />
 }

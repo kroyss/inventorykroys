@@ -216,7 +216,7 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
   if (!datos) return (
     <div className="space-y-4">
       <PageHeader title="Pagos MercadoEnvíos" subtitle={conexion ? 'Conexión e historial de pagos' : 'Verifica los pagos de MercadoEnvíos contra el banco'} />
-      <p className="text-sm text-neutral-400">Cargando…</p>
+      <p className="text-sm text-texto-apagado">Cargando…</p>
     </div>
   )
 
@@ -224,7 +224,7 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
   const conLista = !conexion && !!datos?.desdeML
   // Con inventario la lista trae su propio «Traer pagos y ventas»: arriba no se repite (18-11).
   const botonArriba = !(conLista && datos?.conInventario)
-  const B = 'font-medium text-neutral-800'
+  const B = 'font-medium text-texto'
   return (
     <div className="space-y-4">
       {/* 18-11 (el dueño: «mucho ruido antes de los productos»): ⓘ, una línea de estado y ⚙ Conexión desplegable. */}
@@ -258,20 +258,20 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
       {pedido && datos && (despertador || perfiles.length > 0) && !traidaCompleta(datos) && <EstadoTraida pedido={pedido} perfiles={perfiles.map(l => l.perfil)} nombre={nombre} trabajando={trabajando} desdeML={!!datos?.desdeML}
         pcPrendida={!!despertador?.conectado} vivos={perfiles.filter(l => l.conectado).map(l => l.perfil)} />}
 
-      {error && <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</div>}
-      {aviso && <div className="rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-800">{aviso}</div>}
+      {error && <div className="rounded-lg bg-problema-fondo border border-problema-linea px-3 py-2 text-sm text-problema-texto">{error}</div>}
+      {aviso && <div className="rounded-lg bg-listo-fondo border border-listo-linea px-3 py-2 text-sm text-listo-texto-medio">{aviso}</div>}
 
       {conLista && (
-        <div className="flex gap-1 border-b border-neutral-200">
+        <div className="flex gap-1 border-b border-linea">
           {([['ventas', 'Ventas'], ['historial', 'Historial de pagos']] as const).map(([k, t]) => (
             <button key={k} onClick={() => setVista(k)}
-              className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${vista === k ? 'border-neutral-900 text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>
+              className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${vista === k ? 'border-principal text-texto-fuerte' : 'border-transparent text-texto-tenue hover:text-texto'}`}>
               {t}
             </button>
           ))}
         </div>
       )}
-      {conexion && <h2 className="pt-1 text-sm font-semibold text-neutral-800">Historial de pagos</h2>}
+      {conexion && <h2 className="pt-1 text-sm font-semibold text-texto">Historial de pagos</h2>}
       {conLista && vista === 'ventas' && !datos.conInventario && (
         <PorConfirmar datos={pc.datos} onRecargar={pc.cargar} onConfirmar={() => {}} enPagosME
           onVerificar={async (id, v) => {
@@ -314,7 +314,7 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
         <div className="flex flex-wrap gap-1.5">
           {FILTROS.map(f => (
             <button key={f.k} onClick={() => { setFiltro(f.k); setMarcados(new Set()) }}
-              className={`px-3 py-1 rounded-full text-sm border ${filtro === f.k ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-white border-neutral-200 text-neutral-700'}`}>
+              className={`px-3 py-1 rounded-full text-sm border ${filtro === f.k ? 'bg-principal text-sobre-principal border-principal' : 'bg-tarjeta border-linea text-texto-medio'}`}>
               {f.t}{f.k !== 'todos' && datos?.conteo[f.k] ? <span className="ml-1 opacity-60">{datos.conteo[f.k]}</span> : null}
             </button>
           ))}
@@ -325,7 +325,7 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
               <button onClick={() => marcar('valido')} disabled={!!busy} className="btn-primary text-sm">✓ Verificar ({marcados.size})</button>
             )}
             {filtro !== 'invalido' && (
-              <button onClick={() => marcar('invalido')} disabled={!!busy} className="btn-secondary text-sm text-red-700">✗ Inválido</button>
+              <button onClick={() => marcar('invalido')} disabled={!!busy} className="btn-secondary text-sm !text-problema-texto">✗ Inválido</button>
             )}
             {filtro !== 'pendiente' && (
               <button onClick={() => marcar('pendiente')} disabled={!!busy} className="btn-secondary text-sm">Volver a sin verificar</button>
@@ -338,10 +338,10 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
           detalle completo (pago, banco, referencia, envío, guía, comprobante) se abre en una ventana al tocar la fila. */}
       {(pagos.length > 0 || !!buscar) && (
         <input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar cliente, producto, nº de venta, referencia o monto…"
-          aria-label="Buscar en el historial" className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm sm:max-w-md" />
+          aria-label="Buscar en el historial" className="w-full rounded-lg border border-linea-control bg-tarjeta px-3 py-2 text-sm sm:max-w-md" />
       )}
       {halladosAhora && (
-        <p className="-mt-2 text-xs text-neutral-500">
+        <p className="-mt-2 text-xs text-texto-tenue">
           Buscando en todo el historial, no solo los últimos 30 días{halladosAhora.length >= 300 ? ' · se muestran los 300 más recientes: escribe algo más preciso' : ''}.
         </p>
       )}
@@ -350,8 +350,8 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
           ? 'No hay pagos por verificar. Toca "Traer pagos y guías" para buscar los nuevos en MercadoEnvíos.'
           : 'Sin pagos'} />
       ) : (
-        <div className="rounded-xl border border-neutral-200 bg-white divide-y divide-neutral-100">
-          <div className="flex items-center gap-3 px-3 py-1.5 text-[11px] text-neutral-500 bg-neutral-50 rounded-t-xl">
+        <div className="rounded-xl border border-linea bg-tarjeta divide-y divide-linea-suave">
+          <div className="flex items-center gap-3 px-3 py-1.5 text-[11px] text-texto-tenue bg-suave rounded-t-xl">
             <input type="checkbox" checked={todos} aria-label="Marcar todos"
               onChange={() => setMarcados(todos ? new Set() : new Set(visibles.map(p => p.id)))} />
             <span>{visibles.length} pago{visibles.length === 1 ? '' : 's'} · toca uno para ver el detalle</span>
@@ -361,19 +361,19 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
             const prod = (p.detalle ?? []).map(d => `${d.cantidad > 1 ? `${d.cantidad}× ` : ''}${d.titulo}${d.variante ? ` (${d.variante})` : ''}`).join(' · ')
             return (
               <div key={p.id} role="button" tabIndex={0} onClick={() => setVer(p)} onKeyDown={e => { if (e.key === 'Enter') setVer(p) }}
-                className={`flex items-center gap-3 px-3 py-2 cursor-pointer ${marcados.has(p.id) ? 'bg-emerald-50/70' : 'hover:bg-neutral-50'}`}>
+                className={`flex items-center gap-3 px-3 py-2 cursor-pointer ${marcados.has(p.id) ? 'bg-bien-fondo/70' : 'hover:bg-suave'}`}>
                 <input type="checkbox" checked={marcados.has(p.id)} aria-label="Marcar" onClick={e => e.stopPropagation()} onChange={() => toggle(p.id)} />
                 {p.foto
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={p.foto} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md border border-neutral-200 object-cover" />
-                  : <div className="h-10 w-10 shrink-0 rounded-md bg-neutral-100" />}
+                  ? <img src={p.foto} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md border border-linea object-cover" />
+                  : <div className="h-10 w-10 shrink-0 rounded-md bg-relleno" />}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm">
-                    <b className="text-neutral-900">{p.comprador ?? p.nick ?? 'Comprador'}</b>
-                    {p.nick && p.comprador && <span className="ml-1.5 text-xs text-neutral-400">@{p.nick}</span>}
-                    <span className="ml-1.5 text-xs text-neutral-400">{hora(p.fecha_orden)}{p.cuenta ? ` · ${p.cuenta}` : ''}</span>
+                    <b className="text-texto-fuerte">{p.comprador ?? p.nick ?? 'Comprador'}</b>
+                    {p.nick && p.comprador && <span className="ml-1.5 text-xs text-texto-apagado">@{p.nick}</span>}
+                    <span className="ml-1.5 text-xs text-texto-apagado">{hora(p.fecha_orden)}{p.cuenta ? ` · ${p.cuenta}` : ''}</span>
                   </p>
-                  <p className="truncate text-xs text-neutral-600" title={prod}>{prod || <span className="font-mono text-neutral-400">{p.venta}</span>}</p>
+                  <p className="truncate text-xs text-texto-suave" title={prod}>{prod || <span className="font-mono text-texto-apagado">{p.venta}</span>}</p>
                 </div>
                 <div className="hidden sm:flex shrink-0 flex-col items-end gap-0.5">
                   <span className="text-sm font-medium whitespace-nowrap">{bs(p.monto_pagado)}</span>
@@ -381,8 +381,8 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-0.5 text-[11px]">
                   <span className={`inline-block px-2 py-0.5 rounded-full ${v.c}`}>{v.t}</span>
-                  {!!p.ref_en_otras?.length && <span className="text-amber-700" title="La misma referencia aparece en otra venta">⚠️ ref. repetida</span>}
-                  {p.ml_estado === 'cancelled' && <span className="text-red-700">cancelada en ML</span>}
+                  {!!p.ref_en_otras?.length && <span className="text-atencion-texto" title="La misma referencia aparece en otra venta">⚠️ ref. repetida</span>}
+                  {p.ml_estado === 'cancelled' && <span className="text-problema-texto">cancelada en ML</span>}
                 </div>
               </div>
             )
@@ -394,55 +394,55 @@ export default function PagosMEClient({ isAdmin, inicial = null, conexion = fals
 
       {/* Detalle del pago (12-11): todo lo que antes iba en la tabla, más el comprobante, sin salir de la sección. */}
       {ver && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" onClick={() => setVer(null)}>
-          <div className="bg-white w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-4 space-y-3" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-50 bg-velo/50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" onClick={() => setVer(null)}>
+          <div className="bg-tarjeta w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-4 space-y-3" onClick={e => e.stopPropagation()}>
             <div className="flex items-start gap-3">
               {ver.foto
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={ver.foto} alt="" className="h-14 w-14 shrink-0 rounded-lg border border-neutral-200 object-cover" />
-                : <div className="h-14 w-14 shrink-0 rounded-lg bg-neutral-100" />}
+                ? <img src={ver.foto} alt="" className="h-14 w-14 shrink-0 rounded-lg border border-linea object-cover" />
+                : <div className="h-14 w-14 shrink-0 rounded-lg bg-relleno" />}
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-neutral-900">{ver.comprador ?? ver.nick ?? 'Comprador'}
-                  {ver.nick && ver.comprador && <span className="ml-1.5 text-xs font-normal text-neutral-400">@{ver.nick}</span>}</p>
-                <p className="text-xs text-neutral-500"><span className="font-mono">{ver.venta}</span> · {hora(ver.fecha_orden)}{ver.cuenta ? ` · ${ver.cuenta}` : ''}</p>
+                <p className="font-semibold text-texto-fuerte">{ver.comprador ?? ver.nick ?? 'Comprador'}
+                  {ver.nick && ver.comprador && <span className="ml-1.5 text-xs font-normal text-texto-apagado">@{ver.nick}</span>}</p>
+                <p className="text-xs text-texto-tenue"><span className="font-mono">{ver.venta}</span> · {hora(ver.fecha_orden)}{ver.cuenta ? ` · ${ver.cuenta}` : ''}</p>
               </div>
-              <button onClick={() => setVer(null)} className="text-neutral-400 hover:text-neutral-700" aria-label="Cerrar">✕</button>
+              <button onClick={() => setVer(null)} className="text-texto-apagado hover:text-texto-medio" aria-label="Cerrar">✕</button>
             </div>
             {!!ver.detalle?.length && (
-              <ul className="space-y-0.5 text-sm text-neutral-800">
-                {ver.detalle.map((d, k) => <li key={k}>{d.cantidad}× {d.titulo}{d.variante ? <span className="text-neutral-500"> · {d.variante}</span> : null}</li>)}
+              <ul className="space-y-0.5 text-sm text-texto">
+                {ver.detalle.map((d, k) => <li key={k}>{d.cantidad}× {d.titulo}{d.variante ? <span className="text-texto-tenue"> · {d.variante}</span> : null}</li>)}
               </ul>
             )}
-            <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 rounded-xl bg-neutral-50 px-3 py-2.5 text-xs">
-              <dt className="text-neutral-500">Pago</dt><dd>{metodoPago(ver.metodo_pago)} · {ver.banco_emisor ?? '?'} → {ver.banco_receptor ?? '?'}{ver.fecha_pago ? ` · ${ver.fecha_pago}` : ''}</dd>
-              <dt className="text-neutral-500">Referencia</dt><dd className="font-mono">{ver.referencia ?? '—'}
-                {!!ver.ref_en_otras?.length && <span className="block font-sans text-amber-700">⚠️ También en {ver.ref_en_otras.join(', ')} (¿pagó dos compras juntas?)</span>}</dd>
-              <dt className="text-neutral-500">Pagado</dt><dd><b>{bs(ver.monto_pagado)}</b> <span className="text-neutral-500">· orden {bs(ver.total_orden)}</span> <Monto p={ver} /></dd>
-              <dt className="text-neutral-500">Envío</dt><dd>{ver.envio_metodo ?? '—'}{[ver.envio_opcion, ver.carrier].filter(Boolean).length ? ` · ${[ver.envio_opcion, ver.carrier].filter(Boolean).join(' · ')}` : ''}
+            <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5 rounded-xl bg-suave px-3 py-2.5 text-xs">
+              <dt className="text-texto-tenue">Pago</dt><dd>{metodoPago(ver.metodo_pago)} · {ver.banco_emisor ?? '?'} → {ver.banco_receptor ?? '?'}{ver.fecha_pago ? ` · ${ver.fecha_pago}` : ''}</dd>
+              <dt className="text-texto-tenue">Referencia</dt><dd className="font-mono">{ver.referencia ?? '—'}
+                {!!ver.ref_en_otras?.length && <span className="block font-sans text-atencion-texto">⚠️ También en {ver.ref_en_otras.join(', ')} (¿pagó dos compras juntas?)</span>}</dd>
+              <dt className="text-texto-tenue">Pagado</dt><dd><b>{bs(ver.monto_pagado)}</b> <span className="text-texto-tenue">· orden {bs(ver.total_orden)}</span> <Monto p={ver} /></dd>
+              <dt className="text-texto-tenue">Envío</dt><dd>{ver.envio_metodo ?? '—'}{[ver.envio_opcion, ver.carrier].filter(Boolean).length ? ` · ${[ver.envio_opcion, ver.carrier].filter(Boolean).join(' · ')}` : ''}
                 {ver.guia && <span className="block">Guía <span className="font-mono">{ver.guia}</span></span>}
                 {ver.tiene_guia
-                  ? <a href={`/api/pagos-me/${ver.id}/archivo?tipo=guia`} target="_blank" rel="noreferrer" className="underline text-sky-700">📄 Ver guía</a>
-                  : <span className="block text-neutral-400">sin guía todavía</span>}</dd>
-              <dt className="text-neutral-500">En el sistema</dt><dd>
-                {ver.ml_estado === 'cancelled' && <span className="block text-red-700 font-medium">cancelada en ML</span>}
-                {ver.apartado && <span className="block font-medium text-amber-700">{ver.apartado === 'espera' ? '⏸ apartado: en espera' : ver.apartado === 'enviada' ? '✓ ya enviada por fuera' : '✕ envío cancelado'}</span>}
-                {!datos?.desdeML && (ver.sale_status ? <span className="block">{ver.sale_status}</span> : <span className="block text-neutral-400">no registrada</span>)}
-                {ver.en_despachos ? <a href="/despachos" className="underline underline-offset-2 hover:text-sky-700">{ver.guia_impresa ? '✓ guía ya impresa' : 'en Despachos, sin imprimir'} →</a>
-                  : datos?.desdeML && <span className="text-neutral-400">{ver.tiene_guia ? 'todavía no en Despachos' : 'sin guía todavía'}</span>}
+                  ? <a href={`/api/pagos-me/${ver.id}/archivo?tipo=guia`} target="_blank" rel="noreferrer" className="underline text-info-texto">📄 Ver guía</a>
+                  : <span className="block text-texto-apagado">sin guía todavía</span>}</dd>
+              <dt className="text-texto-tenue">En el sistema</dt><dd>
+                {ver.ml_estado === 'cancelled' && <span className="block text-problema-texto font-medium">cancelada en ML</span>}
+                {ver.apartado && <span className="block font-medium text-atencion-texto">{ver.apartado === 'espera' ? '⏸ apartado: en espera' : ver.apartado === 'enviada' ? '✓ ya enviada por fuera' : '✕ envío cancelado'}</span>}
+                {!datos?.desdeML && (ver.sale_status ? <span className="block">{ver.sale_status}</span> : <span className="block text-texto-apagado">no registrada</span>)}
+                {ver.en_despachos ? <a href="/despachos" className="underline underline-offset-2 hover:text-info-texto">{ver.guia_impresa ? '✓ guía ya impresa' : 'en Despachos, sin imprimir'} →</a>
+                  : datos?.desdeML && <span className="text-texto-apagado">{ver.tiene_guia ? 'todavía no en Despachos' : 'sin guía todavía'}</span>}
                 {!ver.en_despachos && ver.tiene_guia && !ver.apartado && ver.verificacion === 'valido' && ver.ml_estado !== 'cancelled' && (
                   <button type="button" onClick={() => aDespachos(ver.id)} disabled={busy === 'despachos'}
                     title="Su lote se descartó y la guía quedó fuera: vuelve al lote pendiente de Despachos"
-                    className="mt-1 block font-medium text-sky-700 underline underline-offset-2 hover:text-sky-900 disabled:opacity-50">
+                    className="mt-1 block font-medium text-info-texto underline underline-offset-2 hover:text-info-texto-fuerte disabled:opacity-50">
                     {busy === 'despachos' ? 'Pasando…' : 'Volver a Despachos →'}
                   </button>
                 )}</dd>
-              <dt className="text-neutral-500">Estado</dt><dd><span className={`inline-block px-2 py-0.5 rounded-full ${VERIF[ver.verificacion].c}`}>{VERIF[ver.verificacion].t}</span>
-                {ver.verificado_por && <span className="ml-1.5 text-neutral-500">por {ver.verificado_por}{ver.verificado_at ? ` · ${hora(ver.verificado_at)}` : ''}</span>}</dd>
+              <dt className="text-texto-tenue">Estado</dt><dd><span className={`inline-block px-2 py-0.5 rounded-full ${VERIF[ver.verificacion].c}`}>{VERIF[ver.verificacion].t}</span>
+                {ver.verificado_por && <span className="ml-1.5 text-texto-tenue">por {ver.verificado_por}{ver.verificado_at ? ` · ${hora(ver.verificado_at)}` : ''}</span>}</dd>
             </dl>
             {ver.tiene_comprobante && <ComprobanteImgOPdf key={ver.id} url={`/api/pagos-me/${ver.id}/archivo?tipo=comprobante`} />}
             <div className="flex flex-wrap gap-2">
               {ver.verificacion !== 'valido' && <button onClick={() => { marcar('valido', [ver.id]); setVer(null) }} className="btn-primary text-sm flex-1">✓ Verificar</button>}
-              {ver.verificacion !== 'invalido' && <button onClick={() => { marcar('invalido', [ver.id]); setVer(null) }} className="btn-secondary text-sm text-red-700">✗ Inválido</button>}
+              {ver.verificacion !== 'invalido' && <button onClick={() => { marcar('invalido', [ver.id]); setVer(null) }} className="btn-secondary text-sm !text-problema-texto">✗ Inválido</button>}
               {ver.verificacion !== 'pendiente' && <button onClick={() => { marcar('pendiente', [ver.id]); setVer(null) }} className="btn-secondary text-sm">Volver a sin verificar</button>}
               <button onClick={() => setVer(null)} className="btn-ghost text-sm ml-auto">Cerrar</button>
             </div>
@@ -470,7 +470,7 @@ function EstadoTraida({ pedido, perfiles, nombre, trabajando, desdeML, pcPrendid
   const detalle = res.map(([perfil, r]) => (
     <span key={perfil} className="mr-3 whitespace-nowrap">
       <b>{nombre(perfil) !== perfil ? nombre(perfil) : (r.cuenta ?? perfil)}</b>{' '}
-      {r.ok ? `${r.nuevas} nuevas (${r.vistas} revisadas)` : <span className="text-red-700">{ERROR_PERFIL[r.error ?? ''] ?? textoErrorME(r.error)}</span>}
+      {r.ok ? `${r.nuevas} nuevas (${r.vistas} revisadas)` : <span className="text-problema-texto">{ERROR_PERFIL[r.error ?? ''] ?? textoErrorME(r.error)}</span>}
     </span>
   ))
   const caja = (c: string, titulo: ReactNode, cuerpo?: ReactNode) => (
@@ -481,23 +481,23 @@ function EstadoTraida({ pedido, perfiles, nombre, trabajando, desdeML, pcPrendid
   )
   const origen = pedido.automatico ? 'automática' : 'pedida a mano'
 
-  if (trabajando) return caja('bg-sky-50 border-sky-200 text-sky-900',
+  if (trabajando) return caja('bg-info-fondo border-info-linea text-info-texto-fuerte',
     <>⏳ Trayendo pagos y guías ({origen}, {cuando})… no apagues la PC.</>,
     <>{detalle}{faltan.map(p => <span key={p} className="mr-3 whitespace-nowrap"><b>{nombre(p)}</b> trabajando…</span>)}</>)
   // La PC responde pero ningún perfil de Chrome tiene el Asistente conectado: no es la luz (23-10).
-  if (res.length === 0 && pcPrendida && perfiles.length === 0) return caja('bg-amber-50 border-amber-200 text-amber-900',
+  if (res.length === 0 && pcPrendida && perfiles.length === 0) return caja('bg-atencion-fondo border-atencion-linea text-atencion-texto-fuerte',
     <>⚠️ La PC está prendida, pero ningún perfil de Chrome tiene el Asistente de envíos conectado.</>,
     'Abre Chrome en el perfil de tu cuenta de MercadoLibre, agrega el Asistente y escribe el código (pasos 3 y 4 de arriba). Después toca "Traer pagos y guías".')
   // 20-11 (el dueño, caso Ainy): la PC SÍ estaba prendida (Chrome o programa dan señal) y ninguna cuenta tomó la traída:
   // decir «¿apagada o sin luz?» confundía. Chrome vivo = extensión trabada; solo el programa vivo = Chrome no abrió.
-  if (res.length === 0 && perfiles.length > 0 && (vivos.length > 0 || pcPrendida)) return caja('bg-amber-50 border-amber-200 text-amber-900',
+  if (res.length === 0 && perfiles.length > 0 && (vivos.length > 0 || pcPrendida)) return caja('bg-atencion-fondo border-atencion-linea text-atencion-texto-fuerte',
     <>⚠️ La traída {origen} de {cuando} no se hizo: la PC está prendida, pero {vivos.length ? 'la extensión no tomó la traída' : 'Chrome no respondió'}.</>,
     <>{perfiles.map(p => <span key={p} className="mr-3"><b>{nombre(p)}</b>: {vivos.includes(p) ? AYUDA_EXTENSION_TRABADA : AYUDA_SIN_SENAL}.</span>)}
       {' '}No se pierde nada: después dale a "Traer pagos y guías".</>)
-  if (res.length === 0) return caja('bg-amber-50 border-amber-200 text-amber-900',
+  if (res.length === 0) return caja('bg-atencion-fondo border-atencion-linea text-atencion-texto-fuerte',
     <>⚠️ La traída {origen} de {cuando} no se hizo: la PC no respondió (¿apagada o sin luz?).</>,
     'No se pierde nada: cuando la prendas, dale a "Traer pagos y guías" y trae todo lo que faltaba.')
-  if (fallas.length || faltan.length) return caja('bg-red-50 border-red-200 text-red-900',
+  if (fallas.length || faltan.length) return caja('bg-problema-fondo border-problema-linea text-problema-texto-fuerte',
     <>❌ La traída de {cuando} quedó incompleta: revisa antes de despachar.</>,
     <>{detalle}{faltan.map(p => <span key={p} className="mr-3 whitespace-nowrap"><b>{nombre(p)}</b> no respondió: {vivos.includes(p) ? AYUDA_EXTENSION_TRABADA : AYUDA_TRABADA}.</span>)}</>)
   // Completa y sin errores (18-11): va en la línea de estado, no en una caja.
@@ -509,46 +509,46 @@ function EstadoTraida({ pedido, perfiles, nombre, trabajando, desdeML, pcPrendid
  *  que hay un perfil de Chrome conectado. Mismo texto que tools/vigilante-pagos-me/guia (PDF). */
 function PrimerosPasos({ isAdmin, onConectar, programaListo }: { isAdmin: boolean; onConectar: () => void; programaListo: boolean }) {
   const paso = 'flex gap-3 items-start'
-  const num = (listo: boolean, falta = false) => `shrink-0 w-6 h-6 rounded-full text-white text-xs font-semibold flex items-center justify-center ${
-    listo ? 'bg-emerald-600' : falta ? 'bg-amber-500 ring-4 ring-amber-200' : 'bg-emerald-600/70'}`
-  const sub = 'block text-xs text-neutral-500 mt-0.5'
+  const num = (listo: boolean, falta = false) => `shrink-0 w-6 h-6 rounded-full text-sobre-color text-xs font-semibold flex items-center justify-center ${
+    listo ? 'bg-bien-solido' : falta ? 'bg-atencion-vivo ring-4 ring-atencion-linea' : 'bg-bien-solido/70'}`
+  const sub = 'block text-xs text-texto-tenue mt-0.5'
   return (
-    <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 px-5 py-4 space-y-3 text-sm text-neutral-700">
+    <div className="rounded-xl border border-bien-linea bg-bien-fondo/60 px-5 py-4 space-y-3 text-sm text-texto-medio">
       <div>
-        <p className="font-semibold text-neutral-900">Tus pagos y guías de MercadoEnvíos, solos</p>
-        <p className="text-xs text-neutral-500 mt-0.5">
+        <p className="font-semibold text-texto-fuerte">Tus pagos y guías de MercadoEnvíos, solos</p>
+        <p className="text-xs text-texto-tenue mt-0.5">
           Un programa en tu PC lee el portal de MercadoEnvíos con <b>tu</b> sesión y trae los pagos con su comprobante y las
           guías. Tu contraseña nunca sale de tu PC. Si se va la luz no se pierde nada: al prenderla trae lo que faltaba.
         </p>
       </div>
       {isAdmin ? (<>
         {/* Paso 0 (23-10, pedido del dueño): lo que tiene que haber antes, para que todo fluya. */}
-        <div className="rounded-lg bg-white/70 px-3 py-2 text-xs text-neutral-600 ring-1 ring-inset ring-emerald-200">
-          <b className="text-neutral-800">Antes de empezar:</b> una <b>PC con Windows</b> (la misma donde imprimes las guías) con{' '}
+        <div className="rounded-lg bg-tarjeta/70 px-3 py-2 text-xs text-texto-suave ring-1 ring-inset ring-bien-linea">
+          <b className="text-texto">Antes de empezar:</b> una <b>PC con Windows</b> (la misma donde imprimes las guías) con{' '}
           <b>Google Chrome</b>, y en Chrome <b>la sesión de MercadoEnvíos iniciada</b> con tu cuenta de MercadoLibre (un perfil de
           Chrome por cada cuenta). Ser administrador de tu empresa aquí.
         </div>
         <ol className="space-y-2.5">
           <li className={paso}><span className={num(programaListo)}>{programaListo ? '✓' : '1'}</span>
-            <span><a href={DESCARGA_PROGRAMA} className="font-medium text-emerald-700 underline">Descarga el programa</a> en la PC donde imprimes las guías e instálalo (Siguiente → Instalar).
+            <span><a href={DESCARGA_PROGRAMA} className="font-medium text-bien-texto underline">Descarga el programa</a> en la PC donde imprimes las guías e instálalo (Siguiente → Instalar).
               <span className={sub}>
                 Si Windows muestra «Windows protegió su PC», toca <b>Más información</b> → <b>Ejecutar de todas formas</b>. Sale porque el
                 programa es nuevo y no tiene firma comprada; es el nuestro.
               </span></span></li>
           <li className={paso}><span className={num(programaListo)}>{programaListo ? '✓' : '2'}</span>
-            <span>Cuando el programa pida el código: toca <button onClick={onConectar} className="font-medium text-emerald-700 underline">Genera tu código</button> → <b>Copiar</b> y pégalo ahí.
+            <span>Cuando el programa pida el código: toca <button onClick={onConectar} className="font-medium text-bien-texto underline">Genera tu código</button> → <b>Copiar</b> y pégalo ahí.
               Al terminar deja marcadas las dos casillas y toca <b>Finalizar</b>.
-              {programaListo && <span className="block text-xs font-medium text-emerald-700 mt-0.5">✓ El programa ya está conectado.</span>}</span></li>
+              {programaListo && <span className="block text-xs font-medium text-bien-texto mt-0.5">✓ El programa ya está conectado.</span>}</span></li>
           <li className={paso}><span className={num(false, programaListo)}>3</span>
             <span><b>Agrega el Asistente de envíos a Chrome:</b> al finalizar la instalación se abre solo en la tienda de Chrome → <b>Añadir a Chrome</b> → <b>Añadir extensión</b>.
               <span className={sub}><b>Asegúrate de que esa ventana de Chrome sea la del perfil donde tienes iniciada la sesión de MercadoEnvíos.</b> Si se
                 abrió en otro perfil, no se abrió o quieres agregarlo a mano: en el perfil correcto entra a{' '}
-                <a href="/extension" target="_blank" className="font-medium text-emerald-700 underline">app.elcomerciantedigital.com/extension</a>. No hace falta «Iniciar sesión en Chrome».</span></span></li>
+                <a href="/extension" target="_blank" className="font-medium text-bien-texto underline">app.elcomerciantedigital.com/extension</a>. No hace falta «Iniciar sesión en Chrome».</span></span></li>
           <li className={paso}><span className={num(false, programaListo)}>4</span>
             <span><b>Conecta el Asistente:</b> toca la <b>pieza de rompecabezas</b> (arriba a la derecha de Chrome) → 📌 fija «Asistente de envíos» →
               ábrelo, <b>pega el mismo código</b> y toca <b>Conectar</b>. Debe decir <b>«Conectado al sistema»</b>.
               <span className={sub}>¿Otra cuenta de MercadoLibre en otro perfil de Chrome? Repite los pasos 3 y 4 ahí. Si el código venció, genera otro: lo ya conectado sigue funcionando.</span>
-              {programaListo && <span className="block text-xs font-medium text-amber-700 mt-0.5">Falta este paso: ningún perfil de Chrome tiene el Asistente conectado todavía.</span>}</span></li>
+              {programaListo && <span className="block text-xs font-medium text-atencion-texto mt-0.5">Falta este paso: ningún perfil de Chrome tiene el Asistente conectado todavía.</span>}</span></li>
           <li className={paso}><span className={num(false)}>5</span>
             <span>Listo: toca <b>Traer pagos y guías</b> y espera el aviso verde <b>✅ Listo</b>. Chrome se abre solo, trabaja y se cierra: no lo toques.</span></li>
         </ol>
@@ -562,9 +562,9 @@ function PrimerosPasos({ isAdmin, onConectar, programaListo }: { isAdmin: boolea
 /** 12-11: el comprobante puede venir en PDF (el comprador lo subió así): si no carga como imagen, se muestra como PDF. */
 function ComprobanteImgOPdf({ url }: { url: string }) {
   const [esPdf, setEsPdf] = useState(false)
-  if (esPdf) return <iframe src={url} title="Comprobante" className="w-full h-[60vh] rounded-lg border bg-white" />
+  if (esPdf) return <iframe src={url} title="Comprobante" className="w-full h-[60vh] rounded-lg border border-linea bg-foto" />
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={url} alt="Comprobante de pago" onError={() => setEsPdf(true)} className="w-full rounded-lg border" />
+  return <img src={url} alt="Comprobante de pago" onError={() => setEsPdf(true)} className="w-full rounded-lg border border-linea" />
 }
 
 /** 21-11: la primera vez que se ve la lista con inventario, qué cambia al registrar (se cierra y no vuelve). */
@@ -579,14 +579,14 @@ function AvisoConInventario() {
   if (visto) return null
   const cerrar = () => { try { localStorage.setItem('aviso:pagosme_inventario', '1') } catch { /* nada */ } setVisto(true) }
   return (
-    <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-3 text-sm text-sky-900 sm:flex-nowrap">
-      <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[11px] font-bold text-white">i</span>
+    <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5 rounded-xl border border-info-linea bg-info-fondo px-3.5 py-3 text-sm text-info-texto-fuerte sm:flex-nowrap">
+      <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-info-solido text-[11px] font-bold text-sobre-color">i</span>
       <p className="min-w-0 flex-1 basis-[calc(100%-2rem)] leading-snug sm:basis-auto">
         <b className="font-semibold">Ahora con Inventario:</b> al tocar <b className="font-semibold">Registrar venta</b> la venta queda en
         Ventas y se descuenta del stock. Es la misma lista que ves en <Link href="/ventas?vista=confirmar" className="underline underline-offset-2">Ventas → Por confirmar</Link>:
         lo que hagas aquí aparece allá.
       </p>
-      <button type="button" onClick={cerrar} className="ml-6 shrink-0 rounded-md px-2 py-1 text-xs font-medium text-sky-800 hover:bg-sky-100 sm:ml-0">Entendido</button>
+      <button type="button" onClick={cerrar} className="ml-6 shrink-0 rounded-md px-2 py-1 text-xs font-medium text-info-texto-medio hover:bg-info-fondo-fuerte sm:ml-0">Entendido</button>
     </div>
   )
 }

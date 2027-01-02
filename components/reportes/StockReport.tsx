@@ -124,32 +124,32 @@ export default function StockReport({ data, sub, setSub, onReload, onRefrescar }
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {tarjetas.map(c => (
           <button key={c.k} onClick={() => setSub(c.k)} aria-pressed={sub === c.k}
-            className={`rounded-xl border bg-white px-4 py-3 text-left shadow-sm transition-all hover:-translate-y-px hover:shadow-md ${sub === c.k ? 'border-neutral-900 ring-1 ring-neutral-900' : 'border-neutral-200 hover:border-neutral-300'}`}>
-            <span className="block text-xs text-neutral-500">{c.t}</span>
-            <span className="block text-2xl font-semibold tabular-nums text-neutral-900">{c.n}</span>
-            <span className={`block min-h-[1rem] text-xs ${c.alerta ? 'font-medium text-red-600' : 'text-neutral-500'}`}>{c.det ?? ''}</span>
+            className={`rounded-xl border bg-tarjeta px-4 py-3 text-left shadow-sm transition-all hover:-translate-y-px hover:shadow-md ${sub === c.k ? 'border-principal ring-1 ring-principal' : 'border-linea hover:border-linea-control'}`}>
+            <span className="block text-xs text-texto-tenue">{c.t}</span>
+            <span className="block text-2xl font-semibold tabular-nums text-texto-fuerte">{c.n}</span>
+            <span className={`block min-h-[1rem] text-xs ${c.alerta ? 'font-medium text-problema-texto-suave' : 'text-texto-tenue'}`}>{c.det ?? ''}</span>
           </button>
         ))}
       </div>
 
       {/* La regla de esta vista, con tus números */}
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <p className="max-w-3xl text-sm text-neutral-600">
+        <p className="max-w-3xl text-sm text-texto-suave">
           {sub === 'reposicion' && <>Te avisamos cuando lo que tienes alcanza para menos de <b>{m(r.llegada)}</b> (lo que tarda en llegarte) y el producto vende al menos <b>{r.minimo} al mes</b>. Lo sugerido es para cubrir <b>{m(r.objetivo)}</b>, descontando lo que viene en camino.</>}
           {sub === 'declive' && <>Venden la mitad o menos que en los <b>{m(r.cayendo)}</b> anteriores, aunque tuvieron stock en los dos períodos (si vendieron menos por estar agotados, no aparecen). Candidatos a dejar de comprar.</>}
           {sub === 'remate' && <>Vendieron menos de <b>{r.paradoUnidades} unidades</b> en los últimos <b>{m(r.paradoMeses)}</b> teniendo stock. Ordenados por la plata que tienes parada: candidatos a remate.</>}
           {sub === 'nuevos' && <>Llevan menos de <b>{m(r.nuevo)}</b> en tu inventario y todavía venden poco: no se juzgan hasta que tengan tiempo de exposición.</>}
-          {data.sanos > 0 && <span className="text-neutral-400"> · {data.sanos} producto{data.sanos === 1 ? '' : 's'} van bien</span>}
+          {data.sanos > 0 && <span className="text-texto-apagado"> · {data.sanos} producto{data.sanos === 1 ? '' : 's'} van bien</span>}
         </p>
         <button onClick={() => setVerReglas(true)} className="btn-secondary shrink-0 text-sm">⚙ Reglas</button>
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <input type="search" value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar producto o código…"
-          className="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800 sm:max-w-xs" />
+          className="min-w-0 flex-1 rounded-lg border border-linea-control bg-tarjeta px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-foco sm:max-w-xs" />
         {sub === 'reposicion' && <>
           <select value={orden} onChange={e => setOrden(e.target.value as typeof orden)} aria-label="Ordenar"
-            className="rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm">
+            className="rounded-lg border border-linea-control bg-tarjeta px-2 py-1.5 text-sm">
             <option value="urgencia">Lo más urgente primero</option>
             <option value="ganancia">Más ganancia al mes</option>
             <option value="nombre">Nombre</option>
@@ -165,25 +165,25 @@ export default function StockReport({ data, sub, setSub, onReload, onRefrescar }
             return (
               <button key={g.k} type="button" aria-pressed={on} title={g.ayuda}
                 onClick={() => setGrupos(x => on ? x.filter(y => y !== g.k) : [...x, g.k])}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${on ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-500'}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${g.k === 'URGENTE' ? 'bg-red-500' : g.k === 'PEDIR' ? 'bg-amber-400' : 'bg-neutral-300'}`} aria-hidden />
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${on ? 'border-principal bg-principal text-sobre-principal' : 'border-linea bg-tarjeta text-texto-tenue'}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${g.k === 'URGENTE' ? 'bg-problema-vivo' : g.k === 'PEDIR' ? 'bg-atencion-solido-apagado' : 'bg-relleno-intenso'}`} aria-hidden />
                 {g.t} <span className="opacity-60">{n}</span>
               </button>
             )
           })}
           <button type="button" aria-pressed={soloAgotados} onClick={() => setSoloAgotados(v => !v)}
-            className={`rounded-full border px-3 py-1 text-xs ${soloAgotados ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white text-neutral-600'}`}>
+            className={`rounded-full border px-3 py-1 text-xs ${soloAgotados ? 'border-principal bg-principal text-sobre-principal' : 'border-linea bg-tarjeta text-texto-suave'}`}>
             Solo agotados <span className="opacity-60">{repo.filter(p => p.stock_actual <= 0 && pasaGrupo(p) && pasaVende(p)).length}</span>
           </button>
-          <label className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs ${minimo ? 'border-neutral-900 text-neutral-900' : 'border-neutral-200 text-neutral-600'} bg-white`}>
+          <label className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs ${minimo ? 'border-principal text-texto-fuerte' : 'border-linea text-texto-suave'} bg-tarjeta`}>
             Vende al menos
             <input type="number" min={0} step={1} inputMode="decimal" value={minVende} onChange={e => setMinVende(e.target.value)} placeholder="—"
               aria-label="Vende al menos, al mes" className="w-12 border-0 bg-transparent p-0.5 text-center text-base tabular-nums focus:outline-none focus:ring-0 sm:text-xs" />
             al mes
           </label>
           {hayFiltro && <>
-            <span className="text-xs text-neutral-500">{repo.length} → <b className="text-neutral-800">{repoF.length}</b></span>
-            <button type="button" onClick={limpiarFiltros} className="text-xs font-medium text-neutral-600 underline hover:text-neutral-900">Limpiar filtros</button>
+            <span className="text-xs text-texto-tenue">{repo.length} → <b className="text-texto">{repoF.length}</b></span>
+            <button type="button" onClick={limpiarFiltros} className="text-xs font-medium text-texto-suave underline hover:text-texto-fuerte">Limpiar filtros</button>
           </>}
         </div>
       )}
@@ -240,12 +240,12 @@ export default function StockReport({ data, sub, setSub, onReload, onRefrescar }
         }} />}
       {aviso && !Object.keys(pedido).length && (
         <div data-barra-fija role="status" className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4">
-          <div className="mx-auto flex max-w-xl items-center justify-between gap-3 rounded-xl bg-neutral-900 px-4 py-3 text-sm text-white shadow-lg">
+          <div className="mx-auto flex max-w-xl items-center justify-between gap-3 rounded-xl bg-oscuro px-4 py-3 text-sm text-sobre-oscuro shadow-lg">
             <span>{aviso.texto}</span>
             <span className="flex shrink-0 items-center gap-3">
               <button type="button" className="font-semibold underline underline-offset-2"
                 onClick={async () => { const ids = aviso.ids; setAviso(null); await devolver(ids) }}>Deshacer</button>
-              <button type="button" aria-label="Cerrar aviso" className="text-neutral-400 hover:text-white" onClick={() => setAviso(null)}>×</button>
+              <button type="button" aria-label="Cerrar aviso" className="text-sobre-oscuro-tenue hover:text-sobre-oscuro" onClick={() => setAviso(null)}>×</button>
             </span>
           </div>
         </div>
@@ -268,37 +268,37 @@ function Reponer({ lista, orden, r, pedido, setPedido, filtrado, limpiar }: { li
   const todos = conSugerido.length > 0 && conSugerido.every(p => p.id in pedido)
 
   if (!lista.length) return filtrado
-    ? <div className="rounded-xl border border-dashed border-neutral-200 bg-white py-10 text-center text-sm text-neutral-400">
-        Nada con estos filtros. <button type="button" onClick={limpiar} className="font-medium text-neutral-700 underline">Limpiar filtros</button></div>
+    ? <div className="rounded-xl border border-dashed border-linea bg-tarjeta py-10 text-center text-sm text-texto-apagado">
+        Nada con estos filtros. <button type="button" onClick={limpiar} className="font-medium text-texto-medio underline">Limpiar filtros</button></div>
     : <Vacio t="No hay nada para reponer. Todo alcanza según tus reglas." />
   const alcanza = (p: P) => (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap font-medium tabular-nums ${p.prioridad === 'URGENTE' ? 'text-red-600' : p.prioridad === 'PEDIR' ? 'text-amber-700' : 'text-neutral-500'}`}
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap font-medium tabular-nums ${p.prioridad === 'URGENTE' ? 'text-problema-texto-suave' : p.prioridad === 'PEDIR' ? 'text-atencion-texto' : 'text-texto-tenue'}`}
       title={`Con lo que tienes: ${m(p.cobertura)}. Con lo que viene en camino: ${m(p.cobertura_total)}. Tarda ${m(r.llegada)} en llegar.`}>
-      <span className={`h-2 w-2 rounded-full ${p.prioridad === 'URGENTE' ? 'bg-red-500' : p.prioridad === 'PEDIR' ? 'bg-amber-400' : 'bg-neutral-300'}`} />
+      <span className={`h-2 w-2 rounded-full ${p.prioridad === 'URGENTE' ? 'bg-problema-vivo' : p.prioridad === 'PEDIR' ? 'bg-atencion-solido-apagado' : 'bg-relleno-intenso'}`} />
       {p.cobertura_total >= 999 ? '—' : m(p.cobertura_total)}
     </span>
   )
   const vende = (p: P) => <>{(p.demanda_mensual ?? p.venta_mensual).toLocaleString('es-VE')}
-    {p.demanda_mensual > p.venta_mensual && <span className="ml-0.5 text-neutral-400" title={`Estuvo agotado: tuvo stock ${p.dias_stock_6m} días. Por calendario vende ${p.venta_mensual}/mes; con stock vendería ${p.demanda_mensual}/mes.`}>*</span>}</>
+    {p.demanda_mensual > p.venta_mensual && <span className="ml-0.5 text-texto-apagado" title={`Estuvo agotado: tuvo stock ${p.dias_stock_6m} días. Por calendario vende ${p.venta_mensual}/mes; con stock vendería ${p.demanda_mensual}/mes.`}>*</span>}</>
   const comprar = (p: P) => p.id in pedido
     ? <input type="number" min={1} value={pedido[p.id]} aria-label={`Comprar ${p.name}`}
         onChange={e => { const v = Math.max(1, Math.round(Number(e.target.value) || 1)); setPedido(x => ({ ...x, [p.id]: v })) }}
-        className="w-20 rounded-md border border-neutral-300 px-2 py-1 text-right text-sm tabular-nums" />
-    : <span className="font-semibold tabular-nums text-neutral-900">{p.sugerido_comprar || '—'}</span>
+        className="w-20 rounded-md border border-linea-control px-2 py-1 text-right text-sm tabular-nums" />
+    : <span className="font-semibold tabular-nums text-texto-fuerte">{p.sugerido_comprar || '—'}</span>
 
   return (
-    <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-      <div className="flex items-center gap-3 border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-xs text-neutral-600">
+    <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm">
+      <div className="flex items-center gap-3 border-b border-linea-suave bg-suave px-4 py-2 text-xs text-texto-suave">
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={todos} onChange={() => setPedido(() => todos ? {} : Object.fromEntries(conSugerido.map(p => [p.id, p.sugerido_comprar])))} />
           Marcar todo lo sugerido
         </label>
-        <span className="ml-auto text-neutral-400">{lista.length} productos</span>
+        <span className="ml-auto text-texto-apagado">{lista.length} productos</span>
       </div>
       {/* Escritorio */}
       <table className="hidden w-full text-sm md:table">
-        <thead className="text-left text-xs text-neutral-500">
-          <tr className="border-b border-neutral-100">
+        <thead className="text-left text-xs text-texto-tenue">
+          <tr className="border-b border-linea-suave">
             <th className="w-10 px-4 py-2" /><th className="py-2 pr-3 font-medium">Producto</th>
             <th className="px-3 py-2 text-right font-medium">Tienes</th><th className="px-3 py-2 text-right font-medium">Vendes al mes</th>
             <th className="px-3 py-2 font-medium">Te alcanza</th><th className="px-3 py-2 text-right font-medium">Comprar</th>
@@ -307,40 +307,40 @@ function Reponer({ lista, orden, r, pedido, setPedido, filtrado, limpiar }: { li
         </thead>
         <tbody>
           {grupos.map(g => [
-            g.t ? <tr key={`g-${g.k}`} className="bg-neutral-50/70"><td colSpan={7} className="px-4 py-1.5 text-xs">
-              <b className="font-semibold text-neutral-800">{g.t}</b> <span className="text-neutral-400">· {g.filas.length} · {g.ayuda}</span></td></tr> : null,
+            g.t ? <tr key={`g-${g.k}`} className="bg-suave/70"><td colSpan={7} className="px-4 py-1.5 text-xs">
+              <b className="font-semibold text-texto">{g.t}</b> <span className="text-texto-apagado">· {g.filas.length} · {g.ayuda}</span></td></tr> : null,
             ...g.filas.map(p => (
               <tr key={p.id} onClick={e => { if ((e.target as HTMLElement).tagName !== 'INPUT') marcar(p) }}
-                className={`cursor-pointer border-t border-neutral-100 ${p.id in pedido ? 'bg-lime-50/60' : 'hover:bg-neutral-50'}`}>
+                className={`cursor-pointer border-t border-linea-suave ${p.id in pedido ? 'bg-marca-fondo/60' : 'hover:bg-suave'}`}>
                 <td className="px-4 py-2.5"><input type="checkbox" checked={p.id in pedido} onChange={() => marcar(p)} onClick={e => e.stopPropagation()} aria-label={`Marcar ${p.name}`} /></td>
                 <td className="py-2.5 pr-3"><Nombre p={p} /></td>
-                <td className="px-3 py-2.5 text-right tabular-nums">{p.stock_actual}{p.en_transito > 0 && <span className="block text-xs text-neutral-500">+{p.en_transito} en camino</span>}</td>
+                <td className="px-3 py-2.5 text-right tabular-nums">{p.stock_actual}{p.en_transito > 0 && <span className="block text-xs text-texto-tenue">+{p.en_transito} en camino</span>}</td>
                 <td className="px-3 py-2.5 text-right tabular-nums">{vende(p)}</td>
                 <td className="px-3 py-2.5">{alcanza(p)}</td>
                 <td className="px-3 py-2.5 text-right" onClick={e => e.stopPropagation()}>{comprar(p)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-neutral-500">${money(p.ganancia_mensual)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums text-texto-tenue">${money(p.ganancia_mensual)}</td>
               </tr>
             )),
           ])}
         </tbody>
       </table>
       {/* Celular: tarjetas */}
-      <div className="divide-y divide-neutral-100 md:hidden">
+      <div className="divide-y divide-linea-suave md:hidden">
         {grupos.map(g => (
           <div key={g.k}>
-            {g.t && <p className="bg-neutral-50/70 px-4 py-1.5 text-xs"><b className="text-neutral-800">{g.t}</b> <span className="text-neutral-400">· {g.filas.length}</span></p>}
+            {g.t && <p className="bg-suave/70 px-4 py-1.5 text-xs"><b className="text-texto">{g.t}</b> <span className="text-texto-apagado">· {g.filas.length}</span></p>}
             {g.filas.map(p => (
-              <div key={p.id} className={`flex gap-3 px-4 py-3 ${p.id in pedido ? 'bg-lime-50/60' : ''}`}>
+              <div key={p.id} className={`flex gap-3 px-4 py-3 ${p.id in pedido ? 'bg-marca-fondo/60' : ''}`}>
                 <input type="checkbox" className="mt-1" checked={p.id in pedido} onChange={() => marcar(p)} aria-label={`Marcar ${p.name}`} />
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <Nombre p={p} />
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-600">
-                    <span>Tienes <b className="text-neutral-900">{p.stock_actual}</b>{p.en_transito > 0 ? ` +${p.en_transito}` : ''}</span>
-                    <span>Vende <b className="text-neutral-900">{vende(p)}</b>/mes</span>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-texto-suave">
+                    <span>Tienes <b className="text-texto-fuerte">{p.stock_actual}</b>{p.en_transito > 0 ? ` +${p.en_transito}` : ''}</span>
+                    <span>Vende <b className="text-texto-fuerte">{vende(p)}</b>/mes</span>
                     {alcanza(p)}
                   </div>
                 </div>
-                <div className="text-right"><span className="block text-[11px] text-neutral-500">Comprar</span>{comprar(p)}</div>
+                <div className="text-right"><span className="block text-[11px] text-texto-tenue">Comprar</span>{comprar(p)}</div>
               </div>
             ))}
           </div>
@@ -355,10 +355,10 @@ function Nombre({ p }: { p: P }) {
     <div className="flex min-w-0 items-center gap-2.5">
     <FotoProducto id={p.id} nombre={p.name} />
     <div className="min-w-0">
-      <p className="truncate font-medium text-neutral-900" title={p.name}>{p.name}
-        {p.historial_roto && <span className="ml-1 cursor-help text-amber-600" title={`El historial de movimientos no cierra con el stock (desfase de ${p.historial_desfase} u): se calcula por calendario, sin ajuste por días con stock.`}>⚠</span>}
+      <p className="truncate font-medium text-texto-fuerte" title={p.name}>{p.name}
+        {p.historial_roto && <span className="ml-1 cursor-help text-atencion-texto-suave" title={`El historial de movimientos no cierra con el stock (desfase de ${p.historial_desfase} u): se calcula por calendario, sin ajuste por días con stock.`}>⚠</span>}
       </p>
-      <p className="text-xs text-neutral-400"><span className="font-mono">{p.code}</span>{p.categoria ? ` · ${p.categoria}` : ''}</p>
+      <p className="text-xs text-texto-apagado"><span className="font-mono">{p.code}</span>{p.categoria ? ` · ${p.categoria}` : ''}</p>
     </div>
     </div>
   )
@@ -377,16 +377,16 @@ function Lista({ filas, cols, accion, vacio, elegidos, elegir }: { filas: P[]; c
       onClick={e => e.stopPropagation()} aria-label={`Elegir ${p.name}`} className="mt-1 shrink-0" />
   )
   return (
-    <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm">
       {conCasillas && (
-        <label className="flex items-center gap-2 border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-xs text-neutral-600 md:hidden">
+        <label className="flex items-center gap-2 border-b border-linea-suave bg-suave px-4 py-2 text-xs text-texto-suave md:hidden">
           <input type="checkbox" checked={todos} ref={el => { if (el) el.indeterminate = algunos }}
             onChange={() => elegir!(filas.map(p => p.id), !todos)} />
-          Elegir todos <span className="ml-auto text-neutral-400">{filas.length} productos</span>
+          Elegir todos <span className="ml-auto text-texto-apagado">{filas.length} productos</span>
         </label>
       )}
       <table className="hidden w-full text-sm md:table">
-        <thead className="bg-neutral-50 text-left text-xs text-neutral-500">
+        <thead className="bg-suave text-left text-xs text-texto-tenue">
           <tr>{conCasillas && <th className="w-10 px-4 py-2"><input type="checkbox" checked={todos} aria-label="Elegir todos"
             ref={el => { if (el) el.indeterminate = algunos }} onChange={() => elegir!(filas.map(p => p.id), !todos)} /></th>}
             <th className={`${conCasillas ? 'pr-4' : 'px-4'} py-2 font-medium`}>Producto</th>{cols.map(c => <th key={c.t} className="px-3 py-2 text-right font-medium">{c.t}</th>)}{accion && <th className="w-28 px-4 py-2" />}</tr>
@@ -394,21 +394,21 @@ function Lista({ filas, cols, accion, vacio, elegidos, elegir }: { filas: P[]; c
         <tbody>
           {filas.map(p => (
             <tr key={p.id} onClick={conCasillas ? () => elegir!([p.id], !elegidos!.has(p.id)) : undefined}
-              className={`border-t border-neutral-100 ${conCasillas ? 'cursor-pointer' : ''} ${conCasillas && elegidos!.has(p.id) ? 'bg-lime-50/60' : 'hover:bg-neutral-50'}`}>
+              className={`border-t border-linea-suave ${conCasillas ? 'cursor-pointer' : ''} ${conCasillas && elegidos!.has(p.id) ? 'bg-marca-fondo/60' : 'hover:bg-suave'}`}>
               {conCasillas && <td className="px-4 py-2.5">{casilla(p)}</td>}
               <td className={`max-w-xs ${conCasillas ? 'pr-4' : 'px-4'} py-2.5`}><Nombre p={p} /></td>
-              {cols.map(c => <td key={c.t} title={c.title?.(p)} className={`px-3 py-2.5 text-right tabular-nums ${c.fuerte ? 'font-semibold text-neutral-900' : 'text-neutral-600'}`}>{c.v(p)}</td>)}
+              {cols.map(c => <td key={c.t} title={c.title?.(p)} className={`px-3 py-2.5 text-right tabular-nums ${c.fuerte ? 'font-semibold text-texto-fuerte' : 'text-texto-suave'}`}>{c.v(p)}</td>)}
               {accion && <td className="px-4 py-2.5 text-right" onClick={e => e.stopPropagation()}>{accion(p)}</td>}
             </tr>
           ))}
         </tbody>
       </table>
-      <div className="divide-y divide-neutral-100 md:hidden">
+      <div className="divide-y divide-linea-suave md:hidden">
         {filas.map(p => (
-          <div key={p.id} className={`space-y-1.5 px-4 py-3 ${conCasillas && elegidos!.has(p.id) ? 'bg-lime-50/60' : ''}`}>
+          <div key={p.id} className={`space-y-1.5 px-4 py-3 ${conCasillas && elegidos!.has(p.id) ? 'bg-marca-fondo/60' : ''}`}>
             <div className="flex items-start justify-between gap-2"><div className="flex min-w-0 items-start gap-3">{casilla(p)}<Nombre p={p} /></div>{accion?.(p)}</div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-500">
-              {cols.map(c => <span key={c.t}>{c.t}: <b className={c.fuerte ? 'text-neutral-900' : 'font-medium text-neutral-700'}>{c.v(p)}</b></span>)}
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-texto-tenue">
+              {cols.map(c => <span key={c.t}>{c.t}: <b className={c.fuerte ? 'text-texto-fuerte' : 'font-medium text-texto-medio'}>{c.v(p)}</b></span>)}
             </div>
           </div>
         ))}
@@ -472,35 +472,35 @@ function OfertasML({ filas, elegidos, pais, limpiar }: { filas: P[]; elegidos: S
   const ayuda = 'Abre la Central de promociones de MercadoLibre mostrando solo esas publicaciones (con la cuenta que tengas abierta en ML): '
     + 'eliges la oferta y le das Participar. El buscador de ML corta en 120 caracteres, por eso van en grupos de unas 11.'
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm">
-      <span className="flex items-center gap-1.5 text-neutral-700">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-linea bg-suave px-3 py-2 text-sm">
+      <span className="flex items-center gap-1.5 text-texto-medio">
         <span className="font-medium">Ofertas en ML</span>
-        <span className="cursor-help text-neutral-400" title={ayuda} aria-label={ayuda}>ⓘ</span>
-        {marcados > 0 && <span className="text-xs text-neutral-500">· {marcados} elegido{marcados === 1 ? '' : 's'}
-          <button type="button" onClick={limpiar} className="ml-1 underline hover:text-neutral-800">quitar</button></span>}
+        <span className="cursor-help text-texto-apagado" title={ayuda} aria-label={ayuda}>ⓘ</span>
+        {marcados > 0 && <span className="text-xs text-texto-tenue">· {marcados} elegido{marcados === 1 ? '' : 's'}
+          <button type="button" onClick={limpiar} className="ml-1 underline hover:text-texto">quitar</button></span>}
       </span>
       {cuentas.length === 0
-        ? <span className="text-xs text-neutral-500">Sin publicaciones activas vinculadas.</span>
+        ? <span className="text-xs text-texto-tenue">Sin publicaciones activas vinculadas.</span>
         : cuentas.map(([cuenta, codigos]) => {
             const grupos = gruposBuscador(codigos)
             let desde = 1
             return (
               <span key={cuenta} className="flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-semibold text-neutral-800">{cuenta}</span>
+                <span className="text-xs font-semibold text-texto">{cuenta}</span>
                 {grupos.map((g, i) => {
                   const clave = `${cuenta}-${i}`
                   const rango = grupos.length > 1 ? `${desde}–${desde + g.length - 1}` : `${g.length}`
                   desde += g.length
                   return (
-                    <span key={clave} className="inline-flex overflow-hidden rounded-md border border-neutral-300 bg-white text-xs">
+                    <span key={clave} className="inline-flex overflow-hidden rounded-md border border-linea-control bg-tarjeta text-xs">
                       <a href={portal + encodeURIComponent(g.join(' '))} target="_blank" rel="noopener noreferrer"
                         title={`Abrir en la Central de promociones de ML (entra con ${cuenta})`}
-                        className="px-2 py-1 font-medium text-neutral-800 hover:bg-neutral-100">
+                        className="px-2 py-1 font-medium text-texto hover:bg-relleno">
                         Abrir {rango} <span aria-hidden>↗</span></a>
                       <button type="button" onClick={() => copiar(clave, g)} title={`Copiar códigos: ${g.join(' ')}`}
                         aria-label={`Copiar códigos de ${cuenta} ${rango}`}
-                        className="border-l border-neutral-300 px-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800">
-                        {copiado === clave ? <span className="text-lime-700">✓</span>
+                        className="border-l border-linea-control px-1.5 text-texto-tenue hover:bg-relleno hover:text-texto">
+                        {copiado === clave ? <span className="text-marca-texto">✓</span>
                           : <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
                               <rect x="5" y="5" width="8.5" height="8.5" rx="1.5" /><path d="M10.5 5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5H5" /></svg>}
                       </button>
@@ -510,7 +510,7 @@ function OfertasML({ filas, elegidos, pais, limpiar }: { filas: P[]; elegidos: S
               </span>
             )
           })}
-      {sinPub > 0 && <span className="text-xs text-neutral-400 sm:ml-auto">{sinPub} sin publicación activa</span>}
+      {sinPub > 0 && <span className="text-xs text-texto-apagado sm:ml-auto">{sinPub} sin publicación activa</span>}
     </div>
   )
 }
@@ -518,11 +518,11 @@ function OfertasML({ filas, elegidos, pais, limpiar }: { filas: P[]; elegidos: S
 function Desactivar({ p, ocupado, onClick }: { p: P; ocupado: number | null; onClick: (p: P) => void }) {
   return p.stock_actual === 0
     ? <button onClick={() => onClick(p)} disabled={ocupado === p.id} className="btn-secondary px-2.5 py-1 text-xs">{ocupado === p.id ? '…' : 'Desactivar'}</button>
-    : <span className="text-xs text-neutral-400" title="Para desactivarlo, primero véndelo o ajusta el stock a 0">con stock</span>
+    : <span className="text-xs text-texto-apagado" title="Para desactivarlo, primero véndelo o ajusta el stock a 0">con stock</span>
 }
 
 function Vacio({ t }: { t: string }) {
-  return <p className="rounded-xl border border-dashed border-neutral-200 bg-white py-10 text-center text-sm text-neutral-400">{t}</p>
+  return <p className="rounded-xl border border-dashed border-linea bg-tarjeta py-10 text-center text-sm text-texto-apagado">{t}</p>
 }
 
 // ── Barra del pedido: crear la compra o descargarlo ─────────────────────────────────────────────────────────────
@@ -549,15 +549,15 @@ function BarraPedido({ repo, pedido, limpiar, crear, noPedir }: { repo: P[]; ped
   }
   return (
     <div data-barra-fija className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-xl bg-neutral-900 px-4 py-3 text-white shadow-lg">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-xl bg-oscuro px-4 py-3 text-sobre-oscuro shadow-lg">
         <p className="text-sm"><b>{filas.length}</b> producto{filas.length === 1 ? '' : 's'} · <b>{unidades}</b> u · <b>${money(costo)}</b></p>
         <div className="flex flex-wrap gap-2">
-          <button onClick={limpiar} className="px-2 py-1.5 text-sm text-neutral-300 hover:text-white">Limpiar</button>
+          <button onClick={limpiar} className="px-2 py-1.5 text-sm text-sobre-oscuro-suave hover:text-sobre-oscuro">Limpiar</button>
           {noPedir && <button onClick={() => noPedir(filas)} title="No los vas a pedir más: salen de Reponer y se desactivan cuando se terminan de vender"
-            className="rounded-lg border border-neutral-600 px-3 py-1.5 text-sm hover:bg-neutral-800">No volver a pedir</button>}
-          <button onClick={excel} className="rounded-lg border border-neutral-600 px-3 py-1.5 text-sm hover:bg-neutral-800">Excel</button>
-          <button onClick={txt} className="rounded-lg border border-neutral-600 px-3 py-1.5 text-sm hover:bg-neutral-800">TXT</button>
-          <button onClick={() => crear(filas)} className="rounded-lg bg-white px-4 py-1.5 text-sm font-semibold text-neutral-900 hover:bg-neutral-100">Crear compra</button>
+            className="rounded-lg border border-linea-oscura px-3 py-1.5 text-sm hover:bg-oscuro-medio">No volver a pedir</button>}
+          <button onClick={excel} className="rounded-lg border border-linea-oscura px-3 py-1.5 text-sm hover:bg-oscuro-medio">Excel</button>
+          <button onClick={txt} className="rounded-lg border border-linea-oscura px-3 py-1.5 text-sm hover:bg-oscuro-medio">TXT</button>
+          <button onClick={() => crear(filas)} className="rounded-lg bg-sobre-oscuro px-4 py-1.5 text-sm font-semibold text-oscuro hover:bg-sobre-oscuro-hover">Crear compra</button>
         </div>
       </div>
     </div>
@@ -604,42 +604,42 @@ function PanelReglas({ onCerrar, onGuardado }: { onCerrar: () => void; onGuardad
   }
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Reglas del análisis de stock">
-      <div className="absolute inset-0 bg-black/20" onClick={onCerrar} />
-      <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
-        <div className="flex items-start justify-between gap-3 border-b px-5 py-4">
+      <div className="absolute inset-0 bg-velo/20" onClick={onCerrar} />
+      <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-tarjeta shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-linea px-5 py-4">
           <div>
-            <h2 className="text-lg font-semibold text-neutral-900">Reglas del análisis</h2>
-            <p className="text-sm text-neutral-500">Así decide el sistema qué reponer, qué está parado y qué se está cayendo.</p>
+            <h2 className="text-lg font-semibold text-texto-fuerte">Reglas del análisis</h2>
+            <p className="text-sm text-texto-tenue">Así decide el sistema qué reponer, qué está parado y qué se está cayendo.</p>
           </div>
-          <button onClick={onCerrar} aria-label="Cerrar" className="text-xl leading-none text-neutral-400 hover:text-neutral-700">✕</button>
+          <button onClick={onCerrar} aria-label="Cerrar" className="text-xl leading-none text-texto-apagado hover:text-texto-medio">✕</button>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-          {!d ? <p className="text-sm text-neutral-500">{error ?? 'Cargando…'}</p> : <>
+          {!d ? <p className="text-sm text-texto-tenue">{error ?? 'Cargando…'}</p> : <>
             {d.editar && (
               <div className="flex flex-wrap gap-2 text-xs">
-                <span className="self-center text-neutral-500">Partir de:</span>
+                <span className="self-center text-texto-tenue">Partir de:</span>
                 <button onClick={() => usar(d.recomendadas)} className="btn-secondary px-2.5 py-1 text-xs">Compras locales</button>
                 <button onClick={() => usar(d.importacion)} className="btn-secondary px-2.5 py-1 text-xs">Importación (~4 meses)</button>
               </div>
             )}
             {CAMPOS.map(c => (
               <label key={c.k} className="block">
-                <span className="text-sm font-medium text-neutral-800">{c.t}</span>
+                <span className="text-sm font-medium text-texto">{c.t}</span>
                 <span className="mt-1 flex items-center gap-2">
                   <input type="number" inputMode="decimal" step={c.paso} min={0} value={f[c.k] ?? ''} disabled={!d.editar}
                     onChange={e => setF(x => ({ ...x, [c.k]: e.target.value }))}
-                    className="w-24 rounded-lg border border-neutral-300 px-2.5 py-1.5 text-right text-sm tabular-nums disabled:bg-neutral-50" />
-                  <span className="text-sm text-neutral-500">{c.sufijo}</span>
+                    className="w-24 rounded-lg border border-linea-control px-2.5 py-1.5 text-right text-sm tabular-nums disabled:bg-suave" />
+                  <span className="text-sm text-texto-tenue">{c.sufijo}</span>
                 </span>
-                {c.ayuda && <span className="mt-0.5 block text-xs text-neutral-500">{c.ayuda}</span>}
+                {c.ayuda && <span className="mt-0.5 block text-xs text-texto-tenue">{c.ayuda}</span>}
               </label>
             ))}
-            {!d.editar && <p className="rounded-lg bg-neutral-50 px-3 py-2 text-xs text-neutral-500">Para cambiarlas hace falta el permiso «Configurar inventario».</p>}
-            {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+            {!d.editar && <p className="rounded-lg bg-suave px-3 py-2 text-xs text-texto-tenue">Para cambiarlas hace falta el permiso «Configurar inventario».</p>}
+            {error && <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
           </>}
         </div>
         {d?.editar && (
-          <div className="flex justify-end gap-2 border-t px-5 py-3">
+          <div className="flex justify-end gap-2 border-t border-linea px-5 py-3">
             <button onClick={onCerrar} className="btn-secondary text-sm">Cancelar</button>
             <button onClick={guardar} disabled={guardando} className="btn-primary text-sm">{guardando ? 'Guardando…' : 'Guardar reglas'}</button>
           </div>
@@ -688,13 +688,13 @@ function NoVolverAPedir({ productos, onCerrar, onHecho }: { productos: P[]; onCe
       <div className="flex items-center gap-2.5">
         <FotoProducto id={p.id} nombre={p.name} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-neutral-900" title={p.name}>{p.name}</p>
-          <p className="text-xs text-neutral-500"><span className="font-mono">{p.code}</span>{nota ? ` · ${nota}` : ''}</p>
+          <p className="truncate text-sm font-medium text-texto-fuerte" title={p.name}>{p.name}</p>
+          <p className="text-xs text-texto-tenue"><span className="font-mono">{p.code}</span>{nota ? ` · ${nota}` : ''}</p>
         </div>
       </div>
       {pubsDe(p.id).length > 0 && (
-        <ul className="mt-1.5 space-y-0.5 border-l-2 border-neutral-200 pl-2.5 text-xs text-neutral-600">
-          {pubsDe(p.id).map(x => <li key={x.item_id}><b className="font-medium text-neutral-700">{x.cuenta}</b> · {x.titulo ?? x.item_id} <span className="text-neutral-400">· {x.disponible ?? 0} en ML</span></li>)}
+        <ul className="mt-1.5 space-y-0.5 border-l-2 border-linea pl-2.5 text-xs text-texto-suave">
+          {pubsDe(p.id).map(x => <li key={x.item_id}><b className="font-medium text-texto-medio">{x.cuenta}</b> · {x.titulo ?? x.item_id} <span className="text-texto-apagado">· {x.disponible ?? 0} en ML</span></li>)}
         </ul>
       )}
     </li>
@@ -702,32 +702,32 @@ function NoVolverAPedir({ productos, onCerrar, onHecho }: { productos: P[]; onCe
 
   return (
     <Ventana titulo={`No volver a pedir · ${productos.length} producto${productos.length === 1 ? '' : 's'}`} onCerrar={onCerrar}>
-      {!info && !error && <p className="text-sm text-neutral-500">Revisando stock, compras y ventas pendientes…</p>}
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
+      {!info && !error && <p className="text-sm text-texto-tenue">Revisando stock, compras y ventas pendientes…</p>}
+      {error && <p className="rounded-lg bg-problema-fondo px-3 py-2 text-xs text-problema-texto">{error}</p>}
       {info && <>
         {ahora.length > 0 && (
           <section>
-            <p className="text-xs font-semibold text-neutral-800">Se desactivan ahora · {ahora.length}</p>
-            <p className="text-[11px] text-neutral-500">Sin stock y sin nada en camino: salen de todo el sistema (Inventario, Stock en ML, búsquedas).</p>
-            <ul className="mt-1.5 divide-y divide-neutral-100 rounded-lg border border-neutral-200">{ahora.map(p => fila(p))}</ul>
+            <p className="text-xs font-semibold text-texto">Se desactivan ahora · {ahora.length}</p>
+            <p className="text-[11px] text-texto-tenue">Sin stock y sin nada en camino: salen de todo el sistema (Inventario, Stock en ML, búsquedas).</p>
+            <ul className="mt-1.5 divide-y divide-linea-suave rounded-lg border border-linea">{ahora.map(p => fila(p))}</ul>
           </section>
         )}
         {despues.length > 0 && (
           <section>
-            <p className="text-xs font-semibold text-neutral-800">Salen de Reponer y se desactivan solos al terminar de venderse · {despues.length}</p>
-            <p className="text-[11px] text-neutral-500">Siguen activos para vender lo que queda; cuando lleguen a 0 se desactivan sin que hagas nada.</p>
-            <ul className="mt-1.5 divide-y divide-neutral-100 rounded-lg border border-neutral-200">{despues.map(p => fila(p, porque(p)))}</ul>
+            <p className="text-xs font-semibold text-texto">Salen de Reponer y se desactivan solos al terminar de venderse · {despues.length}</p>
+            <p className="text-[11px] text-texto-tenue">Siguen activos para vender lo que queda; cuando lleguen a 0 se desactivan sin que hagas nada.</p>
+            <ul className="mt-1.5 divide-y divide-linea-suave rounded-lg border border-linea">{despues.map(p => fila(p, porque(p)))}</ul>
           </section>
         )}
         {info.pubs.length > 0 && (
-          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <p className="rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-xs text-atencion-texto-fuerte">
             Debajo de cada producto están sus publicaciones activas en ML. Si un título no es de ese producto, la vinculación está
             equivocada: corrígela en Vincular con ML. Las que queden publicadas te las avisa <b>Stock en ML</b> para pausarlas.
           </p>
         )}
-        <p className="text-[11px] text-neutral-500">Si vuelves a hacer una compra o importación de alguno, vuelve solo a Reponer. También puedes
+        <p className="text-[11px] text-texto-tenue">Si vuelves a hacer una compra o importación de alguno, vuelve solo a Reponer. También puedes
           devolverlos desde «No vuelves a pedir» (abajo de la lista) o reactivarlos en Productos.</p>
-        <div className="flex justify-end gap-2 border-t border-neutral-100 pt-3">
+        <div className="flex justify-end gap-2 border-t border-linea-suave pt-3">
           <button type="button" onClick={onCerrar} className="btn-ghost text-sm">Cancelar</button>
           <button type="button" onClick={confirmar} disabled={enviando} className="btn-primary text-sm disabled:opacity-50">
             {enviando ? 'Guardando…' : 'Sí, no volver a pedir'}
@@ -743,19 +743,19 @@ function NoVuelves({ lista, puede, onDevolver }: { lista: P[]; puede: boolean; o
   const [abierto, setAbierto] = useState(false)
   const [ocupado, setOcupado] = useState<number | null>(null)
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <div className="rounded-xl border border-linea bg-tarjeta shadow-sm">
       <button type="button" onClick={() => setAbierto(v => !v)} aria-expanded={abierto}
         className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm">
-        <span><b className="font-semibold text-neutral-800">No vuelves a pedir</b> <span className="text-neutral-400">· {lista.length}</span></span>
-        <span className="text-xs text-neutral-500">{abierto ? 'Ocultar' : 'Ver'}</span>
+        <span><b className="font-semibold text-texto">No vuelves a pedir</b> <span className="text-texto-apagado">· {lista.length}</span></span>
+        <span className="text-xs text-texto-tenue">{abierto ? 'Ocultar' : 'Ver'}</span>
       </button>
       {abierto && (
-        <ul className="divide-y divide-neutral-100 border-t border-neutral-100">
+        <ul className="divide-y divide-linea-suave border-t border-linea-suave">
           {lista.map(p => (
             <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-neutral-900" title={p.name}>{p.name}</p>
-                <p className="text-xs text-neutral-500"><span className="font-mono">{p.code}</span> · {p.activo ? `activo, quedan ${p.stock}` : 'desactivado'}
+                <p className="truncate font-medium text-texto-fuerte" title={p.name}>{p.name}</p>
+                <p className="text-xs text-texto-tenue"><span className="font-mono">{p.code}</span> · {p.activo ? `activo, quedan ${p.stock}` : 'desactivado'}
                   {' · '}{p.por ?? 'alguien'} el {new Date(p.at).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' })}</p>
               </div>
               {puede && <button type="button" disabled={ocupado === p.id} className="btn-secondary px-2.5 py-1 text-xs disabled:opacity-50"

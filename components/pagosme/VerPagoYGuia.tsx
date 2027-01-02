@@ -36,7 +36,7 @@ export default function VerPagoYGuia({ orden }: { orden: string | number }) {
     <>
       <button type="button" onClick={e => { e.stopPropagation(); setAbierto(true) }}
         title="El comprobante y la guía que ya trajimos de MercadoEnvíos (adentro: abrir en MercadoEnvíos)"
-        className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-600 underline-offset-2 hover:text-neutral-900 hover:underline">
+        className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-texto-suave underline-offset-2 hover:text-texto-fuerte hover:underline">
         {texto}
       </button>
       {abierto && <DetallePago p={p} conGuia puedeMarcar={false} onMarcar={() => {}} onCerrar={() => setAbierto(false)} />}
