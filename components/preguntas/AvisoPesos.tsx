@@ -7,7 +7,7 @@ export default function AvisoPesos({ c }: { c: ConflictoPesos | null | undefined
   const t = textoConflicto(c)
   return (
     <span title={t.detalle}
-      className="text-[11px] rounded-full px-2 py-0.5 ring-1 ring-inset whitespace-nowrap text-amber-900 bg-amber-50 ring-amber-300 font-semibold">
+      className="text-[11px] rounded-full px-2 py-0.5 ring-1 ring-inset whitespace-nowrap text-atencion-texto-fuerte bg-atencion-fondo ring-atencion-linea-media font-semibold">
       {t.corto}
     </span>
   )

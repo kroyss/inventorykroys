@@ -10,8 +10,8 @@ export function BotonEditar({ abierta, onClick }: { abierta: boolean; onClick: (
     <button type="button" onClick={onClick} aria-pressed={abierta} aria-expanded={abierta}
       title={abierta ? 'Terminar de editar (los cambios quedan hasta que guardes)' : 'Editar esta respuesta'}
       className={`${base} ${abierta
-        ? 'border-neutral-900 bg-neutral-900 text-white hover:bg-neutral-700'
-        : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500 hover:text-neutral-900'}`}>
+        ? 'border-principal bg-principal text-sobre-principal hover:bg-principal-hover'
+        : 'border-linea-control bg-tarjeta text-texto-medio hover:border-linea-intensa hover:text-texto-fuerte'}`}>
       {abierta ? (
         <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg>
       ) : (
@@ -36,7 +36,7 @@ export function BotonEliminar({ nombre, onEliminar }: { nombre: string; onElimin
   }
   return (
     <button type="button" onClick={pedir} title="Eliminar esta respuesta"
-      className={`${base} border-red-200 bg-white text-red-600 hover:border-red-300 hover:bg-red-50`}>
+      className={`${base} border-problema-linea bg-tarjeta text-problema-texto-suave hover:border-problema-linea-media hover:bg-problema-fondo`}>
       <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />
       </svg>

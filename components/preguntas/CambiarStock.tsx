@@ -95,13 +95,13 @@ export default function CambiarStock({ item, variante = null, origen, publicar, 
     const k = clave(p.item_id, v.id)
     const res = resultados[k] ?? (v.id ? undefined : resultados[clave(p.item_id, null)])
     return (
-      <li key={k} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${foco ? 'bg-sky-50 ring-1 ring-inset ring-sky-200' : ''}`}>
-        <span className="min-w-0 flex-1 truncate text-sm text-neutral-800" title={v.nombre ?? ''}>{v.nombre ?? 'Unidades'}</span>
-        <span className={`shrink-0 text-xs tabular-nums ${v.disponible > 0 ? 'text-neutral-500' : 'text-red-600'}`}>{v.disponible} u.</span>
+      <li key={k} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${foco ? 'bg-info-fondo ring-1 ring-inset ring-info-linea' : ''}`}>
+        <span className="min-w-0 flex-1 truncate text-sm text-texto" title={v.nombre ?? ''}>{v.nombre ?? 'Unidades'}</span>
+        <span className={`shrink-0 text-xs tabular-nums ${v.disponible > 0 ? 'text-texto-tenue' : 'text-problema-texto-suave'}`}>{v.disponible} u.</span>
         <input inputMode="numeric" value={valores[k] ?? ''} placeholder={String(v.disponible)} aria-label={`Stock nuevo de ${v.nombre ?? p.titulo}`}
           onChange={e => setValores(x => ({ ...x, [k]: e.target.value.replace(/\D/g, '').slice(0, 5) }))}
-          className="w-20 shrink-0 rounded-lg border border-neutral-300 px-2 py-1 text-right text-sm tabular-nums" />
-        {res && <span className={`shrink-0 text-xs ${res.ok ? 'text-emerald-700' : 'text-red-600'}`} title={res.error}>{res.ok ? '✓' : '✕'}</span>}
+          className="w-20 shrink-0 rounded-lg border border-linea-control px-2 py-1 text-right text-sm tabular-nums" />
+        {res && <span className={`shrink-0 text-xs ${res.ok ? 'text-bien-texto' : 'text-problema-texto-suave'}`} title={res.error}>{res.ok ? '✓' : '✕'}</span>}
       </li>
     )
   }
@@ -109,12 +109,12 @@ export default function CambiarStock({ item, variante = null, origen, publicar, 
   const bloque = (p: Pub, i: number) => {
     const errores = Object.values(resultados).filter(r => r.item_id === p.item_id && !r.ok && r.error)
     return (
-      <div key={p.item_id} className={i > 0 ? 'border-t border-neutral-100 pt-3' : ''}>
-        {i > 0 && <p className="mb-1 text-[11px] font-medium text-neutral-500">La misma mercancía en la otra cuenta</p>}
+      <div key={p.item_id} className={i > 0 ? 'border-t border-linea-suave pt-3' : ''}>
+        {i > 0 && <p className="mb-1 text-[11px] font-medium text-texto-tenue">La misma mercancía en la otra cuenta</p>}
         <div className="mb-1 flex items-center gap-2">
-          <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">{p.cuenta}</span>
-          <span className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900" title={p.titulo}>{p.titulo}</span>
-          {p.estado === 'paused' && <span className="shrink-0 text-[11px] font-medium text-amber-700">⏸ Pausada</span>}
+          <span className="shrink-0 rounded-full bg-relleno px-2 py-0.5 text-[11px] font-semibold text-texto-medio">{p.cuenta}</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-texto-fuerte" title={p.titulo}>{p.titulo}</span>
+          {p.estado === 'paused' && <span className="shrink-0 text-[11px] font-medium text-atencion-texto">⏸ Pausada</span>}
         </div>
         <ul className="space-y-1">
           {p.variantes.length
@@ -127,48 +127,48 @@ export default function CambiarStock({ item, variante = null, origen, publicar, 
           const filas = p.variantes.length ? p.variantes.map(v => ({ k: clave(p.item_id, v.id), actual: v.disponible })) : [{ k: clave(p.item_id, null), actual: p.disponible }]
           const queda = Math.max(...filas.map(f => { const t = valores[f.k]; return t ? parseInt(t, 10) : f.actual }))
           return queda >= p.hueco.unidades && (
-            <p className="mt-1.5 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs text-red-700">
+            <p className="mt-1.5 rounded-lg bg-problema-fondo px-2.5 py-1.5 text-xs text-problema-texto">
               ⚠ {textoHueco(p.hueco)}. Opciones: bajar la promo o publicar menos de {p.hueco.unidades} disponibles.
             </p>
           )
         })()}
-        {errores.map((r, k) => <p key={k} className="mt-1 text-xs text-red-600">{r.error}</p>)}
+        {errores.map((r, k) => <p key={k} className="mt-1 text-xs text-problema-texto-suave">{r.error}</p>)}
       </div>
     )
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-velo/50 sm:items-center sm:p-4"
       onMouseDown={e => { if (e.target === e.currentTarget) onCerrar() }} role="dialog" aria-modal="true" aria-label="Cambiar stock en MercadoLibre">
-      <div className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
-        <div className="flex items-center justify-between gap-3 border-b border-neutral-100 px-4 py-3">
-          <h3 className="font-semibold text-neutral-900">Stock en MercadoLibre</h3>
+      <div className="flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl bg-tarjeta shadow-2xl sm:rounded-2xl">
+        <div className="flex items-center justify-between gap-3 border-b border-linea-suave px-4 py-3">
+          <h3 className="font-semibold text-texto-fuerte">Stock en MercadoLibre</h3>
           <button onClick={onCerrar} className="btn-ghost !px-2 !py-1" aria-label="Cerrar">✕</button>
         </div>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
-          {!d && !error && <p className="text-sm text-neutral-400">Leyendo la publicación en MercadoLibre…</p>}
+          {!d && !error && <p className="text-sm text-texto-apagado">Leyendo la publicación en MercadoLibre…</p>}
           {d?.producto?.stock != null && (
-            <p className="text-xs text-neutral-500">En tu inventario: <b className="font-medium text-neutral-700">{d.producto.stock} u.</b> · {d.producto.code}</p>
+            <p className="text-xs text-texto-tenue">En tu inventario: <b className="font-medium text-texto-medio">{d.producto.stock} u.</b> · {d.producto.code}</p>
           )}
           {pubs.map(bloque)}
-          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && <p className="rounded-lg bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
         </div>
         {d && (
-          <div className="space-y-2 border-t border-neutral-100 px-4 py-3">
+          <div className="space-y-2 border-t border-linea-suave px-4 py-3">
             {pasa && (
-              <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <p className="rounded-lg bg-atencion-fondo px-3 py-2 text-xs text-atencion-texto-fuerte">
                 ⚠ Entre {pubs.length > 1 ? 'todas' : 'la publicación'} quedarían <b>{quedaria}</b> y tienes <b>{stockInv}</b> en inventario.
               </p>
             )}
             {hayPausada && (
-              <label className="flex items-center gap-2 text-sm text-neutral-700">
-                <input type="checkbox" checked={reactivar} onChange={e => setReactivar(e.target.checked)} className="h-4 w-4 accent-neutral-900" />
+              <label className="flex items-center gap-2 text-sm text-texto-medio">
+                <input type="checkbox" checked={reactivar} onChange={e => setReactivar(e.target.checked)} className="h-4 w-4 accent-principal" />
                 Reactivar la publicación pausada
               </label>
             )}
             {publicar !== undefined && (
-              <label className="flex items-center gap-2 text-sm text-neutral-700">
-                <input type="checkbox" checked={conPublicar} onChange={e => setConPublicar(e.target.checked)} className="h-4 w-4 accent-neutral-900" />
+              <label className="flex items-center gap-2 text-sm text-texto-medio">
+                <input type="checkbox" checked={conPublicar} onChange={e => setConPublicar(e.target.checked)} className="h-4 w-4 accent-principal" />
                 Publicar mi respuesta al guardar
               </label>
             )}

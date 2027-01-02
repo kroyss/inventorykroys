@@ -37,10 +37,10 @@ export default function ChipCalificar({ pack, comprador }: { pack: string; compr
   const base = 'inline-flex items-center gap-1 text-[11px] font-medium leading-4 whitespace-nowrap'
   if (!pendientes.length) {
     const cerrada = datos.ordenes.every(o => o.cal_vendedor === 'cerrada_ml')
-    if (cerrada) return <span className={`${base} text-neutral-400`} title="MercadoLibre ya no deja calificarla (pasó su plazo)">Calificación cerrada</span>
+    if (cerrada) return <span className={`${base} text-texto-apagado`} title="MercadoLibre ya no deja calificarla (pasó su plazo)">Calificación cerrada</span>
     const conc = datos.ordenes.find(o => o.cal_concretada != null)?.cal_concretada
     return (
-      <span className={`${base} text-emerald-700`} title="Ya la calificaste en MercadoLibre">
+      <span className={`${base} text-bien-texto`} title="Ya la calificaste en MercadoLibre">
         ✓ Calificada{conc != null ? `: ${conc ? 'concretada' : 'no concretada'}` : ''}
       </span>
     )
@@ -49,7 +49,7 @@ export default function ChipCalificar({ pack, comprador }: { pack: string; compr
   return <>
     <button type="button" onClick={() => { setAbierta(true); vistoNuevo('calificar_mensajes') }}
       title={espera ? `En espera hasta el ${diaMes(espera.lista_el!)} (tus días de espera). Si ya lo recibió o retiró, puedes calificarla ahora.` : 'Calificar esta venta en MercadoLibre'}
-      className={`${base} underline-offset-2 hover:underline ${espera ? 'text-amber-800 hover:text-amber-900' : 'text-violet-700 hover:text-violet-900'}`}>
+      className={`${base} underline-offset-2 hover:underline ${espera ? 'text-atencion-texto-medio hover:text-atencion-texto-fuerte' : 'text-especial-texto hover:text-especial-texto-fuerte'}`}>
       {espera ? <Reloj /> : <Estrella />}Calificar
       <Nuevo clave="calificar_mensajes" className="!ml-0.5" />
     </button>

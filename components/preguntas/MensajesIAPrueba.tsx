@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { FrenosIA } from './FrenosIA'
 import { nombreModo } from '@/components/ia/ResponderTodo'
 import { CorregirIA } from '@/components/ia/CorregirIA'
@@ -23,10 +24,11 @@ const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 const CONTRA_A_LA_VISTA = 5
 
 export default function MensajesIAPrueba({ onAbrir, onMiIA }: { onAbrir?: (pack: string) => void; onMiIA?: () => void }) {
+  const confirm = useConfirm()
   const [d, setD] = useState<{ casos: Caso[]; contradicciones?: Contra[]; resumen: Resumen; auto?: boolean; todo?: boolean; puedeConfigurar?: boolean } | null>(null)
   const [cambiando, setCambiando] = useState(false)
   const cambiarAuto = async (auto: boolean) => {
-    if (auto && !confirm('¿Encender los mensajes automáticos? Las respuestas que la IA da por seguras (confianza alta, sin reclamos, pagos ni datos personales) se mandarán solas al comprador.')) return
+    if (auto && !await confirm({ title: '¿Encender los mensajes automáticos?', message: 'Las respuestas que la IA da por seguras (confianza alta, sin reclamos, pagos ni datos personales) se mandarán solas al comprador.', confirmText: 'Encender' })) return
     setCambiando(true)
     const r = await fetch('/api/mensajes/ia-prueba', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auto }) })
     const j = await r.json().catch(() => ({}))
@@ -50,15 +52,15 @@ export default function MensajesIAPrueba({ onAbrir, onMiIA }: { onAbrir?: (pack:
     await fetch('/api/mensajes/ia-prueba', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: c.id, marca: nueva }) })
     cargar()
   }
-  if (error) return <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>
-  if (!d) return <p className="text-sm text-neutral-500">Cargando…</p>
+  if (error) return <div className="rounded-xl border border-problema-linea bg-problema-fondo p-4 text-sm text-problema-texto">{error}</div>
+  if (!d) return <p className="text-sm text-texto-tenue">Cargando…</p>
   const r = d.resumen
   const esSola = (c: Caso) => c.decision === 'sola'
   const deFiltro = (f: typeof filtro) => d.casos.filter(c => f === 'equipo' ? !esSola(c) : f === 'sin_marcar' ? esSola(c) && c.estado === 'listo' && !c.marca : esSola(c))
   const casos = deFiltro(filtro)
   return (
     <div className="space-y-4">
-      <div className={`rounded-xl border p-4 text-sm flex flex-wrap items-center justify-between gap-3 ${d.auto ? 'border-green-200 bg-green-50 text-green-900' : 'border-sky-200 bg-sky-50 text-sky-900'}`}>
+      <div className={`rounded-xl border p-4 text-sm flex flex-wrap items-center justify-between gap-3 ${d.auto ? 'border-listo-linea bg-listo-fondo text-listo-texto-fuerte' : 'border-info-linea bg-info-fondo text-info-texto-fuerte'}`}>
         <div className="space-y-1 min-w-0 flex-1">
           <p className="font-medium">{d.auto ? `Mensajes automáticos: encendido · ${nombreModo(!!d.todo)}` : 'Mensajes automáticos: apagado (solo prueba, no manda nada)'}</p>
           <p className="text-xs">{d.auto
@@ -66,17 +68,17 @@ export default function MensajesIAPrueba({ onAbrir, onMiIA }: { onAbrir?: (pack:
             : 'A cada mensaje nuevo de un comprador la IA le deja escrita la respuesta en la conversación (la encuentras al abrirla) y anota si habría salido sola. Marca Bien o Mal las que saldrían solas: Bien si podía salir sola así, Mal si estaba mal o el caso necesitaba a una persona. Eso dice si se puede encender.'}</p>
         </div>
         {d.puedeConfigurar && onMiIA && <button type="button" onClick={onMiIA}
-          className="shrink-0 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-800 hover:bg-neutral-50">Cambiar en Mi IA</button>}
+          className="shrink-0 rounded-lg border border-linea-control bg-tarjeta px-3 py-1.5 text-sm text-texto hover:bg-suave">Cambiar en Mi IA</button>}
         {d.puedeConfigurar && !onMiIA && (
           <button type="button" disabled={cambiando} onClick={() => cambiarAuto(!d.auto)}
-            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${d.auto ? 'border border-green-300 bg-white text-green-800 hover:bg-green-100' : 'bg-neutral-900 text-white hover:bg-neutral-800'}`}>
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium disabled:opacity-50 ${d.auto ? 'border border-listo-linea-media bg-tarjeta text-listo-texto-medio hover:bg-listo-fondo-fuerte' : 'bg-principal text-sobre-principal hover:bg-principal-fuerte'}`}>
             {cambiando ? '…' : d.auto ? 'Apagar automático' : 'Encender automático'}
           </button>
         )}
       </div>
       {d.puedeConfigurar && !onMiIA && <FrenosIA mensajes />}
       {/* 22-11 (el dueño): se mide desde la subida de Mensajes v2 (lib/mensajesIAPrueba.ts, PRUEBA_MENSAJES_DESDE). */}
-      <p className="text-xs text-neutral-500">Medición desde la versión actual de la IA (21-11, 19:19). Lo anterior ya no cuenta aquí.</p>
+      <p className="text-xs text-texto-tenue">Medición desde la versión actual de la IA (21-11, 19:19). Lo anterior ya no cuenta aquí.</p>
       <div className="grid gap-2 grid-cols-2 md:grid-cols-4">
         {[
           ['Mensajes', `${r.total}`, ''],
@@ -84,15 +86,15 @@ export default function MensajesIAPrueba({ onAbrir, onMiIA }: { onAbrir?: (pack:
           ['A revisión', `${r.revisar}`, r.nada ? `${r.nada} sin respuesta necesaria` : ''],
           ['Solas marcadas bien', r.solasMarcadas ? `${r.solasBien} de ${r.solasMarcadas}` : '—', r.solasMarcadas ? `${pct(r.solasBien, r.solasMarcadas)}%` : 'marca las que saldrían solas'],
         ].map(([t, v, s]) => (
-          <div key={t} className="rounded-xl border border-neutral-200 bg-white px-4 py-3">
-            <p className="text-xs text-neutral-500">{t}</p>
-            <p className="text-lg font-semibold text-neutral-900 num">{v}</p>
-            {s && <p className="text-xs text-neutral-500">{s}</p>}
+          <div key={t} className="rounded-xl border border-linea bg-tarjeta px-4 py-3">
+            <p className="text-xs text-texto-tenue">{t}</p>
+            <p className="text-lg font-semibold text-texto-fuerte num">{v}</p>
+            {s && <p className="text-xs text-texto-tenue">{s}</p>}
           </div>
         ))}
       </div>
       {!!d.contradicciones?.length && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
+        <div className="rounded-xl border border-atencion-linea bg-atencion-fondo p-4 text-sm text-atencion-texto-fuerte space-y-2">
           <p className="font-medium">Publicaciones que se contradicen ({d.contradicciones.length})</p>
           <p className="text-xs">Al leer las fotos, la ficha y la descripción, la IA encontró datos que no coinciden; mientras tanto no responde sola sobre eso. Primero las que más preguntas reciben. En cada una puedes decirle el dato correcto, marcar que no es problema o, si ya la corregiste en MercadoLibre, que la vuelva a leer.</p>
           <ul className={`space-y-2 ${todasContra ? 'max-h-[60vh] overflow-y-auto overscroll-contain pr-1' : ''}`}>
@@ -100,7 +102,7 @@ export default function MensajesIAPrueba({ onAbrir, onMiIA }: { onAbrir?: (pack:
           </ul>
           {d.contradicciones.length > CONTRA_A_LA_VISTA && (
             <button type="button" onClick={() => setTodasContra(v => !v)} aria-expanded={todasContra}
-              className="text-xs font-medium text-amber-900 underline underline-offset-2 hover:text-amber-950">
+              className="text-xs font-medium text-atencion-texto-fuerte underline underline-offset-2 hover:text-atencion-texto-intenso">
               {todasContra ? 'Ver solo las primeras 5 ▴' : `Ver las ${d.contradicciones.length} ▾`}</button>
           )}
         </div>
@@ -109,32 +111,32 @@ export default function MensajesIAPrueba({ onAbrir, onMiIA }: { onAbrir?: (pack:
         {([['sola', 'Saldrían solas'], ['sin_marcar', 'Solas sin marcar'], ['equipo', 'Para el equipo']] as const).map(([k, t]) => (
           <button key={k} type="button" onClick={() => setFiltro(k)}
             title={k === 'equipo' ? 'Las que la IA dejó para una persona: no se marcan (no salen solas)' : undefined}
-            className={`px-3 py-1.5 rounded-full text-sm border ${filtro === k ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-white border-neutral-300 text-neutral-700'}`}>{t} · {deFiltro(k).length}</button>
+            className={`px-3 py-1.5 rounded-full text-sm border ${filtro === k ? 'bg-principal text-sobre-principal border-principal' : 'bg-tarjeta border-linea-control text-texto-medio'}`}>{t} · {deFiltro(k).length}</button>
         ))}
       </div>
-      {!casos.length && <p className="text-sm text-neutral-500">Todavía no hay mensajes en esta vista. Se llenan solos a medida que escriben los compradores.</p>}
+      {!casos.length && <p className="text-sm text-texto-tenue">Todavía no hay mensajes en esta vista. Se llenan solos a medida que escriben los compradores.</p>}
       <div className="grid gap-3 xl:grid-cols-2">
         {casos.map(c => (
-          <div key={c.id} className="rounded-xl border border-neutral-200 bg-white p-4 space-y-2 text-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
+          <div key={c.id} className="rounded-xl border border-linea bg-tarjeta p-4 space-y-2 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-texto-tenue">
               <span>{c.cuenta} · {c.comprador_nombre || c.comprador_nick || 'Comprador'} · {fecha(c.mensaje_at)}</span>
-              {onAbrir && <button type="button" onClick={() => onAbrir(c.pack_id)} className="text-sky-700">Abrir conversación</button>}
+              {onAbrir && <button type="button" onClick={() => onAbrir(c.pack_id)} className="text-info-texto">Abrir conversación</button>}
             </div>
-            {c.productos && <p className="text-xs text-neutral-500 truncate">{c.productos}</p>}
-            <p className="whitespace-pre-wrap font-medium text-neutral-900">{c.comprador || '—'}</p>
-            {c.estado === 'procesando' ? <p className="text-xs text-neutral-500">La IA está escribiendo…</p>
-              : c.estado === 'error' ? <p className="text-xs text-red-700">Error de la IA: {c.error}</p> : <>
+            {c.productos && <p className="text-xs text-texto-tenue truncate">{c.productos}</p>}
+            <p className="whitespace-pre-wrap font-medium text-texto-fuerte">{c.comprador || '—'}</p>
+            {c.estado === 'procesando' ? <p className="text-xs text-texto-tenue">La IA está escribiendo…</p>
+              : c.estado === 'error' ? <p className="text-xs text-problema-texto">Error de la IA: {c.error}</p> : <>
               <div className="grid gap-2 md:grid-cols-2">
-                <div className="rounded-lg bg-neutral-50 p-2"><p className="text-xs text-neutral-400">Tu equipo</p><p className="whitespace-pre-wrap text-neutral-700 [overflow-wrap:anywhere]">{c.equipo || 'Todavía sin responder'}</p></div>
-                <div className="rounded-lg bg-sky-50 p-2"><p className="text-xs text-sky-700">IA</p><p className="whitespace-pre-wrap text-neutral-900">{c.respuesta || (c.decision === 'nada' ? 'No hace falta responder' : '—')}</p></div>
+                <div className="rounded-lg bg-suave p-2"><p className="text-xs text-texto-apagado">Tu equipo</p><p className="whitespace-pre-wrap text-texto-medio [overflow-wrap:anywhere]">{c.equipo || 'Todavía sin responder'}</p></div>
+                <div className="rounded-lg bg-info-fondo p-2"><p className="text-xs text-info-texto">IA</p><p className="whitespace-pre-wrap text-texto-fuerte">{c.respuesta || (c.decision === 'nada' ? 'No hace falta responder' : '—')}</p></div>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className={`text-xs px-2 py-0.5 rounded-full ${c.decision === 'sola' ? 'bg-green-50 text-green-800' : c.decision === 'nada' ? 'bg-neutral-100 text-neutral-600' : 'bg-amber-50 text-amber-800'}`}>
+                <span className={`text-xs px-2 py-0.5 rounded-full ${c.decision === 'sola' ? 'bg-listo-fondo text-listo-texto-medio' : c.decision === 'nada' ? 'bg-relleno text-texto-suave' : 'bg-atencion-fondo text-atencion-texto-medio'}`}>
                   {c.decision === 'sola' ? (c.enviada_at ? (c.sin_seguro ? `✓ Enviada en Modo Total · en Modo Seguro la habría frenado: ${(c.motivos ?? []).join(' · ')}` : '✓ Enviada sola') : c.envio_error ? `No se pudo enviar: ${c.envio_error}` : 'Saldría sola') : c.decision === 'nada' ? 'No respondería' : `A revisión: ${(c.motivos ?? []).join(' · ')}${c.escape_at ? ' · se mandó la frase de escape' : ''}`}</span>
                 {esSola(c) && <div className="flex gap-1">
                   {(['bien', 'mal'] as const).map(m => (
                     <button key={m} type="button" onClick={() => marcar(c, m)}
-                      className={`px-3 py-1 rounded-full text-xs border ${c.marca === m ? (m === 'bien' ? 'bg-green-700 text-white border-green-700' : 'bg-red-600 text-white border-red-600') : 'bg-white border-neutral-300 text-neutral-700'}`}>
+                      className={`px-3 py-1 rounded-full text-xs border ${c.marca === m ? (m === 'bien' ? 'bg-listo-solido-fuerte text-sobre-color border-listo-solido-fuerte' : 'bg-problema-solido text-sobre-color border-problema-solido') : 'bg-tarjeta border-linea-control text-texto-medio'}`}>
                       {m === 'bien' ? 'Bien' : 'Mal'}</button>
                   ))}
                 </div>}
@@ -168,32 +170,32 @@ function FilaContra({ x, onListo }: { x: Contra; onListo: () => void }) {
     } else onListo()
   }
   return (
-    <li className="rounded-lg border border-amber-200 bg-white/70 p-2.5 text-xs space-y-1.5">
+    <li className="rounded-lg border border-atencion-linea bg-tarjeta/70 p-2.5 text-xs space-y-1.5">
       <div>
         {x.permalink ? <a href={x.permalink} target="_blank" rel="noreferrer" className="font-medium underline">{x.titulo}</a> : <span className="font-medium">{x.titulo}</span>}
-        {!!x.preguntas && <span className="text-amber-700"> · {x.preguntas} preguntas en 90 días</span>}
+        {!!x.preguntas && <span className="text-atencion-texto"> · {x.preguntas} preguntas en 90 días</span>}
       </div>
-      <p className="text-amber-800 whitespace-pre-wrap">{texto}</p>
+      <p className="text-atencion-texto-medio whitespace-pre-wrap">{texto}</p>
       {escribiendo ? (
         <div className="flex flex-wrap gap-2">
           <input autoFocus value={dato} onChange={e => setDato(e.target.value)} maxLength={500}
             placeholder="Ej.: Mide 30 cm de largo · Las pilas no vienen incluidas"
-            className="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-xs text-neutral-900" />
+            className="min-w-0 flex-1 rounded-lg border border-linea-control bg-tarjeta px-2 py-1.5 text-xs text-texto-fuerte" />
           <button type="button" disabled={ocupado || dato.trim().length < 3} onClick={() => mandar({ accion: 'dato', texto: dato.trim() })}
-            className="rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50">Guardar</button>
-          <button type="button" onClick={() => setEscribiendo(false)} className="rounded-lg px-2 py-1.5 text-xs text-neutral-600">Cancelar</button>
+            className="rounded-lg bg-principal px-3 py-1.5 text-xs font-medium text-sobre-principal disabled:opacity-50">Guardar</button>
+          <button type="button" onClick={() => setEscribiendo(false)} className="rounded-lg px-2 py-1.5 text-xs text-texto-suave">Cancelar</button>
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={ocupado} onClick={() => setEscribiendo(true)}
-            className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs text-neutral-800">El dato correcto es…</button>
+            className="rounded-lg border border-linea-control bg-tarjeta px-2.5 py-1 text-xs text-texto">El dato correcto es…</button>
           <button type="button" disabled={ocupado} onClick={() => mandar({ accion: 'ignorar' })}
-            className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs text-neutral-800">No es problema</button>
+            className="rounded-lg border border-linea-control bg-tarjeta px-2.5 py-1 text-xs text-texto">No es problema</button>
           <button type="button" disabled={ocupado} onClick={() => mandar({ accion: 'releer' })}
-            className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs text-neutral-800">{ocupado ? 'Leyendo…' : 'Ya lo corregí en ML'}</button>
+            className="rounded-lg border border-linea-control bg-tarjeta px-2.5 py-1 text-xs text-texto">{ocupado ? 'Leyendo…' : 'Ya lo corregí en ML'}</button>
         </div>
       )}
-      {aviso && <p className="text-red-700">{aviso}</p>}
+      {aviso && <p className="text-problema-texto">{aviso}</p>}
     </li>
   )
 }

@@ -13,12 +13,12 @@ function LineaSemana({ s, que = 'preguntas' }: { s: { actual: Semana; anterior: 
   if (!a.respondidas) return null
   const flecha = a.mediana != null && b.mediana != null && a.mediana !== b.mediana
     ? (a.mediana < b.mediana
-      ? <span className="text-emerald-600" title={`Más rápido que la semana anterior (${textoMinutos(b.mediana)})`}> ↓</span>
-      : <span className="text-amber-600" title={`Más lento que la semana anterior (${textoMinutos(b.mediana)})`}> ↑</span>)
+      ? <span className="text-bien-texto-suave" title={`Más rápido que la semana anterior (${textoMinutos(b.mediana)})`}> ↓</span>
+      : <span className="text-atencion-texto-suave" title={`Más lento que la semana anterior (${textoMinutos(b.mediana)})`}> ↑</span>)
     : null
   const pctIA = a.porIA ? Math.round(a.porIA / a.respondidas * 100) : 0
   return (
-    <p className="mt-1 truncate text-xs text-neutral-500 num" title={que === 'mensajes' ? 'Últimos 7 días: mensajes de compradores respondidos · tiempo típico de respuesta (la mitad se respondió en menos de eso).' : 'Últimos 7 días: preguntas respondidas · tiempo típico de respuesta (la mitad se respondió en menos de eso) · cuántas respondió la IA sola.'}>
+    <p className="mt-1 truncate text-xs text-texto-tenue num" title={que === 'mensajes' ? 'Últimos 7 días: mensajes de compradores respondidos · tiempo típico de respuesta (la mitad se respondió en menos de eso).' : 'Últimos 7 días: preguntas respondidas · tiempo típico de respuesta (la mitad se respondió en menos de eso) · cuántas respondió la IA sola.'}>
       7 días: {a.respondidas.toLocaleString('es-VE')} respondidas
       {a.mediana != null && <> · típico {a.mediana < 1 ? '< 1 min' : textoMinutos(a.mediana)}{flecha}</>}
       {pctIA > 0 && <> · {pctIA} % IA</>}
@@ -44,7 +44,7 @@ export interface Herramienta {
 
 function Icono({ de, activa }: { de: keyof typeof ICONOS; activa: boolean }) {
   return (
-    <span className={`w-10 h-10 shrink-0 rounded-lg flex items-center justify-center ${activa ? 'bg-neutral-900 text-lime-400' : 'bg-neutral-100 text-neutral-400'}`}>
+    <span className={`w-10 h-10 shrink-0 rounded-lg flex items-center justify-center ${activa ? 'bg-principal text-sobre-principal-marca' : 'bg-relleno text-texto-apagado'}`}>
       <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8}
         strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONOS[de]}</svg>
     </span>
@@ -88,12 +88,12 @@ export default function InicioAutomatizaciones({ grupos, sinCuentas = false, esA
       {guia && <PrimerosPasosAuto />}
       {/* ── Pendiente hoy ── (sin cuentas y con la guía, la guía ya pide conectar) */}
       {!(sinCuentas && guia) && <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-neutral-700">{sinCuentas ? 'Primer paso' : 'Pendiente ahora'}</h2>
+        <h2 className="text-sm font-semibold text-texto-medio">{sinCuentas ? 'Primer paso' : 'Pendiente ahora'}</h2>
         {sinCuentas ? (
-          <div className="bg-lime-50 border border-lime-300 rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-marca-fondo border border-marca-linea-media rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-neutral-900">Conecta tus cuentas de MercadoLibre</p>
-              <p className="text-sm text-neutral-600 mt-0.5">
+              <p className="text-sm font-semibold text-texto-fuerte">Conecta tus cuentas de MercadoLibre</p>
+              <p className="text-sm text-texto-suave mt-0.5">
                 Preguntas, Mensajes, Calificaciones y el Reportador trabajan con tus cuentas: conéctalas una vez y listo.
                 {!esAdmin && ' Lo hace un administrador de tu empresa.'}
               </p>
@@ -101,9 +101,9 @@ export default function InicioAutomatizaciones({ grupos, sinCuentas = false, esA
             {esAdmin && <a href="/conectar" className="btn-primary text-sm whitespace-nowrap">Conectar ahora</a>}
           </div>
         ) : todas.length === 0 ? null : pendientes.length === 0 ? (
-          <div className="bg-white rounded-xl border border-neutral-200 shadow-sm px-5 py-4 flex items-center gap-3">
-            <span className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">✓</span>
-            <p className="text-sm text-neutral-700">Todo al día: no hay {todas.map(h => h.titulo.replace(/ con IA| en ML/, '').toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' ni $1')} pendientes.</p>
+          <div className="bg-tarjeta rounded-xl border border-linea shadow-sm px-5 py-4 flex items-center gap-3">
+            <span className="w-8 h-8 rounded-full bg-bien-fondo text-bien-texto-suave flex items-center justify-center">✓</span>
+            <p className="text-sm text-texto-medio">Todo al día: no hay {todas.map(h => h.titulo.replace(/ con IA| en ML/, '').toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' ni $1')} pendientes.</p>
           </div>
         ) : (
           <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
@@ -111,12 +111,12 @@ export default function InicioAutomatizaciones({ grupos, sinCuentas = false, esA
               const n = avisos[h.aviso!]
               return (
                 <Link key={h.href} href={h.href}
-                  className="group bg-white rounded-xl border border-neutral-200 shadow-sm px-4 py-3.5 hover:border-neutral-400 hover:shadow transition-all">
-                  <div className="flex items-center justify-between gap-2 text-xs font-medium text-neutral-500">
-                    {h.titulo}<span className="text-neutral-300 group-hover:text-neutral-500">→</span>
+                  className="group bg-tarjeta rounded-xl border border-linea shadow-sm px-4 py-3.5 hover:border-linea-fuerte hover:shadow transition-all">
+                  <div className="flex items-center justify-between gap-2 text-xs font-medium text-texto-tenue">
+                    {h.titulo}<span className="text-texto-minimo group-hover:text-texto-tenue">→</span>
                   </div>
-                  <div className={`text-2xl font-semibold tracking-tight num mt-1 ${h.urgente ? 'text-red-600' : 'text-neutral-900'}`}>{n}</div>
-                  <div className="text-xs text-neutral-500 mt-0.5">{h.pendiente}</div>
+                  <div className={`text-2xl font-semibold tracking-tight num mt-1 ${h.urgente ? 'text-problema-texto-suave' : 'text-texto-fuerte'}`}>{n}</div>
+                  <div className="text-xs text-texto-tenue mt-0.5">{h.pendiente}</div>
                 </Link>
               )
             })}
@@ -128,26 +128,26 @@ export default function InicioAutomatizaciones({ grupos, sinCuentas = false, esA
       {grupos.map(g => (
         <section key={g.titulo} className="space-y-3">
           <div>
-            <h2 className="text-sm font-semibold text-neutral-700">{g.titulo}</h2>
-            <p className="text-xs text-neutral-500">{g.texto}</p>
+            <h2 className="text-sm font-semibold text-texto-medio">{g.titulo}</h2>
+            <p className="text-xs text-texto-tenue">{g.texto}</p>
           </div>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             {g.items.map(h => {
               const n = h.aviso ? avisos[h.aviso] : 0
               const cuerpo = (
-                <div className={`group h-full flex gap-3 bg-white rounded-xl border p-4 ${h.activa
-                  ? 'border-neutral-200 shadow-sm hover:border-neutral-400 hover:shadow transition-all' : 'border-dashed border-neutral-200 bg-neutral-50/60'}`}>
+                <div className={`group h-full flex gap-3 bg-tarjeta rounded-xl border p-4 ${h.activa
+                  ? 'border-linea shadow-sm hover:border-linea-fuerte hover:shadow transition-all' : 'border-dashed border-linea !bg-suave/60'}`}>
                   <Icono de={h.icono} activa={h.activa} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <h3 className={`font-semibold ${h.activa ? 'text-neutral-900' : 'text-neutral-500'}`}>{h.titulo}</h3>
+                      <h3 className={`font-semibold ${h.activa ? 'text-texto-fuerte' : 'text-texto-tenue'}`}>{h.titulo}</h3>
                       {h.activa && n > 0 && (
-                        <span className={`min-w-[1.15rem] h-[1.15rem] px-1 rounded-full text-[11px] font-semibold flex items-center justify-center num ${h.urgente ? 'bg-red-500 text-white' : 'bg-neutral-200 text-neutral-700'}`}>{n}</span>
+                        <span className={`min-w-[1.15rem] h-[1.15rem] px-1 rounded-full text-[11px] font-semibold flex items-center justify-center num ${h.urgente ? 'bg-problema-vivo text-sobre-color' : 'bg-relleno-fuerte text-texto-medio'}`}>{n}</span>
                       )}
-                      {!h.activa && <span className="text-[11px] font-medium bg-neutral-100 text-neutral-500 rounded-full px-2 py-0.5">No incluido</span>}
-                      {h.activa && <span className="ml-auto text-sm text-neutral-300 group-hover:text-neutral-700">→</span>}
+                      {!h.activa && <span className="text-[11px] font-medium bg-relleno text-texto-tenue rounded-full px-2 py-0.5">No incluido</span>}
+                      {h.activa && <span className="ml-auto text-sm text-texto-minimo group-hover:text-texto-medio">→</span>}
                     </div>
-                    <p className={`text-sm mt-1 ${h.activa ? 'text-neutral-600' : 'text-neutral-400'}`}>{h.texto}</p>
+                    <p className={`text-sm mt-1 ${h.activa ? 'text-texto-suave' : 'text-texto-apagado'}`}>{h.texto}</p>
                     {h.activa && h.href === '/preguntas' && semana && <LineaSemana s={semana} />}
                     {h.activa && h.href === '/mensajes' && semanaMsj && <LineaSemana s={semanaMsj} que="mensajes" />}
                   </div>

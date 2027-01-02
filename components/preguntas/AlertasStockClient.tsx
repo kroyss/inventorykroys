@@ -235,67 +235,67 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
       {datos?.puedeStock && vista === 'pausadas' && (
         <input type="checkbox" checked={selP.has(clave(f))} onChange={() => alternarP(f)} disabled={frenadaPorML(f) || sinStockML(f) || !!f.en_full}
           title={f.en_full ? 'Está en Full: la maneja MercadoLibre' : frenadaPorML(f) ? 'MercadoLibre la frenó: revísala en MercadoLibre' : sinStockML(f) ? 'Tiene 0 en ML: ponle stock con ✎' : 'Marcar para reactivar'}
-          className="order-5 sm:order-none w-4 h-4 accent-neutral-900 shrink-0" />
+          className="order-5 sm:order-none w-4 h-4 accent-principal shrink-0" />
       )}
       {datos?.puedeStock && vista !== 'pausadas' && (
         <input type="checkbox" checked={marcadas.has(clave(f))} onChange={() => alternar(f)} disabled={(nuevo[clave(f)] ?? '') === ''}
           title={(nuevo[clave(f)] ?? '') === '' ? 'Escribe primero el stock nuevo' : 'Incluir en la actualización'}
-          className="order-5 sm:order-none w-4 h-4 accent-neutral-900 shrink-0" />
+          className="order-5 sm:order-none w-4 h-4 accent-principal shrink-0" />
       )}
       {f.imagen
-        ? <AbrirFicha item={f.item_id} marcar={marca(f)} className="order-1 sm:order-none w-11 h-11 shrink-0 overflow-hidden rounded bg-neutral-100 ring-1 ring-transparent hover:ring-neutral-400">
+        ? <AbrirFicha item={f.item_id} marcar={marca(f)} className="order-1 sm:order-none w-11 h-11 shrink-0 overflow-hidden rounded bg-relleno ring-1 ring-transparent hover:ring-linea-fuerte">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={f.imagen.replace(/^http:/, 'https:')} alt="" loading="lazy" decoding="async" width={44} height={44} className="h-full w-full object-cover" />
           </AbrirFicha>
-        : <span className="order-1 sm:order-none w-11 h-11 rounded bg-neutral-100 shrink-0" />}
+        : <span className="order-1 sm:order-none w-11 h-11 rounded bg-relleno shrink-0" />}
       <div className="order-2 sm:order-none min-w-0 flex-1 basis-0 sm:basis-auto">
-        <p className="text-sm text-neutral-900 truncate">
+        <p className="text-sm text-texto-fuerte truncate">
           {/* Abre la ficha de la publicación encima (como en Preguntas y Mensajes); desde ahí, a ML. */}
           <AbrirFicha item={f.item_id} marcar={marca(f)} className="max-w-full truncate align-bottom hover:underline underline-offset-2">{f.titulo}</AbrirFicha>
         </p>
         {/* La variante completa, en su línea (17-10: "Color: Az…" cortado no decía cuál se agotó). */}
         {f.variante && vista !== 'pausadas' && (
-          <p className={`text-xs font-semibold ${vista === 'agotadas' ? 'text-red-700' : 'text-amber-700'}`}>
+          <p className={`text-xs font-semibold ${vista === 'agotadas' ? 'text-problema-texto' : 'text-atencion-texto'}`}>
             {vista === 'agotadas' ? 'Se agotó: ' : 'Quedan pocas: '}{soloValores(f.variante)}
           </p>
         )}
-        <p className="text-xs text-neutral-500 truncate">
+        <p className="text-xs text-texto-tenue truncate">
           {f.cuenta} · {f.item_id}
-          {f.estado === 'paused' && <span className="text-amber-700"> · pausada por ML{sinStockML(f) ? ' al quedar en 0' : ''}</span>}
-          {f.en_full && <span className="ml-1.5 inline-block rounded-full bg-violet-50 px-1.5 py-px text-[11px] font-medium text-violet-800 ring-1 ring-inset ring-violet-200 align-middle"
+          {f.estado === 'paused' && <span className="text-atencion-texto"> · pausada por ML{sinStockML(f) ? ' al quedar en 0' : ''}</span>}
+          {f.en_full && <span className="ml-1.5 inline-block rounded-full bg-especial-fondo px-1.5 py-px text-[11px] font-medium text-especial-texto-medio ring-1 ring-inset ring-especial-linea align-middle"
             title="El stock de Full lo maneja MercadoLibre (cambia cuando envías mercancía a Full). Lo que escribes aquí es el stock de tu depósito.">📦 En Full</span>}
-          {vista === 'pausadas' && frenadaPorML(f) && <span className="text-red-600"> · MercadoLibre la frenó (en revisión): revísala en ML</span>}
+          {vista === 'pausadas' && frenadaPorML(f) && <span className="text-problema-texto-suave"> · MercadoLibre la frenó (en revisión): revísala en ML</span>}
         </p>
-        {resultado[clave(f)] && !resultado[clave(f)].ok && <p className="text-xs text-red-600">{resultado[clave(f)].error}</p>}
+        {resultado[clave(f)] && !resultado[clave(f)].ok && <p className="text-xs text-problema-texto-suave">{resultado[clave(f)].error}</p>}
       </div>
       {/* 12-12: en Full se cambia el stock de TU DEPÓSITO (stock distribuido); el de Full lo maneja ML. */}
       {datos?.puedeStock && vista !== 'pausadas' && (
         <input inputMode="numeric" value={nuevo[clave(f)] ?? ''} onChange={e => escribir(f, e.target.value)} placeholder={f.en_full ? 'Depósito' : 'Nuevo'}
           aria-label={f.en_full ? `Stock de tu depósito de ${f.titulo}` : `Stock nuevo de ${f.titulo}`}
           title={f.en_full ? 'Stock de tu depósito (el de Full lo maneja MercadoLibre)' : pasaInventario(f) ? `Más de lo que tienes en inventario (${f.inventario})` : undefined}
-          className={`order-6 sm:order-none w-20 border rounded-lg px-2 py-1 text-sm text-right num shrink-0 ${pasaInventario(f) ? 'border-amber-400 bg-amber-50' : 'border-neutral-300'}`} />
+          className={`order-6 sm:order-none w-20 border rounded-lg px-2 py-1 text-sm text-right num shrink-0 ${pasaInventario(f) ? 'border-atencion-linea-fuerte bg-atencion-fondo' : 'border-linea-control'}`} />
       )}
       {/* "Volver a avisar" solo si la quitaron a mano y todavía está dentro de los 7 días (si no, ya es vieja). */}
       {/* Columna de ancho fijo (con o sin botón) para que el stock y el estado queden alineados. */}
       <div className={`order-7 sm:order-none ml-auto sm:ml-0 shrink-0 flex items-center justify-end gap-1.5 ${vista === 'pausadas' && datos?.puedeStock ? 'sm:w-64' : 'sm:w-32'}`}>
         {vista === 'pausadas' && datos?.puedeStock && !frenadaPorML(f) && <>
           <button type="button" onClick={() => setStockDe(f)} title="Cambiar el stock (y reactivar) en MercadoLibre" aria-label="Cambiar stock"
-            className={`inline-flex items-center rounded-full border px-2 py-1 text-xs ${sinStockML(f) ? 'border-emerald-300 font-medium text-emerald-700 hover:bg-emerald-50' : 'border-neutral-300 text-neutral-600 hover:border-neutral-500'}`}>
+            className={`inline-flex items-center rounded-full border px-2 py-1 text-xs ${sinStockML(f) ? 'border-bien-linea-media font-medium text-bien-texto hover:bg-bien-fondo' : 'border-linea-control text-texto-suave hover:border-linea-intensa'}`}>
             ✎{sinStockML(f) && ' Poner stock'}</button>
           {!sinStockML(f) && <button type="button" onClick={() => reactivar([f])} disabled={!!reactivando}
-            className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-300 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-40">
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-bien-linea-media px-2.5 py-1 text-xs font-medium text-bien-texto hover:bg-bien-fondo disabled:opacity-40">
             ▶ Reactivar
           </button>}
         </>}
         {f.llegada && vista !== 'bajas' && <button type="button" onClick={() => ahoraNo(f)} disabled={quitando === clave(f)}
           title="Sale de «Llegó mercancía» hasta que vuelva a entrar mercancía de este producto"
-          className="inline-flex items-center whitespace-nowrap rounded-full border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-600 hover:border-neutral-500 disabled:opacity-40">Ahora no</button>}
+          className="inline-flex items-center whitespace-nowrap rounded-full border border-linea-control px-2.5 py-1 text-xs font-medium text-texto-suave hover:border-linea-intensa disabled:opacity-40">Ahora no</button>}
         {!(f.llegada && vista !== 'bajas') && (f.caliente || (f.descartada_at && reciente(f))) && <button type="button" onClick={() => descartar(f, f.caliente)} disabled={quitando === clave(f)}
           title={vista === 'pausadas' ? (f.caliente ? 'Ya la revisaste: sale de la lista (vuelve si la reactivas y la pausas de nuevo)' : 'Vuelve a la lista')
             : f.caliente ? 'No hay para reponer: deja de avisar hasta que lo repongas y vuelva a agotarse' : 'Vuelve a contar en el aviso'}
           className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-40 ${
-            f.caliente ? 'border-neutral-300 text-neutral-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700'
-                       : 'border-neutral-300 text-neutral-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700'}`}>
+            f.caliente ? 'border-linea-control text-texto-suave hover:border-problema-linea-media hover:bg-problema-fondo hover:text-problema-texto'
+                       : 'border-linea-control text-texto-suave hover:border-bien-linea-media hover:bg-bien-fondo hover:text-bien-texto'}`}>
           {f.caliente
             ? <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             : <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>}
@@ -303,7 +303,7 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
         </button>}
       </div>
       <div className="order-3 sm:order-none sm:w-44 text-right shrink-0">
-        <p className={`text-sm font-semibold num ${vista === 'pausadas' ? 'text-amber-700' : f.disponible <= 0 ? 'text-red-600' : f.disponible < (datos?.umbral ?? 3) ? 'text-amber-600' : 'text-emerald-700'}`}>
+        <p className={`text-sm font-semibold num ${vista === 'pausadas' ? 'text-atencion-texto' : f.disponible <= 0 ? 'text-problema-texto-suave' : f.disponible < (datos?.umbral ?? 3) ? 'text-atencion-texto-suave' : 'text-bien-texto'}`}>
           {vista === 'pausadas' ? `⏸ Pausada · ${f.disponible} u.` : f.disponible <= 0 ? 'Agotada' : `${f.disponible} u.`}
         </p>
         {/* 18-11 (el dueño: «una visión rápida, sin tanto texto»): UNA sola línea, siempre con lo que hay en el inventario;
@@ -318,10 +318,10 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
             {datos?.puedeVincular ? (
               <button type="button" onClick={() => setColoresDe(f)}
                 title="La publicación está vinculada entera y tiene colores: no se sabe qué producto es cada uno. Elige el producto de cada color sin salir de aquí"
-                className={`${CHIP} bg-amber-50 text-amber-800 ring-amber-200 hover:bg-amber-100`}>Vincular por color →</button>
+                className={`${CHIP} bg-atencion-fondo text-atencion-texto-medio ring-atencion-linea hover:bg-atencion-fondo-fuerte`}>Vincular por color →</button>
             ) : <Link href={`/inventario/stock-ml?buscar=${encodeURIComponent(f.item_id)}`}
               title="La publicación está vinculada entera y tiene variantes: no se sabe qué producto es esta variante. Ábrela en Stock vs inventario y usa «Vincular por color»"
-              className={`${CHIP} bg-amber-50 text-amber-800 ring-amber-200 hover:bg-amber-100`}>Vincular por color →</Link>}
+              className={`${CHIP} bg-atencion-fondo text-atencion-texto-medio ring-atencion-linea hover:bg-atencion-fondo-fuerte`}>Vincular por color →</Link>}
           </p>
         ) : f.inventario != null && (() => {
           const conReparto = vista !== 'pausadas' && !!datos?.alDia && f.sugerido != null
@@ -329,43 +329,43 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
           const varias = (f.n_pubs ?? 1) > 1
           const poner = vista === 'pausadas' ? null : conReparto ? f.sugerido! : varias ? null : f.inventario
           const puedePoner = poner != null && poner > f.disponible && !!datos?.puedeStock
-          if (f.inventario <= 0) return <p className="text-[11px] whitespace-nowrap text-neutral-400">Sin inventario</p>
+          if (f.inventario <= 0) return <p className="text-[11px] whitespace-nowrap text-texto-apagado">Sin inventario</p>
           return (
-            <p className="flex items-center justify-end gap-1.5 text-[11px] whitespace-nowrap text-neutral-500">
+            <p className="flex items-center justify-end gap-1.5 text-[11px] whitespace-nowrap text-texto-tenue">
               <span className="num">Tienes {f.inventario}</span>
               {puedePoner ? (
                 <button type="button" onClick={() => escribir(f, String(poner))}
                   title={conReparto && poner! < f.inventario! ? `Lo que sugiere Stock vs inventario: reparte las ${f.inventario} u. entre tus publicaciones. Toca para ponerlo en MercadoLibre` : 'Toca para poner este número como stock en MercadoLibre'}
-                  className={`${CHIP} bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100`}>Poner {poner}</button>
+                  className={`${CHIP} bg-bien-fondo text-bien-texto ring-bien-linea hover:bg-bien-fondo-fuerte`}>Poner {poner}</button>
               ) : conReparto && f.sugerido === 0 && f.en_otras ? (
-                <span title={`Va en 0 a propósito: lo que hay está en ${f.en_otras}`} className="text-neutral-400">· en otra publicación</span>
+                <span title={`Va en 0 a propósito: lo que hay está en ${f.en_otras}`} className="text-texto-apagado">· en otra publicación</span>
               ) : !conReparto && varias && vista !== 'pausadas' && datos?.puedeStock ? (
                 <button type="button" onClick={() => setRepartirDe(f)}
                   title={`Está en ${f.n_pubs} publicaciones: reparte lo que tienes entre todas sin salir de aquí`}
-                  className={`${CHIP} bg-sky-50 text-sky-700 ring-sky-200 hover:bg-sky-100`}>Repartir →</button>
+                  className={`${CHIP} bg-info-fondo text-info-texto ring-info-linea hover:bg-info-fondo-fuerte`}>Repartir →</button>
               ) : !conReparto && varias && vista !== 'pausadas' ? (
                 <Link href={`/inventario/stock-ml?buscar=${encodeURIComponent(f.item_id)}`}
                   title={`Está en ${f.n_pubs} publicaciones: Stock vs inventario reparte lo que tienes entre todas`}
-                  className={`${CHIP} bg-sky-50 text-sky-700 ring-sky-200 hover:bg-sky-100`}>Repartir →</Link>
+                  className={`${CHIP} bg-info-fondo text-info-texto ring-info-linea hover:bg-info-fondo-fuerte`}>Repartir →</Link>
               ) : null}
             </p>
           )
         })()}
-        {pasaInventario(f) && <p className="text-[11px] font-semibold text-amber-700 whitespace-nowrap">⚠ más de lo que tienes</p>}
+        {pasaInventario(f) && <p className="text-[11px] font-semibold text-atencion-texto whitespace-nowrap">⚠ más de lo que tienes</p>}
         {/* 18-11 (el dueño: un cliente quería 10 bolsas): comprando varias pierde el envío gratis → aviso corto y el pack
             se arma en Stock vs inventario (con esa publicación ya buscada). No cambia lo sugerido. */}
         {vista !== 'pausadas' && f.envio_cantidad?.pierde.length ? (
-          <p className="text-[11px] text-amber-700 whitespace-nowrap" title={`Comprando ${f.envio_cantidad.pierde.join(', ')} u. queda sin envío gratis${f.envio_cantidad.promo ? ' (precio con la promo)' : ''}`}>
+          <p className="text-[11px] text-atencion-texto whitespace-nowrap" title={`Comprando ${f.envio_cantidad.pierde.join(', ')} u. queda sin envío gratis${f.envio_cantidad.promo ? ' (precio con la promo)' : ''}`}>
             ⚠ desde {f.envio_cantidad.pierde[0]} u. sin envío gratis ·{' '}
-            <Link href={`/inventario/stock-ml?buscar=${encodeURIComponent(f.item_id)}`} className="font-medium text-sky-700 underline hover:text-sky-900">pack</Link>
+            <Link href={`/inventario/stock-ml?buscar=${encodeURIComponent(f.item_id)}`} className="font-medium text-info-texto underline hover:text-info-texto-fuerte">pack</Link>
           </p>
         ) : null}
         {f.llegada && vista !== 'bajas' && (
-          <p className="text-[11px] font-medium text-emerald-700 whitespace-nowrap" title={f.llego_ref ? `Entrada: ${f.llego_ref}` : undefined}>
+          <p className="text-[11px] font-medium text-bien-texto whitespace-nowrap" title={f.llego_ref ? `Entrada: ${f.llego_ref}` : undefined}>
             Llegó mercancía {hace(f.llego_at ?? null)}{f.llego_ref ? ` · ${f.llego_ref.length > 14 ? f.llego_ref.slice(0, 13) + '…' : f.llego_ref}` : ''}
           </p>
         )}
-        <p className="text-[11px] text-neutral-400 whitespace-nowrap">
+        <p className="text-[11px] text-texto-apagado whitespace-nowrap">
           {hace(vista === 'pausadas' ? f.pausada_desde ?? f.agotada_desde ?? null : vista === 'agotadas' ? f.agotada_desde : f.bajo_desde)}
         </p>
       </div>
@@ -387,25 +387,25 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
         actions={<>
           {/* 18-11 (el dueño): «revisado hace…» debajo del botón lo descuadraba; va a la izquierda, en la misma línea. */}
           <button type="button" onClick={abrirActualizar} title="Se revisa sola cada hora. Para revisar ya: ↻ Actualizar (arriba)"
-            className="text-xs text-neutral-400 whitespace-nowrap hover:text-neutral-700 hover:underline">{datos?.revision.hasta ? `revisado ${hace(datos.revision.hasta)}` : 'todavía no se revisó'}</button>
+            className="text-xs text-texto-apagado whitespace-nowrap hover:text-texto-medio hover:underline">{datos?.revision.hasta ? `revisado ${hace(datos.revision.hasta)}` : 'todavía no se revisó'}</button>
           {conInventario && <Link href="/inventario/stock-ml" className="btn-secondary text-sm whitespace-nowrap"
             title="Compara lo que muestra ML con tu inventario y arréglalo en un clic (Publicaciones → Stock vs inventario)">Comparar con inventario →</Link>}
         </>} />
       {verInfo && (
         <PanelInfo>
-            <li>Solo lo que <b className="font-medium text-neutral-800">vendiste en los últimos 30 días</b>: lo que conviene reponer.</li>
-            <li>El aviso (y el numerito del menú) cuenta lo de los <b className="font-medium text-neutral-800">últimos 7 días</b>; lo más viejo queda abajo, sin sumar.</li>
-            <li>Se revisa sola cada hora; para revisar ya, toca <b className="font-medium text-neutral-800">↻ Actualizar</b> arriba, junto a la campana (como mucho cada 10 minutos).</li>
+            <li>Solo lo que <b className="font-medium text-texto">vendiste en los últimos 30 días</b>: lo que conviene reponer.</li>
+            <li>El aviso (y el numerito del menú) cuenta lo de los <b className="font-medium text-texto">últimos 7 días</b>; lo más viejo queda abajo, sin sumar.</li>
+            <li>Se revisa sola cada hora; para revisar ya, toca <b className="font-medium text-texto">↻ Actualizar</b> arriba, junto a la campana (como mucho cada 10 minutos).</li>
             <li>El tiempo de cada una cuenta desde que el sistema la vio así (lo que ya estaba agotado al empezar, el 02/10, cuenta desde ese día).</li>
-            {conInventario && <li><b className="font-medium text-neutral-800">«⚠ desde N u. sin envío gratis»</b>: comprando varias el paquete pesa más y pierde el envío gratis; «pack» lo arma en Stock vs inventario.</li>}
-            {conInventario && <li><b className="font-medium text-neutral-800">«Repartir»</b>: el producto está en varias publicaciones; abre un panel a la derecha con cada una, cuánto tiene hoy en ML y lo que repartiste de tu inventario.</li>}
-            {conInventario && <li>Aquí ves <b className="font-medium text-neutral-800">lo que dice MercadoLibre</b>. Para compararlo con tu inventario: <Link href="/inventario/stock-ml" className="underline">Stock vs inventario</Link>.</li>}
+            {conInventario && <li><b className="font-medium text-texto">«⚠ desde N u. sin envío gratis»</b>: comprando varias el paquete pesa más y pierde el envío gratis; «pack» lo arma en Stock vs inventario.</li>}
+            {conInventario && <li><b className="font-medium text-texto">«Repartir»</b>: el producto está en varias publicaciones; abre un panel a la derecha con cada una, cuánto tiene hoy en ML y lo que repartiste de tu inventario.</li>}
+            {conInventario && <li>Aquí ves <b className="font-medium text-texto">lo que dice MercadoLibre</b>. Para compararlo con tu inventario: <Link href="/inventario/stock-ml" className="underline">Stock vs inventario</Link>.</li>}
         </PanelInfo>
       )}
 
       {vendeDeMas > 0 && (
-        <Link href="/inventario/stock-ml" className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 border-l-4 border-l-red-400 bg-white px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50">
-          <span><b className="text-neutral-900">{vendeDeMas} producto{vendeDeMas === 1 ? '' : 's'} en 0 sigue{vendeDeMas === 1 ? '' : 'n'} a la venta en MercadoLibre</b>: si alguien compra no vas a poder cumplir.</span>
+        <Link href="/inventario/stock-ml" className="flex items-center justify-between gap-3 rounded-xl border border-linea border-l-4 border-l-problema-linea-fuerte bg-tarjeta px-4 py-2.5 text-sm text-texto-medio hover:bg-suave">
+          <span><b className="text-texto-fuerte">{vendeDeMas} producto{vendeDeMas === 1 ? '' : 's'} en 0 sigue{vendeDeMas === 1 ? '' : 'n'} a la venta en MercadoLibre</b>: si alguien compra no vas a poder cumplir.</span>
           <span className="shrink-0 font-medium underline">Ver en Stock en ML →</span>
         </Link>
       )}
@@ -419,11 +419,11 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
           ]} />
           {/* El límite se cambia donde se usa: solo en su pestaña (administrador). */}
           {datos?.esAdmin && vista === 'bajas' && (editandoUmbral ? (
-            <span className="flex items-center gap-1.5 pb-1.5 text-xs text-neutral-600">
+            <span className="flex items-center gap-1.5 pb-1.5 text-xs text-texto-suave">
               menos de
               <input type="number" min={1} max={100} value={umbral} onChange={e => setUmbral(e.target.value)} autoFocus
                 onKeyDown={e => { if (e.key === 'Enter') guardarUmbral(); if (e.key === 'Escape') { setUmbral(String(datos.umbral)); setEditandoUmbral(false) } }}
-                className="w-14 rounded-lg border border-neutral-300 px-2 py-0.5 text-sm text-neutral-800 num" />
+                className="w-14 rounded-lg border border-linea-control px-2 py-0.5 text-sm text-texto num" />
               u.
               <button type="button" onClick={guardarUmbral} disabled={guardandoUmbral || umbral === String(datos.umbral)}
                 className="btn-primary px-2 py-0.5 text-xs disabled:opacity-40">{guardandoUmbral ? 'Guardando…' : 'Guardar'}</button>
@@ -431,11 +431,11 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
             </span>
           ) : (
             <button type="button" onClick={() => setEditandoUmbral(true)} title="Cambiar desde cuántas unidades es «por agotarse»"
-              className="pb-2 text-xs text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline">✎ cambiar límite</button>
+              className="pb-2 text-xs text-texto-tenue underline-offset-2 hover:text-texto hover:underline">✎ cambiar límite</button>
           ))}
         </div>
         <input type="search" value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar publicación, variante o cuenta…"
-          className="w-full sm:w-72 border border-neutral-300 rounded-lg px-3 py-1.5 text-sm" />
+          className="w-full sm:w-72 border border-linea-control rounded-lg px-3 py-1.5 text-sm" />
       </div>
 
       {coloresDe && (
@@ -462,7 +462,7 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
           pasan a «Poner X» (un clic). Aviso corto, solo si hay alguna así. */}
       {conInventario && datos && datosDe === vista && !datos.alDia && vista !== 'pausadas'
         && calientes.some(f => (f.n_pubs ?? 1) > 1 && (f.inventario ?? 0) > 0 && !f.entera_variantes) && (
-        <p className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm text-sky-900">
+        <p className="rounded-xl border border-info-linea bg-info-fondo px-4 py-2.5 text-sm text-info-texto-fuerte">
           Marca tu inventario «al día» en <Link href="/inventario/stock-ml" className="font-medium underline">Stock vs inventario</Link> y
           te digo cuánto poner en cada publicación (un clic en vez de «Repartir»).
         </p>
@@ -470,69 +470,69 @@ export default function AlertasStockClient({ inicial = null, conInventario = fal
 
       {/* 24-11 «Llegó mercancía»: en 0 o pausadas cuyo producto recibió mercancía; arriba de todo. */}
       {datos && datosDe === vista && llegadas.length > 0 && (
-        <section className="rounded-xl border border-emerald-200 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl px-4 py-2.5 text-sm text-emerald-900">
+        <section className="rounded-xl border border-bien-linea bg-tarjeta shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl px-4 py-2.5 text-sm text-bien-texto-fuerte">
             <button type="button" onClick={() => setVerLlegadas(v => !v)} aria-expanded={verLlegadas}
               className="flex min-w-0 flex-1 items-center gap-2 text-left">
-              <span className="text-emerald-600" aria-hidden>{verLlegadas ? '▾' : '▸'}</span>
+              <span className="text-bien-texto-suave" aria-hidden>{verLlegadas ? '▾' : '▸'}</span>
               <span><b>Llegó mercancía · {llegadas.length}</b> {vista === 'pausadas' ? 'pausada' : 'en 0'}{llegadas.length === 1 ? '' : 's'} en
                 MercadoLibre que ya tiene{llegadas.length === 1 ? '' : 'n'} inventario</span>
             </button>
-            <Link href="/publicaciones?aviso=activar" className="shrink-0 text-xs font-medium text-emerald-700 underline-offset-2 hover:underline"
+            <Link href="/publicaciones?aviso=activar" className="shrink-0 text-xs font-medium text-bien-texto underline-offset-2 hover:underline"
               title="Mis publicaciones con el filtro «Para activar»: cada variante y cada cuenta como está en ML">Ver en Mis publicaciones →</Link>
           </div>
-          {verLlegadas && <ul className="divide-y divide-neutral-100 border-t border-emerald-100">{llegadas.map(fila)}</ul>}
+          {verLlegadas && <ul className="divide-y divide-linea-suave border-t border-bien-linea-suave">{llegadas.map(fila)}</ul>}
         </section>
       )}
 
       {/* Al cambiar de pestaña no se muestra la lista anterior mientras llega la nueva. */}
       {!datos || datosDe !== vista ? <Cargando /> : calientes.length === 0 ? (
-        <p className="text-sm text-neutral-500 bg-white rounded-xl border border-neutral-200 p-6 text-center">
+        <p className="text-sm text-texto-tenue bg-tarjeta rounded-xl border border-linea p-6 text-center">
           {vista === 'pausadas' ? 'No hay publicaciones pausadas a mano pendientes. 👌'
             : vista === 'agotadas' ? 'Nada nuevo agotado en los últimos 7 días. Todo al día. 👌' : 'Nada nuevo por agotarse en los últimos 7 días.'}
         </p>
       ) : (
-        <ul className="bg-white rounded-xl border border-neutral-200 shadow-sm divide-y divide-neutral-100">
+        <ul className="bg-tarjeta rounded-xl border border-linea shadow-sm divide-y divide-linea-suave">
           {calientes.map(fila)}
         </ul>
       )}
 
       {/* Con más de 7 días sin reponer, o quitadas con "No hay, quitar": se ven, pero no suman al aviso. */}
       {datos && datosDe === vista && olvido.length > 0 && (
-        <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+        <div className="rounded-xl border border-linea bg-tarjeta shadow-sm">
           <button type="button" onClick={() => setVerOlvido(v => !v)}
-            className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left text-sm text-neutral-600 hover:bg-neutral-50 rounded-xl">
+            className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left text-sm text-texto-suave hover:bg-suave rounded-xl">
             <span>{vista === 'pausadas'
-              ? <><b className="text-neutral-800">Pausadas ya revisadas</b> (quitadas de la lista) · {olvido.length}. Siguen pausadas en MercadoLibre.</>
-              : <><b className="text-neutral-800">{vista === 'agotadas' ? 'Agotadas' : 'Por agotarse'} con más de 7 días</b> sin reponer o quitadas a mano · {olvido.length}. No suman al aviso.</>}</span>
-            <span className="text-neutral-400">{verOlvido ? '▴' : '▾'}</span>
+              ? <><b className="text-texto">Pausadas ya revisadas</b> (quitadas de la lista) · {olvido.length}. Siguen pausadas en MercadoLibre.</>
+              : <><b className="text-texto">{vista === 'agotadas' ? 'Agotadas' : 'Por agotarse'} con más de 7 días</b> sin reponer o quitadas a mano · {olvido.length}. No suman al aviso.</>}</span>
+            <span className="text-texto-apagado">{verOlvido ? '▴' : '▾'}</span>
           </button>
-          {verOlvido && <ul className="divide-y divide-neutral-100 border-t border-neutral-100">{olvido.map(fila)}</ul>}
+          {verOlvido && <ul className="divide-y divide-linea-suave border-t border-linea-suave">{olvido.map(fila)}</ul>}
         </div>
       )}
       {/* Barra de acción (18-11): aparece solo cuando hay algo que mandar o un resultado que mostrar; queda fija abajo. */}
       {datos?.puedeStock && vista !== 'pausadas' && (cuantas > 0 || enviando || aviso) && (
-        <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 shadow-lg md:bottom-4">
-          <p className="text-sm text-neutral-600">
-            {aviso && !cuantas ? <span className={aviso.ok ? 'text-emerald-700' : 'text-red-600'}>{aviso.ok ? '✓ ' : ''}{aviso.texto}</span>
-              : <><b className="text-neutral-900 tabular-nums">{cuantas}</b> cambio{cuantas === 1 ? '' : 's'} de stock para MercadoLibre</>}
+        <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-linea bg-tarjeta px-4 py-2.5 shadow-lg md:bottom-4">
+          <p className="text-sm text-texto-suave">
+            {aviso && !cuantas ? <span className={aviso.ok ? 'text-bien-texto' : 'text-problema-texto-suave'}>{aviso.ok ? '✓ ' : ''}{aviso.texto}</span>
+              : <><b className="text-texto-fuerte tabular-nums">{cuantas}</b> cambio{cuantas === 1 ? '' : 's'} de stock para MercadoLibre</>}
           </p>
           <div className="flex items-center gap-2">
-            {aviso && !cuantas && <button type="button" onClick={() => setAviso(null)} className="text-xs text-neutral-500 underline">Ocultar</button>}
+            {aviso && !cuantas && <button type="button" onClick={() => setAviso(null)} className="text-xs text-texto-tenue underline">Ocultar</button>}
             {cuantas > 0 && <button onClick={enviar} disabled={enviando} className="btn-primary text-sm disabled:opacity-40">
               {enviando ? 'Actualizando…' : `Actualizar en MercadoLibre (${cuantas})`}</button>}
           </div>
         </div>
       )}
       {datos?.puedeStock && vista === 'pausadas' && (selP.size > 0 || reactivando || aviso) && (
-        <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 shadow-lg md:bottom-4">
-          <p className="text-sm text-neutral-600">
+        <div className="sticky bottom-20 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-linea bg-tarjeta px-4 py-2.5 shadow-lg md:bottom-4">
+          <p className="text-sm text-texto-suave">
             {reactivando ? `Reactivando ${reactivando.hechas} de ${reactivando.total}… no cierres esta pantalla.`
-              : aviso && !selP.size ? <span className={aviso.ok ? 'text-emerald-700' : 'text-red-600'}>{aviso.ok ? '✓ ' : ''}{aviso.texto}</span>
-              : <><b className="text-neutral-900 tabular-nums">{selP.size}</b> marcada{selP.size === 1 ? '' : 's'} para volver a la venta</>}
+              : aviso && !selP.size ? <span className={aviso.ok ? 'text-bien-texto' : 'text-problema-texto-suave'}>{aviso.ok ? '✓ ' : ''}{aviso.texto}</span>
+              : <><b className="text-texto-fuerte tabular-nums">{selP.size}</b> marcada{selP.size === 1 ? '' : 's'} para volver a la venta</>}
           </p>
           <div className="flex items-center gap-2">
-            {aviso && !selP.size && !reactivando && <button type="button" onClick={() => setAviso(null)} className="text-xs text-neutral-500 underline">Ocultar</button>}
+            {aviso && !selP.size && !reactivando && <button type="button" onClick={() => setAviso(null)} className="text-xs text-texto-tenue underline">Ocultar</button>}
             {selP.size > 0 && <button onClick={() => reactivar((datos?.filas ?? []).filter(f => selP.has(clave(f))))} disabled={!!reactivando}
               className="btn-primary text-sm disabled:opacity-40">
               {reactivando ? 'Reactivando…' : `Reactivar en MercadoLibre (${selP.size})`}</button>}

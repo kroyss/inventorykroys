@@ -6,6 +6,7 @@
 //  · Plantillas: Meta exige una plantilla APROBADA para escribirle a alguien que no escribió en las últimas 24 h.
 //    Se crean aquí (Meta las revisa, normalmente en minutos) y se envían a un número o a un chat.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
 import type { EstadoWA, NumeroWA } from '@/lib/whatsapp'
 import { ETIQUETA_MAX, nombreNumero, nombreYNumero } from '@/lib/nombreNumero'
 import { SelloMeta } from '@/components/publico/SelloMeta'
@@ -18,7 +19,7 @@ declare global {
   }
 }
 
-const VERDE = 'bg-[#25D366] hover:bg-[#1ebe5b]'
+const VERDE = 'bg-whatsapp hover:bg-whatsapp-hover'
 const json = (method: string, body: unknown): RequestInit => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 async function pedir<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init)
@@ -49,6 +50,7 @@ interface Registro { waba_id?: string; phone_number_id?: string; coexistencia: b
 
 export function TarjetaWA({ wa, onCambio, onAviso, verPlantillas, onPlantillas }: { wa: EstadoWA | null; onCambio: () => Promise<void> | void; onAviso: (t: string) => void
   verPlantillas: boolean; onPlantillas: (v: boolean) => void }) {
+  const confirm = useConfirm()
   const [ocupado, setOcupado] = useState<string | null>(null)
   const registro = useRef<Registro | null>(null)
 
@@ -99,7 +101,7 @@ export function TarjetaWA({ wa, onCambio, onAviso, verPlantillas, onPlantillas }
   }
 
   const desconectar = async (id: string, numero: string | null) => {
-    if (!confirm(`¿Desconectar WhatsApp ${numero ?? ''}? Dejan de llegar sus mensajes aquí (los chats que ya están quedan). En el celular sigue funcionando.`)) return
+    if (!await confirm({ title: `¿Desconectar WhatsApp${numero ? ` ${numero}` : ''}?`, message: 'Dejan de llegar sus mensajes aquí (los chats que ya están quedan). En el celular sigue funcionando.', confirmText: 'Desconectar', danger: true })) return
     setOcupado(`wa:${id}`)
     try { await pedir('/api/whatsapp/conectar', json('DELETE', { phone_number_id: id })); onAviso('WhatsApp desconectado.'); await onCambio() }
     catch (e) { onAviso(e instanceof Error ? e.message : 'No se pudo') }
@@ -119,26 +121,26 @@ export function TarjetaWA({ wa, onCambio, onAviso, verPlantillas, onPlantillas }
   const hay = wa.numeros.length > 0
   const caidos = wa.numeros.filter(n => n.estado === 'desconectado').length
   return (
-    <div className={`rounded-xl border p-3 ${!hay ? 'border-neutral-200 bg-white' : caidos ? 'border-red-200 bg-red-50' : 'border-emerald-200 bg-emerald-50'}`}>
+    <div className={`rounded-xl border p-3 ${!hay ? 'border-linea bg-tarjeta' : caidos ? 'border-problema-linea bg-problema-fondo' : 'border-bien-linea bg-bien-fondo'}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-medium text-neutral-900">{!hay ? 'WhatsApp' : caidos === wa.numeros.length ? '🔴 WhatsApp desconectado' : caidos ? '🔴 Un número de WhatsApp se desconectó' : '✅ WhatsApp conectado'}</p>
-          {!hay && <p className="mt-1 text-sm text-neutral-700">
+          <p className="font-medium text-texto-fuerte">{!hay ? 'WhatsApp' : caidos === wa.numeros.length ? '🔴 WhatsApp desconectado' : caidos ? '🔴 Un número de WhatsApp se desconectó' : '✅ WhatsApp conectado'}</p>
+          {!hay && <p className="mt-1 text-sm text-texto-medio">
             Conecta tu número de WhatsApp Business para responder sus mensajes aquí, por la vía oficial de Meta. Puedes usar
             el número que ya tienes en la app WhatsApp Business del celular: <b>sigue funcionando allá</b> y los mensajes
             llegan también aquí.
           </p>}
-          {!hay && wa.configurado && <p className="mt-1 text-sm text-neutral-600">
+          {!hay && wa.configurado && <p className="mt-1 text-sm text-texto-suave">
             Con el número del celular también traemos tus <b>contactos</b> y tus <b>chats de los últimos 6 meses</b> (sin grupos):
             cuando WhatsApp pregunte si compartes el historial, acepta. Solo se puede al conectar.
           </p>}
         </div>
         {hay && <div className="flex flex-wrap gap-2">
           {wa.configurado && <button onClick={conectar} disabled={!!ocupado} data-uso="redes_wa_otro"
-            className="min-h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50">
+            className="min-h-9 rounded-lg border border-linea-control bg-tarjeta px-3 text-xs font-medium text-texto hover:bg-suave disabled:opacity-50">
             {ocupado === 'conectar' ? 'Conectando…' : 'Conectar otro número'}</button>}
           <button onClick={() => onPlantillas(!verPlantillas)}
-            className="min-h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50">
+            className="min-h-9 rounded-lg border border-linea-control bg-tarjeta px-3 text-xs font-medium text-texto hover:bg-suave">
             {verPlantillas ? 'Ocultar plantillas' : 'Plantillas'}</button>
         </div>}
       </div>
@@ -146,17 +148,17 @@ export function TarjetaWA({ wa, onCambio, onAviso, verPlantillas, onPlantillas }
       {hay && (
         <ul className="mt-2 space-y-1.5">
           {wa.numeros.map(n => (
-            <li key={n.phone_number_id} className={`rounded-lg border bg-white px-3 py-2 ${n.estado === 'desconectado' ? 'border-red-200' : 'border-emerald-100'}`}>
+            <li key={n.phone_number_id} className={`rounded-lg border bg-tarjeta px-3 py-2 ${n.estado === 'desconectado' ? 'border-problema-linea' : 'border-bien-linea-suave'}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0 text-sm text-neutral-800">
+              <div className="min-w-0 text-sm text-texto">
                 <b>{nombreNumero(n)}</b>{n.etiqueta && n.numero ? ` · ${n.numero}` : ''}{n.nombre && n.numero ? ` · ${n.nombre}` : ''}
-                {n.coexistencia && <span className="ml-1 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800">también en el celular</span>}
-                <p className="text-[11px] text-neutral-500">Último mensaje recibido {hace(n.ultimo_evento_at)}</p>
+                {n.coexistencia && <span className="ml-1 rounded bg-bien-fondo-fuerte px-1.5 py-0.5 text-[10px] font-medium text-bien-texto-medio">también en el celular</span>}
+                <p className="text-[11px] text-texto-tenue">Último mensaje recibido {hace(n.ultimo_evento_at)}</p>
               </div>
               <div className="flex items-center gap-1">
               <NombreNumero key={n.etiqueta ?? ''} n={n} onAviso={onAviso} onCambio={onCambio} />
               <button onClick={() => desconectar(n.phone_number_id, n.numero)} disabled={!!ocupado}
-                className="rounded px-2 py-1 text-xs text-neutral-500 underline hover:text-neutral-700 disabled:opacity-50">
+                className="rounded px-2 py-1 text-xs text-texto-tenue underline hover:text-texto-medio disabled:opacity-50">
                 {ocupado === `wa:${n.phone_number_id}` ? 'Desconectando…' : 'Desconectar'}
               </button>
               </div>
@@ -169,15 +171,15 @@ export function TarjetaWA({ wa, onCambio, onAviso, verPlantillas, onPlantillas }
 
       {!hay && (wa.configurado
         ? <button onClick={conectar} disabled={!!ocupado}
-            className={`mt-3 rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 ${VERDE}`}>
+            className={`mt-3 rounded-lg px-3 py-1.5 text-sm font-medium text-sobre-color disabled:opacity-50 ${VERDE}`}>
             {ocupado === 'conectar' ? 'Conectando…' : 'Conectar WhatsApp'}</button>
-        : <p className="mt-2 text-sm text-amber-700">Falta configurar WhatsApp en la app de Meta del servidor: todavía no se puede conectar.</p>)}
+        : <p className="mt-2 text-sm text-atencion-texto">Falta configurar WhatsApp en la app de Meta del servidor: todavía no se puede conectar.</p>)}
       {!hay && wa.configurado && <div className="mt-2.5"><SelloMeta className="text-xs" /></div>}
       {!hay && wa.configurado && wa.enRevision && (
-        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <p className="mt-2 rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-xs text-atencion-texto-fuerte">
           Meta habilita la conexión de números cuando aprueba la app (en revisión). Si la ventana de Meta dice que no puede
           registrar clientes en este momento, es por eso.
-          <span className="mt-1 block text-amber-800" lang="en">WhatsApp connection is enabled after Meta approves this app&apos;s
+          <span className="mt-1 block text-atencion-texto-medio" lang="en">WhatsApp connection is enabled after Meta approves this app&apos;s
             advanced access (currently in review).</span>
         </p>
       )}
@@ -204,17 +206,17 @@ function NombreNumero({ n, onAviso, onCambio }: { n: NumeroWA; onAviso: (t: stri
   }
   if (!abierto) return (
     <button onClick={() => { setT(n.etiqueta ?? ''); setError(null); setAbierto(true) }} data-uso="redes_wa_nombre"
-      className="min-h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50">
+      className="min-h-9 rounded-lg border border-linea-control bg-tarjeta px-3 text-xs font-medium text-texto hover:bg-suave">
       {n.etiqueta ? 'Cambiar nombre' : 'Poner nombre'}</button>
   )
   return (
     <form onSubmit={e => { e.preventDefault(); guardar() }} className="flex flex-wrap items-center gap-1.5">
       <input value={t} onChange={e => setT(e.target.value)} maxLength={ETIQUETA_MAX} autoFocus placeholder="Ej. Ventas"
         aria-label={`Nombre para ${n.numero ?? 'este número'}`} aria-invalid={!!error} onKeyDown={e => { if (e.key === 'Escape') setAbierto(false) }}
-        className="min-h-9 w-40 rounded-lg border border-neutral-300 px-2.5 text-base focus:border-emerald-600 focus:outline-none md:text-sm" />
-      <button type="submit" disabled={guardando} className={`min-h-9 rounded-lg px-3 text-xs font-medium text-white disabled:opacity-50 ${VERDE}`}>{guardando ? 'Guardando…' : 'Guardar'}</button>
-      <button type="button" onClick={() => setAbierto(false)} className="min-h-9 rounded-lg px-2 text-xs text-neutral-600 hover:bg-neutral-100">Cancelar</button>
-      <p className={`w-full text-[11px] ${error ? 'text-red-700' : 'text-neutral-500'}`} role={error ? 'alert' : undefined}>{error ?? 'Solo lo ve tu equipo. Déjalo vacío para mostrar el teléfono.'}</p>
+        className="min-h-9 w-40 rounded-lg border border-linea-control px-2.5 text-base focus:border-bien-solido focus:outline-none md:text-sm" />
+      <button type="submit" disabled={guardando} className={`min-h-9 rounded-lg px-3 text-xs font-medium text-sobre-color disabled:opacity-50 ${VERDE}`}>{guardando ? 'Guardando…' : 'Guardar'}</button>
+      <button type="button" onClick={() => setAbierto(false)} className="min-h-9 rounded-lg px-2 text-xs text-texto-suave hover:bg-relleno">Cancelar</button>
+      <p className={`w-full text-[11px] ${error ? 'text-problema-texto' : 'text-texto-tenue'}`} role={error ? 'alert' : undefined}>{error ?? 'Solo lo ve tu equipo. Déjalo vacío para mostrar el teléfono.'}</p>
     </form>
   )
 }
@@ -227,51 +229,51 @@ function AvisosNumero({ n, ocupado, onConectar, onAccion }: {
   const h = n.historial
   const boton = 'min-h-9 shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-50'
   const entendido = <button onClick={() => onAccion(id, 'visto')} disabled={!!ocupado} data-uso="redes_wa_entendido"
-    className={`${boton} border-amber-300 bg-white text-amber-900 hover:bg-amber-100`}>Entendido</button>
+    className={`${boton} border-atencion-linea-media bg-tarjeta text-atencion-texto-fuerte hover:bg-atencion-fondo-fuerte`}>Entendido</button>
   const caja = 'mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs'
   return <>
     {n.estado === 'desconectado' && (
-      <div className={`${caja} border-red-200 bg-red-50 text-red-900`} role="alert">
+      <div className={`${caja} border-problema-linea bg-problema-fondo text-problema-texto-fuerte`} role="alert">
         <p className="min-w-0 flex-1 basis-56"><b>Meta desconectó este número</b>{n.estado_detalle ? `: ${n.estado_detalle}` : ''}. Sus mensajes ya no llegan aquí.</p>
         <button onClick={onConectar} disabled={!!ocupado} data-uso="redes_wa_reconectar"
-          className={`${boton} border-transparent text-white ${VERDE}`}>{ocupado === 'conectar' ? 'Conectando…' : 'Volver a conectar'}</button>
+          className={`${boton} border-transparent text-sobre-color ${VERDE}`}>{ocupado === 'conectar' ? 'Conectando…' : 'Volver a conectar'}</button>
       </div>
     )}
     {n.estado === 'limitado' && (
-      <div className={`${caja} border-amber-200 bg-amber-50 text-amber-900`}>
+      <div className={`${caja} border-atencion-linea bg-atencion-fondo text-atencion-texto-fuerte`}>
         <p className="min-w-0 flex-1 basis-56">{n.estado_detalle}</p>{entendido}
       </div>
     )}
     {n.plantilla_aviso && (
-      <div className={`${caja} border-amber-200 bg-amber-50 text-amber-900`}>
+      <div className={`${caja} border-atencion-linea bg-atencion-fondo text-atencion-texto-fuerte`}>
         <p className="min-w-0 flex-1 basis-56">{n.plantilla_aviso}</p>{n.estado !== 'limitado' && entendido}
       </div>
     )}
     {n.vence_en_dias !== null && n.estado !== 'desconectado' && (
-      <div className={`${caja} border-amber-200 bg-amber-50 text-amber-900`}>
+      <div className={`${caja} border-atencion-linea bg-atencion-fondo text-atencion-texto-fuerte`}>
         <p className="min-w-0 flex-1 basis-56">{n.vence_en_dias > 0 ? `El permiso de este número vence en ${n.vence_en_dias} día${n.vence_en_dias === 1 ? '' : 's'}` : 'El permiso de este número venció'}: conéctalo de nuevo para que sigan llegando sus mensajes.</p>
         <button onClick={onConectar} disabled={!!ocupado} data-uso="redes_wa_reconectar"
-          className={`${boton} border-transparent text-white ${VERDE}`}>{ocupado === 'conectar' ? 'Conectando…' : 'Volver a conectar'}</button>
+          className={`${boton} border-transparent text-sobre-color ${VERDE}`}>{ocupado === 'conectar' ? 'Conectando…' : 'Volver a conectar'}</button>
       </div>
     )}
     {h && (h.estado === 'pedido' || h.estado === 'trayendo') && (
-      <div className="mt-2 text-xs text-neutral-700" role="status">
+      <div className="mt-2 text-xs text-texto-medio" role="status">
         <p>{h.estado === 'pedido' ? 'Trayendo tus chats del celular… Deja abierta la app WhatsApp Business unos minutos.'
           : `Trayendo tus chats del celular: ${h.progreso} % · ${h.mensajes.toLocaleString('de-DE')} mensajes`}</p>
-        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-emerald-100" role="progressbar" aria-label="Historial de WhatsApp" aria-valuemin={0} aria-valuemax={100} aria-valuenow={h.progreso}>
-          <div className={`h-full rounded-full bg-[#25D366] transition-all ${h.progreso ? '' : 'animate-pulse'}`} style={{ width: `${Math.max(h.progreso, 4)}%` }} />
+        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-bien-fondo-fuerte" role="progressbar" aria-label="Historial de WhatsApp" aria-valuemin={0} aria-valuemax={100} aria-valuenow={h.progreso}>
+          <div className={`h-full rounded-full bg-whatsapp transition-all ${h.progreso ? '' : 'animate-pulse'}`} style={{ width: `${Math.max(h.progreso, 4)}%` }} />
         </div>
       </div>
     )}
-    {h?.estado === 'listo' && <p className="mt-1 text-[11px] text-neutral-500">Historial del celular: {h.mensajes.toLocaleString('de-DE')} mensajes traídos.</p>}
-    {h?.estado === 'no_compartido' && <p className="mt-1 text-[11px] text-neutral-600">No se trajo el historial: al conectar no se aceptó compartirlo en el celular. Los mensajes nuevos sí llegan.</p>}
-    {h?.estado === 'vacio' && <p className="mt-1 text-[11px] text-neutral-600">Meta no mandó chats anteriores de este número. Los mensajes nuevos sí llegan.</p>}
+    {h?.estado === 'listo' && <p className="mt-1 text-[11px] text-texto-tenue">Historial del celular: {h.mensajes.toLocaleString('de-DE')} mensajes traídos.</p>}
+    {h?.estado === 'no_compartido' && <p className="mt-1 text-[11px] text-texto-suave">No se trajo el historial: al conectar no se aceptó compartirlo en el celular. Los mensajes nuevos sí llegan.</p>}
+    {h?.estado === 'vacio' && <p className="mt-1 text-[11px] text-texto-suave">Meta no mandó chats anteriores de este número. Los mensajes nuevos sí llegan.</p>}
     {h && (h.estado === 'error' || (h.error && h.reintentable)) && (
-      <div className={`${caja} border-amber-200 bg-amber-50 text-amber-900`}>
+      <div className={`${caja} border-atencion-linea bg-atencion-fondo text-atencion-texto-fuerte`}>
         <p className="min-w-0 flex-1 basis-56"><b>No se pudo traer todo del celular.</b> Meta respondió: {h.error ?? 'sin detalle'}.
           {h.reintentable ? ' Se puede pedir de nuevo durante las primeras 24 horas.' : ' Los mensajes nuevos sí llegan.'}</p>
         {h.reintentable && <button onClick={() => onAccion(id, 'historial')} disabled={!!ocupado} data-uso="redes_wa_historial"
-          className={`${boton} border-amber-300 bg-white text-amber-900 hover:bg-amber-100`}>{ocupado === `historial:${id}` ? 'Pidiendo…' : 'Volver a pedir'}</button>}
+          className={`${boton} border-atencion-linea-media bg-tarjeta text-atencion-texto-fuerte hover:bg-atencion-fondo-fuerte`}>{ocupado === `historial:${id}` ? 'Pidiendo…' : 'Volver a pedir'}</button>}
       </div>
     )}
   </>
@@ -279,11 +281,11 @@ function AvisosNumero({ n, ocupado, onConectar, onAccion }: {
 
 // ── Plantillas ────────────────────────────────────────────────────────────────
 const ESTADO: Record<string, { t: string; c: string }> = {
-  APPROVED: { t: 'Aprobada', c: 'bg-emerald-100 text-emerald-800' },
-  PENDING: { t: 'En revisión', c: 'bg-amber-100 text-amber-800' },
-  REJECTED: { t: 'Rechazada', c: 'bg-red-100 text-red-800' },
-  PAUSED: { t: 'Pausada', c: 'bg-neutral-200 text-neutral-700' },
-  DISABLED: { t: 'Desactivada', c: 'bg-neutral-200 text-neutral-700' },
+  APPROVED: { t: 'Aprobada', c: 'bg-bien-fondo-fuerte text-bien-texto-medio' },
+  PENDING: { t: 'En revisión', c: 'bg-atencion-fondo-fuerte text-atencion-texto-medio' },
+  REJECTED: { t: 'Rechazada', c: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
+  PAUSED: { t: 'Pausada', c: 'bg-relleno-fuerte text-texto-medio' },
+  DISABLED: { t: 'Desactivada', c: 'bg-relleno-fuerte text-texto-medio' },
 }
 
 export function usePlantillas() {
@@ -320,78 +322,78 @@ function Plantillas({ numeros, onAviso, onEnviada }: { numeros: NumeroWA[]; onAv
   }
 
   return (
-    <div className="mt-3 rounded-lg border border-emerald-100 bg-white p-3">
+    <div className="mt-3 rounded-lg border border-bien-linea-suave bg-tarjeta p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium text-neutral-900">Plantillas de WhatsApp</p>
+        <p className="text-sm font-medium text-texto-fuerte">Plantillas de WhatsApp</p>
         <div className="flex gap-3">
-          <button onClick={cargar} className="text-xs text-neutral-500 underline">Actualizar</button>
-          <button onClick={() => setNueva(v => !v)} className="text-xs font-medium text-emerald-800 underline">{nueva ? 'Cancelar' : 'Nueva plantilla'}</button>
+          <button onClick={cargar} className="text-xs text-texto-tenue underline">Actualizar</button>
+          <button onClick={() => setNueva(v => !v)} className="text-xs font-medium text-bien-texto-medio underline">{nueva ? 'Cancelar' : 'Nueva plantilla'}</button>
         </div>
       </div>
-      <p className="mt-1 text-xs text-neutral-500">
+      <p className="mt-1 text-xs text-texto-tenue">
         WhatsApp solo deja escribirle a alguien que no te escribió en las últimas 24 horas con una plantilla aprobada por Meta.
       </p>
 
       {nueva && (
-        <div className="mt-2 space-y-2 rounded-lg bg-neutral-50 p-2">
-          {cuentas.length > 1 && <label className="block text-xs text-neutral-600">Para usarla desde
-            <select value={cuenta || cuentas[0].phone_number_id} onChange={e => setCuenta(e.target.value)} className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm">
+        <div className="mt-2 space-y-2 rounded-lg bg-suave p-2">
+          {cuentas.length > 1 && <label className="block text-xs text-texto-suave">Para usarla desde
+            <select value={cuenta || cuentas[0].phone_number_id} onChange={e => setCuenta(e.target.value)} className="mt-0.5 w-full rounded border border-linea-control px-2 py-1 text-sm">
               {cuentas.map(n => <option key={n.waba_id} value={n.phone_number_id}>{deCuenta(n.waba_id)}</option>)}
             </select>
           </label>}
           <div className="grid gap-2 sm:grid-cols-2">
-            <label className="text-xs text-neutral-600">Nombre (minúsculas y _)
+            <label className="text-xs text-texto-suave">Nombre (minúsculas y _)
               <input value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_') })}
-                maxLength={100} placeholder="aviso_envio" className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm" />
+                maxLength={100} placeholder="aviso_envio" className="mt-0.5 w-full rounded border border-linea-control px-2 py-1 text-sm" />
             </label>
-            <label className="text-xs text-neutral-600">Tipo
+            <label className="text-xs text-texto-suave">Tipo
               <select value={f.categoria} onChange={e => setF({ ...f, categoria: e.target.value as 'UTILITY' | 'MARKETING' })}
-                className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm">
+                className="mt-0.5 w-full rounded border border-linea-control px-2 py-1 text-sm">
                 <option value="UTILITY">Servicio (pedido, envío, pago)</option>
                 <option value="MARKETING">Promoción</option>
               </select>
             </label>
           </div>
-          <label className="block text-xs text-neutral-600">Texto · para datos que cambian usa {'{{1}}'}, {'{{2}}'}…
+          <label className="block text-xs text-texto-suave">Texto · para datos que cambian usa {'{{1}}'}, {'{{2}}'}…
             <textarea value={f.texto} onChange={e => setF({ ...f, texto: e.target.value })} rows={3} maxLength={1024}
               placeholder="Hola {{1}}, tu pedido {{2}} ya salió. Cualquier duda, responde este mensaje."
-              className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm" />
+              className="mt-0.5 w-full rounded border border-linea-control px-2 py-1 text-sm" />
           </label>
           {vars > 0 && <div className="grid gap-2 sm:grid-cols-2">
             {Array.from({ length: vars }, (_, i) => (
-              <label key={i} className="text-xs text-neutral-600">Ejemplo para {`{{${i + 1}}}`}
+              <label key={i} className="text-xs text-texto-suave">Ejemplo para {`{{${i + 1}}}`}
                 <input value={f.ejemplos[i] ?? ''} maxLength={200}
                   onChange={e => { const ej = [...f.ejemplos]; ej[i] = e.target.value; setF({ ...f, ejemplos: ej }) }}
-                  className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm" />
+                  className="mt-0.5 w-full rounded border border-linea-control px-2 py-1 text-sm" />
               </label>
             ))}
           </div>}
           <button onClick={crear} disabled={guardando || !f.nombre || !f.texto.trim() || f.ejemplos.slice(0, vars).filter(x => x?.trim()).length < vars}
-            className={`rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40 ${VERDE}`}>
+            className={`rounded-lg px-3 py-1.5 text-sm font-medium text-sobre-color disabled:opacity-40 ${VERDE}`}>
             {guardando ? 'Enviando a Meta…' : 'Crear y enviar a revisión'}</button>
         </div>
       )}
 
-      {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
-      {lista === null ? <p className="mt-2 text-sm text-neutral-400">Cargando…</p>
-        : lista.length === 0 ? <p className="mt-2 text-sm text-neutral-500">Todavía no hay plantillas.</p>
-        : <ul className="mt-2 divide-y divide-neutral-100">
+      {error && <p className="mt-2 text-sm text-problema-texto">{error}</p>}
+      {lista === null ? <p className="mt-2 text-sm text-texto-apagado">Cargando…</p>
+        : lista.length === 0 ? <p className="mt-2 text-sm text-texto-tenue">Todavía no hay plantillas.</p>
+        : <ul className="mt-2 divide-y divide-linea-suave">
             {lista.map(t => (
               <li key={t.id} className="py-1.5 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
-                  <b className="text-neutral-800">{t.nombre}</b>
-                  <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${ESTADO[t.estado]?.c ?? 'bg-neutral-100 text-neutral-700'}`}>{ESTADO[t.estado]?.t ?? t.estado}</span>
-                  <span className="text-[11px] text-neutral-400">{t.categoria === 'MARKETING' ? 'Promoción' : t.categoria === 'UTILITY' ? 'Servicio' : t.categoria} · {t.idioma}{cuentas.length > 1 ? ` · ${deCuenta(t.waba_id)}` : ''}</span>
+                  <b className="text-texto">{t.nombre}</b>
+                  <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${ESTADO[t.estado]?.c ?? 'bg-relleno text-texto-medio'}`}>{ESTADO[t.estado]?.t ?? t.estado}</span>
+                  <span className="text-[11px] text-texto-apagado">{t.categoria === 'MARKETING' ? 'Promoción' : t.categoria === 'UTILITY' ? 'Servicio' : t.categoria} · {t.idioma}{cuentas.length > 1 ? ` · ${deCuenta(t.waba_id)}` : ''}</span>
                 </div>
-                <p className="text-xs text-neutral-600">{t.texto}</p>
-                {t.motivo_rechazo && <p className="text-xs text-red-700">Meta la rechazó: {t.motivo_rechazo}</p>}
+                <p className="text-xs text-texto-suave">{t.texto}</p>
+                {t.motivo_rechazo && <p className="text-xs text-problema-texto">Meta la rechazó: {t.motivo_rechazo}</p>}
               </li>
             ))}
           </ul>}
 
       {lista?.some(t => t.estado === 'APPROVED') && (
-        <div className="mt-3 border-t border-neutral-100 pt-2">
-          <p className="text-sm font-medium text-neutral-900">Escribirle a un número</p>
+        <div className="mt-3 border-t border-linea-suave pt-2">
+          <p className="text-sm font-medium text-texto-fuerte">Escribirle a un número</p>
           <EnviarPlantilla plantillas={lista} numeros={numeros} conTelefono onAviso={onAviso} onEnviada={onEnviada} />
         </div>
       )}
@@ -415,8 +417,8 @@ export function EnviarPlantilla({ plantillas, numeros, desde, chatId, conTelefon
   const [telefono, setTelefono] = useState('')
   const [enviando, setEnviando] = useState(false)
   const t = aprobadas.find(x => `${x.nombre}|${x.idioma}` === sel) ?? null
-  if (plantillas === null) return <p className="text-sm text-neutral-400">Cargando plantillas…</p>
-  if (!aprobadas.length && (!conTelefono || numeros.length < 2)) return <p className="text-sm text-neutral-600">No tienes plantillas aprobadas: créalas con el botón «Plantillas».</p>
+  if (plantillas === null) return <p className="text-sm text-texto-apagado">Cargando plantillas…</p>
+  if (!aprobadas.length && (!conTelefono || numeros.length < 2)) return <p className="text-sm text-texto-suave">No tienes plantillas aprobadas: créalas con el botón «Plantillas».</p>
   const vista = t ? t.texto.replace(/\{\{\s*(\d+)\s*\}\}/g, (_, i) => valores[Number(i) - 1] || `{{${i}}}`) : ''
   const listo = !!t && valores.slice(0, t.variables).filter(v => v?.trim()).length === t.variables && (!conTelefono || telefono.replace(/\D/g, '').length >= 8)
 
@@ -436,16 +438,16 @@ export function EnviarPlantilla({ plantillas, numeros, desde, chatId, conTelefon
 
   return (
     <div className="mt-1 space-y-2">
-      {conTelefono && numeros.length > 1 && <label className="block text-xs text-neutral-600">Enviar desde
+      {conTelefono && numeros.length > 1 && <label className="block text-xs text-texto-suave">Enviar desde
         <select value={num?.phone_number_id ?? ''} onChange={e => { setElegido(e.target.value); setSel(''); setValores([]) }}
-          className="mt-0.5 w-full rounded border border-neutral-300 px-2 py-1 text-sm">
+          className="mt-0.5 w-full rounded border border-linea-control px-2 py-1 text-sm">
           {numeros.map(n => <option key={n.phone_number_id} value={n.phone_number_id}>{nombreYNumero(n)}</option>)}
         </select>
       </label>}
-      {!aprobadas.length && <p className="text-sm text-neutral-600">Ese número no tiene plantillas aprobadas.</p>}
+      {!aprobadas.length && <p className="text-sm text-texto-suave">Ese número no tiene plantillas aprobadas.</p>}
       {conTelefono && <input value={telefono} onChange={e => setTelefono(e.target.value)} maxLength={30} inputMode="tel"
-        placeholder="Número con código de país, ej. 58 412 1234567" className="w-full rounded border border-neutral-300 px-2 py-1 text-sm" />}
-      <select value={sel} onChange={e => { setSel(e.target.value); setValores([]) }} className="w-full rounded border border-neutral-300 px-2 py-1 text-sm">
+        placeholder="Número con código de país, ej. 58 412 1234567" className="w-full rounded border border-linea-control px-2 py-1 text-sm" />}
+      <select value={sel} onChange={e => { setSel(e.target.value); setValores([]) }} className="w-full rounded border border-linea-control px-2 py-1 text-sm">
         <option value="">Elige una plantilla aprobada…</option>
         {aprobadas.map(x => <option key={x.id} value={`${x.nombre}|${x.idioma}`}>{x.nombre}</option>)}
       </select>
@@ -453,12 +455,12 @@ export function EnviarPlantilla({ plantillas, numeros, desde, chatId, conTelefon
         {Array.from({ length: t.variables }, (_, i) => (
           <input key={i} value={valores[i] ?? ''} maxLength={1000} placeholder={`Dato {{${i + 1}}}`}
             onChange={e => { const v = [...valores]; v[i] = e.target.value; setValores(v) }}
-            className="rounded border border-neutral-300 px-2 py-1 text-sm" />
+            className="rounded border border-linea-control px-2 py-1 text-sm" />
         ))}
       </div>}
-      {t && <p className="rounded bg-emerald-50 px-2 py-1 text-xs text-neutral-700">{vista}</p>}
+      {t && <p className="rounded bg-bien-fondo px-2 py-1 text-xs text-texto-medio">{vista}</p>}
       <button onClick={enviar} disabled={!listo || enviando}
-        className={`rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40 ${VERDE}`}>
+        className={`rounded-lg px-3 py-1.5 text-sm font-medium text-sobre-color disabled:opacity-40 ${VERDE}`}>
         {enviando ? 'Enviando…' : 'Enviar plantilla'}</button>
     </div>
   )
@@ -468,12 +470,12 @@ export function EnviarPlantilla({ plantillas, numeros, desde, chatId, conTelefon
 export function VentanaCerradaWA({ chatId, numeros, desde, onAviso, onEnviada }: { chatId: number; numeros: NumeroWA[]; desde: string | null; onAviso: (t: string) => void; onEnviada: () => Promise<void> | void }) {
   const { lista, error } = usePlantillas()
   return (
-    <div className="border-t border-neutral-100 p-3">
-      <p className="mb-2 text-sm text-amber-800">
+    <div className="border-t border-linea-suave p-3">
+      <p className="mb-2 text-sm text-atencion-texto-medio">
         Pasaron más de 24 horas desde el último mensaje del cliente: WhatsApp solo deja enviarle una plantilla aprobada.
         Cuando responda, puedes volver a escribirle libremente.
       </p>
-      {error ? <p className="text-sm text-red-700">{error}</p>
+      {error ? <p className="text-sm text-problema-texto">{error}</p>
         : <EnviarPlantilla plantillas={lista} numeros={numeros} desde={desde} chatId={chatId} onAviso={onAviso} onEnviada={onEnviada} />}
     </div>
   )

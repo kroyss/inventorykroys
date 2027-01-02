@@ -33,7 +33,7 @@ export function useFrenos(inicial: unknown) {
 
 function Estado({ fr }: { fr: FrenosEstado }) {
   if (!fr.guardando && !fr.msg) return null
-  return <p className={`text-xs ${fr.guardando ? 'text-neutral-500' : fr.msg?.ok ? 'text-lime-700' : 'text-red-600'}`}>{fr.guardando ? 'Guardando…' : fr.msg?.t}</p>
+  return <p className={`text-xs ${fr.guardando ? 'text-texto-tenue' : fr.msg?.ok ? 'text-marca-texto' : 'text-problema-texto-suave'}`}>{fr.guardando ? 'Guardando…' : fr.msg?.t}</p>
 }
 
 /** Frase de escape de Preguntas: va dentro de la tarjeta de Preguntas. Sin teléfonos ni links (ML no los deja).
@@ -44,16 +44,16 @@ export function EscapePreguntas({ fr, total }: { fr: FrenosEstado; total: boolea
   const texto = f.escapePreguntas ?? ''
   if (!total) return <NotaSoloTotal />
   return (
-    <div className="space-y-1.5 border-t border-neutral-100 pt-3">
-      <p className="text-sm font-medium text-neutral-800">Frase de escape</p>
-      <p className="text-xs text-neutral-500">{total
+    <div className="space-y-1.5 border-t border-linea-suave pt-3">
+      <p className="text-sm font-medium text-texto">Frase de escape</p>
+      <p className="text-xs text-texto-tenue">{total
         ? <>La IA contesta con esta frase lo que no puede responder (posventa, fuera de tu horario o si no logró escribir nada), para que ninguna pregunta quede sin respuesta.</>
         : null}
         {' '}MercadoLibre acepta <b>una sola respuesta</b> por pregunta y <b>no deja teléfonos ni links</b>. Si lo dejas vacío se usa el texto de ejemplo.</p>
       <textarea rows={3} maxLength={350} value={texto} placeholder={ESCAPE_FABRICA} onChange={e => fr.setF({ ...f, escapePreguntas: e.target.value })}
         onBlur={() => { const t = (f.escapePreguntas ?? '').trim(); fr.guardar({ ...f, escapePreguntas: !t || t === ESCAPE_FABRICA ? null : t }) }}
-        aria-label="Frase de escape en Preguntas" className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm placeholder:text-neutral-400" />
-      {CONTACTO.test(texto) && <p className="text-xs text-amber-800">Parece que tiene un teléfono, correo o link: en Preguntas MercadoLibre no lo deja. Déjalo para la frase de Mensajes.</p>}
+        aria-label="Frase de escape en Preguntas" className="w-full rounded-lg border border-linea-control px-3 py-2 text-sm placeholder:text-texto-apagado" />
+      {CONTACTO.test(texto) && <p className="text-xs text-atencion-texto-medio">Parece que tiene un teléfono, correo o link: en Preguntas MercadoLibre no lo deja. Déjalo para la frase de Mensajes.</p>}
       <Estado fr={fr} />
     </div>
   )
@@ -66,15 +66,15 @@ export function EscapeMensajes({ fr, total, soloSeguro = false }: { fr: FrenosEs
   if (!f) return null
   if (!total) return soloSeguro ? null : <NotaSoloTotal />
   return (
-    <div className="space-y-1.5 border-t border-neutral-100 pt-3">
-      <p className="text-sm font-medium text-neutral-800">Frase de escape</p>
-      <p className="text-xs text-neutral-500">{total
+    <div className="space-y-1.5 border-t border-linea-suave pt-3">
+      <p className="text-sm font-medium text-texto">Frase de escape</p>
+      <p className="text-xs text-texto-tenue">{total
         ? <>En <b>garantías, reclamos, devoluciones o pedidos distintos a lo publicado</b> la IA no responde: manda esta frase y te deja la conversación en «Por atender».</>
         : null}
         {' '}Puedes agregar tu <b>WhatsApp o teléfono</b>. Si lo dejas vacío se usa el texto de ejemplo. Una vez por conversación cada 24 h.</p>
       <textarea rows={3} maxLength={200} value={f.escape ?? ''} placeholder={ESCAPE_MENSAJES_FABRICA} onChange={e => fr.setF({ ...f, escape: e.target.value })}
         onBlur={() => { const t = (f.escape ?? '').trim(); fr.guardar({ ...f, escape: !t || t === ESCAPE_MENSAJES_FABRICA ? null : t }) }}
-        aria-label="Frase de escape en Mensajes" className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm placeholder:text-neutral-400" />
+        aria-label="Frase de escape en Mensajes" className="w-full rounded-lg border border-linea-control px-3 py-2 text-sm placeholder:text-texto-apagado" />
       <Estado fr={fr} />
     </div>
   )
@@ -83,8 +83,8 @@ export function EscapeMensajes({ fr, total, soloSeguro = false }: { fr: FrenosEs
 /** 27-11 (el dueño): la frase de escape es solo del Modo Total; en Seguro todo lo que la IA no responde lo atiende el equipo. */
 function NotaSoloTotal() {
   return (
-    <p className="border-t border-neutral-100 pt-3 text-xs text-neutral-500">
-      <b className="font-medium text-neutral-700">Frase de escape:</b> se usa solo en Modo Total. En Modo Seguro lo que la IA no
+    <p className="border-t border-linea-suave pt-3 text-xs text-texto-tenue">
+      <b className="font-medium text-texto-medio">Frase de escape:</b> se usa solo en Modo Total. En Modo Seguro lo que la IA no
       responde queda en «Por atender» para tu equipo.
     </p>
   )
@@ -97,18 +97,18 @@ export function FrenosCompartidos({ fr }: { fr: FrenosEstado }) {
   const h = f.horario
   const guardar = fr.guardar
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white p-4 space-y-4">
+    <section className="rounded-xl border border-linea bg-tarjeta p-4 space-y-4">
       <div>
-        <p className="font-semibold text-neutral-900">Frenos para Preguntas y Mensajes</p>
-        <p className="text-xs text-neutral-500">Valen para los dos y solo actúan con la IA automática encendida. Lo que frenan queda con la respuesta ya escrita para tu equipo.</p>
+        <p className="font-semibold text-texto-fuerte">Frenos para Preguntas y Mensajes</p>
+        <p className="text-xs text-texto-tenue">Valen para los dos y solo actúan con la IA automática encendida. Lo que frenan queda con la respuesta ya escrita para tu equipo.</p>
       </div>
 
       <div className="space-y-2">
-        <label className="flex items-center gap-2 text-sm text-neutral-800">
+        <label className="flex items-center gap-2 text-sm text-texto">
           <input type="checkbox" checked={!!h} onChange={e => guardar({ ...f, horario: e.target.checked ? { dias: [0, 1, 2, 3, 4, 5, 6], desde: '19:00', hasta: '08:00' } : null })} />
           Responder sola solo en un horario
         </label>
-        {!h && <p className="text-xs text-neutral-500 pl-6">Sin horario: responde a cualquier hora.</p>}
+        {!h && <p className="text-xs text-texto-tenue pl-6">Sin horario: responde a cualquier hora.</p>}
         {h && (
           <div className="pl-6 space-y-2">
             <div className="flex flex-wrap gap-1.5">
@@ -117,24 +117,24 @@ export function FrenosCompartidos({ fr }: { fr: FrenosEstado }) {
                   const dias = h.dias.includes(i) ? h.dias.filter(x => x !== i) : [...h.dias, i].sort()
                   if (dias.length) guardar({ ...f, horario: { ...h, dias } })
                 }}
-                  className={`px-2.5 py-1 rounded-full text-xs border ${h.dias.includes(i) ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-white border-neutral-300 text-neutral-600'}`}>{d}</button>
+                  className={`px-2.5 py-1 rounded-full text-xs border ${h.dias.includes(i) ? 'bg-principal text-sobre-principal border-principal' : 'bg-tarjeta border-linea-control text-texto-suave'}`}>{d}</button>
               ))}
             </div>
-            <div className="flex items-center gap-2 text-sm text-neutral-700">
-              de <input type="time" value={h.desde} onChange={e => e.target.value && guardar({ ...f, horario: { ...h, desde: e.target.value } })} className="rounded border border-neutral-300 px-2 py-1" />
-              a <input type="time" value={h.hasta} onChange={e => e.target.value && guardar({ ...f, horario: { ...h, hasta: e.target.value } })} className="rounded border border-neutral-300 px-2 py-1" />
+            <div className="flex items-center gap-2 text-sm text-texto-medio">
+              de <input type="time" value={h.desde} onChange={e => e.target.value && guardar({ ...f, horario: { ...h, desde: e.target.value } })} className="rounded border border-linea-control px-2 py-1" />
+              a <input type="time" value={h.hasta} onChange={e => e.target.value && guardar({ ...f, horario: { ...h, hasta: e.target.value } })} className="rounded border border-linea-control px-2 py-1" />
             </div>
-            <p className="text-xs text-neutral-500">Si la hora de fin es menor (ej. 19:00 a 08:00) cruza la medianoche: la madrugada cuenta para el día en que empezó.</p>
+            <p className="text-xs text-texto-tenue">Si la hora de fin es menor (ej. 19:00 a 08:00) cruza la medianoche: la madrugada cuenta para el día en que empezó.</p>
           </div>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-800">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-texto">
         Máximo
         <input inputMode="numeric" value={f.tope} onChange={e => fr.setF({ ...f, tope: Math.max(0, Math.round(Number(e.target.value) || 0)) })}
-          onBlur={() => guardar({ ...f, tope: Math.max(1, f.tope) })} className="w-14 rounded border border-neutral-300 px-2 py-1" />
+          onBlur={() => guardar({ ...f, tope: Math.max(1, f.tope) })} className="w-14 rounded border border-linea-control px-2 py-1" />
         respuestas automáticas por comprador en 24 horas
-        <span className="w-full text-xs text-neutral-500">La siguiente queda para una persona. En Mensajes, una despedida corta («Perfecto, quedo a su orden») sale igual.</span>
+        <span className="w-full text-xs text-texto-tenue">La siguiente queda para una persona. En Mensajes, una despedida corta («Perfecto, quedo a su orden») sale igual.</span>
       </div>
       <Estado fr={fr} />
     </section>
@@ -148,7 +148,7 @@ export function FrenosIA({ preguntas = false, mensajes = false, total = false, i
   return (
     <div className="space-y-3">
       <FrenosCompartidos fr={fr} />
-      {(preguntas || mensajes) && <section className="rounded-xl border border-neutral-200 bg-white p-4 space-y-3">
+      {(preguntas || mensajes) && <section className="rounded-xl border border-linea bg-tarjeta p-4 space-y-3">
         {preguntas && <EscapePreguntas fr={fr} total={total} />}
         {mensajes && <EscapeMensajes fr={fr} total={total} />}
       </section>}

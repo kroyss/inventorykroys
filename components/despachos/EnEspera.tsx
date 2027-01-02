@@ -24,8 +24,8 @@ function Opcion({ activa, onClick, titulo, detalle, peligro = false, deshabilita
 }) {
   return (
     <button type="button" aria-pressed={activa} onClick={onClick} disabled={deshabilitada}
-      className={`w-full rounded-lg border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${activa ? (peligro ? 'border-red-500 bg-red-50' : 'border-neutral-900 bg-neutral-50') : 'border-neutral-200 bg-white hover:bg-neutral-50'}`}>
-      <b className="block text-xs">{titulo}</b><span className="block text-[11px] text-neutral-500">{detalle}</span>
+      className={`w-full rounded-lg border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${activa ? (peligro ? 'border-problema-vivo bg-problema-fondo' : 'border-principal bg-suave') : 'border-linea bg-tarjeta hover:bg-suave'}`}>
+      <b className="block text-xs">{titulo}</b><span className="block text-[11px] text-texto-tenue">{detalle}</span>
     </button>
   )
 }
@@ -37,7 +37,7 @@ export function ElegirCancelar({ e, conInventario, valor, onCambio }: {
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
-        <p className="text-xs font-semibold text-neutral-700">¿La venta se concretó?</p>
+        <p className="text-xs font-semibold text-texto-medio">¿La venta se concretó?</p>
         <div className="grid gap-1.5 sm:grid-cols-2">
           <Opcion activa={valor.concretada === false} onClick={() => onCambio({ ...valor, concretada: false })} peligro
             titulo="No se concretó" detalle="Reembolso, anulada o el comprador desistió. En Calificaciones: no concretada." />
@@ -47,7 +47,7 @@ export function ElegirCancelar({ e, conInventario, valor, onCambio }: {
       </div>
       {vs && (
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-neutral-700">
+          <p className="text-xs font-semibold text-texto-medio">
             Esta venta está registrada en Ventas ({vs.status.replace(/_/g, ' ').toLowerCase()}{DESCONTO.includes(vs.status) ? ', ya descontó el stock' : ''}).
           </p>
           <div className="grid gap-1.5 sm:grid-cols-2">
@@ -101,12 +101,12 @@ export function EnEsperaReportador({ inicial = null }: { inicial?: Apartado[] | 
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <span className="mr-auto text-xs text-neutral-500">¿Una guía no debe reportarse todavía? Apártala y no se le escribe al comprador.</span>
+        <span className="mr-auto text-xs text-texto-tenue">¿Una guía no debe reportarse todavía? Apártala y no se le escribe al comprador.</span>
         <button onClick={() => setAbierto(true)} className="btn-secondary text-sm">Apartar una guía…</button>
         <BotonEnEspera lista={espera.lista} onAbrir={() => setAbierto(true)} />
       </div>
       <AvisoEnEspera lista={espera.lista} onAbrir={() => setAbierto(true)} />
-      {aviso && <div className="rounded border border-neutral-200 bg-neutral-50 px-4 py-2 text-sm text-neutral-700">{aviso}</div>}
+      {aviso && <div className="rounded border border-linea bg-suave px-4 py-2 text-sm text-texto-medio">{aviso}</div>}
       {abierto && <PanelEnEspera lista={espera.lista} onCerrar={() => setAbierto(false)}
         onCambio={msg => { setAviso(msg); espera.recargar() }} />}
     </div>
@@ -117,8 +117,8 @@ export function EnEsperaReportador({ inicial = null }: { inicial?: Apartado[] | 
 export function BotonEnEspera({ lista, onAbrir }: { lista: Apartado[]; onAbrir: () => void }) {
   const viejo = lista.some(a => diasDesde(a.apartado_at) > DIAS_ALERTA)
   const cls = lista.length === 0 ? 'btn-secondary'
-    : viejo ? 'rounded-lg border border-red-300 bg-red-50 px-3 py-1.5 font-medium text-red-800 hover:bg-red-100'
-    : 'rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 font-medium text-amber-900 hover:bg-amber-100'
+    : viejo ? 'rounded-lg border border-problema-linea-media bg-problema-fondo px-3 py-1.5 font-medium text-problema-texto-medio hover:bg-problema-fondo-fuerte'
+    : 'rounded-lg border border-atencion-linea-media bg-atencion-fondo px-3 py-1.5 font-medium text-atencion-texto-fuerte hover:bg-atencion-fondo-fuerte'
   return <button onClick={onAbrir} className={`${cls} text-sm`}>En espera ({lista.length})</button>
 }
 
@@ -127,7 +127,7 @@ export function AvisoEnEspera({ lista, onAbrir }: { lista: Apartado[]; onAbrir: 
   if (!lista.length) return null
   const viejos = lista.filter(a => diasDesde(a.apartado_at) > DIAS_ALERTA).length
   return (
-    <div className={`flex flex-wrap items-center gap-2 rounded-lg border px-4 py-2 text-sm ${viejos ? 'border-red-200 bg-red-50 text-red-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+    <div className={`flex flex-wrap items-center gap-2 rounded-lg border px-4 py-2 text-sm ${viejos ? 'border-problema-linea bg-problema-fondo text-problema-texto-fuerte' : 'border-atencion-linea bg-atencion-fondo text-atencion-texto-fuerte'}`}>
       ⏸ <b>{lista.length} envío{lista.length === 1 ? '' : 's'} en espera</b>: no sale{lista.length === 1 ? '' : 'n'} en ningún manifiesto hasta que lo{lista.length === 1 ? '' : 's'} liberes.
       {viejos > 0 && <span>{viejos} lleva{viejos === 1 ? '' : 'n'} más de {DIAS_ALERTA} días.</span>}
       <button onClick={onAbrir} className="ml-auto font-medium underline">Ver</button>
@@ -186,19 +186,19 @@ export function PanelEnEspera({ lista, preseleccion, onCerrar, onCambio, conInve
 
   return (
     <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 bg-black/20" onClick={onCerrar} />
-      <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
-        <div className="flex items-start justify-between gap-3 border-b px-5 py-4">
+      <div className="absolute inset-0 bg-velo/20" onClick={onCerrar} />
+      <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-tarjeta shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-linea px-5 py-4">
           <div>
             <h2 className="text-lg font-semibold">En espera</h2>
-            <p className="text-xs text-neutral-500">Envíos apartados: no entran al manifiesto ni los reporta el Reportador hasta que los liberes.</p>
+            <p className="text-xs text-texto-tenue">Envíos apartados: no entran al manifiesto ni los reporta el Reportador hasta que los liberes.</p>
           </div>
-          <button onClick={onCerrar} className="text-xl leading-none text-neutral-400 hover:text-neutral-700" aria-label="Cerrar">✕</button>
+          <button onClick={onCerrar} className="text-xl leading-none text-texto-apagado hover:text-texto-medio" aria-label="Cerrar">✕</button>
         </div>
         <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4 text-sm">
-          {error && <div className="sticky top-0 z-10 rounded border border-red-200 bg-red-50 px-3 py-2 text-red-700 shadow-sm">{error}</div>}
+          {error && <div className="sticky top-0 z-10 rounded border border-problema-linea bg-problema-fondo px-3 py-2 text-problema-texto shadow-sm">{error}</div>}
           {hecho && !error && (
-            <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-green-800">
+            <div className="rounded-lg border border-listo-linea bg-listo-fondo px-3 py-2 text-listo-texto-medio">
               <b>✓ Listo.</b> {hecho} No tienes que hacer nada más ahora.
             </div>
           )}
@@ -213,26 +213,26 @@ export function PanelEnEspera({ lista, preseleccion, onCerrar, onCambio, conInve
               }} />
           ) : (
             <section className="space-y-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Apartar un envío</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-texto-tenue">Apartar un envío</h3>
               <input type="search" value={buscar} onChange={ev => setBuscar(ev.target.value)} placeholder="Filtrar por venta, guía, comprador o producto…"
-                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+                className="w-full rounded-lg border border-linea-control px-3 py-2 text-sm" />
               {(() => {
                 const q = buscar.trim()
                 // Sin buscar: la lista entera (15 días). Buscando: la lista filtrada y, desde 4 letras, también lo más viejo.
                 const base = (disponibles ?? []).filter(c => !q || coincide(c, q))
                 const extra = q.length >= 4 ? (candidatos ?? []).filter(c => !base.some(b => b.id === c.id)) : []
                 const filas = [...base, ...extra]
-                if (!disponibles) return <p className="text-xs text-neutral-400">Cargando envíos…</p>
-                if (!filas.length) return <p className="text-xs text-neutral-400">{q ? 'Nada para apartar con eso (puede que ya se haya reportado).' : 'No hay envíos para apartar: todo lo de estos días ya se reportó.'}</p>
+                if (!disponibles) return <p className="text-xs text-texto-apagado">Cargando envíos…</p>
+                if (!filas.length) return <p className="text-xs text-texto-apagado">{q ? 'Nada para apartar con eso (puede que ya se haya reportado).' : 'No hay envíos para apartar: todo lo de estos días ya se reportó.'}</p>
                 return <>
-                  <p className="text-[11px] text-neutral-400">{q ? `${filas.length} encontrado${filas.length === 1 ? '' : 's'}` : `${filas.length} envío${filas.length === 1 ? '' : 's'} sin reportar (últimos 15 días) · primero los que se reportan en la próxima tanda`}</p>
-                  <ul className="max-h-[45vh] divide-y divide-neutral-100 overflow-y-auto rounded-lg border border-neutral-200">
+                  <p className="text-[11px] text-texto-apagado">{q ? `${filas.length} encontrado${filas.length === 1 ? '' : 's'}` : `${filas.length} envío${filas.length === 1 ? '' : 's'} sin reportar (últimos 15 días) · primero los que se reportan en la próxima tanda`}</p>
+                  <ul className="max-h-[45vh] divide-y divide-linea-suave overflow-y-auto rounded-lg border border-linea">
                     {filas.map(c => (
                       <li key={c.id} className="flex items-center gap-3 px-3 py-2">
                         <div className="min-w-0 flex-1">
-                          <div className="font-mono text-xs">{c.venta ?? '—'} · {c.guia_ver ?? '—'} <span className="font-sans text-neutral-400">{c.carrier}</span></div>
-                          <div className="truncate text-xs text-neutral-500">{c.destinatario ?? ''} · {ETAPA[c.etapa]}</div>
-                          {c.productos && <div className="truncate text-xs text-neutral-700">📦 {c.productos}</div>}
+                          <div className="font-mono text-xs">{c.venta ?? '—'} · {c.guia_ver ?? '—'} <span className="font-sans text-texto-apagado">{c.carrier}</span></div>
+                          <div className="truncate text-xs text-texto-tenue">{c.destinatario ?? ''} · {ETAPA[c.etapa]}</div>
+                          {c.productos && <div className="truncate text-xs text-texto-medio">📦 {c.productos}</div>}
                         </div>
                         <button onClick={() => setApartando(c)} className="btn-secondary text-xs">Apartar…</button>
                       </li>
@@ -244,22 +244,22 @@ export function PanelEnEspera({ lista, preseleccion, onCerrar, onCambio, conInve
           )}
 
           <section className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">En espera ({lista.length})</h3>
-            {lista.length === 0 ? <p className="text-xs text-neutral-400">Nada apartado.</p> : (
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-texto-tenue">En espera ({lista.length})</h3>
+            {lista.length === 0 ? <p className="text-xs text-texto-apagado">Nada apartado.</p> : (
               <ul className="space-y-2">
                 {lista.map(a => {
                   const viejo = diasDesde(a.apartado_at) > DIAS_ALERTA
                   return (
-                    <li key={a.id} className={`rounded-lg border px-3 py-2.5 ${viejo ? 'border-red-200 bg-red-50/50' : 'border-neutral-200'}`}>
-                      <div className="font-mono text-xs">{a.venta ?? '—'} · {a.guia_ver ?? '—'} <span className="font-sans text-neutral-400">{a.carrier}</span></div>
-                      <div className="text-xs text-neutral-600">{a.destinatario ?? ''}</div>
-                      {a.productos && <div className="mt-0.5 line-clamp-2 text-xs font-medium text-neutral-800">📦 {a.productos}</div>}
-                      {a.apartado_nota && <div className="mt-1 text-xs text-neutral-700">“{a.apartado_nota}”</div>}
+                    <li key={a.id} className={`rounded-lg border px-3 py-2.5 ${viejo ? 'border-problema-linea bg-problema-fondo/50' : 'border-linea'}`}>
+                      <div className="font-mono text-xs">{a.venta ?? '—'} · {a.guia_ver ?? '—'} <span className="font-sans text-texto-apagado">{a.carrier}</span></div>
+                      <div className="text-xs text-texto-suave">{a.destinatario ?? ''}</div>
+                      {a.productos && <div className="mt-0.5 line-clamp-2 text-xs font-medium text-texto">📦 {a.productos}</div>}
+                      {a.apartado_nota && <div className="mt-1 text-xs text-texto-medio">“{a.apartado_nota}”</div>}
                       {conInventario && a.venta && (
-                        <a href={`/ventas?venta=${encodeURIComponent(a.venta)}`} className="mt-1 inline-block text-xs font-medium text-sky-700 hover:underline"
+                        <a href={`/ventas?venta=${encodeURIComponent(a.venta)}`} className="mt-1 inline-block text-xs font-medium text-info-texto hover:underline"
                           title="Cambio de última hora: corrige los productos de la venta y el inventario se ajusta solo">Corregir pedido →</a>
                       )}
-                      <div className={`text-[11px] ${viejo ? 'font-medium text-red-700' : 'text-neutral-400'}`}>
+                      <div className={`text-[11px] ${viejo ? 'font-medium text-problema-texto' : 'text-texto-apagado'}`}>
                         {a.apartado_por ?? '—'} · {hace(a.apartado_at)} · {ETAPA[a.etapa]}
                       </div>
                       <div className="mt-2 flex gap-2">
@@ -273,14 +273,14 @@ export function PanelEnEspera({ lista, preseleccion, onCerrar, onCambio, conInve
                           className="btn-secondary text-xs disabled:opacity-50">Sale en el próximo manifiesto</button>
                         <button disabled={ocupado} onClick={() => setCancelando(cancelando?.id === a.id ? null : { id: a.id, dec: { concretada: null, anular: null } })}
                           aria-expanded={cancelando?.id === a.id}
-                          className={`btn-secondary text-xs disabled:opacity-50 ${cancelando?.id === a.id ? '!border-red-300 !bg-red-50 !text-red-800' : ''}`}>Ya no se envía</button>
+                          className={`btn-secondary text-xs disabled:opacity-50 ${cancelando?.id === a.id ? '!border-problema-linea-media !bg-problema-fondo !text-problema-texto-medio' : ''}`}>Ya no se envía</button>
                       </div>
                       {cancelando?.id === a.id && (() => {
                         const dec = cancelando.dec
                         const listo = decisionCompleta(dec, a, conInventario)
                         return (
-                          <div className="mt-3 space-y-3 rounded-lg border border-red-200 bg-white p-3">
-                            <p className="text-xs text-neutral-600">No va a salir nunca ni se le manda la guía al comprador. Queda en el historial como «envío cancelado». No se puede deshacer.</p>
+                          <div className="mt-3 space-y-3 rounded-lg border border-problema-linea bg-tarjeta p-3">
+                            <p className="text-xs text-texto-suave">No va a salir nunca ni se le manda la guía al comprador. Queda en el historial como «envío cancelado». No se puede deshacer.</p>
                             <ElegirCancelar e={a} conInventario={conInventario} valor={dec} onCambio={d => setCancelando({ id: a.id, dec: d })} />
                             <div className="flex justify-end gap-2">
                               <button onClick={() => setCancelando(null)} className="btn-secondary text-xs">Volver</button>
@@ -289,7 +289,7 @@ export function PanelEnEspera({ lista, preseleccion, onCerrar, onCambio, conInve
                                 const ok = await accion({ accion: 'cancelar', id: a.id, concretada: dec.concretada, anular_venta: anular },
                                   `${a.venta ?? 'Envío'}: cancelado${anular ? ', venta anulada y stock devuelto' : ''}; en Calificaciones queda como ${dec.concretada ? 'concretada' : 'no concretada'}.`)
                                 if (ok) setCancelando(null)
-                              }} className="btn-primary !bg-red-600 text-xs hover:!bg-red-700 disabled:opacity-50">
+                              }} className="btn-primary !bg-problema-solido text-xs hover:!bg-problema-solido-fuerte disabled:opacity-50">
                                 {ocupado ? 'Guardando…' : listo ? 'Cancelar el envío' : 'Responde arriba'}
                               </button>
                             </div>
@@ -303,7 +303,7 @@ export function PanelEnEspera({ lista, preseleccion, onCerrar, onCambio, conInve
             )}
           </section>
         </div>
-        <div className="flex justify-end border-t bg-neutral-50 px-5 py-3">
+        <div className="flex justify-end border-t border-linea bg-suave px-5 py-3">
           <button onClick={onCerrar} className="btn-primary text-sm">Listo, cerrar</button>
         </div>
       </aside>
@@ -322,15 +322,15 @@ function FormApartar({ e, ocupado, conInventario, onCancelar, onApartar }: {
   const [nota, setNota] = useState('')
   const [dec, setDec] = useState<DecisionCancelar>({ concretada: null, anular: null })
   return (
-    <section className="space-y-3 rounded-lg border border-neutral-200 p-3">
+    <section className="space-y-3 rounded-lg border border-linea p-3">
       <h3 className="font-semibold">Apartar {e.venta ?? 'envío'}</h3>
-      <p className="text-xs text-neutral-500">{e.destinatario ?? ''} · guía {e.guia_ver ?? '—'} · {ETAPA[e.etapa]}</p>
-      {e.productos && <p className="text-xs font-medium text-neutral-800">📦 {e.productos}</p>}
+      <p className="text-xs text-texto-tenue">{e.destinatario ?? ''} · guía {e.guia_ver ?? '—'} · {ETAPA[e.etapa]}</p>
+      {e.productos && <p className="text-xs font-medium text-texto">📦 {e.productos}</p>}
       <div className="space-y-1.5">
         {([['espera', 'Todavía no sale', 'Queda en espera; sale en el próximo manifiesto cuando lo liberes.'], ['enviada', 'Ya la envié', 'Ya salió por fuera de Despachos (p. ej. antes de usar el sistema): sale de la jornada y del manifiesto, la venta NO se cancela.'], ['cancelado', 'No se enviará', 'Desistió, pago mal o error: la venta no se concretó; nunca se despacha ni se reporta.']] as const).map(([v, t, d]) => (
-          <label key={v} className={`flex cursor-pointer gap-2 rounded-lg border px-3 py-2 ${tipo === v ? 'border-neutral-900 bg-neutral-50' : 'border-neutral-200'}`}>
+          <label key={v} className={`flex cursor-pointer gap-2 rounded-lg border px-3 py-2 ${tipo === v ? 'border-principal bg-suave' : 'border-linea'}`}>
             <input type="radio" checked={tipo === v} onChange={() => setTipo(v)} className="mt-0.5" />
-            <span><b className="text-sm">{t}</b><span className="block text-xs text-neutral-500">{d}</span></span>
+            <span><b className="text-sm">{t}</b><span className="block text-xs text-texto-tenue">{d}</span></span>
           </label>
         ))}
       </div>
@@ -340,7 +340,7 @@ function FormApartar({ e, ocupado, conInventario, onCancelar, onApartar }: {
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Motivos rápidos">
             {(tipo === 'espera' ? MOTIVOS_ESPERA : MOTIVOS_CANCELA).map(m => (
               <button key={m} type="button" aria-pressed={nota === m} onClick={() => setNota(nota === m ? '' : m)}
-                className={`h-8 rounded-full border px-3 text-xs font-medium transition-colors ${nota === m ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50'}`}>
+                className={`h-8 rounded-full border px-3 text-xs font-medium transition-colors ${nota === m ? 'border-principal bg-principal text-sobre-principal' : 'border-linea-control bg-tarjeta text-texto-medio hover:bg-suave'}`}>
                 {m}
               </button>
             ))}
@@ -348,12 +348,12 @@ function FormApartar({ e, ocupado, conInventario, onCancelar, onApartar }: {
           <input value={nota} onChange={ev => setNota(ev.target.value)} maxLength={200}
             placeholder={tipo === 'espera' ? 'Motivo (opcional), o elige uno arriba' : 'Motivo (obligatorio), o elige uno arriba'}
             aria-required={tipo === 'cancelado'}
-            className={`w-full rounded-lg border px-3 py-2 text-sm ${tipo === 'cancelado' && nota.trim().length < 2 ? 'border-amber-300' : 'border-neutral-300'}`} />
+            className={`w-full rounded-lg border px-3 py-2 text-sm ${tipo === 'cancelado' && nota.trim().length < 2 ? 'border-atencion-linea-media' : 'border-linea-control'}`} />
         </div>
       )}
       {tipo === 'cancelado' && <ElegirCancelar e={e} conInventario={conInventario} valor={dec} onCambio={setDec} />}
       {e.impresa && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <p className="rounded-lg bg-atencion-fondo px-3 py-2 text-xs text-atencion-texto-fuerte">
           ⚠️ La etiqueta ya está impresa: <b>separa el paquete físico</b> para que no salga con el resto.
           {e.etapa === 'por_reportar' && ' Si el paquete ya se entregó al transportista, apartarlo solo evita el mensaje al comprador.'}
         </p>
@@ -366,7 +366,7 @@ function FormApartar({ e, ocupado, conInventario, onCancelar, onApartar }: {
           const falta = sinMotivo || sinElegir
           return (
             <button disabled={ocupado || falta} onClick={() => onApartar(tipo, nota.trim(), dec)}
-              className={`text-xs disabled:opacity-50 ${tipo === 'cancelado' ? 'btn-primary !bg-red-600 hover:!bg-red-700' : 'btn-primary'}`}>
+              className={`text-xs disabled:opacity-50 ${tipo === 'cancelado' ? 'btn-primary !bg-problema-solido hover:!bg-problema-solido-fuerte' : 'btn-primary'}`}>
               {ocupado ? 'Guardando…' : sinMotivo ? 'Elige un motivo' : sinElegir ? 'Responde arriba' : tipo === 'espera' ? 'Apartar: todavía no sale' : tipo === 'enviada' ? 'Ya la envié' : 'Cancelar el envío'}
             </button>
           )

@@ -34,13 +34,13 @@ const FILTROS: { k: keyof Conteo; t: string }[] = [
 ]
 
 const CHIP: Record<Grupo, { t: string; c: string }> = {
-  espera: { t: 'Sin procesar', c: 'bg-neutral-100 text-neutral-600' },
-  transito: { t: 'En tránsito', c: 'bg-sky-50 text-sky-700' },
-  oficina: { t: 'En oficina', c: 'bg-violet-50 text-violet-700' },
-  entregado: { t: 'Entregado', c: 'bg-lime-50 text-lime-800' },
-  devuelto: { t: 'Devuelto', c: 'bg-red-50 text-red-700' },
-  problema: { t: 'Novedad', c: 'bg-amber-50 text-amber-800' },
-  no_existe: { t: 'No la encuentra', c: 'bg-red-50 text-red-700' },
+  espera: { t: 'Sin procesar', c: 'bg-relleno text-texto-suave' },
+  transito: { t: 'En tránsito', c: 'bg-info-fondo text-info-texto' },
+  oficina: { t: 'En oficina', c: 'bg-especial-fondo text-especial-texto' },
+  entregado: { t: 'Entregado', c: 'bg-marca-fondo text-marca-texto-medio' },
+  devuelto: { t: 'Devuelto', c: 'bg-problema-fondo text-problema-texto' },
+  problema: { t: 'Novedad', c: 'bg-atencion-fondo text-atencion-texto-medio' },
+  no_existe: { t: 'No la encuentra', c: 'bg-problema-fondo text-problema-texto' },
 }
 
 const fechaHora = (s: string | null) => s ? new Date(s).toLocaleString('es-VE', {
@@ -168,20 +168,20 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
       <EncabezadoInfo
         title="Estado ZOOM"
         info={<>
-          <li>Aquí están las guías <b className="font-medium text-neutral-800">ZOOM</b> que imprimiste en Despachos en los últimos 30 días, con lo que dice ZOOM.</li>
-          <li>Cada vez que entras, el sistema consulta en ZOOM <b className="font-medium text-neutral-800">al momento</b> todas las que todavía no se entregaron. Para volver a consultar una sola, ábrela y toca <b className="font-medium text-neutral-800">Actualizar</b>.</li>
-          <li><b className="font-medium text-neutral-800">Sin procesar</b>: la guía existe, pero ZOOM todavía no recibió el paquete en origen; suele tardar unas horas. <b className="font-medium text-neutral-800">Con novedad</b>: retraso, retenido u otra novedad que reporta ZOOM. <b className="font-medium text-neutral-800">Devueltos</b>: van de vuelta o volvieron al remitente.</li>
-          <li>El botón <b className="font-medium text-neutral-800">👁 ZOOM</b> de Despachos lleva un punto <b className="font-medium text-red-700">rojo</b> si hay devoluciones y <b className="font-medium text-orange-600">naranja</b> si hay novedades (y aquí, en los filtros Devueltos y Con novedad). Si ya las viste, toca <b className="font-medium text-neutral-800">Ignorar novedades y devoluciones</b>: el punto se quita y solo vuelve si aparecen nuevas.</li>
-          <li>Para contestarle al comprador, en Mensajes escribe <b className="font-medium text-neutral-800">#guia</b> o toca <b className="font-medium text-neutral-800">Rastreo</b>: el texto sale listo para revisar y enviar.</li>
+          <li>Aquí están las guías <b className="font-medium text-texto">ZOOM</b> que imprimiste en Despachos en los últimos 30 días, con lo que dice ZOOM.</li>
+          <li>Cada vez que entras, el sistema consulta en ZOOM <b className="font-medium text-texto">al momento</b> todas las que todavía no se entregaron. Para volver a consultar una sola, ábrela y toca <b className="font-medium text-texto">Actualizar</b>.</li>
+          <li><b className="font-medium text-texto">Sin procesar</b>: la guía existe, pero ZOOM todavía no recibió el paquete en origen; suele tardar unas horas. <b className="font-medium text-texto">Con novedad</b>: retraso, retenido u otra novedad que reporta ZOOM. <b className="font-medium text-texto">Devueltos</b>: van de vuelta o volvieron al remitente.</li>
+          <li>El botón <b className="font-medium text-texto">👁 ZOOM</b> de Despachos lleva un punto <b className="font-medium text-problema-texto">rojo</b> si hay devoluciones y <b className="font-medium text-alerta-texto-suave">naranja</b> si hay novedades (y aquí, en los filtros Devueltos y Con novedad). Si ya las viste, toca <b className="font-medium text-texto">Ignorar novedades y devoluciones</b>: el punto se quita y solo vuelve si aparecen nuevas.</li>
+          <li>Para contestarle al comprador, en Mensajes escribe <b className="font-medium text-texto">#guia</b> o toca <b className="font-medium text-texto">Rastreo</b>: el texto sale listo para revisar y enviar.</li>
         </>}
         subtitle={consultando ? (avance && avance.total > 60 ? `Consultando ZOOM… ${avance.hechas} de ${avance.total}` : 'Consultando ZOOM…')
           : data?.ultima_consulta ? `Consultado en ZOOM: ${fechaHora(data.ultima_consulta)} (${hace(data.ultima_consulta)})` : undefined}
         actions={<Link href="/despachos" className="btn-secondary text-sm">Volver a Despachos</Link>}
       />
 
-      {aviso && <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">{aviso}</div>}
+      {aviso && <div className="rounded border border-atencion-linea bg-atencion-fondo px-3 py-2 text-sm text-atencion-texto-medio">{aviso}</div>}
       {!consultando && c && c.con_error > 0 && (
-        <div className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <div className="rounded border border-atencion-linea bg-atencion-fondo px-3 py-2 text-sm text-atencion-texto-medio">
           {c.con_error} guía{c.con_error === 1 ? '' : 's'} no se pudo consultar (ZOOM no respondió). Toca Actualizar en la guía o vuelve a entrar más tarde.
         </div>
       )}
@@ -193,12 +193,12 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
           return (
             <button key={f.k} type="button" onClick={() => elegir(f.k)}
               className={`shrink-0 rounded-full border px-3 py-1 text-sm transition ${activo
-                ? 'border-neutral-800 bg-neutral-800 text-white'
-                : 'border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50'}`}>
-              {f.t} <span className={activo ? 'text-neutral-300' : 'text-neutral-400'}>{n}</span>
+                ? 'border-foco bg-principal-fuerte text-sobre-principal'
+                : 'border-linea bg-tarjeta text-texto-medio hover:bg-suave'}`}>
+              {f.t} <span className={activo ? 'text-texto-minimo' : 'text-texto-apagado'}>{n}</span>
               {/* Punto (mig. 228): devoluciones / novedades sin ignorar; se va con «Ignorar» y vuelve con nuevas. */}
-              {f.k === 'devuelto' && (p?.devueltos ?? 0) > 0 && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-red-500 align-middle" title="Devoluciones sin ignorar" />}
-              {f.k === 'novedad' && (p?.novedades ?? 0) > 0 && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-orange-400 align-middle" title="Novedades sin ignorar" />}
+              {f.k === 'devuelto' && (p?.devueltos ?? 0) > 0 && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-problema-vivo align-middle" title="Devoluciones sin ignorar" />}
+              {f.k === 'novedad' && (p?.novedades ?? 0) > 0 && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-alerta-solido-apagado align-middle" title="Novedades sin ignorar" />}
             </button>
           )
         })}
@@ -206,49 +206,49 @@ export default function RastreoZoom({ inicial, filtroInicial }: { inicial: Datos
 
       <div className="flex flex-wrap items-center gap-2">
         <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar guía, venta, destinatario u oficina"
-          className="w-full sm:w-80 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+          className="w-full sm:w-80 rounded-lg border border-linea-control bg-tarjeta px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco" />
         {hayPunto && (
           <button type="button" onClick={ignorar} disabled={ignorando} className="btn-secondary text-sm">
             {ignorando ? 'Ignorando…' : 'Ignorar novedades y devoluciones'}
           </button>
         )}
-        {ignorado && <span className="text-sm text-lime-700">{ignorado}</span>}
+        {ignorado && <span className="text-sm text-marca-texto">{ignorado}</span>}
       </div>
 
-      {error && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="rounded border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</div>}
 
-      {!data ? <p className="text-sm text-neutral-400">Cargando…</p>
+      {!data ? <p className="text-sm text-texto-apagado">Cargando…</p>
         : data.envios.length === 0 ? (
           <EmptyState message={filtro === 'todos' ? 'Sin guías ZOOM en los últimos 30 días: aparecen aquí al imprimir etiquetas ZOOM en Despachos.' : 'Nada en este filtro.'} />
         ) : (
-          <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+          <ul className="divide-y divide-linea-suave rounded-lg border border-linea bg-tarjeta">
             {data.envios.map(e => (
               <li key={e.id}>
                 <button type="button" onClick={() => setAbierto(abierto === e.id ? null : e.id)}
-                  className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-left hover:bg-neutral-50">
-                  <span className="w-28 shrink-0 font-mono text-sm text-neutral-800">{e.guia}</span>
+                  className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-left hover:bg-suave">
+                  <span className="w-28 shrink-0 font-mono text-sm text-texto">{e.guia}</span>
                   <ChipGrupo e={e} />
-                  <span className="min-w-0 flex-1 truncate text-sm text-neutral-600">
+                  <span className="min-w-0 flex-1 truncate text-sm text-texto-suave">
                     {e.zoom_oficina ? <>{e.zoom_grupo === 'oficina' || e.zoom_grupo === 'entregado' ? 'En ' : 'Hacia '}{e.zoom_oficina}</> : '—'}
-                    {e.destinatario && <span className="text-neutral-400"> · {e.destinatario}</span>}
+                    {e.destinatario && <span className="text-texto-apagado"> · {e.destinatario}</span>}
                   </span>
-                  <span className="shrink-0 text-xs text-neutral-500">
+                  <span className="shrink-0 text-xs text-texto-tenue">
                     {e.zoom_movido_at ? <>Últ. mov. {fechaHora(e.zoom_movido_at)}</> : e.zoom_consultado_at ? 'Sin movimientos' : 'Por consultar'}
                   </span>
-                  <span className="text-neutral-300">{abierto === e.id ? '▴' : '▾'}</span>
+                  <span className="text-texto-minimo">{abierto === e.id ? '▴' : '▾'}</span>
                 </button>
                 {abierto === e.id && <DetalleEnvio id={e.id} venta={e.venta} onCambio={() => { void cargar(filtro, q) }} />}
               </li>
             ))}
           </ul>
         )}
-      {data && data.envios.length >= 300 && <p className="text-xs text-neutral-500">Se muestran las primeras 300. Usa el buscador o un filtro para ver el resto.</p>}
+      {data && data.envios.length >= 300 && <p className="text-xs text-texto-tenue">Se muestran las primeras 300. Usa el buscador o un filtro para ver el resto.</p>}
     </div>
   )
 }
 
 function ChipGrupo({ e }: { e: Pick<Envio, 'zoom_grupo' | 'zoom_error' | 'zoom_consultado_at'> }) {
-  const chip = e.zoom_grupo ? CHIP[e.zoom_grupo] : { t: e.zoom_error ? 'Sin respuesta' : 'Por consultar', c: 'bg-neutral-100 text-neutral-500' }
+  const chip = e.zoom_grupo ? CHIP[e.zoom_grupo] : { t: e.zoom_error ? 'Sin respuesta' : 'Por consultar', c: 'bg-relleno text-texto-tenue' }
   return <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${chip.c}`}>{chip.t}</span>
 }
 
@@ -282,36 +282,36 @@ function DetalleEnvio({ id, venta, onCambio }: { id: number; venta: string | nul
   }
 
   return (
-    <div className="border-t border-neutral-100 bg-neutral-50/60 px-3 py-3 text-sm">
+    <div className="border-t border-linea-suave bg-suave/60 px-3 py-3 text-sm">
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        {venta && <span className="text-neutral-600">Venta <span className="font-mono">{venta}</span></span>}
+        {venta && <span className="text-texto-suave">Venta <span className="font-mono">{venta}</span></span>}
         <span className="flex-1" />
         <a href={d?.link ?? '#'} target="_blank" rel="noopener noreferrer" className="btn-secondary text-xs">Ver en ZOOM ↗</a>
         <button type="button" onClick={actualizar} disabled={actualizando} className="btn-primary text-xs">
           {actualizando ? 'Consultando…' : 'Actualizar'}
         </button>
       </div>
-      {error && <p className="mb-2 rounded border border-red-200 bg-red-50 px-2 py-1 text-red-700">{error}</p>}
-      {!d ? <p className="text-neutral-400">{error ? '' : 'Cargando…'}</p> : (
+      {error && <p className="mb-2 rounded border border-problema-linea bg-problema-fondo px-2 py-1 text-problema-texto">{error}</p>}
+      {!d ? <p className="text-texto-apagado">{error ? '' : 'Cargando…'}</p> : (
         <>
-          {d.zoom_error && <p className="mb-2 text-amber-800">La última consulta falló: {d.zoom_error}</p>}
+          {d.zoom_error && <p className="mb-2 text-atencion-texto-medio">La última consulta falló: {d.zoom_error}</p>}
           {d.zoom_grupo === 'espera' && (
-            <p className="mb-2 text-neutral-600">ZOOM todavía no recibe este paquete en origen. A veces tarda horas, y muy rara vez hasta el día siguiente.</p>
+            <p className="mb-2 text-texto-suave">ZOOM todavía no recibe este paquete en origen. A veces tarda horas, y muy rara vez hasta el día siguiente.</p>
           )}
-          {d.zoom_grupo === 'no_existe' && <p className="mb-2 text-red-700">ZOOM no encuentra esta guía. Revisa el número en <a className="underline" href={linkZoom(d.guia)} target="_blank" rel="noopener noreferrer">zoom.red</a>.</p>}
+          {d.zoom_grupo === 'no_existe' && <p className="mb-2 text-problema-texto">ZOOM no encuentra esta guía. Revisa el número en <a className="underline" href={linkZoom(d.guia)} target="_blank" rel="noopener noreferrer">zoom.red</a>.</p>}
           {d.eventos.length > 0 ? (
             <ol className="space-y-1.5">
               {d.eventos.map((ev, i) => (
                 <li key={i} className="flex gap-3">
-                  <span className="w-24 shrink-0 text-xs tabular-nums text-neutral-500">{fechaHora(ev.at)}</span>
-                  <span className={i === 0 ? 'font-medium text-neutral-800' : 'text-neutral-600'}>
-                    {legible(ev.estado)}{ev.oficina && <span className="text-neutral-400"> · {ev.oficina}</span>}
+                  <span className="w-24 shrink-0 text-xs tabular-nums text-texto-tenue">{fechaHora(ev.at)}</span>
+                  <span className={i === 0 ? 'font-medium text-texto' : 'text-texto-suave'}>
+                    {legible(ev.estado)}{ev.oficina && <span className="text-texto-apagado"> · {ev.oficina}</span>}
                   </span>
                 </li>
               ))}
             </ol>
-          ) : d.zoom_grupo !== 'espera' && d.zoom_grupo !== 'no_existe' && <p className="text-neutral-500">Sin movimientos todavía.</p>}
-          <p className="mt-2 text-xs text-neutral-400">Consultado {d.zoom_consultado_at ? `${fechaHora(d.zoom_consultado_at)} (${hace(d.zoom_consultado_at)})` : 'todavía no'}</p>
+          ) : d.zoom_grupo !== 'espera' && d.zoom_grupo !== 'no_existe' && <p className="text-texto-tenue">Sin movimientos todavía.</p>}
+          <p className="mt-2 text-xs text-texto-apagado">Consultado {d.zoom_consultado_at ? `${fechaHora(d.zoom_consultado_at)} (${hace(d.zoom_consultado_at)})` : 'todavía no'}</p>
         </>
       )}
     </div>

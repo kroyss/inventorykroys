@@ -63,28 +63,28 @@ export default function PrimerosPasosAuto() {
     try { await fetch('/api/automatizaciones/primeros-pasos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ocultar: true }) }) } catch { /* igual se oculta ahora */ }
     setE({ ...e, oculta: true })
   }
-  const flecha = 'flex h-7 w-7 items-center justify-center rounded-md border border-neutral-200 text-neutral-500 hover:bg-neutral-50 hover:text-neutral-800 disabled:opacity-30 disabled:hover:bg-transparent'
+  const flecha = 'flex h-7 w-7 items-center justify-center rounded-md border border-linea text-texto-tenue hover:bg-suave hover:text-texto disabled:opacity-30 disabled:hover:bg-transparent'
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white shadow-sm" aria-label="Primeros pasos">
+    <section className="rounded-xl border border-linea bg-tarjeta shadow-sm" aria-label="Primeros pasos">
       <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
-            <span className="font-medium text-neutral-700">Primeros pasos · Paso {idx + 1} de {lista.length}</span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-tenue">
+            <span className="font-medium text-texto-medio">Primeros pasos · Paso {idx + 1} de {lista.length}</span>
             <span className="flex items-center gap-1" role="progressbar" aria-valuemin={0} aria-valuemax={lista.length} aria-valuenow={hechos} aria-label={`${hechos} de ${lista.length} listos`}>
               {lista.map((x, i) => (
                 <button key={x.k} type="button" onClick={() => setVer(i)} title={x.titulo} aria-label={`Paso ${i + 1}: ${x.titulo}`}
-                  className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-6 bg-neutral-900' : x.hecho ? 'w-4 bg-emerald-500' : 'w-4 bg-neutral-200 hover:bg-neutral-300'}`} />
+                  className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-6 bg-principal' : x.hecho ? 'w-4 bg-bien-vivo' : 'w-4 bg-relleno-fuerte hover:bg-relleno-intenso'}`} />
               ))}
             </span>
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <p className={`font-semibold ${p.hecho ? 'text-neutral-500' : 'text-neutral-900'}`}>{p.hecho ? '✓ ' : ''}{p.titulo}</p>
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${p.hecho ? 'bg-emerald-50 text-emerald-700' : p.necesario ? 'bg-lime-100 text-lime-800' : 'bg-neutral-100 text-neutral-500'}`}>
+            <p className={`font-semibold ${p.hecho ? 'text-texto-tenue' : 'text-texto-fuerte'}`}>{p.hecho ? '✓ ' : ''}{p.titulo}</p>
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${p.hecho ? 'bg-bien-fondo text-bien-texto' : p.necesario ? 'bg-marca-fondo-fuerte text-marca-texto-medio' : 'bg-relleno text-texto-tenue'}`}>
               {p.hecho ? 'Listo' : p.necesario ? 'Necesario' : 'Opcional'}
             </span>
           </div>
-          <p className="mt-0.5 text-sm leading-relaxed text-neutral-600">{p.para}</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-texto-suave">{p.para}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-end">
           {!p.hecho && <Link href={p.href} className={`${p.necesario ? 'btn-primary' : 'btn-secondary'} whitespace-nowrap px-4 text-sm`}>{p.ir} →</Link>}
@@ -92,7 +92,7 @@ export default function PrimerosPasosAuto() {
             <button type="button" onClick={() => setVer(idx - 1)} disabled={idx === 0} className={flecha} aria-label="Paso anterior">‹</button>
             <button type="button" onClick={() => setVer(idx + 1)} disabled={idx === lista.length - 1} className={flecha} aria-label="Paso siguiente">›</button>
             <Link href={p.guia} title="Cómo se hace (manual)" aria-label={`Guía: ${p.titulo}`}
-              className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700">
+              className="rounded-md p-1.5 text-texto-apagado hover:bg-relleno hover:text-texto-medio">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2V5z" /><path d="M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2V5z" />
               </svg>
@@ -100,7 +100,7 @@ export default function PrimerosPasosAuto() {
             {/* Sin MercadoLibre conectado no se oculta: es lo único necesario. */}
             {e.ml && (
               <button type="button" onClick={ocultar} disabled={cerrando} title="Deja de verse en el Inicio para toda tu empresa"
-                className="text-neutral-400 hover:text-neutral-700">{cerrando ? 'Ocultando…' : 'Comprendo, ocultar'}</button>
+                className="text-texto-apagado hover:text-texto-medio">{cerrando ? 'Ocultando…' : 'Comprendo, ocultar'}</button>
             )}
           </div>
         </div>

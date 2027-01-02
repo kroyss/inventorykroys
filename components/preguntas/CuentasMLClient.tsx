@@ -55,35 +55,35 @@ export default function CuentasMLClient({ inicial = null }: { inicial?: unknown 
       <PageHeader title="Cuentas de MercadoLibre" subtitle="Las cuentas con las que trabajan Preguntas, Mensajes, Calificaciones, Stock, Despachos y el Reportador"
         actions={datos?.esAdmin && (datos.mlListo
           ? <a href="/conectar" className="btn-primary text-sm">Conectar cuenta</a>
-          : <span className="text-xs text-amber-700">Falta configurar la app de ML</span>)} />
+          : <span className="text-xs text-atencion-texto">Falta configurar la app de ML</span>)} />
       {aviso && (
-        <div className={`px-4 py-2 rounded text-sm border ${aviso.tipo === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'}`}>{aviso.texto}</div>
+        <div className={`px-4 py-2 rounded text-sm border ${aviso.tipo === 'ok' ? 'bg-bien-fondo border-bien-linea text-bien-texto-medio' : 'bg-problema-fondo border-problema-linea text-problema-texto'}`}>{aviso.texto}</div>
       )}
       {!datos ? <Cargando filas={3} /> : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
+          <section className="bg-tarjeta rounded-xl border border-linea shadow-sm">
             {datos.cuentas.length === 0 ? (
-              <p className="p-6 text-sm text-neutral-500 text-center">Ninguna conectada todavía. Conecta la primera para empezar a usar el sistema.</p>
+              <p className="p-6 text-sm text-texto-tenue text-center">Ninguna conectada todavía. Conecta la primera para empezar a usar el sistema.</p>
             ) : (
-              <ul className="divide-y divide-neutral-100">
+              <ul className="divide-y divide-linea-suave">
                 {datos.cuentas.map(c => (
                   <li key={c.id} className="px-4 py-3 flex items-center gap-3 text-sm">
                     {/* "Aviso:" (lib/preguntas.ts AVISO, 01-11) = la cuenta funciona, solo hay algo que mirar. */}
                     <StatusBadge status={c.estado === 'activa' ? (c.ultimo_error ? 'PARCIAL' : 'OK') : 'INCONSISTENTE'}
                       label={c.estado === 'activa' ? (c.ultimo_error ? (c.ultimo_error.startsWith('Aviso:') ? 'Con aviso' : 'Con error') : 'Conectada') : 'Desconectada'} />
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-neutral-900">{c.nickname}</p>
-                      <p className="text-xs text-neutral-500 truncate">
+                      <p className="font-medium text-texto-fuerte">{c.nickname}</p>
+                      <p className="text-xs text-texto-tenue truncate">
                         {c.ultimo_error ?? (c.ultima_sync ? `Actualizada ${hace(c.ultima_sync)}` : 'Sin actualizar todavía')}
                       </p>
                       {c.estado !== 'activa' && (
-                        <p className="text-xs text-amber-700">
+                        <p className="text-xs text-atencion-texto">
                           Para reconectarla, entra a mercadolibre.com.ve <b>con {c.nickname}</b> en este navegador (cierra la otra cuenta si está abierta) y toca Reconectar.
                         </p>
                       )}
                     </div>
                     {datos.esAdmin && (c.estado === 'activa'
-                      ? <button onClick={() => desconectar(c)} className="btn-ghost text-xs text-red-600">Desconectar</button>
+                      ? <button onClick={() => desconectar(c)} className="btn-ghost text-xs !text-problema-texto-suave">Desconectar</button>
                       : datos.mlListo && <a href="/conectar" className="btn-secondary text-xs px-2.5 py-1">Reconectar</a>)}
                   </li>
                 ))}
@@ -92,11 +92,11 @@ export default function CuentasMLClient({ inicial = null }: { inicial?: unknown 
           </section>
 
           <aside className="space-y-3">
-            <div className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-2 text-sm text-neutral-600">
-              <p className="font-semibold text-neutral-900">Cómo conectar</p>
+            <div className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-2 text-sm text-texto-suave">
+              <p className="font-semibold text-texto-fuerte">Cómo conectar</p>
               <p>Abre <b>mercadolibre.com.ve</b> en este navegador con la cuenta <b>PRINCIPAL</b> (un colaborador no puede autorizar) y toca <b>Conectar cuenta</b>.</p>
               <p>Para otra cuenta: cierra sesión en MercadoLibre, entra con la otra y vuelve a conectar.</p>
-              <p className="text-xs text-neutral-500">El sistema nunca publica nada sin que tú lo revises. Puedes desconectar una cuenta cuando quieras.</p>
+              <p className="text-xs text-texto-tenue">El sistema nunca publica nada sin que tú lo revises. Puedes desconectar una cuenta cuando quieras.</p>
             </div>
             {datos.esAdmin && datos.mlListo && <LinkConectar />}
           </aside>
@@ -115,13 +115,13 @@ export function LinkConectar() {
     try { await navigator.clipboard.writeText(url); setCopiado(true); setTimeout(() => setCopiado(false), 2000) } catch { /* sin portapapeles */ }
   }
   return (
-    <div className="rounded-xl bg-neutral-50 border border-neutral-200 p-3 space-y-1.5">
-      <p className="text-xs text-neutral-600">
+    <div className="rounded-xl bg-suave border border-linea p-3 space-y-1.5">
+      <p className="text-xs text-texto-suave">
         <b>¿La cuenta de MercadoLibre está abierta en otra PC?</b> Copia este link y ábrelo allá: entra al sistema con tu
         usuario y conecta la cuenta de ML que esté abierta en ESE navegador.
       </p>
       <div className="flex items-center gap-2">
-        <code className="flex-1 min-w-0 truncate text-xs bg-white border border-neutral-200 rounded px-2 py-1">{url}</code>
+        <code className="flex-1 min-w-0 truncate text-xs bg-tarjeta border border-linea rounded px-2 py-1">{url}</code>
         <button type="button" onClick={copiar} className="btn-secondary text-xs px-2 py-1 whitespace-nowrap">{copiado ? '✓ Copiado' : 'Copiar'}</button>
       </div>
     </div>

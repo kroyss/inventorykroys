@@ -63,13 +63,13 @@ function linkPublicacion(p: Pregunta) {
 function Foto({ p, chica = false }: { p: Pregunta; chica?: boolean }) {
   const link = linkPublicacion(p)
   const tam = chica ? 'w-10 h-10' : 'w-12 h-12 sm:w-14 sm:h-14'
-  const caja = `${tam} shrink-0 rounded-lg border border-neutral-200 bg-white overflow-hidden flex items-center justify-center`
+  const caja = `${tam} shrink-0 rounded-lg border border-linea bg-foto overflow-hidden flex items-center justify-center`
   const img = p.item_imagen
     ? <img src={p.item_imagen} alt="" loading="lazy" className="w-full h-full object-contain" />
-    : <svg viewBox="0 0 24 24" className="w-5 h-5 text-neutral-300" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 17l-5-5-9 8" /></svg>
+    : <svg viewBox="0 0 24 24" className="w-5 h-5 text-texto-minimo" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 17l-5-5-9 8" /></svg>
   return link
-    ? <AbrirFicha item={p.item_id} className={`${caja} hover:border-neutral-400`}>{img}</AbrirFicha>
-    : <div className={`${caja} bg-neutral-50`}>{img}</div>
+    ? <AbrirFicha item={p.item_id} className={`${caja} hover:border-linea-fuerte`}>{img}</AbrirFicha>
+    : <div className={caja}>{img}</div>
 }
 
 /** Producto de la pregunta: nombre del sistema (o título de ML) + código + stock. */
@@ -88,22 +88,22 @@ function Producto({ p, umbral = null }: { p: Pregunta; umbral?: number | null })
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
       {link
         ? <AbrirFicha item={p.item_id}
-            className={`line-clamp-2 sm:truncate max-w-[30rem] hover:underline underline-offset-2 ${nombre ? 'font-medium text-neutral-800' : 'text-neutral-500'}`}>
+            className={`line-clamp-2 sm:truncate max-w-[30rem] hover:underline underline-offset-2 ${nombre ? 'font-medium text-texto' : 'text-texto-tenue'}`}>
             {nombre ?? 'Publicación sin vincular a un producto'}
           </AbrirFicha>
         : nombre
-          ? <span className="font-medium text-neutral-800 line-clamp-2 sm:truncate max-w-[30rem]">{nombre}</span>
-          : <span className="text-neutral-500">Publicación sin vincular a un producto</span>}
-      {p.producto_code && <span className="hidden sm:inline font-mono text-neutral-400">{p.producto_code}</span>}
+          ? <span className="font-medium text-texto line-clamp-2 sm:truncate max-w-[30rem]">{nombre}</span>
+          : <span className="text-texto-tenue">Publicación sin vincular a un producto</span>}
+      {p.producto_code && <span className="hidden sm:inline font-mono text-texto-apagado">{p.producto_code}</span>}
       <SituacionChip s={p.item_situacion} disp={p.item_disponible} item={p.item_id} origen="preguntas" />
       <Precio p={p} umbral={umbral} />
       {p.producto_stock !== null && (
-        <span className={p.producto_stock > 0 ? 'text-emerald-700' : 'text-red-600'} title="Stock del sistema (tu inventario), no el de la publicación">
+        <span className={p.producto_stock > 0 ? 'text-bien-texto' : 'text-problema-texto-suave'} title="Stock del sistema (tu inventario), no el de la publicación">
           {p.producto_stock > 0 ? `${p.producto_stock} en stock` : 'Sin stock'}
         </span>
       )}
       {!!p.item_variantes && <VerVariantes item={p.item_id} n={p.item_variantes} />}
-      <span className="hidden sm:inline font-mono text-neutral-400">{p.item_id}</span>
+      <span className="hidden sm:inline font-mono text-texto-apagado">{p.item_id}</span>
     </span>
   )
 }
@@ -125,21 +125,21 @@ function VerVariantes({ item, n }: { item: string; n: number }) {
     return () => window.removeEventListener('keydown', tecla)
   }, [abierta])
   return <>
-    <button type="button" onClick={abrir} className="text-sky-700 hover:underline underline-offset-2 font-medium">Ver variantes ({n})</button>
+    <button type="button" onClick={abrir} className="text-info-texto hover:underline underline-offset-2 font-medium">Ver variantes ({n})</button>
     {abierta && (
-      <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setAbierta(false)} role="dialog" aria-label="Stock por variante">
-        <div className="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col" onClick={e => e.stopPropagation()}>
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-100">
-            <h3 className="text-base font-semibold text-neutral-900">Stock por variante</h3>
-            <button onClick={() => setAbierta(false)} className="text-neutral-400 hover:text-neutral-700 text-xl leading-none" aria-label="Cerrar">✕</button>
+      <div className="fixed inset-0 z-50 bg-velo/40 flex items-center justify-center p-4" onClick={() => setAbierta(false)} role="dialog" aria-label="Stock por variante">
+        <div className="bg-tarjeta rounded-xl shadow-2xl w-full max-w-md max-h-[80vh] flex flex-col" onClick={e => e.stopPropagation()}>
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-linea-suave">
+            <h3 className="text-base font-semibold text-texto-fuerte">Stock por variante</h3>
+            <button onClick={() => setAbierta(false)} className="text-texto-apagado hover:text-texto-medio text-xl leading-none" aria-label="Cerrar">✕</button>
           </div>
           <div className="overflow-y-auto">
-            {!datos ? <p className="px-5 py-6 text-sm text-neutral-400">Leyendo de MercadoLibre…</p>
-              : 'error' in datos ? <p className="px-5 py-6 text-sm text-red-600">{datos.error}</p>
-              : datos.filas.length === 0 ? <p className="px-5 py-6 text-sm text-neutral-500">Esta publicación ya no tiene variantes.</p>
+            {!datos ? <p className="px-5 py-6 text-sm text-texto-apagado">Leyendo de MercadoLibre…</p>
+              : 'error' in datos ? <p className="px-5 py-6 text-sm text-problema-texto-suave">{datos.error}</p>
+              : datos.filas.length === 0 ? <p className="px-5 py-6 text-sm text-texto-tenue">Esta publicación ya no tiene variantes.</p>
               : (
                 <table className="w-full text-sm">
-                  <thead className="bg-neutral-50 text-xs text-neutral-500 sticky top-0">
+                  <thead className="bg-suave text-xs text-texto-tenue sticky top-0">
                     <tr>
                       {datos.atributos.map(a => <th key={a} className="px-5 py-2 text-left font-medium">{a}</th>)}
                       <th className="px-5 py-2 text-right font-medium">Stock</th>
@@ -147,9 +147,9 @@ function VerVariantes({ item, n }: { item: string; n: number }) {
                   </thead>
                   <tbody>
                     {datos.filas.map((f, i) => (
-                      <tr key={i} className="border-t border-neutral-100">
-                        {f.valores.map((v, j) => <td key={j} className="px-5 py-2.5 text-neutral-800">{v}</td>)}
-                        <td className={`px-5 py-2.5 text-right num ${f.stock > 0 ? 'text-neutral-800' : 'text-red-600'}`}>{f.stock} u.</td>
+                      <tr key={i} className="border-t border-linea-suave">
+                        {f.valores.map((v, j) => <td key={j} className="px-5 py-2.5 text-texto">{v}</td>)}
+                        <td className={`px-5 py-2.5 text-right num ${f.stock > 0 ? 'text-texto' : 'text-problema-texto-suave'}`}>{f.stock} u.</td>
                       </tr>
                     ))}
                   </tbody>
@@ -169,10 +169,10 @@ function Precio({ p, umbral }: { p: Pregunta; umbral: number | null }) {
   const bajo = umbral !== null && ref !== null && ref < umbral
   return (
     <span className="inline-flex max-w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5" title="Precio en MercadoLibre ahora (con la promoción, si hay)">
-      <span className={`font-semibold num ${bajo ? 'text-amber-800 bg-amber-50 ring-1 ring-inset ring-amber-200 rounded-full px-2 py-0.5' : 'text-neutral-800'}`}>
+      <span className={`font-semibold num ${bajo ? 'text-atencion-texto-medio bg-atencion-fondo ring-1 ring-inset ring-atencion-linea rounded-full px-2 py-0.5' : 'text-texto'}`}>
         {simbolo}{usd(p.item_precio)}{bajo && ` · menos de $${umbral}`}
       </span>
-      {p.item_precio_original && <span className="text-xs text-neutral-400 line-through num">{simbolo}{usd(p.item_precio_original)}</span>}
+      {p.item_precio_original && <span className="text-xs text-texto-apagado line-through num">{simbolo}{usd(p.item_precio_original)}</span>}
       <EnvioGratis p={p} />
     </span>
   )
@@ -189,12 +189,12 @@ function EnvioGratis({ p }: { p: Pregunta }) {
   // Con la promo, 1 unidad sigue gratis pero 2 o 3 no (24-10): el comprador que lleva varios se queda sin envío gratis.
   const hueco = e ? huecoVariasUnidades(p.item_peso, precioUSD(p), p.item_precio_original, tablas, p.item_disponible) : null
   if (!e) return p.envio_activo && precioUSD(p) ? (
-    <span className="text-[11px] rounded-full px-2 py-0.5 ring-1 ring-inset ring-neutral-200 text-neutral-400 whitespace-nowrap"
+    <span className="text-[11px] rounded-full px-2 py-0.5 ring-1 ring-inset ring-linea text-texto-apagado whitespace-nowrap"
       title="Esta publicación no tiene peso: no está en el portal de MercadoEnvíos (pausada o sin envío configurado) ni vinculada a un producto con peso">
       Envío: sin peso
     </span>) : null
-  const estilo = e.estado === 'ambas' ? 'text-emerald-800 bg-emerald-50 ring-emerald-200'
-    : e.estado === 'tealca' ? 'text-amber-900 bg-amber-100 ring-amber-300 font-semibold' : 'text-red-700 bg-red-50 ring-red-200 font-semibold'
+  const estilo = e.estado === 'ambas' ? 'text-bien-texto-medio bg-bien-fondo ring-bien-linea'
+    : e.estado === 'tealca' ? 'text-atencion-texto-fuerte bg-atencion-fondo-fuerte ring-atencion-linea-media font-semibold' : 'text-problema-texto bg-problema-fondo ring-problema-linea font-semibold'
   const txt = e.estado === 'ambas' ? 'Gratis ZOOM y TEALCA' : e.estado === 'tealca' ? '⚠ SOLO TEALCA' : '⚠ Sin envío gratis'
   return (
     <>
@@ -205,7 +205,7 @@ function EnvioGratis({ p }: { p: Pregunta }) {
       </span>
       <AvisoPesos c={conflictoPesos(p.item_pesos, precioUSD(p), tablas)} />
       {hueco && (
-        <span className="max-w-full text-[11px] rounded-full px-2 py-0.5 ring-1 ring-inset sm:whitespace-nowrap text-red-700 bg-red-50 ring-red-200 font-semibold"
+        <span className="max-w-full text-[11px] rounded-full px-2 py-0.5 ring-1 ring-inset sm:whitespace-nowrap text-problema-texto bg-problema-fondo ring-problema-linea font-semibold"
           title={`${textoHueco(hueco)}. Si pregunta por llevar varios, avísale o baja la promo.`}>
           ⚠ Comprando {hueco.unidades}: sin envío gratis
         </span>
@@ -316,22 +316,22 @@ export default function PreguntasClient({ isAdmin, puedeCuentas, puedeReponer, i
       <EncabezadoInfo title="Preguntas" subtitle="Las preguntas de todas tus cuentas de MercadoLibre en una bandeja"
         info={<>
           <li>Abre una pregunta: ves la publicación y lo que ese comprador preguntó antes.</li>
-          <li>Responde escribiendo, con una <b className="font-medium text-neutral-800">respuesta rápida</b> o con <b className="font-medium text-neutral-800">Proponer con IA</b>: lo que propone no sale sin que lo revises.</li>
-          <li>Si la IA no encuentra un dato en la publicación o en tus políticas, la propuesta sale con <b className="font-medium text-neutral-800">confianza baja</b> y te dice qué revisar.</li>
-          <li><b className="font-medium text-neutral-800">Historial</b>: lo ya respondido.{isAdmin ? <> <b className="font-medium text-neutral-800">Configuración</b>: Mi IA, datos de cada producto y respuestas rápidas.</> : null}</li>
+          <li>Responde escribiendo, con una <b className="font-medium text-texto">respuesta rápida</b> o con <b className="font-medium text-texto">Proponer con IA</b>: lo que propone no sale sin que lo revises.</li>
+          <li>Si la IA no encuentra un dato en la publicación o en tus políticas, la propuesta sale con <b className="font-medium text-texto">confianza baja</b> y te dice qué revisar.</li>
+          <li><b className="font-medium text-texto">Historial</b>: lo ya respondido.{isAdmin ? <> <b className="font-medium text-texto">Configuración</b>: Mi IA, datos de cada producto y respuestas rápidas.</> : null}</li>
         </>}
         actions={<>
           <UsoIA />
         </>} />
 
       {datos && (!datos.configuracion.ml || !datos.configuracion.ia) && (
-        <div className="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2.5 rounded-lg text-sm">
+        <div className="bg-atencion-fondo border border-atencion-linea text-atencion-texto-medio px-4 py-2.5 rounded-lg text-sm">
           Falta configurar en el servidor:{' '}
           {[!datos.configuracion.ml && 'la app de MercadoLibre', !datos.configuracion.ia && 'la clave de la IA'].filter(Boolean).join(' y ')}.
         </div>
       )}
       {aviso && (
-        <div className={`px-4 py-2.5 rounded-lg text-sm border flex items-start gap-3 ${aviso.tipo === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'}`}>
+        <div className={`px-4 py-2.5 rounded-lg text-sm border flex items-start gap-3 ${aviso.tipo === 'ok' ? 'bg-bien-fondo border-bien-linea text-bien-texto-medio' : 'bg-problema-fondo border-problema-linea text-problema-texto'}`}>
           <span className="flex-1">{aviso.texto}</span>
           <button onClick={() => setAviso(null)} className="opacity-60 hover:opacity-100" aria-label="Cerrar">✕</button>
         </div>
@@ -350,7 +350,7 @@ export default function PreguntasClient({ isAdmin, puedeCuentas, puedeReponer, i
               {/* 10-11 (el dueño): Mi IA, Datos de productos, Respuestas rápidas; «IA en prueba» (22-11, antes «Respuesta automática con IA») solo la plataforma. */}
               {([['mi_ia', 'Mi IA'], ['ia', 'Políticas para la IA'], ['aprendido', 'Datos de productos'], ['respuestas', 'Respuestas rápidas'], ['ia_auto', 'IA en prueba']] as const).filter(([k]) => (k !== 'ia_auto' || verAvisosInternos) && (k !== 'mi_ia' || miIA) && k !== 'ia').map(([k, t]) => (
                 <button key={k} onClick={() => setSubConfig(k)}
-                  className={`px-3 py-1.5 rounded-full text-sm border ${subConfig === k ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-300'}`}>{t}{k === 'mi_ia' && <Nuevo clave="mi_ia" />}</button>
+                  className={`px-3 py-1.5 rounded-full text-sm border ${subConfig === k ? 'bg-principal text-sobre-principal border-principal' : 'bg-tarjeta border-linea text-texto-suave hover:border-linea-control'}`}>{t}{k === 'mi_ia' && <Nuevo clave="mi_ia" />}</button>
               ))}
             </div>
             {subConfig === 'mi_ia' && miIA && <MiIA />}
@@ -359,31 +359,31 @@ export default function PreguntasClient({ isAdmin, puedeCuentas, puedeReponer, i
             {/* 12-11: «Políticas para la IA» (texto libre) eliminada: la reemplaza Mi IA. */}
             {subConfig === 'ia_auto' && iaAutomatica && verAvisosInternos && <IaAutomatica interno={verAvisosInternos} onMiIA={miIA ? () => setSubConfig('mi_ia') : undefined} />}
             {subConfig === 'ia_auto' && !iaAutomatica && verAvisosInternos && (
-              <div className="max-w-xl rounded-xl border border-neutral-200 bg-white p-5 shadow-sm space-y-2">
-                <h2 className="font-semibold text-neutral-900">Respuesta automática con IA</h2>
-                <p className="text-sm text-neutral-600">La IA contesta sola las preguntas y los mensajes en que está segura, a toda hora; lo delicado queda escrito para tu equipo.</p>
-                <p className="text-sm text-neutral-600">Disponible en los planes <b>Automatizaciones</b> y <b>Completo</b>, con créditos de IA incluidos cada mes.</p>
-                <a href="/mi-plan" className="inline-block px-4 py-2 rounded-lg bg-neutral-900 text-white text-sm">Ver Mi plan</a>
+              <div className="max-w-xl rounded-xl border border-linea bg-tarjeta p-5 shadow-sm space-y-2">
+                <h2 className="font-semibold text-texto-fuerte">Respuesta automática con IA</h2>
+                <p className="text-sm text-texto-suave">La IA contesta sola las preguntas y los mensajes en que está segura, a toda hora; lo delicado queda escrito para tu equipo.</p>
+                <p className="text-sm text-texto-suave">Disponible en los planes <b>Automatizaciones</b> y <b>Completo</b>, con créditos de IA incluidos cada mes.</p>
+                <a href="/mi-plan" className="inline-block px-4 py-2 rounded-lg bg-principal text-sobre-principal text-sm">Ver Mi plan</a>
               </div>
             )}
           </div>
         ) : <Cargando />
       ) : !datos || datosDe !== (vista === 'respondidas' ? 'respondidas' : 'pendientes') ? <Cargando /> : sinCuentas && datos.total === 0 ? (
-        <div className="bg-white rounded-xl border border-neutral-200 shadow-sm">
+        <div className="bg-tarjeta rounded-xl border border-linea shadow-sm">
           <EmptyState message="Aquí llegan las preguntas de todas tus cuentas de MercadoLibre, y la IA te propone cada respuesta para que solo la revises y publiques. Conecta tu cuenta para empezar: nunca se publica nada sin que tú lo revises."
             cta={puedeCuentas
               ? <a href="/conectar" className="btn-primary text-sm">Conectar ahora</a>
-              : <span className="text-xs text-neutral-400">Pídele a un administrador que conecte las cuentas.</span>} />
+              : <span className="text-xs text-texto-apagado">Pídele a un administrador que conecte las cuentas.</span>} />
         </div>
       ) : (
         <>
           {vista === 'respondidas' && (
             <input type="search" value={q} onChange={e => { setQ(e.target.value); setPage(1) }}
               placeholder="Buscar en preguntas, respuestas o publicaciones…"
-              className="border border-neutral-300 rounded-lg px-3 py-2 text-sm w-full md:w-96" />
+              className="border border-linea-control rounded-lg px-3 py-2 text-sm w-full md:w-96" />
           )}
           {datos.preguntas.length === 0 ? (
-            <div className="bg-white rounded-xl border border-neutral-200 shadow-sm">
+            <div className="bg-tarjeta rounded-xl border border-linea shadow-sm">
               <EmptyState message={vista === 'pendientes' ? 'No hay preguntas sin responder. Todo al día.' : 'Sin resultados.'} />
             </div>
           ) : vista === 'pendientes' ? (
@@ -421,7 +421,7 @@ export default function PreguntasClient({ isAdmin, puedeCuentas, puedeReponer, i
                   cargar()
                 }
                 return (
-                  <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 flex flex-wrap items-center gap-3 text-sm text-sky-900">
+                  <div className="rounded-xl border border-info-linea bg-info-fondo px-4 py-3 flex flex-wrap items-center gap-3 text-sm text-info-texto-fuerte">
                     <span className="flex-1 min-w-[14rem]">
                       {enviandoLote
                         ? <>Publicando {enviandoLote.hechas} de {enviandoLote.total}…</>
@@ -440,11 +440,11 @@ export default function PreguntasClient({ isAdmin, puedeCuentas, puedeReponer, i
               ))}
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-neutral-200 shadow-sm divide-y divide-neutral-100">
+            <div className="bg-tarjeta rounded-xl border border-linea shadow-sm divide-y divide-linea-suave">
               {datos.preguntas.map(p => <FilaHistorial key={p.id} p={p} />)}
             </div>
           )}
-          <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
+          <div className="bg-tarjeta rounded-xl border border-linea overflow-hidden">
             <Pagination total={datos.total} page={page} pageSize={datos.tam} onChange={setPage} />
           </div>
         </>
@@ -552,17 +552,17 @@ function TarjetaPendiente({ p, esAdmin, verAvisosInternos, iaLista, plantillas, 
     if (r.ok) { setNota(null); setNotasNuevas(v => v + 1) } else { setError('No se pudo guardar el dato') }
   }
 
-  const tonoConfianza = meta.confianza === 'alta' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-    : meta.confianza === 'media' ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-red-50 text-red-700 ring-red-200'
+  const tonoConfianza = meta.confianza === 'alta' ? 'bg-bien-fondo text-bien-texto ring-bien-linea'
+    : meta.confianza === 'media' ? 'bg-atencion-fondo text-atencion-texto ring-atencion-linea' : 'bg-problema-fondo text-problema-texto ring-problema-linea'
 
   return (
-    <article className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3">
-      <header className="flex gap-3 text-xs text-neutral-500">
+    <article className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-3">
+      <header className="flex gap-3 text-xs text-texto-tenue">
         <Foto p={p} />
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-semibold text-neutral-700 bg-neutral-100 rounded-full px-2 py-0.5">{p.cuenta}</span>
-            {pausada && <span className="text-amber-700 bg-amber-50 ring-1 ring-amber-200 rounded-full px-2 py-0.5">Publicación {estadoItem === 'paused' ? 'pausada' : estadoItem} · no se puede responder</span>}
+            <span className="font-semibold text-texto-medio bg-relleno rounded-full px-2 py-0.5">{p.cuenta}</span>
+            {pausada && <span className="text-atencion-texto bg-atencion-fondo ring-1 ring-atencion-linea rounded-full px-2 py-0.5">Publicación {estadoItem === 'paused' ? 'pausada' : estadoItem} · no se puede responder</span>}
             <span className="ml-auto whitespace-nowrap" title={new Date(p.fecha).toLocaleString('es-VE')}>{hace(p.fecha)}</span>
             {p.comprador_id && (
               <PreguntasPrevias n={p.previas} cargar={() =>
@@ -573,25 +573,25 @@ function TarjetaPendiente({ p, esAdmin, verAvisosInternos, iaLista, plantillas, 
         </div>
       </header>
 
-      <p className="text-base text-neutral-900 [overflow-wrap:anywhere]">{p.texto}</p>
+      <p className="text-base text-texto-fuerte [overflow-wrap:anywhere]">{p.texto}</p>
 
       <div className="space-y-2">
         {sug && texto.trim() === sug.texto.trim() && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full px-2 py-0.5 ring-1 ring-inset bg-sky-50 text-sky-800 ring-sky-200"
+            <span className="rounded-full px-2 py-0.5 ring-1 ring-inset bg-info-fondo text-info-texto-medio ring-info-linea"
               title={sug.por_palabras?.length
                 ? 'El sistema aprendió de tus respuestas que, cuando preguntan con esta palabra, eliges esta respuesta rápida.'
                 : 'El sistema eligió esta respuesta rápida: con tus respuestas anteriores a preguntas así, coincidió este porcentaje de las veces.'}>
               Sugerida: {sug.titulo} · {sug.por_palabras?.length ? <>por «{sug.por_palabras.join('», «')}»</> : <>coincidió {sug.respaldo}% en tu historial</>}
             </span>
             {sug.agregado && (
-              <span className="rounded-full px-2 py-0.5 ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-200"
+              <span className="rounded-full px-2 py-0.5 ring-1 ring-inset bg-atencion-fondo text-atencion-texto-medio ring-atencion-linea"
                 title="La pregunta traía otra parte. La IA le agregó una frase con un dato de la publicación: léela antes de enviar.">
                 + frase agregada por la IA · revísala
               </span>
             )}
             {sug.sin_confirmar && verAvisosInternos && (
-              <span className="text-amber-700" title="Cuando la envíes sin cambios, el sistema aprende que este producto tiene envío gratis.">
+              <span className="text-atencion-texto" title="Cuando la envíes sin cambios, el sistema aprende que este producto tiene envío gratis.">
                 envío gratis sin confirmar en este producto
               </span>
             )}
@@ -599,17 +599,17 @@ function TarjetaPendiente({ p, esAdmin, verAvisosInternos, iaLista, plantillas, 
         )}
         <TextoConPublicaciones value={texto} onTexto={setTexto} cuenta={p.cuenta} rows={3} maxLength={2000}
           placeholder="Escribe la respuesta o pídele una propuesta a la IA…"
-          className="w-full border border-neutral-300 rounded-lg px-3 py-2 text-sm resize-y" />
+          className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm resize-y" />
         {(meta.confianza || meta.falta || meta.web) && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
             {meta.confianza && <span className={`rounded-full px-2 py-0.5 ring-1 ring-inset ${tonoConfianza}`}>Confianza {meta.confianza}</span>}
-            {meta.web && <span className="rounded-full px-2 py-0.5 ring-1 ring-inset bg-amber-50 text-amber-800 ring-amber-200">Con datos de internet: verificar antes de enviar</span>}
-            {meta.falta && <span className="text-neutral-600">No encontré: <b>{meta.falta}</b></span>}
+            {meta.web && <span className="rounded-full px-2 py-0.5 ring-1 ring-inset bg-atencion-fondo text-atencion-texto-medio ring-atencion-linea">Con datos de internet: verificar antes de enviar</span>}
+            {meta.falta && <span className="text-texto-suave">No encontré: <b>{meta.falta}</b></span>}
           </div>
         )}
-        {problemas.length > 0 && <p className="text-xs text-red-600">MercadoLibre la rechazaría: {problemas.join(' · ')}</p>}
-        {avisosTexto.length > 0 && <p className="text-xs text-amber-700">Ojo: {avisosTexto.join(' · ')}. Puedes publicar igual; al publicar se verifica si quedó.</p>}
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {problemas.length > 0 && <p className="text-xs text-problema-texto-suave">MercadoLibre la rechazaría: {problemas.join(' · ')}</p>}
+        {avisosTexto.length > 0 && <p className="text-xs text-atencion-texto">Ojo: {avisosTexto.join(' · ')}. Puedes publicar igual; al publicar se verifica si quedó.</p>}
+        {error && <p className="text-xs text-problema-texto-suave">{error}</p>}
         {pausada && (
           <Reponer item={p.item_id} esAdmin={esAdmin} hayTexto={!!texto.trim() && problemas.length === 0}
             onRepuesta={(estado, publicar) => { setEstadoItem(estado); setError(null); if (publicar && estado === 'active') enviar() }} />
@@ -622,7 +622,7 @@ function TarjetaPendiente({ p, esAdmin, verAvisosInternos, iaLista, plantillas, 
       {plantillas.length > 0 && (
         <div className="flex items-center gap-1.5 min-w-0">
           {/* En celular una sola línea que se desliza con el dedo (antes ocupaba media pantalla); en computadora, varias. */}
-          <span className="text-xs text-neutral-400 shrink-0">Rápidas:</span>
+          <span className="text-xs text-texto-apagado shrink-0">Rápidas:</span>
           <div className="flex gap-1.5 min-w-0 overflow-x-auto [scrollbar-width:none] md:flex-wrap md:overflow-visible">
           {/* Orden (27-10, pedido del dueño): la recomendada (★ azul: la más probable, o la sugerida ya escrita),
               luego las que aplican por precio (✓ verde), las demás, y al final las que no aplican a este precio. */}
@@ -636,10 +636,10 @@ function TarjetaPendiente({ p, esAdmin, verAvisosInternos, iaLista, plantillas, 
               <button key={pl.id ?? i} type="button" data-uso="preg_rapida" onClick={() => { usar(rellenarVariables(pl.texto, { producto: p.item_titulo, precio: precioUSD(p), tasa }).texto, 'rapida', pl.id); setMeta({ confianza: null, falta: null, web: false }) }}
                 title={`${probable ? (sug ? 'Es la sugerida que ya está escrita en el cuadro.\n\n' : 'La más probable para esta pregunta, según tus respuestas anteriores.\n\n') : ''}${pl.texto}\n\nPara ${condicionPlantilla(pl)}`}
                 className={`shrink-0 whitespace-nowrap max-w-[12rem] truncate px-2.5 py-1 text-xs rounded-full border transition-colors ${
-                  probable ? 'bg-sky-50 border-sky-400 text-sky-900 ring-2 ring-sky-100 font-medium hover:bg-sky-100'
-                  : aplica && condicionada ? 'bg-lime-50 border-lime-300 text-lime-900 hover:bg-lime-100'
-                  : aplica ? 'bg-white border-neutral-300 text-neutral-700 hover:border-neutral-500'
-                  : 'bg-white border-neutral-200 text-neutral-400 hover:text-neutral-600'}`}>
+                  probable ? 'bg-info-fondo border-info-linea-fuerte text-info-texto-fuerte ring-2 ring-info-linea-suave font-medium hover:bg-info-fondo-fuerte'
+                  : aplica && condicionada ? 'bg-marca-fondo border-marca-linea-media text-marca-texto-fuerte hover:bg-marca-fondo-fuerte'
+                  : aplica ? 'bg-tarjeta border-linea-control text-texto-medio hover:border-linea-intensa'
+                  : 'bg-tarjeta border-linea text-texto-apagado hover:text-texto-suave'}`}>
                 {probable ? '★ ' : aplica && condicionada && '✓ '}{pl.titulo}
               </button>
             )
@@ -651,14 +651,14 @@ function TarjetaPendiente({ p, esAdmin, verAvisosInternos, iaLista, plantillas, 
       <footer className="flex flex-wrap items-center gap-2">
         <button onClick={() => proponer(false)} disabled={!iaLista || !!pidiendo} className="btn-secondary text-sm">
           {pidiendo === 'normal' ? 'Pensando…' : texto ? 'Proponer otra' : 'Proponer con IA'}
-          {pidiendo !== 'normal' && <span className="ml-1.5 text-xs font-normal text-neutral-400">· {CREDITOS_TXT}</span>}
+          {pidiendo !== 'normal' && <span className="ml-1.5 text-xs font-normal text-texto-apagado">· {CREDITOS_TXT}</span>}
         </button>
         <button onClick={() => setNota(nota === null ? '' : null)} className="btn-ghost text-sm"
           title="Un dato de esta publicación que la IA debe saber la próxima vez">
           Anotar dato del producto
         </button>
-        <BotonDatos itemId={p.item_id} titulo={p.item_titulo} n={(p.datos_guardados ?? 0) + notasNuevas} className="btn-ghost text-sm text-sky-700" />
-        <button onClick={eliminar} disabled={eliminando} className="btn-ghost text-sm text-red-600 hover:text-red-700"
+        <BotonDatos itemId={p.item_id} titulo={p.item_titulo} n={(p.datos_guardados ?? 0) + notasNuevas} className="btn-ghost text-sm !text-info-texto" />
+        <button onClick={eliminar} disabled={eliminando} className="btn-ghost text-sm !text-problema-texto-suave hover:!text-problema-texto"
           title="Para preguntas imprudentes u ofensivas: la quita de la publicación en MercadoLibre">
           {eliminando ? 'Eliminando…' : 'Eliminar'}
         </button>
@@ -671,7 +671,7 @@ function TarjetaPendiente({ p, esAdmin, verAvisosInternos, iaLista, plantillas, 
         <div className="flex gap-2">
           <input value={nota} onChange={e => setNota(e.target.value)} maxLength={500} autoFocus
             placeholder="p. ej. Mide 30 × 20 cm y funciona con 110 V"
-            className="flex-1 border border-neutral-300 rounded-lg px-3 py-2 text-sm" />
+            className="flex-1 border border-linea-control rounded-lg px-3 py-2 text-sm" />
           <button onClick={guardarNota} className="btn-secondary text-sm">Guardar dato</button>
         </div>
       )}
@@ -686,28 +686,28 @@ function FilaHistorial({ p }: { p: Pregunta }) {
     <div className="px-4 py-3 text-sm flex gap-3">
       <Foto p={p} chica />
       <div className="min-w-0 flex-1 space-y-1">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
-        <span className="font-semibold text-neutral-700">{p.cuenta}</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-tenue">
+        <span className="font-semibold text-texto-medio">{p.cuenta}</span>
         <Producto p={p} />
         <span className="ml-auto whitespace-nowrap">{new Date(p.respuesta_fecha ?? p.fecha).toLocaleString('es-VE',
           { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
         <StatusBadge status={e.status} label={e.label} />
       </div>
-      <p className="text-neutral-900 [overflow-wrap:anywhere]">{p.texto}</p>
+      <p className="text-texto-fuerte [overflow-wrap:anywhere]">{p.texto}</p>
       {p.respuesta && (
-        <p className="text-neutral-600 pl-3 border-l-2 border-neutral-200 [overflow-wrap:anywhere]">
+        <p className="text-texto-suave pl-3 border-l-2 border-linea [overflow-wrap:anywhere]">
           {p.respuesta}
-          <span className="text-xs text-neutral-400"> · {p.por_ia ? <span className="text-sky-700">Respondió la IA{p.por_ia_total ? ' (Modo Total)' : ''}</span>
-            : p.por_escape && !p.respondida_por ? <span className="text-violet-700" title={p.escape_motivos ? `La IA se frenó: ${p.escape_motivos}` : undefined}>Frase de escape de la IA</span>
+          <span className="text-xs text-texto-apagado"> · {p.por_ia ? <span className="text-info-texto">Respondió la IA{p.por_ia_total ? ' (Modo Total)' : ''}</span>
+            : p.por_escape && !p.respondida_por ? <span className="text-especial-texto" title={p.escape_motivos ? `La IA se frenó: ${p.escape_motivos}` : undefined}>Frase de escape de la IA</span>
             : p.respondida_por ?? 'desde MercadoLibre'}</span>
           {/* 12-11 (el dueño): corregir a la IA en la misma línea (otro color), abre una ventana. Lo aprendido va al dato
               del producto o a la regla, y la respuesta queda marcada como Mal (cuenta en el acierto de la IA). */}
           {(p.por_ia || (p.por_escape && !p.respondida_por)) && <>
-            <span className="text-xs text-neutral-300"> · </span>
+            <span className="text-xs text-texto-minimo"> · </span>
             <CorregirIA tipo="preguntas" itemId={p.item_id} producto={p.item_titulo} texto={p.texto} ia={p.respuesta}
               onGuardado={() => { if (p.por_ia) fetch('/api/preguntas/ia-auto', { method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ accion: 'marcar', id: p.id, marca: 'mal' }) }).catch(() => {}) }} />
-            <span className="text-xs text-neutral-300"> · </span>
+            <span className="text-xs text-texto-minimo"> · </span>
             <BotonDatos itemId={p.item_id} titulo={p.item_titulo} n={p.datos_guardados ?? 0} />
           </>}
         </p>
@@ -730,15 +730,15 @@ function Reponer({ item, esAdmin, hayTexto, onRepuesta }: {
   const [abierta, setAbierta] = useState(false)
   const [error, setError] = useState<string | null>(null)
   return (
-    <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 space-y-2 text-sm">
-      <p className="text-amber-900">
+    <div className="rounded-lg bg-atencion-fondo border border-atencion-linea p-3 space-y-2 text-sm">
+      <p className="text-atencion-texto-fuerte">
         <b>MercadoLibre no deja responder:</b> la publicación está pausada, casi siempre porque se quedó sin stock.
         {esAdmin ? ' Si tienes unidades, repónlas y se reactiva. Si no, elimina la pregunta.' : ' Pídele a un administrador que reponga el stock, o elimina la pregunta.'}
       </p>
       {esAdmin && (
         <button type="button" onClick={() => { setError(null); setAbierta(true) }} className="btn-secondary text-sm">Reponer stock…</button>
       )}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-problema-texto-suave">{error}</p>}
       {abierta && (
         <CambiarStock item={item} origen="preguntas" publicar={hayTexto} onCerrar={() => setAbierta(false)}
           onGuardado={(res, publicar) => {

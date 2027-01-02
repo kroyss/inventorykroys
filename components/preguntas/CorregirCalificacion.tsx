@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 // "Sí, se concretó · Positiva" con el texto de la plantilla de concretadas. API: /api/reputacion/corregir.
 
 const NOMBRE: Record<string, string> = { positive: 'Positiva', neutral: 'Neutral', negative: 'Negativa' }
-const PUNTO: Record<string, string> = { positive: 'bg-emerald-500', neutral: 'bg-orange-500', negative: 'bg-red-500' }
+const PUNTO: Record<string, string> = { positive: 'bg-bien-vivo', neutral: 'bg-alerta-vivo', negative: 'bg-problema-vivo' }
 const MAX = 159   // ML acepta comentarios de menos de 160 caracteres
 
 interface Props {
@@ -70,34 +70,34 @@ export default function CorregirCalificacion({ c, onCerrar, onListo }: Props) {
   }
 
   const opcion = (on: boolean) => `flex-1 inline-flex items-center justify-center rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${on
-    ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500'}`
+    ? 'border-principal bg-principal text-sobre-principal' : 'border-linea-control bg-tarjeta text-texto-medio hover:border-linea-intensa'}`
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-velo/50 sm:items-center sm:p-4"
       onMouseDown={e => { if (e.target === e.currentTarget) onCerrar() }} role="dialog" aria-modal="true" aria-label="Corregir mi calificación">
-      <div className="w-full max-w-lg rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
-        <div className="flex items-start justify-between gap-3 border-b border-neutral-100 px-5 py-4">
+      <div className="w-full max-w-lg rounded-t-2xl bg-tarjeta shadow-2xl sm:rounded-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-linea-suave px-5 py-4">
           <div className="min-w-0">
-            <h3 className="font-semibold text-neutral-900">Corregir mi calificación</h3>
-            <p className="truncate text-xs text-neutral-500">{c.nombre ?? c.nick ?? 'Comprador'} · {c.cuenta} · venta {c.pack}</p>
+            <h3 className="font-semibold text-texto-fuerte">Corregir mi calificación</h3>
+            <p className="truncate text-xs text-texto-tenue">{c.nombre ?? c.nick ?? 'Comprador'} · {c.cuenta} · venta {c.pack}</p>
           </div>
           <button onClick={onCerrar} className="btn-ghost !px-2 !py-1" aria-label="Cerrar">✕</button>
         </div>
 
         <div className="space-y-4 px-5 py-4">
-          {cargando ? <p className="text-sm text-neutral-400">Leyendo la calificación en MercadoLibre…</p> : (
+          {cargando ? <p className="text-sm text-texto-apagado">Leyendo la calificación en MercadoLibre…</p> : (
             <>
-              <div className="space-y-0.5 rounded-lg bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
-                <p><b className="text-neutral-800">El comprador:</b> {NOMBRE[c.rating] ?? c.rating} · dijo que la venta <b>sí se concretó</b>
+              <div className="space-y-0.5 rounded-lg bg-suave px-3 py-2 text-xs text-texto-suave">
+                <p><b className="text-texto">El comprador:</b> {NOMBRE[c.rating] ?? c.rating} · dijo que la venta <b>sí se concretó</b>
                   {c.mensaje ? ` · “${c.mensaje}”` : ''}</p>
                 {actual && (
-                  <p><b className="text-neutral-800">Tú, ahora:</b> {actual.concretada === false ? 'No concretada' : actual.concretada ? 'Concretada' : '—'}
+                  <p><b className="text-texto">Tú, ahora:</b> {actual.concretada === false ? 'No concretada' : actual.concretada ? 'Concretada' : '—'}
                     {actual.rating ? ` · ${NOMBRE[actual.rating] ?? actual.rating}` : ''}{actual.mensaje ? ` · “${actual.mensaje}”` : ''}</p>
                 )}
               </div>
 
               <div>
-                <p className="mb-1.5 text-sm font-medium text-neutral-800">¿Se concretó la venta?</p>
+                <p className="mb-1.5 text-sm font-medium text-texto">¿Se concretó la venta?</p>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => elegirConcretada(true)} className={opcion(concretada)}>Sí, se concretó</button>
                   <button type="button" onClick={() => elegirConcretada(false)} className={opcion(!concretada)}>No se concretó</button>
@@ -105,7 +105,7 @@ export default function CorregirCalificacion({ c, onCerrar, onListo }: Props) {
               </div>
 
               <div>
-                <p className="mb-1.5 text-sm font-medium text-neutral-800">Calificación</p>
+                <p className="mb-1.5 text-sm font-medium text-texto">Calificación</p>
                 <div className="flex gap-2">
                   {(['positive', 'neutral', 'negative'] as const).map(r => (
                     <button key={r} type="button" onClick={() => setRating(r)} className={opcion(rating === r)}>
@@ -116,19 +116,19 @@ export default function CorregirCalificacion({ c, onCerrar, onListo }: Props) {
               </div>
 
               <div>
-                <p className="mb-1.5 flex items-baseline justify-between text-sm font-medium text-neutral-800">
-                  Comentario <span className="text-xs font-normal text-neutral-400">{mensaje.length}/{MAX}</span>
+                <p className="mb-1.5 flex items-baseline justify-between text-sm font-medium text-texto">
+                  Comentario <span className="text-xs font-normal text-texto-apagado">{mensaje.length}/{MAX}</span>
                 </p>
                 <textarea value={mensaje} onChange={e => setMensaje(e.target.value.slice(0, MAX))} rows={3}
-                  className="w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+                  className="w-full resize-none rounded-lg border border-linea-control px-3 py-2 text-sm" />
               </div>
             </>
           )}
-          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && <p className="rounded-lg bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-neutral-100 px-5 py-3">
-          <p className="mr-auto text-[11px] text-neutral-400">Se cambia en MercadoLibre, en la cuenta {c.cuenta}.</p>
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-linea-suave px-5 py-3">
+          <p className="mr-auto text-[11px] text-texto-apagado">Se cambia en MercadoLibre, en la cuenta {c.cuenta}.</p>
           <button onClick={onCerrar} className="btn-ghost text-sm">Cancelar</button>
           <button onClick={guardar} disabled={cargando || guardando || !actual || !mensaje.trim()} className="btn-primary text-sm">
             {guardando ? 'Guardando…' : 'Guardar en MercadoLibre'}

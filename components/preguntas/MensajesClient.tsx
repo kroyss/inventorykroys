@@ -188,16 +188,16 @@ export default function MensajesClient({ pack: packPedido = null, miIA = false, 
       {/* 18-11 (el dueño): la nota de «leído» y el resto de cómo funciona van en la ⓘ. */}
       <EncabezadoInfo title="Mensajes" subtitle="Los mensajes de tus ventas en MercadoLibre, de todas tus cuentas"
         info={<>
-          <li>Leer un mensaje aquí <b className="font-medium text-neutral-800">no lo marca como leído</b> en MercadoLibre: se marca cuando respondes o tocas el sobre.</li>
-          <li><b className="font-medium text-neutral-800">Por atender</b>: Responder (mensajes sin contestar), Pedir pago (ventas sin señal de pago dentro de tu plazo) y Escribirle (más de 12 h sin mensajes).</li>
-          <li><b className="font-medium text-neutral-800">Atendidas</b>: las conversaciones ya respondidas, con buscador.</li>
-          <li><b className="font-medium text-neutral-800">Calificar</b> (junto al comprador, en la conversación): califica esa venta ahí mismo: concretada, no concretada o «sin problema» (compra duplicada).</li>
-          <li><b className="font-medium text-neutral-800">✗ Corregir a la IA</b> (junto a «Respondió la IA», en la conversación): escribe cómo la hubieras respondido y la IA aprende para las próximas.</li>
-          <li><b className="font-medium text-neutral-800">Recordatorios</b> y <b className="font-medium text-neutral-800">Pedir calificación</b>: los mensajes de cada momento de la venta.</li>
-          <li><b className="font-medium text-neutral-800">Configuración</b>: Al recibir compra (hasta 2 mensajes a cada comprador nuevo), Mi IA, Respuestas rápidas y Datos de productos (Mi IA y Datos de productos son los mismos que en Preguntas).</li>
+          <li>Leer un mensaje aquí <b className="font-medium text-texto">no lo marca como leído</b> en MercadoLibre: se marca cuando respondes o tocas el sobre.</li>
+          <li><b className="font-medium text-texto">Por atender</b>: Responder (mensajes sin contestar), Pedir pago (ventas sin señal de pago dentro de tu plazo) y Escribirle (más de 12 h sin mensajes).</li>
+          <li><b className="font-medium text-texto">Atendidas</b>: las conversaciones ya respondidas, con buscador.</li>
+          <li><b className="font-medium text-texto">Calificar</b> (junto al comprador, en la conversación): califica esa venta ahí mismo: concretada, no concretada o «sin problema» (compra duplicada).</li>
+          <li><b className="font-medium text-texto">✗ Corregir a la IA</b> (junto a «Respondió la IA», en la conversación): escribe cómo la hubieras respondido y la IA aprende para las próximas.</li>
+          <li><b className="font-medium text-texto">Recordatorios</b> y <b className="font-medium text-texto">Pedir calificación</b>: los mensajes de cada momento de la venta.</li>
+          <li><b className="font-medium text-texto">Configuración</b>: Al recibir compra (hasta 2 mensajes a cada comprador nuevo), Mi IA, Respuestas rápidas y Datos de productos (Mi IA y Datos de productos son los mismos que en Preguntas).</li>
         </>}
         actions={<UsoIA />} />
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-lg text-sm">{error}</div>}
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2.5 rounded-lg text-sm">{error}</div>}
       {/* Cada conversación está en UNA: con mensajes sin responder → Por atender; si no → Atendidas. */}
       <Tabs value={vista} onChange={v => {
         // Pestaña de lista nueva: "cargando" en vez de la lista de la anterior mientras llega.
@@ -220,14 +220,14 @@ export default function MensajesClient({ pack: packPedido = null, miIA = false, 
             {([['mi_ia', 'Mi IA', miIA], ['al_comprar', 'Al recibir compra', true], ['rapidas', 'Respuestas rápidas', rapidas.esAdmin],
                ['datos', 'Datos de productos', rapidas.esAdmin], ['ia_prueba', 'IA en prueba', iaPrueba]] as const).filter(x => x[2]).map(([k, t]) => (
               <button key={k} type="button" onClick={() => { setSubConfig(k); if (k === 'mi_ia') vistoNuevo('modo_total_mi_ia') }}
-                className={`px-3 py-1.5 rounded-full text-sm border ${subConfig === k ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-300'}`}>
+                className={`px-3 py-1.5 rounded-full text-sm border ${subConfig === k ? 'bg-principal text-sobre-principal border-principal' : 'bg-tarjeta border-linea text-texto-suave hover:border-linea-control'}`}>
                 {t}{k === 'mi_ia' && <Nuevo clave={nuevoTotalMiIA ? 'modo_total_mi_ia' : 'mi_ia'} />}</button>
             ))}
           </div>
           {subConfig === 'al_comprar' && <MensajeAlComprar />}
           {subConfig === 'mi_ia' && miIA && <MiIA />}
           {subConfig === 'rapidas' && rapidas.esAdmin && <EditorRapidos key={JSON.stringify(rapidas.lista)} iniciales={rapidas.lista} sugeridas={rapidas.sugeridas} onGuardado={cargar} />}
-          {subConfig === 'datos' && rapidas.esAdmin && <><p className="text-xs text-neutral-500">Son los mismos datos que en Preguntas: lo que guardes aquí lo usan las dos IA.</p><DatosProductos /></>}
+          {subConfig === 'datos' && rapidas.esAdmin && <><p className="text-xs text-texto-tenue">Son los mismos datos que en Preguntas: lo que guardes aquí lo usan las dos IA.</p><DatosProductos /></>}
           {enVentana && (
             <Ventana ancha titulo={`Conversación con ${enVentana.comprador_nombre || enVentana.comprador_nick || 'el comprador'}`} onCerrar={() => setEnVentana(null)}>
               <Hilo key={enVentana.pack_id} c={enVentana} rapidas={rapidas.lista} onCambio={() => { cargar(); cargarSeg() }} onEnvio={() => refrescarConv(enVentana.pack_id)} />
@@ -243,10 +243,10 @@ export default function MensajesClient({ pack: packPedido = null, miIA = false, 
           {vista === 'sin_leer' && <ChipsSeguimiento datos={segDatos} valor={seg} onCambio={cambiarSeg} sinRespuesta={cont?.conversaciones} />}
           {vista === 'todas' && (
             <div className="relative">
-              <svg viewBox="0 0 16 16" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>
+              <svg viewBox="0 0 16 16" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-texto-apagado" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>
               <input value={buscar} onChange={e => setBuscar(e.target.value)} type="search"
                 placeholder="Buscar comprador, nº de venta, producto o algo que se habló…" aria-label="Buscar conversación"
-                className="w-full rounded-lg border border-neutral-300 bg-white py-2 pl-9 pr-3 text-sm" />
+                className="w-full rounded-lg border border-linea-control bg-tarjeta py-2 pl-9 pr-3 text-sm" />
             </div>
           )}
           {enSeg ? (
@@ -255,38 +255,38 @@ export default function MensajesClient({ pack: packPedido = null, miIA = false, 
               pagina={segPagina} onPagina={p => { setSegPagina(p); setSegDatos(d => d ? { ...d, lista: undefined } : d); listaRef.current?.scrollIntoView({ block: 'start' }) }}
               abierta={abierta?.pack_id ?? null} onAbrir={abrirVenta} onRecargar={cargarSeg} />
           ) : (
-          <div className="bg-white rounded-xl border border-neutral-200 shadow-sm divide-y divide-neutral-100 overflow-hidden">
+          <div className="bg-tarjeta rounded-xl border border-linea shadow-sm divide-y divide-linea-suave overflow-hidden">
             {lista.length === 0 ? (
               <EmptyState message={vista === 'sin_leer' ? 'Nada por atender. Todo al día.' : q ? `Nada encontrado con «${q}».` : 'Todavía no hay conversaciones atendidas.'} />
             ) : lista.map(c => (
               <button key={c.pack_id} onClick={() => { setAbierta(c); if (window.innerWidth < 1024) window.scrollTo({ top: 0 }) }}
-                className={`w-full text-left px-4 py-3 flex gap-3 transition-colors ${abierta?.pack_id === c.pack_id ? 'bg-lime-50/70' : 'hover:bg-neutral-50'}`}>
+                className={`w-full text-left px-4 py-3 flex gap-3 transition-colors ${abierta?.pack_id === c.pack_id ? 'bg-marca-fondo/70' : 'hover:bg-suave'}`}>
                 {c.imagen
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={c.imagen} alt="" loading="lazy" className="mt-0.5 h-11 w-11 shrink-0 rounded-md border border-neutral-200 bg-white object-contain" />
-                  : <span className="mt-0.5 h-11 w-11 shrink-0 rounded-md bg-neutral-100" />}
+                  ? <img src={c.imagen} alt="" loading="lazy" className="mt-0.5 h-11 w-11 shrink-0 rounded-md border border-linea bg-foto object-contain" />
+                  : <span className="mt-0.5 h-11 w-11 shrink-0 rounded-md bg-relleno" />}
                 <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex items-center gap-2 text-xs text-neutral-500">
-                  <span className="font-semibold text-neutral-700 bg-neutral-100 rounded-full px-2 py-0.5">{c.cuenta}</span>
+                <div className="flex items-center gap-2 text-xs text-texto-tenue">
+                  <span className="font-semibold text-texto-medio bg-relleno rounded-full px-2 py-0.5">{c.cuenta}</span>
                   <Comprador nick={c.comprador_nick} nombre={c.comprador_nombre} />
-                  {c.sin_leer > 0 && <span className="bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px] font-semibold num">{c.sin_leer}</span>}
+                  {c.sin_leer > 0 && <span className="bg-problema-vivo text-sobre-color rounded-full px-1.5 py-0.5 text-[11px] font-semibold num">{c.sin_leer}</span>}
                   <span className="ml-auto whitespace-nowrap">{hace(c.ultimo_at)}</span>
                 </div>
-                <p className="text-sm font-medium text-neutral-900 truncate">{c.productos ?? `Venta ${c.pack_id}`}</p>
-                <p className={`text-sm truncate ${c.sin_leer > 0 ? 'text-neutral-900' : 'text-neutral-500'}`}>
-                  {c.ultimo_de_comprador === false && <span className="text-neutral-400">Tú: </span>}{c.ultimo_texto ? sinEtiquetas(c.ultimo_texto) : '—'}
+                <p className="text-sm font-medium text-texto-fuerte truncate">{c.productos ?? `Venta ${c.pack_id}`}</p>
+                <p className={`text-sm truncate ${c.sin_leer > 0 ? 'text-texto-fuerte' : 'text-texto-tenue'}`}>
+                  {c.ultimo_de_comprador === false && <span className="text-texto-apagado">Tú: </span>}{c.ultimo_texto ? sinEtiquetas(c.ultimo_texto) : '—'}
                 </p>
                 {c.coincide && q && (
-                  <p className="text-xs text-neutral-600 line-clamp-2 rounded bg-yellow-50 px-1.5 py-1" title="Mensaje de la conversación que coincide con tu búsqueda">
-                    <span className="font-medium text-neutral-500">Se habló: </span><Resaltar texto={recorte(sinEtiquetas(c.coincide), q)} q={q} />
+                  <p className="text-xs text-texto-suave line-clamp-2 rounded bg-resaltado-fondo px-1.5 py-1" title="Mensaje de la conversación que coincide con tu búsqueda">
+                    <span className="font-medium text-texto-tenue">Se habló: </span><Resaltar texto={recorte(sinEtiquetas(c.coincide), q)} q={q} />
                   </p>
                 )}
                 {/* 24-11 (el dueño): solo los chips IA y Nota, uno al lado del otro; el texto se lee pasando el cursor o adentro. */}
                 {(c.pendiente_ia || c.notas) && (
                   <p className="flex items-center gap-1.5 text-xs">
-                    {c.pendiente_ia && <ChipTexto etiqueta="IA" texto={c.pendiente_ia} chip="bg-violet-100 text-violet-900"
+                    {c.pendiente_ia && <ChipTexto etiqueta="IA" texto={c.pendiente_ia} chip="bg-especial-fondo-fuerte text-especial-texto-fuerte"
                       ayuda="Pendiente de la IA: respondió sola y dejó esto para el equipo. Sale de aquí cuando alguien escribe en la conversación o tocas el ícono IA (junto al sobre) adentro" />}
-                    {c.notas && <ChipTexto etiqueta="Nota" texto={c.notas} chip="bg-amber-100 text-amber-900" ayuda="Nota de la venta en MercadoLibre" />}
+                    {c.notas && <ChipTexto etiqueta="Nota" texto={c.notas} chip="bg-atencion-fondo-fuerte text-atencion-texto-fuerte" ayuda="Nota de la venta en MercadoLibre" />}
                   </p>
                 )}
                 </div>
@@ -301,13 +301,13 @@ export default function MensajesClient({ pack: packPedido = null, miIA = false, 
           {abierta
             ? <div ref={hiloRef} className="scroll-mt-4 min-w-0 space-y-2">
                 <button type="button" onClick={() => setAbierta(null)}
-                  className="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-white px-3 h-8 text-xs font-medium text-neutral-700">
+                  className="lg:hidden inline-flex items-center gap-1.5 rounded-full border border-linea-control bg-tarjeta px-3 h-8 text-xs font-medium text-texto-medio">
                   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
                   Volver a la lista
                 </button>
                 <Hilo key={abierta.pack_id} c={abierta} rapidas={rapidas.lista} onCambio={() => { cargar(); cargarSeg() }} onEnvio={() => refrescarConv(abierta.pack_id)} />
               </div>
-            : <div className="hidden lg:block bg-white rounded-xl border border-dashed border-neutral-200 p-10 text-center text-sm text-neutral-400">Elige una conversación</div>}
+            : <div className="hidden lg:block bg-tarjeta rounded-xl border border-dashed border-linea p-10 text-center text-sm text-texto-apagado">Elige una conversación</div>}
         </div>
       )}
     </div>
@@ -329,7 +329,7 @@ function recorte(t: string, q: string) {
 function Resaltar({ texto, q }: { texto: string; q: string }) {
   const i = texto.toLowerCase().indexOf(q.toLowerCase())
   if (i < 0) return <>{texto}</>
-  return <>{texto.slice(0, i)}<mark className="bg-yellow-200 text-neutral-900 rounded-sm">{texto.slice(i, i + q.length)}</mark>{texto.slice(i + q.length)}</>
+  return <>{texto.slice(0, i)}<mark className="bg-resaltado-fondo-intenso text-sobre-marca-medio rounded-sm">{texto.slice(i, i + q.length)}</mark>{texto.slice(i + q.length)}</>
 }
 
 /** Lo que escribió el comprador justo antes del mensaje `i` (los seguidos, juntos). */
@@ -504,13 +504,13 @@ export function Hilo({ c, rapidas, onCambio, onEnvio, soloLectura = false, sinNo
   // Sin alto máximo del cuadro (antes 75vh): con cabecera y respuesta altas, el pie se salía del cuadro y se
   // montaba sobre el "© derechos reservados". El que tiene tope y scroll propio es la lista de mensajes.
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm flex flex-col">
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm flex flex-col">
       {ampliada && <VisorFoto {...ampliada} onCerrar={() => setAmpliada(null)} />}
-      <header className="px-4 py-3 border-b border-neutral-100 space-y-1">
+      <header className="px-4 py-3 border-b border-linea-suave space-y-1">
         {/* 29-11 (el dueño): color solo para lo que avisa (pausada, sin stock, envío solo TEALCA / sin envío gratis,
             IA pendiente). Cuenta, color del producto, stock normal, envío gratis, Ver ME y Calificar van como texto. */}
-        <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500">
-          <span className="font-semibold text-neutral-700">{c.cuenta}</span>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-texto-tenue">
+          <span className="font-semibold text-texto-medio">{c.cuenta}</span>
           <Comprador nick={comprador?.nick ?? c.comprador_nick} nombre={comprador?.nombre ?? c.comprador_nombre} grande />
           <span className="font-mono">{c.pack_id}</span>
           {/* 09-12: «Ver ME» cambia a «Ver pago y guía» si ya los trajimos (Venezuela con Pagos ME). */}
@@ -523,9 +523,9 @@ export function Hilo({ c, rapidas, onCambio, onEnvio, soloLectura = false, sinNo
             adjuntos={(mensajes ?? []).filter(m => !m.propio).flatMap(m => m.adjuntos)} onCambio={() => { onCambio(); onEnvio?.() }} />}
           {/* Informativo (sin protagonismo): si su guía ya salió en Despachos. Pudo despacharse sin registrarlo aquí. */}
           {c.cancelada
-            ? <span className="text-neutral-400">· cancelada en ML</span>
+            ? <span className="text-texto-apagado">· cancelada en ML</span>
             : c.con_despachos && (c.despachada_at
-              ? <span className="text-neutral-500" title="Su guía salió impresa en Despachos">· despachada {new Date(c.despachada_at).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' })}</span>
+              ? <span className="text-texto-tenue" title="Su guía salió impresa en Despachos">· despachada {new Date(c.despachada_at).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' })}</span>
               // 09-12 (el dueño): «sin despachar en sistema» ocupaba la línea; sin «despachada» ya se entiende.
               : null)}
           {/* 24-11 (el dueño): IA junto al sobre. Morado = la IA respondió sola y dejó algo sin revisar (clic = revisado);
@@ -541,21 +541,21 @@ export function Hilo({ c, rapidas, onCambio, onEnvio, soloLectura = false, sinNo
 ${ia.pendiente}
 
 Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo que dejó la IA"
-              className="inline-flex h-6 items-center justify-center rounded-full bg-violet-600 px-1.5 text-[10px] font-bold text-white hover:bg-violet-700 transition-colors">IA</button>
+              className="inline-flex h-6 items-center justify-center rounded-full bg-especial-solido px-1.5 text-[10px] font-bold text-sobre-color hover:bg-especial-solido-fuerte transition-colors">IA</button>
           ) : (
             <span title="La IA intervino en esta conversación" aria-label="La IA intervino"
-              className="inline-flex h-6 items-center justify-center rounded-full bg-neutral-100 px-1.5 text-[10px] font-bold text-neutral-400">IA</span>
+              className="inline-flex h-6 items-center justify-center rounded-full bg-relleno px-1.5 text-[10px] font-bold text-texto-apagado">IA</span>
           ))}
           {/* Como ML: sobre cerrado y en color = sin leer (clic la marca leída); abierto y gris = leída. */}
           {c.sin_leer > 0 ? (
             <button onClick={() => leer(true)} title="Marcar como leída" aria-label="Marcar como leída"
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sky-600 hover:bg-sky-50 hover:text-sky-700 transition-colors`}>
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-info-texto-suave hover:bg-info-fondo hover:text-info-texto transition-colors`}>
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
                 <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11Zm2.3-.2 6.1 4.6a1 1 0 0 0 1.2 0l6.1-4.6A.5.5 0 0 0 18.5 6h-13a.5.5 0 0 0-.2.3Z" />
               </svg>
             </button>
           ) : (
-            <span title="Leída" aria-label="Leída" className={`inline-flex h-8 w-8 items-center justify-center text-neutral-300`}>
+            <span title="Leída" aria-label="Leída" className={`inline-flex h-8 w-8 items-center justify-center text-texto-minimo`}>
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3.5 10 12 4l8.5 6v8.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5V10Z" />
                 <path d="m3.5 10 8.5 6 8.5-6" />
@@ -567,7 +567,7 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
         {items?.length ? (
           <div className="flex items-start gap-2.5">
           {items.filter(it => it.imagen).slice(0, 3).map((it, i) => (
-            <AbrirFicha key={it.id + i} item={it.id} marcar={it.variacion ? { id: it.variacion, texto: 'Esta compró', tono: 'verde' } : null} className="h-12 w-12 shrink-0 overflow-hidden rounded-md border border-neutral-200 bg-white hover:border-neutral-400">
+            <AbrirFicha key={it.id + i} item={it.id} marcar={it.variacion ? { id: it.variacion, texto: 'Esta compró', tono: 'verde' } : null} className="h-12 w-12 shrink-0 overflow-hidden rounded-md border border-linea bg-tarjeta hover:border-linea-fuerte">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={it.imagen!} alt="" className="h-full w-full object-contain" />
             </AbrirFicha>
@@ -575,30 +575,30 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
           <div className="min-w-0 space-y-1.5">
             {items.map((it, i) => (
               <div key={it.id + i}>
-                <p className="text-sm font-medium text-neutral-900">
+                <p className="text-sm font-medium text-texto-fuerte">
                   {/^[A-Z]{3}\d+$/.test(it.id)
                     ? <AbrirFicha item={it.id} marcar={it.variacion ? { id: it.variacion, texto: 'Esta compró', tono: 'verde' } : null} className="hover:underline underline-offset-2">{it.titulo}</AbrirFicha>
                     : it.titulo}
                   {it.variante && (
-                    <span className="ml-1.5 align-middle text-xs font-medium text-neutral-700"><span className="text-neutral-300">·</span> {it.variante}</span>
+                    <span className="ml-1.5 align-middle text-xs font-medium text-texto-medio"><span className="text-texto-minimo">·</span> {it.variante}</span>
                   )}
                   {it.situacion && <span className="ml-1.5 inline-block align-middle"><SituacionChip s={it.situacion} disp={it.disponible} item={/^[A-Z]{3}\d+$/.test(it.id) ? it.id : null} variante={it.variacion != null ? String(it.variacion) : null} origen="mensajes" discreto /></span>}
                 </p>
                 {/* Cantidad × precio = total (ML muestra "6 x precio" sin el total). En bolívares, también
                     el dólar al que se vendió (con el descuento): "2 × US$ 12,50 · Bs 2.300,00 = US$ 25,00 · Bs 4.600,00". */}
-                <p className="text-xs text-neutral-500 tabular-nums">
+                <p className="text-xs text-texto-tenue tabular-nums">
                   {it.cantidad} × {it.precio == null ? 'precio no disponible' : <>
-                    {conUsd(it) && <span className="text-neutral-700" title={it.usd_aprox ? 'Aproximado: Bs ÷ tasa BCV del día de la venta' : 'Precio en dólares al que se vendió (con descuento)'}>{it.usd_aprox ? '≈ ' : ''}{dinero(it.usd!, 'USD')} · </span>}
+                    {conUsd(it) && <span className="text-texto-medio" title={it.usd_aprox ? 'Aproximado: Bs ÷ tasa BCV del día de la venta' : 'Precio en dólares al que se vendió (con descuento)'}>{it.usd_aprox ? '≈ ' : ''}{dinero(it.usd!, 'USD')} · </span>}
                     {dinero(it.precio, it.moneda)}
-                    {' = '}<b className="font-semibold text-neutral-900">{conUsd(it) && <>{dinero(it.usd! * it.cantidad, 'USD')} · </>}{dinero(it.precio * it.cantidad, it.moneda)}</b>
+                    {' = '}<b className="font-semibold text-texto-fuerte">{conUsd(it) && <>{dinero(it.usd! * it.cantidad, 'USD')} · </>}{dinero(it.precio * it.cantidad, it.moneda)}</b>
                   </>}
                   {/* Envío gratis de esta compra (precio pagado y peso del portal): para responder por ZOOM o TEALCA. */}
                   {it.envio && (
                     <span title={it.envio.texto} className={`ml-2 text-[11px] whitespace-nowrap ${
-                      it.envio.estado === 'ambas' ? 'text-neutral-600'
-                        : it.envio.estado === 'tealca' ? 'rounded-full px-2 py-0.5 ring-1 ring-inset text-amber-900 bg-amber-100 ring-amber-300 font-semibold'
-                        : it.envio.estado === 'sin_peso' ? 'text-neutral-400' : 'rounded-full px-2 py-0.5 ring-1 ring-inset text-red-700 bg-red-50 ring-red-200 font-semibold'}`}>
-                      {it.envio.estado === 'ambas' && <span className="text-neutral-300">· </span>}
+                      it.envio.estado === 'ambas' ? 'text-texto-suave'
+                        : it.envio.estado === 'tealca' ? 'rounded-full px-2 py-0.5 ring-1 ring-inset text-atencion-texto-fuerte bg-atencion-fondo-fuerte ring-atencion-linea-media font-semibold'
+                        : it.envio.estado === 'sin_peso' ? 'text-texto-apagado' : 'rounded-full px-2 py-0.5 ring-1 ring-inset text-problema-texto bg-problema-fondo ring-problema-linea font-semibold'}`}>
+                      {it.envio.estado === 'ambas' && <span className="text-texto-minimo">· </span>}
                       {it.envio.estado === 'ambas' ? 'Gratis ZOOM y TEALCA' : it.envio.estado === 'tealca' ? '⚠ SOLO TEALCA'
                         : it.envio.estado === 'sin_peso' ? 'Envío: sin peso' : '⚠ Sin envío gratis'}
                     </span>
@@ -608,15 +608,15 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
               </div>
             ))}
             {items.length > 1 && items.every(it => it.precio != null) && (
-              <p className="text-xs text-neutral-500 tabular-nums border-t border-neutral-100 pt-1">
-                Total de la venta: <b className="font-semibold text-neutral-900">
+              <p className="text-xs text-texto-tenue tabular-nums border-t border-linea-suave pt-1">
+                Total de la venta: <b className="font-semibold text-texto-fuerte">
                   {items.every(conUsd) && <>{dinero(items.reduce((a, it) => a + it.usd! * it.cantidad, 0), 'USD')} · </>}
                   {dinero(items.reduce((a, it) => a + it.precio! * it.cantidad, 0), items[0].moneda)}</b>
               </p>
             )}
           </div>
           </div>
-        ) : c.productos && <p className="text-sm font-medium text-neutral-900">{c.productos}</p>}
+        ) : c.productos && <p className="text-sm font-medium text-texto-fuerte">{c.productos}</p>}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
           <PreguntasPrevias n={previas.length} lista={previas} etiqueta="Preguntó antes de comprar" destacado />
         </div>
@@ -625,11 +625,11 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
         {recordatorio && !soloLectura && <RecordatorioVenta pack={c.pack_id} r={recordatorio} onCambio={setRecordatorio} />}
       </header>
       <div className="overflow-y-auto px-4 py-3 space-y-2 min-h-[10rem] max-h-[50vh] md:max-h-[55vh]">
-        {!mensajes ? <p className="text-sm text-neutral-400">Cargando…</p> : mensajes.map((m, i) => {
+        {!mensajes ? <p className="text-sm text-texto-apagado">Cargando…</p> : mensajes.map((m, i) => {
           const ultimoPropio = m.propio && !mensajes.slice(i + 1).some(x => x.propio)
           const locales = ultimoPropio && m.adjuntos.length === 0 ? recienEnviados : []
           return (
-          <div key={i} className={`text-sm rounded-lg px-3 py-2 max-w-[85%] whitespace-pre-line ${m.propio ? 'ml-auto bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-900'}`}>
+          <div key={i} className={`text-sm rounded-lg px-3 py-2 max-w-[85%] whitespace-pre-line ${m.propio ? 'ml-auto bg-oscuro text-sobre-oscuro' : 'bg-relleno text-texto-fuerte'}`}>
             <TextoConLinks texto={m.texto} />
             {m.adjuntos.length > 0 && (
               <div className="flex flex-wrap gap-2 mt-2">
@@ -652,11 +652,11 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
                 {locales.map((a, k) => a.url ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img key={k} src={a.url} alt={a.nombre} title="Enviada (MercadoLibre la está procesando)"
-                    className="max-h-48 max-w-full rounded-md border border-black/10 bg-white" />
+                    className="max-h-48 max-w-full rounded-md border border-velo/10 bg-tarjeta" />
                 ) : <span key={k} className="text-xs opacity-80">📎 {a.nombre}</span>)}
               </div>
             )}
-            <div className={`text-[11px] mt-1 ${m.propio ? 'text-neutral-400' : 'text-neutral-500'}`}>
+            <div className={`text-[11px] mt-1 ${m.propio ? 'text-sobre-oscuro-tenue' : 'text-texto-tenue'}`}>
               {new Date(m.fecha).toLocaleString('es-VE')}
               {m.propio && m.autor ? ` · ${m.autor}` : ''}
               {m.propio && m.moderacion && m.moderacion !== 'clean' ? ` · ${m.moderacion}` : ''}
@@ -665,7 +665,7 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
                   justo antes va como «mensaje»; con un solo producto en la venta, lo aprendido puede quedar en esa publicación. */}
               {corregirIA && !soloLectura && m.propio && m.autor?.startsWith('Respondió la IA') && <>
                 {' · '}
-                <CorregirIA tipo="mensajes" className="text-amber-300 hover:text-amber-200"
+                <CorregirIA tipo="mensajes" className="text-sobre-oscuro-atencion hover:text-sobre-oscuro-atencion-claro"
                   itemId={items?.length === 1 ? items[0].id : null} producto={items?.length === 1 ? items[0].titulo : c.productos}
                   texto={compradorAntes(mensajes, i)} ia={m.texto} />
               </>}
@@ -676,15 +676,15 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
         <div ref={fin} />
       </div>
       {soloLectura ? (
-        <p className="border-t border-neutral-100 px-4 py-2.5 text-xs text-neutral-400">Para responder desde aquí hace falta el permiso de Mensajes.</p>
-      ) : <footer className="border-t border-neutral-100 p-3 space-y-2">
+        <p className="border-t border-linea-suave px-4 py-2.5 text-xs text-texto-apagado">Para responder desde aquí hace falta el permiso de Mensajes.</p>
+      ) : <footer className="border-t border-linea-suave p-3 space-y-2">
         {ultimoEsComprador && !texto.trim() && dePrueba && (
-          <div className="flex items-start gap-2 rounded-lg bg-sky-50 px-3 py-2 text-xs ring-1 ring-inset ring-sky-200">
+          <div className="flex items-start gap-2 rounded-lg bg-info-fondo px-3 py-2 text-xs ring-1 ring-inset ring-info-linea">
             <div className="min-w-0 flex-1">
-              <p className="text-sky-800">Borrador de la IA (no se mandó) · {dePrueba.decision === 'sola' ? 'saldría sola' : `iría a revisión${dePrueba.motivos?.length ? `: ${dePrueba.motivos.join(' · ')}` : ''}`}</p>
-              <p className="mt-0.5 text-neutral-800">{dePrueba.respuesta}</p>
+              <p className="text-info-texto-medio">Borrador de la IA (no se mandó) · {dePrueba.decision === 'sola' ? 'saldría sola' : `iría a revisión${dePrueba.motivos?.length ? `: ${dePrueba.motivos.join(' · ')}` : ''}`}</p>
+              <p className="mt-0.5 text-texto">{dePrueba.respuesta}</p>
             </div>
-            <button type="button" className="shrink-0 rounded-full px-2.5 py-1 ring-1 ring-inset ring-sky-300 text-sky-800 hover:bg-sky-100"
+            <button type="button" className="shrink-0 rounded-full px-2.5 py-1 ring-1 ring-inset ring-info-linea-media text-info-texto-medio hover:bg-info-fondo-fuerte"
               onClick={() => { setTexto(dePrueba.respuesta); setOrigen({ fuente: 'ia', base: dePrueba.respuesta }); setMeta({ confianza: dePrueba.confianza, falta: dePrueba.falta_dato }) }}>Usar</button>
           </div>
         )}
@@ -695,7 +695,7 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
             cuadro vacío: al elegir una o empezar a escribir, se esconde. */}
         {rapidas.length > 0 && mensajes && !texto.trim() && (
           <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-xs text-neutral-400 shrink-0">Rápidas:</span>
+            <span className="text-xs text-texto-apagado shrink-0">Rápidas:</span>
             <div className="flex gap-1.5 min-w-0 overflow-x-auto [scrollbar-width:none] md:flex-wrap md:overflow-visible">
               {rapidas.map((rp, i) => (
                 <button key={i} type="button" title={rp.texto}
@@ -705,7 +705,7 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
                     const t = rellenarVariables(rp.texto, { nombre: comprador?.nombre ?? c.comprador_nombre, producto: it?.titulo,
                       precio: it ? (it.moneda === 'USD' ? it.precio : it.usd) ?? null : null, tasa }).texto.slice(0, 350)
                     setTexto(t); setOrigen({ fuente: 'rapida', base: t }); setMeta(null) }}
-                  className="shrink-0 whitespace-nowrap max-w-[12rem] truncate text-xs rounded-full px-2.5 py-1 ring-1 ring-inset ring-neutral-300 text-neutral-700 hover:bg-neutral-100">
+                  className="shrink-0 whitespace-nowrap max-w-[12rem] truncate text-xs rounded-full px-2.5 py-1 ring-1 ring-inset ring-linea-control text-texto-medio hover:bg-relleno">
                   {rp.titulo}
                 </button>
               ))}
@@ -717,16 +717,16 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
           onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && texto.trim() && !problemas.length) enviar() }}
           onPaste={pegar}
           placeholder="Escribe la respuesta… (Ctrl+V pega una foto · Ctrl+Enter para enviar)"
-          className="w-full border border-neutral-300 rounded-lg px-3 py-2 text-sm resize-y" />
+          className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm resize-y" />
         {archivos.length > 0 && (
           <div className="flex flex-wrap gap-2">
             {archivos.map((f, i) => <Previa key={i} f={f} onQuitar={() => setArchivos(a => a.filter((_, j) => j !== i))} />)}
           </div>
         )}
-        {rastreo?.cargando && <p className="flex items-center gap-1.5 text-xs text-neutral-500"><IconoPaquete />Consultando la guía en ZOOM…</p>}
+        {rastreo?.cargando && <p className="flex items-center gap-1.5 text-xs text-texto-tenue"><IconoPaquete />Consultando la guía en ZOOM…</p>}
         {rastreo && !rastreo.cargando && (rastreo.aviso || rastreo.textoEspera || rastreo.listo) && (
           <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-2.5 py-1.5 text-xs ${rastreo.aviso
-            ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-lime-200 bg-lime-50 text-lime-900'}`}>
+            ? 'border-atencion-linea bg-atencion-fondo text-atencion-texto-fuerte' : 'border-marca-linea bg-marca-fondo text-marca-texto-fuerte'}`}>
             <IconoPaquete />
             <span className="min-w-0 flex-1">{rastreo.aviso ?? 'Texto del rastreo listo: revísalo y toca Responder.'}</span>
             {rastreo.textoEspera && (
@@ -737,21 +737,21 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
                 }}>Usar texto de espera</button>
             )}
             {rastreo.link && <a href={rastreo.link} target="_blank" rel="noopener noreferrer" className="underline">Ver en ZOOM ↗</a>}
-            <button type="button" onClick={() => setRastreo(null)} className="px-1 text-neutral-400 hover:text-neutral-700" aria-label="Cerrar aviso">✕</button>
+            <button type="button" onClick={() => setRastreo(null)} className="px-1 text-texto-apagado hover:text-texto-medio" aria-label="Cerrar aviso">✕</button>
           </div>
         )}
-        {problemas.length > 0 && <p className="text-xs text-red-600">MercadoLibre lo rechazaría: {problemas.join(' · ')}</p>}
-        {avisosTexto.length > 0 && <p className="text-xs text-amber-700">Ojo: {avisosTexto.join(' · ')}. Puedes publicar igual; al publicar se verifica si quedó.</p>}
+        {problemas.length > 0 && <p className="text-xs text-problema-texto-suave">MercadoLibre lo rechazaría: {problemas.join(' · ')}</p>}
+        {avisosTexto.length > 0 && <p className="text-xs text-atencion-texto">Ojo: {avisosTexto.join(' · ')}. Puedes publicar igual; al publicar se verifica si quedó.</p>}
         {meta && (
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className={`rounded-full px-2 py-0.5 ring-1 ring-inset ${meta.confianza === 'alta' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-              : meta.confianza === 'media' ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-red-50 text-red-700 ring-red-200'}`}>Confianza {meta.confianza}</span>
-            {meta.falta && <span className="text-neutral-600">No encontré: <b>{meta.falta}</b></span>}
-            {dePrueba && origen.fuente === 'ia' && origen.base === dePrueba.respuesta && <span className="rounded-full bg-sky-50 px-2 py-0.5 text-sky-800 ring-1 ring-inset ring-sky-200">
+            <span className={`rounded-full px-2 py-0.5 ring-1 ring-inset ${meta.confianza === 'alta' ? 'bg-bien-fondo text-bien-texto ring-bien-linea'
+              : meta.confianza === 'media' ? 'bg-atencion-fondo text-atencion-texto ring-atencion-linea' : 'bg-problema-fondo text-problema-texto ring-problema-linea'}`}>Confianza {meta.confianza}</span>
+            {meta.falta && <span className="text-texto-suave">No encontré: <b>{meta.falta}</b></span>}
+            {dePrueba && origen.fuente === 'ia' && origen.base === dePrueba.respuesta && <span className="rounded-full bg-info-fondo px-2 py-0.5 text-info-texto-medio ring-1 ring-inset ring-info-linea">
               Borrador de la IA (no se mandó) · {dePrueba.decision === 'sola' ? 'saldría sola' : `iría a revisión${dePrueba.motivos?.length ? `: ${dePrueba.motivos.join(' · ')}` : ''}`}</span>}
           </div>
         )}
-        {error && <p className="text-xs text-red-600 whitespace-pre-line">{error}</p>}
+        {error && <p className="text-xs text-problema-texto-suave whitespace-pre-line">{error}</p>}
         {/* flex-wrap: en celular "Proponer con IA" y "Responder" bajan de línea en vez de ensanchar la página. */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
@@ -765,12 +765,12 @@ Clic = ya lo revisé (sale de Por atender)`} aria-label="Marcar como revisado lo
                 <IconoPaquete />Rastreo<Nuevo clave="rastreo_mensajes" />
               </button>
             )}
-            <span className="text-xs text-neutral-400">{texto.length}/350</span>
+            <span className="text-xs text-texto-apagado">{texto.length}/350</span>
           </div>
           <button type="button" onClick={proponer} disabled={pensando || !mensajes?.length} className="btn-secondary text-sm ml-auto"
             title="La IA lee la conversación, la nota y la venta, y propone una respuesta (no envía nada)">
             {pensando ? 'Pensando…' : texto ? 'Proponer otra' : 'Proponer con IA'}
-            {!pensando && <span className="ml-1.5 text-xs font-normal text-neutral-400">· {CREDITOS_TXT}</span>}
+            {!pensando && <span className="ml-1.5 text-xs font-normal text-texto-apagado">· {CREDITOS_TXT}</span>}
           </button>
           <button onClick={enviar} disabled={enviando || (!texto.trim() && archivos.length === 0) || problemas.length > 0} className="btn-primary text-sm">
             {enviando ? 'Enviando…' : 'Responder'}
@@ -813,23 +813,23 @@ function EditorRapidos({ iniciales, sugeridas, onGuardado }: { iniciales: Mensaj
   }
 
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3">
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 className="font-semibold text-neutral-900">Respuestas rápidas de mensajes</h2>
-          <p className="text-xs text-neutral-500">Salen como botones en cada conversación: un clic pone el texto y lo puedes retocar antes de enviar.</p>
+          <h2 className="font-semibold text-texto-fuerte">Respuestas rápidas de mensajes</h2>
+          <p className="text-xs text-texto-tenue">Salen como botones en cada conversación: un clic pone el texto y lo puedes retocar antes de enviar.</p>
         </div>
         <button onClick={agregar} className="btn-secondary text-sm whitespace-nowrap">+ Agregar</button>
       </div>
       {lista.length === 0 && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm text-blue-900 space-y-2">
+        <div className="rounded-lg border border-enlace-linea bg-enlace-fondo px-3 py-2.5 text-sm text-enlace-texto-fuerte space-y-2">
           <p>Todavía no tienes respuestas rápidas. ¿Empiezas con estos ejemplos? Los puedes cambiar antes de guardar.</p>
-          <ul className="text-xs text-blue-800 list-disc pl-5 space-y-0.5">{sugeridas.map(x => <li key={x.titulo}><b>{x.titulo}:</b> {x.texto}</li>)}</ul>
+          <ul className="text-xs text-enlace-texto-medio list-disc pl-5 space-y-0.5">{sugeridas.map(x => <li key={x.titulo}><b>{x.titulo}:</b> {x.texto}</li>)}</ul>
           <button onClick={() => setLista(sugeridas)} className="btn-primary text-xs px-3 py-1">Usar estos ejemplos</button>
         </div>
       )}
       {lista.length > 0 && (
-        <div className="divide-y divide-neutral-100 border border-neutral-200 rounded-lg">
+        <div className="divide-y divide-linea-suave border border-linea rounded-lg">
           {lista.map((p, i) => {
             const n = p.texto.length
             const abierta = abiertas.has(i)
@@ -837,21 +837,21 @@ function EditorRapidos({ iniciales, sugeridas, onGuardado }: { iniciales: Mensaj
               <div key={i} className="p-3 space-y-2">
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-neutral-900 truncate">{p.titulo || <span className="text-neutral-400">Nueva respuesta</span>}</p>
-                    {!abierta && p.texto && <p className="text-xs text-neutral-500 truncate">{p.texto}</p>}
+                    <p className="text-sm font-medium text-texto-fuerte truncate">{p.titulo || <span className="text-texto-apagado">Nueva respuesta</span>}</p>
+                    {!abierta && p.texto && <p className="text-xs text-texto-tenue truncate">{p.texto}</p>}
                   </div>
                   <BotonEditar abierta={abierta} onClick={() => alternar(i)} />
                 </div>
                 {abierta && (
                   <div className="space-y-2 pt-1">
                     <input value={p.titulo} onChange={e => cambiar(i, { titulo: e.target.value })} placeholder="Nombre corto del botón (ej. Ya salió)" maxLength={25}
-                      className="w-full border border-neutral-300 rounded-lg px-3 py-1.5 text-sm font-medium" />
+                      className="w-full border border-linea-control rounded-lg px-3 py-1.5 text-sm font-medium" />
                     <textarea value={p.texto} onChange={e => cambiar(i, { texto: e.target.value })} rows={6} maxLength={350}
                       placeholder="Texto del mensaje (ej. ¡Hola! Gracias por tu compra, ya estamos preparando tu pedido)"
-                      className="w-full border border-neutral-300 rounded-lg px-3 py-2 text-sm leading-relaxed resize-y" />
+                      className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm leading-relaxed resize-y" />
                     <AyudaVariables conNombre onAgregar={v => cambiar(i, { texto: `${p.texto}${p.texto && !p.texto.endsWith(' ') ? ' ' : ''}${v}` })} />
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`text-[11px] ${n >= 350 ? 'text-red-600 font-medium' : 'text-neutral-400'}`}>{n}/350{n >= 350 ? ' · llegó al límite de MercadoLibre' : ''}</span>
+                      <span className={`text-[11px] ${n >= 350 ? 'text-problema-texto-suave font-medium' : 'text-texto-apagado'}`}>{n}/350{n >= 350 ? ' · llegó al límite de MercadoLibre' : ''}</span>
                       <BotonEliminar nombre={p.titulo} onEliminar={() => eliminar(i)} />
                     </div>
                   </div>
@@ -862,7 +862,7 @@ function EditorRapidos({ iniciales, sugeridas, onGuardado }: { iniciales: Mensaj
         </div>
       )}
       <div className="flex items-center justify-end gap-3">
-        {msg && <span className={`text-xs ${msg.ok ? 'text-emerald-700' : 'text-red-600'}`}>{msg.t}</span>}
+        {msg && <span className={`text-xs ${msg.ok ? 'text-bien-texto' : 'text-problema-texto-suave'}`}>{msg.t}</span>}
         <button onClick={() => guardar()} disabled={guardando} className="btn-primary text-sm">{guardando ? 'Guardando…' : 'Guardar respuestas rápidas'}</button>
       </div>
     </section>
@@ -887,7 +887,7 @@ function ImagenAdjunto({ url, nombre }: { url: string; nombre: string }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img src={intento ? `${url}&r=${intento}` : url} alt={nombre}
       onError={() => { if (intento < 4) setTimeout(() => setIntento(n => n + 1), 3000) }}
-      className="max-h-48 max-w-full rounded-md border border-black/10 bg-white cursor-zoom-in" />
+      className="max-h-48 max-w-full rounded-md border border-velo/10 bg-tarjeta cursor-zoom-in" />
   )
 }
 
@@ -898,10 +898,10 @@ function Previa({ f, onQuitar }: { f: File; onQuitar: () => void }) {
     <div className="relative group">
       {url
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={url} alt={f.name} className="h-16 w-16 object-cover rounded-md border border-neutral-200" />
-        : <div className="h-16 w-28 rounded-md border border-neutral-200 bg-neutral-50 text-[11px] text-neutral-600 p-1.5 break-all overflow-hidden">📄 {f.name}</div>}
+        ? <img src={url} alt={f.name} className="h-16 w-16 object-cover rounded-md border border-linea" />
+        : <div className="h-16 w-28 rounded-md border border-linea bg-suave text-[11px] text-texto-suave p-1.5 break-all overflow-hidden">📄 {f.name}</div>}
       <button type="button" onClick={onQuitar} title="Quitar"
-        className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-neutral-900 text-white text-xs leading-5 text-center">×</button>
+        className="absolute -top-1.5 -right-1.5 h-5 w-5 rounded-full bg-principal text-sobre-principal text-xs leading-5 text-center">×</button>
     </div>
   )
 }
@@ -1008,12 +1008,12 @@ export function NotasVenta({ pack, onCambio, onNotas, directo, onListo }: {
         onChange={e => setEditando({ ...editando, texto: e.target.value.replace(/\s*\n\s*/g, ' ') })}
         onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); if (!guardando && editando.texto.trim()) guardar() } }}
         placeholder="Ej.: el comprador cambia a la talla L · garantía, espera fotos…"
-        className="w-full border border-neutral-300 rounded-lg px-3 py-2 text-sm bg-white resize-y focus:outline-none focus:ring-2 focus:ring-amber-200 focus:border-amber-300" />
+        className="w-full border border-linea-control rounded-lg px-3 py-2 text-sm bg-tarjeta resize-y focus:outline-none focus:ring-2 focus:ring-atencion-linea focus:border-atencion-linea-media" />
       <div className="flex items-center gap-2">
-        <span className="text-[11px] text-neutral-400">{editando.texto.length}/300 · Enter guarda · el comprador no la ve</span>
+        <span className="text-[11px] text-texto-apagado">{editando.texto.length}/300 · Enter guarda · el comprador no la ve</span>
         {/* 12-11 (el dueño): en la ventanita de Pagos ME / Por confirmar no había cómo borrarla. */}
         {(() => { const n = datos?.notas.find(x => x.id === editando.id && x.id !== 'pendiente'); return n && (
-          <button onClick={() => borrar(n)} disabled={guardando} className="ml-auto btn-ghost text-xs px-2.5 py-1 text-red-600 hover:bg-red-50">Borrar</button>) })()}
+          <button onClick={() => borrar(n)} disabled={guardando} className="ml-auto btn-ghost text-xs px-2.5 py-1 !text-problema-texto-suave hover:!bg-problema-fondo">Borrar</button>) })()}
         <button onClick={() => { setEditando(null); onListo?.() }} className={`${datos?.notas.some(x => x.id === editando.id && x.id !== 'pendiente') ? '' : 'ml-auto '}btn-ghost text-xs px-2.5 py-1`}>Cancelar</button>
         <button onClick={guardar} disabled={guardando || !editando.texto.trim()} className="btn-primary text-xs px-3 py-1">
           {guardando ? 'Guardando…' : 'Guardar en ML'}
@@ -1026,52 +1026,52 @@ export function NotasVenta({ pack, onCambio, onNotas, directo, onListo }: {
   if (!datos.notas.length && !editando) return (
     <div className="flex items-center gap-2">
       <button onClick={() => setEditando({ id: null, texto: '' })}
-        className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-neutral-300 px-2.5 py-1 text-xs text-neutral-600 hover:border-amber-400 hover:text-amber-800 hover:bg-amber-50 transition-colors">
+        className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-linea-control px-2.5 py-1 text-xs text-texto-suave hover:border-atencion-linea-fuerte hover:text-atencion-texto-medio hover:bg-atencion-fondo transition-colors">
         <IconoNota /> + Nota
       </button>
-      {datos.error && <span className="text-[11px] text-neutral-400">No se pudieron leer las notas ({datos.error})</span>}
-      {error && <span className="text-xs text-red-600">{error}</span>}
-      {aviso && <span className="text-xs text-amber-800" role="status">{aviso}</span>}
+      {datos.error && <span className="text-[11px] text-texto-apagado">No se pudieron leer las notas ({datos.error})</span>}
+      {error && <span className="text-xs text-problema-texto-suave">{error}</span>}
+      {aviso && <span className="text-xs text-atencion-texto-medio" role="status">{aviso}</span>}
     </div>
   )
 
   // Una sola nota por venta (como en ML, que la deja editar pero no agregar otra), en una línea.
   if (editando) return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2.5 space-y-2">
-      <div className="flex items-center gap-1.5 text-amber-800">
+    <div className="rounded-lg border border-atencion-linea bg-atencion-fondo/70 px-3 py-2.5 space-y-2">
+      <div className="flex items-center gap-1.5 text-atencion-texto-medio">
         <IconoNota />
         <p className="text-[11px] font-semibold uppercase tracking-wide">Nota de la venta</p>
-        <span className="text-[11px] text-amber-700/60">· en MercadoLibre, el comprador no la ve</span>
+        <span className="text-[11px] text-atencion-texto/60">· en MercadoLibre, el comprador no la ve</span>
       </div>
       {editor}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-problema-texto-suave">{error}</p>}
     </div>
   )
   return (
     <div className="space-y-1">
       {datos.notas.map(n => (
         <div key={n.id} title="Nota de la venta en MercadoLibre: el comprador no la ve"
-          className="group flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-2.5 py-1.5">
-          <span className="flex shrink-0 items-center gap-1 text-amber-800">
+          className="group flex items-center gap-2 rounded-lg border border-atencion-linea bg-atencion-fondo/70 px-2.5 py-1.5">
+          <span className="flex shrink-0 items-center gap-1 text-atencion-texto-medio">
             <IconoNota />
             <span className="text-[11px] font-semibold uppercase tracking-wide">Nota</span>
           </span>
-          <p className="min-w-0 flex-1 truncate text-sm text-neutral-800" title={n.texto}>{n.texto}</p>
+          <p className="min-w-0 flex-1 truncate text-sm text-texto" title={n.texto}>{n.texto}</p>
           {datos.pendiente
-            ? <span className="shrink-0 text-[11px] font-medium text-amber-700" title="Ya se mandó a MercadoLibre; en unos segundos se confirma sola">guardando en ML…</span>
+            ? <span className="shrink-0 text-[11px] font-medium text-atencion-texto" title="Ya se mandó a MercadoLibre; en unos segundos se confirma sola">guardando en ML…</span>
             : guardada
-            ? <span className="shrink-0 text-[11px] font-medium text-emerald-700">✓ guardada</span>
-            : <span className="shrink-0 text-[11px] text-neutral-400">{new Date(n.fecha).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' })}</span>}
+            ? <span className="shrink-0 text-[11px] font-medium text-bien-texto">✓ guardada</span>
+            : <span className="shrink-0 text-[11px] text-texto-apagado">{new Date(n.fecha).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' })}</span>}
           {n.id !== 'pendiente' && <span className="flex shrink-0 gap-0.5 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-            <button onClick={() => setEditando({ id: n.id, texto: n.texto })} className="rounded px-1.5 text-[11px] text-neutral-500 hover:bg-amber-100 hover:text-neutral-900">Editar</button>
-            <button onClick={() => borrar(n)} className="rounded px-1.5 text-[11px] text-neutral-400 hover:bg-red-50 hover:text-red-600">Borrar</button>
+            <button onClick={() => setEditando({ id: n.id, texto: n.texto })} className="rounded px-1.5 text-[11px] text-texto-tenue hover:bg-atencion-fondo-fuerte hover:text-texto-fuerte">Editar</button>
+            <button onClick={() => borrar(n)} className="rounded px-1.5 text-[11px] text-texto-apagado hover:bg-problema-fondo hover:text-problema-texto-suave">Borrar</button>
           </span>}
         </div>
       ))}
-      {aviso && <p className="flex items-start gap-1.5 rounded-md bg-amber-50 border border-amber-200 px-2 py-1.5 text-xs text-amber-900" role="status">
+      {aviso && <p className="flex items-start gap-1.5 rounded-md bg-atencion-fondo border border-atencion-linea px-2 py-1.5 text-xs text-atencion-texto-fuerte" role="status">
         <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 mt-px shrink-0" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></svg>
         <span>{aviso}</span></p>}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-problema-texto-suave">{error}</p>}
     </div>
   )
 }
@@ -1099,11 +1099,11 @@ function nombreCorto(nombre: string): string {
 function Comprador({ nick, nombre, grande = false }: { nick: string | null; nombre: string | null; grande?: boolean }) {
   if (!nick && !nombre) return null
   return (
-    <span className={`truncate min-w-0 ${grande ? 'text-neutral-800' : 'text-neutral-600'} ${grande && nombre && nick ? 'cursor-help' : ''}`} title={[nombre, nick].filter(Boolean).join(' · ')}>
+    <span className={`truncate min-w-0 ${grande ? 'text-texto' : 'text-texto-suave'} ${grande && nombre && nick ? 'cursor-help' : ''}`} title={[nombre, nick].filter(Boolean).join(' · ')}>
       {nombre && <span className="font-medium">{grande ? nombreCorto(nombre) : nombre}</span>}
       {/* 29-11 (el dueño): dentro de la conversación el usuario de ML solo al pasar el cursor (corría la línea);
           en la bandeja sigue a la vista. */}
-      {nick && !(grande && nombre) && <span className="text-neutral-400">{nombre ? ' · ' : ''}{nick}</span>}
+      {nick && !(grande && nombre) && <span className="text-texto-apagado">{nombre ? ' · ' : ''}{nick}</span>}
     </span>
   )
 }
@@ -1118,14 +1118,14 @@ function VisorFoto({ url, nombre, onCerrar }: { url: string; nombre: string; onC
     return () => { window.removeEventListener('keydown', tecla); document.body.style.overflow = antes }
   }, [onCerrar])
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4" onClick={onCerrar} role="dialog" aria-label={nombre}>
+    <div className="fixed inset-0 z-50 bg-velo/85 flex items-center justify-center p-4" onClick={onCerrar} role="dialog" aria-label={nombre}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={url} alt={nombre} onClick={e => e.stopPropagation()}
-        className="max-h-[90vh] max-w-[95vw] object-contain rounded-lg shadow-2xl bg-white" />
+        className="max-h-[90vh] max-w-[95vw] object-contain rounded-lg shadow-2xl bg-tarjeta" />
       <button type="button" onClick={onCerrar} title="Cerrar (Esc)"
-        className="absolute top-4 right-4 h-10 w-10 rounded-full bg-white/15 hover:bg-white/30 text-white text-2xl leading-10 text-center">×</button>
+        className="absolute top-4 right-4 h-10 w-10 rounded-full bg-sobre-oscuro/15 hover:bg-sobre-oscuro/30 text-sobre-oscuro text-2xl leading-10 text-center">×</button>
       <a href={url} download={nombre} onClick={e => e.stopPropagation()}
-        className="absolute bottom-4 right-4 text-xs text-white/80 hover:text-white underline underline-offset-2">Descargar</a>
+        className="absolute bottom-4 right-4 text-xs text-sobre-oscuro/80 hover:text-sobre-oscuro underline underline-offset-2">Descargar</a>
     </div>
   )
 }
@@ -1142,7 +1142,7 @@ function RecordatorioVenta({ pack, r, onCambio }: {
     setOcupado(false)
   }
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-600">
+    <div className="flex flex-wrap items-center gap-2 text-xs text-texto-suave">
       <span>Recordatorios de pago: {r.enviados} {r.enviados === 1 ? 'enviado' : 'enviados'}{r.detenido ? ' · detenidos' : ''}</span>
       {r.detenido === 'manual'
         ? <button onClick={() => cambiar(false)} disabled={ocupado} className="btn-secondary text-xs">Volver a recordar</button>

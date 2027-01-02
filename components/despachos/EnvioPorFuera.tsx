@@ -47,9 +47,9 @@ function Elegir({ pack, ambos, adjuntos, onCerrar, onHecho }: {
   return (
     <Ventana titulo="Retiro personal" onCerrar={() => { if (!ocupado) onCerrar() }}>
       <div className="space-y-2 text-sm">
-        <p className="text-neutral-600">Pasa a buscarlo y paga al retirar. La unidad queda apartada y su etiqueta sale en Despachos → Retiros.</p>
-        {a?.motivo && <p className="text-xs text-amber-800">Otra agencia o «Ya pagó» no se pueden aquí: {a.motivo}</p>}
-        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-red-800">{error}</p>}
+        <p className="text-texto-suave">Pasa a buscarlo y paga al retirar. La unidad queda apartada y su etiqueta sale en Despachos → Retiros.</p>
+        {a?.motivo && <p className="text-xs text-atencion-texto-medio">Otra agencia o «Ya pagó» no se pueden aquí: {a.motivo}</p>}
+        {error && <p role="alert" className="rounded-lg bg-problema-fondo px-3 py-2 text-problema-texto-medio">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" onClick={onCerrar} disabled={ocupado} className="btn-secondary text-sm">Cancelar</button>
           <button type="button" onClick={alRetirar} disabled={ocupado} className="btn-primary text-sm">{ocupado ? 'Marcando…' : 'Marcar retiro personal'}</button>
@@ -89,7 +89,7 @@ export function EnvioPorFueraEnCabecera({ pack, adjuntos, onCambio }: { pack: st
       {r.estado === 'espera' && a?.soloEntrega && (
         <button type="button" onClick={() => setYaPago(true)}
           title="El comprador ya pagó: cargar el comprobante (pasa a Pagos ME y su etiqueta al lote de Despachos)"
-          className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-emerald-700 hover:underline underline-offset-2">
+          className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-bien-texto hover:underline underline-offset-2">
           Ya pagó
         </button>
       )}
@@ -102,10 +102,10 @@ export function EnvioPorFueraEnCabecera({ pack, adjuntos, onCambio }: { pack: st
     <>
       <button type="button" onClick={() => setAbierta(true)}
         title="No sale por MercadoEnvíos: otra agencia (MRW, Domesa…) o retiro personal"
-        className="inline-flex h-6 shrink-0 items-center gap-0.5 text-[11px] font-medium text-neutral-600 hover:text-neutral-900 hover:underline underline-offset-2">
+        className="inline-flex h-6 shrink-0 items-center gap-0.5 text-[11px] font-medium text-texto-suave hover:text-texto-fuerte hover:underline underline-offset-2">
         Envío por fuera
         {/* 09-12 (el dueño): la misma flechita de los menús del sistema, para que se note que abre opciones. */}
-        <svg viewBox="0 0 24 24" className="w-3 h-3 text-neutral-400" fill="none" stroke="currentColor" strokeWidth={2.2}
+        <svg viewBox="0 0 24 24" className="w-3 h-3 text-texto-apagado" fill="none" stroke="currentColor" strokeWidth={2.2}
           strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {abierta && <Elegir pack={pack} ambos={ambos} adjuntos={adjuntos} onCerrar={() => setAbierta(false)}
@@ -134,10 +134,10 @@ export function BotonEnvioPorFuera({ pack, onCambio }: { pack: string; onCambio?
     <span className="inline-flex flex-wrap items-center gap-x-2 text-[11px]">
       <button type="button" onClick={abrir} disabled={cargando}
         title="No sale por MercadoEnvíos: otra agencia (MRW, Domesa…) o retiro personal"
-        className="font-medium text-neutral-600 underline-offset-2 hover:text-violet-800 hover:underline">
+        className="font-medium text-texto-suave underline-offset-2 hover:text-especial-texto-medio hover:underline">
         {cargando ? 'Abriendo…' : 'Envío por fuera'}
       </button>
-      {error && <span className="text-red-700">{error}</span>}
+      {error && <span className="text-problema-texto">{error}</span>}
       {ambos && <Elegir pack={pack} ambos={ambos} onCerrar={() => setAmbos(null)} onHecho={() => { setAmbos(null); onCambio?.() }} />}
     </span>
   )

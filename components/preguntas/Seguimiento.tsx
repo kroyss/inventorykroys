@@ -39,11 +39,11 @@ export function ChipsSeguimiento({ datos, valor, onCambio, sinRespuesta }: { dat
     return (
       <button type="button" aria-pressed={activo} title={titulo} onClick={() => { vistoNuevo('seguimiento'); onCambio(f) }}
         className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-colors ${
-          activo ? (alerta ? 'border-amber-500 bg-amber-500 text-white' : 'border-neutral-800 bg-neutral-800 text-white')
-            : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50'}`}>
+          activo ? (alerta ? 'border-atencion-vivo bg-atencion-vivo text-sobre-color' : 'border-foco bg-principal-fuerte text-sobre-principal')
+            : 'border-linea-control bg-tarjeta text-texto-medio hover:bg-suave'}`}>
         {texto}
         {cuenta !== undefined && (
-          <span className={`num rounded-full px-1.5 text-[11px] leading-5 ${activo ? 'bg-white/25' : alerta && cuenta > 0 ? 'bg-amber-100 text-amber-800' : 'bg-neutral-100 text-neutral-600'}`}>{cuenta}</span>
+          <span className={`num rounded-full px-1.5 text-[11px] leading-5 ${activo ? 'bg-tarjeta/25' : alerta && cuenta > 0 ? 'bg-atencion-fondo-fuerte text-atencion-texto-medio' : 'bg-relleno text-texto-suave'}`}>{cuenta}</span>
         )}
       </button>
     )
@@ -81,40 +81,40 @@ export function ListaSeguimiento({ datos, filtro, horas, onHoras, pagina, onPagi
     <div className="space-y-2">
       {/* 12-11 (el dueño): cabecera de 2 líneas como máximo, al lado de los botones; el detalle va en el title.
           «Pagos traídos» solo se avisa cuando FALTA traerlos (si ya se trajeron no hace falta decirlo). */}
-      <div className="flex items-center gap-3 rounded-lg bg-neutral-50 px-3 py-2 text-xs leading-snug text-neutral-600">
+      <div className="flex items-center gap-3 rounded-lg bg-suave px-3 py-2 text-xs leading-snug text-texto-suave">
         <p className="line-clamp-2 min-w-0 flex-1"
           title={filtro === 'atencion'
             ? `Ventas sin pago que llevan más de ${horas} h sin mensajes del comprador ni del equipo. Los recordatorios automáticos no cuentan. Primero la que vence antes.`
             : `Ventas sin guía de MercadoEnvíos ni pago registrado, dentro de tus ${datos?.plazo ?? 3} días de plazo. Primero la que vence antes.`}>
           {filtro === 'atencion'
-            ? <>Sin pago y <b className="font-semibold text-neutral-800">+{horas} h sin mensajes</b> · primero la que vence antes</>
-            : <>Sin pago ni guía, dentro de tus <b className="font-semibold text-neutral-800">{datos?.plazo ?? 3} días</b> · primero la que vence antes</>}
+            ? <>Sin pago y <b className="font-semibold text-texto">+{horas} h sin mensajes</b> · primero la que vence antes</>
+            : <>Sin pago ni guía, dentro de tus <b className="font-semibold text-texto">{datos?.plazo ?? 3} días</b> · primero la que vence antes</>}
           {datos?.senal === 'completa' && !datos.traido && <>
-            {' · '}<Link href="/pagos-me" className="font-medium text-amber-700 underline underline-offset-2">Falta traer los pagos de hoy →</Link>
+            {' · '}<Link href="/pagos-me" className="font-medium text-atencion-texto underline underline-offset-2">Falta traer los pagos de hoy →</Link>
           </>}
         </p>
         {filtro === 'atencion' && (
-          <span className="inline-flex shrink-0 overflow-hidden rounded-full border border-neutral-300 bg-white" role="group" aria-label="Horas sin mensajes">
+          <span className="inline-flex shrink-0 overflow-hidden rounded-full border border-linea-control bg-tarjeta" role="group" aria-label="Horas sin mensajes">
             {([12, 24] as const).map(h => (
               <button key={h} type="button" aria-pressed={horas === h} onClick={() => onHoras(h)}
-                className={`h-7 px-2.5 text-[11px] font-medium ${horas === h ? 'bg-neutral-800 text-white' : 'text-neutral-600 hover:bg-neutral-50'}`}>+{h} h</button>
+                className={`h-7 px-2.5 text-[11px] font-medium ${horas === h ? 'bg-principal-fuerte text-sobre-principal' : 'text-texto-suave hover:bg-suave'}`}>+{h} h</button>
             ))}
           </span>
         )}
       </div>
       {(quitada || errorQ) && (
-        <div role="status" className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${errorQ ? 'bg-red-50 text-red-700' : 'bg-neutral-800 text-white'}`}>
+        <div role="status" className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${errorQ ? 'bg-problema-fondo text-problema-texto' : 'bg-oscuro-medio text-sobre-oscuro'}`}>
           <span className="min-w-0 flex-1 truncate">{errorQ ?? <>Quitaste a <b>{quitada!.nombre}</b> del seguimiento (y de los recordatorios).</>}</span>
           {quitada && !errorQ && (
             <button type="button" disabled={!!quitando} onClick={() => quitar(quitada.packs, quitada.nombre, false)}
-              className="shrink-0 font-semibold text-lime-300 underline-offset-2 hover:underline disabled:opacity-50">Deshacer</button>
+              className="shrink-0 font-semibold text-sobre-oscuro-marca-suave underline-offset-2 hover:underline disabled:opacity-50">Deshacer</button>
           )}
         </div>
       )}
-      <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm divide-y divide-neutral-100">
-        {!lista ? <p className="px-4 py-8 text-center text-sm text-neutral-400">Cargando…</p>
+      <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm divide-y divide-linea-suave">
+        {!lista ? <p className="px-4 py-8 text-center text-sm text-texto-apagado">Cargando…</p>
           : lista.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-neutral-500">
+            <p className="px-4 py-8 text-center text-sm text-texto-tenue">
               {filtro === 'atencion' ? 'Nada pendiente: todas las ventas sin guía tienen mensajes recientes.' : 'Todas tus ventas recientes ya tienen guía o pago. ¡Al día!'}
             </p>
           ) : lista.map(c => {
@@ -126,43 +126,43 @@ export function ListaSeguimiento({ datos, filtro, horas, onHoras, pagina, onPagi
             const nombre = c.comprador_nombre || c.comprador_nick || 'Comprador'
             return (
               // Toda la fila abre la conversación (botón estirado debajo); encima solo son clicables la ✕ y las compras.
-              <div key={c.pack_id} className={`group relative flex gap-3 px-4 py-3 transition-colors ${abiertaAqui ? 'bg-lime-50/70' : 'hover:bg-neutral-50'}`}>
+              <div key={c.pack_id} className={`group relative flex gap-3 px-4 py-3 transition-colors ${abiertaAqui ? 'bg-marca-fondo/70' : 'hover:bg-suave'}`}>
                 <button type="button" onClick={() => onAbrir(c.pack_id)} aria-label={`Abrir la conversación con ${nombre}`}
-                  className="absolute inset-0 z-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lime-500" />
+                  className="absolute inset-0 z-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-marca-vivo" />
                 {c.imagen
                   // eslint-disable-next-line @next/next/no-img-element
-                  ? <img src={c.imagen} alt="" loading="lazy" className="pointer-events-none relative mt-0.5 h-11 w-11 shrink-0 rounded-md border border-neutral-200 bg-white object-contain" />
-                  : <span className="pointer-events-none relative mt-0.5 h-11 w-11 shrink-0 rounded-md bg-neutral-100" />}
+                  ? <img src={c.imagen} alt="" loading="lazy" className="pointer-events-none relative mt-0.5 h-11 w-11 shrink-0 rounded-md border border-linea bg-foto object-contain" />
+                  : <span className="pointer-events-none relative mt-0.5 h-11 w-11 shrink-0 rounded-md bg-relleno" />}
                 <div className="pointer-events-none relative min-w-0 flex-1 space-y-1">
-                  <div className="flex items-center gap-2 pr-7 text-xs text-neutral-500">
-                    <span className="rounded-full bg-neutral-100 px-2 py-0.5 font-semibold text-neutral-700">{c.cuenta}</span>
+                  <div className="flex items-center gap-2 pr-7 text-xs text-texto-tenue">
+                    <span className="rounded-full bg-relleno px-2 py-0.5 font-semibold text-texto-medio">{c.cuenta}</span>
                     <span className="truncate">{nombre}</span>
-                    {c.sin_leer > 0 && <span className="num rounded-full bg-red-500 px-1.5 py-0.5 text-[11px] font-semibold text-white">{c.sin_leer}</span>}
-                    <span className={`ml-auto shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${c.nunca_escribio ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-800'}`}>
+                    {c.sin_leer > 0 && <span className="num rounded-full bg-problema-vivo px-1.5 py-0.5 text-[11px] font-semibold text-sobre-color">{c.sin_leer}</span>}
+                    <span className={`ml-auto shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${c.nunca_escribio ? 'bg-info-fondo text-info-texto' : 'bg-atencion-fondo text-atencion-texto-medio'}`}>
                       {c.nunca_escribio ? 'Nunca escribió' : 'Escribió y no pagó'}
                     </span>
                   </div>
-                  <p className="truncate text-sm font-medium text-neutral-900">{c.productos ?? `Venta ${c.pack_id}`}</p>
+                  <p className="truncate text-sm font-medium text-texto-fuerte">{c.productos ?? `Venta ${c.pack_id}`}</p>
                   {c.ultimo_texto && (
-                    <p className="truncate text-sm text-neutral-500">
-                      {c.ultimo_de_comprador === false && <span className="text-neutral-400">Tú: </span>}{c.ultimo_texto}
+                    <p className="truncate text-sm text-texto-tenue">
+                      {c.ultimo_de_comprador === false && <span className="text-texto-apagado">Tú: </span>}{c.ultimo_texto}
                     </p>
                   )}
-                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-neutral-500">
-                    <span className={`whitespace-nowrap rounded-full px-2 py-0.5 font-semibold ${quedan < 12 ? 'bg-red-50 text-red-700' : 'bg-neutral-100 text-neutral-800'}`}>🕒 {venceEn(c.vence_at)}</span>
-                    <span className={`whitespace-nowrap rounded-full px-2 py-0.5 font-medium ${c.atencion ? 'bg-amber-50 text-amber-800' : 'text-neutral-600'}`}>
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-texto-tenue">
+                    <span className={`whitespace-nowrap rounded-full px-2 py-0.5 font-semibold ${quedan < 12 ? 'bg-problema-fondo text-problema-texto' : 'bg-relleno text-texto'}`}>🕒 {venceEn(c.vence_at)}</span>
+                    <span className={`whitespace-nowrap rounded-full px-2 py-0.5 font-medium ${c.atencion ? 'bg-atencion-fondo text-atencion-texto-medio' : 'text-texto-suave'}`}>
                       {c.sin_mensajes ? `Sin mensajes desde la compra (${tiempo(sinMsg)})` : `Sin mensajes hace ${tiempo(sinMsg)}`}
                     </span>
                     <span className="whitespace-nowrap">Día {Math.min(c.dia, plazo)} de {plazo}{c.recordatorios > 0 && ` · ${c.recordatorios} recordatorio${c.recordatorios > 1 ? 's' : ''}`}</span>
                     {packs.length > 1 && (
                       // Mismo comprador, varias compras sin pagar: una fila; cada compra se abre con su número.
                       <span className="pointer-events-auto inline-flex items-center gap-1 whitespace-nowrap" role="group" aria-label={`${packs.length} compras sin pagar`}>
-                        <span className="font-medium text-neutral-700">· {packs.length} compras</span>
-                        <span className="inline-flex overflow-hidden rounded-full border border-neutral-300 bg-white">
+                        <span className="font-medium text-texto-medio">· {packs.length} compras</span>
+                        <span className="inline-flex overflow-hidden rounded-full border border-linea-control bg-tarjeta">
                           {packs.map((p, i) => (
                             <button key={p} type="button" onClick={() => onAbrir(p)} aria-pressed={abierta === p}
                               title={`Abrir la compra ${i + 1}`} aria-label={`Abrir la compra ${i + 1}`}
-                              className={`num h-5 min-w-5 px-1.5 text-[11px] font-semibold leading-5 transition-colors ${i ? 'border-l border-neutral-200' : ''} ${abierta === p ? 'bg-neutral-800 text-white' : 'text-neutral-600 hover:bg-neutral-100'}`}>
+                              className={`num h-5 min-w-5 px-1.5 text-[11px] font-semibold leading-5 transition-colors ${i ? 'border-l border-linea' : ''} ${abierta === p ? 'bg-principal-fuerte text-sobre-principal' : 'text-texto-suave hover:bg-relleno'}`}>
                               {i + 1}
                             </button>
                           ))}
@@ -175,9 +175,9 @@ export function ListaSeguimiento({ datos, filtro, horas, onHoras, pagina, onPagi
                   onClick={() => quitar(packs, nombre, true)}
                   title={`Quitar de la lista definitivamente${packs.length > 1 ? ` (las ${packs.length} compras)` : ''}: ya pagó, no va a pagar o no la sigues. Tampoco se le mandan más recordatorios.`}
                   aria-label={`Quitar a ${nombre} de la lista`}
-                  className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full text-neutral-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400 disabled:opacity-40">
+                  className="absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center rounded-full text-texto-apagado transition-colors hover:bg-problema-fondo hover:text-problema-texto-suave focus-visible:outline focus-visible:outline-2 focus-visible:outline-problema-linea-fuerte disabled:opacity-40">
                   {quitando === packs[0]
-                    ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
+                    ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-linea-control border-t-linea-oscura" />
                     : <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>}
                 </button>
               </div>

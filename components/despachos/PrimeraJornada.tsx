@@ -35,7 +35,7 @@ export default function PrimeraJornada({ onCambio, inicial = null }: { onCambio:
     cargar()
   }
   return (
-    <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 space-y-2">
+    <div className="rounded-xl border border-info-linea bg-info-fondo p-4 text-sm text-info-texto-fuerte space-y-2">
       <p className="font-medium">Es tu primer día en Despachos: llegaron también {viejas.length} guía(s) de días anteriores</p>
       <p className="text-xs">Si algunas ya las enviaste por tu cuenta antes de usar el sistema, márcalas aquí: salen de esta jornada y del manifiesto, y la venta <b>no</b> se cancela. No uses «No se enviará» para esas: esa opción es para ventas que no se concretaron.</p>
       {!abierto ? (
@@ -46,7 +46,7 @@ export default function PrimeraJornada({ onCambio, inicial = null }: { onCambio:
             <button type="button" onClick={() => setMarcadas(new Set(viejas.map(e => e.id)))} className="btn-secondary text-xs">Marcar las de días anteriores ({viejas.length})</button>
             <button type="button" onClick={() => setMarcadas(new Set())} className="btn-secondary text-xs">Desmarcar todas</button>
           </div>
-          <ul className="max-h-80 overflow-auto divide-y divide-sky-100 rounded-lg border border-sky-200 bg-white text-xs text-neutral-800">
+          <ul className="max-h-80 overflow-auto divide-y divide-info-linea-suave rounded-lg border border-info-linea bg-tarjeta text-xs text-texto">
             {d.envios.map(e => (
               <li key={e.id}>
                 <label className="flex cursor-pointer items-start gap-2 px-3 py-2">
@@ -54,19 +54,19 @@ export default function PrimeraJornada({ onCambio, inicial = null }: { onCambio:
                   <span className="min-w-0">
                     <span className="font-medium">Compra {dm(e.compra)}{e.compra === d.hoy ? ' (hoy)' : ''}</span>
                     {' · '}{e.destinatario ?? 'sin nombre'} · {e.carrier} {e.guia ?? ''} · venta {e.venta ?? '—'}
-                    {e.productos && <span className="block truncate text-neutral-500">📦 {e.productos}</span>}
+                    {e.productos && <span className="block truncate text-texto-tenue">📦 {e.productos}</span>}
                   </span>
                 </label>
               </li>
             ))}
           </ul>
-          {error && <p className="text-xs text-red-700">{error}</p>}
+          {error && <p className="text-xs text-problema-texto">{error}</p>}
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={ocupado || !marcadas.size} onClick={sacar} className="btn-primary text-xs disabled:opacity-50">
               Ya las envié: sacar {marcadas.size || ''} de la jornada</button>
             <button type="button" onClick={() => setAbierto(false)} className="btn-secondary text-xs">Cerrar</button>
           </div>
-          <p className="text-[11px] text-sky-800">Si ya imprimiste el PDF, las etiquetas de esas guías simplemente no se usan.</p>
+          <p className="text-[11px] text-info-texto-medio">Si ya imprimiste el PDF, las etiquetas de esas guías simplemente no se usan.</p>
         </div>
       )}
     </div>

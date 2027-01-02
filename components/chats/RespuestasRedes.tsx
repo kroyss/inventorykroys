@@ -41,16 +41,16 @@ export default function RespuestasRedes({ lista, editable, filtro, textoActual, 
     setGuardando(false)
     if (ok) { setEditando(null); setBorrar(null) }
   }
-  const chico = 'min-h-9 rounded-lg px-2.5 text-xs text-neutral-600 hover:bg-neutral-100'
+  const chico = 'min-h-9 rounded-lg px-2.5 text-xs text-texto-suave hover:bg-relleno'
 
   return (
-    <div ref={caja} className="mb-2 rounded-xl border border-neutral-200 bg-white shadow-sm" role="group" aria-label="Respuestas rápidas">
-      <div className="flex items-center justify-between gap-2 border-b border-neutral-100 py-1 pl-3 pr-1">
-        <p className="text-xs font-medium text-neutral-700">{editando ? (editando.id ? 'Editar respuesta rápida' : 'Nueva respuesta rápida') : 'Respuestas rápidas'}</p>
+    <div ref={caja} className="mb-2 rounded-xl border border-linea bg-tarjeta shadow-sm" role="group" aria-label="Respuestas rápidas">
+      <div className="flex items-center justify-between gap-2 border-b border-linea-suave py-1 pl-3 pr-1">
+        <p className="text-xs font-medium text-texto-medio">{editando ? (editando.id ? 'Editar respuesta rápida' : 'Nueva respuesta rápida') : 'Respuestas rápidas'}</p>
         <div className="flex items-center">
-          {editable && !editando && <button type="button" data-uso="redes_respuesta_nueva" className={`${chico} font-medium text-[#1265cf]`}
+          {editable && !editando && <button type="button" data-uso="redes_respuesta_nueva" className={`${chico} font-medium !text-chat`}
             onClick={() => setEditando({ id: '', titulo: '', texto: textoActual.startsWith('/') ? '' : textoActual })}>+ Nueva</button>}
-          <button type="button" onClick={onCerrar} aria-label="Cerrar respuestas rápidas" className="h-9 w-9 rounded-lg text-neutral-500 hover:bg-neutral-100">✕</button>
+          <button type="button" onClick={onCerrar} aria-label="Cerrar respuestas rápidas" className="h-9 w-9 rounded-lg text-texto-tenue hover:bg-relleno">✕</button>
         </div>
       </div>
       {editando ? (
@@ -60,9 +60,9 @@ export default function RespuestasRedes({ lista, editable, filtro, textoActual, 
           guardar(editando.id ? lista.map(x => x.id === r.id ? r : x) : [...lista, r])
         }}>
           <input value={editando.titulo} onChange={e => setEditando({ ...editando, titulo: e.target.value })} maxLength={40} required autoFocus
-            aria-label="Nombre corto" placeholder="Nombre corto" className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base sm:text-sm" />
+            aria-label="Nombre corto" placeholder="Nombre corto" className="w-full rounded-lg border border-linea-control px-3 py-2 text-base sm:text-sm" />
           <textarea value={editando.texto} onChange={e => setEditando({ ...editando, texto: e.target.value })} maxLength={2000} required rows={3}
-            aria-label="Texto de la respuesta" placeholder="Texto de la respuesta" className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base sm:text-sm" />
+            aria-label="Texto de la respuesta" placeholder="Texto de la respuesta" className="w-full rounded-lg border border-linea-control px-3 py-2 text-base sm:text-sm" />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button type="button" className={chico} onClick={() => setEditando({ ...editando, texto: `${editando.texto}${editando.texto && !/\s$/.test(editando.texto) ? ' ' : ''}{nombre}` })}>
               + Nombre del cliente</button>
@@ -73,20 +73,20 @@ export default function RespuestasRedes({ lista, editable, filtro, textoActual, 
           </div>
         </form>
       ) : visibles.length === 0 ? (
-        <p className="px-3 py-3 text-sm text-neutral-500">
+        <p className="px-3 py-3 text-sm text-texto-tenue">
           {lista.length ? 'Ninguna coincide con lo que escribiste.' : editable ? 'Guarda aquí lo que respondes seguido (precio, horario, cómo pagar) y úsalo con un toque.'
             : 'Todavía no hay respuestas rápidas. Las crea un administrador.'}
         </p>
       ) : (
-        <ul className="max-h-52 divide-y divide-neutral-100 overflow-y-auto">
+        <ul className="max-h-52 divide-y divide-linea-suave overflow-y-auto">
           {visibles.map(r => (
             <li key={r.id} className="flex items-center gap-1 pr-1">
-              <button type="button" onClick={() => onUsar(r)} data-uso="redes_respuesta_usar" className="min-w-0 flex-1 px-3 py-2 text-left hover:bg-neutral-50">
-                <span className="block text-sm font-medium text-neutral-900">{r.titulo}</span>
-                <span className="block truncate text-xs text-neutral-500">{r.texto}</span>
+              <button type="button" onClick={() => onUsar(r)} data-uso="redes_respuesta_usar" className="min-w-0 flex-1 px-3 py-2 text-left hover:bg-suave">
+                <span className="block text-sm font-medium text-texto-fuerte">{r.titulo}</span>
+                <span className="block truncate text-xs text-texto-tenue">{r.texto}</span>
               </button>
               {editable && (borrar === r.id ? <>
-                <button type="button" disabled={guardando} onClick={() => guardar(lista.filter(x => x.id !== r.id))} className="min-h-9 rounded-lg bg-red-600 px-2.5 text-xs font-medium text-white">Eliminar</button>
+                <button type="button" disabled={guardando} onClick={() => guardar(lista.filter(x => x.id !== r.id))} className="min-h-9 rounded-lg bg-problema-solido px-2.5 text-xs font-medium text-sobre-color">Eliminar</button>
                 <button type="button" onClick={() => setBorrar(null)} className={chico}>No</button>
               </> : <>
                 <button type="button" onClick={() => setEditando(r)} aria-label={`Editar ${r.titulo}`} className={chico}>Editar</button>

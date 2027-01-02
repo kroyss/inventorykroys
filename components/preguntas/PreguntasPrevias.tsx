@@ -23,22 +23,22 @@ export function PreguntasPrevias({ n, lista, cargar, etiqueta = 'Preguntó antes
     <span className="contents">
       <button type="button" onClick={alternar} title="Preguntas anteriores de este comprador"
         className={destacado
-          ? 'whitespace-nowrap rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-800 ring-1 ring-inset ring-sky-200 hover:bg-sky-100'
-          : 'text-xs text-sky-700 hover:underline underline-offset-2 whitespace-nowrap'}>
+          ? 'whitespace-nowrap rounded-full bg-info-fondo px-2.5 py-0.5 text-xs font-medium text-info-texto-medio ring-1 ring-inset ring-info-linea hover:bg-info-fondo-fuerte'
+          : 'text-xs text-info-texto hover:underline underline-offset-2 whitespace-nowrap'}>
         ↺ {etiqueta} ({n}) {abierto ? '▴' : '▾'}
       </button>
       {abierto && (
-        <div className="basis-full w-full mt-1 max-h-48 overflow-y-auto rounded-lg border border-neutral-200 bg-neutral-50/70 divide-y divide-neutral-200/70 text-xs">
-          {!datos ? <p className="px-3 py-2 text-neutral-400">Cargando…</p> : datos.map(q => (
+        <div className="basis-full w-full mt-1 max-h-48 overflow-y-auto rounded-lg border border-linea bg-suave/70 divide-y divide-linea/70 text-xs">
+          {!datos ? <p className="px-3 py-2 text-texto-apagado">Cargando…</p> : datos.map(q => (
             <div key={q.id} className="px-3 py-1.5 space-y-0.5">
-              <div className="flex items-baseline gap-2 text-neutral-400">
+              <div className="flex items-baseline gap-2 text-texto-apagado">
                 <span className="num">{fecha(q.fecha)}</span>
                 {q.item_titulo && (q.item_permalink
                   ? <a href={q.item_permalink} target="_blank" rel="noreferrer" className="truncate hover:underline underline-offset-2">{q.item_titulo} ↗</a>
                   : <span className="truncate">{q.item_titulo}</span>)}
               </div>
-              <p className="text-neutral-800">{q.texto}</p>
-              {q.respuesta && <p className="text-neutral-500">↳ {q.respuesta}</p>}
+              <p className="text-texto">{q.texto}</p>
+              {q.respuesta && <p className="text-texto-tenue">↳ {q.respuesta}</p>}
             </div>
           ))}
         </div>

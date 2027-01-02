@@ -62,22 +62,22 @@ const sugeridaDe = (o: Orden): Tipo => o.cal_recibida_concretada === true ? 'con
 
 /** "Te calificó: Concretada · Positiva — 'comentario'" (verde / gris / rojo según la calificación). */
 function LoQueDijo({ o, leyendo }: { o: Orden; leyendo: boolean }) {
-  if (leyendo) return <div className="text-xs text-neutral-400">Te calificó · leyendo…</div>
+  if (leyendo) return <div className="text-xs text-texto-apagado">Te calificó · leyendo…</div>
   const r = o.cal_recibida
   // 24-10: ML no deja ver la calificación, pero ya dijo que el comprador tiene el producto (rechazó la no concretada).
   if ((!r || !RATING[r]) && o.cal_recibida_concretada === true) return (
-    <div className="mt-0.5 max-w-[18rem] rounded bg-amber-50 px-1.5 py-1 text-xs leading-snug text-amber-900 ring-1 ring-inset ring-amber-200">
+    <div className="mt-0.5 max-w-[18rem] rounded bg-atencion-fondo px-1.5 py-1 text-xs leading-snug text-atencion-texto-fuerte ring-1 ring-inset ring-atencion-linea">
       El comprador le dijo a ML que <b>ya tiene el producto</b>: solo se puede calificar <b>concretada</b>. Si no es así, háblale por mensaje.
     </div>
   )
-  if (!r || !RATING[r]) return <div className="text-xs text-neutral-400">Ya te calificó · ML muestra qué dijo cuando tú califiques</div>
-  const color = r === 'positive' ? 'text-emerald-700' : r === 'negative' ? 'text-red-700' : 'text-neutral-600'
+  if (!r || !RATING[r]) return <div className="text-xs text-texto-apagado">Ya te calificó · ML muestra qué dijo cuando tú califiques</div>
+  const color = r === 'positive' ? 'text-bien-texto' : r === 'negative' ? 'text-problema-texto' : 'text-texto-suave'
   const conc = o.cal_recibida_concretada === true ? 'Concretada' : o.cal_recibida_concretada === false ? 'No concretada' : null
   return (
     <div className="mt-0.5 max-w-[18rem] text-xs leading-snug">
-      <span className="text-neutral-500">Te calificó: </span>
+      <span className="text-texto-tenue">Te calificó: </span>
       <b className={color}>{conc ? `${conc} · ` : ''}{RATING[r][0].toUpperCase() + RATING[r].slice(1)}</b>
-      {o.cal_recibida_msg && <span className="text-neutral-500" title={o.cal_recibida_msg}> — “{o.cal_recibida_msg.length > 90 ? o.cal_recibida_msg.slice(0, 90) + "…" : o.cal_recibida_msg}”</span>}
+      {o.cal_recibida_msg && <span className="text-texto-tenue" title={o.cal_recibida_msg}> — “{o.cal_recibida_msg.length > 90 ? o.cal_recibida_msg.slice(0, 90) + "…" : o.cal_recibida_msg}”</span>}
     </div>
   )
 }
@@ -189,22 +189,22 @@ export default function CalificacionesClient({ isAdmin, despachaVE = false, inic
       <PageHeader title={<span className="inline-flex items-center gap-2">Calificaciones<BotonInfo abierto={verInfo} onClick={() => setVerInfo(v => !v)} /></span>}
         subtitle="Ventas de MercadoLibre sin calificar, cruzadas con el sistema"
         actions={<>
-          {sinc && <span className="text-xs text-neutral-400 whitespace-nowrap">actualizadas {new Date(sinc).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit' })}</span>}
+          {sinc && <span className="text-xs text-texto-apagado whitespace-nowrap">actualizadas {new Date(sinc).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit' })}</span>}
         </>} />
       {verInfo && datos && (
         <PanelInfo>
-          <li><b className="font-medium text-neutral-800">Concretada</b>: {datos.desdeML ? 'su guía salió en Despachos' : 'está en el sistema (procesada o facturada)'}
+          <li><b className="font-medium text-texto">Concretada</b>: {datos.desdeML ? 'su guía salió en Despachos' : 'está en el sistema (procesada o facturada)'}
             {datos.conReportador ? <>{datos.desdeML ? ' y ya la reportaste' : ' y, si lleva guía, ya la reportaste'} (Reportador); la espera cuenta desde el reporte</> : ''}.</li>
-          <li><b className="font-medium text-neutral-800">No concretada</b>: {datos.desdeML ? 'cancelada en MercadoLibre, o ' : ''}sin {datos.desdeML ? 'guía' : 'cargar'} después de {datos.plantillas.noConcretada.dias} días.</li>
-          <li><b className="font-medium text-neutral-800">Revisar</b>: el sistema no puede saberlo{datos.conReportador ? ` (la guía se imprimió pero a los ${datos.topeDias ?? 10} días no se reportó)` : ''}{datos.pagosME ? ', o no buscaste los pagos (Traer pagos y guías) después de la venta' : ''}: decides tú. Puedes cambiar cada una antes de calificar.</li>
-          {datos.plantillas.esperaDias ? <li><b className="font-medium text-neutral-800">Próximas</b>: ya se sabe cómo calificarlas, pero están en tu espera de {datos.plantillas.esperaDias} día{datos.plantillas.esperaDias === 1 ? '' : 's'}{datos.conReportador ? ' desde que se reportó la guía' : ' desde la compra'}. No tienes que hacer nada; si ya lo recibió, «Calificar ya».</li> : null}
-          <li><b className="font-medium text-neutral-800">No concretada · sin problema</b>: no se concretó pero el comprador no hizo nada malo (compra duplicada, anulada de acuerdo). Solo a mano. Si es la misma compra repetida el mismo día, se sugiere sola. También puedes calificar una venta desde Mensajes.</li>
-          {(datos.plantillas.auto || datos.plantillas.autoNoConcretada) && <li><b className="font-medium text-neutral-800">Automática</b>:{' '}
+          <li><b className="font-medium text-texto">No concretada</b>: {datos.desdeML ? 'cancelada en MercadoLibre, o ' : ''}sin {datos.desdeML ? 'guía' : 'cargar'} después de {datos.plantillas.noConcretada.dias} días.</li>
+          <li><b className="font-medium text-texto">Revisar</b>: el sistema no puede saberlo{datos.conReportador ? ` (la guía se imprimió pero a los ${datos.topeDias ?? 10} días no se reportó)` : ''}{datos.pagosME ? ', o no buscaste los pagos (Traer pagos y guías) después de la venta' : ''}: decides tú. Puedes cambiar cada una antes de calificar.</li>
+          {datos.plantillas.esperaDias ? <li><b className="font-medium text-texto">Próximas</b>: ya se sabe cómo calificarlas, pero están en tu espera de {datos.plantillas.esperaDias} día{datos.plantillas.esperaDias === 1 ? '' : 's'}{datos.conReportador ? ' desde que se reportó la guía' : ' desde la compra'}. No tienes que hacer nada; si ya lo recibió, «Calificar ya».</li> : null}
+          <li><b className="font-medium text-texto">No concretada · sin problema</b>: no se concretó pero el comprador no hizo nada malo (compra duplicada, anulada de acuerdo). Solo a mano. Si es la misma compra repetida el mismo día, se sugiere sola. También puedes calificar una venta desde Mensajes.</li>
+          {(datos.plantillas.auto || datos.plantillas.autoNoConcretada) && <li><b className="font-medium text-texto">Automática</b>:{' '}
             {datos.plantillas.auto ? <>todos los días desde las {horaTxt(datos.plantillas.hora)} se califican solas las concretadas</> : <>las concretadas las calificas tú</>}
             {datos.plantillas.autoNoConcretada ? <>, y el día {DIA_AUTO_NO_CONCRETADA} desde las {horaTxt(datos.plantillas.horaNc)} las no concretadas que se te pasaron.</> : <>; las no concretadas esperan que las revises.</>}</li>}
         </PanelInfo>
       )}
-      {aviso && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-lg text-sm">{aviso}</div>}
+      {aviso && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2.5 rounded-lg text-sm">{aviso}</div>}
       {ya && datos && <CalificarVenta ventas={[ya]} plantillas={datos.plantillas} comprador={ya.comprador} verEnCalificaciones={false}
         onCerrar={() => setYa(null)} onListo={() => { cargar() }} />}
 
@@ -221,22 +221,22 @@ export default function CalificacionesClient({ isAdmin, despachaVE = false, inic
         onGuardado={pl => setDatos(d => d && { ...d, plantillas: pl })} /> : (
         <>
           {(datos.plantillas.auto || datos.plantillas.autoNoConcretada) && vista === 'listas' && (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs text-emerald-900"
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-bien-linea bg-bien-fondo px-3 py-1.5 text-xs text-bien-texto-fuerte"
               title="Cómo funciona: toca la ⓘ junto al título">
               <b>✓ Calificación automática activa</b>
               <span>· {datos.plantillas.auto ? `concretadas cada día ${horaTxt(datos.plantillas.hora)}` : 'concretadas: tú'}
                 {datos.plantillas.autoNoConcretada ? ` · no concretadas el día ${DIA_AUTO_NO_CONCRETADA}` : ''}</span>
               {datos.plantillas.auto && datos.autoUltimo?.estado === 'listo' && (
-                <span className="text-emerald-800">· última {new Date(datos.autoUltimo.at ?? datos.autoUltimo.fecha).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit' })}: {datos.autoUltimo.calificadas ?? 0} calificadas
+                <span className="text-bien-texto-medio">· última {new Date(datos.autoUltimo.at ?? datos.autoUltimo.fecha).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit' })}: {datos.autoUltimo.calificadas ?? 0} calificadas
                   {datos.autoUltimo.quitadas ? ` · ${datos.autoUltimo.quitadas} que ML ya no permitía` : ''}
-                  {datos.autoUltimo.errores ? <span className="text-amber-800"> · {datos.autoUltimo.errores} con error (quedan en la lista)</span> : ''}</span>
+                  {datos.autoUltimo.errores ? <span className="text-atencion-texto-medio"> · {datos.autoUltimo.errores} con error (quedan en la lista)</span> : ''}</span>
               )}
             </div>
           )}
           {/* Sin Despachos el sistema no puede saber qué se concretó (2026-10-15): se dice claro y las ventas
               pasan a "Revisar" (antes salían como no concretadas y se podía calificar mal a compradores reales). */}
           {datos.desdeML && datos.usaDespachos === false && vista !== 'proximas' && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+            <div className="rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2.5 text-sm text-atencion-texto-fuerte">
               <b>No estás despachando con Despachos</b>, así que el sistema no puede saber qué ventas se concretaron.
               Para que te sugiera bien y pueda <b>calificar solo</b>, imprime las guías en <b>Despachos</b> y repórtalas con <b>Reportador</b>.
               Mientras tanto, tus ventas quedan para <b>Revisar</b>: decide tú cada una (solo las canceladas en MercadoLibre salen como no concretadas).
@@ -244,19 +244,19 @@ export default function CalificacionesClient({ isAdmin, despachaVE = false, inic
           )}
 
           {vista === 'listas' && datos.ordenes.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 bg-white rounded-xl border border-neutral-200 shadow-sm px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2 bg-tarjeta rounded-xl border border-linea shadow-sm px-4 py-3">
               {(['todas', 'concretada', 'no_concretada', 'revisar', 'calificaron'] as const).filter(f => (f !== 'revisar' || datos.contadores.revisar > 0) && (f !== 'calificaron' || nCalificaron > 0)).map(f => (
                 <button key={f} onClick={() => setFiltro(f)}
-                  className={`px-3 py-1 text-xs font-medium rounded-full border ${filtro === f ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200'}`}>
+                  className={`px-3 py-1 text-xs font-medium rounded-full border ${filtro === f ? 'bg-principal text-sobre-principal border-principal' : 'bg-tarjeta text-texto-suave border-linea'}`}>
                   {f === 'todas' ? `Todas ${datos.contadores.concretadas + datos.contadores.no_concretadas + (datos.contadores.revisar ?? 0)}`
                     : f === 'concretada' ? `Concretadas ${datos.contadores.concretadas}`
                     : f === 'no_concretada' ? `No concretadas ${datos.contadores.no_concretadas}`
                     : f === 'calificaron' ? `Ya te calificaron ${nCalificaron}` : `Revisar ${datos.contadores.revisar}`}
                 </button>
               ))}
-              <span className="ml-auto text-sm text-neutral-600">{aCalificar.length} marcadas</span>
+              <span className="ml-auto text-sm text-texto-suave">{aCalificar.length} marcadas</span>
               {corriendo
-                ? <button onClick={() => { parar.current = true }} className="btn-ghost text-sm text-red-600">Detener</button>
+                ? <button onClick={() => { parar.current = true }} className="btn-ghost text-sm !text-problema-texto-suave">Detener</button>
                 : <button data-uso="calif_calificar" onClick={calificar} disabled={aCalificar.length === 0} className="btn-primary text-sm">Calificar {aCalificar.length}</button>}
             </div>
           )}
@@ -265,35 +265,35 @@ export default function CalificacionesClient({ isAdmin, despachaVE = false, inic
             const calificadas = progreso.hechas - progreso.errores.length - progreso.quitadas.length
             return <>
             {(corriendo || calificadas > 0 || progreso.errores.length > 0 || progreso.quitadas.length === 0) && (
-            <div className={`px-4 py-2.5 rounded-lg text-sm border ${progreso.errores.length ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`}>
+            <div className={`px-4 py-2.5 rounded-lg text-sm border ${progreso.errores.length ? 'bg-atencion-fondo border-atencion-linea text-atencion-texto-fuerte' : 'bg-bien-fondo border-bien-linea text-bien-texto-medio'}`}>
               {corriendo ? `Calificando: ${progreso.hechas} de ${progreso.total}` : `Listo: ${Math.max(0, calificadas)} calificada${calificadas === 1 ? '' : 's'}`}
               {progreso.errores.length > 0 && <> · {progreso.errores.length} con problema
                 <ul className="mt-1 text-xs list-disc pl-5 max-h-32 overflow-y-auto">{progreso.errores.map((e, i) => <li key={i}>{e}</li>)}</ul></>}
             </div>
             )}
             {progreso.quitadas.length > 0 && (
-              <div className="px-4 py-2.5 rounded-lg text-sm border bg-neutral-50 border-neutral-200 text-neutral-700">
+              <div className="px-4 py-2.5 rounded-lg text-sm border bg-suave border-linea text-texto-medio">
                 {progreso.quitadas.length} quitada{progreso.quitadas.length === 1 ? '' : 's'} de la lista: MercadoLibre ya no permitía calificarla{progreso.quitadas.length === 1 ? '' : 's'}. No tienes que hacer nada.
-                <ul className="mt-1 text-xs text-neutral-500 list-disc pl-5 max-h-32 overflow-y-auto">{progreso.quitadas.map((e, i) => <li key={i}>{e}</li>)}</ul>
+                <ul className="mt-1 text-xs text-texto-tenue list-disc pl-5 max-h-32 overflow-y-auto">{progreso.quitadas.map((e, i) => <li key={i}>{e}</li>)}</ul>
               </div>
             )}
             </>
           })()}
 
           {visibles.length === 0 ? (
-            <div className="bg-white rounded-xl border border-neutral-200 shadow-sm">
+            <div className="bg-tarjeta rounded-xl border border-linea shadow-sm">
               <EmptyState message={datos.cuentas.length === 0 ? 'No hay cuentas de MercadoLibre conectadas (Automatiza → Cuentas de MercadoLibre).'
                 : vista === 'listas' ? 'No hay ventas por calificar. Si recién conectaste las cuentas, toca ↻ Actualizar arriba (junto a la campana).' : vista === 'proximas' ? 'Nada en espera.' : 'Nada por definir.'} />
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-x-auto">
+            <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-x-auto">
               <table className="w-full text-sm [&_th]:whitespace-nowrap">
-                <thead className="bg-neutral-50 text-xs text-neutral-500">
-                  <tr className="border-b border-neutral-100">
+                <thead className="bg-suave text-xs text-texto-tenue">
+                  <tr className="border-b border-linea-suave">
                     {vista === 'listas' && (
                       <th className="pl-3 py-2 w-8">
                         <input type="checkbox" checked={todas} onChange={e => marcarTodas(e.target.checked)} disabled={marcables.length === 0}
-                          aria-label="Marcar o desmarcar todas" title="Marcar o desmarcar todas" className="w-4 h-4 accent-neutral-900" />
+                          aria-label="Marcar o desmarcar todas" title="Marcar o desmarcar todas" className="w-4 h-4 accent-principal" />
                       </th>
                     )}
                     <th className="px-3 py-2 text-left">Venta</th>
@@ -306,45 +306,45 @@ export default function CalificacionesClient({ isAdmin, despachaVE = false, inic
                 </thead>
                 <tbody>
                   {visibles.map(o => (
-                    <tr key={o.id} className={`border-b border-neutral-50 align-top ${vista === 'listas' && !elegidas[o.id] ? 'opacity-60' : ''}`}>
+                    <tr key={o.id} className={`border-b border-linea-tenue align-top ${vista === 'listas' && !elegidas[o.id] ? 'opacity-60' : ''}`}>
                       {vista === 'listas' && (
                         <td className="pl-3 py-2">
                           <input type="checkbox" checked={!!elegidas[o.id] && !o.en_espera} disabled={o.en_espera}
                             onChange={e => marcar(o, e.target.checked)} aria-label={`Calificar la venta ${o.id}`}
                             title={o.en_espera ? `En días de espera (${datos.plantillas.esperaDias}): todavía no se califica` : undefined}
-                            className="w-4 h-4 mt-0.5 accent-neutral-900" />
+                            className="w-4 h-4 mt-0.5 accent-principal" />
                         </td>
                       )}
                       <td className="px-3 py-2 whitespace-nowrap">
-                        <div className="font-mono text-xs text-neutral-700">{o.id}</div>
-                        <div className="text-xs text-neutral-400">{o.cuenta} · {new Date(o.fecha).toLocaleDateString('es-VE')}</div>
+                        <div className="font-mono text-xs text-texto-medio">{o.id}</div>
+                        <div className="text-xs text-texto-apagado">{o.cuenta} · {new Date(o.fecha).toLocaleDateString('es-VE')}</div>
                       </td>
-                      <td className="px-3 py-2 text-neutral-700">{o.comprador ?? '—'}
+                      <td className="px-3 py-2 text-texto-medio">{o.comprador ?? '—'}
                         {o.cal_comprador && <LoQueDijo o={o} leyendo={leyendo.has(o.id)} />}
                         {/* Antes de calificar: ¿el comprador escribió? Un chip que abre la conversación sin salir a ML
                             (azul = el último mensaje es del comprador; gris = tuyo; clarito = sin mensajes). */}
                         <div className="mt-1">
                           <LoQueSeHablo numero={o.id} chip
                             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ring-1 ring-inset transition-colors ${
-                              o.chat?.comprador ? 'bg-sky-50 text-sky-800 ring-sky-200 font-medium hover:bg-sky-100'
-                                : o.chat ? 'bg-neutral-50 text-neutral-600 ring-neutral-200 hover:bg-neutral-100'
-                                : 'text-neutral-400 ring-neutral-200 hover:text-neutral-600 hover:bg-neutral-50'}`}
+                              o.chat?.comprador ? 'bg-info-fondo text-info-texto-medio ring-info-linea font-medium hover:bg-info-fondo-fuerte'
+                                : o.chat ? 'bg-suave text-texto-suave ring-linea hover:bg-relleno'
+                                : 'text-texto-apagado ring-linea hover:text-texto-suave hover:bg-suave'}`}
                             etiqueta={<>💬 {o.chat ? <>{o.chat.comprador ? 'Escribió' : 'Mensajes'} · {new Date(o.chat.at).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' })}</> : 'Ver chat'} ›</>} />
                         </div>
                       </td>
-                      <td className="px-3 py-2 text-neutral-700 max-w-[28rem]"><span className="line-clamp-2">{o.productos}</span></td>
+                      <td className="px-3 py-2 text-texto-medio max-w-[28rem]"><span className="line-clamp-2">{o.productos}</span></td>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        {o.sistema_estado === 'REPORTADA' ? <span className="text-xs font-medium text-emerald-700">Guía reportada</span>
-                          : o.sistema_estado === 'POR_FUERA' ? <span className="text-xs font-medium text-emerald-700" title="Marcada en Pagos ME: se despachó sin pasar por el sistema">Despachada por fuera</span>
-                          : o.sistema_estado === 'DESPACHADA' ? <span className={`text-xs font-medium ${datos.conReportador ? 'text-sky-700' : 'text-emerald-700'}`}>Guía impresa</span>
+                        {o.sistema_estado === 'REPORTADA' ? <span className="text-xs font-medium text-bien-texto">Guía reportada</span>
+                          : o.sistema_estado === 'POR_FUERA' ? <span className="text-xs font-medium text-bien-texto" title="Marcada en Pagos ME: se despachó sin pasar por el sistema">Despachada por fuera</span>
+                          : o.sistema_estado === 'DESPACHADA' ? <span className={`text-xs font-medium ${datos.conReportador ? 'text-info-texto' : 'text-bien-texto'}`}>Guía impresa</span>
                           : o.sistema_estado ? <StatusBadge status={o.sistema_estado} label={(despachaVE && ESTADOS_VENTA_VE[o.sistema_estado]) || STATUS_LABELS[o.sistema_estado]} />
-                          : <span className="text-xs text-amber-700">{datos.desdeML ? 'Sin despachar' : 'No cargada'}</span>}
-                        {o.facturada && <div className="text-xs text-emerald-700 mt-0.5">Facturada</div>}
+                          : <span className="text-xs text-atencion-texto">{datos.desdeML ? 'Sin despachar' : 'No cargada'}</span>}
+                        {o.facturada && <div className="text-xs text-bien-texto mt-0.5">Facturada</div>}
                         {/* 11-11: el enlace con la venta LOCAL se hace en Ventas → Por confirmar; aquí solo se muestra. */}
-                        {!datos.desdeML && o.enlazada_local && <div className="text-xs text-emerald-700 mt-0.5">Enlazada a venta LOCAL</div>}
+                        {!datos.desdeML && o.enlazada_local && <div className="text-xs text-bien-texto mt-0.5">Enlazada a venta LOCAL</div>}
                         {/* Con inventario: la guía en Despachos va aparte del estado de la venta. */}
                         {!datos.desdeML && o.guia_impresa && (
-                          <div className={`text-xs mt-0.5 ${o.reportada_at ? 'text-emerald-700' : 'text-sky-700'}`}>{o.reportada_at ? 'Guía reportada' : 'Guía sin reportar'}</div>
+                          <div className={`text-xs mt-0.5 ${o.reportada_at ? 'text-bien-texto' : 'text-info-texto'}`}>{o.reportada_at ? 'Guía reportada' : 'Guía sin reportar'}</div>
                         )}
                         {/* 23-10: ML la da por concretada sola a los 7 días de la compra y cobra la comisión. */}
                         {/* También en "Por definir" (sin cargar todavía): para ver venir las que vencen. */}
@@ -356,19 +356,19 @@ export default function CalificacionesClient({ isAdmin, despachaVE = false, inic
                             : o.con_pago ? 'Pagó · falta la guía'
                             : o.sin_traer ? 'Falta traer pagos (Traer pagos y guías)'
                             : 'Sin pago todavía'
-                          return falta && <div className="mt-0.5 text-xs text-neutral-600">{falta}</div>
+                          return falta && <div className="mt-0.5 text-xs text-texto-suave">{falta}</div>
                         })()}
                         {(o.sugerencia === 'no_concretada' || (o.sugerencia === 'revisar' && o.falta_traer) || (o.sugerencia === 'esperar' && !o.sistema_estado)) && (() => {
                           const q = diasParaConcretarSola(o.fecha)
                           return (
-                            <div className={`mt-0.5 text-xs font-medium ${q <= 1 ? 'text-red-700' : 'text-amber-700'}`}
+                            <div className={`mt-0.5 text-xs font-medium ${q <= 1 ? 'text-problema-texto' : 'text-atencion-texto'}`}
                               title={`MercadoLibre la da por concretada sola a los ${ML_CONCRETA_SOLA_DIAS} días de la compra y cobra la comisión`}>
                               {q === 0 ? '⏰ ML la concreta sola hoy' : q === 1 ? '⏰ ML la concreta sola mañana' : `ML la concreta sola en ${q} días`}
                             </div>
                           )
                         })()}
                         {o.sugerencia === 'revisar' && (
-                          <div className="mt-0.5 text-xs font-medium text-violet-700"
+                          <div className="mt-0.5 text-xs font-medium text-especial-texto"
                             title="El sistema no puede saber si se concretó: decide tú">
                             Revisar · {o.guia_impresa ? `impresa, sin reportar en ${datos.topeDias ?? 10} días`
                               : o.falta_traer ? 'no buscaste los pagos después de esta venta: toca Traer pagos y guías y luego decide'
@@ -379,21 +379,21 @@ export default function CalificacionesClient({ isAdmin, despachaVE = false, inic
                       {vista === 'listas' && (
                         <td className="px-3 py-2">
                           {o.en_espera ? null : <select value={elegidas[o.id] ?? ''} onChange={e => setElegidas(x => ({ ...x, [o.id]: (e.target.value || null) as Tipo | null }))}
-                            className={`border rounded-lg px-2 py-1 text-xs ${elegidas[o.id] === 'concretada' ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                              : elegidas[o.id] === 'no_concretada' ? 'border-amber-300 bg-amber-50 text-amber-900'
-                              : elegidas[o.id] === 'no_concretada_ok' ? 'border-sky-300 bg-sky-50 text-sky-900' : 'border-neutral-300'}`}>
+                            className={`border rounded-lg px-2 py-1 text-xs ${elegidas[o.id] === 'concretada' ? 'border-bien-linea-media bg-bien-fondo text-bien-texto-medio'
+                              : elegidas[o.id] === 'no_concretada' ? 'border-atencion-linea-media bg-atencion-fondo text-atencion-texto-fuerte'
+                              : elegidas[o.id] === 'no_concretada_ok' ? 'border-info-linea-media bg-info-fondo text-info-texto-fuerte' : 'border-linea-control'}`}>
                             {TIPOS.map(t => <option key={t.k} value={t.k}>{etiquetaTipo(datos.plantillas, t.k)}</option>)}
                             <option value="">No calificar ahora</option>
                           </select>}
                           {/* 23-11: misma compra repetida el mismo día (la otra sí se concretó): se sugiere «sin problema». */}
                           {!o.en_espera && o.duplicada_de && (
-                            <p className="mt-1 max-w-[14rem] text-[11px] leading-snug text-sky-800" title={`La otra venta (${o.duplicada_de}) del mismo comprador y producto, ese mismo día, sí se concretó`}>
+                            <p className="mt-1 max-w-[14rem] text-[11px] leading-snug text-info-texto-medio" title={`La otra venta (${o.duplicada_de}) del mismo comprador y producto, ese mismo día, sí se concretó`}>
                               🤝 Posible compra duplicada: la otra (…{o.duplicada_de.slice(-6)}) sí se concretó.
                             </p>
                           )}
                           {/* Lo contrario de lo que dijo el comprador queda "contradictoria" en ML. */}
                           {!o.en_espera && elegidas[o.id] && o.cal_recibida_concretada != null && (elegidas[o.id] === 'concretada') !== o.cal_recibida_concretada && (
-                            <p className="mt-1 max-w-[14rem] text-[11px] leading-snug text-amber-700">
+                            <p className="mt-1 max-w-[14rem] text-[11px] leading-snug text-atencion-texto">
                               El comprador dijo que {o.cal_recibida_concretada ? 'sí' : 'no'} se concretó: si calificas distinto queda contradictoria.
                             </p>
                           )}
@@ -401,13 +401,13 @@ export default function CalificacionesClient({ isAdmin, despachaVE = false, inic
                       )}
                       {vista === 'proximas' && (
                         <td className="px-3 py-2 whitespace-nowrap text-xs">
-                          <span className={`font-medium ${o.sugerencia === 'concretada' ? 'text-emerald-700' : 'text-amber-800'}`}>
+                          <span className={`font-medium ${o.sugerencia === 'concretada' ? 'text-bien-texto' : 'text-atencion-texto-medio'}`}>
                             {o.sugerencia === 'concretada' ? 'Concretada' : o.sugerencia === 'revisar' ? 'Revisar' : 'No concretada'}
                           </span>
-                          <span className="text-neutral-500"> · {o.sugerencia === 'concretada' && datos.plantillas.auto ? 'se califica sola el' : 'pasa a Por calificar el'} {diaMes(o.lista_el)}</span>
+                          <span className="text-texto-tenue"> · {o.sugerencia === 'concretada' && datos.plantillas.auto ? 'se califica sola el' : 'pasa a Por calificar el'} {diaMes(o.lista_el)}</span>
                           {/* 23-11: si el comprador ya lo recibió o retiró, no hay que esperar. */}
                           <div className="mt-1.5">
-                            <button onClick={() => setYa(o)} className="inline-flex items-center rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-800 hover:border-neutral-400 hover:bg-neutral-50">
+                            <button onClick={() => setYa(o)} className="inline-flex items-center rounded-lg border border-linea-control bg-tarjeta px-2.5 py-1 text-xs font-medium text-texto hover:border-linea-fuerte hover:bg-suave">
                               Calificar ya<Nuevo clave="calificar_mensajes" />
                             </button>
                           </div>
@@ -430,14 +430,14 @@ export default function CalificacionesClient({ isAdmin, despachaVE = false, inic
 function BotonTip({ abierto, onClick, etiqueta }: { abierto: boolean; onClick: () => void; etiqueta: string }) {
   return (
     <button type="button" onClick={onClick} aria-expanded={abierto} aria-label={etiqueta} title={etiqueta}
-      className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold leading-none ${abierto ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-500 hover:border-neutral-500 hover:text-neutral-800'}`}>i</button>
+      className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold leading-none ${abierto ? 'border-principal bg-principal text-sobre-principal' : 'border-linea-control text-texto-tenue hover:border-linea-intensa hover:text-texto'}`}>i</button>
   )
 }
 function Interruptor({ on, onCambio, etiqueta }: { on: boolean; onCambio: (v: boolean) => void; etiqueta: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={etiqueta} onClick={() => onCambio(!on)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 ${on ? 'bg-emerald-500' : 'bg-neutral-300'}`}>
-      <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-linea-fuerte ${on ? 'bg-bien-vivo' : 'bg-relleno-intenso'}`}>
+      <span className={`inline-block h-5 w-5 rounded-full bg-perilla shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
     </button>
   )
 }
@@ -471,14 +471,14 @@ function Configuracion({ plantillas, desdeML, conReportador, onGuardado }: {
     return true
   }
   const guardado = (fila: Fila) => estado?.fila !== fila ? null
-    : estado.guardando ? <span className="text-xs text-neutral-400">Guardando…</span>
-    : estado.ok ? <span className="text-xs font-medium text-emerald-700">✓ Guardado</span>
-    : <span className="text-xs font-medium text-red-700">No se pudo guardar</span>
+    : estado.guardando ? <span className="text-xs text-texto-apagado">Guardando…</span>
+    : estado.ok ? <span className="text-xs font-medium text-bien-texto">✓ Guardado</span>
+    : <span className="text-xs font-medium text-problema-texto">No se pudo guardar</span>
   const tipBoton = (k: string) => <BotonTip abierto={tip === k} onClick={() => setTip(t => t === k ? null : k)} etiqueta="Más información" />
   const tipTexto = (k: string, children: ReactNode) => tip !== k ? null
-    : <p className="mt-2 rounded-lg bg-neutral-50 px-3 py-2 text-xs leading-relaxed text-neutral-600">{children}</p>
+    : <p className="mt-2 rounded-lg bg-suave px-3 py-2 text-xs leading-relaxed text-texto-suave">{children}</p>
 
-  const sel = 'rounded-lg border border-neutral-300 bg-white px-2 py-1 text-sm'
+  const sel = 'rounded-lg border border-linea-control bg-tarjeta px-2 py-1 text-sm'
   const horas = Array.from({ length: 17 }, (_, i) => i + 6).map(h => <option key={h} value={h}>{horaTxt(h)}</option>)
   const ratings = <><option value="positive">Positiva</option><option value="neutral">Neutral</option><option value="negative">Negativa</option></>
   const diasEspera = [...new Set([...Array.from({ length: 16 }, (_, i) => i), p.esperaDias])].sort((a, b) => a - b)
@@ -494,15 +494,15 @@ function Configuracion({ plantillas, desdeML, conReportador, onGuardado }: {
     if (await guardar(nuevo, editando)) setEditando(null)
   }
 
-  const caja = 'rounded-xl border border-neutral-200 bg-white shadow-sm'
-  const legal = <p className="mt-2 text-[11px] leading-snug text-neutral-500">Las calificaciones son públicas y salen a tu nombre: con esto prendido se publican sin revisarlas una por una.</p>
+  const caja = 'rounded-xl border border-linea bg-tarjeta shadow-sm'
+  const legal = <p className="mt-2 text-[11px] leading-snug text-texto-tenue">Las calificaciones son públicas y salen a tu nombre: con esto prendido se publican sin revisarlas una por una.</p>
 
   return (
     <div className="space-y-4">
       {/* 1) Mensajes de calificación */}
       <section className={caja}>
-        <h2 className="border-b border-neutral-100 px-4 py-3 text-sm font-semibold text-neutral-900">Mensajes de calificación</h2>
-        <ul className="divide-y divide-neutral-100">
+        <h2 className="border-b border-linea-suave px-4 py-3 text-sm font-semibold text-texto-fuerte">Mensajes de calificación</h2>
+        <ul className="divide-y divide-linea-suave">
           {TIPOS.map(t => {
             const x = plantilla(t.k)
             const b = editando === t.k ? borrador : null
@@ -510,20 +510,20 @@ function Configuracion({ plantillas, desdeML, conReportador, onGuardado }: {
               <li key={t.k} className="px-4 py-3">
                 {!b ? (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:flex-nowrap">
-                    <span className="shrink-0 text-sm font-medium text-neutral-900">{t.icono} {t.titulo}
+                    <span className="shrink-0 text-sm font-medium text-texto-fuerte">{t.icono} {t.titulo}
                       {t.k === 'no_concretada_ok' && <Nuevo clave="calificar_mensajes" />}</span>
-                    <span className="shrink-0 text-xs text-neutral-500">{RATING[x.rating] ?? x.rating}{t.k !== 'concretada' && x.motivo ? ` · ${MOTIVOS[x.motivo] ?? x.motivo}` : ''}</span>
-                    <span className="min-w-0 flex-1 basis-full truncate text-sm text-neutral-600 sm:basis-auto" title={x.mensaje}>“{x.mensaje}”</span>
+                    <span className="shrink-0 text-xs text-texto-tenue">{RATING[x.rating] ?? x.rating}{t.k !== 'concretada' && x.motivo ? ` · ${MOTIVOS[x.motivo] ?? x.motivo}` : ''}</span>
+                    <span className="min-w-0 flex-1 basis-full truncate text-sm text-texto-suave sm:basis-auto" title={x.mensaje}>“{x.mensaje}”</span>
                     <span className="ml-auto flex shrink-0 items-center gap-2">
                       {guardado(t.k)}
-                      <button onClick={() => abrir(t.k)} className="rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-50">Editar</button>
+                      <button onClick={() => abrir(t.k)} className="rounded-lg border border-linea-control px-2.5 py-1 text-xs font-medium text-texto-medio hover:bg-suave">Editar</button>
                     </span>
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <p className="text-sm font-medium text-neutral-900">{t.icono} {t.titulo}</p>
+                    <p className="text-sm font-medium text-texto-fuerte">{t.icono} {t.titulo}</p>
                     {t.k === 'no_concretada_ok' && (
-                      <p className="text-xs text-neutral-500">Para cuando no se concretó pero el comprador no hizo nada malo (compra duplicada por error, se anuló de acuerdo). Solo a mano: lo automático nunca lo usa.</p>
+                      <p className="text-xs text-texto-tenue">Para cuando no se concretó pero el comprador no hizo nada malo (compra duplicada por error, se anuló de acuerdo). Solo a mano: lo automático nunca lo usa.</p>
                     )}
                     <div className="flex flex-wrap gap-2">
                       <select value={b.rating} onChange={e => setBorrador({ ...b, rating: e.target.value })} className={sel} aria-label="Calificación">{ratings}</select>
@@ -536,8 +536,8 @@ function Configuracion({ plantillas, desdeML, conReportador, onGuardado }: {
                     <div className="relative">
                       <input value={b.mensaje} maxLength={160} onChange={e => setBorrador({ ...b, mensaje: e.target.value })}
                         onKeyDown={e => { if (e.key === 'Enter') guardarTipo(); if (e.key === 'Escape') setEditando(null) }} autoFocus
-                        aria-label="Mensaje" className="w-full rounded-lg border border-neutral-300 px-3 py-2 pr-14 text-sm" />
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-neutral-400">{b.mensaje.length}/160</span>
+                        aria-label="Mensaje" className="w-full rounded-lg border border-linea-control px-3 py-2 pr-14 text-sm" />
+                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-texto-apagado">{b.mensaje.length}/160</span>
                     </div>
                     <div className="flex items-center justify-end gap-2">
                       {guardado(t.k)}
@@ -554,18 +554,18 @@ function Configuracion({ plantillas, desdeML, conReportador, onGuardado }: {
 
       {/* 2) Cuándo y automático */}
       <section className={caja}>
-        <h2 className="border-b border-neutral-100 px-4 py-3 text-sm font-semibold text-neutral-900">Cuándo y automático</h2>
-        <div className="divide-y divide-neutral-100">
+        <h2 className="border-b border-linea-suave px-4 py-3 text-sm font-semibold text-texto-fuerte">Cuándo y automático</h2>
+        <div className="divide-y divide-linea-suave">
           <div className="px-4 py-3">
             <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-6">
-              <span className="w-36 shrink-0 text-sm font-medium text-neutral-900">✅ Concretadas</span>
-              <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-700">
+              <span className="w-36 shrink-0 text-sm font-medium text-texto-fuerte">✅ Concretadas</span>
+              <div className="flex flex-wrap items-center gap-2 text-sm text-texto-medio">
                 <Interruptor on={p.auto} onCambio={v => guardar({ ...p, auto: v }, 'cuando_c')} etiqueta="Calificar solas las concretadas" />
                 <span>Calificarlas solas a las</span>
                 <select value={p.hora ?? 10} onChange={e => guardar({ ...p, hora: Number(e.target.value) }, 'cuando_c')} className={sel} aria-label="Hora">{horas}</select>
                 {tipBoton('auto')}
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 text-sm text-neutral-700">
+              <div className="flex flex-wrap items-center gap-1.5 text-sm text-texto-medio">
                 <select value={p.esperaDias} onChange={e => guardar({ ...p, esperaDias: Number(e.target.value) }, 'cuando_c')} className={sel} aria-label="Días de espera">
                   {diasEspera.map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
@@ -589,8 +589,8 @@ function Configuracion({ plantillas, desdeML, conReportador, onGuardado }: {
 
           <div className="px-4 py-3">
             <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-6">
-              <span className="w-36 shrink-0 text-sm font-medium text-neutral-900">⛔ No concretadas</span>
-              <div className="flex flex-wrap items-center gap-1.5 text-sm text-neutral-700">
+              <span className="w-36 shrink-0 text-sm font-medium text-texto-fuerte">⛔ No concretadas</span>
+              <div className="flex flex-wrap items-center gap-1.5 text-sm text-texto-medio">
                 <span>Aparecen en Por calificar a los</span>
                 <select value={p.noConcretada.dias} onChange={e => guardar({ ...p, noConcretada: { ...p.noConcretada, dias: Number(e.target.value) } }, 'cuando_nc')} className={sel} aria-label="Días">
                   {Array.from({ length: MAX_DIAS_NO_CONCRETADA }, (_, i) => i + 1).map(d => <option key={d} value={d}>{d}</option>)}
@@ -598,7 +598,7 @@ function Configuracion({ plantillas, desdeML, conReportador, onGuardado }: {
                 <span>días</span>
                 {tipBoton('nc_dias')}
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-700">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-texto-medio">
                 <Interruptor on={!!p.autoNoConcretada} onCambio={v => guardar({ ...p, autoNoConcretada: v }, 'cuando_nc')} etiqueta="Red de seguridad de no concretadas" />
                 <span>Red de seguridad: calificar solas el día {DIA_AUTO_NO_CONCRETADA} a las</span>
                 <select value={p.horaNc ?? 10} onChange={e => guardar({ ...p, horaNc: Number(e.target.value) }, 'cuando_nc')} className={sel} aria-label="Hora">{horas}</select>
@@ -607,7 +607,7 @@ function Configuracion({ plantillas, desdeML, conReportador, onGuardado }: {
               <span className="lg:ml-auto">{guardado('cuando_nc')}</span>
             </div>
             {p.noConcretada.dias >= MAX_DIAS_NO_CONCRETADA && (
-              <p className="mt-2 text-xs font-medium text-red-700">Con {MAX_DIAS_NO_CONCRETADA} te queda muy poco tiempo para revisarlas: mejor 3 o 4.</p>
+              <p className="mt-2 text-xs font-medium text-problema-texto">Con {MAX_DIAS_NO_CONCRETADA} te queda muy poco tiempo para revisarlas: mejor 3 o 4.</p>
             )}
             {tipTexto('nc_dias', <>
               Las que nunca {desdeML ? 'despachaste' : 'cargaste en Ventas'} (no pagó o no se hizo). Ahí no se califican solas: las revisas tú.

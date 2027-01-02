@@ -39,17 +39,17 @@ export function ResponderTodo({ tipo, todo, onCambio, soloSeguro = false }: { ti
   }
   const op = (v: boolean, t: string, d: string, acierto?: string) => (
     <button key={t} type="button" disabled={guardando} onClick={() => cambiar(v)}
-      className={`text-left rounded-lg border px-3 py-2 disabled:opacity-60 ${todo === v ? 'border-neutral-900 ring-1 ring-neutral-900 bg-white' : 'border-neutral-200 bg-white hover:border-neutral-300'}`}>
-      <span className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
-        <span className={`w-3.5 h-3.5 rounded-full border ${todo === v ? 'border-neutral-900 bg-neutral-900 ring-2 ring-white ring-inset' : 'border-neutral-300'}`} />{t}</span>
-      <span className="block mt-0.5 text-xs text-neutral-600">{d}{acierto && <> <b className="font-semibold text-neutral-800">{acierto}</b></>}</span>
+      className={`text-left rounded-lg border px-3 py-2 disabled:opacity-60 ${todo === v ? 'border-principal ring-1 ring-principal bg-tarjeta' : 'border-linea bg-tarjeta hover:border-linea-control'}`}>
+      <span className="flex items-center gap-2 text-sm font-semibold text-texto-fuerte">
+        <span className={`w-3.5 h-3.5 rounded-full border ${todo === v ? 'border-principal bg-principal ring-2 ring-tarjeta ring-inset' : 'border-linea-control'}`} />{t}</span>
+      <span className="block mt-0.5 text-xs text-texto-suave">{d}{acierto && <> <b className="font-semibold text-texto">{acierto}</b></>}</span>
     </button>
   )
   if (soloSeguro) return (
-    <div className="rounded-lg border border-neutral-900 ring-1 ring-neutral-900 bg-white px-3 py-2">
-      <span className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
-        <span className="w-3.5 h-3.5 rounded-full border border-neutral-900 bg-neutral-900 ring-2 ring-white ring-inset" />Modo Seguro</span>
-      <span className="block mt-0.5 text-xs text-neutral-600">Responde sola solo cuando está segura. Lo dudoso (reclamos, pagos, «no hay», temas de «Siempre una persona») te lo deja escrito en «Por atender» para que lo revises y lo mandes tú. <b className="font-semibold text-neutral-800">Acierta cerca del {ACIERTO_SEGURO[tipo]} %.</b></span>
+    <div className="rounded-lg border border-principal ring-1 ring-principal bg-tarjeta px-3 py-2">
+      <span className="flex items-center gap-2 text-sm font-semibold text-texto-fuerte">
+        <span className="w-3.5 h-3.5 rounded-full border border-principal bg-principal ring-2 ring-tarjeta ring-inset" />Modo Seguro</span>
+      <span className="block mt-0.5 text-xs text-texto-suave">Responde sola solo cuando está segura. Lo dudoso (reclamos, pagos, «no hay», temas de «Siempre una persona») te lo deja escrito en «Por atender» para que lo revises y lo mandes tú. <b className="font-semibold text-texto">Acierta cerca del {ACIERTO_SEGURO[tipo]} %.</b></span>
     </div>
   )
   return (
@@ -61,7 +61,7 @@ export function ResponderTodo({ tipo, todo, onCambio, soloSeguro = false }: { ti
           ? `Responde todo sola. Lo de posventa (cancelar, devolver, reclamo) lo contesta con tu frase de escape para que tú sigas el caso. Respeta tu horario y el máximo por comprador. ${AVISO_TODO}`
           : 'Responde todo sola. En garantías, reclamos, devoluciones o pedidos distintos a lo publicado manda siempre tu frase de escape (recomendado: tu contacto directo) y te lo deja en «Por atender». Respeta tu horario y el máximo por comprador.')}
       </div>
-      {error && <p className="text-xs text-red-700">{error}</p>}
+      {error && <p className="text-xs text-problema-texto">{error}</p>}
     </div>
   )
 }

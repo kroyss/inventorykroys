@@ -103,27 +103,27 @@ export function RetiroEnCabecera({ pack, onCambio }: { pack: string; onCambio?: 
     <>
       {!info.estado && (
         <button type="button" onClick={marcar} disabled={ocupado} title="El comprador pasa a buscarlo y paga al retirar"
-          className={`${btn} text-neutral-600 hover:text-neutral-900 hover:underline`}>Retiro personal</button>
+          className={`${btn} text-texto-suave hover:text-texto-fuerte hover:underline`}>Retiro personal</button>
       )}
       {info.estado === 'espera' && (
         <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
-          <span className="font-medium text-amber-800">Retiro personal · por retirar{info.impreso ? ' · etiqueta impresa' : ''}</span>
-          <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'entregado', { registrada: info.registrada }))} className={`${btn} text-emerald-700 hover:underline`}>Entregado</button>
-          <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'no_retiro', { registrada: info.registrada }))} className={`${btn} text-red-700 hover:underline`}>No retiró</button>
+          <span className="font-medium text-atencion-texto-medio">Retiro personal · por retirar{info.impreso ? ' · etiqueta impresa' : ''}</span>
+          <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'entregado', { registrada: info.registrada }))} className={`${btn} text-bien-texto hover:underline`}>Entregado</button>
+          <button type="button" disabled={ocupado} onClick={() => hacer(() => cerrar(pack, 'no_retiro', { registrada: info.registrada }))} className={`${btn} text-problema-texto hover:underline`}>No retiró</button>
           <button type="button" disabled={ocupado} onClick={() => hacer(async () => {
             if (!await confirm({ title: '¿Quitar retiro personal?', message: 'La venta vuelve a ser normal (sale de Despachos → Retiros y la unidad deja de estar apartada aparte). Si era una entrega personal ya pagada, se quita ese pedido y su etiqueta queda cancelada en Despachos.', confirmText: 'Quitar' })) return null
             return accion(pack, 'quitar')
-          })} className={`${btn} text-neutral-500 hover:underline`}>Quitar</button>
+          })} className={`${btn} text-texto-tenue hover:underline`}>Quitar</button>
         </span>
       )}
       {info.estado === 'entregado' && (
-        <span className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-emerald-700">
+        <span className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-bien-texto">
           ✓ Retiro entregado{conInventario && !info.registrada ? ' · regístrala en Ventas → Por confirmar' : ''}
         </span>
       )}
       {info.estado === 'no_retiro' && (
         <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
-          <span className="font-medium text-neutral-500">Retiro personal · no retiró</span>
+          <span className="font-medium text-texto-tenue">Retiro personal · no retiró</span>
           {/* 02-12: deshacer un «No retiró» marcado por error (mientras no se haya calificado en ML). */}
           <button type="button" disabled={ocupado} title="Se marcó por error: vuelve a «por retirar»"
             onClick={() => hacer(async () => {
@@ -132,10 +132,10 @@ export function RetiroEnCabecera({ pack, onCambio }: { pack: string; onCambio?: 
                 message: 'La venta vuelve a «por retirar» (la unidad otra vez apartada) y deja de estar como «No se concretó». Si era una entrega ya pagada, su etiqueta vuelve al lote de Despachos para imprimirla. Si ya se calificó en MercadoLibre no se puede: ML no deja cambiar la calificación.',
               })) return null
               return accion(pack, 'deshacer')
-            })} className={`${btn} text-neutral-600 hover:text-neutral-900 hover:underline`}>Deshacer</button>
+            })} className={`${btn} text-texto-suave hover:text-texto-fuerte hover:underline`}>Deshacer</button>
         </span>
       )}
-      {error && <span role="alert" className="text-[11px] text-red-700">{error}</span>}
+      {error && <span role="alert" className="text-[11px] text-problema-texto">{error}</span>}
     </>
   )
 }
@@ -222,22 +222,22 @@ export function PanelRetiros({ onCambio }: { onCambio?: () => void } = {}) {
   const alternaTodas = () => setSel(todas ? new Set() : new Set(elegibles))
 
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
-      <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 px-4 py-3">
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 border-b border-linea-suave px-4 py-3">
         <div className="mr-auto">
-          <h2 className="font-semibold text-neutral-900">Retiros personales <span className="text-sm font-normal text-neutral-500">({lista.length} por retirar)</span></h2>
-          <p className="text-xs text-neutral-500">Pasan a buscarlo y pagan al retirar. Imprime la etiqueta para apartar la mercancía; cuando vengan, «Entregado». Para apartar una venta local: Ventas → Nueva venta → LOCAL → «Pasa a buscarlo después».</p>
+          <h2 className="font-semibold text-texto-fuerte">Retiros personales <span className="text-sm font-normal text-texto-tenue">({lista.length} por retirar)</span></h2>
+          <p className="text-xs text-texto-tenue">Pasan a buscarlo y pagan al retirar. Imprime la etiqueta para apartar la mercancía; cuando vengan, «Entregado». Para apartar una venta local: Ventas → Nueva venta → LOCAL → «Pasa a buscarlo después».</p>
         </div>
         {elegibles.length > 1 && (
-          <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-neutral-700">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-texto-medio">
             <input type="checkbox" checked={todas} onChange={alternaTodas} className="h-4 w-4" />
             Todas
           </label>
         )}
-        <label className="inline-flex items-center gap-1.5 text-sm text-neutral-600">
+        <label className="inline-flex items-center gap-1.5 text-sm text-texto-suave">
           <span className="sr-only sm:not-sr-only">Formato</span>
           <select value={formato} onChange={e => elegirFormato(e.target.value as Formato)}
-            className="rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm focus:border-neutral-500 focus:outline-none">
+            className="rounded-lg border border-linea-control bg-tarjeta px-2 py-1.5 text-sm focus:border-linea-intensa focus:outline-none">
             <option value="8">8 por hoja (A4)</option>
             <option value="termica">Térmica 10 × 7,5 cm</option>
           </select>
@@ -246,48 +246,48 @@ export function PanelRetiros({ onCambio }: { onCambio?: () => void } = {}) {
           ? <button type="button" onClick={() => imprimir([...sel])} className="btn-primary text-sm">Imprimir {sel.size} {sel.size === 1 ? 'etiqueta' : 'etiquetas'}</button>
           : sinImprimir > 0 && <button type="button" onClick={() => imprimir([])} className="btn-primary text-sm">Imprimir {sinImprimir} sin imprimir</button>}
       </div>
-      {error && <p role="alert" className="mx-4 mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
-      <ul className="divide-y divide-neutral-100">
+      {error && <p role="alert" className="mx-4 mt-3 rounded-lg bg-problema-fondo px-3 py-2 text-sm text-problema-texto-medio">{error}</p>}
+      <ul className="divide-y divide-linea-suave">
         {lista.map(f => (
           <li key={f.pack} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start">
             <label className="flex flex-1 cursor-pointer items-start gap-3">
               <input type="checkbox" checked={sel.has(f.pack)} onChange={() => alterna(f.pack)} disabled={!!f.pagado} title={f.pagado ? 'Su etiqueta se imprime en el lote de Despachos' : undefined} className="mt-1 h-4 w-4 disabled:opacity-30" aria-label={`Elegir ${f.comprador ?? f.nick ?? f.pack}`} />
               <span className="min-w-0 text-sm">
-                <span className="font-medium text-neutral-900">{f.comprador ?? f.nick ?? 'Comprador'}</span>
-                {f.nick && f.comprador && <span className="text-neutral-500"> · {f.nick}</span>}
-                {f.tipo === 'local' && <span className="ml-1.5 rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 ring-1 ring-amber-200">Local</span>}
-                <span className="block text-neutral-700">{f.productos.map(p => `${p.cantidad} × ${p.titulo}${p.variante ? ` (${p.variante})` : ''}`).join(' · ')}</span>
-                <span className="block text-xs text-neutral-500">
+                <span className="font-medium text-texto-fuerte">{f.comprador ?? f.nick ?? 'Comprador'}</span>
+                {f.nick && f.comprador && <span className="text-texto-tenue"> · {f.nick}</span>}
+                {f.tipo === 'local' && <span className="ml-1.5 rounded-full bg-atencion-fondo px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-atencion-texto-medio ring-1 ring-atencion-linea">Local</span>}
+                <span className="block text-texto-medio">{f.productos.map(p => `${p.cantidad} × ${p.titulo}${p.variante ? ` (${p.variante})` : ''}`).join(' · ')}</span>
+                <span className="block text-xs text-texto-tenue">
                   {f.tipo === 'local'
-                    ? <a href={`/ventas?venta=${encodeURIComponent(f.pack)}`} className="underline-offset-2 hover:text-neutral-800 hover:underline">Venta {f.pack}</a>
+                    ? <a href={`/ventas?venta=${encodeURIComponent(f.pack)}`} className="underline-offset-2 hover:text-texto hover:underline">Venta {f.pack}</a>
                     : <>Venta {f.pack} · {f.cuenta}</>}
                   {/* Ya pagada (mig 205): sin fecha de vencimiento; su etiqueta se ve en la línea «Pagó antes». */}
-                  {!f.pagado && <>{' · '}<span className={f.vencida ? 'font-semibold text-red-700' : ''}>{f.vencida ? `venció el ${f.vence}: ¿viene o no?` : `apartado hasta el ${f.vence}`}</span>
+                  {!f.pagado && <>{' · '}<span className={f.vencida ? 'font-semibold text-problema-texto' : ''}>{f.vencida ? `venció el ${f.vence}: ¿viene o no?` : `apartado hasta el ${f.vence}`}</span>
                   {f.impreso ? ' · etiqueta impresa' : ' · sin imprimir'}</>}{f.registrada ? ' · registrada en Ventas' : ''}
                 </span>
                 {f.pagado && (
                   <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800 ring-1 ring-emerald-200">Pagó antes</span>
-                    <span className={f.pagado.verificacion === 'valido' ? 'text-emerald-700' : f.pagado.verificacion === 'invalido' ? 'text-red-700' : 'text-amber-800'}>
+                    <span className="rounded-full bg-bien-fondo px-2 py-0.5 font-medium text-bien-texto-medio ring-1 ring-bien-linea">Pagó antes</span>
+                    <span className={f.pagado.verificacion === 'valido' ? 'text-bien-texto' : f.pagado.verificacion === 'invalido' ? 'text-problema-texto' : 'text-atencion-texto-medio'}>
                       {f.pagado.verificacion === 'valido' ? 'pago verificado' : f.pagado.verificacion === 'invalido' ? 'pago inválido' : 'pago por verificar (Pagos ME)'}
                     </span>
-                    <span className="text-neutral-500">· etiqueta {f.pagado.etiqueta === 'impresa' ? 'impresa en Despachos' : f.pagado.etiqueta === 'en_lote' ? 'en el lote de Despachos' : 'entra al lote al verificar el pago'}</span>
+                    <span className="text-texto-tenue">· etiqueta {f.pagado.etiqueta === 'impresa' ? 'impresa en Despachos' : f.pagado.etiqueta === 'en_lote' ? 'en el lote de Despachos' : 'entra al lote al verificar el pago'}</span>
                   </span>
                 )}
-                {f.conEnvio && <span className="mt-1 block text-xs font-medium text-amber-800">Ojo: ya tiene guía o pedido de envío. Si cambió a envío, toca «Quitar».</span>}
+                {f.conEnvio && <span className="mt-1 block text-xs font-medium text-atencion-texto-medio">Ojo: ya tiene guía o pedido de envío. Si cambió a envío, toca «Quitar».</span>}
               </span>
             </label>
             <div className="flex shrink-0 flex-wrap gap-2 pl-7 sm:pl-0 sm:pt-0.5">
               {!f.pagado && <button type="button" disabled={ocupado === f.pack} onClick={() => imprimir([f.pack])} className="btn-secondary text-xs">Etiqueta</button>}
               <button type="button" disabled={ocupado === f.pack} onClick={() => cerrarUno(f, 'entregado')}
-                className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">Entregado</button>
+                className="rounded-lg bg-bien-solido-fuerte px-3 py-1.5 text-xs font-semibold text-sobre-color hover:bg-bien-solido-intenso disabled:opacity-50">Entregado</button>
               <button type="button" disabled={ocupado === f.pack} onClick={() => cerrarUno(f, 'no_retiro')}
-                className="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">No retiró</button>
+                className="rounded-lg border border-problema-linea-media px-3 py-1.5 text-xs font-medium text-problema-texto hover:bg-problema-fondo disabled:opacity-50">No retiró</button>
               {/* 01-12: «Quitar» también aquí (antes solo en Mensajes): la venta vuelve a ser normal. Las locales se
                   cierran con Entregado / No retiró (no tienen otro camino). */}
               {f.tipo === 'ml' && (
                 <button type="button" disabled={ocupado === f.pack} onClick={() => quitarUno(f)}
-                  className="rounded-lg px-2 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-800 hover:underline disabled:opacity-50">Quitar</button>
+                  className="rounded-lg px-2 py-1.5 text-xs font-medium text-texto-tenue hover:text-texto hover:underline disabled:opacity-50">Quitar</button>
               )}
             </div>
           </li>

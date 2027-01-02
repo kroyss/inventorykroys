@@ -77,22 +77,22 @@ const IMPRIMIBLE: Record<Estado, boolean> = {
   ESTADO: false, SIN_PRODUCTOS: false, DUPLICADA: false, YA_IMPRESA: false, PAGO: false,
 }
 const ESTADO_UI: Record<Estado, { label: string; cls: string }> = {
-  OK:            { label: 'Lista',            cls: 'bg-green-100 text-green-800' },
-  REIMPRESION:   { label: 'Reimpresión',      cls: 'bg-amber-100 text-amber-800' },
-  ERROR_PDF:     { label: 'PDF dañado',       cls: 'bg-red-100 text-red-800' },
-  NO_ETIQUETA:   { label: 'No es etiqueta',   cls: 'bg-red-100 text-red-800' },
-  SIN_VENTA:     { label: 'Venta no cargada', cls: 'bg-red-100 text-red-800' },
-  ESTADO:        { label: 'Venta sin procesar', cls: 'bg-red-100 text-red-800' },
-  SIN_PRODUCTOS: { label: 'Sin productos',    cls: 'bg-red-100 text-red-800' },
-  DUPLICADA:     { label: 'Duplicada',        cls: 'bg-red-100 text-red-800' },
-  YA_IMPRESA:    { label: 'Ya impresa',       cls: 'bg-red-100 text-red-800' },
-  PAGO:          { label: 'Falta confirmar el pago', cls: 'bg-amber-100 text-amber-800' },
+  OK:            { label: 'Lista',            cls: 'bg-listo-fondo-fuerte text-listo-texto-medio' },
+  REIMPRESION:   { label: 'Reimpresión',      cls: 'bg-atencion-fondo-fuerte text-atencion-texto-medio' },
+  ERROR_PDF:     { label: 'PDF dañado',       cls: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
+  NO_ETIQUETA:   { label: 'No es etiqueta',   cls: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
+  SIN_VENTA:     { label: 'Venta no cargada', cls: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
+  ESTADO:        { label: 'Venta sin procesar', cls: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
+  SIN_PRODUCTOS: { label: 'Sin productos',    cls: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
+  DUPLICADA:     { label: 'Duplicada',        cls: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
+  YA_IMPRESA:    { label: 'Ya impresa',       cls: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
+  PAGO:          { label: 'Falta confirmar el pago', cls: 'bg-atencion-fondo-fuerte text-atencion-texto-medio' },
 }
 
 // Sin inventario las ventas salen de MercadoLibre: los mismos estados, dichos para ese caso.
 const ESTADO_UI_ML: Partial<Record<Estado, { label: string; cls: string }>> = {
-  SIN_VENTA: { label: 'Venta no encontrada', cls: 'bg-red-100 text-red-800' },
-  ESTADO:    { label: 'Venta cancelada',     cls: 'bg-red-100 text-red-800' },
+  SIN_VENTA: { label: 'Venta no encontrada', cls: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
+  ESTADO:    { label: 'Venta cancelada',     cls: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
 }
 
 const fechaHora = (s: string) => new Date(s).toLocaleString('es-VE', {
@@ -396,7 +396,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
     setTimeout(cargar, 1500)
   }
 
-  if (!data) return <p className="text-sm text-neutral-400">{error ?? 'Cargando…'}</p>
+  if (!data) return <p className="text-sm text-texto-apagado">{error ?? 'Cargando…'}</p>
 
   const pendientes = data.pendientes.map(p => lotes[p.id]).filter(Boolean)
 
@@ -406,12 +406,12 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
       <EncabezadoInfo
         title="Despachos"
         info={<>
-          <li>Arrastra los PDFs de MercadoEnvíos (o entran solos desde Pagos ME): forman un <b className="font-medium text-neutral-800">lote</b>.</li>
-          <li>Revisa cada etiqueta (venta, productos y nota; la nota se guarda también en MercadoLibre) y toca <b className="font-medium text-neutral-800">Generar PDF</b>: 4 por hoja A4, o 1 por página en <b className="font-medium text-neutral-800">Térmica 10×15</b> si tienes impresora de etiquetas (se elige junto al botón y se recuerda en este equipo).</li>
-          <li>Imprime a <b className="font-medium text-neutral-800">«Tamaño real» (100 %)</b>, no «Ajustar a la página».</li>
-          <li>¿El comprador quiere <b className="font-medium text-neutral-800">MRW u otra agencia</b>? Se crea en Mensajes con <b className="font-medium text-neutral-800">Otra agencia</b> y entra aquí con su etiqueta y su manifiesto.</li>
-          <li>Una guía ya impresa no sale dos veces: entra en rojo «Ya impresa». Si una no debe salir todavía, apártala (<b className="font-medium text-neutral-800">En espera</b>).</li>
-          <li>Al final del día: <b className="font-medium text-neutral-800">Cerrar jornada → Manifiesto</b>, uno por transportista. No se baja solo: quedan guardados y los bajas con <b className="font-medium text-neutral-800">Manifiestos</b> (en el aviso y en el historial de cada jornada). Si usas el Reportador, ahí entran a su cola.</li>
+          <li>Arrastra los PDFs de MercadoEnvíos (o entran solos desde Pagos ME): forman un <b className="font-medium text-texto">lote</b>.</li>
+          <li>Revisa cada etiqueta (venta, productos y nota; la nota se guarda también en MercadoLibre) y toca <b className="font-medium text-texto">Generar PDF</b>: 4 por hoja A4, o 1 por página en <b className="font-medium text-texto">Térmica 10×15</b> si tienes impresora de etiquetas (se elige junto al botón y se recuerda en este equipo).</li>
+          <li>Imprime a <b className="font-medium text-texto">«Tamaño real» (100 %)</b>, no «Ajustar a la página».</li>
+          <li>¿El comprador quiere <b className="font-medium text-texto">MRW u otra agencia</b>? Se crea en Mensajes con <b className="font-medium text-texto">Otra agencia</b> y entra aquí con su etiqueta y su manifiesto.</li>
+          <li>Una guía ya impresa no sale dos veces: entra en rojo «Ya impresa». Si una no debe salir todavía, apártala (<b className="font-medium text-texto">En espera</b>).</li>
+          <li>Al final del día: <b className="font-medium text-texto">Cerrar jornada → Manifiesto</b>, uno por transportista. No se baja solo: quedan guardados y los bajas con <b className="font-medium text-texto">Manifiestos</b> (en el aviso y en el historial de cada jornada). Si usas el Reportador, ahí entran a su cola.</li>
         </>}
         subtitle={data.jornada
           ? `Jornada abierta desde ${fechaHora(data.jornada.opened_at)} · ${data.jornada.total_envios} envío(s)`
@@ -434,7 +434,7 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
       )}
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">
+        <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2 rounded text-sm">
           {error}
           {fallas.length > 0 && (
             <ul className="mt-1 list-disc pl-5">
@@ -443,9 +443,9 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
           )}
         </div>
       )}
-      {aviso && <div className="bg-neutral-50 border border-neutral-200 text-neutral-700 px-4 py-2 rounded text-sm">{aviso}</div>}
+      {aviso && <div className="bg-suave border border-linea text-texto-medio px-4 py-2 rounded text-sm">{aviso}</div>}
       {recienCerrada && (
-        <div className="bg-sky-50 border border-sky-200 text-sky-900 px-4 py-2.5 rounded text-sm flex flex-wrap items-center gap-2">
+        <div className="bg-info-fondo border border-info-linea text-info-texto-fuerte px-4 py-2.5 rounded text-sm flex flex-wrap items-center gap-2">
           <span className="mr-auto">Manifiestos guardados. Bájalos cuando los necesites; también quedan en el historial de la jornada.</span>
           <BotonManifiestos jornadaId={recienCerrada.id} transportistas={recienCerrada.transportistas} />
         </div>
@@ -473,9 +473,9 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
       ))}
 
       {/* Jornada abierta */}
-      <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-neutral-100">
-          <h2 className="text-sm font-semibold text-neutral-800">Lotes impresos de la jornada</h2>
+      <section className="bg-tarjeta rounded-xl border border-linea shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-linea-suave">
+          <h2 className="text-sm font-semibold text-texto">Lotes impresos de la jornada</h2>
           {/* 18-12 (el dueño): sin jornada en curso, el ícono lleva a la lista de la última cerrada (se puede seguir marcando). */}
           {!(data.jornada && data.jornada.lotes.length > 0) && data.cerradas[0] && (
             <BotonPasarLista href={`/despachos/lista?jornada=${data.cerradas[0].id}`} />
@@ -495,22 +495,22 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
           : (
             <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-neutral-50 text-xs text-neutral-500">
+              <thead className="bg-suave text-xs text-texto-tenue">
                 <tr><th className="px-4 py-2 text-left">Lote</th><th className="px-4 py-2 text-left">Hora</th>
                   <th className="px-4 py-2 text-right">Etiquetas</th><th className="px-4 py-2 text-right">Hojas</th>
                   <th className="px-4 py-2 text-left">Por</th><th /></tr>
               </thead>
               <tbody>
                 {data.jornada.lotes.map((l, i) => (
-                  <tr key={l.id} className="border-t border-neutral-100">
-                    <td className="px-4 py-2">Lote {i + 1} <span className="text-neutral-400">#{l.id}</span></td>
+                  <tr key={l.id} className="border-t border-linea-suave">
+                    <td className="px-4 py-2">Lote {i + 1} <span className="text-texto-apagado">#{l.id}</span></td>
                     <td className="px-4 py-2">{fechaHora(l.generated_at)}</td>
                     <td className="px-4 py-2 text-right">{l.label_count}</td>
                     <td className="px-4 py-2 text-right">{l.page_count}</td>
-                    <td className="px-4 py-2 text-neutral-500">{l.generated_by ?? '—'}</td>
+                    <td className="px-4 py-2 text-texto-tenue">{l.generated_by ?? '—'}</td>
                     <td className="px-4 py-2 text-right">
                       {l.ya_impreso
-                        ? <span className="text-xs text-neutral-500" title="Estaba en espera y se liberó: su etiqueta ya estaba impresa">venía en espera · ya impresa</span>
+                        ? <span className="text-xs text-texto-tenue" title="Estaba en espera y se liberó: su etiqueta ya estaba impresa">venía en espera · ya impresa</span>
                         : <button onClick={() => descargar(`/api/despachos/lotes/${l.id}/pdf`)} className="btn-secondary text-xs">↓ PDF</button>}
                       <ApartadosDelLote total={l.apartados} det={l.apartados_det} />
                     </td>
@@ -524,11 +524,11 @@ export default function DespachosClient({ isAdmin, reportador, desdeML = false, 
 
       {/* Jornadas cerradas */}
       {data.cerradas.length > 0 && (
-        <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
-          <h2 className="px-4 py-3 border-b border-neutral-100 text-sm font-semibold text-neutral-800">Jornadas cerradas</h2>
+        <section className="bg-tarjeta rounded-xl border border-linea shadow-sm">
+          <h2 className="px-4 py-3 border-b border-linea-suave text-sm font-semibold text-texto">Jornadas cerradas</h2>
           <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-neutral-50 text-xs text-neutral-500">
+            <thead className="bg-suave text-xs text-texto-tenue">
               <tr><th className="px-4 py-2 text-left">Cierre</th><th className="px-4 py-2 text-right">Envíos</th>
                 <th className="px-4 py-2 text-left">Reporte a compradores</th>
                 <th className="px-4 py-2 text-left">Por</th><th /></tr>
@@ -554,27 +554,27 @@ const MOSTRAR_CSV_VIEJO = false
 
 function FilaJornada({ j, onCsv }: { j: Overview['cerradas'][number]; onCsv: () => void }) {
   const partes = [
-    j.enviados     ? <span key="e" className="text-green-700">✓ {j.enviados} enviado(s)</span> : null,
-    j.a_reportar   ? <span key="p" className="text-sky-700">{j.a_reportar} pendiente(s)</span> : null,
-    j.con_problema ? <span key="x" className="text-red-700">⚠ {j.con_problema} con problema</span> : null,
-    j.sin_chat     ? <span key="s" className="text-neutral-500">{j.sin_chat} sin chat</span> : null,
-    j.por_csv      ? <span key="c" className="text-neutral-500">{j.por_csv} por CSV</span> : null,
-    j.tealca_sin_guia ? <span key="t" className="text-amber-700">{j.tealca_sin_guia} sin guía (Tealca o agencia)</span> : null,
+    j.enviados     ? <span key="e" className="text-listo-texto">✓ {j.enviados} enviado(s)</span> : null,
+    j.a_reportar   ? <span key="p" className="text-info-texto">{j.a_reportar} pendiente(s)</span> : null,
+    j.con_problema ? <span key="x" className="text-problema-texto">⚠ {j.con_problema} con problema</span> : null,
+    j.sin_chat     ? <span key="s" className="text-texto-tenue">{j.sin_chat} sin chat</span> : null,
+    j.por_csv      ? <span key="c" className="text-texto-tenue">{j.por_csv} por CSV</span> : null,
+    j.tealca_sin_guia ? <span key="t" className="text-atencion-texto">{j.tealca_sin_guia} sin guía (Tealca o agencia)</span> : null,
   ].filter(Boolean)
 
   return (
-    <tr className="border-t border-neutral-100">
+    <tr className="border-t border-linea-suave">
       <td className="px-4 py-2">{fechaHora(j.closed_at)}</td>
       <td className="px-4 py-2 text-right">{j.total_envios}</td>
       <td className="px-4 py-2 text-xs">
         {partes.length
           ? <span className="space-x-2">{partes}</span>
-          : <span className="text-neutral-400">{j.reimpresiones ? 'Solo reimpresiones: nada que reportar' : '—'}</span>}
+          : <span className="text-texto-apagado">{j.reimpresiones ? 'Solo reimpresiones: nada que reportar' : '—'}</span>}
         {MOSTRAR_CSV_VIEJO && j.a_reportar > 0 && (
-          <button data-uso="desp_csv_viejo" onClick={onCsv} className="ml-2 text-neutral-400 underline" title="Solo para usar el Reportador viejo (.exe con CSV)">CSV viejo</button>
+          <button data-uso="desp_csv_viejo" onClick={onCsv} className="ml-2 text-texto-apagado underline" title="Solo para usar el Reportador viejo (.exe con CSV)">CSV viejo</button>
         )}
       </td>
-      <td className="px-4 py-2 text-neutral-500">{j.closed_by ?? '—'}</td>
+      <td className="px-4 py-2 text-texto-tenue">{j.closed_by ?? '—'}</td>
       <td className="px-4 py-2">
         <div className="flex flex-wrap justify-end gap-2">
         <Link href={`/reportador?vista=historial&jornada=${j.id}`} className="btn-secondary text-xs">Ver reporte</Link>
@@ -599,18 +599,18 @@ function Dropzone({ onFiles, busy, compact, agregaALote }: {
       onClick={() => !busy && inputRef.current?.click()}
       className={`rounded-xl border-2 border-dashed text-center cursor-pointer transition-colors ${
         compact ? 'px-3 py-2' : 'px-4 py-8'
-      } ${over ? 'border-neutral-800 bg-neutral-100' : 'border-neutral-300 bg-white hover:border-neutral-500'}`}>
+      } ${over ? 'border-foco bg-relleno' : 'border-linea-control bg-tarjeta hover:border-linea-intensa'}`}>
       <input ref={inputRef} type="file" accept="application/pdf,.pdf" multiple className="hidden"
         onChange={e => { onFiles(Array.from(e.target.files ?? [])); e.target.value = '' }} />
       {busy
-        ? <p className="text-sm text-neutral-600">Leyendo etiquetas…</p>
+        ? <p className="text-sm text-texto-suave">Leyendo etiquetas…</p>
         : compact
-          ? <p className="text-xs text-neutral-600">+ Agregar PDFs a este lote</p>
+          ? <p className="text-xs text-texto-suave">+ Agregar PDFs a este lote</p>
           : <>
-              <p className="text-sm font-medium text-neutral-800">
-                Arrastra aquí los PDFs de Mercado Envíos, pégalos con <kbd className="px-1 border border-neutral-300 rounded text-xs">Ctrl</kbd>+<kbd className="px-1 border border-neutral-300 rounded text-xs">V</kbd> o haz clic para elegirlos
+              <p className="text-sm font-medium text-texto">
+                Arrastra aquí los PDFs de Mercado Envíos, pégalos con <kbd className="px-1 border border-linea-control rounded text-xs">Ctrl</kbd>+<kbd className="px-1 border border-linea-control rounded text-xs">V</kbd> o haz clic para elegirlos
               </p>
-              <p className="text-xs text-neutral-500 mt-1">
+              <p className="text-xs text-texto-tenue mt-1">
                 Solo PDF, tal cual se descargan (sin convertir ni imprimir a PDF). Se pueden mezclar cuentas.
                 {agregaALote && <> Se agregan al lote pendiente #{agregaALote}.</>}
               </p>
@@ -636,9 +636,9 @@ function Interruptor({ on, onChange, ayuda }: { on: boolean; onChange?: (v: bool
     <button type="button" role="switch" aria-checked={on} aria-label={titulo} title={titulo}
       onClick={() => onChange?.(!on)} disabled={!onChange}
       className={`inline-flex items-center gap-1.5 rounded-full pl-0.5 pr-2 py-0.5 text-[11px] font-semibold normal-case transition-colors ${
-        on ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-200 text-neutral-500'} ${onChange ? 'cursor-pointer hover:brightness-95' : 'cursor-default opacity-80'}`}>
-      <span className={`relative inline-block w-7 h-4 rounded-full transition-colors ${on ? 'bg-emerald-500' : 'bg-neutral-400'}`}>
-        <span className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-3' : ''}`} />
+        on ? 'bg-bien-fondo-fuerte text-bien-texto-medio' : 'bg-relleno-fuerte text-texto-tenue'} ${onChange ? 'cursor-pointer hover:brightness-95' : 'cursor-default opacity-80'}`}>
+      <span className={`relative inline-block w-7 h-4 rounded-full transition-colors ${on ? 'bg-bien-vivo' : 'bg-punto'}`}>
+        <span className={`absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-perilla shadow transition-transform ${on ? 'translate-x-3' : ''}`} />
       </span>
       {on ? 'Se imprime' : 'No se imprime'}
     </button>
@@ -661,9 +661,9 @@ function NotaEditable({ e, onGuardar }: { e: Etiqueta; onGuardar: (nota: string 
         <input autoFocus value={texto} maxLength={300} onChange={ev => setTexto(ev.target.value)}
           onKeyDown={ev => { if (ev.key === 'Enter') guardar(); if (ev.key === 'Escape') { setTexto(actual); setEditando(false) } }}
           onBlur={guardar} placeholder="Ej.: lleva el NEGRO, no el azul"
-          className="w-full border border-neutral-300 rounded px-2 py-1 text-xs" />
+          className="w-full border border-linea-control rounded px-2 py-1 text-xs" />
         {editada && (
-          <button onMouseDown={ev => { ev.preventDefault(); setEditando(false); onGuardar(null) }} className="text-neutral-400 hover:text-neutral-700 underline">
+          <button onMouseDown={ev => { ev.preventDefault(); setEditando(false); onGuardar(null) }} className="text-texto-apagado hover:text-texto-medio underline">
             volver a la nota de MercadoLibre
           </button>
         )}
@@ -674,8 +674,8 @@ function NotaEditable({ e, onGuardar }: { e: Etiqueta; onGuardar: (nota: string 
     <button onClick={() => { setTexto(actual); setEditando(true) }} className="text-left w-full group"
       title={editada ? 'Nota solo de esta etiqueta (no quedó en MercadoLibre). Clic para cambiarla' : 'Clic para escribir o corregir la nota: se guarda también en MercadoLibre'}>
       {actual
-        ? <span>{editada && <span className="text-sky-700 mr-1">✎</span>}{actual}</span>
-        : <span className="text-neutral-300 group-hover:text-neutral-500">+ nota</span>}
+        ? <span>{editada && <span className="text-info-texto mr-1">✎</span>}{actual}</span>
+        : <span className="text-texto-minimo group-hover:text-texto-tenue">+ nota</span>}
     </button>
   )
 }
@@ -706,15 +706,15 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
   const [quitando, setQuitando] = useState<number | null>(null)
   const generando = busy === `generar-${lote.id}`
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-neutral-100">
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-linea-suave">
         <div>
-          <h2 className="text-sm font-semibold text-neutral-800">
-            Lote pendiente <span className="text-neutral-400">#{lote.id}</span>
+          <h2 className="text-sm font-semibold text-texto">
+            Lote pendiente <span className="text-texto-apagado">#{lote.id}</span>
           </h2>
-          <p className="text-xs text-neutral-500">
-            {lote.etiquetas.length} etiqueta(s) · <span className="text-green-700">{lote.imprimibles} lista(s)</span>
-            {conProblema > 0 && <> · <span className="text-red-700">{conProblema} con problema</span></>}
+          <p className="text-xs text-texto-tenue">
+            {lote.etiquetas.length} etiqueta(s) · <span className="text-listo-texto">{lote.imprimibles} lista(s)</span>
+            {conProblema > 0 && <> · <span className="text-problema-texto">{conProblema} con problema</span></>}
             {' '}· subido {hora(lote.created_at)}{lote.created_by ? ` por ${lote.created_by}` : ''}
           </p>
 
@@ -722,12 +722,12 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
         <div className="flex flex-wrap items-center gap-2">
           <button data-uso="desp_revalidar" onClick={onRevalidar} className="btn-secondary h-9 py-0" title={desdeML ? 'Volver a buscar las ventas y las notas en MercadoLibre' : 'Volver a cruzar con las ventas (p.ej. después de cargar una venta que faltaba)'}>↻ Revalidar</button>
           <button data-uso="desp_descartar_lote" onClick={onDescartar} title="Tira todo el lote: no se imprime y no queda en ninguna pantalla" className="btn-secondary h-9 py-0">Descartar</button>
-          <div role="radiogroup" aria-label="Formato del PDF" className="inline-flex h-9 overflow-hidden rounded-lg border border-neutral-300 bg-white text-sm shadow-sm">
+          <div role="radiogroup" aria-label="Formato del PDF" className="inline-flex h-9 overflow-hidden rounded-lg border border-linea-control bg-tarjeta text-sm shadow-sm">
               {FORMATOS.map(f => (
                 <button key={f.id} type="button" role="radio" aria-checked={formato === f.id} disabled={generando}
                   onClick={() => onFormato(f.id)} title={f.ayuda}
-                  className={`px-3.5 font-medium whitespace-nowrap transition-colors disabled:opacity-60 ${f.id === 'termica' ? 'border-l border-neutral-300' : ''} ${
-                    formato === f.id ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-50'}`}>
+                  className={`px-3.5 font-medium whitespace-nowrap transition-colors disabled:opacity-60 ${f.id === 'termica' ? 'border-l border-linea-control' : ''} ${
+                    formato === f.id ? 'bg-principal text-sobre-principal' : 'text-texto-suave hover:bg-suave'}`}>
                   {f.texto}
                 </button>
               ))}
@@ -740,7 +740,7 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-neutral-50 text-xs text-neutral-500">
+          <thead className="bg-suave text-xs text-texto-tenue">
             <tr>
               <th className="px-3 py-2 w-8" title="Incluir en el PDF" />
               <th className="px-3 py-2 text-left">Venta</th>
@@ -772,46 +772,46 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
               const ui = (desdeML && ESTADO_UI_ML[e.estado]) || ESTADO_UI[e.estado]
               const nota = e.sale_notes || e.items.find(i => i.notes)?.notes || ''
               return (
-                <tr key={e.id} className={`border-t border-neutral-100 align-top ${!e.incluida ? 'opacity-50' : ''}`}>
+                <tr key={e.id} className={`border-t border-linea-suave align-top ${!e.incluida ? 'opacity-50' : ''}`}>
                   <td className="px-3 py-2 text-center">
                     {IMPRIMIBLE[e.estado] && !e.apartado && (
                       <input type="checkbox" checked={e.incluida} onChange={() => onToggle(e)} title="Incluir en el PDF" />
                     )}
                   </td>
                   <td className="px-3 py-2 font-mono text-xs">
-                    {e.venta ?? <span className="text-neutral-400">{e.original_name}</span>}
+                    {e.venta ?? <span className="text-texto-apagado">{e.original_name}</span>}
                     {desdeML
                       ? (e.comprador_nombre
-                        ? <div className="font-sans text-neutral-500" title={e.customer_name ? `@${e.customer_name} en MercadoLibre` : undefined}>{e.comprador_nombre}</div>
-                        : e.customer_name && <div className="font-sans text-neutral-400" title="Apodo del comprador en MercadoLibre">@{e.customer_name}</div>)
-                      : e.customer_name && <div className="font-sans text-neutral-500">{e.customer_name}</div>}
+                        ? <div className="font-sans text-texto-tenue" title={e.customer_name ? `@${e.customer_name} en MercadoLibre` : undefined}>{e.comprador_nombre}</div>
+                        : e.customer_name && <div className="font-sans text-texto-apagado" title="Apodo del comprador en MercadoLibre">@{e.customer_name}</div>)
+                      : e.customer_name && <div className="font-sans text-texto-tenue">{e.customer_name}</div>}
                   </td>
                   <td className="px-3 py-2 font-mono text-xs">
                     {e.carrier === 'AGENCIA'
-                      ? <span className="font-sans text-neutral-500" title={e.agencia === 'ENTREGA PERSONAL' ? 'Entrega personal: el comprador ya pagó y pasa a buscarlo' : 'Otra agencia: la guía la da la agencia al despachar'}>{e.agencia === 'ENTREGA PERSONAL' ? 'la retira' : 'sin guía ME'}</span>
+                      ? <span className="font-sans text-texto-tenue" title={e.agencia === 'ENTREGA PERSONAL' ? 'Entrega personal: el comprador ya pagó y pasa a buscarlo' : 'Otra agencia: la guía la da la agencia al despachar'}>{e.agencia === 'ENTREGA PERSONAL' ? 'la retira' : 'sin guía ME'}</span>
                       : (e.guia ?? '—')}
-                    {e.carrier === 'TEALCA' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-800 font-sans">Tealca</span>}
+                    {e.carrier === 'TEALCA' && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-info-fondo-fuerte text-info-texto-medio font-sans">Tealca</span>}
                     {/* 01-12 (mig 205): la entrega personal ya pagada se imprime aquí con las demás, pero no va a manifiestos. */}
                     {e.carrier === 'AGENCIA' && (e.agencia === 'ENTREGA PERSONAL'
-                      ? <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-sans" title="Entrega personal (pagó antes): no va a manifiestos">Entrega personal</span>
-                      : <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-800 font-sans" title="Otra agencia">{e.agencia ?? 'Otra agencia'}</span>)}
+                      ? <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-atencion-fondo-fuerte text-atencion-texto-fuerte font-sans" title="Entrega personal (pagó antes): no va a manifiestos">Entrega personal</span>
+                      : <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-especial-fondo-fuerte text-especial-texto-medio font-sans" title="Otra agencia">{e.agencia ?? 'Otra agencia'}</span>)}
                   </td>
                   <td className="px-3 py-2 text-xs">{e.remitente?.slice(0, 22) ?? '—'}</td>
-                  <td className={`px-3 py-2 text-xs ${desdeML && impresion.sin_titulo ? 'text-neutral-400' : ''}`}
+                  <td className={`px-3 py-2 text-xs ${desdeML && impresion.sin_titulo ? 'text-texto-apagado' : ''}`}
                     title={desdeML && impresion.sin_titulo ? 'El título no se imprime: en la etiqueta va la cantidad y la nota' : undefined}>
                     {e.items.length === 0 ? '—' : e.items.map((i, k) => <div key={k}>{i.quantity} - {i.product_name}</div>)}
                   </td>
-                  <td className={`px-3 py-2 text-xs ${desdeML && impresion.sin_nota ? 'text-neutral-400' : 'text-neutral-600'}`}
+                  <td className={`px-3 py-2 text-xs ${desdeML && impresion.sin_nota ? 'text-texto-apagado' : 'text-texto-suave'}`}
                     title={desdeML && impresion.sin_nota ? 'La nota no se imprime en la etiqueta' : undefined}>
                     {desdeML && e.venta ? <NotaEditable e={e} onGuardar={n => onNota(e, n)} /> : nota}
                   </td>
                   <td className="px-3 py-2 text-xs">
                     {e.apartado
-                      ? <span className="inline-block rounded-full bg-amber-100 px-2 py-0.5 text-amber-900">{e.apartado === 'espera' ? '⏸ En espera' : e.apartado === 'enviada' ? '✓ Ya enviada' : '✕ Cancelado'}</span>
+                      ? <span className="inline-block rounded-full bg-atencion-fondo-fuerte px-2 py-0.5 text-atencion-texto-fuerte">{e.apartado === 'espera' ? '⏸ En espera' : e.apartado === 'enviada' ? '✓ Ya enviada' : '✕ Cancelado'}</span>
                       : <span className={`inline-block px-2 py-0.5 rounded-full ${ui.cls}`}>{ui.label}</span>}
-                    {e.detalle && !e.apartado && <div className="text-neutral-500 mt-0.5">{e.detalle}</div>}
+                    {e.detalle && !e.apartado && <div className="text-texto-tenue mt-0.5">{e.detalle}</div>}
                     {!e.apartado && e.venta && (
-                      <button data-uso="desp_apartar" onClick={() => onApartar(e)} className="mt-1 block text-neutral-500 underline hover:text-neutral-800" title="Sacarlo de este despacho sin perderlo">
+                      <button data-uso="desp_apartar" onClick={() => onApartar(e)} className="mt-1 block text-texto-tenue underline hover:text-texto" title="Sacarlo de este despacho sin perderlo">
                         Apartar…
                       </button>
                     )}
@@ -820,7 +820,7 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
                         lote ya muestra lo corregido. Solo con inventario. */}
                     {!desdeML && !e.apartado && e.venta && e.sale_status && (
                       <a href={`/ventas?venta=${encodeURIComponent(e.venta)}&editar=1`}
-                        className="mt-1 block font-medium text-sky-700 hover:underline"
+                        className="mt-1 block font-medium text-info-texto hover:underline"
                         title="Volver a la venta para corregir productos, cantidades o la nota">
                         Editar venta →
                       </a>
@@ -829,50 +829,50 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
                         (Automatiza); con las registradas, Ventas → Por confirmar. Abre la lista ya filtrada por la venta. */}
                     {e.estado === 'PAGO' && e.venta && (
                       <a href={desdeML ? `/pagos-me?buscar=${encodeURIComponent(e.venta)}` : `/ventas?vista=confirmar&buscar=${encodeURIComponent(e.venta)}`}
-                        className="mt-1 block font-medium text-sky-700 hover:underline" title="Revisar el pago y marcarlo como correcto">
+                        className="mt-1 block font-medium text-info-texto hover:underline" title="Revisar el pago y marcarlo como correcto">
                         Confirmar pago →
                       </a>
                     )}
                     {/* 22-11: con inventario y las ventas de ML se imprime sin registrar la venta: avisar que no se descontó. */}
                     {desdeML && conInventario && e.registrada === false && !e.impresa && !e.apartado && e.venta && (
-                      <div className="mt-0.5 text-neutral-500" title="Regístrala desde Pagos ME o Ventas → Por confirmar para que se descuente del inventario">
+                      <div className="mt-0.5 text-texto-tenue" title="Regístrala desde Pagos ME o Ventas → Por confirmar para que se descuente del inventario">
                         Venta no registrada: no se descontó del stock
                       </div>
                     )}
                     {/* Pagos ME: despachar con el pago sin verificar queda registrado (quién). */}
                     {e.estado === 'PAGO' && (
-                      <button data-uso="desp_validacion_manual" onClick={() => onForzarPago(e, true)} className="mt-1 block text-amber-800 underline hover:text-amber-950">
+                      <button data-uso="desp_validacion_manual" onClick={() => onForzarPago(e, true)} className="mt-1 block text-atencion-texto-medio underline hover:text-atencion-texto-intenso">
                         Despachar igual
                       </button>
                     )}
                     {e.pago?.forzado_por && (
-                      <div className="mt-0.5 text-amber-700">
+                      <div className="mt-0.5 text-atencion-texto">
                         Pago sin verificar: despacha {e.pago.forzado_por}{' '}
                         <button data-uso="desp_validacion_deshacer" onClick={() => onForzarPago(e, false)} className="underline">deshacer</button>
                       </div>
                     )}
-                    {e.pago?.verificacion === 'valido' && <div className="mt-0.5 text-green-700">✓ Pago verificado</div>}
+                    {e.pago?.verificacion === 'valido' && <div className="mt-0.5 text-listo-texto">✓ Pago verificado</div>}
                     {/* 12-11: guía que ya salió en otro lote → reimprimirla a propósito, o deshacerlo. */}
                     {!e.apartado && e.estado === 'YA_IMPRESA' && (
-                      <button data-uso="desp_reimprimir" onClick={() => onReimprimir(e, true)} className="mt-1 block text-amber-800 underline hover:text-amber-950"
+                      <button data-uso="desp_reimprimir" onClick={() => onReimprimir(e, true)} className="mt-1 block text-atencion-texto-medio underline hover:text-atencion-texto-intenso"
                         title="Se imprimió mal o se dañó la etiqueta: imprimirla otra vez en este lote">
                         Reimprimir igual
                       </button>
                     )}
                     {!e.apartado && e.reimprimir && (
-                      <button onClick={() => onReimprimir(e, false)} className="mt-1 block text-neutral-500 underline hover:text-neutral-800">
+                      <button onClick={() => onReimprimir(e, false)} className="mt-1 block text-texto-tenue underline hover:text-texto">
                         No reimprimir
                       </button>
                     )}
                     {/* «Quitar del lote» en las que no se imprimen (ya impresa, duplicada, con error…). */}
                     {!e.apartado && !IMPRIMIBLE[e.estado] && (quitando === e.id ? (
                       <span className="mt-1 flex items-center gap-2">
-                        <span className="text-neutral-600">¿Quitar del lote?</span>
-                        <button data-uso="desp_quitar" onClick={() => { setQuitando(null); onQuitar(e) }} className="font-medium text-red-700 underline">Sí, quitar</button>
-                        <button onClick={() => setQuitando(null)} className="text-neutral-500 underline">No</button>
+                        <span className="text-texto-suave">¿Quitar del lote?</span>
+                        <button data-uso="desp_quitar" onClick={() => { setQuitando(null); onQuitar(e) }} className="font-medium text-problema-texto underline">Sí, quitar</button>
+                        <button onClick={() => setQuitando(null)} className="text-texto-tenue underline">No</button>
                       </span>
                     ) : (
-                      <button onClick={() => setQuitando(e.id)} className="mt-1 block text-red-700 underline hover:text-red-900"
+                      <button onClick={() => setQuitando(e.id)} className="mt-1 block text-problema-texto underline hover:text-problema-texto-fuerte"
                         title="Sacar esta guía de la lista (no toca la que ya se imprimió)">
                         Quitar del lote
                       </button>
@@ -884,7 +884,7 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
           </tbody>
         </table>
       </div>
-      <div className="p-3 border-t border-neutral-100">
+      <div className="p-3 border-t border-linea-suave">
         <Dropzone onFiles={onAgregar} busy={busy === 'subir'} compact />
       </div>
     </section>
@@ -896,20 +896,20 @@ function LotePendiente({ lote, busy, desdeML, conInventario, impresion, onImpres
 function ApartadosDelLote({ total, det }: { total: number; det?: { venta: string | null; tipo: 'espera' | 'cancelado' | 'enviada'; quien: string | null }[] }) {
   if (!total) return null
   // Versión anterior de la API (sin detalle): como antes.
-  if (!det) return <div className="mt-0.5 text-[11px] text-amber-700">{total} apartada{total === 1 ? '' : 's'} (no sale{total === 1 ? '' : 'n'})</div>
+  if (!det) return <div className="mt-0.5 text-[11px] text-atencion-texto">{total} apartada{total === 1 ? '' : 's'} (no sale{total === 1 ? '' : 'n'})</div>
   const de = (t: string) => det.filter(x => x.tipo === t)
   const canc = de('cancelado'), esp = de('espera'), env = de('enviada')
   const s = (n: number) => (n === 1 ? '' : 's')
   return (
     <div className="mt-0.5 space-y-0.5 text-[11px] leading-snug">
       {canc.length > 0 && (
-        <div className="font-medium text-red-700" title="Su etiqueta ya está impresa: saca ese paquete, no lo despaches">
+        <div className="font-medium text-problema-texto" title="Su etiqueta ya está impresa: saca ese paquete, no lo despaches">
           ✕ {canc.length} cancelada{s(canc.length)}: no la{s(canc.length)} despaches
           {canc.map(x => <span key={`${x.venta}-c`} className="block font-normal">venta {x.venta ?? '—'}{x.quien ? ` · ${x.quien}` : ''}</span>)}
         </div>
       )}
-      {esp.length > 0 && <div className="text-amber-700">⏸ {esp.length} en espera (no sale{esp.length === 1 ? '' : 'n'} hasta liberarla{s(esp.length)})</div>}
-      {env.length > 0 && <div className="text-neutral-500">{env.length} ya enviada{s(env.length)} por fuera</div>}
+      {esp.length > 0 && <div className="text-atencion-texto">⏸ {esp.length} en espera (no sale{esp.length === 1 ? '' : 'n'} hasta liberarla{s(esp.length)})</div>}
+      {env.length > 0 && <div className="text-texto-tenue">{env.length} ya enviada{s(env.length)} por fuera</div>}
     </div>
   )
 }
@@ -925,10 +925,10 @@ function BotonPasarLista({ lista, href = '/despachos/lista' }: { lista?: { total
     : 'Pasar lista: marca cada paquete antes de cerrar la jornada'
   return (
     <Link href={href} title={titulo} aria-label={titulo}
-      className={`btn-secondary relative inline-flex items-center gap-1.5 px-2.5 text-sm ${completa ? 'border-lime-300 text-lime-800' : ''}`}>
+      className={`btn-secondary relative inline-flex items-center gap-1.5 px-2.5 text-sm ${completa ? '!border-marca-linea-media !text-marca-texto-medio' : ''}`}>
       <IconoLista />
       <Nuevo clave="pasar_lista" />
-      {l.falta > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-orange-400 ring-2 ring-white" />}
+      {l.falta > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-alerta-solido-apagado ring-2 ring-tarjeta" />}
     </Link>
   )
 }
@@ -936,8 +936,8 @@ function BotonPasarLista({ lista, href = '/despachos/lista' }: { lista?: { total
 /** Botón «👁 ZOOM» = Estado ZOOM (16-12, mig. 228): punto rojo si hay devoluciones, naranja si solo hay novedades (sin ignorar). */
 function BotonEstadoZoom() {
   const { zoom_devueltos: d, zoom_novedades: n } = useAvisos()
-  const punto = d > 0 ? { c: 'bg-red-500', t: `${d} devolución${d === 1 ? '' : 'es'} en ZOOM` }
-    : n > 0 ? { c: 'bg-orange-400', t: `${n} novedad${n === 1 ? '' : 'es'} en ZOOM` } : null
+  const punto = d > 0 ? { c: 'bg-problema-vivo', t: `${d} devolución${d === 1 ? '' : 'es'} en ZOOM` }
+    : n > 0 ? { c: 'bg-alerta-solido-apagado', t: `${n} novedad${n === 1 ? '' : 'es'} en ZOOM` } : null
   const titulo = `Estado ZOOM de tus guías${punto ? `: ${punto.t}` : ''}`
   return (
     <Link href="/despachos/rastreo" className="btn-secondary relative inline-flex items-center gap-1.5 text-sm" title={titulo} aria-label={titulo}>
@@ -946,7 +946,7 @@ function BotonEstadoZoom() {
         <circle cx="12" cy="12" r="3" />
       </svg>
       ZOOM<Nuevo clave="zoom_despachos" />
-      {punto && <span className={`absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full ring-2 ring-white ${punto.c}`} />}
+      {punto && <span className={`absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full ring-2 ring-tarjeta ${punto.c}`} />}
     </Link>
   )
 }

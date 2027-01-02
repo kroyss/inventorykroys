@@ -22,9 +22,9 @@ export const TIPOS: { k: TipoCal; icono: string; titulo: string; ayuda: string; 
   { k: 'no_concretada_ok', icono: '🤝', titulo: 'No concretada · sin problema', ayuda: 'Compra duplicada, se anuló de acuerdo', color: 'sky' },
 ]
 const ACTIVO: Record<string, string> = {
-  emerald: 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/30',
-  amber: 'border-amber-500 bg-amber-50 ring-2 ring-amber-500/30',
-  sky: 'border-sky-500 bg-sky-50 ring-2 ring-sky-500/30',
+  emerald: 'border-bien-vivo bg-bien-fondo ring-2 ring-bien-vivo/30',
+  amber: 'border-atencion-vivo bg-atencion-fondo ring-2 ring-atencion-vivo/30',
+  sky: 'border-info-vivo bg-info-fondo ring-2 ring-info-vivo/30',
 }
 export const plantillaDe = (p: PlantillasCal, t: TipoCal) =>
   t === 'concretada' ? p.concretada : t === 'no_concretada' ? p.noConcretada
@@ -74,19 +74,19 @@ export default function CalificarVenta({ ventas, plantillas, comprador, inicial,
     <Ventana titulo={hecho ? 'Calificada' : `Calificar${comprador ? ` a ${comprador}` : ''}`} onCerrar={onCerrar}>
       {hecho ? (
         <div className="space-y-3">
-          <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800">
+          <p className="rounded-lg border border-bien-linea bg-bien-fondo px-3 py-2.5 text-sm text-bien-texto-medio">
             ✓ Calificada como <b>{etiquetaTipo(plantillas, tipo)}</b>{ventas.length > 1 ? ` (${ventas.length} ventas del paquete)` : ''}.
           </p>
           <div className="flex justify-end"><button onClick={onCerrar} className="btn-primary text-sm">Listo</button></div>
         </div>
       ) : paso === 'recibido' ? (
         <div className="space-y-3">
-          <p className="text-sm text-neutral-800"><b>¿El comprador ya lo recibió o retiró?</b></p>
-          <p className="text-xs text-neutral-500">
+          <p className="text-sm text-texto"><b>¿El comprador ya lo recibió o retiró?</b></p>
+          <p className="text-xs text-texto-tenue">
             {espera?.lista_el ? <>Esta venta está en tus días de espera hasta el <b>{diaMes(espera.lista_el)}</b>. </> : <>El sistema todavía no la ve despachada. </>}
             Califícala concretada solo si ya la tiene: si después reclama, la calificación queda publicada.
           </p>
-          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && <p className="rounded-lg bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button onClick={() => setPaso('elegir')} className="btn-ghost text-sm">Todavía no</button>
             <button onClick={enviar} disabled={enviando} className="btn-primary text-sm">{enviando ? 'Calificando…' : 'Sí, ya lo tiene · Calificar'}</button>
@@ -97,32 +97,32 @@ export default function CalificarVenta({ ventas, plantillas, comprador, inicial,
           <div className="grid gap-2 sm:grid-cols-3">
             {TIPOS.map(t => (
               <button key={t.k} type="button" onClick={() => setTipo(t.k)} aria-pressed={tipo === t.k}
-                className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${tipo === t.k ? ACTIVO[t.color] : 'border-neutral-200 bg-white hover:border-neutral-300'}`}>
-                <span className="block text-sm font-medium text-neutral-900">{t.icono} {t.titulo}</span>
-                <span className="block text-[11px] leading-snug text-neutral-500">{t.ayuda} · {RATING[plantillaDe(plantillas, t.k).rating]}</span>
+                className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${tipo === t.k ? ACTIVO[t.color] : 'border-linea bg-tarjeta hover:border-linea-control'}`}>
+                <span className="block text-sm font-medium text-texto-fuerte">{t.icono} {t.titulo}</span>
+                <span className="block text-[11px] leading-snug text-texto-tenue">{t.ayuda} · {RATING[plantillaDe(plantillas, t.k).rating]}</span>
               </button>
             ))}
           </div>
           {ventas.some(v => v.duplicada_de) && (
-            <p className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+            <p className="rounded-lg border border-info-linea bg-info-fondo px-3 py-2 text-xs text-info-texto-fuerte">
               🤝 <b>Parece una compra duplicada</b>: el mismo comprador compró lo mismo ese día y la otra venta
               ({ventas.find(v => v.duplicada_de)!.duplicada_de}) sí se concretó. Por eso te sugerimos «sin problema».
             </p>
           )}
           <label className="block">
-            <span className="mb-1 flex items-center justify-between text-xs text-neutral-500">
+            <span className="mb-1 flex items-center justify-between text-xs text-texto-tenue">
               <span>Mensaje para el comprador (público en ML)</span><span>{texto.length}/160</span>
             </span>
             <textarea value={texto} maxLength={160} rows={2} onChange={e => setTextos(x => ({ ...x, [tipo]: e.target.value }))}
-              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+              className="w-full rounded-lg border border-linea-control px-3 py-2 text-sm" />
           </label>
           {tipo !== 'concretada' && (
-            <p className="text-[11px] text-neutral-500">Calificación {RATING[pl.rating]} · motivo: {MOTIVOS[pl.motivo ?? ''] ?? pl.motivo}. Lo cambias en Calificaciones → Configuración.</p>
+            <p className="text-[11px] text-texto-tenue">Calificación {RATING[pl.rating]} · motivo: {MOTIVOS[pl.motivo ?? ''] ?? pl.motivo}. Lo cambias en Calificaciones → Configuración.</p>
           )}
-          {ventas.length > 1 && <p className="text-xs text-neutral-500">Se califican las {ventas.length} ventas de este paquete.</p>}
-          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {ventas.length > 1 && <p className="text-xs text-texto-tenue">Se califican las {ventas.length} ventas de este paquete.</p>}
+          {error && <p className="rounded-lg bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
           <div className="flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
-            {verEnCalificaciones ? <Link href="/calificaciones" className="text-center text-xs text-neutral-500 underline-offset-2 hover:underline">Ver en Calificaciones</Link> : <span />}
+            {verEnCalificaciones ? <Link href="/calificaciones" className="text-center text-xs text-texto-tenue underline-offset-2 hover:underline">Ver en Calificaciones</Link> : <span />}
             <button onClick={() => preguntar ? setPaso('recibido') : enviar()} disabled={enviando || !texto.trim()} className="btn-primary text-sm">
               {enviando ? 'Calificando…' : 'Calificar'}
             </button>

@@ -12,10 +12,10 @@ export type Situacion = 'activa' | 'agotada' | 'pausada' | 'pausada_ml' | null |
 
 const POCAS = 3   // como "Por agotarse" en Stock (UMBRAL_DEFAULT)
 const ESTILO: Record<string, { t: string; c: string; title: string }> = {
-  activa: { t: '● Activa', c: 'text-emerald-700 ring-emerald-200 bg-emerald-50', title: 'Publicada y a la venta en MercadoLibre' },
-  agotada: { t: '● Agotada', c: 'text-red-700 ring-red-200 bg-red-50', title: 'Pausada por MercadoLibre porque se quedó sin stock' },
-  pausada: { t: '⏸ Pausada', c: 'text-amber-800 ring-amber-300 bg-amber-50', title: 'Pausada por el vendedor (tiene stock): no está a la venta' },
-  pausada_ml: { t: '⏸ Pausada', c: 'text-amber-800 ring-amber-300 bg-amber-50', title: 'Pausada en MercadoLibre' },
+  activa: { t: '● Activa', c: 'text-bien-texto ring-bien-linea bg-bien-fondo', title: 'Publicada y a la venta en MercadoLibre' },
+  agotada: { t: '● Agotada', c: 'text-problema-texto ring-problema-linea bg-problema-fondo', title: 'Pausada por MercadoLibre porque se quedó sin stock' },
+  pausada: { t: '⏸ Pausada', c: 'text-atencion-texto-medio ring-atencion-linea-media bg-atencion-fondo', title: 'Pausada por el vendedor (tiene stock): no está a la venta' },
+  pausada_ml: { t: '⏸ Pausada', c: 'text-atencion-texto-medio ring-atencion-linea-media bg-atencion-fondo', title: 'Pausada en MercadoLibre' },
 }
 
 export default function SituacionChip({ s, disp, item, variante = null, origen = 'preguntas', discreto = false }: {
@@ -39,14 +39,14 @@ export default function SituacionChip({ s, disp, item, variante = null, origen =
     <>
       <span title={`${e.title}${conNumero ? ` · ${num} disponible${num === 1 ? '' : 's'} en MercadoLibre (todas las variantes)` : ''}`}
         className={discreto && sit === 'activa'
-          ? 'inline-flex items-center text-[11px] text-neutral-600 whitespace-nowrap'
+          ? 'inline-flex items-center text-[11px] text-texto-suave whitespace-nowrap'
           : `inline-flex items-center text-[11px] rounded-full px-2 py-0.5 ring-1 ring-inset whitespace-nowrap ${e.c}`}>
-        {discreto && sit === 'activa' ? <><span className="text-emerald-600" aria-hidden="true">●</span>&nbsp;Activa</> : e.t}
-        {conNumero && <span className={num! < POCAS ? 'font-semibold text-amber-700' : 'opacity-70'}>&nbsp;·&nbsp;{num} disp.</span>}
+        {discreto && sit === 'activa' ? <><span className="text-bien-texto-suave" aria-hidden="true">●</span>&nbsp;Activa</> : e.t}
+        {conNumero && <span className={num! < POCAS ? 'font-semibold text-atencion-texto' : 'opacity-70'}>&nbsp;·&nbsp;{num} disp.</span>}
         {editable && (
           <button type="button" onClick={ev => { ev.preventDefault(); ev.stopPropagation(); setAbierta(true) }}
             title="Cambiar stock en MercadoLibre" aria-label="Cambiar stock en MercadoLibre"
-            className="relative -mr-1 ml-1.5 border-l border-black/15 pl-1.5 pr-0.5 font-semibold text-neutral-800 hover:text-black after:absolute after:-inset-x-1.5 after:-inset-y-2 after:content-['']">✎</button>
+            className="relative -mr-1 ml-1.5 border-l border-velo/15 pl-1.5 pr-0.5 font-semibold text-texto hover:text-texto-negro after:absolute after:-inset-x-1.5 after:-inset-y-2 after:content-['']">✎</button>
         )}
       </span>
       {abierta && item && (

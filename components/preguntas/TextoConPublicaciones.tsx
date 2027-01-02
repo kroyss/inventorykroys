@@ -56,11 +56,11 @@ function TituloDeslizable({ texto, animar }: { texto: string; animar: boolean })
     <span className="relative block">
       {/* touch-action propio: deslizar de lado mueve el título; de arriba abajo, la lista. */}
       <span ref={caja} title={texto} onScroll={medir} style={{ touchAction: 'pan-x pan-y' }}
-        className="block overflow-x-auto whitespace-nowrap text-sm text-neutral-800 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        className="block overflow-x-auto whitespace-nowrap text-sm text-texto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {texto}
       </span>
       {hayMas && (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 flex w-8 items-center justify-end bg-gradient-to-l from-white via-white/80 to-transparent text-sm font-semibold text-neutral-400">›</span>
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 flex w-8 items-center justify-end bg-gradient-to-l from-tarjeta via-tarjeta/80 to-transparent text-sm font-semibold text-texto-apagado">›</span>
       )}
     </span>
   )
@@ -188,31 +188,31 @@ export default function TextoConPublicaciones({ value, onTexto, cuenta, onRastre
 
   const listaPublicaciones = abierta ? (
         <ul ref={listaRef} role="listbox" style={enCelular ? undefined : { maxHeight: lugar.alto }}
-          className={`overflow-y-auto overscroll-contain rounded-lg border border-neutral-200 bg-white py-1 ${
+          className={`overflow-y-auto overscroll-contain rounded-lg border border-linea bg-tarjeta py-1 ${
             enCelular ? 'mb-1 max-h-52' : `absolute left-0 right-0 z-20 shadow-lg ${lugar.arriba ? 'bottom-full mb-1' : 'top-full mt-1'}`}`}>
           {conRastreo && (
             <li role="option" aria-selected={activa === 0}
               onMouseDown={e => e.preventDefault()} onClick={elegirRastreo} onMouseEnter={() => setActiva(0)}
-              className={`flex cursor-pointer items-center gap-2.5 px-3 py-2 ${activa === 0 ? 'bg-lime-50' : ''}`}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-amber-50 text-lg">📦</span>
+              className={`flex cursor-pointer items-center gap-2.5 px-3 py-2 ${activa === 0 ? 'bg-marca-fondo' : ''}`}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-atencion-fondo text-lg">📦</span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-neutral-800">Rastreo de esta venta</span>
-                <span className="block text-[11px] text-neutral-500">Consulta la guía en ZOOM y deja el texto listo para revisar (no envía nada)</span>
+                <span className="block text-sm font-medium text-texto">Rastreo de esta venta</span>
+                <span className="block text-[11px] text-texto-tenue">Consulta la guía en ZOOM y deja el texto listo para revisar (no envía nada)</span>
               </span>
             </li>
           )}
-          {lista.length > 0 && <li className="px-3 pb-1 pt-0.5 text-[11px] text-neutral-400">Publicaciones de {cuenta} · desliza el título para leerlo · toca para poner el link</li>}
+          {lista.length > 0 && <li className="px-3 pb-1 pt-0.5 text-[11px] text-texto-apagado">Publicaciones de {cuenta} · desliza el título para leerlo · toca para poner el link</li>}
           {lista.map((p, j) => { const i = j + (conRastreo ? 1 : 0); return (
             // El clic elige (no el "mousedown"): así deslizar el título o la lista con el dedo no elige sin querer.
             <li key={p.item_id} role="option" aria-selected={i === activa}
               onMouseDown={e => e.preventDefault()} onClick={() => elegir(p)} onMouseEnter={() => setActiva(i)}
-              className={`flex cursor-pointer items-center gap-2.5 px-3 py-1.5 ${i === activa ? 'bg-lime-50' : ''}`}>
+              className={`flex cursor-pointer items-center gap-2.5 px-3 py-1.5 ${i === activa ? 'bg-marca-fondo' : ''}`}>
               {p.thumbnail
-                ? <img src={p.thumbnail} alt="" className="h-9 w-9 shrink-0 rounded border border-neutral-100 object-contain bg-white" /> // eslint-disable-line @next/next/no-img-element
-                : <span className="h-9 w-9 shrink-0 rounded bg-neutral-100" />}
+                ? <img src={p.thumbnail} alt="" className="h-9 w-9 shrink-0 rounded border border-linea-suave object-contain bg-foto" /> // eslint-disable-line @next/next/no-img-element
+                : <span className="h-9 w-9 shrink-0 rounded bg-relleno" />}
               <span className="min-w-0 flex-1">
                 <TituloDeslizable texto={p.titulo} animar={conMouse && i === activa} />
-                <span className="block text-[11px] text-neutral-500">
+                <span className="block text-[11px] text-texto-tenue">
                   {p.precio != null && <>{p.moneda === 'VES' ? 'Bs' : '$'} {p.precio.toLocaleString('de-DE', { maximumFractionDigits: 2 })} · </>}
                   {p.disponible} disponibles
                 </span>
@@ -234,9 +234,9 @@ export default function TextoConPublicaciones({ value, onTexto, cuenta, onRastre
         onBlur={() => setTimeout(() => setBusqueda(null), 150)} />
       {!enCelular && listaPublicaciones}
       {!abierta && !value.includes('#') && (
-        <p className="mt-0.5 text-[11px] text-neutral-400">
-          Tip: escribe <b className="font-medium text-neutral-500">#</b> y una palabra (p.ej. <i>#bolsa</i>) para poner el link de otra publicación tuya.
-          {onRastreo && <> Con <b className="font-medium text-neutral-500">#guia</b>, el rastreo de esta venta.</>}
+        <p className="mt-0.5 text-[11px] text-texto-apagado">
+          Tip: escribe <b className="font-medium text-texto-tenue">#</b> y una palabra (p.ej. <i>#bolsa</i>) para poner el link de otra publicación tuya.
+          {onRastreo && <> Con <b className="font-medium text-texto-tenue">#guia</b>, el rastreo de esta venta.</>}
         </p>
       )}
     </div>

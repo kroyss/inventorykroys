@@ -29,7 +29,7 @@ export function UsoIA() {
   if (uso.limite !== null) {
     const quedan = uso.quedan ?? Math.max(0, uso.limite - uso.creditos)
     // En ámbar desde que queda el 10% de lo recibido (09-11, el dueño).
-    const ambar = quedan <= 0 ? 'text-red-700' : quedan <= uso.limite * 0.1 ? 'text-amber-700' : 'text-neutral-500'
+    const ambar = quedan <= 0 ? 'text-problema-texto' : quedan <= uso.limite * 0.1 ? 'text-atencion-texto' : 'text-texto-tenue'
     if (uso.periodo === 'saldo') return (
       <span className={`text-xs whitespace-nowrap ${ambar}`} title={ayuda(uso)}>
         Créditos IA: te quedan <b className="num">{quedan.toLocaleString('de-DE')}</b>
@@ -44,15 +44,15 @@ export function UsoIA() {
   // Sin límite y sin costo (el costo solo llega al dueño de la plataforma): solo los créditos usados.
   if (uso.total === undefined) {
     return (
-      <span className="text-xs text-neutral-500 whitespace-nowrap" title={ayuda(uso)}>
-        Créditos IA usados este mes: <b className="text-neutral-800 num">{uso.creditos}</b>
+      <span className="text-xs text-texto-tenue whitespace-nowrap" title={ayuda(uso)}>
+        Créditos IA usados este mes: <b className="text-texto num">{uso.creditos}</b>
       </span>
     )
   }
   const total = uso.total
   return (
-    <span className="text-xs text-neutral-500 whitespace-nowrap" title={`Costo de la IA este mes. ${AYUDA_CREDITOS}`}>
-      IA este mes: <b className="text-neutral-800 num">${total.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: total > 0 && total < 0.995 ? 4 : 2 })}</b>
+    <span className="text-xs text-texto-tenue whitespace-nowrap" title={`Costo de la IA este mes. ${AYUDA_CREDITOS}`}>
+      IA este mes: <b className="text-texto num">${total.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: total > 0 && total < 0.995 ? 4 : 2 })}</b>
       {' '}· {uso.creditos} crédito{uso.creditos === 1 ? '' : 's'}
     </span>
   )
@@ -66,13 +66,13 @@ export function Sugerencias({ lista, onUsar, etiqueta }: { lista: Sugerencia[]; 
   if (!lista.length) return null
   return (
     <div className="flex items-center gap-1.5 min-w-0">
-      <span className="text-xs text-neutral-400 shrink-0" title="Respuestas tuyas a preguntas parecidas · gratis, sin IA">{etiqueta}</span>
+      <span className="text-xs text-texto-apagado shrink-0" title="Respuestas tuyas a preguntas parecidas · gratis, sin IA">{etiqueta}</span>
       <div className="flex gap-1.5 min-w-0 overflow-x-auto [scrollbar-width:none] md:flex-wrap md:overflow-visible">
         {lista.map((s, i) => (
           <button key={i} type="button" onClick={() => onUsar(s.respuesta)}
             title={`${s.respuesta}\n\n— a “${s.pregunta}”${s.mismaPublicacion ? ' (misma publicación)' : s.titulo ? ` (${s.titulo})` : ''} · ${Math.round(s.parecido * 100)}% parecida`}
-            className="shrink-0 max-w-[16rem] truncate px-2.5 py-1 text-xs rounded-full border border-lime-200 bg-lime-50/60 text-neutral-700 hover:border-lime-400 hover:bg-lime-100 transition-colors">
-            {s.mismaPublicacion && <span className="text-lime-700">● </span>}{s.respuesta}
+            className="shrink-0 max-w-[16rem] truncate px-2.5 py-1 text-xs rounded-full border border-marca-linea bg-marca-fondo/60 text-texto-medio hover:border-marca-linea-fuerte hover:bg-marca-fondo-fuerte transition-colors">
+            {s.mismaPublicacion && <span className="text-marca-texto">● </span>}{s.respuesta}
           </button>
         ))}
       </div>

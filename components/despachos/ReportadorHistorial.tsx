@@ -14,19 +14,19 @@ interface Dia { jornada: number; closed_at: string; envios: Envio[] }
 interface Mes { mes: string; dias: number; envios: number }
 
 const ESTADO_UI: Record<string, { label: string; cls: string }> = {
-  ENVIADO:   { label: 'Enviado',              cls: 'bg-green-100 text-green-800' },
-  SIN_CHAT:  { label: 'Sin chat',             cls: 'bg-neutral-200 text-neutral-700' },
-  RECHAZADO: { label: 'Rechazado por ML',     cls: 'bg-red-100 text-red-800' },
-  ERROR:     { label: 'Error (se reintenta)', cls: 'bg-amber-100 text-amber-800' },
-  CSV:       { label: 'Por CSV (viejo)',      cls: 'bg-neutral-100 text-neutral-600' },
-  FUERA:     { label: 'Avisada por fuera',    cls: 'bg-neutral-200 text-neutral-700' },   // Guías Tealca → «Ya avisé»
+  ENVIADO:   { label: 'Enviado',              cls: 'bg-listo-fondo-fuerte text-listo-texto-medio' },
+  SIN_CHAT:  { label: 'Sin chat',             cls: 'bg-relleno-fuerte text-texto-medio' },
+  RECHAZADO: { label: 'Rechazado por ML',     cls: 'bg-problema-fondo-fuerte text-problema-texto-medio' },
+  ERROR:     { label: 'Error (se reintenta)', cls: 'bg-atencion-fondo-fuerte text-atencion-texto-medio' },
+  CSV:       { label: 'Por CSV (viejo)',      cls: 'bg-relleno text-texto-suave' },
+  FUERA:     { label: 'Avisada por fuera',    cls: 'bg-relleno-fuerte text-texto-medio' },   // Guías Tealca → «Ya avisé»
 }
-const REIMPRESION = { label: 'Reimpresión (misma guía: se reporta una vez)', cls: 'bg-neutral-100 text-neutral-600' }
-const PENDIENTE = { label: 'Pendiente', cls: 'bg-sky-100 text-sky-800' }
+const REIMPRESION = { label: 'Reimpresión (misma guía: se reporta una vez)', cls: 'bg-relleno text-texto-suave' }
+const PENDIENTE = { label: 'Pendiente', cls: 'bg-info-fondo-fuerte text-info-texto-medio' }
 const APARTADO = {
-  espera:    { label: 'En espera (no se reporta)', cls: 'bg-amber-100 text-amber-900' },
-  cancelado: { label: 'Envío cancelado',           cls: 'bg-neutral-200 text-neutral-600' },
-  enviada:   { label: 'Ya enviada por fuera',      cls: 'bg-neutral-200 text-neutral-600' },
+  espera:    { label: 'En espera (no se reporta)', cls: 'bg-atencion-fondo-fuerte text-atencion-texto-fuerte' },
+  cancelado: { label: 'Envío cancelado',           cls: 'bg-relleno-fuerte text-texto-suave' },
+  enviada:   { label: 'Ya enviada por fuera',      cls: 'bg-relleno-fuerte text-texto-suave' },
 }
 
 const TZ = 'America/Caracas'
@@ -103,16 +103,16 @@ export default function ReportadorHistorial({ jornadaInicial }: { jornadaInicial
         {datos.meses.map(m => (
           <button key={m.mes} onClick={() => { setQ(''); setBuscado(''); setMes(m.mes) }}
             className={`text-left rounded-lg border px-3 py-1.5 transition-colors ${
-              mesActual === m.mes ? 'bg-neutral-900 border-neutral-900 text-white' : 'bg-white border-neutral-200 hover:border-neutral-400'}`}>
+              mesActual === m.mes ? 'bg-principal border-principal text-sobre-principal' : 'bg-tarjeta border-linea hover:border-linea-fuerte'}`}>
             <div className="text-sm font-medium">{nombreMes(m.mes)}</div>
-            <div className={`text-[11px] ${mesActual === m.mes ? 'text-neutral-300' : 'text-neutral-400'}`}>{m.dias} día(s) · {m.envios} envíos</div>
+            <div className={`text-[11px] ${mesActual === m.mes ? 'text-texto-minimo' : 'text-texto-apagado'}`}>{m.dias} día(s) · {m.envios} envíos</div>
           </button>
         ))}
         <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar venta, guía o comprador (todos los meses)…"
-          className="border border-neutral-300 rounded-lg px-3 py-2 text-sm flex-1 min-w-56 md:max-w-96 md:ml-auto" />
+          className="border border-linea-control rounded-lg px-3 py-2 text-sm flex-1 min-w-56 md:max-w-96 md:ml-auto" />
       </div>
       {buscado && (
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-texto-tenue">
           Resultados de “{buscado}” en todos los meses{envios.length >= 300 ? ' (primeros 300)' : ''} ·{' '}
           <button onClick={() => setQ('')} className="underline underline-offset-2">volver al mes</button>
         </p>
@@ -126,17 +126,17 @@ export default function ReportadorHistorial({ jornadaInicial }: { jornadaInicial
       ]} />
 
       {dias.length === 0 ? (
-        <div className="bg-white rounded-xl border border-neutral-200 shadow-sm">
+        <div className="bg-tarjeta rounded-xl border border-linea shadow-sm">
           <EmptyState message={buscado ? 'Ningún envío coincide con la búsqueda.' : 'No hay jornadas cerradas en este mes.'} />
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-neutral-200 shadow-sm divide-y divide-neutral-100">
+        <div className="bg-tarjeta rounded-xl border border-linea shadow-sm divide-y divide-linea-suave">
           {dias.map(d => (
             <FilaDia key={`${d.jornada}-${carrier}`} d={d} abierto={abiertos.has(d.jornada) || !!buscado} onToggle={() => alternar(d.jornada)} />
           ))}
         </div>
       )}
-      <p className="text-xs text-neutral-400">
+      <p className="text-xs text-texto-apagado">
         El texto enviado se guarda desde el 1/10 (Reportador por API). Los reportes anteriores o del programa de escritorio se ven en la conversación de la venta en MercadoLibre.
       </p>
     </div>
@@ -170,20 +170,20 @@ function FilaDia({ d: dOrig, abierto, onToggle }: { d: Dia; abierto: boolean; on
 
   return (
     <div>
-      <button onClick={onToggle} className="w-full text-left px-4 py-3 hover:bg-neutral-50/70 flex flex-wrap items-center gap-x-6 gap-y-1">
-        <span className={`text-neutral-400 transition-transform ${abierto ? 'rotate-90' : ''}`}>›</span>
+      <button onClick={onToggle} className="w-full text-left px-4 py-3 hover:bg-suave/70 flex flex-wrap items-center gap-x-6 gap-y-1">
+        <span className={`text-texto-apagado transition-transform ${abierto ? 'rotate-90' : ''}`}>›</span>
         <div className="min-w-32">
-          <div className="font-semibold text-neutral-900 capitalize">{dia(d.closed_at)}</div>
-          <div className="text-xs text-neutral-400">cierre {hora(d.closed_at)}</div>
+          <div className="font-semibold text-texto-fuerte capitalize">{dia(d.closed_at)}</div>
+          <div className="text-xs text-texto-apagado">cierre {hora(d.closed_at)}</div>
         </div>
-        <div className="text-sm text-neutral-600 min-w-20"><b className="text-neutral-900 num">{reportables.length}</b> envíos</div>
+        <div className="text-sm text-texto-suave min-w-20"><b className="text-texto-fuerte num">{reportables.length}</b> envíos</div>
         <div className="flex flex-wrap gap-x-3 text-xs">
-          {n('enviados') > 0 && <span className="text-green-700 font-medium">✓ {n('enviados')} enviado(s)</span>}
-          {n('problema') > 0 && <span className="text-red-700 font-medium">⚠ {n('problema')} con problema</span>}
-          {n('pendientes') > 0 && <span className="text-sky-700 font-medium">{n('pendientes')} pendiente(s)</span>}
+          {n('enviados') > 0 && <span className="text-listo-texto font-medium">✓ {n('enviados')} enviado(s)</span>}
+          {n('problema') > 0 && <span className="text-problema-texto font-medium">⚠ {n('problema')} con problema</span>}
+          {n('pendientes') > 0 && <span className="text-info-texto font-medium">{n('pendientes')} pendiente(s)</span>}
         </div>
-        <div className="text-xs text-neutral-500">{porCuenta.map(([c, k]) => `${c} ${k}`).join(' · ')}</div>
-        <div className="text-xs text-neutral-400 md:ml-auto">
+        <div className="text-xs text-texto-tenue">{porCuenta.map(([c, k]) => `${c} ${k}`).join(' · ')}</div>
+        <div className="text-xs text-texto-apagado md:ml-auto">
           {ultimo ? `reportado ${fechaHora(ultimo)}` : 'sin reportar'}
           {porApi && porPrograma ? ' · API y programa' : porApi ? ' · por API' : porPrograma ? ' · programa' : ''}
         </div>
@@ -203,9 +203,9 @@ function FilaDia({ d: dOrig, abierto, onToggle }: { d: Dia; abierto: boolean; on
                 options={[{ value: 'todas', label: 'Todas las cuentas' }, ...porCuenta.map(([c]) => ({ value: c, label: c }))]} />
             )}
           </div>
-          <div className="border border-neutral-100 rounded-lg overflow-x-auto">
+          <div className="border border-linea-suave rounded-lg overflow-x-auto">
             <table className="w-full text-sm [&_th]:whitespace-nowrap">
-              <thead className="bg-neutral-50 text-xs text-neutral-500">
+              <thead className="bg-suave text-xs text-texto-tenue">
                 <tr>
                   <th className="px-3 py-2 text-left">Venta</th>
                   <th className="px-3 py-2 text-left">Comprador</th>
@@ -222,32 +222,32 @@ function FilaDia({ d: dOrig, abierto, onToggle }: { d: Dia; abierto: boolean; on
                   const detalle = e.reporte_detalle?.replace(/^API:?\s*/, '') || null
                   const ver = verMsg === e.id
                   return (
-                    <tr key={e.id} className="border-t border-neutral-50 align-top">
+                    <tr key={e.id} className="border-t border-linea-tenue align-top">
                       <td className="px-3 py-2 font-mono text-xs">{e.venta}</td>
                       <td className="px-3 py-2 text-xs">{e.destinatario ?? '—'}</td>
-                      <td className="px-3 py-2 text-xs whitespace-nowrap"><span className="text-neutral-400">{e.carrier === 'AGENCIA' ? (e.agencia ?? 'Otra agencia') : e.carrier}</span> <span className="font-mono">{e.guia}</span></td>
-                      <td className="px-3 py-2 text-xs text-neutral-600">{e.cuenta ?? '—'}</td>
+                      <td className="px-3 py-2 text-xs whitespace-nowrap"><span className="text-texto-apagado">{e.carrier === 'AGENCIA' ? (e.agencia ?? 'Otra agencia') : e.carrier}</span> <span className="font-mono">{e.guia}</span></td>
+                      <td className="px-3 py-2 text-xs text-texto-suave">{e.cuenta ?? '—'}</td>
                       <td className="px-3 py-2"><span className={`inline-block px-2 py-0.5 rounded-full text-xs whitespace-nowrap ${ui.cls}`}>{ui.label}</span></td>
-                      <td className="px-3 py-2 text-xs text-neutral-500 min-w-56">
-                        {e.reporte_estado && <span className="text-neutral-400">{api ? 'por API' : 'programa'}{e.reportado_at ? ` ${fechaHora(e.reportado_at)}` : ''}{detalle ? ' · ' : ''}</span>}
+                      <td className="px-3 py-2 text-xs text-texto-tenue min-w-56">
+                        {e.reporte_estado && <span className="text-texto-apagado">{api ? 'por API' : 'programa'}{e.reportado_at ? ` ${fechaHora(e.reportado_at)}` : ''}{detalle ? ' · ' : ''}</span>}
                         {detalle}
-                        {!e.reporte_estado && e.apartado && e.apartado_nota && <span className="text-amber-800">“{e.apartado_nota}”</span>}
+                        {!e.reporte_estado && e.apartado && e.apartado_nota && <span className="text-atencion-texto-medio">“{e.apartado_nota}”</span>}
                         {e.reporte_intentos > 1 ? ` · ${e.reporte_intentos} intentos` : ''}
                         {e.reporte_estado === 'FUERA' && (
-                          <button onClick={() => deshacerFuera(e.id)} className="ml-2 underline underline-offset-2 hover:text-neutral-800">Deshacer</button>
+                          <button onClick={() => deshacerFuera(e.id)} className="ml-2 underline underline-offset-2 hover:text-texto">Deshacer</button>
                         )}
                         {e.reporte_mensaje && (
-                          <button onClick={() => setVerMsg(ver ? null : e.id)} className="ml-2 underline underline-offset-2 hover:text-neutral-800">
+                          <button onClick={() => setVerMsg(ver ? null : e.id)} className="ml-2 underline underline-offset-2 hover:text-texto">
                             {ver ? 'ocultar mensaje' : 'ver mensaje'}
                           </button>
                         )}
-                        {ver && <p className="mt-1 text-neutral-700 whitespace-pre-line bg-neutral-50 border border-neutral-100 rounded px-2 py-1">{e.reporte_mensaje}</p>}
+                        {ver && <p className="mt-1 text-texto-medio whitespace-pre-line bg-suave border border-linea-suave rounded px-2 py-1">{e.reporte_mensaje}</p>}
                       </td>
                     </tr>
                   )
                 })}
                 {filas.length === 0 && (
-                  <tr><td colSpan={6} className="px-3 py-4 text-center text-xs text-neutral-400">Nada con este filtro.</td></tr>
+                  <tr><td colSpan={6} className="px-3 py-4 text-center text-xs text-texto-apagado">Nada con este filtro.</td></tr>
                 )}
               </tbody>
             </table>

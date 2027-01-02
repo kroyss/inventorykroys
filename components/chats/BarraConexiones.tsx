@@ -6,7 +6,7 @@ import type { EstadoMeta } from '@/lib/metaMensajes'
 import { nombreNumero } from '@/lib/nombreNumero'
 import type { EstadoWA } from '@/lib/whatsapp'
 
-const PUNTO = { bien: 'bg-emerald-500', atento: 'bg-amber-500', mal: 'bg-red-600', nada: 'bg-neutral-300' } as const
+const PUNTO = { bien: 'bg-bien-vivo', atento: 'bg-atencion-vivo', mal: 'bg-problema-solido', nada: 'bg-relleno-intenso' } as const
 type Nivel = keyof typeof PUNTO
 
 /** Lo que hay que atender de las conexiones, lo más grave primero. */
@@ -39,15 +39,15 @@ export default function BarraConexiones({ meta, wa, abierta, onAlternar, onPlant
     { nombre: 'Messenger', nivel: pags.length ? 'bien' : 'nada', detalle: pags.length ? null : 'sin conectar' },
   ]
   const problemas = problemasConexion(meta, wa)
-  const boton = 'min-h-9 shrink-0 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50'
+  const boton = 'min-h-9 shrink-0 rounded-lg border border-linea-control bg-tarjeta px-3 text-xs font-medium text-texto hover:bg-suave'
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-linea bg-tarjeta px-3 py-2">
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {redes.map(r => (
-            <li key={r.nombre} className="flex items-center gap-1.5 text-neutral-800">
+            <li key={r.nombre} className="flex items-center gap-1.5 text-texto">
               <span className={`h-2 w-2 rounded-full ${PUNTO[r.nivel]}`} aria-hidden />{r.nombre}
-              {r.detalle && <span className="text-xs text-neutral-500">{r.detalle}</span>}
+              {r.detalle && <span className="text-xs text-texto-tenue">{r.detalle}</span>}
               <span className="sr-only">{{ bien: 'conectado', atento: 'necesita atención', mal: 'desconectado', nada: '' }[r.nivel]}</span>
             </li>
           ))}
@@ -58,7 +58,7 @@ export default function BarraConexiones({ meta, wa, abierta, onAlternar, onPlant
         </div>
       </div>
       {!abierta && problemas.length > 0 && (
-        <div role="status" className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${problemas[0].nivel === 'mal' ? 'border-red-200 bg-red-50 text-red-900' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+        <div role="status" className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${problemas[0].nivel === 'mal' ? 'border-problema-linea bg-problema-fondo text-problema-texto-fuerte' : 'border-atencion-linea bg-atencion-fondo text-atencion-texto-fuerte'}`}>
           <span className="min-w-0 flex-1 basis-56">{problemas[0].texto}{problemas.length > 1 ? ` Y ${problemas.length - 1} aviso${problemas.length > 2 ? 's' : ''} más.` : ''}</span>
           <button onClick={onAlternar} className={boton}>Ver</button>
         </div>

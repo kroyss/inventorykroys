@@ -61,22 +61,22 @@ export function BotonManifiestos({ jornadaId, transportistas, className = '' }: 
       </button>
       {abierta && (
         <Ventana titulo={`Manifiestos de la jornada #${jornadaId}`} onCerrar={() => setAbierta(false)}>
-          <p className="text-sm text-neutral-600">
+          <p className="text-sm text-texto-suave">
             {transportistas.length > 1
               ? 'Uno por transportista o agencia: cada uno va a un lugar distinto. Baja el que necesites.'
               : 'Ese día solo hubo envíos por ' + NOMBRE(transportistas[0]) + '.'}
           </p>
           <div className="space-y-2">
             {transportistas.map(t => (
-              <div key={t} className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 px-3 py-2">
-                <span className="text-sm font-medium text-neutral-800">Manifiesto {NOMBRE(t)}</span>
+              <div key={t} className="flex items-center justify-between gap-3 rounded-lg border border-linea px-3 py-2">
+                <span className="text-sm font-medium text-texto">Manifiesto {NOMBRE(t)}</span>
                 <button type="button" onClick={() => bajar(t)} disabled={bajando !== null} className="btn-primary text-xs">
                   {bajando === t ? 'Bajando…' : '↓ Bajar PDF'}
                 </button>
               </div>
             ))}
           </div>
-          {error && <p className="text-sm text-red-700">{error}</p>}
+          {error && <p className="text-sm text-problema-texto">{error}</p>}
         </Ventana>
       )}
     </>

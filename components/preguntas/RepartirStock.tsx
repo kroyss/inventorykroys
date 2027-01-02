@@ -103,36 +103,36 @@ export default function RepartirStock({ item, variante, onCerrar, onGuardado }: 
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex justify-end bg-black/40" role="dialog" aria-modal="true" aria-label="Repartir stock"
+    <div className="fixed inset-0 z-[110] flex justify-end bg-velo/40" role="dialog" aria-modal="true" aria-label="Repartir stock"
       onMouseDown={e => { if (e.target === e.currentTarget) onCerrar() }}>
-      <div className="flex h-full w-full flex-col bg-white shadow-2xl sm:max-w-md">
-        <div className="flex items-start gap-3 border-b border-neutral-200 px-4 py-3">
+      <div className="flex h-full w-full flex-col bg-tarjeta shadow-2xl sm:max-w-md">
+        <div className="flex items-start gap-3 border-b border-linea px-4 py-3">
           {d?.principal.imagen
-            ? <img src={d.principal.imagen} alt="" className="h-12 w-12 shrink-0 rounded-lg object-contain ring-1 ring-neutral-200" />
-            : <div className="h-12 w-12 shrink-0 rounded-lg bg-neutral-100" />}
+            ? <img src={d.principal.imagen} alt="" className="h-12 w-12 shrink-0 rounded-lg object-contain ring-1 ring-linea" />
+            : <div className="h-12 w-12 shrink-0 rounded-lg bg-relleno" />}
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-400">Repartir stock</p>
-            <p className="line-clamp-2 text-sm font-medium text-neutral-900">{d?.producto?.name ?? d?.principal.titulo ?? 'Leyendo…'}</p>
-            {d?.producto && <p className="font-mono text-[11px] text-neutral-400">{d.producto.code}</p>}
+            <p className="text-[11px] font-medium uppercase tracking-wide text-texto-apagado">Repartir stock</p>
+            <p className="line-clamp-2 text-sm font-medium text-texto-fuerte">{d?.producto?.name ?? d?.principal.titulo ?? 'Leyendo…'}</p>
+            {d?.producto && <p className="font-mono text-[11px] text-texto-apagado">{d.producto.code}</p>}
           </div>
           <button type="button" onClick={onCerrar} className="btn-ghost shrink-0 !px-2 !py-1" aria-label="Cerrar">✕</button>
         </div>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
-          {!d && !error && <p className="text-sm text-neutral-400">Leyendo tus publicaciones en MercadoLibre…</p>}
+          {!d && !error && <p className="text-sm text-texto-apagado">Leyendo tus publicaciones en MercadoLibre…</p>}
 
           {d && stock != null && (
-            <div className={`rounded-xl px-3.5 py-3 ring-1 ring-inset ${pasa ? 'bg-amber-50 ring-amber-200' : 'bg-neutral-50 ring-neutral-200'}`}>
+            <div className={`rounded-xl px-3.5 py-3 ring-1 ring-inset ${pasa ? 'bg-atencion-fondo ring-atencion-linea' : 'bg-suave ring-linea'}`}>
               <div className="flex items-baseline justify-between gap-3">
-                <p className="text-sm text-neutral-600">Tienes <b className="num text-neutral-900">{stock}</b> en inventario</p>
-                <p className={`text-sm font-semibold num ${pasa ? 'text-amber-700' : repartido === stock ? 'text-emerald-700' : 'text-neutral-700'}`}>
+                <p className="text-sm text-texto-suave">Tienes <b className="num text-texto-fuerte">{stock}</b> en inventario</p>
+                <p className={`text-sm font-semibold num ${pasa ? 'text-atencion-texto' : repartido === stock ? 'text-bien-texto' : 'text-texto-medio'}`}>
                   Repartiste {repartido} de {Math.max(0, stock)}
                 </p>
               </div>
-              {pasa && <p className="mt-1 text-xs text-amber-800">⚠ Pones más de lo que tienes: si se vende de más no vas a poder cumplir.</p>}
-              {!d.al_dia && <p className="mt-1 text-xs text-neutral-500">Tu inventario no está marcado «al día»: revisa que ese número sea real.</p>}
+              {pasa && <p className="mt-1 text-xs text-atencion-texto-medio">⚠ Pones más de lo que tienes: si se vende de más no vas a poder cumplir.</p>}
+              {!d.al_dia && <p className="mt-1 text-xs text-texto-tenue">Tu inventario no está marcado «al día»: revisa que ese número sea real.</p>}
               {lineas.length > 1 && stock > 0 && (
-                <button type="button" onClick={parejo} className="mt-2 text-xs font-medium text-sky-700 underline-offset-2 hover:underline">
+                <button type="button" onClick={parejo} className="mt-2 text-xs font-medium text-info-texto underline-offset-2 hover:underline">
                   Repartir parejo entre las {lineas.length}
                 </button>
               )}
@@ -140,41 +140,41 @@ export default function RepartirStock({ item, variante, onCerrar, onGuardado }: 
           )}
 
           {d && (
-            <ul className="divide-y divide-neutral-100 rounded-xl ring-1 ring-neutral-200">
+            <ul className="divide-y divide-linea-suave rounded-xl ring-1 ring-linea">
               {lineas.map(l => {
                 const res = resultados[l.k] ?? resultados[clave(l.item_id, null)]
                 return (
                   <li key={l.k} className="flex items-center gap-3 px-3 py-2.5">
                     <div className="min-w-0 flex-1">
-                      <p className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-neutral-500">
-                        <span className="rounded-full bg-neutral-100 px-1.5 py-px font-semibold text-neutral-700">{l.cuenta}</span>
+                      <p className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-texto-tenue">
+                        <span className="rounded-full bg-relleno px-1.5 py-px font-semibold text-texto-medio">{l.cuenta}</span>
                         <span className="font-mono">{l.item_id}</span>
-                        {l.estado === 'paused' && <span className="font-medium text-amber-700">⏸ pausada</span>}
+                        {l.estado === 'paused' && <span className="font-medium text-atencion-texto">⏸ pausada</span>}
                       </p>
-                      <p className="truncate text-sm text-neutral-800" title={l.titulo}>{l.variante ?? l.titulo}</p>
-                      <p className={`text-[11px] num ${l.actual > 0 ? 'text-neutral-500' : 'text-red-600'}`}>Hoy en ML: {l.actual}</p>
-                      {res && !res.ok && <p className="text-[11px] text-red-600">{res.error}</p>}
+                      <p className="truncate text-sm text-texto" title={l.titulo}>{l.variante ?? l.titulo}</p>
+                      <p className={`text-[11px] num ${l.actual > 0 ? 'text-texto-tenue' : 'text-problema-texto-suave'}`}>Hoy en ML: {l.actual}</p>
+                      {res && !res.ok && <p className="text-[11px] text-problema-texto-suave">{res.error}</p>}
                     </div>
-                    {res?.ok && <span className="text-sm text-emerald-700" aria-label="Guardado">✓</span>}
+                    {res?.ok && <span className="text-sm text-bien-texto" aria-label="Guardado">✓</span>}
                     <input inputMode="numeric" value={valores[l.k] ?? ''} placeholder={String(l.actual)}
                       aria-label={`Stock nuevo en ${l.cuenta} ${l.item_id}`}
                       onChange={e => setValores(x => ({ ...x, [l.k]: e.target.value.replace(/\D/g, '').slice(0, 5) }))}
-                      className="h-9 w-20 shrink-0 rounded-lg border border-neutral-300 px-2 text-right text-sm num" />
+                      className="h-9 w-20 shrink-0 rounded-lg border border-linea-control px-2 text-right text-sm num" />
                   </li>
                 )
               })}
-              {!lineas.length && <li className="px-3 py-3 text-sm text-neutral-500">No encontré publicaciones vinculadas a este producto.</li>}
+              {!lineas.length && <li className="px-3 py-3 text-sm text-texto-tenue">No encontré publicaciones vinculadas a este producto.</li>}
             </ul>
           )}
 
-          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+          {error && <p className="rounded-lg bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
         </div>
 
         {d && (
-          <div className="space-y-2 border-t border-neutral-200 px-4 py-3">
+          <div className="space-y-2 border-t border-linea px-4 py-3">
             {pausadas.length > 0 && (
-              <label className="flex items-center gap-2 text-sm text-neutral-700">
-                <input type="checkbox" checked={reactivar} onChange={e => setReactivar(e.target.checked)} className="h-4 w-4 accent-neutral-900" />
+              <label className="flex items-center gap-2 text-sm text-texto-medio">
+                <input type="checkbox" checked={reactivar} onChange={e => setReactivar(e.target.checked)} className="h-4 w-4 accent-principal" />
                 Reactivar las pausadas
               </label>
             )}

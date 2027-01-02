@@ -140,7 +140,7 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
     else setLote(l => l && { ...l, detener: true })
   }
 
-  if (!d) return error ? <p className="text-sm text-red-600">{error}</p> : <Cargando />
+  if (!d) return error ? <p className="text-sm text-problema-texto-suave">{error}</p> : <Cargando />
   const calificaron = d.pedidas.filter(p => p.ya_califico).length
   const resumen = lote && !corriendo && lote.inicio !== loteVisto ? lote : null
 
@@ -153,14 +153,14 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
       <li key={p.orden} className={`px-4 py-2 ${bloqueada ? 'opacity-60' : ''}`}>
         <div className="flex items-center gap-2">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 sm:flex-nowrap">
-            <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">{p.cuenta}</span>
-            <span className="shrink-0 truncate text-sm font-medium text-neutral-900 sm:max-w-[14rem]" title={p.nick ? `@${p.nick}` : undefined}>
+            <span className="shrink-0 rounded-full bg-relleno px-2 py-0.5 text-[11px] font-semibold text-texto-medio">{p.cuenta}</span>
+            <span className="shrink-0 truncate text-sm font-medium text-texto-fuerte sm:max-w-[14rem]" title={p.nick ? `@${p.nick}` : undefined}>
               {p.nombre ?? p.nick ?? 'Comprador'}
             </span>
-            <span className="w-full min-w-0 truncate text-xs text-neutral-500 sm:w-auto sm:flex-1" title={`${p.productos ?? ''} · compró ${hace(p.fecha)} · venta ${p.pack}`}>
+            <span className="w-full min-w-0 truncate text-xs text-texto-tenue sm:w-auto sm:flex-1" title={`${p.productos ?? ''} · compró ${hace(p.fecha)} · venta ${p.pack}`}>
               {p.productos}
             </span>
-            {propio && <span className="shrink-0 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700">texto propio</span>}
+            {propio && <span className="shrink-0 rounded-full bg-info-fondo px-2 py-0.5 text-[11px] font-medium text-info-texto">texto propio</span>}
           </div>
           <div className="flex shrink-0 items-center gap-1">
             {p.con_mensajes && <LoQueSeHablo numero={p.pack} compacto etiqueta="💬" className="!px-2" />}
@@ -169,11 +169,11 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
               {enviando === p.orden ? 'Enviando…' : 'Enviar'}
             </button>
             <button type="button" onClick={() => setEditando(abierto ? null : p.orden)} disabled={bloqueada} title={abierto ? 'Cerrar' : 'Ver o cambiar el texto de esta venta'}
-              aria-label={abierto ? 'Cerrar' : 'Ver o cambiar el texto'} className={`btn-secondary ${BTN} !px-2 ${abierto ? '!border-emerald-300 !text-emerald-700' : ''}`}>
+              aria-label={abierto ? 'Cerrar' : 'Ver o cambiar el texto'} className={`btn-secondary ${BTN} !px-2 ${abierto ? '!border-bien-linea-media !text-bien-texto' : ''}`}>
               {abierto ? '✓' : '✎'}
             </button>
             <button type="button" onClick={() => noPedir(p)} disabled={bloqueada || enviando === p.orden} title="No pedir: sacarla de la lista sin mandar nada" aria-label="No pedir"
-              className={`btn-secondary ${BTN} !px-2 !text-neutral-400 hover:!border-red-300 hover:!bg-red-50 hover:!text-red-700`}>
+              className={`btn-secondary ${BTN} !px-2 !text-texto-apagado hover:!border-problema-linea-media hover:!bg-problema-fondo hover:!text-problema-texto`}>
               ✕
             </button>
           </div>
@@ -181,13 +181,13 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
         {abierto && (
           <div className="mt-2 space-y-1.5">
             <textarea value={texto} onChange={e => setTextos(t => ({ ...t, [p.orden]: e.target.value.slice(0, 350) }))} rows={3} autoFocus
-              className="w-full resize-y rounded-lg border border-neutral-300 px-3 py-2 text-sm" />
+              className="w-full resize-y rounded-lg border border-linea-control px-3 py-2 text-sm" />
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={() => enviar(p)} disabled={bloqueada || enviando === p.orden || !texto.trim()} data-uso="pedir_cal_enviar_una" className={`btn-primary ${BTN}`}>
                 {enviando === p.orden ? 'Enviando…' : 'Enviar solo esta'}
               </button>
               {propio && <button type="button" onClick={() => setTextos(t => { const x = { ...t }; delete x[p.orden]; return x })} className={`btn-ghost ${BTN}`}>Volver al texto de todas</button>}
-              <span className="text-[11px] text-neutral-400">
+              <span className="text-[11px] text-texto-apagado">
                 compró {hace(p.fecha)} · venta {p.pack} · {texto.length}/350
                 {!p.con_mensajes && ' · si la cambias y no la envías ahora, va con este texto en «Enviar las N»'}
               </span>
@@ -205,14 +205,14 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
       const clave = `${bloque}-${g.id}`
       const abierto = abiertos[clave] ?? k === 0
       return (
-        <div key={clave} className="border-t border-neutral-100 first:border-t-0">
+        <div key={clave} className="border-t border-linea-suave first:border-t-0">
           <button type="button" onClick={() => setAbiertos(a => ({ ...a, [clave]: !abierto }))} aria-expanded={abierto}
-            className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-neutral-700 hover:bg-neutral-50">
+            className="flex w-full items-center gap-2 px-4 py-2 text-left text-xs font-medium text-texto-medio hover:bg-suave">
             <span className={`inline-block transition-transform ${abierto ? 'rotate-90' : ''}`} aria-hidden="true">›</span>
-            <span className={g.id === 'ultimo' ? 'text-red-700' : ''}>{g.titulo}</span>
-            <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] text-neutral-600">{g.items.length}</span>
+            <span className={g.id === 'ultimo' ? 'text-problema-texto' : ''}>{g.titulo}</span>
+            <span className="rounded-full bg-relleno px-2 py-0.5 text-[11px] text-texto-suave">{g.items.length}</span>
           </button>
-          {abierto && <ul className="divide-y divide-neutral-100 border-t border-neutral-100">{g.items.map(p => fila(p, bloqueada))}</ul>}
+          {abierto && <ul className="divide-y divide-linea-suave border-t border-linea-suave">{g.items.map(p => fila(p, bloqueada))}</ul>}
         </div>
       )
     })
@@ -223,11 +223,11 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
     const xs = conTexto(items), cuentas = porCuenta(xs)
     const n = xs.length === 1 ? 'la única' : `las ${xs.length}`
     return (
-      <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-neutral-100 bg-neutral-50 px-4 py-2.5">
+      <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-linea-suave bg-suave px-4 py-2.5">
           <div className="min-w-0 flex-1">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">{titulo} · {items.length}</h2>
-            <p className="text-xs text-neutral-500">{ayuda}</p>
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-texto-suave">{titulo} · {items.length}</h2>
+            <p className="text-xs text-texto-tenue">{ayuda}</p>
           </div>
           {!corriendo && xs.length > 0 && confirmar !== id && (
             <button type="button" onClick={() => setConfirmar(id)} data-uso={id === 'listas' ? 'pedir_cal_enviar_todas' : 'pedir_cal_enviar_revisar'}
@@ -237,7 +237,7 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
           )}
         </div>
         {confirmar === id && !corriendo && (
-          <div className={`border-b px-4 py-3 text-sm ${id === 'listas' ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950' : 'border-amber-200 bg-amber-50 text-amber-950'}`}>
+          <div className={`border-b px-4 py-3 text-sm ${id === 'listas' ? 'border-bien-linea bg-bien-fondo/70 text-bien-texto-intenso' : 'border-atencion-linea bg-atencion-fondo text-atencion-texto-intenso'}`}>
             {id === 'revisar' && (
               <p className="mb-1.5 font-medium">Estos compradores te escribieron. Si alguno tuvo un problema, pedirle la calificación puede salir mal: revisa con 💬 los que dudes y sácalos con ✕ antes.</p>
             )}
@@ -245,7 +245,7 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
               <p className="min-w-0 flex-1">
                 ¿Le pides la calificación a <b>{xs.length} comprador{xs.length === 1 ? '' : 'es'}</b>
                 {cuentas.length > 1 && <> ({cuentas.map(([c, k]) => `${c} ${k}`).join(' · ')})</>}? Tarda unos {Math.max(1, Math.ceil(xs.length * 1.8 / 60))} min.
-                {items.length > xs.length && <span className="ml-1 text-xs text-amber-800">{items.length - xs.length} quedaron sin texto y no van.</span>}
+                {items.length > xs.length && <span className="ml-1 text-xs text-atencion-texto-medio">{items.length - xs.length} quedaron sin texto y no van.</span>}
               </p>
               <div className="flex shrink-0 gap-2">
                 <button type="button" onClick={() => enviarTodas(id)} data-uso={id === 'listas' ? 'pedir_cal_confirmar' : 'pedir_cal_confirmar_revisar'} className={`btn-primary ${BTN}`}>
@@ -264,16 +264,16 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
   const ejemplo = listas[0] ?? revisar[0]
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-sky-200 bg-sky-50/60 px-4 py-3 text-sm text-sky-900">
+      <div className="rounded-xl border border-info-linea bg-info-fondo/60 px-4 py-3 text-sm text-info-texto-fuerte">
         <p>
           Compradores que <b>todavía no te calificaron</b>. Nada se envía solo: las <b>listas para enviar</b> las mandas todas
           juntas con <b>Enviar las N</b>.{' '}
-          <button type="button" onClick={() => setComoFunciona(v => !v)} aria-expanded={comoFunciona} className="text-xs font-medium text-sky-800 underline underline-offset-2">
+          <button type="button" onClick={() => setComoFunciona(v => !v)} aria-expanded={comoFunciona} className="text-xs font-medium text-info-texto-medio underline underline-offset-2">
             {comoFunciona ? 'Ocultar' : '¿Cómo funciona?'}
           </button>
         </p>
         {comoFunciona && (
-          <div className="mt-1.5 space-y-1 text-xs text-sky-800">
+          <div className="mt-1.5 space-y-1 text-xs text-info-texto-medio">
             <p>
               Aparecen las ventas que calificaste concretada y positiva. En MercadoLibre Venezuela el comprador tiene unos {d.hasta} días
               desde la compra: aquí salen desde el día {d.desde}, la que menos plazo le queda primero. No salen las que tienen un mensaje
@@ -287,23 +287,23 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
           </div>
         )}
         {ejemplo && plantilla === null && (
-          <div className="mt-2 rounded-lg bg-white px-3 py-2 text-xs text-neutral-700 ring-1 ring-inset ring-sky-200">
-            <span className="text-neutral-500">Así le llega a <b className="text-neutral-800">{ejemplo.nombre ?? ejemplo.nick ?? 'Comprador'}</b> (a cada uno le llega con su nombre y el link de su venta): </span>
+          <div className="mt-2 rounded-lg bg-tarjeta px-3 py-2 text-xs text-texto-medio ring-1 ring-inset ring-info-linea">
+            <span className="text-texto-tenue">Así le llega a <b className="text-texto">{ejemplo.nombre ?? ejemplo.nick ?? 'Comprador'}</b> (a cada uno le llega con su nombre y el link de su venta): </span>
             {ejemplo.texto}
           </div>
         )}
         {d.puedeEditar && plantilla === null && (
-          <button type="button" onClick={() => setPlantilla(d.plantilla)} className="mt-1.5 text-xs font-medium text-sky-800 hover:underline underline-offset-2">
+          <button type="button" onClick={() => setPlantilla(d.plantilla)} className="mt-1.5 text-xs font-medium text-info-texto-medio hover:underline underline-offset-2">
             Cambiar el texto
           </button>
         )}
         {plantilla !== null && (
-          <div className="mt-2 space-y-2 rounded-lg bg-white p-3 ring-1 ring-inset ring-sky-200">
+          <div className="mt-2 space-y-2 rounded-lg bg-tarjeta p-3 ring-1 ring-inset ring-info-linea">
             <textarea value={plantilla} onChange={e => setPlantilla(e.target.value.slice(0, 300))} rows={3}
-              className="w-full resize-y rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-800" />
-            <p className="text-xs text-neutral-500">
-              <code className="rounded bg-neutral-100 px-1">{'{nombre}'}</code> = primer nombre del comprador ·{' '}
-              <code className="rounded bg-neutral-100 px-1">{'{link}'}</code> = el link para calificar esa venta (obligatorio).
+              className="w-full resize-y rounded-lg border border-linea-control px-3 py-2 text-sm text-texto" />
+            <p className="text-xs text-texto-tenue">
+              <code className="rounded bg-relleno px-1">{'{nombre}'}</code> = primer nombre del comprador ·{' '}
+              <code className="rounded bg-relleno px-1">{'{link}'}</code> = el link para calificar esa venta (obligatorio).
               Sin pedir “positiva” ni ofrecer nada a cambio: MercadoLibre no lo permite.
             </p>
             <div className="flex flex-wrap gap-2">
@@ -315,23 +315,23 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
         )}
       </div>
 
-      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
 
       {/* Avance de «Enviar las N» (corre en el servidor: se puede salir de la pantalla y sigue). */}
       {lote && corriendo && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3" role="status" aria-live="polite">
+        <div className="rounded-xl border border-bien-linea bg-bien-fondo/70 px-4 py-3" role="status" aria-live="polite">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" aria-hidden="true" />
-            <p className="text-sm font-medium text-emerald-900">
+            <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-bien-solido border-t-transparent" aria-hidden="true" />
+            <p className="text-sm font-medium text-bien-texto-fuerte">
               {lote.detener ? 'Deteniendo…' : `Enviando ${Math.min(lote.enviadas + lote.omitidas + lote.fallas.length + 1, lote.total)} de ${lote.total}`}
             </p>
-            <span className="text-xs text-emerald-800">Puedes seguir trabajando: sigue aunque salgas de aquí.</span>
+            <span className="text-xs text-bien-texto-medio">Puedes seguir trabajando: sigue aunque salgas de aquí.</span>
             {!lote.detener && (
               <button type="button" onClick={detener} data-uso="pedir_cal_detener" className={`btn-secondary ${BTN} ml-auto`}>Detener</button>
             )}
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-emerald-100">
-            <div className="h-full rounded-full bg-emerald-600 transition-all"
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bien-fondo-fuerte">
+            <div className="h-full rounded-full bg-bien-solido transition-all"
               style={{ width: `${Math.round((lote.enviadas + lote.omitidas + lote.fallas.length) / Math.max(1, lote.total) * 100)}%` }} />
           </div>
         </div>
@@ -339,7 +339,7 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
 
       {/* Cómo terminó la última tanda (se cierra con ✕). */}
       {resumen && (
-        <div className={`rounded-xl border px-4 py-3 text-sm ${resumen.fallas.length || resumen.cortada ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`} role="status">
+        <div className={`rounded-xl border px-4 py-3 text-sm ${resumen.fallas.length || resumen.cortada ? 'border-atencion-linea bg-atencion-fondo text-atencion-texto-fuerte' : 'border-bien-linea bg-bien-fondo text-bien-texto-fuerte'}`} role="status">
           <div className="flex items-start gap-2">
             <p className="flex-1">
               <b>{resumen.enviadas} enviada{resumen.enviadas === 1 ? '' : 's'}</b>
@@ -361,7 +361,7 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
       )}
 
       {d.lista.length === 0 ? (
-        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm">
           <EmptyState message="Nada para pedir ahora. Aparecen solas cuando una venta calificada como positiva cumple 2 días sin que el comprador te califique." />
         </div>
       ) : (
@@ -372,29 +372,29 @@ export default function PedirCalificacion({ onCambio }: { onCambio?: () => void 
       )}
 
       {d.pedidas.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-          <div className="flex flex-wrap items-baseline gap-2 border-b border-neutral-100 bg-neutral-50 px-4 py-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Pedidas (últimos 14 días)</h2>
-            <span className="text-xs text-neutral-500">
-              {d.pedidas.length} pedida{d.pedidas.length === 1 ? '' : 's'} · <b className="text-emerald-700">{calificaron} ya calificaron</b>
+        <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm">
+          <div className="flex flex-wrap items-baseline gap-2 border-b border-linea-suave bg-suave px-4 py-2">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-texto-suave">Pedidas (últimos 14 días)</h2>
+            <span className="text-xs text-texto-tenue">
+              {d.pedidas.length} pedida{d.pedidas.length === 1 ? '' : 's'} · <b className="text-bien-texto">{calificaron} ya calificaron</b>
               {d.pedidas.length ? ` (${Math.round(calificaron / d.pedidas.length * 100)}%)` : ''}
             </span>
           </div>
-          <ul className="divide-y divide-neutral-100">
+          <ul className="divide-y divide-linea-suave">
             {(todasPedidas ? d.pedidas : d.pedidas.slice(0, 10)).map(p => (
               <li key={p.orden} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-xs">
-                <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">{p.cuenta}</span>
-                <span className="font-medium text-neutral-800">{p.nombre ?? 'Comprador'}</span>
-                <span className="min-w-0 flex-1 truncate text-neutral-500" title={p.productos ?? ''}>{p.productos}</span>
-                <span className="text-neutral-400">pedida {hace(p.pedida_at)}{p.pedida_por ? ` · ${p.pedida_por}` : ''}</span>
+                <span className="rounded-full bg-relleno px-2 py-0.5 text-[11px] font-semibold text-texto-medio">{p.cuenta}</span>
+                <span className="font-medium text-texto">{p.nombre ?? 'Comprador'}</span>
+                <span className="min-w-0 flex-1 truncate text-texto-tenue" title={p.productos ?? ''}>{p.productos}</span>
+                <span className="text-texto-apagado">pedida {hace(p.pedida_at)}{p.pedida_por ? ` · ${p.pedida_por}` : ''}</span>
                 {p.ya_califico
-                  ? <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">✓ Calificó{p.rating && NOMBRE[p.rating] ? ` ${NOMBRE[p.rating]}` : ''}</span>
-                  : <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-neutral-500">Esperando</span>}
+                  ? <span className="rounded-full bg-bien-fondo px-2 py-0.5 font-semibold text-bien-texto">✓ Calificó{p.rating && NOMBRE[p.rating] ? ` ${NOMBRE[p.rating]}` : ''}</span>
+                  : <span className="rounded-full bg-relleno px-2 py-0.5 text-texto-tenue">Esperando</span>}
               </li>
             ))}
           </ul>
           {d.pedidas.length > 10 && (
-            <button type="button" onClick={() => setTodasPedidas(v => !v)} className="w-full border-t border-neutral-100 px-4 py-2 text-xs font-medium text-neutral-600 hover:bg-neutral-50">
+            <button type="button" onClick={() => setTodasPedidas(v => !v)} className="w-full border-t border-linea-suave px-4 py-2 text-xs font-medium text-texto-suave hover:bg-suave">
               {todasPedidas ? 'Ver menos' : `Ver las ${d.pedidas.length}`}
             </button>
           )}

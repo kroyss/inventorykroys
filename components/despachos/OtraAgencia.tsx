@@ -58,11 +58,11 @@ export function AgenciaEnCabecera({ pack, adjuntos, onCambio }: { pack: string; 
       {p ? (
         <button type="button" onClick={() => setAbierta(true)}
           title={p.impresa ? 'Etiqueta ya impresa · tocar para corregir (sale una etiqueta nueva y la impresa queda cancelada)' : p.cobro === 'entrega' ? 'Entrega personal ya pagada · tocar para corregir' : 'Despacho por otra agencia · tocar para corregir'}
-          className={`inline-flex h-6 shrink-0 items-center gap-1 text-[11px] font-medium enabled:hover:underline underline-offset-2 disabled:cursor-default ${p.cobro === 'entrega' ? 'text-amber-800' : 'text-violet-700'}`}>
+          className={`inline-flex h-6 shrink-0 items-center gap-1 text-[11px] font-medium enabled:hover:underline underline-offset-2 disabled:cursor-default ${p.cobro === 'entrega' ? 'text-atencion-texto-medio' : 'text-especial-texto'}`}>
           {nombrePedido(p)}
-          {p.verificacion === 'pendiente' && <span className="text-amber-700">· pago por verificar</span>}
-          {p.verificacion === 'valido' && p.confirmadoPor && <span className="text-emerald-700">· ✓ pago confirmado a mano</span>}
-          {p.verificacion === 'invalido' && <span className="text-red-700">· pago inválido</span>}
+          {p.verificacion === 'pendiente' && <span className="text-atencion-texto">· pago por verificar</span>}
+          {p.verificacion === 'valido' && p.confirmadoPor && <span className="text-bien-texto">· ✓ pago confirmado a mano</span>}
+          {p.verificacion === 'invalido' && <span className="text-problema-texto">· pago inválido</span>}
         </button>
       ) : null}
       {p && <BotonCambioME pack={pack} impresa={p.impresa} onCambio={() => { void cargar(); onCambio?.() }} />}
@@ -71,7 +71,7 @@ export function AgenciaEnCabecera({ pack, adjuntos, onCambio }: { pack: string; 
       {!p && (
         <button type="button" onClick={() => setAbierta(true)}
           title="El comprador quiere que se lo envíes por MRW, Domesa u otra agencia (fuera de MercadoEnvíos)"
-          className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-600 hover:text-neutral-900 hover:underline underline-offset-2">
+          className="inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-texto-suave hover:text-texto-fuerte hover:underline underline-offset-2">
           Otra agencia
         </button>
       )}
@@ -107,11 +107,11 @@ export function BotonCambioME({ pack, onCambio, corto = false, impresa = false }
       <button type="button" onClick={cambiar} disabled={ocupado}
         title="El comprador terminó llenando el formulario de MercadoEnvíos: quitar el pedido de otra agencia"
         className={corto
-          ? 'text-xs text-neutral-500 hover:text-neutral-900 underline underline-offset-2 whitespace-nowrap disabled:opacity-50'
-          : 'inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-500 hover:text-neutral-900 hover:underline underline-offset-2 disabled:opacity-50'}>
+          ? 'text-xs text-texto-tenue hover:text-texto-fuerte underline underline-offset-2 whitespace-nowrap disabled:opacity-50'
+          : 'inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-texto-tenue hover:text-texto-fuerte hover:underline underline-offset-2 disabled:opacity-50'}>
         {ocupado ? 'Cambiando…' : corto ? 'Cambió a ME' : 'Cambió a MercadoEnvíos'}
       </button>
-      {error && <span role="alert" className="text-[11px] text-red-700">{error}</span>}
+      {error && <span role="alert" className="text-[11px] text-problema-texto">{error}</span>}
     </>
   )
 }
@@ -139,11 +139,11 @@ export function BotonQuitarAgencia({ pack, onCambio, corto = false, impresa = fa
       <button type="button" onClick={quitar} disabled={ocupado}
         title="Quitar el envío por fuera: la venta vuelve a ser normal"
         className={corto
-          ? 'text-xs text-neutral-500 hover:text-red-700 underline underline-offset-2 whitespace-nowrap disabled:opacity-50'
-          : 'inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-neutral-500 hover:text-red-700 hover:underline underline-offset-2 disabled:opacity-50'}>
+          ? 'text-xs text-texto-tenue hover:text-problema-texto underline underline-offset-2 whitespace-nowrap disabled:opacity-50'
+          : 'inline-flex h-6 shrink-0 items-center text-[11px] font-medium text-texto-tenue hover:text-problema-texto hover:underline underline-offset-2 disabled:opacity-50'}>
         {ocupado ? 'Quitando…' : 'Quitar'}
       </button>
-      {error && <span role="alert" className="text-[11px] text-red-700">{error}</span>}
+      {error && <span role="alert" className="text-[11px] text-problema-texto">{error}</span>}
     </>
   )
 }
@@ -169,10 +169,10 @@ export function BotonNuevaAgencia({ pack, onCambio }: { pack: string; onCambio?:
     <span className="inline-flex flex-wrap items-center gap-x-2 text-[11px]">
       <button type="button" onClick={abrir} disabled={cargando}
         title="El comprador quiere que se lo envíes por MRW, Domesa u otra agencia (fuera de MercadoEnvíos)"
-        className="font-medium text-neutral-600 underline-offset-2 hover:text-violet-800 hover:underline">
+        className="font-medium text-texto-suave underline-offset-2 hover:text-especial-texto-medio hover:underline">
         {cargando ? 'Abriendo…' : 'Otra agencia'}
       </button>
-      {error && <span className="text-red-700">{error}</span>}
+      {error && <span className="text-problema-texto">{error}</span>}
       {estado && <VentanaAgencia pack={pack} estado={estado} onCerrar={() => setEstado(null)}
         onGuardado={() => { setEstado(null); onCambio?.() }} />}
     </span>
@@ -195,10 +195,10 @@ export function BotonCorregirAgencia({ pack, onCambio }: { pack: string; onCambi
   }
   return (
     <>
-      <button type="button" onClick={abrir} disabled={cargando} className="font-medium underline underline-offset-2 hover:text-violet-950">
+      <button type="button" onClick={abrir} disabled={cargando} className="font-medium underline underline-offset-2 hover:text-especial-texto-intenso">
         {cargando ? 'Abriendo…' : 'Corregir'}
       </button>
-      {error && <span className="text-red-700">{error}</span>}
+      {error && <span className="text-problema-texto">{error}</span>}
       {estado && <VentanaAgencia pack={pack} estado={estado} onCerrar={() => setEstado(null)}
         onGuardado={() => { setEstado(null); onCambio?.() }} />}
     </>
@@ -389,34 +389,34 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
   return (
     <Ventana titulo={p ? (entrega ? 'Corregir retiro personal (ya pagó)' : 'Corregir envío por otra agencia') : desdeEnvio ? 'Envío por fuera' : entrega ? 'Retiro personal · ya pagó' : 'Despachar por otra agencia'} onCerrar={onCerrar}>
       {!p && (
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-texto-suave">
           {desdeEnvio ? 'No sale por MercadoEnvíos.' : esRetiro ? 'El comprador ya pagó y pasa a buscarlo.' : 'Para cuando el comprador pide MRW, Domesa u otra agencia fuera de MercadoEnvíos.'}
           {' '}Se dejan de mandar los recordatorios de pago.
         </p>
       )}
       {recuperado && (
-        <p className="rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-900">
+        <p className="rounded-lg border border-especial-linea bg-especial-fondo px-3 py-2 text-xs text-especial-texto-fuerte">
           Borrador recuperado: sigue donde lo dejaste.{' '}
-          <button type="button" onClick={empezarDeNuevo} className="font-medium underline hover:text-violet-700">Empezar de nuevo</button>
+          <button type="button" onClick={empezarDeNuevo} className="font-medium underline hover:text-especial-texto">Empezar de nuevo</button>
         </p>
       )}
       {!recuperado && !p && listo && (
-        <p className="text-xs text-neutral-500">Puedes cerrar para mirar el chat: lo que escribas queda guardado hasta que toques Guardar.</p>
+        <p className="text-xs text-texto-tenue">Puedes cerrar para mirar el chat: lo que escribas queda guardado hasta que toques Guardar.</p>
       )}
 
       {/* 1) ¿Por dónde sale? Las agencias que usa la empresa (× = ocultarla), escribir otra o «Retiro personal». */}
       {(puedeAgencia || desdeEnvio || entrega) && (
         <div className="text-sm">
-          <span className="font-medium text-neutral-800">¿Por dónde sale?</span>
+          <span className="font-medium text-texto">¿Por dónde sale?</span>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {puedeAgencia && atajos.map(a => {
               const activa = via === 'agencia' && agencia.trim().toUpperCase() === a
               return (
-                <span key={a} className={`inline-flex items-center rounded-full border ${activa ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}`}>
+                <span key={a} className={`inline-flex items-center rounded-full border ${activa ? 'border-principal bg-principal text-sobre-principal' : 'border-linea-control text-texto-medio hover:border-linea-intensa'}`}>
                   <button type="button" onClick={() => activa ? (setAgencia(''), setVia(null), setError(null)) : elegirAgencia(a)} aria-pressed={activa} className="py-1.5 pl-3 pr-1 text-xs font-medium sm:py-1">{a}</button>
                   <button type="button" onClick={() => ocultar(a)} aria-label={`Quitar ${a} de los atajos`}
                     title="Quitar de los atajos (vuelve sola si la escribes otra vez)"
-                    className={`mr-0.5 flex h-6 w-6 items-center justify-center rounded-full text-sm leading-none ${activa ? 'text-white/60 hover:text-white' : 'text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700'}`}>×</button>
+                    className={`mr-0.5 flex h-6 w-6 items-center justify-center rounded-full text-sm leading-none ${activa ? 'text-sobre-principal/60 hover:text-sobre-principal' : 'text-texto-apagado hover:bg-relleno hover:text-texto-medio'}`}>×</button>
                 </span>
               )
             })}
@@ -427,7 +427,7 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
                   else if (puedeAgencia) { setVia(null); setCuando(null); setError(null) }
                 }}
                 title={!esRetiro && !puedeRetiro ? retiro?.motivo ?? 'No se puede en esta venta' : 'Pasa a buscarlo'}
-                className={`rounded-full border px-3 py-1.5 text-xs font-medium sm:py-1 disabled:cursor-not-allowed disabled:opacity-50 ${esRetiro ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 enabled:hover:border-neutral-500'}`}>
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium sm:py-1 disabled:cursor-not-allowed disabled:opacity-50 ${esRetiro ? 'border-principal bg-principal text-sobre-principal' : 'border-linea-control text-texto-medio enabled:hover:border-linea-intensa'}`}>
                 Retiro personal
               </button>
             )}
@@ -436,12 +436,12 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
             <>
               <input id={`agencia-${pack}`} ref={agenciaRef} list={`agencias-${pack}`} value={agencia} onChange={e => escribirAgencia(e.target.value)} maxLength={40}
                 aria-label="Otra agencia" placeholder="Otra agencia: escríbela (ej. MRW)"
-                className={`mt-2 w-full rounded-lg border px-3 py-2 text-base uppercase placeholder:normal-case focus:border-neutral-500 focus:outline-none sm:text-sm ${via === 'agencia' && agencia.trim() && !atajos.includes(agencia.trim().toUpperCase()) ? 'border-neutral-900' : 'border-neutral-300'}`} />
+                className={`mt-2 w-full rounded-lg border px-3 py-2 text-base uppercase placeholder:normal-case focus:border-linea-intensa focus:outline-none sm:text-sm ${via === 'agencia' && agencia.trim() && !atajos.includes(agencia.trim().toUpperCase()) ? 'border-principal' : 'border-linea-control'}`} />
               <datalist id={`agencias-${pack}`}>{estado.sugerencias.filter(a => a !== ENTREGA_PERSONAL).map(a => <option key={a} value={a} />)}</datalist>
             </>
           )}
           {!esRetiro && !puedeRetiro && desdeEnvio && retiro?.motivo && (
-            <p className="mt-1 text-xs text-neutral-500">Retiro personal no disponible: {retiro.motivo}</p>
+            <p className="mt-1 text-xs text-texto-tenue">Retiro personal no disponible: {retiro.motivo}</p>
           )}
         </div>
       )}
@@ -449,11 +449,11 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
       {/* 2a) Agencia: tipo de envío. 2b) Retiro personal: cuándo paga. */}
       {via === 'agencia' && (
         <div className="text-sm">
-          <span className="font-medium text-neutral-800">Envío</span>
+          <span className="font-medium text-texto">Envío</span>
           <div className="mt-1.5 grid grid-cols-3 gap-2">
             {(['destino', 'origen', 'casillero'] as const).map(c => (
               <button key={c} type="button" onClick={() => setCobro(c)} aria-pressed={cobro === c}
-                className={`rounded-lg border px-2 py-2 text-xs font-medium sm:px-3 sm:text-sm ${cobro === c ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}`}>
+                className={`rounded-lg border px-2 py-2 text-xs font-medium sm:px-3 sm:text-sm ${cobro === c ? 'border-principal bg-principal text-sobre-principal' : 'border-linea-control text-texto-medio hover:border-linea-intensa'}`}>
                 {COBRO[c]}
               </button>
             ))}
@@ -462,23 +462,23 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
       )}
       {esRetiro && (
         <div className="text-sm">
-          <span className="font-medium text-neutral-800">¿Cuándo paga?</span>
+          <span className="font-medium text-texto">¿Cuándo paga?</span>
           <div className="mt-1.5 grid grid-cols-2 gap-2">
             <button type="button" disabled={!puedeAlRetirar && !alRetirar} aria-pressed={alRetirar} onClick={() => { setCuando('retirar'); setError(null) }}
               title={!puedeAlRetirar && !alRetirar ? 'Aquí no se puede cambiar a «paga al retirar»' : undefined}
-              className={`rounded-lg border px-2 py-2 text-xs font-medium sm:px-3 sm:text-sm disabled:cursor-not-allowed disabled:opacity-50 ${alRetirar ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 enabled:hover:border-neutral-500'}`}>
+              className={`rounded-lg border px-2 py-2 text-xs font-medium sm:px-3 sm:text-sm disabled:cursor-not-allowed disabled:opacity-50 ${alRetirar ? 'border-principal bg-principal text-sobre-principal' : 'border-linea-control text-texto-medio enabled:hover:border-linea-intensa'}`}>
               Paga al retirar
             </button>
             <button type="button" aria-pressed={entrega} onClick={() => { setCuando('pagado'); setError(null) }}
-              className={`rounded-lg border px-2 py-2 text-xs font-medium sm:px-3 sm:text-sm ${entrega ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-300 text-neutral-700 hover:border-neutral-500'}`}>
+              className={`rounded-lg border px-2 py-2 text-xs font-medium sm:px-3 sm:text-sm ${entrega ? 'border-principal bg-principal text-sobre-principal' : 'border-linea-control text-texto-medio hover:border-linea-intensa'}`}>
               Ya pagó
             </button>
           </div>
           {alRetirar && (
-            <p className="mt-1.5 text-xs text-neutral-600">La unidad queda apartada. Su etiqueta sale en Despachos → Retiros; cuando venga y pague: «Entregado», si no viene: «No retiró».</p>
+            <p className="mt-1.5 text-xs text-texto-suave">La unidad queda apartada. Su etiqueta sale en Despachos → Retiros; cuando venga y pague: «Entregado», si no viene: «No retiró».</p>
           )}
           {entrega && (
-            <p className="mt-1.5 text-xs text-neutral-600">
+            <p className="mt-1.5 text-xs text-texto-suave">
               {conPagosME ? 'El pago pasa a Pagos ME para verificarlo y s' : 'S'}u etiqueta «ENTREGA PERSONAL» (con el nombre del comprador, sin fecha) entra al lote de Despachos para imprimirla con las demás. Cuando venga: «Entregado» en Despachos → Retiros.
             </p>
           )}
@@ -487,21 +487,21 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
 
       {(via === 'agencia' || entrega) && <>
       <label className="block text-sm">
-        <span className="font-medium text-neutral-800">{entrega ? 'Observaciones' : 'Datos de envío'}</span>
-        <span className="ml-1 text-neutral-500">{entrega
+        <span className="font-medium text-texto">{entrega ? 'Observaciones' : 'Datos de envío'}</span>
+        <span className="ml-1 text-texto-tenue">{entrega
           ? '(opcional: lo que quieras que salga en la etiqueta; el nombre del comprador ya va)'
           : '(pégalos tal cual del chat: nombre, cédula, teléfono, oficina o dirección…)'}</span>
         <textarea value={datos} onChange={e => setDatos(e.target.value)} rows={entrega ? 3 : 5} maxLength={600}
-          className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-base sm:text-sm focus:border-neutral-500 focus:outline-none font-mono" />
-        <span className="block text-right text-xs text-neutral-400">{datos.length}/600</span>
+          className="mt-1 w-full rounded-lg border border-linea-control px-3 py-2 text-base sm:text-sm focus:border-linea-intensa focus:outline-none font-mono" />
+        <span className="block text-right text-xs text-texto-apagado">{datos.length}/600</span>
       </label>
 
       <div className="text-sm">
-        <span className="font-medium text-neutral-800">Comprobante de pago</span>
-        {entrega && !p?.comprobante && <span className="ml-1 text-neutral-500">(opcional)</span>}
-        {p?.comprobante && !adjunto && !archivo && <span className="ml-1 text-neutral-500">(ya tiene uno; elige otro solo si quieres cambiarlo)</span>}
+        <span className="font-medium text-texto">Comprobante de pago</span>
+        {entrega && !p?.comprobante && <span className="ml-1 text-texto-tenue">(opcional)</span>}
+        {p?.comprobante && !adjunto && !archivo && <span className="ml-1 text-texto-tenue">(ya tiene uno; elige otro solo si quieres cambiarlo)</span>}
         {ant && !adjunto && !archivo && (
-          <span className="mt-1 block rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+          <span className="mt-1 block rounded-lg border border-bien-linea bg-bien-fondo px-3 py-2 text-xs text-bien-texto-fuerte">
             Se usa el pago del pedido anterior{ant.agencia ? ` (${ant.agencia === ENTREGA_PERSONAL ? 'entrega personal' : ant.agencia})` : ''}, quitado
             el {new Date(ant.quitadoAt).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' })}{ant.quitadoPor ? ` por ${ant.quitadoPor}` : ''}:
             {ant.verificado ? ' ✓ ya verificado' : ' por verificar'}{ant.comprobante ? ', con su comprobante' : ''}. Elige otro solo si quieres cambiarlo.
@@ -515,55 +515,55 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
             return (
               <button key={a.archivo} type="button" onClick={() => { setAdjunto(elegido ? null : a.archivo); setArchivo(null); setError(null) }}
                 title={a.nombre} aria-pressed={elegido}
-                className={`relative h-16 w-16 overflow-hidden rounded-md border-2 bg-neutral-50 ${elegido ? 'border-violet-600' : 'border-neutral-200 hover:border-neutral-400'}`}>
+                className={`relative h-16 w-16 overflow-hidden rounded-md border-2 bg-suave ${elegido ? 'border-especial-solido' : 'border-linea hover:border-linea-fuerte'}`}>
                 {esImagen(a)
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={url} alt="" className="h-full w-full object-cover" />
-                  : <span className="flex h-full items-center justify-center text-xs text-neutral-500">PDF</span>}
-                {elegido && <span className="absolute right-0.5 top-0.5 rounded-full bg-violet-600 px-1 text-[10px] font-bold text-white">✓</span>}
+                  : <span className="flex h-full items-center justify-center text-xs text-texto-tenue">PDF</span>}
+                {elegido && <span className="absolute right-0.5 top-0.5 rounded-full bg-especial-solido px-1 text-[10px] font-bold text-sobre-color">✓</span>}
               </button>
             )
           })}
           {adjunto && !archivo && !delChat.some(a => a.archivo === adjunto) && (
             // Elegida en Mensajes y recuperada del borrador en otra pantalla (Por confirmar / Pagos ME, sin el chat).
-            <div className="relative flex h-16 w-16 items-center justify-center rounded-md border-2 border-violet-600 bg-violet-50 text-center text-[10px] leading-tight text-violet-900">
+            <div className="relative flex h-16 w-16 items-center justify-center rounded-md border-2 border-especial-solido bg-especial-fondo text-center text-[10px] leading-tight text-especial-texto-fuerte">
               Del chat ✓
               <button type="button" onClick={() => setAdjunto(null)} aria-label="Quitar el comprobante"
-                className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-900/80 text-[11px] font-bold text-white hover:bg-neutral-900">✕</button>
+                className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-principal/80 text-[11px] font-bold text-sobre-principal hover:bg-principal">✕</button>
             </div>
           )}
           {archivo && (
-            <div className="relative h-16 w-16 overflow-hidden rounded-md border-2 border-violet-600 bg-neutral-50" title={archivo.name}>
+            <div className="relative h-16 w-16 overflow-hidden rounded-md border-2 border-especial-solido bg-suave" title={archivo.name}>
               {vista
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={vista} alt="" className="h-full w-full object-cover" />
-                : <span className="flex h-full items-center justify-center text-xs text-neutral-500">PDF</span>}
+                : <span className="flex h-full items-center justify-center text-xs text-texto-tenue">PDF</span>}
               <button type="button" onClick={() => setArchivo(null)} aria-label="Quitar el comprobante"
-                className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-neutral-900/80 text-[11px] font-bold text-white hover:bg-neutral-900">✕</button>
+                className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-principal/80 text-[11px] font-bold text-sobre-principal hover:bg-principal">✕</button>
             </div>
           )}
           <button type="button" onClick={() => inputRef.current?.click()}
-            className="flex h-16 w-16 flex-col items-center justify-center rounded-md border-2 border-dashed border-neutral-300 text-[11px] leading-tight text-neutral-600 hover:border-neutral-500 hover:text-neutral-900">
+            className="flex h-16 w-16 flex-col items-center justify-center rounded-md border-2 border-dashed border-linea-control text-[11px] leading-tight text-texto-suave hover:border-linea-intensa hover:text-texto-fuerte">
             <span className="text-lg leading-none">+</span>
             {archivo ? 'Cambiar' : 'Subir'}
           </button>
           <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden"
             onChange={e => { tomarArchivo(e.target.files?.[0] ?? null); e.target.value = '' }} />
         </div>
-        <p className="mt-1 text-xs text-neutral-500">
+        <p className="mt-1 text-xs text-texto-tenue">
           {delChat.length ? 'Toca una del chat o súbela' : 'Súbela'}<span className="hidden sm:inline"> (o pégala con Ctrl+V)</span>: imagen o PDF, hasta 5 MB.
         </p>
         {conPagosME && (yaVerificado ? (
-          <p className="mt-2 text-xs text-emerald-700">
+          <p className="mt-2 text-xs text-bien-texto">
             ✓ Pago ya verificado{p?.confirmadoPor ? ` (confirmado a mano por ${p.confirmadoPor})` : ''}.
           </p>
         ) : (
-          <label className="mt-2 flex cursor-pointer items-start gap-2 rounded-lg border border-neutral-200 px-3 py-2 hover:border-neutral-400">
+          <label className="mt-2 flex cursor-pointer items-start gap-2 rounded-lg border border-linea px-3 py-2 hover:border-linea-fuerte">
             <input type="checkbox" checked={confirmado} onChange={e => { setConfirmado(e.target.checked); setError(null) }}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-violet-700" />
+              className="mt-0.5 h-4 w-4 shrink-0 accent-especial-solido-fuerte" />
             <span>
-              <span className="font-medium text-neutral-800">Pago ya confirmado</span>
-              <span className="block text-xs text-neutral-500">Ya lo viste en el banco: pasa a Pagos ME ya verificado, a tu nombre{archivo || adjunto ? '' : ', sin comprobante'}.</span>
+              <span className="font-medium text-texto">Pago ya confirmado</span>
+              <span className="block text-xs text-texto-tenue">Ya lo viste en el banco: pasa a Pagos ME ya verificado, a tu nombre{archivo || adjunto ? '' : ', sin comprobante'}.</span>
             </span>
           </label>
         ))}
@@ -571,7 +571,7 @@ export function VentanaAgencia({ pack, estado, adjuntos = [], onCerrar, onGuarda
 
       </>}
 
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-problema-texto">{error}</p>}
       <div className="flex justify-end gap-2 pt-1">
         <button type="button" onClick={onCerrar} className="btn-secondary text-sm">Cancelar</button>
         <button type="button" onClick={guardar} disabled={guardando || !listo} className="btn-primary text-sm disabled:opacity-50">

@@ -114,20 +114,20 @@ export default function DespachosHistorial({ inicial = null }: { inicial?: unkno
         actions={<Link href="/despachos" className="btn-secondary text-sm">← Volver a Despachos</Link>}
       />
 
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">{error}</div>}
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2 rounded text-sm">{error}</div>}
 
       <input type="search" value={qInput} onChange={e => setQInput(e.target.value)}
         placeholder="Buscar por N° de venta, guía, destinatario o remitente…"
-        className="w-full sm:w-96 border border-neutral-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800" />
+        className="w-full sm:w-96 border border-linea-control rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco" />
 
       {hallazgos ? (
-        <section className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-x-auto">
-          <h2 className="px-4 py-3 border-b border-neutral-100 text-sm font-semibold text-neutral-800">
+        <section className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-x-auto">
+          <h2 className="px-4 py-3 border-b border-linea-suave text-sm font-semibold text-texto">
             Etiquetas impresas que coinciden ({hallazgos.length}{hallazgos.length === 100 ? '+' : ''})
           </h2>
           {hallazgos.length === 0 ? <EmptyState message="Ninguna etiqueta impresa coincide." /> : (
             <table className="w-full text-sm">
-              <thead className="bg-neutral-50 text-xs text-neutral-500">
+              <thead className="bg-suave text-xs text-texto-tenue">
                 <tr>
                   <th className="px-4 py-2 text-left">Venta</th><th className="px-4 py-2 text-left">Guía</th>
                   <th className="px-4 py-2 text-left">Destinatario</th><th className="px-4 py-2 text-left">Impresa</th><th />
@@ -135,12 +135,12 @@ export default function DespachosHistorial({ inicial = null }: { inicial?: unkno
               </thead>
               <tbody>
                 {hallazgos.map(e => (
-                  <tr key={e.id} className="border-t border-neutral-100">
-                    <td className="px-4 py-2 font-mono text-xs">{e.venta ?? '—'}{e.reimpresion && <span className="ml-1 text-amber-700">(reimpresión)</span>}
-                      {e.apartado && <div className="font-sans text-amber-700" title={e.apartado_nota ?? ''}>{e.apartado === 'cancelado' ? '✕ Envío cancelado' : e.apartado === 'enviada' ? '✓ Ya enviada por fuera' : '⏸ En espera'}{e.apartado_nota ? `: ${e.apartado_nota}` : ''}</div>}</td>
+                  <tr key={e.id} className="border-t border-linea-suave">
+                    <td className="px-4 py-2 font-mono text-xs">{e.venta ?? '—'}{e.reimpresion && <span className="ml-1 text-atencion-texto">(reimpresión)</span>}
+                      {e.apartado && <div className="font-sans text-atencion-texto" title={e.apartado_nota ?? ''}>{e.apartado === 'cancelado' ? '✕ Envío cancelado' : e.apartado === 'enviada' ? '✓ Ya enviada por fuera' : '⏸ En espera'}{e.apartado_nota ? `: ${e.apartado_nota}` : ''}</div>}</td>
                     <td className="px-4 py-2 font-mono text-xs">{e.guia ?? '—'}</td>
                     <td className="px-4 py-2 max-w-[14rem] truncate">{e.destinatario ?? '—'}</td>
-                    <td className="px-4 py-2 text-xs text-neutral-500 whitespace-nowrap">
+                    <td className="px-4 py-2 text-xs text-texto-tenue whitespace-nowrap">
                       {fechaHora(e.generated_at)} · lote {e.lote_id}
                       {e.jornada_id && ` · jornada ${e.jornada_id}${e.jornada_status === 'ABIERTA' ? ' (abierta)' : ''}`}
                     </td>
@@ -155,28 +155,28 @@ export default function DespachosHistorial({ inicial = null }: { inicial?: unkno
           )}
         </section>
       ) : (
-        <section className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
+        <section className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
           {/* 18-12 (el dueño): nota sencilla de qué jornadas muestran la lista. */}
-          <p className="flex items-center gap-1.5 border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-xs text-neutral-500">
+          <p className="flex items-center gap-1.5 border-b border-linea-suave bg-suave px-4 py-2 text-xs text-texto-tenue">
             <IconoLista className="h-3.5 w-3.5 shrink-0" />
             Lista de paquetes: en las 2 jornadas más recientes se puede ver y marcar; en las anteriores solo se ve si alguien la marcó.
           </p>
-          {loading ? <p className="px-4 py-8 text-center text-neutral-400 text-sm">Cargando…</p>
+          {loading ? <p className="px-4 py-8 text-center text-texto-apagado text-sm">Cargando…</p>
             : jornadas.length === 0 ? <EmptyState message="Todavía no hay jornadas." />
             : (
-              <div className="divide-y divide-neutral-100">
+              <div className="divide-y divide-linea-suave">
                 {jornadas.map(j => (
                   <div key={j.id}>
-                    <div className="px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm hover:bg-neutral-50 cursor-pointer"
+                    <div className="px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm hover:bg-suave cursor-pointer"
                       onClick={() => toggle(j.id)}>
-                      <span className="text-neutral-400 w-4">{abierta === j.id ? '▾' : '▸'}</span>
-                      <span className="font-mono text-xs text-neutral-500">#{j.id}</span>
+                      <span className="text-texto-apagado w-4">{abierta === j.id ? '▾' : '▸'}</span>
+                      <span className="font-mono text-xs text-texto-tenue">#{j.id}</span>
                       <span className="font-medium">
                         {j.closed_at ? fechaHora(j.closed_at) : `Abierta desde ${fechaHora(j.opened_at)}`}
                       </span>
-                      {j.status === 'ABIERTA' && <span className="px-2 py-0.5 rounded-full text-[10px] bg-sky-100 text-sky-800">En curso</span>}
-                      <span className="text-neutral-600">{j.envios} envío(s) · {j.lotes} lote(s)</span>
-                      <span className="text-xs text-neutral-400">{j.closed_by ?? j.opened_by ?? ''}</span>
+                      {j.status === 'ABIERTA' && <span className="px-2 py-0.5 rounded-full text-[10px] bg-info-fondo-fuerte text-info-texto-medio">En curso</span>}
+                      <span className="text-texto-suave">{j.envios} envío(s) · {j.lotes} lote(s)</span>
+                      <span className="text-xs text-texto-apagado">{j.closed_by ?? j.opened_by ?? ''}</span>
                       <span className="ml-auto flex flex-wrap items-center gap-2" onClick={e => e.stopPropagation()}>
                         {/* 18-12 (mig. 229): lo que se marcó en «Pasar lista» (cerrada = solo lectura; abierta = la lista viva).
                             Solo en las jornadas donde se usó la lista (el dueño: no ensuciar las viejas). */}
@@ -187,31 +187,31 @@ export default function DespachosHistorial({ inicial = null }: { inicial?: unkno
                       </span>
                     </div>
                     {abierta === j.id && (
-                      <div className="bg-neutral-50 px-4 py-3 space-y-3">
-                        {!detalle[j.id] ? <p className="text-xs text-neutral-400">Cargando…</p>
-                          : detalle[j.id].length === 0 ? <p className="text-xs text-neutral-400">Sin lotes impresos.</p>
+                      <div className="bg-suave px-4 py-3 space-y-3">
+                        {!detalle[j.id] ? <p className="text-xs text-texto-apagado">Cargando…</p>
+                          : detalle[j.id].length === 0 ? <p className="text-xs text-texto-apagado">Sin lotes impresos.</p>
                           : detalle[j.id].map(l => (
-                            <div key={l.id} className="bg-white rounded-lg border border-neutral-200">
-                              <div className="px-3 py-2 flex flex-wrap items-center gap-3 text-sm border-b border-neutral-100">
+                            <div key={l.id} className="bg-tarjeta rounded-lg border border-linea">
+                              <div className="px-3 py-2 flex flex-wrap items-center gap-3 text-sm border-b border-linea-suave">
                                 <span className="font-medium">Lote {l.id}</span>
-                                <span className="text-neutral-500">{fechaHora(l.generated_at)}</span>
-                                <span className="text-neutral-500">{l.label_count} etiqueta(s) · {l.page_count} pág.</span>
-                                <span className="text-xs text-neutral-400">{l.generated_by ?? ''}</span>
+                                <span className="text-texto-tenue">{fechaHora(l.generated_at)}</span>
+                                <span className="text-texto-tenue">{l.label_count} etiqueta(s) · {l.page_count} pág.</span>
+                                <span className="text-xs text-texto-apagado">{l.generated_by ?? ''}</span>
                                 {l.page_count === 0
-                                  ? <span className="ml-auto text-xs text-neutral-500">venía en espera · etiqueta ya impresa</span>
+                                  ? <span className="ml-auto text-xs text-texto-tenue">venía en espera · etiqueta ya impresa</span>
                                   : <button onClick={() => bajar(`/api/despachos/lotes/${l.id}/pdf`)} className="btn-secondary text-xs ml-auto">↓ PDF del lote</button>}
                               </div>
                               <table className="w-full text-xs">
                                 <tbody>
                                   {l.etiquetas.map(e => (
-                                    <tr key={e.id} className="border-t border-neutral-50">
+                                    <tr key={e.id} className="border-t border-linea-tenue">
                                       <td className="px-3 py-1 font-mono">{e.venta ?? '—'}</td>
-                                      <td className="px-3 py-1 font-mono text-neutral-500">{e.guia ?? '—'}</td>
+                                      <td className="px-3 py-1 font-mono text-texto-tenue">{e.guia ?? '—'}</td>
                                       <td className="px-3 py-1 max-w-[14rem] truncate">{e.destinatario ?? ''}</td>
-                                      <td className="px-3 py-1 text-amber-700">{e.reimpresion ? 'reimpresión' : e.apartado === 'cancelado' ? 'envío cancelado' : e.apartado === 'espera' ? 'en espera' : e.apartado === 'enviada' ? 'ya enviada por fuera' : ''}</td>
+                                      <td className="px-3 py-1 text-atencion-texto">{e.reimpresion ? 'reimpresión' : e.apartado === 'cancelado' ? 'envío cancelado' : e.apartado === 'espera' ? 'en espera' : e.apartado === 'enviada' ? 'ya enviada por fuera' : ''}</td>
                                       <td className="px-3 py-1 text-right">
                                         <button onClick={() => bajar(`/api/despachos/etiquetas/${e.id}/pdf`)}
-                                          className="underline text-neutral-600 hover:text-neutral-900">original</button>
+                                          className="underline text-texto-suave hover:text-texto-fuerte">original</button>
                                       </td>
                                     </tr>
                                   ))}

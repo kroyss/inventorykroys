@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { usePrimera } from '@/lib/primera'
 import Link from '@/components/ui/Link'
 import { BotonCambioME } from '@/components/despachos/OtraAgencia'
@@ -32,6 +33,7 @@ const fechaHora = (s: string) => new Date(s).toLocaleString('es-VE', {
  */
 const GUIA_AGENCIA = /^[A-Za-z0-9-]{4,40}$/
 export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { isAdmin: boolean; onGuardado?: () => void; inicial?: unknown }) {
+  const confirm = useConfirm()
   const [envios, setEnvios]   = useState<Envio[] | null>(null)
   const [digitos, setDigitos] = useState(8)
   const [valores, setValores] = useState<Record<number, string>>({})
@@ -114,7 +116,7 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
 
   // «Ya avisé»: la guía ya se le pasó al comprador por fuera (foto de la guía real); sale de la lista y no se reporta.
   const yaAvise = async (ids: number[]) => {
-    if (ids.length > 1 && !confirm(`¿Marcar ${ids.length} envíos como ya avisados por fuera? No se reportarán desde el Reportador.`)) return
+    if (ids.length > 1 && !await confirm({ title: `¿Marcar ${ids.length} envíos como ya avisados por fuera?`, message: 'No se reportarán desde el Reportador.', confirmText: 'Marcar' })) return
     setError(null); setAviso(null)
     const res = await fetch('/api/despachos/tealca', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'fuera', ids }),
@@ -153,36 +155,36 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
   }
 
   if (envios.length === 0) return avisadas ? (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm px-4 py-3 text-xs text-neutral-600">
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm px-4 py-3 text-xs text-texto-suave">
       {avisadas.length === 1 ? '1 envío marcado' : `${avisadas.length} envíos marcados`} «Ya avisé».{' '}
       <button onClick={deshacer} className="underline underline-offset-2">Deshacer</button>
     </section>
   ) : null
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
-      <div className="px-4 py-3 border-b border-neutral-100 flex flex-wrap items-center gap-3">
-        <h2 className="text-sm font-semibold text-neutral-800">{hayAgencias ? 'Guías Tealca y otras agencias' : 'Guías Tealca'}</h2>
-        <span className="text-xs text-green-700">{conGuia} con guía</span>
-        <span className="text-xs text-amber-700">{envios.length - conGuia} sin guía</span>
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm">
+      <div className="px-4 py-3 border-b border-linea-suave flex flex-wrap items-center gap-3">
+        <h2 className="text-sm font-semibold text-texto">{hayAgencias ? 'Guías Tealca y otras agencias' : 'Guías Tealca'}</h2>
+        <span className="text-xs text-listo-texto">{conGuia} con guía</span>
+        <span className="text-xs text-atencion-texto">{envios.length - conGuia} sin guía</span>
         <input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar destinatario o venta…"
-               className="border border-neutral-300 rounded px-2 py-1 text-xs ml-auto w-56" />
+               className="border border-linea-control rounded px-2 py-1 text-xs ml-auto w-56" />
         {isAdmin && (
-          <label className="text-xs text-neutral-500 flex items-center gap-1" title="Largo exigido de la guía final de Tealca">
+          <label className="text-xs text-texto-tenue flex items-center gap-1" title="Largo exigido de la guía final de Tealca">
             Dígitos
             <input type="number" min={4} max={20} defaultValue={digitos} key={digitos}
                    onBlur={e => cambiarDigitos(parseInt(e.target.value, 10))}
-                   className="border border-neutral-300 rounded px-1 py-0.5 w-14 text-xs" />
+                   className="border border-linea-control rounded px-1 py-0.5 w-14 text-xs" />
           </label>
         )}
         {marcadas.size > 0 && (
           <button onClick={() => yaAvise([...marcadas])} title="Ya les pasé la guía por fuera: no se reportan desde el Reportador"
-                  className="text-xs rounded border border-neutral-300 px-2 py-1 hover:bg-neutral-50">Ya avisé ({marcadas.size})</button>
+                  className="text-xs rounded border border-linea-control px-2 py-1 hover:bg-suave">Ya avisé ({marcadas.size})</button>
         )}
         <button onClick={guardar} disabled={guardando || cambios.length === 0 || hayProblemas} className="btn-primary text-xs">
           {guardando ? 'Guardando…' : `Guardar guías (${cambios.length})`}
         </button>
       </div>
-      <p className="px-4 pt-2 text-xs text-neutral-500">
+      <p className="px-4 pt-2 text-xs text-texto-tenue">
         Escribe la guía que asignó Tealca a cada destinatario (la de la foto o el correo), no la pre-guía de la etiqueta.
         Debe tener {digitos} dígitos y no puede repetirse.
         {hayAgencias && <> En los de <b>otra agencia</b> (MRW, Domesa…) va la guía que te dio la agencia: letras, números o guiones; se avisan solo por API (Reportar por API), con el nombre de la agencia.</>}
@@ -190,22 +192,22 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
         Si ya le pasaste la guía al comprador por fuera, toca <b>Ya avisé</b> y no se reporta.
       </p>
       {avisadas && (
-        <div className="mx-4 mt-2 bg-neutral-50 border border-neutral-200 text-neutral-700 px-3 py-1.5 rounded text-xs">
+        <div className="mx-4 mt-2 bg-suave border border-linea text-texto-medio px-3 py-1.5 rounded text-xs">
           {avisadas.length === 1 ? '1 envío marcado' : `${avisadas.length} envíos marcados`} «Ya avisé»: no se reportan. Quedan en Reportador → Historial.{' '}
           <button onClick={deshacer} className="underline underline-offset-2">Deshacer</button>
         </div>
       )}
       {sinCerrar > 0 && (
-        <p className="mx-4 mt-2 bg-amber-50 border border-amber-300 text-amber-900 px-3 py-1.5 rounded text-xs">
+        <p className="mx-4 mt-2 bg-atencion-fondo border border-atencion-linea-media text-atencion-texto-fuerte px-3 py-1.5 rounded text-xs">
           <b>{sinCerrar === 1 ? '1 guía guardada todavía no se puede reportar' : `${sinCerrar} guías guardadas todavía no se pueden reportar`}:</b>{' '}
           falta cerrar la jornada en <Link href="/despachos" className="underline underline-offset-2">Despachos</Link>.
         </p>
       )}
-      {error && <div className="mx-4 mt-2 bg-red-50 border border-red-200 text-red-700 px-3 py-1.5 rounded text-xs">{error}</div>}
-      {aviso && <div className="mx-4 mt-2 bg-green-50 border border-green-200 text-green-800 px-3 py-1.5 rounded text-xs">{aviso}</div>}
+      {error && <div className="mx-4 mt-2 bg-problema-fondo border border-problema-linea text-problema-texto px-3 py-1.5 rounded text-xs">{error}</div>}
+      {aviso && <div className="mx-4 mt-2 bg-listo-fondo border border-listo-linea text-listo-texto-medio px-3 py-1.5 rounded text-xs">{aviso}</div>}
       <div className="overflow-x-auto">
         <table className="w-full text-sm mt-2">
-          <thead className="bg-neutral-50 text-xs text-neutral-500">
+          <thead className="bg-suave text-xs text-texto-tenue">
             <tr>
               <th className="pl-3 py-2 w-6">
                 <input type="checkbox" aria-label="Marcar todos" checked={visibles.length > 0 && visibles.every(e => marcadas.has(e.id))}
@@ -224,15 +226,15 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
             {visibles.map(e => {
               const err = erroresApi[e.id] ?? problemas[e.id]
               return (
-                <tr key={e.id} className="border-t border-neutral-100 align-middle">
+                <tr key={e.id} className="border-t border-linea-suave align-middle">
                   <td className="pl-3 py-1.5"><input type="checkbox" checked={marcadas.has(e.id)} onChange={() => alternar(e.id)} aria-label="Marcar" /></td>
-                  <td className="px-3 py-1.5 text-xs text-neutral-500 whitespace-nowrap">{fechaHora(e.generated_at)}</td>
+                  <td className="px-3 py-1.5 text-xs text-texto-tenue whitespace-nowrap">{fechaHora(e.generated_at)}</td>
                   <td className="px-3 py-1.5 font-medium">{e.destinatario ?? '—'}</td>
                   <td className="px-3 py-1.5 text-xs">{e.remitente?.slice(0, 22) ?? '—'}</td>
                   <td className="px-3 py-1.5 font-mono text-xs">{e.venta}</td>
-                  <td className="px-3 py-1.5 font-mono text-xs text-neutral-400">
+                  <td className="px-3 py-1.5 font-mono text-xs text-texto-apagado">
                     {e.carrier === 'AGENCIA'
-                      ? <span className="px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-800 font-sans">{e.agencia ?? 'Otra agencia'}</span>
+                      ? <span className="px-1.5 py-0.5 rounded-full bg-especial-fondo-fuerte text-especial-texto-medio font-sans">{e.agencia ?? 'Otra agencia'}</span>
                       : e.pre_guia ?? '—'}
                   </td>
                   <td className="px-3 py-1.5">
@@ -240,11 +242,11 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
                       <input data-guia value={valorDe(e)} inputMode={e.carrier === 'AGENCIA' ? 'text' : 'numeric'} maxLength={e.carrier === 'AGENCIA' ? 40 : 20}
                              onChange={ev => setValores(v => ({ ...v, [e.id]: ev.target.value.replace(/\s+/g, '').toUpperCase() }))}
                              onKeyDown={siguiente}
-                             className={`border rounded px-2 py-1 text-sm font-mono w-40 ${err ? 'border-red-400 bg-red-50' : 'border-neutral-300'}`} />
+                             className={`border rounded px-2 py-1 text-sm font-mono w-40 ${err ? 'border-problema-linea-fuerte bg-problema-fondo' : 'border-linea-control'}`} />
                       {err
-                        ? <span className="text-xs text-red-700">{err}</span>
-                        : valorDe(e).trim() !== '' && <span className="text-xs text-green-700">✓</span>}
-                      {!err && e.guia_final && !e.jornada_cerrada && <span className="text-xs text-amber-700 whitespace-nowrap">Falta cerrar la jornada</span>}
+                        ? <span className="text-xs text-problema-texto">{err}</span>
+                        : valorDe(e).trim() !== '' && <span className="text-xs text-listo-texto">✓</span>}
+                      {!err && e.guia_final && !e.jornada_cerrada && <span className="text-xs text-atencion-texto whitespace-nowrap">Falta cerrar la jornada</span>}
                     </div>
                   </td>
                   <td className="px-3 py-1.5">
@@ -252,7 +254,7 @@ export default function GuiasTealca({ isAdmin, onGuardado, inicial = null }: { i
                       {/* 01-12: el comprador de otra agencia terminó llenando MercadoEnvíos: sale de aquí (su etiqueta queda cancelada). */}
                       {e.carrier === 'AGENCIA' && <BotonCambioME pack={e.venta} corto impresa onCambio={() => { void cargar() }} />}
                       <button onClick={() => yaAvise([e.id])} title="Ya le pasé la guía al comprador por fuera: no se reporta"
-                              className="text-xs text-neutral-500 hover:text-neutral-900 underline underline-offset-2 whitespace-nowrap">Ya avisé</button>
+                              className="text-xs text-texto-tenue hover:text-texto-fuerte underline underline-offset-2 whitespace-nowrap">Ya avisé</button>
                     </div>
                   </td>
                 </tr>

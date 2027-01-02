@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { usePrimera } from '@/lib/primera'
 import CorregirCalificacion from './CorregirCalificacion'
 import Link from '@/components/ui/Link'
@@ -25,20 +26,20 @@ interface Datos { cuentas: Cuenta[]; calificaciones: Calificacion[]; dias: numbe
 // Botones chicos (2026-10-15): en las filas los de siempre se veían muy grandes.
 const BTN = '!px-2.5 !py-1 text-xs'
 const NOMBRE_RATING: Record<string, string> = { positive: 'Positiva', neutral: 'Neutral', negative: 'Negativa' }
-const PUNTO_RATING: Record<string, string> = { positive: 'bg-emerald-500', neutral: 'bg-orange-500', negative: 'bg-red-500' }
+const PUNTO_RATING: Record<string, string> = { positive: 'bg-bien-vivo', neutral: 'bg-alerta-vivo', negative: 'bg-problema-vivo' }
 // Cómo terminó un pedido de cambio (lib/reputacionML.ts → resultadoCambio).
 const RESULTADO: Record<string, { txt: string; cls: string }> = {
-  cambiada:   { txt: '✓ La cambió', cls: 'bg-emerald-50 text-emerald-700' },
-  quitada:    { txt: '✓ ML la quitó', cls: 'bg-emerald-50 text-emerald-700' },
-  sin_cambio: { txt: '✗ No la cambió', cls: 'bg-neutral-100 text-neutral-600' },
+  cambiada:   { txt: '✓ La cambió', cls: 'bg-bien-fondo text-bien-texto' },
+  quitada:    { txt: '✓ ML la quitó', cls: 'bg-bien-fondo text-bien-texto' },
+  sin_cambio: { txt: '✗ No la cambió', cls: 'bg-relleno text-texto-suave' },
 }
 
 const NIVELES = [
-  { id: '1_red', color: 'bg-red-500', nombre: 'Roja' },
-  { id: '2_orange', color: 'bg-orange-500', nombre: 'Naranja' },
-  { id: '3_yellow', color: 'bg-yellow-400', nombre: 'Amarilla' },
-  { id: '4_light_green', color: 'bg-lime-400', nombre: 'Verde claro' },
-  { id: '5_green', color: 'bg-emerald-500', nombre: 'Verde' },
+  { id: '1_red', color: 'bg-problema-vivo', nombre: 'Roja' },
+  { id: '2_orange', color: 'bg-alerta-vivo', nombre: 'Naranja' },
+  { id: '3_yellow', color: 'bg-resaltado-solido-apagado', nombre: 'Amarilla' },
+  { id: '4_light_green', color: 'bg-marca-solido-apagado', nombre: 'Verde claro' },
+  { id: '5_green', color: 'bg-bien-vivo', nombre: 'Verde' },
 ]
 const LIDER: Record<string, string> = { platinum: 'MercadoLíder Platinum', gold: 'MercadoLíder Gold', silver: 'MercadoLíder' }
 const miles = (n: number | undefined) => n == null ? '—' : n.toLocaleString('de-DE')
@@ -55,7 +56,7 @@ function Termometro({ nivel }: { nivel: string | null }) {
   return (
     <div className="flex items-end gap-1" aria-label={i >= 0 ? `Reputación ${NIVELES[i].nombre}` : 'Sin reputación todavía'}>
       {NIVELES.map((n, k) => (
-        <span key={n.id} className={`w-7 rounded-sm transition-all ${n.color} ${k === i ? 'h-4 ring-2 ring-offset-1 ring-neutral-900/15' : 'h-2.5 opacity-25'}`} />
+        <span key={n.id} className={`w-7 rounded-sm transition-all ${n.color} ${k === i ? 'h-4 ring-2 ring-offset-1 ring-principal/15' : 'h-2.5 opacity-25'}`} />
       ))}
     </div>
   )
@@ -65,13 +66,13 @@ function TarjetaCuenta({ c }: { c: Cuenta }) {
   const r = c.reputacion
   const i = NIVELES.findIndex(n => n.id === r?.level_id)
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-linea bg-tarjeta p-4 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-neutral-900">{c.nickname}</p>
-          <p className="mt-0.5 text-xs text-neutral-500">
+          <p className="truncate text-sm font-semibold text-texto-fuerte">{c.nickname}</p>
+          <p className="mt-0.5 text-xs text-texto-tenue">
             {i >= 0 ? `Reputación ${NIVELES[i].nombre.toLowerCase()}` : r ? 'Sin reputación todavía' : 'Todavía no se trajo'}
-            {r?.power_seller_status && LIDER[r.power_seller_status] && <> · <b className="font-semibold text-amber-700">{LIDER[r.power_seller_status]}</b></>}
+            {r?.power_seller_status && LIDER[r.power_seller_status] && <> · <b className="font-semibold text-atencion-texto">{LIDER[r.power_seller_status]}</b></>}
           </p>
         </div>
         <Termometro nivel={r?.level_id ?? null} />
@@ -82,11 +83,11 @@ function TarjetaCuenta({ c }: { c: Cuenta }) {
               REDONDEADOS (1 / 0 / 0): mostraban "0% neutrales" con 69 neutrales en el perfil. Hasta tener números
               exactos solo se muestra lo exacto: nivel, medalla y ventas concretadas. */}
           {r.transactions?.completed != null && (
-            <p className="mt-2 text-sm text-neutral-700"><b className="num">{miles(r.transactions.completed)}</b> ventas concretadas</p>
+            <p className="mt-2 text-sm text-texto-medio"><b className="num">{miles(r.transactions.completed)}</b> ventas concretadas</p>
           )}
         </>
       )}
-      <p className="mt-2 text-[10px] text-neutral-400">Actualizado {hace(c.reputacion_at)} · se trae cada 6 horas</p>
+      <p className="mt-2 text-[10px] text-texto-apagado">Actualizado {hace(c.reputacion_at)} · se trae cada 6 horas</p>
     </div>
   )
 }
@@ -99,6 +100,7 @@ function FilaCalificacion({ c, pais, onVista, onPedido, onCorregir, ocupado }: {
   c: Calificacion; pais: 'VE' | 'CO'; onVista: (c: Calificacion, v: boolean) => void; onPedido: (c: Calificacion) => void
   onCorregir: (c: Calificacion) => void; ocupado: boolean
 }) {
+  const confirm = useConfirm()
   const cambio = !!c.antes && c.rating !== c.antes
   // Neutral o negativa sin cambiar: se puede pedir el cambio (una positiva solo aparece si es contradictoria).
   const pedido = !!c.cambio_estado
@@ -111,24 +113,28 @@ function FilaCalificacion({ c, pais, onVista, onPedido, onCorregir, ocupado }: {
   // Cómo terminó (se compara lo que era con lo que hay ahora en ML).
   const nombre = (r: string | null) => r === 'negative' ? 'negativa' : r === 'neutral' ? 'neutral' : 'positiva'
   const etiqueta = cambio
-    ? (!c.rating ? { txt: `ML la quitó (era ${nombre(c.antes)})`, cls: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500' }
+    ? (!c.rating ? { txt: `ML la quitó (era ${nombre(c.antes)})`, cls: 'bg-bien-fondo text-bien-texto', dot: 'bg-bien-vivo' }
       : c.antes === 'neutral' && c.rating === 'negative'
-        ? { txt: 'Empeoró: de neutral a negativa', cls: 'bg-red-50 text-red-700', dot: 'bg-red-500' }
-        : { txt: `La cambió: de ${nombre(c.antes)} a ${nombre(c.rating)}`, cls: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500' })
-    : negativa ? { txt: 'Negativa', cls: 'bg-red-50 text-red-700', dot: 'bg-red-500' }
-    : c.rating === 'positive' ? { txt: 'Positiva', cls: 'bg-emerald-50 text-emerald-700', dot: 'bg-emerald-500' }
-    : { txt: 'Neutral', cls: 'bg-orange-50 text-orange-700', dot: 'bg-orange-500' }
+        ? { txt: 'Empeoró: de neutral a negativa', cls: 'bg-problema-fondo text-problema-texto', dot: 'bg-problema-vivo' }
+        : { txt: `La cambió: de ${nombre(c.antes)} a ${nombre(c.rating)}`, cls: 'bg-bien-fondo text-bien-texto', dot: 'bg-bien-vivo' })
+    : negativa ? { txt: 'Negativa', cls: 'bg-problema-fondo text-problema-texto', dot: 'bg-problema-vivo' }
+    : c.rating === 'positive' ? { txt: 'Positiva', cls: 'bg-bien-fondo text-bien-texto', dot: 'bg-bien-vivo' }
+    : { txt: 'Neutral', cls: 'bg-alerta-fondo text-alerta-texto', dot: 'bg-alerta-vivo' }
   // "Solicitar cambio de calificación" de ML: no está en su API, es su propia página (la misma del menú ⋮ de la
   // venta). Se pide UNA sola vez: si el comprador no responde, ML la borra a los pocos días; si responde y no
   // la cambia, queda. Por eso se confirma antes de abrirla.
   const urlCambio = `https://feedback.mercadolibre.com.${pais === 'CO' ? 'co' : 've'}/changeRequest?orderId=${c.id}`
-  const confirmarCambio = (e: React.MouseEvent) => {
-    if (!window.confirm(`Pedir el cambio de calificación a ${c.nombre ?? c.nick ?? 'este comprador'}.\n\n`
-      + `MercadoLibre deja pedirlo UNA sola vez por venta. Se abre en MercadoLibre: tienes que estar dentro con la cuenta ${c.cuenta}.\n\n¿Abrir?`)) e.preventDefault()
-    else onPedido(c)
+  const confirmarCambio = async (e: React.MouseEvent) => {
+    e.preventDefault()
+    if (!await confirm({ title: `¿Pedir el cambio de calificación a ${c.nombre ?? c.nick ?? 'este comprador'}?`, confirmText: 'Abrir MercadoLibre',
+      message: `MercadoLibre deja pedirlo UNA sola vez por venta. Se abre en MercadoLibre: tienes que estar dentro con la cuenta ${c.cuenta}.` })) return
+    const v = window.open(urlCambio, '_blank')
+    if (!v) { await confirm({ title: 'No se abrió MercadoLibre', message: 'El navegador bloqueó la ventana. Permite las ventanas emergentes de esta página y vuelve a tocar «Pedir cambio».', confirmText: 'Entendido', cancelText: '' }); return }
+    v.opener = null
+    onPedido(c)
   }
   return (
-    <li className={`px-4 py-3 ${c.vista_at || cambio ? 'bg-neutral-50/60' : ''}`}>
+    <li className={`px-4 py-3 ${c.vista_at || cambio ? 'bg-suave/60' : ''}`}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -136,39 +142,39 @@ function FilaCalificacion({ c, pais, onVista, onPedido, onCorregir, ocupado }: {
               <span className={`h-1.5 w-1.5 rounded-full ${etiqueta.dot}`} />{etiqueta.txt}
             </span>
             {c.contradictoria && (
-              <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700"
+              <span className="rounded-full bg-especial-fondo px-2 py-0.5 text-[11px] font-semibold text-especial-texto"
                 title="Contradictoria: el comprador dijo que la venta SÍ se concretó y tú marcaste que NO">
                 Contradictoria
               </span>
             )}
-            <span className="truncate text-sm font-medium text-neutral-900">{c.nombre ?? c.nick ?? 'Comprador'}</span>
-            {c.nombre && c.nick && <span className="text-xs text-neutral-400">@{c.nick}</span>}
+            <span className="truncate text-sm font-medium text-texto-fuerte">{c.nombre ?? c.nick ?? 'Comprador'}</span>
+            {c.nombre && c.nick && <span className="text-xs text-texto-apagado">@{c.nick}</span>}
           </div>
-          {c.productos && <p className="mt-1 truncate text-xs text-neutral-600" title={c.productos}>{c.productos}</p>}
-          {c.mensaje && <p className="mt-1.5 border-l-2 border-neutral-200 pl-2 text-xs italic text-neutral-600">“{c.mensaje}”</p>}
+          {c.productos && <p className="mt-1 truncate text-xs text-texto-suave" title={c.productos}>{c.productos}</p>}
+          {c.mensaje && <p className="mt-1.5 border-l-2 border-linea pl-2 text-xs italic text-texto-suave">“{c.mensaje}”</p>}
           {c.contradictoria && (
-            <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-md bg-violet-50/60 px-2 py-1 text-xs text-neutral-600">
-              <span className="font-medium text-violet-800">Tú lo calificaste:</span>
-              <span className={c.mi_concretada === false ? 'font-medium text-violet-800' : ''}>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 rounded-md bg-especial-fondo/60 px-2 py-1 text-xs text-texto-suave">
+              <span className="font-medium text-especial-texto-medio">Tú lo calificaste:</span>
+              <span className={c.mi_concretada === false ? 'font-medium text-especial-texto-medio' : ''}>
                 {c.mi_concretada === false ? 'No concretada' : c.mi_concretada ? 'Concretada' : 'leyéndola en MercadoLibre…'}
               </span>
               {c.mi_rating && NOMBRE_RATING[c.mi_rating] && (
                 <span className="inline-flex items-center gap-1">· <span className={`h-1.5 w-1.5 rounded-full ${PUNTO_RATING[c.mi_rating]}`} />{NOMBRE_RATING[c.mi_rating]}</span>
               )}
               {c.mi_mensaje && <span className="italic">· “{c.mi_mensaje}”</span>}
-              <span className="text-neutral-400">· el comprador dijo que sí se concretó</span>
+              <span className="text-texto-apagado">· el comprador dijo que sí se concretó</span>
             </p>
           )}
-          <p className="mt-1 text-[11px] text-neutral-400">Calificó {hace(c.calificada_at)} · {c.cuenta} · venta {c.pack}</p>
+          <p className="mt-1 text-[11px] text-texto-apagado">Calificó {hace(c.calificada_at)} · {c.cuenta} · venta {c.pack}</p>
           {resultado && (
-            <p className="mt-1 text-[11px] text-neutral-500">
+            <p className="mt-1 text-[11px] text-texto-tenue">
               Cambio pedido {hace(c.cambio_at)} · {c.resultado === 'cambiada' ? `el comprador la cambió${c.rating ? ` a ${NOMBRE_RATING[c.rating]?.toLowerCase() ?? c.rating}` : ''}`
                 : c.resultado === 'quitada' ? 'ML la quitó: ya no cuenta en tu reputación' : 'el comprador respondió y la dejó igual'}
               {c.resuelto_at && <> · nos enteramos {hace(c.resuelto_at)}</>}
             </p>
           )}
           {pedido && !cambio && !resultado && (
-            <p className="mt-1 text-[11px] text-sky-700">
+            <p className="mt-1 text-[11px] text-info-texto">
               Cambio pedido {hace(c.cambio_at ?? c.calificada_at)}: {CAMBIO[c.cambio_estado!] ?? c.cambio_estado}
               {c.cambio_estado === 'pending' && (diasRespuesta > 0
                 ? ` · le quedan ${diasRespuesta} ${diasRespuesta === 1 ? 'día' : 'días'} para responder; si no, ML la quita.`
@@ -179,9 +185,9 @@ function FilaCalificacion({ c, pais, onVista, onPedido, onCorregir, ocupado }: {
         <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
           {resultado
             ? <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${resultado.cls}`}>{resultado.txt}</span>
-            : pedido && !cambio && <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700">Cambio pedido</span>}
+            : pedido && !cambio && <span className="rounded-full bg-info-fondo px-2 py-0.5 text-[11px] font-semibold text-info-texto">Cambio pedido</span>}
           {pedible && (
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${urgente ? 'bg-red-50 text-red-700' : 'bg-neutral-100 text-neutral-600'}`}
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${urgente ? 'bg-problema-fondo text-problema-texto' : 'bg-relleno text-texto-suave'}`}
               title="ML deja pedir el cambio hasta 30 días después de recibirla">
               {c.dias_restantes > 0 ? `Quedan ${c.dias_restantes} ${c.dias_restantes === 1 ? 'día' : 'días'} para pedir el cambio` : 'Vence hoy'}
             </span>
@@ -260,13 +266,13 @@ export default function ReputacionClient({ inicial = null, tipo = null }: { inic
     <div className="space-y-4">
       <PageHeader title="Calificaciones"
         subtitle={`Las que te dieron los compradores: tu termómetro en MercadoLibre y las neutrales o negativas de los últimos ${datos?.dias ?? 30} días, para intentar que las cambien`} />
-      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</div>}
       {!datos ? <Cargando /> : (
         <>
           {tipo ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-info-linea bg-info-fondo px-3 py-2 text-sm text-info-texto-fuerte">
               <span>Mostrando solo las <b>{tipo}</b> de los últimos {datos.dias} días</span>
-              <Link href="/calificaciones?ver=recibidas" className="ml-auto text-sky-700 hover:underline">Ver todas</Link>
+              <Link href="/calificaciones?ver=recibidas" className="ml-auto text-info-texto hover:underline">Ver todas</Link>
             </div>
           ) : (
           <div className={`grid gap-3 ${datos.cuentas.length > 1 ? 'md:grid-cols-2' : ''}`}>
@@ -274,19 +280,19 @@ export default function ReputacionClient({ inicial = null, tipo = null }: { inic
           </div>
           )}
 
-          <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-            <div className="flex flex-wrap items-baseline gap-2 border-b border-neutral-100 bg-neutral-50 px-4 py-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Para atender</h2>
-              <span className="text-xs text-neutral-400">
+          <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm">
+            <div className="flex flex-wrap items-baseline gap-2 border-b border-linea-suave bg-suave px-4 py-2">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-texto-suave">Para atender</h2>
+              <span className="text-xs text-texto-apagado">
                 {negativas} {negativas === 1 ? 'negativa' : 'negativas'} · {neutrales} {neutrales === 1 ? 'neutral' : 'neutrales'}
                 {contradictorias > 0 && ` · ${contradictorias} ${contradictorias === 1 ? 'contradictoria' : 'contradictorias'}`}
               </span>
               {datos.por_revisar > 0 && (
-                <span className="ml-auto text-[11px] text-neutral-400">Revisando {datos.por_revisar} calificaciones recientes en MercadoLibre…</span>
+                <span className="ml-auto text-[11px] text-texto-apagado">Revisando {datos.por_revisar} calificaciones recientes en MercadoLibre…</span>
               )}
             </div>
             {pendientes.length ? (
-              <ul className="divide-y divide-neutral-100">
+              <ul className="divide-y divide-linea-suave">
                 {pendientes.map(c => <FilaCalificacion key={c.id} c={c} pais={datos.pais} onVista={marcar} onPedido={pedir} onCorregir={setCorrigiendo} ocupado={ocupado === c.id} />)}
               </ul>
             ) : (
@@ -295,25 +301,25 @@ export default function ReputacionClient({ inicial = null, tipo = null }: { inic
           </div>
 
           {(cambiadas.length > 0 || pedidas.length > 0 || vistas.length > 0) && (
-            <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-neutral-100 bg-neutral-50 px-4 py-2">
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">Atendidas: cambio pedido, cambiadas o vistas</h2>
+            <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-linea-suave bg-suave px-4 py-2">
+                <h2 className="text-xs font-semibold uppercase tracking-wide text-texto-suave">Atendidas: cambio pedido, cambiadas o vistas</h2>
                 {datos.cambios && datos.cambios.pedidos > 0 && (
-                  <span className="text-xs text-neutral-500" title="Cómo terminaron los pedidos de cambio de calificación de los últimos 90 días">
-                    Pedidos de cambio (90 días): <b className="text-neutral-700">{datos.cambios.pedidos}</b>
-                    {' · '}<span className="text-emerald-700">{datos.cambios.cambiadas} cambiada{datos.cambios.cambiadas === 1 ? '' : 's'}</span>
-                    {' · '}<span className="text-emerald-700">{datos.cambios.quitadas} quitada{datos.cambios.quitadas === 1 ? '' : 's'} por ML</span>
+                  <span className="text-xs text-texto-tenue" title="Cómo terminaron los pedidos de cambio de calificación de los últimos 90 días">
+                    Pedidos de cambio (90 días): <b className="text-texto-medio">{datos.cambios.pedidos}</b>
+                    {' · '}<span className="text-bien-texto">{datos.cambios.cambiadas} cambiada{datos.cambios.cambiadas === 1 ? '' : 's'}</span>
+                    {' · '}<span className="text-bien-texto">{datos.cambios.quitadas} quitada{datos.cambios.quitadas === 1 ? '' : 's'} por ML</span>
                     {' · '}{datos.cambios.sin_cambio} sin cambio
-                    {datos.cambios.esperando > 0 && <> · <span className="text-sky-700">{datos.cambios.esperando} esperando</span></>}
+                    {datos.cambios.esperando > 0 && <> · <span className="text-info-texto">{datos.cambios.esperando} esperando</span></>}
                   </span>
                 )}
               </div>
-              <ul className="divide-y divide-neutral-100">
+              <ul className="divide-y divide-linea-suave">
                 {[...pedidas, ...cambiadas, ...vistas].map(c => <FilaCalificacion key={c.id} c={c} pais={datos.pais} onVista={marcar} onPedido={pedir} onCorregir={setCorrigiendo} ocupado={ocupado === c.id} />)}
               </ul>
             </div>
           )}
-          <p className="text-[11px] text-neutral-400">
+          <p className="text-[11px] text-texto-apagado">
             Cada calificación avisa {datos.dias} días desde que la dieron (lo que da ML para pedir el cambio) y después sale sola.
             Si pediste el cambio, sigue aquí hasta saber cómo terminó (y 15 días más, con el resultado).
           </p>
