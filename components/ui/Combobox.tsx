@@ -82,7 +82,7 @@ export function Combobox({
             <button type="button"
               onMouseDown={e => e.preventDefault()}
               onClick={() => { onCreate?.(value.trim()); setOpen(false) }}
-              className="w-full text-left px-3 py-2 text-sm text-green-700 hover:bg-green-50 border-t border-linea-suave">
+              className="w-full text-left px-3 py-2 text-sm text-listo-texto hover:bg-listo-fondo border-t border-linea-suave">
               + {createLabel} «{value.trim()}»
             </button>
           )}

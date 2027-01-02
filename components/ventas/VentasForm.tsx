@@ -532,10 +532,10 @@ Revísala en el detalle que se abre ahora.`)
               {country === 'CO' && !isLocal && (
                 <label className={`flex items-center gap-2 text-sm rounded-lg border px-3 py-2 cursor-pointer transition-colors font-medium whitespace-nowrap ${
                   isFlex
-                    ? 'bg-green-500 border-green-500 text-sobre-color'
-                    : 'bg-green-50 border-green-300 text-green-700 hover:bg-green-100'
+                    ? 'bg-listo-vivo border-listo-vivo text-sobre-color'
+                    : 'bg-listo-fondo border-listo-linea-media text-listo-texto hover:bg-listo-fondo-fuerte'
                 }`}>
-                  <input type="checkbox" checked={isFlex} onChange={e => setIsFlex(e.target.checked)} className="accent-green-600 w-4 h-4" />
+                  <input type="checkbox" checked={isFlex} onChange={e => setIsFlex(e.target.checked)} className="accent-listo-solido w-4 h-4" />
                   Venta FLEX
                 </label>
               )}

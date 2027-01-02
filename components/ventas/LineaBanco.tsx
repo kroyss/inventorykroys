@@ -8,7 +8,7 @@ const bs = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, 
 const dm = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}`
 
 const TONO: Record<BancoPago['nivel'], string> = {
-  seguro:     'bg-green-50 text-green-800 ring-green-200',
+  seguro:     'bg-listo-fondo text-listo-texto-medio ring-listo-linea',
   probable:   'bg-marca-fondo text-marca-texto-medio ring-marca-linea',
   revisar:    'bg-atencion-fondo text-atencion-texto-fuerte ring-atencion-linea',
   no_aparece: 'bg-problema-fondo text-problema-texto-medio ring-problema-linea',

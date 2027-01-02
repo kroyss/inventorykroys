@@ -1146,7 +1146,7 @@ export function pendientesPorConfirmar(datos: Datos | null) {
 export function NumeroBoton({ n, cargando = false }: { n: number; cargando?: boolean }) {
   return (
     <span className={`ml-1.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 text-xs font-semibold num ${
-      n > 0 ? 'bg-orange-500 text-sobre-color' : 'bg-relleno text-texto-apagado'}`}>
+      n > 0 ? 'bg-alerta-vivo text-sobre-color' : 'bg-relleno text-texto-apagado'}`}>
       {cargando ? '·' : n}
     </span>
   )

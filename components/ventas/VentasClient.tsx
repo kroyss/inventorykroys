@@ -789,7 +789,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
                 <LineaBancoVenta key={selected.ml_order_number} venta={selected.ml_order_number} />
               )}
               <NotaAjustes saleId={selected.id} version={ajustesVer} />
-              {avisoAjuste && <div className="mb-3 rounded border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-800">{avisoAjuste}</div>}
+              {avisoAjuste && <div className="mb-3 rounded border border-listo-linea bg-listo-fondo px-3 py-2 text-xs text-listo-texto-medio">{avisoAjuste}</div>}
               <div className="text-xs text-texto-tenue mb-2">Productos ({selected.items.length})</div>
               <div className="space-y-1">
                 {selected.items.map((i: SaleItem) => (

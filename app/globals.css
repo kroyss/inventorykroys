@@ -15,15 +15,20 @@
 /* ── Colores con nombre (02-01-2027) ───────────────────────────────────────
    Cada color se llama por su FUNCIÓN, no por su tono: bg-tarjeta, border-linea, text-texto-tenue, bg-problema-fondo…
    El comentario de cada línea es el color de Tailwind del que salió (mismo valor exacto).
-   Ventas y components/ui ya los usan; el resto pasa por fases. Control: npm run verificar:colores. */
+   Los usa todo el sistema (lo que se queda fijo a propósito está en la lista FIJO del control). Control: npm run verificar:colores. */
 @theme {
-  /* Superficies (tarjeta = blanco que se oscurecerá; foto = siempre blanco, detrás de fotos y PDF) */
+  /* Superficies (tarjeta = blanco que se oscurecerá; foto = siempre blanco, detrás de fotos y PDF; perilla = bolita de los
+     interruptores; velo = fondo que tapa la pantalla detrás de una ventana) */
   --color-tarjeta: #fff; /* white */
   --color-foto: #fff; /* white */
+  --color-perilla: #fff; /* white */
   --color-suave: oklch(98.5% 0 0); /* neutral-50 */
   --color-relleno: oklch(97% 0 0); /* neutral-100 */
   --color-relleno-fuerte: oklch(92.2% 0 0); /* neutral-200 */
+  --color-relleno-intenso: oklch(87% 0 0); /* neutral-300 */
   --color-punto: oklch(70.8% 0 0); /* neutral-400 */
+  --color-punto-fuerte: oklch(55.6% 0 0); /* neutral-500 */
+  --color-sobre-foto: oklch(37.1% 0 0); /* neutral-700 */
   --color-velo: #000; /* black */
   /* Bordes y separadores, de más tenue a más marcado (linea-control = cuadros y botones) */
   --color-linea-tenue: oklch(98.5% 0 0); /* neutral-50 */
@@ -32,8 +37,11 @@
   --color-linea-control: oklch(87% 0 0); /* neutral-300 */
   --color-linea-fuerte: oklch(70.8% 0 0); /* neutral-400 */
   --color-linea-intensa: oklch(55.6% 0 0); /* neutral-500 */
+  --color-linea-oscura: oklch(43.9% 0 0); /* neutral-600 */
   --color-foco: oklch(26.9% 0 0); /* neutral-800 */
   /* Texto, de más fuerte a más claro */
+  --color-texto-negro: #000; /* black */
+  --color-texto-maximo: oklch(14.5% 0 0); /* neutral-950 */
   --color-texto-fuerte: oklch(20.5% 0 0); /* neutral-900 */
   --color-texto: oklch(26.9% 0 0); /* neutral-800 */
   --color-texto-medio: oklch(37.1% 0 0); /* neutral-700 */
@@ -41,19 +49,47 @@
   --color-texto-tenue: oklch(55.6% 0 0); /* neutral-500 */
   --color-texto-apagado: oklch(70.8% 0 0); /* neutral-400 */
   --color-texto-minimo: oklch(87% 0 0); /* neutral-300 */
-  /* Botón principal y lo elegido (pestañas, filtros), con su texto encima; sobre-color = texto sobre un botón de color */
-  --color-principal: oklch(20.5% 0 0); /* neutral-900 */
-  --color-principal-hover: oklch(37.1% 0 0); /* neutral-700 */
+  /* Botón principal y lo elegido (pestañas, filtros), con lo que va escrito encima */
   --color-sobre-principal: #fff; /* white */
+  --color-sobre-principal-suave: oklch(87% 0 0); /* neutral-300 */
+  --color-sobre-principal-marca-suave: oklch(89.7% 0.196 126.665); /* lime-300 */
+  --color-sobre-principal-bien: oklch(84.5% 0.143 164.978); /* emerald-300 */
+  --color-sobre-principal-marca: oklch(84.1% 0.238 128.85); /* lime-400 */
+  --color-principal-hover: oklch(37.1% 0 0); /* neutral-700 */
+  --color-principal-fuerte: oklch(26.9% 0 0); /* neutral-800 */
+  --color-principal: oklch(20.5% 0 0); /* neutral-900 */
+  /* Texto sobre un botón o etiqueta de color; sobre-marca = letra oscura sobre el verde lima */
   --color-sobre-color: #fff; /* white */
+  --color-sobre-color-info: oklch(95.1% 0.026 236.824); /* sky-100 */
+  --color-sobre-marca-medio: oklch(20.5% 0 0); /* neutral-900 */
+  --color-sobre-marca: oklch(14.5% 0 0); /* neutral-950 */
+  /* Zonas SIEMPRE oscuras, también en modo oscuro: visor de fotos, barras y avisos negros, tu mensaje, panel de la entrada */
+  --color-sobre-oscuro: #fff; /* white */
+  --color-sobre-oscuro-hover: oklch(97% 0 0); /* neutral-100 */
+  --color-sobre-oscuro-medio: oklch(92.2% 0 0); /* neutral-200 */
+  --color-sobre-oscuro-atencion-claro: oklch(92.4% 0.12 95.746); /* amber-200 */
+  --color-sobre-oscuro-atencion: oklch(87.9% 0.169 91.605); /* amber-300 */
+  --color-sobre-oscuro-marca-suave: oklch(89.7% 0.196 126.665); /* lime-300 */
+  --color-sobre-oscuro-suave: oklch(87% 0 0); /* neutral-300 */
+  --color-sobre-oscuro-marca: oklch(84.1% 0.238 128.85); /* lime-400 */
+  --color-sobre-oscuro-tenue: oklch(70.8% 0 0); /* neutral-400 */
+  --color-sobre-oscuro-apagado: oklch(55.6% 0 0); /* neutral-500 */
+  --color-oscuro-medio: oklch(26.9% 0 0); /* neutral-800 */
+  --color-oscuro: oklch(20.5% 0 0); /* neutral-900 */
+  --color-oscuro-intenso: oklch(14.5% 0 0); /* neutral-950 */
+  --color-negro: #000; /* black */
   /* Problema: errores, borrar, inválido */
   --color-problema-fondo: oklch(97.1% 0.013 17.38); /* red-50 */
   --color-problema-fondo-fuerte: oklch(93.6% 0.032 17.717); /* red-100 */
-  --color-problema-linea: oklch(88.5% 0.062 18.334); /* red-200 */
-  --color-problema-linea-fuerte: oklch(70.4% 0.191 22.216); /* red-400 */
+  --color-problema-solido-apagado: oklch(70.4% 0.191 22.216); /* red-400 */
   --color-problema-vivo: oklch(63.7% 0.237 25.331); /* red-500 */
   --color-problema-solido: oklch(57.7% 0.245 27.325); /* red-600 */
   --color-problema-solido-fuerte: oklch(50.5% 0.213 27.518); /* red-700 */
+  --color-problema-linea-suave: oklch(93.6% 0.032 17.717); /* red-100 */
+  --color-problema-linea: oklch(88.5% 0.062 18.334); /* red-200 */
+  --color-problema-linea-media: oklch(80.8% 0.114 19.571); /* red-300 */
+  --color-problema-linea-fuerte: oklch(70.4% 0.191 22.216); /* red-400 */
+  --color-problema-texto-tenue: oklch(70.4% 0.191 22.216); /* red-400 */
   --color-problema-texto-claro: oklch(63.7% 0.237 25.331); /* red-500 */
   --color-problema-texto-suave: oklch(57.7% 0.245 27.325); /* red-600 */
   --color-problema-texto: oklch(50.5% 0.213 27.518); /* red-700 */
@@ -62,56 +98,141 @@
   /* Atención: avisos, pendientes */
   --color-atencion-fondo: oklch(98.7% 0.022 95.277); /* amber-50 */
   --color-atencion-fondo-fuerte: oklch(96.2% 0.059 95.617); /* amber-100 */
+  --color-atencion-solido-apagado: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --color-atencion-vivo: oklch(76.9% 0.188 70.08); /* amber-500 */
+  --color-atencion-solido: oklch(66.6% 0.179 58.318); /* amber-600 */
+  --color-atencion-solido-fuerte: oklch(55.5% 0.163 48.998); /* amber-700 */
   --color-atencion-linea-suave: oklch(96.2% 0.059 95.617); /* amber-100 */
   --color-atencion-linea: oklch(92.4% 0.12 95.746); /* amber-200 */
   --color-atencion-linea-media: oklch(87.9% 0.169 91.605); /* amber-300 */
   --color-atencion-linea-fuerte: oklch(82.8% 0.189 84.429); /* amber-400 */
-  --color-atencion-vivo: oklch(76.9% 0.188 70.08); /* amber-500 */
-  --color-atencion-solido: oklch(66.6% 0.179 58.318); /* amber-600 */
+  --color-atencion-texto-claro: oklch(76.9% 0.188 70.08); /* amber-500 */
   --color-atencion-texto-suave: oklch(66.6% 0.179 58.318); /* amber-600 */
   --color-atencion-texto: oklch(55.5% 0.163 48.998); /* amber-700 */
   --color-atencion-texto-medio: oklch(47.3% 0.137 46.201); /* amber-800 */
   --color-atencion-texto-fuerte: oklch(41.4% 0.112 45.904); /* amber-900 */
+  --color-atencion-texto-intenso: oklch(27.9% 0.077 45.635); /* amber-950 */
+  /* Alerta: naranja de siempre, aparte de «atención» (¿unirlos? lo decide el dueño: bastaría cambiar los valores aquí) */
+  --color-alerta-fondo: oklch(98% 0.016 73.684); /* orange-50 */
+  --color-alerta-solido-apagado: oklch(75% 0.183 55.934); /* orange-400 */
+  --color-alerta-vivo: oklch(70.5% 0.213 47.604); /* orange-500 */
+  --color-alerta-solido: oklch(64.6% 0.222 41.116); /* orange-600 */
+  --color-alerta-linea: oklch(90.1% 0.076 70.697); /* orange-200 */
+  --color-alerta-linea-media: oklch(83.7% 0.128 66.29); /* orange-300 */
+  --color-alerta-linea-fuerte: oklch(75% 0.183 55.934); /* orange-400 */
+  --color-alerta-texto-claro: oklch(70.5% 0.213 47.604); /* orange-500 */
+  --color-alerta-texto-suave: oklch(64.6% 0.222 41.116); /* orange-600 */
+  --color-alerta-texto: oklch(55.3% 0.195 38.402); /* orange-700 */
+  --color-alerta-texto-medio: oklch(47% 0.157 37.304); /* orange-800 */
+  --color-alerta-texto-fuerte: oklch(40.8% 0.123 38.172); /* orange-900 */
   /* Bien: dinero, verificado, listo */
   --color-bien-fondo: oklch(97.9% 0.021 166.113); /* emerald-50 */
   --color-bien-fondo-fuerte: oklch(95% 0.052 163.051); /* emerald-100 */
+  --color-bien-vivo: oklch(69.6% 0.17 162.48); /* emerald-500 */
+  --color-bien-solido: oklch(59.6% 0.145 163.225); /* emerald-600 */
+  --color-bien-solido-fuerte: oklch(50.8% 0.118 165.612); /* emerald-700 */
+  --color-bien-solido-intenso: oklch(43.2% 0.095 166.913); /* emerald-800 */
+  --color-bien-linea-suave: oklch(95% 0.052 163.051); /* emerald-100 */
   --color-bien-linea: oklch(90.5% 0.093 164.15); /* emerald-200 */
   --color-bien-linea-media: oklch(84.5% 0.143 164.978); /* emerald-300 */
   --color-bien-linea-fuerte: oklch(76.5% 0.177 163.223); /* emerald-400 */
-  --color-bien-vivo: oklch(69.6% 0.17 162.48); /* emerald-500 */
-  --color-bien-solido: oklch(59.6% 0.145 163.225); /* emerald-600 */
   --color-bien-texto-suave: oklch(59.6% 0.145 163.225); /* emerald-600 */
   --color-bien-texto: oklch(50.8% 0.118 165.612); /* emerald-700 */
   --color-bien-texto-medio: oklch(43.2% 0.095 166.913); /* emerald-800 */
   --color-bien-texto-fuerte: oklch(37.8% 0.077 168.94); /* emerald-900 */
+  --color-bien-texto-intenso: oklch(26.2% 0.051 172.552); /* emerald-950 */
+  /* Listo: el otro verde, aparte de «bien» (¿unirlos? igual que arriba) */
+  --color-listo-fondo: oklch(98.2% 0.018 155.826); /* green-50 */
+  --color-listo-fondo-fuerte: oklch(96.2% 0.044 156.743); /* green-100 */
+  --color-listo-vivo: oklch(72.3% 0.219 149.579); /* green-500 */
+  --color-listo-solido: oklch(62.7% 0.194 149.214); /* green-600 */
+  --color-listo-solido-fuerte: oklch(52.7% 0.154 150.069); /* green-700 */
+  --color-listo-linea-suave: oklch(96.2% 0.044 156.743); /* green-100 */
+  --color-listo-linea: oklch(92.5% 0.084 155.995); /* green-200 */
+  --color-listo-linea-media: oklch(87.1% 0.15 154.449); /* green-300 */
+  --color-listo-linea-fuerte: oklch(79.2% 0.209 151.711); /* green-400 */
+  --color-listo-texto-suave: oklch(62.7% 0.194 149.214); /* green-600 */
+  --color-listo-texto: oklch(52.7% 0.154 150.069); /* green-700 */
+  --color-listo-texto-medio: oklch(44.8% 0.119 151.328); /* green-800 */
+  --color-listo-texto-fuerte: oklch(39.3% 0.095 152.535); /* green-900 */
   /* Información y enlaces */
   --color-info-fondo: oklch(97.7% 0.013 236.62); /* sky-50 */
   --color-info-fondo-fuerte: oklch(95.1% 0.026 236.824); /* sky-100 */
-  --color-info-linea: oklch(90.1% 0.058 230.902); /* sky-200 */
-  --color-info-linea-media: oklch(82.8% 0.111 230.318); /* sky-300 */
-  --color-info-linea-fuerte: oklch(74.6% 0.16 232.661); /* sky-400 */
-  --color-info-vivo: oklch(68.5% 0.169 237.323); /* sky-500 */
   --color-info-solido-apagado: oklch(74.6% 0.16 232.661); /* sky-400 */
+  --color-info-vivo: oklch(68.5% 0.169 237.323); /* sky-500 */
   --color-info-solido: oklch(58.8% 0.158 241.966); /* sky-600 */
   --color-info-solido-fuerte: oklch(50% 0.134 242.749); /* sky-700 */
   --color-info-solido-intenso: oklch(44.3% 0.11 240.79); /* sky-800 */
+  --color-info-linea-suave: oklch(95.1% 0.026 236.824); /* sky-100 */
+  --color-info-linea: oklch(90.1% 0.058 230.902); /* sky-200 */
+  --color-info-linea-media: oklch(82.8% 0.111 230.318); /* sky-300 */
+  --color-info-linea-fuerte: oklch(74.6% 0.16 232.661); /* sky-400 */
+  --color-info-texto-palido: oklch(82.8% 0.111 230.318); /* sky-300 */
+  --color-info-texto-claro: oklch(68.5% 0.169 237.323); /* sky-500 */
+  --color-info-texto-suave: oklch(58.8% 0.158 241.966); /* sky-600 */
   --color-info-texto: oklch(50% 0.134 242.749); /* sky-700 */
   --color-info-texto-medio: oklch(44.3% 0.11 240.79); /* sky-800 */
   --color-info-texto-fuerte: oklch(39.1% 0.09 240.876); /* sky-900 */
   --color-info-texto-intenso: oklch(29.3% 0.066 243.157); /* sky-950 */
+  /* Enlace: azul de enlaces y etiqueta de Marketplace */
+  --color-enlace-fondo: oklch(97% 0.014 254.604); /* blue-50 */
+  --color-enlace-fondo-fuerte: oklch(93.2% 0.032 255.585); /* blue-100 */
+  --color-enlace-linea: oklch(88.2% 0.059 254.128); /* blue-200 */
+  --color-enlace-texto-suave: oklch(54.6% 0.245 262.881); /* blue-600 */
+  --color-enlace-texto-medio: oklch(42.4% 0.199 265.638); /* blue-800 */
+  --color-enlace-texto-fuerte: oklch(37.9% 0.146 265.522); /* blue-900 */
   /* MercadoEnvíos y kits */
   --color-especial-fondo: oklch(96.9% 0.016 293.756); /* violet-50 */
+  --color-especial-fondo-fuerte: oklch(94.3% 0.029 294.588); /* violet-100 */
+  --color-especial-solido: oklch(54.1% 0.281 293.009); /* violet-600 */
+  --color-especial-solido-fuerte: oklch(49.1% 0.27 292.581); /* violet-700 */
+  --color-especial-linea-suave: oklch(94.3% 0.029 294.588); /* violet-100 */
   --color-especial-linea: oklch(89.4% 0.057 293.283); /* violet-200 */
   --color-especial-texto: oklch(49.1% 0.27 292.581); /* violet-700 */
   --color-especial-texto-medio: oklch(43.2% 0.232 292.759); /* violet-800 */
   --color-especial-texto-fuerte: oklch(38% 0.189 293.745); /* violet-900 */
+  --color-especial-texto-intenso: oklch(28.3% 0.141 291.089); /* violet-950 */
+  /* Copia nueva (Duplicar) y etiqueta de Messenger */
+  --color-copia-fondo: oklch(96.2% 0.018 272.314); /* indigo-50 */
+  --color-copia-fondo-fuerte: oklch(93% 0.034 272.788); /* indigo-100 */
+  --color-copia-linea: oklch(87% 0.065 274.039); /* indigo-200 */
+  --color-copia-texto-medio: oklch(39.8% 0.195 277.366); /* indigo-800 */
+  /* Resaltado: amarillo de búsqueda y avisos puntuales */
+  --color-resaltado-fondo: oklch(98.7% 0.026 102.212); /* yellow-50 */
+  --color-resaltado-fondo-fuerte: oklch(97.3% 0.071 103.193); /* yellow-100 */
+  --color-resaltado-fondo-intenso: oklch(94.5% 0.129 101.54); /* yellow-200 */
+  --color-resaltado-solido-apagado: oklch(85.2% 0.199 91.936); /* yellow-400 */
+  --color-resaltado-texto-medio: oklch(47.6% 0.114 61.907); /* yellow-800 */
+  --color-resaltado-texto-fuerte: oklch(42.1% 0.095 57.708); /* yellow-900 */
   /* Marca: «Nuevo», paso activo, fila elegida */
   --color-marca-fondo: oklch(98.6% 0.031 120.757); /* lime-50 */
   --color-marca-fondo-fuerte: oklch(96.7% 0.067 122.328); /* lime-100 */
+  --color-marca-fondo-intenso: oklch(93.8% 0.127 124.321); /* lime-200 */
+  --color-marca-solido-suave: oklch(89.7% 0.196 126.665); /* lime-300 */
+  --color-marca-solido-apagado: oklch(84.1% 0.238 128.85); /* lime-400 */
+  --color-marca-vivo: oklch(76.8% 0.233 130.85); /* lime-500 */
+  --color-marca-solido: oklch(64.8% 0.2 131.684); /* lime-600 */
   --color-marca-linea: oklch(93.8% 0.127 124.321); /* lime-200 */
   --color-marca-linea-media: oklch(89.7% 0.196 126.665); /* lime-300 */
   --color-marca-linea-fuerte: oklch(84.1% 0.238 128.85); /* lime-400 */
+  --color-marca-texto-suave: oklch(64.8% 0.2 131.684); /* lime-600 */
+  --color-marca-texto: oklch(53.2% 0.157 131.589); /* lime-700 */
   --color-marca-texto-medio: oklch(45.3% 0.124 130.933); /* lime-800 */
+  --color-marca-texto-fuerte: oklch(40.5% 0.101 131.063); /* lime-900 */
+  --color-marca-texto-intenso: oklch(27.4% 0.072 132.109); /* lime-950 */
+  /* Colores de otras marcas: no cambian nunca (chat = azul de Redes) */
+  --color-chat: #1265cf; /* #1265cf */
+  --color-chat-hover: #0f57b3; /* #0f57b3 */
+  --color-chat-propio: #0f5fcc; /* #0f5fcc */
+  --color-facebook: #1877F2; /* #1877F2 */
+  --color-facebook-hover: #166fe0; /* #166fe0 */
+  --color-instagram-fondo-fuerte: oklch(94.8% 0.028 342.258); /* pink-100 */
+  --color-instagram-texto: oklch(52.5% 0.223 3.958); /* pink-700 */
+  --color-instagram-texto-medio: oklch(45.9% 0.187 3.815); /* pink-800 */
+  --color-telegram: #229ED9; /* #229ED9 */
+  --color-telegram-hover: #1b8cc2; /* #1b8cc2 */
+  --color-whatsapp: #25D366; /* #25D366 */
+  --color-whatsapp-hover: #1ebe5b; /* #1ebe5b */
 }
 
 /* Sin modo oscuro: las pantallas están pensadas en claro (antes el sistema oscuro dejaba
@@ -159,7 +280,7 @@ select:focus-visible, textarea:focus-visible {
 }
 
 .btn-warning {
-  @apply px-4 py-2 bg-orange-500 text-sobre-color text-sm font-medium rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  @apply px-4 py-2 bg-alerta-vivo text-sobre-color text-sm font-medium rounded-lg hover:bg-alerta-solido disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
 }
 
 /* Board público de tasas (/tasa): el dígito "flipea" cuando cambia el valor,
