@@ -78,10 +78,10 @@ export default function InternoPanel() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-neutral-500">Período:</span>
+        <span className="text-sm text-texto-tenue">Período:</span>
         {([['mi-ia', 'Desde 11/11 (salió Mi IA)'], ['ayer', 'Desde ayer'], ['hoy', 'Hoy'], ['pruebas', 'Desde 06/11 (con las pruebas, Sonnet)']] as const).map(([k, t]) => (
           <button key={k} onClick={() => { setPeriodo(k); setDatos(null) }}
-            className={`px-3 py-1 rounded-full text-sm border ${periodo === k ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-white border-neutral-200 text-neutral-600 hover:border-neutral-400'}`}>{t}</button>
+            className={`px-3 py-1 rounded-full text-sm border ${periodo === k ? 'bg-principal text-sobre-principal border-principal' : 'bg-tarjeta border-linea text-texto-suave hover:border-linea-fuerte'}`}>{t}</button>
         ))}
       </div>
       {datos?.cuadre && <CuadreGasto c={datos.cuadre} gasto={datos.gasto} />}
@@ -98,21 +98,21 @@ export default function InternoPanel() {
 
       <section className="space-y-3">
         <div>
-          <h2 className="text-base font-semibold text-neutral-900">Consumo de IA por cuenta</h2>
-          <p className="text-sm text-neutral-500">
+          <h2 className="text-base font-semibold text-texto-fuerte">Consumo de IA por cuenta</h2>
+          <p className="text-sm text-texto-tenue">
             Desde el {datos ? ddmm(datos.desde) : '…'}{datos?.desde === '2026-11-11' ? ' (salió Mi IA)' : datos?.desde === '2026-11-06' ? ' (incluye las pruebas de tu equipo con Sonnet)' : ''}. Todo lo que gasta cada cuenta, separado por para qué fue.
-            <b className="text-neutral-700"> Costo real por crédito</b> = todo su gasto ÷ los créditos que se le cobraron: compáralo con lo que
+            <b className="text-texto-medio"> Costo real por crédito</b> = todo su gasto ÷ los créditos que se le cobraron: compáralo con lo que
             vale el crédito (≈ $0,007–0,008).
           </p>
         </div>
-        {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">{error}</div>}
-        {!datos ? !error && <p className="text-sm text-neutral-400">Cargando…</p> : filas.length === 0 ? (
-          <p className="text-sm text-neutral-400 py-6 text-center bg-white rounded-xl border border-neutral-200">Todavía ninguna cuenta usó la IA.</p>
+        {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2 rounded text-sm">{error}</div>}
+        {!datos ? !error && <p className="text-sm text-texto-apagado">Cargando…</p> : filas.length === 0 ? (
+          <p className="text-sm text-texto-apagado py-6 text-center bg-tarjeta rounded-xl border border-linea">Todavía ninguna cuenta usó la IA.</p>
         ) : (
-          <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-x-auto">
+          <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-neutral-500 border-b border-neutral-200">
+                <tr className="text-left text-xs text-texto-tenue border-b border-linea">
                   <th className="px-4 py-2.5 font-medium">Cuenta</th>
                   <th className="px-3 py-2.5 font-medium text-right whitespace-nowrap" title="Preguntas y mensajes con IA (borradores y automáticas)">Respuestas</th>
                   <th className="px-3 py-2.5 font-medium text-right whitespace-nowrap" title="1 por respuesta + búsquedas en internet">Créditos</th>
@@ -121,34 +121,34 @@ export default function InternoPanel() {
                   <th className="px-3 py-2.5 font-medium text-right whitespace-nowrap" title="Prellenado, prueba con 10 reales y simulaciones de Mi IA">Config. Mi IA</th>
                   <th className="px-3 py-2.5 font-medium text-right whitespace-nowrap">Revisor</th>
                   <th className="px-3 py-2.5 font-medium text-right whitespace-nowrap" title="Botón Ayuda: preguntas al manual (no cobran créditos)">Ayuda</th>
-                  <th className="px-3 py-2.5 font-medium text-right whitespace-nowrap border-l border-neutral-100">Total</th>
+                  <th className="px-3 py-2.5 font-medium text-right whitespace-nowrap border-l border-linea-suave">Total</th>
                   <th className="px-3 py-2.5 font-medium text-right whitespace-nowrap">Por respuesta</th>
                   <th className="px-4 py-2.5 font-medium text-right whitespace-nowrap">Real por crédito</th>
                 </tr>
               </thead>
               <tbody>
                 {filas.map(({ id, nombre, nota, c }) => (
-                  <tr key={id} className="border-b border-neutral-100 last:border-0">
-                    <td className="px-4 py-2.5 font-medium text-neutral-900 whitespace-nowrap">
-                      {nombre}{nota && <span className="block text-[11px] font-normal text-neutral-400">{nota}</span>}
+                  <tr key={id} className="border-b border-linea-suave last:border-0">
+                    <td className="px-4 py-2.5 font-medium text-texto-fuerte whitespace-nowrap">
+                      {nombre}{nota && <span className="block text-[11px] font-normal text-texto-apagado">{nota}</span>}
                     </td>
                     <td className="px-3 py-2.5 text-right num">{c.respuestas}</td>
                     <td className="px-3 py-2.5 text-right num">{c.creditos}</td>
                     <td className="px-3 py-2.5 text-right num">{c.costoResp ? usd(c.costoResp) : '—'}</td>
-                    <td className="px-3 py-2.5 text-right num text-neutral-600">{c.lectura ? usd(c.lectura) : '—'}</td>
-                    <td className="px-3 py-2.5 text-right num text-neutral-600">{c.config ? usd(c.config) : '—'}</td>
-                    <td className="px-3 py-2.5 text-right num text-neutral-600">{c.revisor ? usd(c.revisor) : '—'}</td>
-                    <td className="px-3 py-2.5 text-right num text-neutral-600">{c.ayuda ? usd(c.ayuda) : '—'}</td>
-                    <td className="px-3 py-2.5 text-right num font-medium text-neutral-900 border-l border-neutral-100">{usd(c.total)}</td>
-                    <td className="px-3 py-2.5 text-right num text-neutral-600">{c.respuestas ? usd4(c.costoResp / c.respuestas) : '—'}</td>
-                    <td className={`px-4 py-2.5 text-right num ${c.creditos && c.total / c.creditos > 0.007 ? 'font-medium text-amber-700' : 'text-neutral-600'}`}>
+                    <td className="px-3 py-2.5 text-right num text-texto-suave">{c.lectura ? usd(c.lectura) : '—'}</td>
+                    <td className="px-3 py-2.5 text-right num text-texto-suave">{c.config ? usd(c.config) : '—'}</td>
+                    <td className="px-3 py-2.5 text-right num text-texto-suave">{c.revisor ? usd(c.revisor) : '—'}</td>
+                    <td className="px-3 py-2.5 text-right num text-texto-suave">{c.ayuda ? usd(c.ayuda) : '—'}</td>
+                    <td className="px-3 py-2.5 text-right num font-medium text-texto-fuerte border-l border-linea-suave">{usd(c.total)}</td>
+                    <td className="px-3 py-2.5 text-right num text-texto-suave">{c.respuestas ? usd4(c.costoResp / c.respuestas) : '—'}</td>
+                    <td className={`px-4 py-2.5 text-right num ${c.creditos && c.total / c.creditos > 0.007 ? 'font-medium text-atencion-texto' : 'text-texto-suave'}`}>
                       {c.creditos ? usd4(c.total / c.creditos) : '—'}
                     </td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr className="bg-neutral-50 text-xs font-semibold text-neutral-700">
+                <tr className="bg-suave text-xs font-semibold text-texto-medio">
                   <td className="px-4 py-2">Total</td>
                   <td className="px-3 py-2 text-right num">{total.respuestas}</td>
                   <td className="px-3 py-2 text-right num">{total.creditos}</td>
@@ -157,14 +157,14 @@ export default function InternoPanel() {
                   <td className="px-3 py-2 text-right num">{usd(total.config)}</td>
                   <td className="px-3 py-2 text-right num">{usd(total.revisor)}</td>
                   <td className="px-3 py-2 text-right num">{usd(total.ayuda)}</td>
-                  <td className="px-3 py-2 text-right num border-l border-neutral-100">{usd(total.total)}</td>
+                  <td className="px-3 py-2 text-right num border-l border-linea-suave">{usd(total.total)}</td>
                   <td colSpan={2} />
                 </tr>
               </tfoot>
             </table>
           </div>
         )}
-        <p className="text-xs text-neutral-400">
+        <p className="text-xs text-texto-apagado">
           En ámbar: la cuenta gasta más de $0,007 por crédito cobrado (al precio de las recargas perdería). La configuración de Mi IA
           se gasta una vez al armarla; al principio pesa mucho y se diluye con el uso. Ayuda y lectura no cobran créditos: son costo tuyo.
         </p>
@@ -174,23 +174,23 @@ export default function InternoPanel() {
 
       {/* Referencia: no cambia día a día, queda plegada */}
       <details className="group">
-        <summary className="cursor-pointer text-sm font-medium text-neutral-600 hover:text-neutral-900 select-none">
+        <summary className="cursor-pointer text-sm font-medium text-texto-suave hover:text-texto-fuerte select-none">
           Referencia: lo que solo ves tú y lo que se activa por cliente
         </summary>
         <div className="mt-4 space-y-8">
       <section className="space-y-3">
             <div>
-              <h2 className="text-base font-semibold text-neutral-900">Solo para ti</h2>
-              <p className="text-sm text-neutral-500">
+              <h2 className="text-base font-semibold text-texto-fuerte">Solo para ti</h2>
+              <p className="text-sm text-texto-tenue">
                 Lo de la plataforma que ningún cliente ve, nunca. La lista vive en <code className="text-xs">lib/funcionesInternas.ts</code>.
               </p>
             </div>
-            <ul className="bg-white rounded-xl border border-neutral-200 shadow-sm divide-y divide-neutral-100">
+            <ul className="bg-tarjeta rounded-xl border border-linea shadow-sm divide-y divide-linea-suave">
               {FUNCIONES_INTERNAS.map(f => (
                 <li key={f.nombre} className="px-4 py-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="font-medium text-neutral-900">{f.nombre}</span>
-                  <span className="text-xs text-neutral-400">{f.donde} · desde {f.desde.split('-').reverse().join('/')}</span>
-                  <span className="basis-full text-sm text-neutral-600">{f.motivo}</span>
+                  <span className="font-medium text-texto-fuerte">{f.nombre}</span>
+                  <span className="text-xs text-texto-apagado">{f.donde} · desde {f.desde.split('-').reverse().join('/')}</span>
+                  <span className="basis-full text-sm text-texto-suave">{f.motivo}</span>
                 </li>
               ))}
             </ul>
@@ -198,18 +198,18 @@ export default function InternoPanel() {
     
           <section className="space-y-3">
             <div>
-              <h2 className="text-base font-semibold text-neutral-900">Lo que se activa por cliente</h2>
-              <p className="text-sm text-neutral-500">
+              <h2 className="text-base font-semibold text-texto-fuerte">Lo que se activa por cliente</h2>
+              <p className="text-sm text-texto-tenue">
                 Tu empresa tiene todo; a cada cliente se le prende lo que corresponda en <b>Empresas</b> (casillas de módulos).
                 Lo nuevo o en pruebas entra apagado para los clientes. El núcleo (Ventas, Inventario, Compras, Productos,
                 Reportes, Ajustes, Usuarios) lo tienen todos.
               </p>
             </div>
-            <ul className="bg-white rounded-xl border border-neutral-200 shadow-sm divide-y divide-neutral-100 text-sm">
+            <ul className="bg-tarjeta rounded-xl border border-linea shadow-sm divide-y divide-linea-suave text-sm">
               {Object.entries(MODULOS).map(([clave, texto]) => (
                 <li key={clave} className="px-4 py-2.5 flex items-baseline gap-3">
-                  <code className="text-xs text-neutral-400 w-24 shrink-0">{clave}</code>
-                  <span className="text-neutral-700">{texto}</span>
+                  <code className="text-xs text-texto-apagado w-24 shrink-0">{clave}</code>
+                  <span className="text-texto-medio">{texto}</span>
                 </li>
               ))}
             </ul>
@@ -235,14 +235,14 @@ function DetalleMes({ datos }: { datos: Datos }) {
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-base font-semibold text-neutral-900">Detalle por cuenta</h2>
-        <p className="text-sm text-neutral-500">
+        <h2 className="text-base font-semibold text-texto-fuerte">Detalle por cuenta</h2>
+        <p className="text-sm text-texto-tenue">
           En qué se fue cada centavo desde el {ddmm(datos.desde)}: módulo, modelo, tokens, quién y qué día. Total:{' '}
-          <b className="text-neutral-800">{usd(total)}</b> · a este ritmo ≈ <b className="text-neutral-800">{usd(alMes(total))}</b> al mes.
+          <b className="text-texto">{usd(total)}</b> · a este ritmo ≈ <b className="text-texto">{usd(alMes(total))}</b> al mes.
         </p>
       </div>
       {metas.length === 0 ? (
-        <p className="text-sm text-neutral-400 py-6 text-center bg-white rounded-xl border border-neutral-200">Nadie usó la IA todavía.</p>
+        <p className="text-sm text-texto-apagado py-6 text-center bg-tarjeta rounded-xl border border-linea">Nadie usó la IA todavía.</p>
       ) : metas.map(e => {
         const filas = datos.detalle.filter(d => d.empresa_id === e.id)
         const costo = filas.reduce((a, d) => a + d.costo, 0)
@@ -268,36 +268,36 @@ function DetalleMes({ datos }: { datos: Datos }) {
         const cupo = e.limite
         const abierto = abierta === e.id
         return (
-          <div key={e.id} className="bg-white rounded-xl border border-neutral-200 shadow-sm">
+          <div key={e.id} className="bg-tarjeta rounded-xl border border-linea shadow-sm">
             <button onClick={() => setAbierta(abierto ? null : e.id)}
-              className="w-full px-4 py-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-left hover:bg-neutral-50 rounded-xl">
-              <span className="font-semibold text-neutral-900">{e.nombre}</span>
-              <span className="text-sm text-neutral-600">
+              className="w-full px-4 py-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-left hover:bg-suave rounded-xl">
+              <span className="font-semibold text-texto-fuerte">{e.nombre}</span>
+              <span className="text-sm text-texto-suave">
                 Créditos: <b className="num">{creditos}</b>
                 {cupo != null ? (
                   <> de <span className="num">{cupo}</span>
-                    <span className={`ml-1 text-xs ${creditos >= cupo * 0.9 ? 'text-amber-700' : 'text-neutral-400'}`}>
+                    <span className={`ml-1 text-xs ${creditos >= cupo * 0.9 ? 'text-atencion-texto' : 'text-texto-apagado'}`}>
                       ({Math.round((creditos / Math.max(1, cupo)) * 100)}%)
                     </span>
                   </>
-                ) : <span className="text-xs text-neutral-400"> · sin límite</span>}
-                <span className="text-xs text-neutral-400"> · {borradores} borradores</span>
+                ) : <span className="text-xs text-texto-apagado"> · sin límite</span>}
+                <span className="text-xs text-texto-apagado"> · {borradores} borradores</span>
               </span>
-              <span className="text-sm text-neutral-600">
-                Costo: <b className="num text-neutral-900">{usd(costo)}</b>
-                <span className="text-xs text-neutral-400"> · ≈ {usd(alMes(costo))} al mes</span>
+              <span className="text-sm text-texto-suave">
+                Costo: <b className="num text-texto-fuerte">{usd(costo)}</b>
+                <span className="text-xs text-texto-apagado"> · ≈ {usd(alMes(costo))} al mes</span>
               </span>
-              <span className="text-sm text-neutral-600">
+              <span className="text-sm text-texto-suave">
                 Tokens: <span className="num">{tok(entrada)}</span> leídos · <span className="num">{tok(salida)}</span> escritos
               </span>
-              <span className="ml-auto text-xs text-neutral-400">{abierto ? 'Ocultar' : 'Ver detalle'}</span>
+              <span className="ml-auto text-xs text-texto-apagado">{abierto ? 'Ocultar' : 'Ver detalle'}</span>
             </button>
             {abierto && (
-              <div className="border-t border-neutral-100 p-4 grid gap-5 lg:grid-cols-2">
+              <div className="border-t border-linea-suave p-4 grid gap-5 lg:grid-cols-2">
                 <div className="lg:col-span-2 overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-left text-xs text-neutral-500 border-b border-neutral-200">
+                      <tr className="text-left text-xs text-texto-tenue border-b border-linea">
                         <th className="py-2 pr-3 font-medium">Módulo</th>
                         <th className="py-2 pr-3 font-medium">Modelo</th>
                         <th className="py-2 px-3 font-medium text-right">Usos</th>
@@ -311,14 +311,14 @@ function DetalleMes({ datos }: { datos: Datos }) {
                       {porModelo.map(([k, g]) => {
                         const [mod, modelo] = k.split('|')
                         return (
-                          <tr key={k} className="border-b border-neutral-100 last:border-0">
-                            <td className="py-2 pr-3 text-neutral-800">{mod}</td>
-                            <td className="py-2 pr-3 text-neutral-600">{modelo}</td>
+                          <tr key={k} className="border-b border-linea-suave last:border-0">
+                            <td className="py-2 pr-3 text-texto">{mod}</td>
+                            <td className="py-2 pr-3 text-texto-suave">{modelo}</td>
                             <td className="py-2 px-3 text-right num">{g.usos}</td>
                             <td className="py-2 px-3 text-right num">{tok(g.entrada)}</td>
                             <td className="py-2 px-3 text-right num">{tok(g.salida)}</td>
                             <td className="py-2 px-3 text-right num">{usd(g.costo)}</td>
-                            <td className="py-2 pl-3 text-right num text-neutral-600">{usd(g.costo / Math.max(1, g.usos))}</td>
+                            <td className="py-2 pl-3 text-right num text-texto-suave">{usd(g.costo / Math.max(1, g.usos))}</td>
                           </tr>
                         )
                       })}
@@ -326,26 +326,26 @@ function DetalleMes({ datos }: { datos: Datos }) {
                   </table>
                 </div>
                 <div>
-                  <h3 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2">Quién lo usó</h3>
-                  <ul className="text-sm divide-y divide-neutral-100">
+                  <h3 className="text-xs font-semibold text-texto-tenue uppercase tracking-wide mb-2">Quién lo usó</h3>
+                  <ul className="text-sm divide-y divide-linea-suave">
                     {porUsuario.map(([u, g]) => (
                       <li key={u} className="py-1.5 flex justify-between gap-3">
-                        <span className="text-neutral-700 truncate">{u}</span>
-                        <span className="num text-neutral-600 whitespace-nowrap">{g.usos} usos · {usd(g.costo)}</span>
+                        <span className="text-texto-medio truncate">{u}</span>
+                        <span className="num text-texto-suave whitespace-nowrap">{g.usos} usos · {usd(g.costo)}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <h3 className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-2">Por día</h3>
+                  <h3 className="text-xs font-semibold text-texto-tenue uppercase tracking-wide mb-2">Por día</h3>
                   <ul className="text-xs space-y-1">
                     {porDia.map(([d, g]) => (
                       <li key={d} className="flex items-center gap-2" title={`${g.usos} usos · ${tok(g.entrada)} tokens leídos`}>
-                        <span className="w-12 text-neutral-500 num">{d.slice(8, 10)}/{d.slice(5, 7)}</span>
-                        <span className="flex-1 h-2 bg-neutral-100 rounded-full overflow-hidden">
-                          <span className="block h-full bg-lime-500 rounded-full" style={{ width: `${Math.max(2, (g.costo / maxDia) * 100)}%` }} />
+                        <span className="w-12 text-texto-tenue num">{d.slice(8, 10)}/{d.slice(5, 7)}</span>
+                        <span className="flex-1 h-2 bg-relleno rounded-full overflow-hidden">
+                          <span className="block h-full bg-marca-vivo rounded-full" style={{ width: `${Math.max(2, (g.costo / maxDia) * 100)}%` }} />
                         </span>
-                        <span className="w-16 text-right num text-neutral-700">{usd(g.costo)}</span>
+                        <span className="w-16 text-right num text-texto-medio">{usd(g.costo)}</span>
                       </li>
                     ))}
                   </ul>
@@ -355,7 +355,7 @@ function DetalleMes({ datos }: { datos: Datos }) {
           </div>
         )
       })}
-      <p className="text-xs text-neutral-400">
+      <p className="text-xs text-texto-apagado">
         Créditos = lo que ve el cliente: 1 por cada «Proponer con IA» (se use o no la respuesta) + 1 por cada búsqueda en internet.
         Todo va con Haiku; «lote» = fichas a mitad de precio. «Al mes» = lo gastado por día llevado a 30 días.
       </p>
@@ -371,10 +371,10 @@ function CuadreGasto({ c, gasto }: { c: Cuadre; gasto: Gasto[] }) {
   for (const g of gasto) porModelo.set(modeloTxt(g.modelo), (porModelo.get(modeloTxt(g.modelo)) ?? 0) + g.costo)
   const llamadas = gasto.reduce((a, g) => a + g.llamadas, 0)
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3">
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-3">
       <div>
-        <h2 className="text-base font-semibold text-neutral-900">Lo que pagas a Anthropic</h2>
-        <p className="text-sm text-neutral-500">Cada llamada a la IA, sea de quien sea, anotada desde el {inicio}. Sirve para cuadrar con la factura y ver si algo se escapa del conteo por cuenta.</p>
+        <h2 className="text-base font-semibold text-texto-fuerte">Lo que pagas a Anthropic</h2>
+        <p className="text-sm text-texto-tenue">Cada llamada a la IA, sea de quien sea, anotada desde el {inicio}. Sirve para cuadrar con la factura y ver si algo se escapa del conteo por cuenta.</p>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Numero titulo="Pagado (todo)" valor={usd(c.pagado + c.internas)} detalle={`${llamadas} llamadas · ${[...porModelo].map(([m, v]) => `${m} ${usd(v)}`).join(' · ')}`} />
@@ -407,7 +407,7 @@ function EnQueSeGasta({ gasto }: { gasto: Gasto[] }) {
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-left text-xs text-neutral-500 border-b border-neutral-200">
+          <tr className="text-left text-xs text-texto-tenue border-b border-linea">
             <th className="py-2 pr-3 font-medium">En qué</th>
             <th className="py-2 px-3 font-medium text-right">Llamadas</th>
             <th className="py-2 px-3 font-medium text-right">Costo</th>
@@ -419,15 +419,15 @@ function EnQueSeGasta({ gasto }: { gasto: Gasto[] }) {
           {filas.map(([para, g]) => {
             const pct = total ? (g.costo / total) * 100 : 0
             return (
-              <tr key={para} className="border-b border-neutral-100 last:border-0">
-                <td className="py-2 pr-3 text-neutral-800">{para}{g.fallidas > 0 && <span className="ml-1 text-xs text-amber-700">· {g.fallidas} fallidas</span>}</td>
+              <tr key={para} className="border-b border-linea-suave last:border-0">
+                <td className="py-2 pr-3 text-texto">{para}{g.fallidas > 0 && <span className="ml-1 text-xs text-atencion-texto">· {g.fallidas} fallidas</span>}</td>
                 <td className="py-2 px-3 text-right num">{g.llamadas}</td>
                 <td className="py-2 px-3 text-right num">{usd(g.costo)}</td>
-                <td className="py-2 px-3 text-right num text-neutral-600">{usd4(g.costo / Math.max(1, g.llamadas))}</td>
+                <td className="py-2 px-3 text-right num text-texto-suave">{usd4(g.costo / Math.max(1, g.llamadas))}</td>
                 <td className="py-2 pl-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex-1 h-1.5 bg-neutral-100 rounded-full overflow-hidden"><span className="block h-full bg-lime-500" style={{ width: `${Math.max(2, pct)}%` }} /></span>
-                    <span className="w-9 text-right text-xs num text-neutral-500">{Math.round(pct)}%</span>
+                    <span className="flex-1 h-1.5 bg-relleno rounded-full overflow-hidden"><span className="block h-full bg-marca-vivo" style={{ width: `${Math.max(2, pct)}%` }} /></span>
+                    <span className="w-9 text-right text-xs num text-texto-tenue">{Math.round(pct)}%</span>
                   </div>
                 </td>
               </tr>
@@ -440,11 +440,11 @@ function EnQueSeGasta({ gasto }: { gasto: Gasto[] }) {
   if (!cuentas.length && !internas.length) return null
   return (
     <div className="space-y-3 pt-1">
-      <h3 className="text-sm font-semibold text-neutral-800">En qué se gasta <span className="font-normal text-neutral-400">(uso de las cuentas · {usd(totalC)})</span></h3>
-      {cuentas.length ? tabla(cuentas, totalC) : <p className="text-sm text-neutral-400">Sin llamadas de las cuentas en este período.</p>}
+      <h3 className="text-sm font-semibold text-texto">En qué se gasta <span className="font-normal text-texto-apagado">(uso de las cuentas · {usd(totalC)})</span></h3>
+      {cuentas.length ? tabla(cuentas, totalC) : <p className="text-sm text-texto-apagado">Sin llamadas de las cuentas en este período.</p>}
       {internas.length > 0 && (
         <div>
-          <button onClick={() => setVerInternas(v => !v)} aria-expanded={verInternas} className="inline-flex items-center gap-1 text-sm text-neutral-600 hover:text-neutral-900">
+          <button onClick={() => setVerInternas(v => !v)} aria-expanded={verInternas} className="inline-flex items-center gap-1 text-sm text-texto-suave hover:text-texto-fuerte">
             <Pliegue abierto={verInternas} /> Tus pruebas internas, por prueba ({usd(totalI)})
           </button>
           {verInternas && <div className="mt-2">{tabla(internas, totalI)}</div>}
@@ -456,10 +456,10 @@ function EnQueSeGasta({ gasto }: { gasto: Gasto[] }) {
 
 function Numero({ titulo, valor, detalle }: { titulo: string; valor: string; detalle: string }) {
   return (
-    <div className="bg-white rounded-xl border border-neutral-200 shadow-sm px-4 py-3 min-w-0">
-      <div className="text-xs text-neutral-500">{titulo}</div>
-      <div className="text-xl font-semibold text-neutral-900 num truncate">{valor}</div>
-      <div className="text-xs text-neutral-400 truncate">{detalle}</div>
+    <div className="bg-tarjeta rounded-xl border border-linea shadow-sm px-4 py-3 min-w-0">
+      <div className="text-xs text-texto-tenue">{titulo}</div>
+      <div className="text-xl font-semibold text-texto-fuerte num truncate">{valor}</div>
+      <div className="text-xs text-texto-apagado truncate">{detalle}</div>
     </div>
   )
 }

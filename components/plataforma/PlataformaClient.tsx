@@ -79,7 +79,7 @@ function LineaInventario({ u, conPagos }: { u: UsoInventario; conPagos: boolean 
   // Con Pagos ME se cuentan solo las que trajeron pago (en VE muchas compras nunca se pagan).
   const n = conPagos ? u.sin_registrar_con_pago : u.sin_registrar
   const dias = u.ultima ? Math.floor((Date.now() - new Date(u.ultima).getTime()) / 86_400_000) : null
-  const tono = dias == null || dias > 7 ? 'text-red-600' : dias > 2 || n > 5 ? 'text-amber-700' : 'text-emerald-700'
+  const tono = dias == null || dias > 7 ? 'text-problema-texto-suave' : dias > 2 || n > 5 ? 'text-atencion-texto' : 'text-bien-texto'
   const punto = dias == null || dias > 7 ? 'rojo' : dias > 2 || n > 5 ? 'ambar' : 'verde'
   return (
     <div className={`text-[11px] ${tono}`} title={`Ventas de MercadoLibre de los últimos 7 días${conPagos ? ' con pago' : ''} que no se registraron en Ventas: su stock no está al día`}>
@@ -150,10 +150,10 @@ function FraseCuenta({ e, hoy, corta = false }: { e: Empresa; hoy: string; corta
   const f = fraseCuenta(e, hoy, corta)  // corta: en la lista de Clientes el vencimiento va en su columna
   return (
     <div className="min-w-0 text-xs">
-      <span className="whitespace-nowrap font-medium text-neutral-800"><Icono n={f.icono} className={`mr-1 h-3.5 w-3.5 ${f.alerta ? 'text-amber-600' : 'text-neutral-500'}`} />{f.texto}{e.fundador && <span className="ml-1 text-amber-600" title="Fundador"><Icono n="estrella" className="h-3 w-3" titulo="Fundador" /></span>}</span>
-      {f.extra && <span className={f.alerta ? 'text-amber-700' : 'text-neutral-500'}> · {f.extra}</span>}
+      <span className="whitespace-nowrap font-medium text-texto"><Icono n={f.icono} className={`mr-1 h-3.5 w-3.5 ${f.alerta ? 'text-atencion-texto-suave' : 'text-texto-tenue'}`} />{f.texto}{e.fundador && <span className="ml-1 text-atencion-texto-suave" title="Fundador"><Icono n="estrella" className="h-3 w-3" titulo="Fundador" /></span>}</span>
+      {f.extra && <span className={f.alerta ? 'text-atencion-texto' : 'text-texto-tenue'}> · {f.extra}</span>}
       {perdioFundadorReciente(e, hoy) && (
-        <span className="text-amber-700" title={`Perdió Fundador el ${ddmm(e.fundador_perdido!)}: ${motivoFundador(e.fundador_perdido_motivo)}`}> · Perdió Fundador</span>
+        <span className="text-atencion-texto" title={`Perdió Fundador el ${ddmm(e.fundador_perdido!)}: ${motivoFundador(e.fundador_perdido_motivo)}`}> · Perdió Fundador</span>
       )}
     </div>
   )
@@ -215,7 +215,7 @@ function resumenFicha(e: Empresa, hoy: string) {
   }
 }
 
-const input = 'mt-1 w-full border border-neutral-300 rounded px-2 py-1.5 text-sm bg-white'
+const input = 'mt-1 w-full border border-linea-control rounded px-2 py-1.5 text-sm bg-tarjeta'
 
 // Encender Inventario cambia cómo trabaja Despachos: deja de armar con las ventas de MercadoLibre
 // y exige cada venta cargada en Ventas. Regla (2026-10-06): todos arrancan sin Inventario y se
@@ -491,16 +491,16 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
       />
 
       {/* En celular las pestañas no caben: se deslizan de lado dentro de su línea (antes ensanchaban la página). */}
-      <div role="tablist" aria-label="Secciones de Plataforma" className="flex gap-1 shadow-[inset_0_-1px_0_#e5e5e5] overflow-x-auto [scrollbar-width:none]">
+      <div role="tablist" aria-label="Secciones de Plataforma" className="flex gap-1 shadow-[inset_0_-1px_0_var(--color-linea)] overflow-x-auto [scrollbar-width:none]">
         {/* 14-11: el número gris = cuántos; el rojo = algo por atender (pagos por revisar, casos de soporte abiertos). */}
         {([['uso', 'Clientes', empresas.length ? clientesActivos : null, pendientes.pagos], ['negocio', 'Negocio', null, 0], ['control', 'Centro de control', null, 0],
            ['soporte', 'Soporte', null, pendientes.casos], ['programas', 'Ofertas', null, 0],
            ['novedades', 'Comunicación', null, 0], ['interno', 'Interno', null, 0]] as const).map(([v, t, n, alerta]) => (
           <button key={v} role="tab" aria-selected={vista === v} onClick={() => setVista(v)}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-sm transition-colors ${vista === v ? 'border-neutral-900 font-semibold text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-sm transition-colors ${vista === v ? 'border-principal font-semibold text-texto-fuerte' : 'border-transparent text-texto-tenue hover:text-texto'}`}>
             {t}
-            {n != null && <span className={`rounded-full px-1.5 text-[11px] font-medium leading-4 tabular-nums ${vista === v ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-500'}`}>{n}</span>}
-            {alerta ? <span className="rounded-full bg-red-500 px-1.5 text-[11px] font-semibold leading-4 text-white" title="Por atender">{alerta}</span> : null}
+            {n != null && <span className={`rounded-full px-1.5 text-[11px] font-medium leading-4 tabular-nums ${vista === v ? 'bg-principal text-sobre-principal' : 'bg-relleno text-texto-tenue'}`}>{n}</span>}
+            {alerta ? <span className="rounded-full bg-problema-vivo px-1.5 text-[11px] font-semibold leading-4 text-sobre-color" title="Por atender">{alerta}</span> : null}
           </button>
         ))}
       </div>
@@ -542,8 +542,8 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
         onNovedades={() => { setNovedadesSub('novedades'); setVista('novedades') }}
         onGastoIA={() => { setVista('negocio'); setTimeout(() => document.getElementById('gasto-ia')?.scrollIntoView({ behavior: 'smooth' }), 500) }} />
 
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded text-sm">{error}</div>}
-      {aviso && <div className="bg-neutral-50 border border-neutral-200 text-neutral-700 px-4 py-2 rounded text-sm">{aviso}</div>}
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2 rounded text-sm">{error}</div>}
+      {aviso && <div className="bg-suave border border-linea text-texto-medio px-4 py-2 rounded text-sm">{aviso}</div>}
 
       {nueva && (
         <NuevaEmpresa modulos={modulos}
@@ -556,20 +556,20 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
 
       {/* Solo Radar (12-11): plegados como los inactivos. Con la búsqueda se abren solos si hay coincidencias. */}
       {totalRadar.length > 0 && (
-        <div className="rounded-xl border border-neutral-200 bg-white">
+        <div className="rounded-xl border border-linea bg-tarjeta">
           <button onClick={() => setVerRadar(v => !v)} aria-expanded={mostrarRadar}
-            className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm text-neutral-600 hover:bg-neutral-50">
-            <span className="inline-flex items-center gap-1.5"><Pliegue abierto={mostrarRadar} /><Icono n="radar" className="h-3.5 w-3.5 text-neutral-500" /> Solo Radar: <b className="text-neutral-800">{totalRadar.length}</b></span>
-            <span className="text-xs text-neutral-400">{mostrarRadar ? 'Ocultar' : 'Ver todos'}</span>
+            className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm text-texto-suave hover:bg-suave">
+            <span className="inline-flex items-center gap-1.5"><Pliegue abierto={mostrarRadar} /><Icono n="radar" className="h-3.5 w-3.5 text-texto-tenue" /> Solo Radar: <b className="text-texto">{totalRadar.length}</b></span>
+            <span className="text-xs text-texto-apagado">{mostrarRadar ? 'Ocultar' : 'Ver todos'}</span>
           </button>
           {mostrarRadar && (
-            <ul className="divide-y divide-neutral-100 border-t border-neutral-100">
-              {radares.length === 0 && <li className="px-4 py-3 text-sm text-neutral-400">Ninguno coincide con la búsqueda.</li>}
+            <ul className="divide-y divide-linea-suave border-t border-linea-suave">
+              {radares.length === 0 && <li className="px-4 py-3 text-sm text-texto-apagado">Ninguno coincide con la búsqueda.</li>}
               {radares.map(e => (
                 <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
                   <button onClick={() => { setError(null); setAviso(null); setAbierta(e.id) }} className="min-w-0 flex-1 text-left">
-                    <div className="truncate text-sm font-medium text-neutral-800 hover:underline">{e.nombre}</div>
-                    <div className="truncate text-[11px] text-neutral-400">{e.country}{e.admins ? ` · ${e.admins}` : ''}</div>
+                    <div className="truncate text-sm font-medium text-texto hover:underline">{e.nombre}</div>
+                    <div className="truncate text-[11px] text-texto-apagado">{e.country}{e.admins ? ` · ${e.admins}` : ''}</div>
                   </button>
                   <FraseCuenta e={e} hoy={hoy} />
                 </li>
@@ -581,24 +581,24 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
 
       {/* Inactivos: guardados, fuera de la vista rápida. Con la búsqueda se abren solos si hay coincidencias. */}
       {totalInactivas.length > 0 && (
-        <div className="rounded-xl border border-neutral-200 bg-white">
-          <button onClick={() => setVerInactivos(v => !v)} aria-expanded={mostrarInactivas} className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm text-neutral-600 hover:bg-neutral-50">
+        <div className="rounded-xl border border-linea bg-tarjeta">
+          <button onClick={() => setVerInactivos(v => !v)} aria-expanded={mostrarInactivas} className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm text-texto-suave hover:bg-suave">
             <span>
               <Pliegue abierto={mostrarInactivas} /> Inactivos guardados:{' '}
-              <b className="text-neutral-800">{totalInactivas.filter(e => e.is_active).length}</b> pausados ·{' '}
-              <b className="text-neutral-800">{totalInactivas.filter(e => !e.is_active).length}</b> apagados a mano
+              <b className="text-texto">{totalInactivas.filter(e => e.is_active).length}</b> pausados ·{' '}
+              <b className="text-texto">{totalInactivas.filter(e => !e.is_active).length}</b> apagados a mano
             </span>
-            <span className="text-xs text-neutral-400">{mostrarInactivas ? 'Ocultar' : 'Ver todos'}</span>
+            <span className="text-xs text-texto-apagado">{mostrarInactivas ? 'Ocultar' : 'Ver todos'}</span>
           </button>
           {mostrarInactivas && <ResumenInactivos lista={totalInactivas.filter(e => !e.interna && e.estado !== 'propietario')} />}
           {mostrarInactivas && (
-            <ul className="divide-y divide-neutral-100 border-t border-neutral-100">
-              {inactivas.length === 0 && <li className="px-4 py-3 text-sm text-neutral-400">Ninguno coincide con la búsqueda.</li>}
+            <ul className="divide-y divide-linea-suave border-t border-linea-suave">
+              {inactivas.length === 0 && <li className="px-4 py-3 text-sm text-texto-apagado">Ninguno coincide con la búsqueda.</li>}
               {inactivas.map(e => (
                 <li key={e.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
                   <button onClick={() => { setError(null); setAviso(null); setAbierta(e.id) }} className="min-w-0 flex-1 text-left">
-                    <div className="truncate text-sm font-medium text-neutral-800 hover:underline">{e.nombre}</div>
-                    <div className="truncate text-[11px] text-neutral-400">{e.country}{e.admins ? ` · ${e.admins}` : ''}{e.cuentas ? ` · ${e.cuentas}` : ' · sin ML'}</div>
+                    <div className="truncate text-sm font-medium text-texto hover:underline">{e.nombre}</div>
+                    <div className="truncate text-[11px] text-texto-apagado">{e.country}{e.admins ? ` · ${e.admins}` : ''}{e.cuentas ? ` · ${e.cuentas}` : ' · sin ML'}</div>
                     <PerfilInactivo e={e} />
                   </button>
                   <FraseCuenta e={e} hoy={hoy} />
@@ -630,38 +630,38 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
       {/* Panel lateral con todo el detalle de la empresa */}
       {sel && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="ficha-nombre">
-          <div className="absolute inset-0 bg-black/20" onClick={() => setAbierta(null)} aria-hidden="true" />
-          <aside className="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
-            <div className="px-5 py-4 border-b flex items-start justify-between gap-3">
+          <div className="absolute inset-0 bg-velo/20" onClick={() => setAbierta(null)} aria-hidden="true" />
+          <aside className="absolute right-0 top-0 h-full w-full max-w-md bg-tarjeta shadow-2xl flex flex-col">
+            <div className="px-5 py-4 border-b border-linea flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 {renombrando?.id === sel.id ? (
                   <form onSubmit={ev => { ev.preventDefault(); guardarNombre(sel) }} className="flex items-center gap-1.5">
                     <label htmlFor="ficha-renombrar" className="sr-only">Nuevo nombre</label>
                     <input id="ficha-renombrar" name="nombre" autoComplete="off" autoFocus value={renombrando.t}
                       onChange={ev => setRenombrando({ id: sel.id, t: ev.target.value })} onKeyDown={ev => { if (ev.key === 'Escape') { ev.stopPropagation(); setRenombrando(null) } }}
-                      className="min-w-0 flex-1 rounded-lg border border-neutral-300 px-2 py-1 text-base font-semibold" />
+                      className="min-w-0 flex-1 rounded-lg border border-linea-control px-2 py-1 text-base font-semibold" />
                     <button type="submit" className="btn-primary px-3 py-1 text-xs">Guardar</button>
                     <button type="button" onClick={() => setRenombrando(null)} className="btn-secondary px-3 py-1 text-xs">Cancelar</button>
                   </form>
                 ) : (
-                  <h2 id="ficha-nombre" className="flex items-center gap-1.5 text-lg font-semibold text-neutral-900">
+                  <h2 id="ficha-nombre" className="flex items-center gap-1.5 text-lg font-semibold text-texto-fuerte">
                     <span className="truncate">{sel.nombre}</span>
                     <button onClick={() => setRenombrando({ id: sel.id, t: sel.nombre })} aria-label="Cambiar el nombre" title="Cambiar el nombre"
-                      className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"><Icono n="lapiz" className="h-3.5 w-3.5" /></button>
+                      className="rounded p-1 text-texto-apagado hover:bg-relleno hover:text-texto-medio"><Icono n="lapiz" className="h-3.5 w-3.5" /></button>
                   </h2>
                 )}
-                <div className="text-xs text-neutral-500">
+                <div className="text-xs text-texto-tenue">
                   {sel.country} · {sel.organizacion} · {sel.usuarios} usuario{sel.usuarios === 1 ? '' : 's'}
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <button onClick={() => setAbierta(null)} aria-label="Cerrar la ficha" className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"><Icono n="x" className="h-5 w-5" /></button>
+                <button onClick={() => setAbierta(null)} aria-label="Cerrar la ficha" className="rounded p-1 text-texto-apagado hover:bg-relleno hover:text-texto-medio"><Icono n="x" className="h-5 w-5" /></button>
               </div>
             </div>
             {/* 30-11 (el dueño): secciones plegables con su estado en una línea (antes 5 pestañas que escondían el estado). */}
-            <div className="flex-1 overflow-y-auto overscroll-contain bg-neutral-50 px-3 py-3 space-y-2 text-sm">
-              {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
-              {aviso && <div className="bg-neutral-50 border border-neutral-200 text-neutral-700 px-3 py-2 rounded text-sm">{aviso}</div>}
+            <div className="flex-1 overflow-y-auto overscroll-contain bg-suave px-3 py-3 space-y-2 text-sm">
+              {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-3 py-2 rounded text-sm">{error}</div>}
+              {aviso && <div className="bg-suave border border-linea text-texto-medio px-3 py-2 rounded text-sm">{aviso}</div>}
               {(() => {
                 const r = resumenFicha(sel, hoy)
                 const sec = (k: TabFicha, titulo: string, icono: NombreIcono, resumen: string, alerta: string | null, contenido: ReactNode) => (
@@ -689,7 +689,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                   <DarPrueba key={sel.organizacion_id} e={sel} hoy={hoy} onListo={msg => { setError(null); setAviso(msg); cargar() }} onError={setError} />
                 )}
                 {sel.estado !== 'propietario' && (
-                  <details className="text-xs text-neutral-500">
+                  <details className="text-xs text-texto-tenue">
                     <summary className="cursor-pointer select-none">Cambiar estado, fecha o Fundador a mano</summary>
                     <div className="mt-2"><Cuenta e={sel} hoy={hoy} onGuardada={msg => { setAviso(msg); cargar() }} onError={setError} /></div>
                   </details>
@@ -710,7 +710,7 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                     empresas: empresas.filter(x => x.organizacion_id === sel.organizacion_id).map(x => ({ id: x.id, nombre: x.nombre })) }}
                   onCambio={msg => { setError(null); setAviso(msg); cargar() }} onError={msg => { setAviso(null); setError(msg) }} />
                 <div>
-                  <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500">Inventario</h3>
+                  <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-texto-tenue">Inventario</h3>
                 <InventarioCliente key={sel.organizacion_id} organizacionId={sel.organizacion_id}
                   onCambio={msg => { setError(null); setAviso(msg); cargar() }} onError={msg => { setAviso(null); setError(msg) }} />
                 </div>
@@ -721,29 +721,29 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                   {Object.entries(modulos).filter(([m]) => m !== 'radar_dia').map(([m, desc]) => (
                     <button key={m} onClick={() => alternarModulo(sel, m)} title={desc} aria-pressed={sel.modulos.includes(m)}
                       className={`px-2 py-0.5 rounded-full text-xs border ${
-                        sel.modulos.includes(m) ? 'bg-green-100 border-green-200 text-green-800' : 'bg-white border-neutral-200 text-neutral-400'
+                        sel.modulos.includes(m) ? 'bg-listo-fondo-fuerte border-listo-linea text-listo-texto-medio' : 'bg-tarjeta border-linea text-texto-apagado'
                       }`}>
                       {sel.modulos.includes(m) && <Icono n="check" className="mr-0.5 h-3 w-3" />}{m}{m === 'radar' && sel.modulos.includes('radar_dia') ? ' (solo día de prueba)' : ''}
                     </button>
                   ))}
                 </div>
                 {eligiendoRadar === sel.id && (
-                  <div className="mt-2 rounded-lg border border-neutral-200 bg-neutral-50 p-2.5 text-xs space-y-2">
-                    <p className="font-medium text-neutral-700">¿Cómo entra al Radar?</p>
+                  <div className="mt-2 rounded-lg border border-linea bg-suave p-2.5 text-xs space-y-2">
+                    <p className="font-medium text-texto-medio">¿Cómo entra al Radar?</p>
                     <div className="flex flex-wrap gap-1.5">
                       <button onClick={() => prenderRadar(sel, true)} className="btn-primary text-xs">Solo el día de prueba</button>
                       <button onClick={() => prenderRadar(sel, false)} className="btn-secondary text-xs">Acceso completo (pagado)</button>
-                      <button onClick={() => setEligiendoRadar(null)} className="text-neutral-500 hover:text-neutral-800 px-2">Cancelar</button>
+                      <button onClick={() => setEligiendoRadar(null)} className="text-texto-tenue hover:text-texto px-2">Cancelar</button>
                     </div>
-                    <p className="text-neutral-500">Día de prueba: sus usuarios entran solo los días del grupo de prueba vigente del Radar (Admin → Grupos). Para pasarlo a completo, apaga y vuelve a prender radar.</p>
+                    <p className="text-texto-tenue">Día de prueba: sus usuarios entran solo los días del grupo de prueba vigente del Radar (Admin → Grupos). Para pasarlo a completo, apaga y vuelve a prender radar.</p>
                   </div>
                 )}
-                <p className="text-xs text-neutral-400 mt-1.5">Tocar un módulo lo prende o lo apaga (pasa el mouse encima para ver qué es).</p>
+                <p className="text-xs text-texto-apagado mt-1.5">Tocar un módulo lo prende o lo apaga (pasa el mouse encima para ver qué es).</p>
                 </div>
-                <div className="flex items-center justify-between gap-3 border-t border-neutral-100 pt-3">
+                <div className="flex items-center justify-between gap-3 border-t border-linea-suave pt-3">
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Créditos de IA</h3>
-                  <p className="text-xs text-neutral-400">Vacío = sin límite. Con un número, el cliente usa sus créditos: los de la prueba o del plan (vencen con su período) y los de recargas (no vencen; se suman en Plan y pagos → Recargar, $0 = regalo). En tu empresa, el número es el tope del mes.</p>
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-texto-tenue">Créditos de IA</h3>
+                  <p className="text-xs text-texto-apagado">Vacío = sin límite. Con un número, el cliente usa sus créditos: los de la prueba o del plan (vencen con su período) y los de recargas (no vencen; se suman en Plan y pagos → Recargar, $0 = regalo). En tu empresa, el número es el tope del mes.</p>
                 </div>
                 <LimiteIA key={`${sel.id}-${sel.ia_limite_mes}`} valor={sel.ia_limite_mes} onGuardar={v => actualizar(sel, { ia_limite_mes: v })} />
                 </div>
@@ -755,16 +755,16 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
               {/* 28-11 (Fase 2): la historia tiene su pestaña (antes plegada al fondo). */}
               {sel.estado !== 'propietario'
                 ? <Historia key={`${sel.organizacion_id}-${sel.estado}-${sel.prueba_hasta}-${sel.is_active}`} organizacionId={sel.organizacion_id} />
-                : <p className="text-xs text-neutral-400">Es tu empresa: no tiene altas, pausas ni pagos que contar.</p>}
+                : <p className="text-xs text-texto-apagado">Es tu empresa: no tiene altas, pausas ni pagos que contar.</p>}
               </>)}
               {sec('acciones', 'Acciones', 'alerta', r.acciones, null, <div className="space-y-4">
                 {sel.id !== empresaActual && sel.is_active && (
                   <div>
-                    <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500">Ver como cliente</h3>
+                    <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-texto-tenue">Ver como cliente</h3>
                   <VerComoCliente key={sel.id} empresaId={sel.id} />
                   </div>
                 )}
-                <div className="space-y-2 border-t border-neutral-100 pt-3">
+                <div className="space-y-2 border-t border-linea-suave pt-3">
                 <div className="flex flex-wrap gap-2">
                   {/* 28-11 (el dueño: sin opciones repetidas): a un cliente se lo para con «Pausar» (arriba, en Cuenta);
                       desactivar queda dentro del paso de eliminar. Aquí solo para tus empresas, las internas (no se pausan) o para volver a activar. */}
@@ -778,10 +778,10 @@ export default function PlataformaClient({ empresaActual, inicial = null }: { em
                   )}
                   {sel.estado !== 'propietario' && (
                     <button onClick={() => { setError(null); setAviso(null); setBorrar(sel) }}
-                      className="btn-secondary text-xs text-red-600">Eliminar con todos sus datos…</button>
+                      className="btn-secondary text-xs !text-problema-texto-suave">Eliminar con todos sus datos…</button>
                   )}
                 </div>
-                <p className="text-xs text-neutral-400">
+                <p className="text-xs text-texto-apagado">
                   Eliminar la borra con TODOS sus datos y no se puede deshacer. Para que solo deje de entrar, usa «Pausar».
                 </p>
                 {/* 26-10: el cuadro de eliminar va aquí, donde se tocó el botón (antes salía arriba de la página y no se veía). */}
@@ -829,56 +829,56 @@ function NuevaEmpresa({ modulos, onCancelar, onCreada }: {
   }
 
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3">
-      <h2 className="text-sm font-semibold text-neutral-800">Nueva empresa</h2>
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-3">
+      <h2 className="text-sm font-semibold text-texto">Nueva empresa</h2>
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-3 py-2 rounded text-sm">{error}</div>}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className="text-xs text-neutral-600">Nombre de la empresa
+        <label className="text-xs text-texto-suave">Nombre de la empresa
           <input className={input} value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value })} placeholder="p.ej. Tienda Pérez" />
         </label>
-        <label className="text-xs text-neutral-600">País
+        <label className="text-xs text-texto-suave">País
           <select className={input} value={f.country} onChange={e => setF({ ...f, country: e.target.value as 'VE' | 'CO' })}>
             <option value="VE">Venezuela</option>
             <option value="CO">Colombia</option>
           </select>
         </label>
-        <label className="text-xs text-neutral-600">Cuenta
+        <label className="text-xs text-texto-suave">Cuenta
           <select className={input} value={f.alta} onChange={e => setF({ ...f, alta: e.target.value as typeof f.alta })}>
             <option value="fundador">Fundador: {DIAS_PRUEBA.fundador} días gratis desde que conecte ML</option>
             <option value="prueba">Prueba: {DIAS_PRUEBA.normal} días gratis desde que conecte ML</option>
             <option value="activo">Activo (ya paga)</option>
             <option value="demo">Demo para videos: datos ficticios, nada sale a MercadoLibre</option>
           </select>
-          {f.alta === 'demo' && <span className="block mt-1 text-[11px] text-neutral-500">Se crea con 2 cuentas de ML ficticias y todo pendiente (Automatiza). Se restaura desde el menú de la cuenta → Demo.</span>}
+          {f.alta === 'demo' && <span className="block mt-1 text-[11px] text-texto-tenue">Se crea con 2 cuentas de ML ficticias y todo pendiente (Automatiza). Se restaura desde el menú de la cuenta → Demo.</span>}
         </label>
-        <label className="text-xs text-neutral-600">Administrador: nombre completo
+        <label className="text-xs text-texto-suave">Administrador: nombre completo
           <input className={input} value={f.full_name} onChange={e => setF({ ...f, full_name: e.target.value })} />
         </label>
-        <label className="text-xs text-neutral-600">Administrador: usuario (para entrar)
+        <label className="text-xs text-texto-suave">Administrador: usuario (para entrar)
           <input className={`${input} font-mono`} value={f.username} autoComplete="off"
             onChange={e => setF({ ...f, username: e.target.value.toLowerCase().replace(/\s/g, '') })} placeholder="p.ej. perez" />
         </label>
-        <label className="text-xs text-neutral-600">Administrador: correo{f.alta === 'demo' ? ' (opcional en la demo)' : ''}
+        <label className="text-xs text-texto-suave">Administrador: correo{f.alta === 'demo' ? ' (opcional en la demo)' : ''}
           <input className={input} type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} placeholder="con él recupera su clave" />
         </label>
-        <label className="text-xs text-neutral-600">Contraseña inicial (se la pasas; la puede cambiar)
+        <label className="text-xs text-texto-suave">Contraseña inicial (se la pasas; la puede cambiar)
           <div className="flex gap-2">
             <input className={`${input} font-mono`} value={f.password} autoComplete="new-password"
               onChange={e => setF({ ...f, password: e.target.value })} />
             <button type="button" onClick={() => setF({ ...f, password: claveInicial() })} className="btn-secondary text-xs mt-1">Otra</button>
           </div>
         </label>
-        <div className="text-xs text-neutral-600">Módulos
+        <div className="text-xs text-texto-suave">Módulos
           <div className="mt-1 flex flex-wrap gap-1.5">
             {Object.entries(modulos).filter(([m]) => m !== 'radar_dia').map(([m, desc]) => (
-              <label key={m} className="flex items-center gap-1 border border-neutral-200 rounded px-2 py-1" title={desc}>
+              <label key={m} className="flex items-center gap-1 border border-linea rounded px-2 py-1" title={desc}>
                 <input type="checkbox" checked={f.modulos.includes(m)}
                   onChange={() => setF({ ...f, modulos: f.modulos.includes(m) ? f.modulos.filter(x => x !== m) : [...f.modulos, m] })} />
                 {m}
               </label>
             ))}
           </div>
-          {f.modulos.includes('inventario') && <p className="mt-1.5 text-amber-700"><Icono n="alerta" className="mr-1 h-3.5 w-3.5" />{AVISO_INVENTARIO}</p>}
+          {f.modulos.includes('inventario') && <p className="mt-1.5 text-atencion-texto"><Icono n="alerta" className="mr-1 h-3.5 w-3.5" />{AVISO_INVENTARIO}</p>}
         </div>
       </div>
       <div className="flex justify-end gap-2">
@@ -890,10 +890,10 @@ function NuevaEmpresa({ modulos, onCancelar, onCreada }: {
 }
 
 const COLOR_ESTADO: Record<EstadoCuenta, string> = {
-  propietario: 'bg-neutral-900 text-white',
-  prueba:      'bg-sky-100 text-sky-800',
-  activo:      'bg-green-100 text-green-800',
-  vencido:     'bg-red-100 text-red-700',
+  propietario: 'bg-principal text-sobre-principal',
+  prueba:      'bg-info-fondo-fuerte text-info-texto-medio',
+  activo:      'bg-listo-fondo-fuerte text-listo-texto-medio',
+  vencido:     'bg-problema-fondo-fuerte text-problema-texto',
 }
 const ddmm = (iso: string) => iso.split('-').reverse().slice(0, 2).join('/')
 
@@ -913,9 +913,9 @@ function ResumenInactivos({ lista }: { lista: Empresa[] }) {
     `${mas} más de una semana`, `${conMl} con ML`, fundadores ? `${fundadores} eran Fundador` : null,
   ].filter(Boolean)
   return (
-    <p className="border-t border-neutral-100 bg-neutral-50 px-4 py-2 text-xs text-neutral-600">
-      <b className="text-neutral-800">{lista.length} inactivos:</b> {partes.join(' · ')}
-      <span className="text-neutral-400"> · días de uso = del alta (o de la prueba, si vino del Radar) al último día que entró</span>
+    <p className="border-t border-linea-suave bg-suave px-4 py-2 text-xs text-texto-suave">
+      <b className="text-texto">{lista.length} inactivos:</b> {partes.join(' · ')}
+      <span className="text-texto-apagado"> · días de uso = del alta (o de la prueba, si vino del Radar) al último día que entró</span>
     </p>
   )
 }
@@ -929,9 +929,9 @@ function PerfilInactivo({ e }: { e: Empresa }) {
   const desde = e.pausa_fecha ?? (e.estado === 'prueba' ? e.prueba_hasta : null)   // prueba vencida: no se pausa, se corta por fecha
   const uso = !e.ultimo_uso ? 'nunca entró' : `último uso ${ddmm(e.ultimo_uso)} · ${dias === 0 ? 'solo el primer día' : `usó ${dias} día${dias === 1 ? '' : 's'}`}`
   return (
-    <div className="truncate text-[11px] text-neutral-500">
+    <div className="truncate text-[11px] text-texto-tenue">
       {era} · alta {ddmm(e.creada)} · {uso}{desde ? ` · inactivo desde ${ddmm(desde)}` : ''}
-      {e.fundador_perdido && <span className="text-amber-700"> · era Fundador</span>}
+      {e.fundador_perdido && <span className="text-atencion-texto"> · era Fundador</span>}
     </div>
   )
 }
@@ -950,7 +950,7 @@ function LimiteIA({ valor, onGuardar }: { valor: number | null; onGuardar: (v: n
     <input value={v} onChange={ev => setV(ev.target.value.replace(/[^0-9]/g, ''))} onBlur={guardar}
       onKeyDown={ev => { if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur() }}
       inputMode="numeric" placeholder="sin límite" title="Vacío = sin límite; con número = usa su saldo (la propietaria: tope del mes)"
-      className="w-20 border border-neutral-200 rounded px-1.5 py-0.5 text-xs text-right num" />
+      className="w-20 border border-linea rounded px-1.5 py-0.5 text-xs text-right num" />
   )
 }
 
@@ -971,11 +971,11 @@ function Cuenta({ e, hoy, onGuardada, onError }: {
         {esperando ? ` · ${e.prueba_dias} días al conectar ML` : ef === 'prueba' && e.prueba_hasta ? ` · hasta ${ddmm(e.prueba_hasta)}` : ''}
         {ef === 'vencido' && e.estado === 'prueba' && e.prueba_hasta ? ` · el ${ddmm(e.prueba_hasta)}` : ''}
       </span>
-      {esperando && e.prueba_hasta && <span className="text-[11px] text-neutral-500 whitespace-nowrap"
+      {esperando && e.prueba_hasta && <span className="text-[11px] text-texto-tenue whitespace-nowrap"
         title={`Si no conecta su cuenta de MercadoLibre, los días corren igual: vence a más tardar el ${ddmm(e.prueba_hasta)}`}>
         tope {ddmm(e.prueba_hasta)}</span>}
-      {e.fundador && <span className="text-xs text-amber-700 whitespace-nowrap" title="Programa Fundadores: precio especial"><Icono n="estrella" className="mr-0.5 h-3 w-3" />Fundador</span>}
-      {dias != null && dias <= 5 && <span className="text-[11px] text-amber-700 whitespace-nowrap">quedan {dias} día{dias === 1 ? '' : 's'}</span>}
+      {e.fundador && <span className="text-xs text-atencion-texto whitespace-nowrap" title="Programa Fundadores: precio especial"><Icono n="estrella" className="mr-0.5 h-3 w-3" />Fundador</span>}
+      {dias != null && dias <= 5 && <span className="text-[11px] text-atencion-texto whitespace-nowrap">quedan {dias} día{dias === 1 ? '' : 's'}</span>}
     </span>
   )
   if (e.estado === 'propietario') return pastilla
@@ -1018,8 +1018,8 @@ function Cuenta({ e, hoy, onGuardada, onError }: {
           </div>
         </div>
       )}
-      <label className="flex items-center gap-1.5 text-neutral-600">
-        <input type="checkbox" checked={f.fundador} onChange={ev => setF({ ...f, fundador: ev.target.checked })} /> <Icono n="estrella" className="h-3 w-3 text-amber-600" /> Fundador
+      <label className="flex items-center gap-1.5 text-texto-suave">
+        <input type="checkbox" checked={f.fundador} onChange={ev => setF({ ...f, fundador: ev.target.checked })} /> <Icono n="estrella" className="h-3 w-3 text-atencion-texto-suave" /> Fundador
       </label>
       <div className="flex gap-1.5">
         <button onClick={guardar} className="btn-primary text-xs px-2 py-1">Guardar</button>
@@ -1065,30 +1065,30 @@ function EliminarEmpresa({ e, onCancelar, onDesactivar, onEliminada }: {
   }
 
   return (
-    <section className="bg-white rounded-xl border-2 border-red-200 shadow-sm p-4 space-y-3">
-      <h2 className="text-sm font-semibold text-red-800">Eliminar “{e.nombre}”</h2>
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
+    <section className="bg-tarjeta rounded-xl border-2 border-problema-linea shadow-sm p-4 space-y-3">
+      <h2 className="text-sm font-semibold text-problema-texto-medio">Eliminar “{e.nombre}”</h2>
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-3 py-2 rounded text-sm">{error}</div>}
       {e.is_active ? (
-        <p className="text-sm text-neutral-700">Primero hay que <b>desactivarla</b>: sus usuarios dejan de entrar. Si solo quieres que no entre más, con eso basta y sus datos se conservan.</p>
-      ) : !filas ? <p className="text-sm text-neutral-400">Revisando sus datos…</p> : (
+        <p className="text-sm text-texto-medio">Primero hay que <b>desactivarla</b>: sus usuarios dejan de entrar. Si solo quieres que no entre más, con eso basta y sus datos se conservan.</p>
+      ) : !filas ? <p className="text-sm text-texto-apagado">Revisando sus datos…</p> : (
         <>
-          <p className="text-sm text-neutral-700">
+          <p className="text-sm text-texto-medio">
             Se borra <b>para siempre</b> la empresa con todo lo suyo
             {importantes.length ? <>: {importantes.join(' · ')}</> : ' (no tiene ventas, productos ni cuentas de ML)'}.
             También sus usuarios que no entren a otra empresa. <b>No se puede deshacer.</b>
           </p>
-          <label className="text-xs text-neutral-600 block">Para confirmar escribe el nombre exacto: <b>{e.nombre}</b>
+          <label className="text-xs text-texto-suave block">Para confirmar escribe el nombre exacto: <b>{e.nombre}</b>
             <input className={input} value={texto} onChange={ev => setTexto(ev.target.value)} autoComplete="off" />
           </label>
         </>
       )}
       <div className="flex gap-2">
         {e.is_active && (
-          <button onClick={onDesactivar} className="px-3 py-1.5 rounded text-sm bg-red-600 text-white">Desactivar ahora</button>
+          <button onClick={onDesactivar} className="px-3 py-1.5 rounded text-sm bg-problema-solido text-sobre-color">Desactivar ahora</button>
         )}
         {!e.is_active && filas && (
           <button onClick={eliminar} disabled={borrando || texto.trim() !== e.nombre}
-            className="px-3 py-1.5 rounded text-sm bg-red-600 text-white disabled:opacity-40">{borrando ? 'Eliminando…' : 'Eliminar para siempre'}</button>
+            className="px-3 py-1.5 rounded text-sm bg-problema-solido text-sobre-color disabled:opacity-40">{borrando ? 'Eliminando…' : 'Eliminar para siempre'}</button>
         )}
         <button onClick={onCancelar} className="btn-secondary text-sm">Cancelar</button>
       </div>
@@ -1115,19 +1115,19 @@ function Reactivar({ e, hoy, onCancelar, onListo, onError }: {
   }
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/30" onClick={onCancelar} />
-      <div className="relative w-full max-w-sm space-y-3 rounded-2xl bg-white p-5 shadow-2xl">
+      <div className="absolute inset-0 bg-velo/30" onClick={onCancelar} />
+      <div className="relative w-full max-w-sm space-y-3 rounded-2xl bg-tarjeta p-5 shadow-2xl">
         <h3 className="font-semibold">Reactivar {e.organizacion}</h3>
-        <p className="text-sm text-neutral-600">¿Cuántos días le das? Puede entrar desde ya y vuelve a pausarse sola al vencer.</p>
+        <p className="text-sm text-texto-suave">¿Cuántos días le das? Puede entrar desde ya y vuelve a pausarse sola al vencer.</p>
         <div className="flex gap-2">
           {[7, 15, 30].map(n => (
             <button key={n} type="button" onClick={() => setHasta(sumar(n))}
-              className={`flex-1 rounded-lg border px-3 py-2 text-sm ${hasta === sumar(n) ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 text-neutral-700'}`}>
+              className={`flex-1 rounded-lg border px-3 py-2 text-sm ${hasta === sumar(n) ? 'border-principal bg-principal text-sobre-principal' : 'border-linea text-texto-medio'}`}>
               {n} días
             </button>
           ))}
         </div>
-        <label className="block text-xs text-neutral-500">O hasta el día
+        <label className="block text-xs text-texto-tenue">O hasta el día
           <input type="date" value={hasta} min={hoy} onChange={ev => setHasta(ev.target.value)} className={input} />
         </label>
         <div className="flex justify-end gap-2 pt-1">
@@ -1149,7 +1149,7 @@ function Historia({ organizacionId }: { organizacionId: number }) {
     fetch(`/api/plataforma/organizaciones/${organizacionId}`).then(r => r.ok ? r.json() : null).then(x => { if (vivo) setD(x) })
     return () => { vivo = false }
   }, [organizacionId])
-  if (!d) return <p className="text-xs text-neutral-400">Cargando…</p>
+  if (!d) return <p className="text-xs text-texto-apagado">Cargando…</p>
   const fecha = (f: string) => new Date(f).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Caracas' })
   const MOTIVO: Record<string, string> = { corte_fundadores: 'no conectó MercadoLibre a tiempo (corte)', manual: 'la pausaste tú', plan: 'venció su plan' }
   // 28-11: icono SVG + texto (antes emojis).
@@ -1172,11 +1172,11 @@ function Historia({ organizacionId }: { organizacionId: number }) {
     <ol className="space-y-1 text-xs">
       {filas.map((x, i) => (
         <li key={i} className="flex gap-2">
-          <span className="w-20 shrink-0 tabular-nums text-neutral-400">{fecha(x.f)}</span>
-          <span className="text-neutral-700">{x.i && <Icono n={x.i} className="mr-1 h-3 w-3 text-neutral-400" />}{x.t}{x.por ? <span className="text-neutral-400"> · {x.por}</span> : null}</span>
+          <span className="w-20 shrink-0 tabular-nums text-texto-apagado">{fecha(x.f)}</span>
+          <span className="text-texto-medio">{x.i && <Icono n={x.i} className="mr-1 h-3 w-3 text-texto-apagado" />}{x.t}{x.por ? <span className="text-texto-apagado"> · {x.por}</span> : null}</span>
         </li>
       ))}
-      {!d.conectada && <li className="text-neutral-400">Todavía no conecta MercadoLibre.</li>}
+      {!d.conectada && <li className="text-texto-apagado">Todavía no conecta MercadoLibre.</li>}
     </ol>
   )
 }
@@ -1198,24 +1198,24 @@ function VerComoCliente({ empresaId }: { empresaId: number }) {
     await update({ soporte: { empresaId, usuarioId } })
     window.location.assign('/')
   }
-  if (!d) return <p className="text-xs text-neutral-400">Cargando…</p>
+  if (!d) return <p className="text-xs text-texto-apagado">Cargando…</p>
   const cuando = (f: string) => new Date(f).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Caracas' })
   return (
     <div className="space-y-2">
-      <p className="text-xs text-neutral-500">Entras a su cuenta y ves lo mismo que esa persona, en <b>solo lectura</b> (no se guarda nada). Queda registrado; el cliente no lo ve.</p>
-      {d.usuarios.length === 0 ? <p className="text-xs text-neutral-400">No tiene usuarios activos.</p> : (
+      <p className="text-xs text-texto-tenue">Entras a su cuenta y ves lo mismo que esa persona, en <b>solo lectura</b> (no se guarda nada). Queda registrado; el cliente no lo ve.</p>
+      {d.usuarios.length === 0 ? <p className="text-xs text-texto-apagado">No tiene usuarios activos.</p> : (
         <div className="flex flex-wrap gap-2">
           {d.usuarios.map(u => (
             <button key={u.id} onClick={() => entrar(u.id)} disabled={entrando !== null} className="btn-secondary text-xs disabled:opacity-60"
               title={`Ver el sistema como ${u.username} (${u.role === 'admin' ? 'administrador' : 'empleado'})`}>
               {entrando === u.id ? 'Entrando…' : <><Icono n="ojo" className="mr-1 h-3.5 w-3.5" />{u.nombre ?? u.username}</>}
-              <span className="ml-1 text-neutral-400">{u.role === 'admin' ? 'admin' : 'empleado'}</span>
+              <span className="ml-1 text-texto-apagado">{u.role === 'admin' ? 'admin' : 'empleado'}</span>
             </button>
           ))}
         </div>
       )}
       {d.accesos.length > 0 && (
-        <details className="text-xs text-neutral-500">
+        <details className="text-xs text-texto-tenue">
           <summary className="cursor-pointer select-none">Últimas entradas ({d.accesos.length})</summary>
           <ul className="mt-1 space-y-0.5">
             {d.accesos.map((a, i) => (
@@ -1248,7 +1248,7 @@ function DarPrueba({ e, hoy, onListo, onError }: { e: Empresa; hoy: string; onLi
     onListo(`${e.organizacion}: prueba de ${DIAS_PRUEBA.normal} días hasta el ${String(d.hasta).split('-').reverse().slice(0, 2).join('/')}${inventario ? ', con Inventario' : ''}. Ya puede entrar al Sistema.`)
   }
   if (!abierto) return vigente ? (
-    <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+    <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-texto-tenue">
       <span>Vence el {ddmm(e.prueba_hasta!)}</span>
       <button onClick={() => setAbierto(true)} className="btn-secondary text-xs"
         title="Vuelve a empezar la prueba: 15 días desde hoy. Los créditos de IA no se repiten.">
@@ -1260,15 +1260,15 @@ function DarPrueba({ e, hoy, onListo, onError }: { e: Empresa; hoy: string; onLi
       <Icono n="regalo" /> Dar prueba de {DIAS_PRUEBA.normal} días</button>
   )
   return (
-    <div className="mb-2 space-y-2 rounded-lg border border-lime-300 bg-lime-50/50 p-3 text-xs text-neutral-700">
-      {vigente && <p className="text-neutral-500">Ya tiene prueba hasta el {ddmm(e.prueba_hasta!)}: se reinicia y vence {DIAS_PRUEBA.normal} días desde hoy.</p>}
+    <div className="mb-2 space-y-2 rounded-lg border border-marca-linea-media bg-marca-fondo/50 p-3 text-xs text-texto-medio">
+      {vigente && <p className="text-texto-tenue">Ya tiene prueba hasta el {ddmm(e.prueba_hasta!)}: se reinicia y vence {DIAS_PRUEBA.normal} días desde hoy.</p>}
       <p><b>Prueba de {DIAS_PRUEBA.normal} días desde hoy</b>: Preguntas, Mensajes, Despachos, Reportador, Stock, Pagos ME y la IA
         (500 créditos si nunca los tuvo). Lo que ya tiene, como el Radar, sigue igual.</p>
       <label className="flex items-center gap-2">
         <input type="checkbox" checked={inventario} onChange={ev => setInventario(ev.target.checked)} />
-        Con Inventario <span className="text-neutral-400">(productos, ventas, compras)</span>
+        Con Inventario <span className="text-texto-apagado">(productos, ventas, compras)</span>
       </label>
-      {inventario && <p className="text-amber-700">{AVISO_INVENTARIO}</p>}
+      {inventario && <p className="text-atencion-texto">{AVISO_INVENTARIO}</p>}
       <div className="flex gap-2">
         <button onClick={dar} disabled={ocupado} className="btn-primary text-xs disabled:opacity-50">{ocupado ? 'Guardando…' : vigente ? 'Reiniciar prueba' : 'Dar prueba'}</button>
         <button onClick={() => setAbierto(false)} disabled={ocupado} className="btn-secondary text-xs">Cancelar</button>

@@ -13,8 +13,8 @@ const ERROR_PEDIDO: Record<'no_existe' | 'frenado' | 'fallo', string> = {
   fallo: 'No pudimos enviar el código ahora. Prueba en unos minutos o escríbenos.',
 }
 const ESPERA_REENVIO = 60
-const campo = `w-full border border-neutral-300 rounded-lg px-3 py-2.5 text-sm text-neutral-900 bg-white
-  focus:outline-none focus:ring-2 focus:ring-lime-400 focus:border-lime-400`
+const campo = `w-full border border-linea-control rounded-lg px-3 py-2.5 text-sm text-texto-fuerte bg-tarjeta
+  focus:outline-none focus:ring-2 focus:ring-marca-linea-fuerte focus:border-marca-linea-fuerte`
 
 export default function RecuperarClave() {
   const [paso, setPaso] = useState<Paso>('pedir')
@@ -71,27 +71,27 @@ export default function RecuperarClave() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50 flex items-center justify-center px-4 py-10">
+    <div className="min-h-screen bg-suave flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full bg-lime-100 text-lime-700" aria-hidden>
+        <div className="rounded-2xl border border-linea bg-tarjeta p-6 shadow-sm sm:p-8">
+          <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full bg-marca-fondo-fuerte text-marca-texto" aria-hidden>
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="8" cy="15" r="4" /><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2" /></svg>
           </div>
 
           {paso === 'pedir' && (
             <form onSubmit={pedir} className="space-y-4">
               <div>
-                <h1 className="text-xl font-semibold text-neutral-900">Recuperar tu clave</h1>
-                <p className="mt-1 text-sm text-neutral-500">Te mandamos un código a tu correo y a tu Telegram (si lo vinculaste).</p>
+                <h1 className="text-xl font-semibold text-texto-fuerte">Recuperar tu clave</h1>
+                <p className="mt-1 text-sm text-texto-tenue">Te mandamos un código a tu correo y a tu Telegram (si lo vinculaste).</p>
               </div>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-neutral-600">Usuario o correo</span>
+                <span className="mb-1 block text-xs font-medium text-texto-suave">Usuario o correo</span>
                 <input autoFocus value={usuario} onChange={e => setUsuario(e.target.value)} autoComplete="username"
                   autoCapitalize="none" spellCheck={false} className={campo} />
               </label>
-              {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+              {error && <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
               <button type="submit" disabled={cargando}
-                className="w-full rounded-lg bg-lime-400 py-2.5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-lime-300 disabled:opacity-50">
+                className="w-full rounded-lg bg-marca-solido-apagado py-2.5 text-sm font-semibold text-sobre-marca transition-colors hover:bg-marca-solido-suave disabled:opacity-50">
                 {cargando ? 'Enviando…' : 'Enviarme el código'}
               </button>
             </form>
@@ -100,54 +100,54 @@ export default function RecuperarClave() {
           {paso === 'codigo' && (
             <form onSubmit={cambiar} className="space-y-4">
               <div>
-                <h1 className="text-xl font-semibold text-neutral-900">
+                <h1 className="text-xl font-semibold text-texto-fuerte">
                   {destino.correo && destino.telegram !== null ? 'Revisa tu correo o Telegram' : destino.correo ? 'Revisa tu correo' : 'Revisa tu Telegram'}
                 </h1>
-                <p className="mt-1 text-sm text-neutral-500">Te mandamos un código de 6 números:</p>
+                <p className="mt-1 text-sm text-texto-tenue">Te mandamos un código de 6 números:</p>
                 <ul className="mt-2 space-y-1.5 text-sm">
                   {destino.correo && (
-                    <li className="flex items-center gap-2 rounded-lg bg-neutral-50 px-3 py-2 text-neutral-700">
+                    <li className="flex items-center gap-2 rounded-lg bg-suave px-3 py-2 text-texto-medio">
                       <span aria-hidden>✉️</span><span>a tu correo <b className="font-mono">{destino.correo}</b></span>
                     </li>
                   )}
                   {destino.telegram !== null && (
-                    <li className="flex items-center gap-2 rounded-lg bg-neutral-50 px-3 py-2 text-neutral-700">
+                    <li className="flex items-center gap-2 rounded-lg bg-suave px-3 py-2 text-texto-medio">
                       <span aria-hidden>💬</span><span>a tu Telegram{destino.telegram && <> <b className="font-mono">{destino.telegram}</b></>}</span>
                     </li>
                   )}
                 </ul>
-                {destino.correo && <p className="mt-2 text-xs text-neutral-400">Si no ves el correo, mira en spam o promociones.</p>}
+                {destino.correo && <p className="mt-2 text-xs text-texto-apagado">Si no ves el correo, mira en spam o promociones.</p>}
               </div>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-neutral-600">Código</span>
+                <span className="mb-1 block text-xs font-medium text-texto-suave">Código</span>
                 <input autoFocus value={codigo} onChange={e => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   inputMode="numeric" autoComplete="one-time-code" placeholder="000000"
                   className={`${campo} text-center font-mono text-2xl tracking-[0.5em]`} />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-neutral-600">Clave nueva</span>
+                <span className="mb-1 block text-xs font-medium text-texto-suave">Clave nueva</span>
                 <div className="relative">
                   <input type={verClave ? 'text' : 'password'} value={clave} onChange={e => setClave(e.target.value)}
                     autoComplete="new-password" minLength={8} className={`${campo} pr-16`} />
                   <button type="button" onClick={() => setVerClave(v => !v)}
-                    className="absolute inset-y-0 right-0 px-3 text-xs font-medium text-neutral-500 hover:text-neutral-800">{verClave ? 'Ocultar' : 'Ver'}</button>
+                    className="absolute inset-y-0 right-0 px-3 text-xs font-medium text-texto-tenue hover:text-texto">{verClave ? 'Ocultar' : 'Ver'}</button>
                 </div>
-                <span className="mt-1 block text-[11px] text-neutral-400">Mínimo 8 caracteres.</span>
+                <span className="mt-1 block text-[11px] text-texto-apagado">Mínimo 8 caracteres.</span>
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-neutral-600">Repite la clave nueva</span>
+                <span className="mb-1 block text-xs font-medium text-texto-suave">Repite la clave nueva</span>
                 <input type={verClave ? 'text' : 'password'} value={repetir} onChange={e => setRepetir(e.target.value)}
                   autoComplete="new-password" className={campo} />
               </label>
-              {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+              {error && <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
               <button type="submit" disabled={cargando || codigo.length !== 6 || !clave || !repetir}
-                className="w-full rounded-lg bg-lime-400 py-2.5 text-sm font-semibold text-neutral-950 transition-colors hover:bg-lime-300 disabled:opacity-50">
+                className="w-full rounded-lg bg-marca-solido-apagado py-2.5 text-sm font-semibold text-sobre-marca transition-colors hover:bg-marca-solido-suave disabled:opacity-50">
                 {cargando ? 'Guardando…' : 'Cambiar mi clave'}
               </button>
               <div className="flex items-center justify-between text-xs">
-                <button type="button" onClick={() => { setPaso('pedir'); setError('') }} className="text-neutral-500 hover:text-neutral-800">← Otro usuario</button>
+                <button type="button" onClick={() => { setPaso('pedir'); setError('') }} className="text-texto-tenue hover:text-texto">← Otro usuario</button>
                 <button type="button" onClick={() => pedir()} disabled={espera > 0 || cargando}
-                  className="font-medium text-lime-700 hover:text-lime-900 disabled:text-neutral-400">
+                  className="font-medium text-marca-texto hover:text-marca-texto-fuerte disabled:text-texto-apagado">
                   {espera > 0 ? `Reenviar en ${espera} s` : 'Reenviar código'}
                 </button>
               </div>
@@ -157,8 +157,8 @@ export default function RecuperarClave() {
           {paso === 'sin_canal' && (
             <div className="space-y-4">
               <div>
-                <h1 className="text-xl font-semibold text-neutral-900">Tu cuenta no tiene correo ni Telegram</h1>
-                <p className="mt-1 text-sm text-neutral-500">
+                <h1 className="text-xl font-semibold text-texto-fuerte">Tu cuenta no tiene correo ni Telegram</h1>
+                <p className="mt-1 text-sm text-texto-tenue">
                   {esAdmin
                     ? 'No tenemos a dónde mandarte el código. Escríbenos por Telegram y te ayudamos a recuperar tu clave.'
                     : 'No tenemos a dónde mandarte el código. Pídele al administrador de tu empresa que te ponga una clave nueva (en Usuarios → Cambiar contraseña).'}
@@ -166,30 +166,30 @@ export default function RecuperarClave() {
               </div>
               {esAdmin
                 ? <a href={TELEGRAM_SOPORTE} target="_blank" rel="noopener noreferrer"
-                    className="block w-full rounded-lg bg-sky-600 py-2.5 text-center text-sm font-semibold text-white hover:bg-sky-500">Escribir a soporte por Telegram</a>
-                : <p className="rounded-lg bg-neutral-50 px-3 py-2 text-xs text-neutral-500">Pídele también que agregue tu correo (o vincula tu Telegram en Mis avisos cuando entres) para recuperarla solo la próxima vez.</p>}
+                    className="block w-full rounded-lg bg-info-solido py-2.5 text-center text-sm font-semibold text-sobre-color hover:bg-info-vivo">Escribir a soporte por Telegram</a>
+                : <p className="rounded-lg bg-suave px-3 py-2 text-xs text-texto-tenue">Pídele también que agregue tu correo (o vincula tu Telegram en Mis avisos cuando entres) para recuperarla solo la próxima vez.</p>}
               <button type="button" onClick={() => { setPaso('pedir'); setError('') }}
-                className="w-full rounded-lg border border-neutral-300 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">← Probar con otro usuario</button>
+                className="w-full rounded-lg border border-linea-control py-2.5 text-sm font-medium text-texto-medio hover:bg-suave">← Probar con otro usuario</button>
             </div>
           )}
 
           {paso === 'listo' && (
             <div className="space-y-4">
               <div>
-                <h1 className="text-xl font-semibold text-neutral-900">Listo, tu clave cambió</h1>
-                <p className="mt-1 text-sm text-neutral-500">Entra con tu usuario y la clave nueva. Por seguridad se cerraron tus sesiones abiertas en otros equipos.</p>
+                <h1 className="text-xl font-semibold text-texto-fuerte">Listo, tu clave cambió</h1>
+                <p className="mt-1 text-sm text-texto-tenue">Entra con tu usuario y la clave nueva. Por seguridad se cerraron tus sesiones abiertas en otros equipos.</p>
               </div>
-              <a href="/login" className="block w-full rounded-lg bg-lime-400 py-2.5 text-center text-sm font-semibold text-neutral-950 hover:bg-lime-300">Entrar</a>
+              <a href="/login" className="block w-full rounded-lg bg-marca-solido-apagado py-2.5 text-center text-sm font-semibold text-sobre-marca hover:bg-marca-solido-suave">Entrar</a>
             </div>
           )}
         </div>
 
         {(paso === 'pedir' || paso === 'codigo') && <>
-          <p className="mt-5 text-center text-xs text-neutral-500">
+          <p className="mt-5 text-center text-xs text-texto-tenue">
             ¿No te llega el código o tu cuenta no tiene correo?{' '}
-            <a href={TELEGRAM_SOPORTE} target="_blank" rel="noopener noreferrer" className="font-medium text-sky-700 hover:underline">Escríbenos</a>
+            <a href={TELEGRAM_SOPORTE} target="_blank" rel="noopener noreferrer" className="font-medium text-info-texto hover:underline">Escríbenos</a>
           </p>
-          <p className="mt-2 text-center text-xs"><a href="/login" className="text-neutral-500 hover:text-neutral-800">← Volver a entrar</a></p>
+          <p className="mt-2 text-center text-xs"><a href="/login" className="text-texto-tenue hover:text-texto">← Volver a entrar</a></p>
         </>}
       </div>
     </div>

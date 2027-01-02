@@ -9,7 +9,7 @@ export const metadata = { title: 'Historial de despachos' }
 export default async function DespachosHistorialPage() {
   const session = await getServerSession(authOptions)
   if (session!.user.country !== 'VE') {
-    return <p className="text-sm text-neutral-500">Despachos solo está disponible en Venezuela.</p>
+    return <p className="text-sm text-texto-tenue">Despachos solo está disponible en Venezuela.</p>
   }
   // 12-11 (rapidez): la primera carga viene en el HTML (mismo GET de la API).
   return <DespachosHistorial inicial={await deApi(historial, '/api/despachos/historial?page=1')} />

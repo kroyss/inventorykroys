@@ -29,7 +29,7 @@ export default function FrenosMensajesPanel({ onResumen }: { onResumen?: (t: str
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <p className="text-sm text-neutral-500 max-w-2xl">
+        <p className="text-sm text-texto-tenue max-w-2xl">
           Cuando la IA frena un mensaje, después responde el equipo. <b>Sobró</b> = el equipo mandó prácticamente lo mismo que
           había escrito la IA (ese freno no hacía falta). <b>Cambió</b> = mandó otra cosa. Los textos fijos que van a muchos compradores
           (bienvenida, guía, recordatorios) no cuentan como respuesta. «Solo este» = fue el único motivo de la frenada.
@@ -37,20 +37,20 @@ export default function FrenosMensajesPanel({ onResumen }: { onResumen?: (t: str
         <div className="flex gap-1">
           {[7, 14, 30].map(n => (
             <button key={n} type="button" onClick={() => setDias(n)}
-              className={`px-2.5 py-1 rounded-lg text-xs border ${dias === n ? 'bg-neutral-900 text-white border-neutral-900' : 'border-neutral-200 text-neutral-600 hover:bg-neutral-50'}`}>
+              className={`px-2.5 py-1 rounded-lg text-xs border ${dias === n ? 'bg-principal text-sobre-principal border-principal' : 'border-linea text-texto-suave hover:bg-suave'}`}>
               {n} días
             </button>
           ))}
         </div>
       </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {cargando && !d && <p className="text-sm text-neutral-500">Cargando…</p>}
-      {d && d.errores.length > 0 && <p className="text-sm text-amber-700">No se pudieron leer: {d.errores.join(', ')} (quedó en el log).</p>}
+      {error && <p className="text-sm text-problema-texto-suave">{error}</p>}
+      {cargando && !d && <p className="text-sm text-texto-tenue">Cargando…</p>}
+      {d && d.errores.length > 0 && <p className="text-sm text-atencion-texto">No se pudieron leer: {d.errores.join(', ')} (quedó en el log).</p>}
       {d && (
         <div className={`space-y-3 ${cargando ? 'opacity-60' : ''}`}>
-          <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-linea bg-tarjeta">
             <table className="w-full text-sm">
-              <thead className="bg-neutral-50 text-xs text-neutral-500">
+              <thead className="bg-suave text-xs text-texto-tenue">
                 <tr>
                   <th className="px-3 py-2 text-left font-medium">Freno</th>
                   <th className="px-3 py-2 text-right font-medium">Frenó</th>
@@ -60,24 +60,24 @@ export default function FrenosMensajesPanel({ onResumen }: { onResumen?: (t: str
                   <th className="px-3 py-2 text-right font-medium">Sin respuesta</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-linea-suave">
                 {d.total.motivos.map(m => (
                   <tr key={m.motivo}>
-                    <td className="px-3 py-2 text-neutral-800">{m.motivo}</td>
+                    <td className="px-3 py-2 text-texto">{m.motivo}</td>
                     <td className="px-3 py-2 text-right num">{m.frenadas}</td>
-                    <td className={`px-3 py-2 text-right num ${m.frenadas >= 5 && m.sobro / m.frenadas >= 0.4 ? 'text-amber-700 font-medium' : ''}`}>
-                      {m.sobro} <span className="text-xs text-neutral-500">({pct(m.sobro, m.frenadas)})</span></td>
+                    <td className={`px-3 py-2 text-right num ${m.frenadas >= 5 && m.sobro / m.frenadas >= 0.4 ? 'text-atencion-texto font-medium' : ''}`}>
+                      {m.sobro} <span className="text-xs text-texto-tenue">({pct(m.sobro, m.frenadas)})</span></td>
                     <td className="px-3 py-2 text-right num">{m.unico ? `${m.sobroUnico} de ${m.unico}` : '—'}</td>
                     <td className="px-3 py-2 text-right num">{m.cambio}</td>
-                    <td className="px-3 py-2 text-right num text-neutral-500">{m.sinRespuesta}</td>
+                    <td className="px-3 py-2 text-right num text-texto-tenue">{m.sinRespuesta}</td>
                   </tr>
                 ))}
-                {!d.total.motivos.length && <tr><td colSpan={6} className="px-3 py-4 text-center text-sm text-neutral-500">Sin frenadas en estos días.</td></tr>}
+                {!d.total.motivos.length && <tr><td colSpan={6} className="px-3 py-4 text-center text-sm text-texto-tenue">Sin frenadas en estos días.</td></tr>}
               </tbody>
             </table>
           </div>
           {d.empresas.length > 0 && (
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-texto-tenue">
               Por empresa: {d.empresas.map(e => `${e.nombre} ${e.frenadas} (sobraron ${pct(e.sobro, e.frenadas)})`).join(' · ')}
             </p>
           )}

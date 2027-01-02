@@ -20,7 +20,7 @@ export default async function DespachosPage() {
   const session = await getServerSession(authOptions)
   if (!tieneModulo(session?.user, 'despachos') || !puede(session?.user, 'ver_despachos')) redirect('/dashboard')
   if (session!.user.country !== 'VE') {
-    return <p className="text-sm text-neutral-500">Despachos solo está disponible en Venezuela.</p>
+    return <p className="text-sm text-texto-tenue">Despachos solo está disponible en Venezuela.</p>
   }
   // isAdmin = "Configurar automatizaciones" (lib/permisos.ts)
   const isAdmin = puede(session!.user, 'automatizaciones_config')

@@ -14,7 +14,7 @@ import { INVENTARIO_BASICO } from '@/lib/modoCompleto'
 // donde el primer paso es conectar MercadoLibre (sin eso no funciona nada y los 15 días no arrancan).
 // 19-11 (el dueño): título y lista al día con el anuncio (la IA responde sola, Radar incluido, Inventario como paso
 // opcional); sin «Usuario para entrar» (se arma desde el correo y se entra con usuario o correo).
-const TITULO = <>Automatiza tu tienda de MercadoLibre y <span className="text-lime-400">recupera tu tiempo.</span></>
+const TITULO = <>Automatiza tu tienda de MercadoLibre y <span className="text-sobre-oscuro-marca">recupera tu tiempo.</span></>
 const INCLUYE = [
   { t: 'Preguntas con IA',     d: 'La IA responde sola tus preguntas, a cualquier hora, en todas tus cuentas' },
   { t: 'Mensajes y calificaciones', d: 'Ninguna venta sin atender, calificaciones en bloque' },
@@ -145,93 +145,93 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
     setTimeout(() => window.location.assign(s?.ok ? '/' : '/login'), 4500)
   }
 
-  const aviso = (c: Campo) => errores[c] ? <p id={`${c}-error`} className="mt-1 text-xs text-red-600">{errores[c]}</p> : null
+  const aviso = (c: Campo) => errores[c] ? <p id={`${c}-error`} className="mt-1 text-xs text-problema-texto-suave">{errores[c]}</p> : null
   const marca_ = (c: Campo) => ({ 'aria-invalid': !!errores[c] || undefined, 'aria-describedby': errores[c] ? `${c}-error` : undefined })
   const borrar = (n: string) => { if (n in errores) setErrores(prev => { const resto = { ...prev }; delete resto[n as Campo]; return resto }) }
   // 09-12: 16 px en el celular (con menos, iPhone y el navegador de Instagram hacen zoom al tocar la caja); 14 px en la computadora.
-  const campo = 'w-full border border-neutral-300 rounded-lg px-3 py-2 lg:py-2.5 text-base lg:text-sm bg-white focus:outline-none focus:border-lime-600 focus:ring-2 focus:ring-lime-400/50 aria-[invalid=true]:border-red-400'
-  const etiqueta = 'block text-sm font-medium text-neutral-700 mb-1'
+  const campo = 'w-full border border-linea-control rounded-lg px-3 py-2 lg:py-2.5 text-base lg:text-sm bg-tarjeta focus:outline-none focus:border-marca-solido focus:ring-2 focus:ring-marca-linea-fuerte/50 aria-[invalid=true]:border-problema-linea-fuerte'
+  const etiqueta = 'block text-sm font-medium text-texto-medio mb-1'
 
   return (
-    <div className="min-h-screen grid grid-rows-[auto_1fr] lg:grid-rows-1 lg:grid-cols-[1.1fr_1fr] bg-white">
+    <div className="min-h-screen grid grid-rows-[auto_1fr] lg:grid-rows-1 lg:grid-cols-[1.1fr_1fr] bg-tarjeta">
 
       {/* Panel de marca */}
-      <aside className="relative overflow-hidden bg-neutral-950 text-white px-14 py-12 hidden lg:flex flex-col">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 w-[34rem] h-[34rem] rounded-full border border-lime-400/15" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 w-[24rem] h-[24rem] rounded-full border border-lime-400/20" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 w-[14rem] h-[14rem] rounded-full bg-lime-400/10 blur-2xl" />
+      <aside className="relative overflow-hidden bg-oscuro-intenso text-sobre-oscuro px-14 py-12 hidden lg:flex flex-col">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 w-[34rem] h-[34rem] rounded-full border border-sobre-oscuro-marca/15" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 w-[24rem] h-[24rem] rounded-full border border-sobre-oscuro-marca/20" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 w-[14rem] h-[14rem] rounded-full bg-sobre-oscuro-marca/10 blur-2xl" />
 
         <div className="relative flex flex-col flex-1 justify-center max-w-md">
-          <p className="inline-flex w-fit rounded-full bg-lime-400 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-950">15 días gratis</p>
+          <p className="inline-flex w-fit rounded-full bg-sobre-oscuro-marca px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-oscuro-intenso">15 días gratis</p>
           <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight">{TITULO}</h1>
-          <p className="text-neutral-400 mt-3 text-sm leading-relaxed">Sin tarjeta ni pago por adelantado. Incluye {CREDITOS_PRUEBA} créditos de IA para probar. {marca.lema}</p>
+          <p className="text-sobre-oscuro-tenue mt-3 text-sm leading-relaxed">Sin tarjeta ni pago por adelantado. Incluye {CREDITOS_PRUEBA} créditos de IA para probar. {marca.lema}</p>
           <ul className="mt-8 space-y-4">
             {INCLUYE.map(p => (
               <li key={p.t} className="flex gap-3">
-                <span className="mt-1.5 w-2 h-2 rounded-full bg-lime-400 shadow-[0_0_10px_2px_rgba(163,230,53,0.5)] shrink-0" />
+                <span className="mt-1.5 w-2 h-2 rounded-full bg-sobre-oscuro-marca shadow-[0_0_10px_2px_rgba(163,230,53,0.5)] shrink-0" />
                 <span>
                   <span className="block text-sm font-semibold">{p.t}</span>
-                  <span className="block text-sm text-neutral-400">{p.d}</span>
+                  <span className="block text-sm text-sobre-oscuro-tenue">{p.d}</span>
                 </span>
               </li>
             ))}
           </ul>
           <ul className="mt-4 space-y-4">
             <li className="flex gap-3">
-              <span className="mt-1.5 w-2 h-2 rounded-full bg-lime-400 shadow-[0_0_10px_2px_rgba(163,230,53,0.5)] shrink-0" />
+              <span className="mt-1.5 w-2 h-2 rounded-full bg-sobre-oscuro-marca shadow-[0_0_10px_2px_rgba(163,230,53,0.5)] shrink-0" />
               <span>
                 <span className="block text-sm font-semibold">Inventario Básico</span>
-                <span className="block text-sm text-neutral-400">{BASICO_DETALLE}</span>
+                <span className="block text-sm text-sobre-oscuro-tenue">{BASICO_DETALLE}</span>
               </span>
             </li>
           </ul>
-          <p className="mt-4 flex gap-3 text-sm text-neutral-500">
-            <span className="mt-1.5 w-2 h-2 rounded-full border border-neutral-500 shrink-0" aria-hidden="true" />
-            <span><span className="font-semibold text-neutral-300">Cuando quieras: Inventario Completo</span> · stock, compras y la
+          <p className="mt-4 flex gap-3 text-sm text-sobre-oscuro-apagado">
+            <span className="mt-1.5 w-2 h-2 rounded-full border border-sobre-oscuro-apagado shrink-0" aria-hidden="true" />
+            <span><span className="font-semibold text-sobre-oscuro-suave">Cuando quieras: Inventario Completo</span> · stock, compras y la
               ganancia de cada venta.</span>
           </p>
           <SelloMeta oscuro className="mt-8" />
-          <ol className="mt-9 space-y-2 border-t border-white/10 pt-6">
+          <ol className="mt-9 space-y-2 border-t border-sobre-oscuro/10 pt-6">
             {PASOS.map((p, i) => (
-              <li key={p} className="flex gap-3 text-sm text-neutral-300">
-                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-lime-400/60 text-[11px] font-semibold text-lime-400">{i + 1}</span>{p}
+              <li key={p} className="flex gap-3 text-sm text-sobre-oscuro-suave">
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-sobre-oscuro-marca/60 text-[11px] font-semibold text-sobre-oscuro-marca">{i + 1}</span>{p}
               </li>
             ))}
           </ol>
         </div>
 
-        <p className="relative text-xs text-neutral-500">
+        <p className="relative text-xs text-sobre-oscuro-apagado">
           © {new Date().getFullYear()} El Comerciante Digital · Todos los derechos reservados
         </p>
       </aside>
 
       {/* Celular: franja negra con lo esencial */}
-      <header className="lg:hidden relative overflow-hidden bg-neutral-950 text-white px-5 py-4">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 w-48 h-48 rounded-full border border-lime-400/20" />
-        <p className="relative text-[11px] uppercase tracking-[0.18em] text-lime-400">15 días gratis</p>
+      <header className="lg:hidden relative overflow-hidden bg-oscuro-intenso text-sobre-oscuro px-5 py-4">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 w-48 h-48 rounded-full border border-sobre-oscuro-marca/20" />
+        <p className="relative text-[11px] uppercase tracking-[0.18em] text-sobre-oscuro-marca">15 días gratis</p>
         <p className="relative mt-1 text-lg min-[400px]:text-xl font-semibold leading-snug tracking-tight">{TITULO}</p>
-        <ul className="relative mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-neutral-200">
-          {EN_CELULAR.map(t => <li key={t} className="flex items-center gap-1"><span className="text-lime-400" aria-hidden="true">✓</span>{t}</li>)}
+        <ul className="relative mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-sobre-oscuro-medio">
+          {EN_CELULAR.map(t => <li key={t} className="flex items-center gap-1"><span className="text-sobre-oscuro-marca" aria-hidden="true">✓</span>{t}</li>)}
         </ul>
       </header>
 
       {/* Formulario */}
       {/* 09-12: en el celular arriba (no centrado) y más apretado, para que el botón se vea sin bajar (iPhone y Android). */}
-      <main className="flex flex-col items-center justify-start lg:justify-center px-5 pt-5 pb-8 lg:px-6 lg:py-10 bg-neutral-50 lg:bg-white">
+      <main className="flex flex-col items-center justify-start lg:justify-center px-5 pt-5 pb-8 lg:px-6 lg:py-10 bg-suave lg:bg-tarjeta">
         <div className="w-full max-w-sm">
           {creada ? (
-            <div role="status" className="rounded-2xl border border-lime-300 bg-lime-50 p-6">
-              <p className="text-2xl font-semibold text-neutral-900 tracking-tight">¡Tu cuenta está lista!</p>
-              <p className="mt-3 text-sm text-neutral-700">Para entrar usa tu correo <b className="break-all">{creada.correo}</b>
+            <div role="status" className="rounded-2xl border border-marca-linea-media bg-marca-fondo p-6">
+              <p className="text-2xl font-semibold text-texto-fuerte tracking-tight">¡Tu cuenta está lista!</p>
+              <p className="mt-3 text-sm text-texto-medio">Para entrar usa tu correo <b className="break-all">{creada.correo}</b>
                 {creada.usuario && <> o tu usuario <b>{creada.usuario}</b></>}, con la contraseña que elegiste.</p>
-              <p className="mt-4 flex items-center gap-2 text-sm text-neutral-500">
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-lime-600 border-t-transparent" aria-hidden="true" />
+              <p className="mt-4 flex items-center gap-2 text-sm text-texto-tenue">
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-marca-solido border-t-transparent" aria-hidden="true" />
                 Entrando a tu cuenta…
               </p>
             </div>
           ) : <>
-          <h2 className="text-xl lg:text-2xl font-semibold text-neutral-900 tracking-tight">Crea tu cuenta</h2>
-          <p className="text-sm text-neutral-500 mt-0.5 mb-4 lg:mt-1 lg:mb-6">MercadoLibre Venezuela · prueba de 15 días.</p>
+          <h2 className="text-xl lg:text-2xl font-semibold text-texto-fuerte tracking-tight">Crea tu cuenta</h2>
+          <p className="text-sm text-texto-tenue mt-0.5 mb-4 lg:mt-1 lg:mb-6">MercadoLibre Venezuela · prueba de 15 días.</p>
 
           <form onSubmit={enviar} noValidate onInput={e => { const n = (e.target as HTMLInputElement).name; borrar(n); if (n === 'telegram') borrar('whatsapp') }} onFocusCapture={e => tocoCampo((e.target as unknown as HTMLInputElement).name ?? "")} className="space-y-3 lg:space-y-3.5">
             <div className="grid grid-cols-2 gap-3">
@@ -253,7 +253,7 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
                   <input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" placeholder="0414 1234567" maxLength={20} autoComplete="tel"
                     className={campo} {...marca_('whatsapp')} />
                 </div>
-                <span className="pb-2.5 lg:pb-3 text-sm font-medium text-neutral-400" aria-hidden="true">o</span>
+                <span className="pb-2.5 lg:pb-3 text-sm font-medium text-texto-apagado" aria-hidden="true">o</span>
                 <div>
                   <label htmlFor="telegram" className={etiqueta}>Telegram</label>
                   <input id="telegram" name="telegram" placeholder="@usuario" maxLength={40} autoCapitalize="none" autoCorrect="off"
@@ -262,7 +262,7 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
               </div>
               {errores.whatsapp || errores.telegram
                 ? <>{aviso('whatsapp')}{aviso('telegram')}</>
-                : <p className="mt-1 text-xs text-neutral-400">Uno de los dos, o ambos.</p>}
+                : <p className="mt-1 text-xs text-texto-apagado">Uno de los dos, o ambos.</p>}
             </div>
             <div>
               <label htmlFor="correo" className={etiqueta}>Correo</label>
@@ -276,7 +276,7 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
                   autoComplete="new-password" placeholder="Mínimo 8 caracteres" className={`${campo} pr-11`} {...marca_('clave')} />
                 <button type="button" onClick={() => setVerClave(v => !v)}
                   aria-label={verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'} title={verClave ? 'Ocultar' : 'Mostrar'}
-                  className="absolute inset-y-0 right-0 px-3 flex items-center text-neutral-400 hover:text-neutral-700">
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-texto-apagado hover:text-texto-medio">
                   <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8}
                     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
@@ -290,46 +290,46 @@ export default function RegistroForm({ marca }: { marca: Marca }) {
             <input name="sitio" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
             {error && (
-              <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>
+              <p role="alert" className="text-sm text-problema-texto-suave bg-problema-fondo border border-problema-linea rounded-lg px-3 py-2">{error}</p>
             )}
 
             <button type="submit" disabled={loading}
-              className="w-full bg-lime-400 text-neutral-950 py-3 lg:py-2.5 rounded-lg text-base lg:text-sm font-semibold hover:bg-lime-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+              className="w-full bg-marca-solido-apagado text-sobre-marca py-3 lg:py-2.5 rounded-lg text-base lg:text-sm font-semibold hover:bg-marca-solido-suave transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
               {loading ? 'Creando tu cuenta…' : 'Empezar mi prueba gratis'}
             </button>
-            <p className="lg:hidden text-center text-xs text-neutral-500">Sin tarjeta · {CREDITOS_PRUEBA} créditos de IA para probar · los 15 días corren desde que te registras.</p>
+            <p className="lg:hidden text-center text-xs text-texto-tenue">Sin tarjeta · {CREDITOS_PRUEBA} créditos de IA para probar · los 15 días corren desde que te registras.</p>
             <div className="text-center lg:hidden"><SelloMeta /></div>
             <LineaLegal accion="Al crear tu cuenta" className="text-center" />
           </form>
 
           {/* 09-12 (el dueño): en el celular no se veía qué incluye (la lista es del panel de la computadora). Debajo del
               botón y cerrado, para que el formulario siga arriba. */}
-          <details className="lg:hidden mt-5 rounded-xl border border-neutral-200 bg-white group">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-neutral-800 [&::-webkit-details-marker]:hidden">
+          <details className="lg:hidden mt-5 rounded-xl border border-linea bg-tarjeta group">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-texto [&::-webkit-details-marker]:hidden">
               Ver todo lo que incluye
-              <svg viewBox="0 0 24 24" className="w-4 h-4 text-neutral-400 transition-transform group-open:rotate-180" fill="none" stroke="currentColor"
+              <svg viewBox="0 0 24 24" className="w-4 h-4 text-texto-apagado transition-transform group-open:rotate-180" fill="none" stroke="currentColor"
                 strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
-            <ul className="space-y-3 border-t border-neutral-100 px-4 py-3">
+            <ul className="space-y-3 border-t border-linea-suave px-4 py-3">
               {[...INCLUYE, { t: 'Inventario Básico', d: BASICO_DETALLE }].map(p => (
                 <li key={p.t} className="flex gap-2.5">
-                  <span className="mt-0.5 text-lime-600" aria-hidden="true">✓</span>
-                  <span><span className="block text-sm font-semibold text-neutral-900">{p.t}</span>
-                    <span className="block text-sm text-neutral-500">{p.d}</span></span>
+                  <span className="mt-0.5 text-marca-texto-suave" aria-hidden="true">✓</span>
+                  <span><span className="block text-sm font-semibold text-texto-fuerte">{p.t}</span>
+                    <span className="block text-sm text-texto-tenue">{p.d}</span></span>
                 </li>
               ))}
-              <li className="flex gap-2.5 text-sm text-neutral-500">
-                <span className="mt-0.5 text-neutral-300" aria-hidden="true">○</span>
-                <span><span className="font-semibold text-neutral-700">Cuando quieras: Inventario Completo</span> · stock, compras y la ganancia de cada venta.</span>
+              <li className="flex gap-2.5 text-sm text-texto-tenue">
+                <span className="mt-0.5 text-texto-minimo" aria-hidden="true">○</span>
+                <span><span className="font-semibold text-texto-medio">Cuando quieras: Inventario Completo</span> · stock, compras y la ganancia de cada venta.</span>
               </li>
             </ul>
           </details>
 
-          <p className="text-sm text-neutral-500 mt-6">Al terminar la prueba eliges tu plan, con créditos de IA cada mes · <a href="/precios" className="font-medium text-lime-700 underline underline-offset-2">Ver planes</a></p>
-          <p className="text-sm text-neutral-500 mt-2">¿Ya tienes cuenta? <a href="/login" className="font-medium text-lime-700 underline underline-offset-2">Entrar</a></p>
-          <p className="text-xs text-neutral-400 mt-2">¿Dudas? <a href={TELEGRAM_SOPORTE} target="_blank" rel="noopener noreferrer" className="underline">Escríbenos por Telegram</a>.</p>
+          <p className="text-sm text-texto-tenue mt-6">Al terminar la prueba eliges tu plan, con créditos de IA cada mes · <a href="/precios" className="font-medium text-marca-texto underline underline-offset-2">Ver planes</a></p>
+          <p className="text-sm text-texto-tenue mt-2">¿Ya tienes cuenta? <a href="/login" className="font-medium text-marca-texto underline underline-offset-2">Entrar</a></p>
+          <p className="text-xs text-texto-apagado mt-2">¿Dudas? <a href={TELEGRAM_SOPORTE} target="_blank" rel="noopener noreferrer" className="underline">Escríbenos por Telegram</a>.</p>
           </>}
-          <p className="lg:hidden text-xs text-neutral-400 mt-10 text-center">
+          <p className="lg:hidden text-xs text-texto-apagado mt-10 text-center">
             © {new Date().getFullYear()} El Comerciante Digital · Todos los derechos reservados
           </p>
         </div>

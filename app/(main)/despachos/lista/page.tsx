@@ -11,7 +11,7 @@ export const metadata = { title: 'Pasar lista' }
 export default async function DespachosListaPage({ searchParams }: { searchParams: Promise<{ jornada?: string }> }) {
   const session = await getServerSession(authOptions)
   if (session!.user.country !== 'VE') {
-    return <p className="text-sm text-neutral-500">Despachos solo está disponible en Venezuela.</p>
+    return <p className="text-sm text-texto-tenue">Despachos solo está disponible en Venezuela.</p>
   }
   const { jornada } = await searchParams
   const id = jornada && /^\d{1,9}$/.test(jornada) ? jornada : null

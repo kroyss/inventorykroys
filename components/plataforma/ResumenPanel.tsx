@@ -60,7 +60,7 @@ export default function ResumenPanel({ onIr, inicial = null }: { onIr: (v: Vista
     return () => { vivo = false; clearInterval(t) }
   }, [inicial])
 
-  if (!datos) return <p className="text-sm text-neutral-400 py-8 text-center">Cargando…</p>
+  if (!datos) return <p className="text-sm text-texto-apagado py-8 text-center">Cargando…</p>
 
   const hoy = hoyCaracas()
 
@@ -110,17 +110,17 @@ export default function ResumenPanel({ onIr, inicial = null }: { onIr: (v: Vista
       <VisitasRegistro inicial={inicial?.visitas ?? null} />
 
       {/* Requiere atención */}
-      <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
-        <h2 className="px-4 py-3 border-b border-neutral-100 text-sm font-semibold text-neutral-900">Requiere atención</h2>
+      <section className="bg-tarjeta rounded-xl border border-linea shadow-sm">
+        <h2 className="px-4 py-3 border-b border-linea-suave text-sm font-semibold text-texto-fuerte">Requiere atención</h2>
         {avisos.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-green-700 text-center"><Icono n="check" className="mr-1 h-3.5 w-3.5" />Todo al día</p>
+          <p className="px-4 py-6 text-sm text-listo-texto text-center"><Icono n="check" className="mr-1 h-3.5 w-3.5" />Todo al día</p>
         ) : (
-          <ul className="divide-y divide-neutral-100">
+          <ul className="divide-y divide-linea-suave">
             {avisos.map((a, i) => (
               <li key={i} className="px-4 py-2.5 flex items-center gap-3 text-sm">
-                <span className={`w-2 h-2 rounded-full shrink-0 ${a.nivel === 2 ? 'bg-red-500' : 'bg-amber-400'}`} />
-                <span className="flex-1 text-neutral-700">{a.texto}</span>
-                <button onClick={() => onIr(a.ir)} className="text-xs text-sky-700 hover:underline whitespace-nowrap">{a.boton} →</button>
+                <span className={`w-2 h-2 rounded-full shrink-0 ${a.nivel === 2 ? 'bg-problema-vivo' : 'bg-atencion-solido-apagado'}`} />
+                <span className="flex-1 text-texto-medio">{a.texto}</span>
+                <button onClick={() => onIr(a.ir)} className="text-xs text-info-texto hover:underline whitespace-nowrap">{a.boton} →</button>
               </li>
             ))}
           </ul>
@@ -128,30 +128,30 @@ export default function ResumenPanel({ onIr, inicial = null }: { onIr: (v: Vista
       </section>
 
       {/* Los más activos de la semana (17-10): el detalle completo, en Clientes. */}
-      <section className="bg-white rounded-xl border border-neutral-200 shadow-sm">
-        <div className="px-4 py-3 border-b border-neutral-100 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-sm font-semibold text-neutral-900">Los más activos de la semana</h2>
-          <button onClick={() => onIr('clientes')} className="text-xs text-sky-700 hover:underline">Ver todos en Clientes →</button>
+      <section className="bg-tarjeta rounded-xl border border-linea shadow-sm">
+        <div className="px-4 py-3 border-b border-linea-suave flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-sm font-semibold text-texto-fuerte">Los más activos de la semana</h2>
+          <button onClick={() => onIr('clientes')} className="text-xs text-info-texto hover:underline">Ver todos en Clientes →</button>
         </div>
         {(() => {
           const top = [...datos.uso].filter(u => usos7(u) > 0).sort((a, b) => usos7(b) - usos7(a)).slice(0, 5)
-          if (!top.length) return <p className="px-4 py-6 text-sm text-neutral-400 text-center">Nadie usó las herramientas en los últimos 7 días.</p>
+          if (!top.length) return <p className="px-4 py-6 text-sm text-texto-apagado text-center">Nadie usó las herramientas en los últimos 7 días.</p>
           const max = usos7(top[0])
           return (
-            <ol className="divide-y divide-neutral-100">
+            <ol className="divide-y divide-linea-suave">
               {top.map((u, i) => (
                 <li key={u.id} className="px-4 py-2.5 grid gap-1.5 sm:grid-cols-[1.5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.6fr)] sm:items-center text-sm">
-                  <span className="text-neutral-400 tabular-nums">{i + 1}</span>
+                  <span className="text-texto-apagado tabular-nums">{i + 1}</span>
                   <span className="min-w-0 flex items-center gap-2">
-                    {u.en_linea && <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" title="En línea ahora" />}
-                    <span className="font-medium text-neutral-900 truncate">{u.nombre}</span>
-                    {u.fundador && <span className="text-[10px] px-1.5 py-0.5 rounded bg-lime-100 text-lime-800">Fundador</span>}
+                    {u.en_linea && <span className="w-2 h-2 rounded-full bg-listo-vivo shrink-0" title="En línea ahora" />}
+                    <span className="font-medium text-texto-fuerte truncate">{u.nombre}</span>
+                    {u.fundador && <span className="text-[10px] px-1.5 py-0.5 rounded bg-marca-fondo-fuerte text-marca-texto-medio">Fundador</span>}
                   </span>
                   <span className="flex items-center gap-2">
-                    <span className="h-1.5 flex-1 rounded-full bg-neutral-100 overflow-hidden"><span className="block h-full bg-lime-500" style={{ width: `${Math.round(usos7(u) / max * 100)}%` }} /></span>
+                    <span className="h-1.5 flex-1 rounded-full bg-relleno overflow-hidden"><span className="block h-full bg-marca-vivo" style={{ width: `${Math.round(usos7(u) / max * 100)}%` }} /></span>
                     <b className="tabular-nums text-xs">{usos7(u)}</b>
                   </span>
-                  <span className="text-[11px] text-neutral-500">
+                  <span className="text-[11px] text-texto-tenue">
                     {[u.preguntas_7d && `${u.preguntas_7d} preguntas`, u.mensajes_7d && `${u.mensajes_7d} mensajes`,
                       u.etiquetas_7d && `${u.etiquetas_7d} etiquetas`, u.reportadas_7d && `${u.reportadas_7d} guías reportadas`,
                       u.calificadas_7d && `${u.calificadas_7d} calificaciones`, u.stock_7d && `${u.stock_7d} stock`].filter(Boolean).join(' · ')}
@@ -169,12 +169,12 @@ export default function ResumenPanel({ onIr, inicial = null }: { onIr: (v: Vista
 
 function Numero({ titulo, valor, detalle, vivo }: { titulo: string; valor: number; detalle: string; vivo?: boolean }) {
   return (
-    <div className="bg-white rounded-xl border border-neutral-200 shadow-sm px-4 py-3">
-      <div className="text-xs text-neutral-500 flex items-center gap-1.5">
-        {vivo && <span className="w-2 h-2 rounded-full bg-green-500" />}{titulo}
+    <div className="bg-tarjeta rounded-xl border border-linea shadow-sm px-4 py-3">
+      <div className="text-xs text-texto-tenue flex items-center gap-1.5">
+        {vivo && <span className="w-2 h-2 rounded-full bg-listo-vivo" />}{titulo}
       </div>
-      <div className="text-2xl font-semibold text-neutral-900 num">{valor}</div>
-      <div className="text-xs text-neutral-400 truncate">{detalle}</div>
+      <div className="text-2xl font-semibold text-texto-fuerte num">{valor}</div>
+      <div className="text-xs text-texto-apagado truncate">{detalle}</div>
     </div>
   )
 }
@@ -206,17 +206,17 @@ export function VisitasRegistro({ inicial = null }: { inicial?: unknown }) {
   if (!v) return null
   const col = (t: string, vis: number, per: number, cue: number) => (
     <div>
-      <div className="text-xs text-neutral-500">{t}</div>
-      <div className="text-xl font-semibold text-neutral-900 num">{per} <span className="text-sm font-normal text-neutral-500">personas</span></div>
-      <div className="text-xs text-neutral-500 num">{vis} visitas · <b className="text-emerald-700">{cue} cuenta{cue === 1 ? '' : 's'} creada{cue === 1 ? '' : 's'}</b>{per ? ` (${Math.round(cue / per * 100)}%)` : ''}</div>
+      <div className="text-xs text-texto-tenue">{t}</div>
+      <div className="text-xl font-semibold text-texto-fuerte num">{per} <span className="text-sm font-normal text-texto-tenue">personas</span></div>
+      <div className="text-xs text-texto-tenue num">{vis} visitas · <b className="text-bien-texto">{cue} cuenta{cue === 1 ? '' : 's'} creada{cue === 1 ? '' : 's'}</b>{per ? ` (${Math.round(cue / per * 100)}%)` : ''}</div>
     </div>
   )
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm px-4 py-3">
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold text-neutral-900">Visitas a /registro</h2>
+        <h2 className="text-sm font-semibold text-texto-fuerte">Visitas a /registro</h2>
         {v.origenes.length > 0 && (
-          <span className="text-xs text-neutral-500">7 días: {v.origenes.map(o => `${o.origen} ${o.personas}`).join(' · ')}</span>
+          <span className="text-xs text-texto-tenue">7 días: {v.origenes.map(o => `${o.origen} ${o.personas}`).join(' · ')}</span>
         )}
       </div>
       <div className="mt-2 grid grid-cols-3 gap-3">
@@ -225,7 +225,7 @@ export function VisitasRegistro({ inicial = null }: { inicial?: unknown }) {
         {col('Desde que se cuenta', v.visitas_total, v.personas_total, v.cuentas_total)}
       </div>
       {!!v.robots_7d && (
-        <p className="mt-2 text-[11px] text-neutral-400" title="Llegan varios en el mismo segundo, cada uno con otra conexión, llenan todo y se van a los 30 s: son los robots que revisan los anuncios">
+        <p className="mt-2 text-[11px] text-texto-apagado" title="Llegan varios en el mismo segundo, cada uno con otra conexión, llenan todo y se van a los 30 s: son los robots que revisan los anuncios">
           {v.robots_7d} robot{v.robots_7d === 1 ? '' : 's'} en 7 días (revisores de anuncios), fuera de estas cuentas.
         </p>
       )}
@@ -238,15 +238,15 @@ export function VisitasRegistro({ inicial = null }: { inicial?: unknown }) {
  *  se registran; cuánto se quedan los que se van y en qué campo se van más. Anuncio = utm_source · utm_campaign. */
 function EmbudoTabla({ filas }: { filas: Embudo[] }) {
   return (
-    <div className="mt-3 border-t border-neutral-100 pt-3">
+    <div className="mt-3 border-t border-linea-suave pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-xs font-semibold text-neutral-700">Qué hacen al llegar · 7 días por anuncio</h3>
-        <span className="text-[11px] text-neutral-400">Formulario y salida se miden desde el 23-11</span>
+        <h3 className="text-xs font-semibold text-texto-medio">Qué hacen al llegar · 7 días por anuncio</h3>
+        <span className="text-[11px] text-texto-apagado">Formulario y salida se miden desde el 23-11</span>
       </div>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full min-w-[560px] text-xs num">
           <thead>
-            <tr className="text-left text-neutral-500">
+            <tr className="text-left text-texto-tenue">
               <th className="py-1 pr-2 font-medium">Anuncio</th>
               <th className="py-1 px-2 font-medium text-right">Llegaron</th>
               <th className="py-1 px-2 font-medium text-right" title="Tocaron algún campo del formulario">Tocaron el formulario</th>
@@ -258,16 +258,16 @@ function EmbudoTabla({ filas }: { filas: Embudo[] }) {
           </thead>
           <tbody>
             {filas.map(f => (
-              <tr key={`${f.origen}|${f.campana ?? ''}`} className="border-t border-neutral-100">
-                <td className="py-1.5 pr-2 text-neutral-800">
-                  {f.origen}{f.campana && <span className="block text-[11px] text-neutral-400">{f.campana}</span>}
+              <tr key={`${f.origen}|${f.campana ?? ''}`} className="border-t border-linea-suave">
+                <td className="py-1.5 pr-2 text-texto">
+                  {f.origen}{f.campana && <span className="block text-[11px] text-texto-apagado">{f.campana}</span>}
                 </td>
-                <td className="py-1.5 px-2 text-right text-neutral-800">{f.personas}</td>
-                <td className="py-1.5 px-2 text-right text-neutral-700">{f.empezaron} <span className="text-neutral-400">({pct(f.empezaron, f.personas)})</span></td>
-                <td className={`py-1.5 px-2 text-right ${f.con_error ? 'text-red-600' : 'text-neutral-400'}`}>{f.con_error}</td>
-                <td className="py-1.5 px-2 text-right font-semibold text-emerald-700">{f.registros} <span className="font-normal text-neutral-400">({pct(f.registros, f.personas)})</span></td>
-                <td className="py-1.5 px-2 text-right text-neutral-700">{tiempo(f.seg_mediana)}</td>
-                <td className="py-1.5 pl-2 text-neutral-700">{f.campo_abandono ? CAMPO[f.campo_abandono] ?? f.campo_abandono : '—'}</td>
+                <td className="py-1.5 px-2 text-right text-texto">{f.personas}</td>
+                <td className="py-1.5 px-2 text-right text-texto-medio">{f.empezaron} <span className="text-texto-apagado">({pct(f.empezaron, f.personas)})</span></td>
+                <td className={`py-1.5 px-2 text-right ${f.con_error ? 'text-problema-texto-suave' : 'text-texto-apagado'}`}>{f.con_error}</td>
+                <td className="py-1.5 px-2 text-right font-semibold text-bien-texto">{f.registros} <span className="font-normal text-texto-apagado">({pct(f.registros, f.personas)})</span></td>
+                <td className="py-1.5 px-2 text-right text-texto-medio">{tiempo(f.seg_mediana)}</td>
+                <td className="py-1.5 pl-2 text-texto-medio">{f.campo_abandono ? CAMPO[f.campo_abandono] ?? f.campo_abandono : '—'}</td>
               </tr>
             ))}
           </tbody>

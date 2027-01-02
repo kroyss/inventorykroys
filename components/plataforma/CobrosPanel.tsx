@@ -37,14 +37,14 @@ const TIPO: Record<string, string> = { plan: 'Plan', radar_pro: 'Radar PRO apart
 /** Qué contrató: cada línea con su monto, el total y las fechas que cubre; abajo lo que tiene vigente la cuenta. */
 function Desglose({ k }: { k: Pendiente }) {
   return (
-    <div className="rounded-lg bg-neutral-50 border border-neutral-100 px-2.5 py-1.5 text-xs space-y-0.5">
-      <p className="font-semibold text-neutral-800">{TIPO[k.tipo] ?? k.tipo}{k.tipo !== 'radar_pro' && k.tipo !== 'recarga' ? ` · ${PLAN[k.plan] ?? k.plan} · ${k.ciclo}` : ''}
-        {k.desde && k.hasta ? <span className="font-normal text-neutral-600"> · cubre del {ddmm(k.desde)} al {ddmm(k.hasta)}</span> : null}</p>
+    <div className="rounded-lg bg-suave border border-linea-suave px-2.5 py-1.5 text-xs space-y-0.5">
+      <p className="font-semibold text-texto">{TIPO[k.tipo] ?? k.tipo}{k.tipo !== 'radar_pro' && k.tipo !== 'recarga' ? ` · ${PLAN[k.plan] ?? k.plan} · ${k.ciclo}` : ''}
+        {k.desde && k.hasta ? <span className="font-normal text-texto-suave"> · cubre del {ddmm(k.desde)} al {ddmm(k.hasta)}</span> : null}</p>
       {k.lineas.map((l, i) => (
-        <p key={i} className="flex justify-between gap-3 text-neutral-700"><span>{l.texto}</span><span className="num whitespace-nowrap">{l.usd < 0 ? '−' : ''}{usd(Math.abs(l.usd))}</span></p>
+        <p key={i} className="flex justify-between gap-3 text-texto-medio"><span>{l.texto}</span><span className="num whitespace-nowrap">{l.usd < 0 ? '−' : ''}{usd(Math.abs(l.usd))}</span></p>
       ))}
-      <p className="flex justify-between gap-3 border-t border-neutral-200 pt-0.5 font-semibold"><span>Total</span><span className="num">{usd(k.monto_usd)}</span></p>
-      <p className="text-neutral-500">Vigente hoy: {k.org_estado}{k.vence ? ` hasta ${ddmm(k.vence)}` : ''} · Radar PRO {k.radar_pro_hasta ? `hasta ${ddmm(k.radar_pro_hasta)}` : 'no'}</p>
+      <p className="flex justify-between gap-3 border-t border-linea pt-0.5 font-semibold"><span>Total</span><span className="num">{usd(k.monto_usd)}</span></p>
+      <p className="text-texto-tenue">Vigente hoy: {k.org_estado}{k.vence ? ` hasta ${ddmm(k.vence)}` : ''} · Radar PRO {k.radar_pro_hasta ? `hasta ${ddmm(k.radar_pro_hasta)}` : 'no'}</p>
     </div>
   )
 }
@@ -92,47 +92,47 @@ export default function CobrosPanel({ inicial = null, onCambio, onAbrir, modo, c
     setEditarDatos(null); setAviso('Datos de cobro guardados: los clientes ya los ven así.'); cargar()
   }
 
-  if (!d) return <p className="text-sm text-neutral-500">Cargando…</p>
-  const campo = 'w-full border border-neutral-300 rounded px-2 py-1 text-sm'
+  if (!d) return <p className="text-sm text-texto-tenue">Cargando…</p>
+  const campo = 'w-full border border-linea-control rounded px-2 py-1 text-sm'
 
   return (
     <div className={modo === 'pendientes' ? 'space-y-3' : 'space-y-4'}>
-      {aviso && <p className="text-sm bg-lime-50 border border-lime-200 text-lime-900 rounded px-3 py-2">{aviso}</p>}
-      {error && <p className="text-sm bg-red-50 border border-red-200 text-red-800 rounded px-3 py-2">{error}</p>}
+      {aviso && <p className="text-sm bg-marca-fondo border border-marca-linea text-marca-texto-fuerte rounded px-3 py-2">{aviso}</p>}
+      {error && <p className="text-sm bg-problema-fondo border border-problema-linea text-problema-texto-medio rounded px-3 py-2">{error}</p>}
 
       {modo === 'pendientes' && <section className="space-y-2">
-        {!d.pendientes.length && !compacto && <p className="rounded-xl border border-dashed border-neutral-200 py-10 text-center text-sm text-neutral-400">No hay pagos por revisar. Cuando un cliente reporte uno te llega un Telegram.</p>}
+        {!d.pendientes.length && !compacto && <p className="rounded-xl border border-dashed border-linea py-10 text-center text-sm text-texto-apagado">No hay pagos por revisar. Cuando un cliente reporte uno te llega un Telegram.</p>}
         {d.pendientes.map(k => (
-          <div key={k.id} className={`rounded-xl border border-amber-200 bg-white p-3 flex flex-col gap-3 ${compacto ? '' : 'sm:flex-row'}`}>
+          <div key={k.id} className={`rounded-xl border border-atencion-linea bg-tarjeta p-3 flex flex-col gap-3 ${compacto ? '' : 'sm:flex-row'}`}>
             {k.tiene_comprobante && (
               <a href={`/api/mi-plan/comprobante/${k.id}`} target="_blank" rel="noopener noreferrer" className="shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/mi-plan/comprobante/${k.id}`} alt="Captura del pago" className={`${compacto ? 'h-24 w-24' : 'h-32 w-32'} object-cover rounded border border-neutral-200 bg-neutral-50`}
-                  onError={e => { (e.currentTarget as HTMLImageElement).replaceWith(Object.assign(document.createElement('span'), { textContent: 'Ver PDF', className: 'text-sm text-sky-700' })) }} />
+                <img src={`/api/mi-plan/comprobante/${k.id}`} alt="Captura del pago" className={`${compacto ? 'h-24 w-24' : 'h-32 w-32'} object-cover rounded border border-linea bg-suave`}
+                  onError={e => { (e.currentTarget as HTMLImageElement).replaceWith(Object.assign(document.createElement('span'), { textContent: 'Ver PDF', className: 'text-sm text-info-texto' })) }} />
               </a>
             )}
             <div className="flex-1 min-w-0 text-sm space-y-1">
-              <p>{nombre(k.organizacion_id, k.organizacion)} <span className="text-neutral-500">· {k.persona ?? '—'} · {hora(k.creado_at)}</span></p>
-              <p className="text-xs text-neutral-600">Escalón {ESCALON[k.escalon]}{k.ventas_30d != null ? ` (${k.ventas_30d} ventas el mes pasado)` : ''}</p>
+              <p>{nombre(k.organizacion_id, k.organizacion)} <span className="text-texto-tenue">· {k.persona ?? '—'} · {hora(k.creado_at)}</span></p>
+              <p className="text-xs text-texto-suave">Escalón {ESCALON[k.escalon]}{k.ventas_30d != null ? ` (${k.ventas_30d} ventas el mes pasado)` : ''}</p>
               <Desglose k={k} />
-              <p className="text-base font-semibold">{usd(k.monto_usd)}{k.monto_bs ? <span className="font-normal text-neutral-600"> = {bs(k.monto_bs)} (BCV {k.tasa_bcv?.toLocaleString('de-DE', { maximumFractionDigits: 2 })})</span> : null}</p>
+              <p className="text-base font-semibold">{usd(k.monto_usd)}{k.monto_bs ? <span className="font-normal text-texto-suave"> = {bs(k.monto_bs)} (BCV {k.tasa_bcv?.toLocaleString('de-DE', { maximumFractionDigits: 2 })})</span> : null}</p>
               <p>{METODO[k.metodo]} · ref. <b>{k.referencia}</b> · pagado el {ddmm(k.fecha_pago)}</p>
-              {k.repetida > 0 && <p className="text-red-700"><Icono n="alerta" className="mr-1 h-3.5 w-3.5" />Esa referencia ya se reportó {k.repetida} vez/veces antes.</p>}
+              {k.repetida > 0 && <p className="text-problema-texto"><Icono n="alerta" className="mr-1 h-3.5 w-3.5" />Esa referencia ya se reportó {k.repetida} vez/veces antes.</p>}
               {rechazo?.id === k.id ? (
                 <div className="flex flex-wrap gap-2 pt-1">
                   <input autoFocus value={rechazo.motivo} onChange={e => setRechazo({ id: k.id, motivo: e.target.value })} maxLength={300}
                     placeholder="Motivo (lo ve el cliente). Ej.: no aparece en el banco" className={`${campo} flex-1 min-w-[12rem]`} />
                   <button disabled={busy === k.id} onClick={() => revisar(k.id, { accion: 'rechazar', motivo: rechazo.motivo })}
-                    className="rounded bg-red-600 px-3 py-1 text-sm text-white disabled:opacity-50">Rechazar</button>
-                  <button onClick={() => setRechazo(null)} className="text-sm text-neutral-500">Cancelar</button>
+                    className="rounded bg-problema-solido px-3 py-1 text-sm text-sobre-color disabled:opacity-50">Rechazar</button>
+                  <button onClick={() => setRechazo(null)} className="text-sm text-texto-tenue">Cancelar</button>
                 </div>
               ) : (
                 <div className="flex gap-2 pt-1">
                   <button disabled={busy === k.id} onClick={() => revisar(k.id, { accion: 'aprobar' })}
-                    className="rounded bg-lime-500 px-3 py-1 text-sm font-semibold text-neutral-950 hover:bg-lime-400 disabled:opacity-50">
+                    className="rounded bg-marca-vivo px-3 py-1 text-sm font-semibold text-sobre-marca hover:bg-marca-solido-apagado disabled:opacity-50">
                     {busy === k.id ? 'Aprobando…' : 'Aprobar'}
                   </button>
-                  <button onClick={() => setRechazo({ id: k.id, motivo: '' })} className="rounded border border-neutral-300 px-3 py-1 text-sm">Rechazar</button>
+                  <button onClick={() => setRechazo({ id: k.id, motivo: '' })} className="rounded border border-linea-control px-3 py-1 text-sm">Rechazar</button>
                 </div>
               )}
             </div>
@@ -144,31 +144,31 @@ export default function CobrosPanel({ inicial = null, onCambio, onAbrir, modo, c
         {d.ingresos && (
           <div className="grid grid-cols-3 gap-2 text-center">
             {([['Cobrado este mes', usd(d.ingresos.mes)], ['Pagos este mes', String(d.ingresos.pagos_mes)], ['Mes anterior', usd(d.ingresos.anterior)]] as const).map(([t, v]) => (
-              <div key={t} className="rounded-lg bg-neutral-50 px-1 py-2">
-                <p className="whitespace-nowrap text-base font-semibold tabular-nums text-neutral-900 sm:text-lg">{v}</p>
-                <p className="text-[11px] text-neutral-500">{t}</p>
+              <div key={t} className="rounded-lg bg-suave px-1 py-2">
+                <p className="whitespace-nowrap text-base font-semibold tabular-nums text-texto-fuerte sm:text-lg">{v}</p>
+                <p className="text-[11px] text-texto-tenue">{t}</p>
               </div>
             ))}
           </div>
         )}
-        <p className="text-xs text-neutral-500">Los últimos {d.recientes.length} pagos revisados. Toca uno para ver el detalle; el nombre abre su ficha.</p>
-        {!d.recientes.length ? <p className="text-sm text-neutral-500">Todavía ninguno.</p> : (
-          <ul className="text-sm divide-y divide-neutral-100 rounded-xl border border-neutral-200 bg-white">
+        <p className="text-xs text-texto-tenue">Los últimos {d.recientes.length} pagos revisados. Toca uno para ver el detalle; el nombre abre su ficha.</p>
+        {!d.recientes.length ? <p className="text-sm text-texto-tenue">Todavía ninguno.</p> : (
+          <ul className="text-sm divide-y divide-linea-suave rounded-xl border border-linea bg-tarjeta">
             {d.recientes.map(k => (
               <li key={k.id} className="px-3 py-1.5">
                 <details>
                   <summary className="flex flex-wrap justify-between gap-2 cursor-pointer list-none">
                     <span>{nombre(k.organizacion_id, k.organizacion)} · {k.tipo === 'plan' ? (PLAN[k.plan] ?? k.plan) : TIPO[k.tipo]} · {usd(k.monto_usd)}
-                      {k.desde && k.hasta ? <span className="text-neutral-500"> · {ddmm(k.desde)} → {ddmm(k.hasta)}</span> : null}
-                      <span className="text-neutral-400"> · ver detalle</span></span>
-                    <span className={k.estado === 'aprobado' ? 'text-lime-700' : 'text-red-700'} title={k.motivo ?? undefined}>
+                      {k.desde && k.hasta ? <span className="text-texto-tenue"> · {ddmm(k.desde)} → {ddmm(k.hasta)}</span> : null}
+                      <span className="text-texto-apagado"> · ver detalle</span></span>
+                    <span className={k.estado === 'aprobado' ? 'text-marca-texto' : 'text-problema-texto'} title={k.motivo ?? undefined}>
                       {k.estado === 'aprobado' ? 'Aprobado' : `Rechazado${k.motivo ? `: ${k.motivo}` : ''}`} · {hora(k.revisado_at)}
                     </span>
                   </summary>
                   <div className="mt-1.5 space-y-1">
                     <Desglose k={k} />
-                    <p className="text-xs text-neutral-600">{METODO[k.metodo]} ref. {k.referencia} · pagado el {ddmm(k.fecha_pago)}{k.monto_bs ? ` · ${bs(k.monto_bs)}` : ''}
-                      {k.tiene_comprobante && <a href={`/api/mi-plan/comprobante/${k.id}`} target="_blank" rel="noopener noreferrer" className="ml-2 text-sky-700 hover:underline">captura</a>}</p>
+                    <p className="text-xs text-texto-suave">{METODO[k.metodo]} ref. {k.referencia} · pagado el {ddmm(k.fecha_pago)}{k.monto_bs ? ` · ${bs(k.monto_bs)}` : ''}
+                      {k.tiene_comprobante && <a href={`/api/mi-plan/comprobante/${k.id}`} target="_blank" rel="noopener noreferrer" className="ml-2 text-info-texto hover:underline">captura</a>}</p>
                   </div>
                 </details>
               </li>
@@ -179,11 +179,11 @@ export default function CobrosPanel({ inicial = null, onCambio, onAbrir, modo, c
 
       {modo === 'datos' && <section className="space-y-2">
         <div className="flex items-baseline justify-between gap-2">
-          <p className="text-xs text-neutral-500">Los ve el cliente en Mi plan al pagar.</p>
-          {!editarDatos && <button onClick={() => setEditarDatos(d.datos)} className="text-sm text-sky-700 hover:underline">Editar</button>}
+          <p className="text-xs text-texto-tenue">Los ve el cliente en Mi plan al pagar.</p>
+          {!editarDatos && <button onClick={() => setEditarDatos(d.datos)} className="text-sm text-info-texto hover:underline">Editar</button>}
         </div>
         {editarDatos ? (
-          <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-neutral-200 bg-white p-3 text-sm">
+          <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-linea bg-tarjeta p-3 text-sm">
             <div className="space-y-1">
               <p className="font-medium">Pago Móvil</p>
               {(['banco', 'telefono', 'cedula'] as const).map(c => (
@@ -192,12 +192,12 @@ export default function CobrosPanel({ inicial = null, onCambio, onAbrir, modo, c
               ))}
             </div>
             <div className="sm:col-span-2 flex gap-2">
-              <button onClick={guardarDatos} className="rounded bg-neutral-900 px-3 py-1 text-sm text-white">Guardar</button>
-              <button onClick={() => setEditarDatos(null)} className="text-sm text-neutral-500">Cancelar</button>
+              <button onClick={guardarDatos} className="rounded bg-principal px-3 py-1 text-sm text-sobre-principal">Guardar</button>
+              <button onClick={() => setEditarDatos(null)} className="text-sm text-texto-tenue">Cancelar</button>
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-neutral-200 bg-white p-3 text-sm grid gap-1 sm:grid-cols-2">
+          <div className="rounded-xl border border-linea bg-tarjeta p-3 text-sm grid gap-1 sm:grid-cols-2">
             <p><b>Pago Móvil:</b> {d.datos.pago_movil.banco} · {d.datos.pago_movil.telefono} · C.I. {d.datos.pago_movil.cedula}</p>
           </div>
         )}
@@ -222,21 +222,21 @@ export function PanelPagos({ inicial = null, pendientes, pestana: inicialPestana
   const PESTANAS: [PestanaPagos, string][] = [['pendientes', `Por revisar${pendientes ? ` (${pendientes})` : ''}`], ['pagados', 'Pagados'], ['datos', 'Datos de cobro']]
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Pagos">
-      <div className="absolute inset-0 bg-black/20" onClick={onCerrar} />
-      <aside className="absolute right-0 top-0 flex h-full w-full max-w-lg flex-col bg-white shadow-2xl">
-        <div className="flex items-start justify-between gap-3 border-b px-5 pt-4">
+      <div className="absolute inset-0 bg-velo/20" onClick={onCerrar} />
+      <aside className="absolute right-0 top-0 flex h-full w-full max-w-lg flex-col bg-tarjeta shadow-2xl">
+        <div className="flex items-start justify-between gap-3 border-b border-linea px-5 pt-4">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold text-neutral-900">Pagos</h2>
+            <h2 className="text-lg font-semibold text-texto-fuerte">Pagos</h2>
             <div role="tablist" className="mt-2 flex gap-1">
               {PESTANAS.map(([k, t]) => (
                 <button key={k} role="tab" aria-selected={pestana === k} onClick={() => setPestana(k)}
-                  className={`-mb-px whitespace-nowrap border-b-2 px-2.5 py-2 text-sm font-medium ${pestana === k ? 'border-lime-500 text-neutral-900' : 'border-transparent text-neutral-500 hover:text-neutral-800'}`}>
+                  className={`-mb-px whitespace-nowrap border-b-2 px-2.5 py-2 text-sm font-medium ${pestana === k ? 'border-marca-vivo text-texto-fuerte' : 'border-transparent text-texto-tenue hover:text-texto'}`}>
                   {t}
                 </button>
               ))}
             </div>
           </div>
-          <button onClick={onCerrar} aria-label="Cerrar" className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"><Icono n="x" className="h-5 w-5" /></button>
+          <button onClick={onCerrar} aria-label="Cerrar" className="rounded p-1 text-texto-apagado hover:bg-relleno hover:text-texto-medio"><Icono n="x" className="h-5 w-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4">
           <CobrosPanel key={pestana} modo={pestana} inicial={inicial} onCambio={onCambio} onAbrir={onAbrir} />

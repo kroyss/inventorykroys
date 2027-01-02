@@ -17,8 +17,8 @@ const TIPOS_CAPTURA = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf
 // 12-11 (el dueño): pasos con número en círculo, como una página de pago.
 function Titulo({ n, children }: { n: number; children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2.5 text-[15px] font-semibold text-neutral-900">
-      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-700 text-xs font-bold text-white">{n}</span>
+    <h2 className="flex items-center gap-2.5 text-[15px] font-semibold text-texto-fuerte">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-info-solido-fuerte text-xs font-bold text-sobre-color">{n}</span>
       {children}
     </h2>
   )
@@ -35,7 +35,7 @@ function Copiar({ texto }: { texto: string }) {
     // 06-11 (el dueño): ícono de copiar (dos hojas) en vez de la palabra; al copiar, un ✓ verde un momento.
     <button type="button" title={ok ? 'Copiado' : 'Copiar'} aria-label={ok ? 'Copiado' : `Copiar ${texto}`}
       onClick={() => { navigator.clipboard?.writeText(texto).then(() => { setOk(true); setTimeout(() => setOk(false), 1500) }).catch(() => {}) }}
-      className={`ml-2 inline-flex h-7 w-7 items-center justify-center rounded-md align-middle ${ok ? 'text-emerald-600' : 'text-neutral-400 hover:bg-sky-50 hover:text-sky-700'}`}>
+      className={`ml-2 inline-flex h-7 w-7 items-center justify-center rounded-md align-middle ${ok ? 'text-bien-texto-suave' : 'text-texto-apagado hover:bg-info-fondo hover:text-info-texto'}`}>
       {ok
         ? <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2}><path d="M4 10.5l4 4 8-9" strokeLinecap="round" strokeLinejoin="round" /></svg>
         : <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.6}><rect x="7" y="7" width="10" height="10" rx="2" /><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /></svg>}
@@ -45,9 +45,9 @@ function Copiar({ texto }: { texto: string }) {
 
 function Dato({ etiqueta, valor, copiar = true }: { etiqueta: string; valor: string; copiar?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-1 border-b border-neutral-100 last:border-0">
-      <span className="text-neutral-500 text-sm">{etiqueta}</span>
-      <span className="flex items-center text-sm font-medium text-neutral-900 text-right">{valor}{copiar ? <Copiar texto={valor.replace(/^Bs |^\$/, '')} /> : <span className="ml-2 w-7" />}</span>
+    <div className="flex items-center justify-between gap-3 py-1 border-b border-linea-suave last:border-0">
+      <span className="text-texto-tenue text-sm">{etiqueta}</span>
+      <span className="flex items-center text-sm font-medium text-texto-fuerte text-right">{valor}{copiar ? <Copiar texto={valor.replace(/^Bs |^\$/, '')} /> : <span className="ml-2 w-7" />}</span>
     </div>
   )
 }
@@ -126,8 +126,8 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
     return () => window.removeEventListener('paste', pegar)
   }, [tomarArchivo])
 
-  if (error && !s) return <p className="text-sm text-red-700">{error}</p>
-  if (!s) return <p className="text-sm text-neutral-500">Cargando tu plan…</p>
+  if (error && !s) return <p className="text-sm text-problema-texto">{error}</p>
+  if (!s) return <p className="text-sm text-texto-tenue">Cargando tu plan…</p>
 
   const op = s.opciones.find(o => o.id === plan) ?? s.opciones[0]
   // 15-11 (el dueño): qué cambia al mover el plan, contra su plan o, sin plan (prueba o prueba vencida), contra la prueba
@@ -213,15 +213,15 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
   return (
     <div className="space-y-4">
       {/* Estado */}
-      <section className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border px-4 py-3 text-sm shadow-sm ${s.estado === 'vencido' && !s.soloRadar ? 'bg-red-50 border-red-200 text-red-900' : 'bg-white border-neutral-200 text-neutral-800'}`}>
+      <section className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border px-4 py-3 text-sm shadow-sm ${s.estado === 'vencido' && !s.soloRadar ? 'bg-problema-fondo border-problema-linea text-problema-texto-fuerte' : 'bg-tarjeta border-linea text-texto'}`}>
         <span>{estadoTexto}</span>
         {textoDias && (
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${dias! <= 3 ? 'bg-amber-100 text-amber-900' : 'bg-neutral-100 text-neutral-600'}`}>{textoDias}</span>
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${dias! <= 3 ? 'bg-atencion-fondo-fuerte text-atencion-texto-fuerte' : 'bg-relleno text-texto-suave'}`}>{textoDias}</span>
         )}
-        {s.fundador && <span className="text-xs bg-lime-100 text-lime-800 rounded-full px-2.5 py-0.5 font-semibold">Fundador −{op.desc.mensual}% mensual · −{op.desc.trimestral}% trimestral</span>}
+        {s.fundador && <span className="text-xs bg-marca-fondo-fuerte text-marca-texto-medio rounded-full px-2.5 py-0.5 font-semibold">Fundador −{op.desc.mensual}% mensual · −{op.desc.trimestral}% trimestral</span>}
         {/* 22-12 (mig. 234): los dos saldos de créditos de IA. */}
         {!s.soloRadar && s.saldoIA != null && (s.creditosPlan || s.creditosGuardados > 0) && (
-          <span className="basis-full text-xs text-neutral-600">
+          <span className="basis-full text-xs text-texto-suave">
             Créditos de IA: {s.creditosPlan && <><b className="num">{mil(s.creditosPlan.quedan)}</b> de {s.estado === 'prueba' ? 'tu prueba' : 'tu plan'} ({venceTxt(s.creditosPlan)})</>}
             {s.creditosPlan && s.creditosGuardados > 0 && ' · '}
             {s.creditosGuardados > 0 && <><b className="num">{mil(s.creditosGuardados)}</b> de recargas (no vencen)</>}
@@ -229,7 +229,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
         )}
         {/* 21-11 (mig. 193): la prueba de Inventario corriendo; para seguir, «Mejorar mi plan» → Completo. */}
         {s.inventarioPruebaHasta && s.plan !== 'completo' && s.inventarioPruebaHasta >= hoyLocal() && (
-          <span className="basis-full text-xs text-sky-900">
+          <span className="basis-full text-xs text-info-texto-fuerte">
             📦 Prueba de Inventario hasta el <b>{ddmm(s.inventarioPruebaHasta)}</b>.
             {s.mejoras.some(m => m.plan === 'completo') ? ' Para seguir con él, «Mejorar mi plan» → Completo: pagas desde que termina la prueba.' : s.plan ? ' Para seguir con él, renueva tu plan en Completo.' : ''}
           </span>
@@ -238,26 +238,26 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
 
       {/* Último pago */}
       {s.ultimo && (s.ultimo.estado === 'revision' ? (
-        <section className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <section className="rounded-xl border border-atencion-linea bg-atencion-fondo px-4 py-3 text-sm text-atencion-texto-fuerte">
           <p className="font-semibold">⏳ Tu pago está en revisión</p>
           <p className="mt-1">{titulo(s.ultimo)}{s.ultimo.monto_usd != null ? ` · ${fmtUsd(s.ultimo.monto_usd)}` : ''}{s.ultimo.monto_bs ? ` (${fmtBs(s.ultimo.monto_bs)})` : ''} · {METODO[s.ultimo.metodo]} ref. {s.ultimo.referencia}</p>
           <p className="mt-1 text-xs">Lo confirmamos a mano en el banco y te avisamos. {acceso ? 'Al aprobarlo tu cuenta se reactiva sola y vuelves a entrar normal.' : 'Mientras tanto tu cuenta sigue funcionando.'}</p>
         </section>
       ) : s.ultimo.estado === 'rechazado' ? (
-        <section className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
+        <section className="rounded-xl border border-problema-linea bg-problema-fondo px-4 py-3 text-sm text-problema-texto-fuerte">
           <p className="font-semibold">No pudimos confirmar tu último pago</p>
           <p className="mt-1">{s.ultimo.motivo}</p>
           <p className="mt-1 text-xs">Revisa los datos y vuelve a reportarlo abajo.</p>
         </section>
       ) : (
-        <section className="rounded-xl border border-lime-200 bg-lime-50 px-4 py-3 text-sm text-lime-900">
+        <section className="rounded-xl border border-marca-linea bg-marca-fondo px-4 py-3 text-sm text-marca-texto-fuerte">
           <p className="font-semibold">✓ Pago aprobado</p>
           <p className="mt-1">{titulo(s.ultimo)} · {METODO[s.ultimo.metodo]} ref. {s.ultimo.referencia}{s.ultimo.hasta ? ` · activo hasta el ${ddmm(s.ultimo.hasta)}` : ''}</p>
         </section>
       ))}
 
       {!enRevision && !s.conectadas && !s.soloRadar && !s.sinML && (
-        <section className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <section className="rounded-xl border border-atencion-linea bg-atencion-fondo px-4 py-3 text-sm text-atencion-texto-fuerte">
           <p className="font-semibold">Primero conecta tu cuenta de MercadoLibre</p>
           <p className="mt-1">Tu plan se calcula con las ventas de tus cuentas de ML.{acceso ? '' : <> Conéctala en <a href="/cuentas-ml" className="underline">Cuentas de ML</a> y vuelve aquí.</>}</p>
         </section>
@@ -266,7 +266,7 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
       {!enRevision && s.sinML && !s.soloRadar && (
         // 03-12 (el dueño): vencida sin ML conectada no puede entrar a conectarla → paga el primer escalón y,
         // al volver a entrar, la conecta; el próximo pago ya se calcula con sus ventas.
-        <section className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+        <section className="rounded-xl border border-info-linea bg-info-fondo px-4 py-3 text-sm text-info-texto-fuerte">
           <p>Todavía no conectaste tu cuenta de MercadoLibre, así que pagas el <b className="font-semibold">primer escalón</b>. Al volver a entrar, conéctala en Cuentas de ML: el próximo pago se calcula con tus ventas.</p>
         </section>
       )}
@@ -275,64 +275,64 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
         // 06-11 (el dueño): en pantalla ancha, a la izquierda el plan y a la derecha cómo pagar (antes una columna angosta).
         <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0 items-start">
           {/* 1 · Lo que te toca */}
-          <section className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+          <section className="rounded-2xl border border-linea bg-tarjeta p-4 sm:p-5 shadow-sm space-y-4">
             <Titulo n={1}>{s.soloRadar ? 'Tu Radar' : s.estado === 'activo' ? 'Qué quieres pagar' : 'Elige tu plan'}</Titulo>
             {s.soloRadar && (
               <div className="space-y-2">
-                <div className="rounded-lg border border-lime-200 bg-lime-50 px-3 py-2 text-sm text-neutral-800 space-y-1">
+                <div className="rounded-lg border border-marca-linea bg-marca-fondo px-3 py-2 text-sm text-texto space-y-1">
                   <p className="flex flex-wrap items-baseline justify-between gap-2">
                     <b>Radar PRO todos los días · 1 mes</b>
-                    <span className="num">{s.radarMes.promo && <s className="mr-1.5 text-neutral-500">{fmtUsd(s.radarMes.lista)}</s>}<b>{fmtUsd(s.radarMes.precio)}</b></span>
+                    <span className="num">{s.radarMes.promo && <s className="mr-1.5 text-texto-tenue">{fmtUsd(s.radarMes.lista)}</s>}<b>{fmtUsd(s.radarMes.precio)}</b></span>
                   </p>
-                  {s.radarMes.promo && <p className="text-xs font-semibold text-lime-800">{s.radarMes.promo}</p>}
-                  <p className="text-xs text-neutral-600">Catálogo completo con lo nuevo del mes, sellos, techo de ganancia, todos los filtros, Competencia y Tendencias.</p>
-                  <p className="text-xs text-neutral-600">Cubre del {ddmm(s.radarMes.desde)} al {ddmm(s.radarMes.nuevoHasta)}{s.radarMes.hasta ? ' (a continuación del que ya tienes)' : ''}. Se activa cuando confirmamos el pago.</p>
+                  {s.radarMes.promo && <p className="text-xs font-semibold text-marca-texto-medio">{s.radarMes.promo}</p>}
+                  <p className="text-xs text-texto-suave">Catálogo completo con lo nuevo del mes, sellos, techo de ganancia, todos los filtros, Competencia y Tendencias.</p>
+                  <p className="text-xs text-texto-suave">Cubre del {ddmm(s.radarMes.desde)} al {ddmm(s.radarMes.nuevoHasta)}{s.radarMes.hasta ? ' (a continuación del que ya tienes)' : ''}. Se activa cuando confirmamos el pago.</p>
                 </div>
-                <p className="text-xs text-neutral-500">¿Además quieres automatizar tus ventas de MercadoLibre? Mira los planes en <a href="/precios" target="_blank" className="text-sky-700 hover:underline">elcomerciantedigital.com/precios</a>.</p>
+                <p className="text-xs text-texto-tenue">¿Además quieres automatizar tus ventas de MercadoLibre? Mira los planes en <a href="/precios" target="_blank" className="text-info-texto hover:underline">elcomerciantedigital.com/precios</a>.</p>
               </div>
             )}
             {!s.soloRadar && (s.radarProCompra || s.mejoras.length > 0 || puedeRecargar) && (
               <div className="flex flex-wrap gap-2 text-sm">
                 {([['plan', s.estado === 'activo' ? 'Renovar plan' : 'Plan'], ...(s.radarProCompra ? [['radar_pro', 'Agregar Radar PRO']] : []), ...(s.mejoras.length ? [['upgrade', 'Mejorar mi plan']] : []), ...(puedeRecargar ? [['recarga', 'Créditos de IA']] : [])] as [typeof compra, string][]).map(([c, t]) => (
                   <button key={c} type="button" onClick={() => setCompra(c)}
-                    className={`rounded-full border px-3 py-1 ${tipo === c ? 'border-sky-400 bg-sky-50 text-sky-900' : 'border-neutral-200 text-neutral-600'}`}>{t}</button>
+                    className={`rounded-full border px-3 py-1 ${tipo === c ? 'border-info-linea-fuerte bg-info-fondo text-info-texto-fuerte' : 'border-linea text-texto-suave'}`}>{t}</button>
                 ))}
               </div>
             )}
             {tipo === 'recarga' && (
               <div className="space-y-2">
                 {s.saldoIA != null && (s.creditosPlan || s.creditosGuardados > 0) && (
-                  <dl className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 text-sm">
+                  <dl className="divide-y divide-linea rounded-lg border border-linea text-sm">
                     {s.creditosPlan && (
                       <div className="flex items-baseline justify-between gap-3 px-3 py-2">
-                        <dt className="text-neutral-700">{s.estado === 'prueba' ? 'De tu prueba' : 'De tu plan'} <span className="block text-xs text-neutral-500">{mayus(venceTxt(s.creditosPlan))}. {s.estado === 'prueba' ? 'Con tu plan recibes nuevos en cada pago.' : 'Se renuevan con cada pago de tu plan.'}</span></dt>
-                        <dd className="whitespace-nowrap num"><b>{mil(s.creditosPlan.quedan)}</b> <span className="text-neutral-500">de {mil(s.creditosPlan.total)}</span></dd>
+                        <dt className="text-texto-medio">{s.estado === 'prueba' ? 'De tu prueba' : 'De tu plan'} <span className="block text-xs text-texto-tenue">{mayus(venceTxt(s.creditosPlan))}. {s.estado === 'prueba' ? 'Con tu plan recibes nuevos en cada pago.' : 'Se renuevan con cada pago de tu plan.'}</span></dt>
+                        <dd className="whitespace-nowrap num"><b>{mil(s.creditosPlan.quedan)}</b> <span className="text-texto-tenue">de {mil(s.creditosPlan.total)}</span></dd>
                       </div>
                     )}
                     {s.creditosGuardados > 0 && <div className="flex items-baseline justify-between gap-3 px-3 py-2">
-                      <dt className="text-neutral-700">De recargas <span className="block text-xs text-neutral-500">No vencen.{s.creditosPlan ? ' Se usan cuando se acaban los de tu plan.' : ''}</span></dt>
+                      <dt className="text-texto-medio">De recargas <span className="block text-xs text-texto-tenue">No vencen.{s.creditosPlan ? ' Se usan cuando se acaban los de tu plan.' : ''}</span></dt>
                       <dd className="num"><b>{mil(s.creditosGuardados)}</b></dd>
                     </div>}
                   </dl>
                 )}
-                <p className="text-sm text-neutral-600">1 crédito = 1 respuesta de la IA (pregunta o mensaje). Los que compras <b>no vencen</b>.</p>
+                <p className="text-sm text-texto-suave">1 crédito = 1 respuesta de la IA (pregunta o mensaje). Los que compras <b>no vencen</b>.</p>
                 <div className="grid gap-2 sm:grid-cols-3">
                   {RECARGAS_IA.map((r, i) => (
                     <button key={r.creditos} type="button" onClick={() => setPaquete(i)}
-                      className={`text-left rounded-lg border px-3 py-2 ${paquete === i ? 'border-sky-400 bg-sky-50' : 'border-neutral-200 hover:border-neutral-300'}`}>
+                      className={`text-left rounded-lg border px-3 py-2 ${paquete === i ? 'border-info-linea-fuerte bg-info-fondo' : 'border-linea hover:border-linea-control'}`}>
                       <p className="text-sm font-semibold num">{r.creditos.toLocaleString('de-DE')} créditos</p>
                       <p className="text-sm num">{fmtUsd(r.precio)}</p>
-                      <p className="text-xs text-neutral-500">${(r.precio / r.creditos).toLocaleString('de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} por crédito</p>
+                      <p className="text-xs text-texto-tenue">${(r.precio / r.creditos).toLocaleString('de-DE', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} por crédito</p>
                     </button>
                   ))}
                 </div>
               </div>
             )}
             {tipo === 'radar_pro' && s.radarProCompra && (
-              <div className="rounded-lg border border-lime-200 bg-lime-50 px-3 py-2 text-sm text-neutral-800 space-y-1">
+              <div className="rounded-lg border border-marca-linea bg-marca-fondo px-3 py-2 text-sm text-texto space-y-1">
                 <p><b>Radar PRO todos los días · 1 mes · {fmtUsd(s.radarProCompra.precio)}</b></p>
-                <p className="text-xs text-neutral-600">Sellos, filtros, productos nuevos, competencia y tendencias. Precio completo, sin descuento.</p>
-                <p className="text-xs text-neutral-600">Cubre del {ddmm(s.radarProCompra.desde)} al {ddmm(s.radarProCompra.hasta)}{s.radarProHasta && s.radarProHasta >= s.radarProCompra.desde && s.radarProHasta === s.radarProCompra.desde ? ' (a continuación del que ya tienes)' : ''}. Puedes agregar otro mes cuando quieras.</p>
+                <p className="text-xs text-texto-suave">Sellos, filtros, productos nuevos, competencia y tendencias. Precio completo, sin descuento.</p>
+                <p className="text-xs text-texto-suave">Cubre del {ddmm(s.radarProCompra.desde)} al {ddmm(s.radarProCompra.hasta)}{s.radarProHasta && s.radarProHasta >= s.radarProCompra.desde && s.radarProHasta === s.radarProCompra.desde ? ' (a continuación del que ya tienes)' : ''}. Puedes agregar otro mes cuando quieras.</p>
               </div>
             )}
             {tipo === 'upgrade' && mej && (
@@ -341,43 +341,43 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
                   <div className="flex flex-wrap gap-2 text-sm">
                     {s.mejoras.map(m => (
                       <button key={m.plan} type="button" onClick={() => setMejora(m.plan)}
-                        className={`rounded-lg border px-3 py-1 ${mej.plan === m.plan ? 'border-sky-400 bg-sky-50' : 'border-neutral-200'}`}>{m.nombre}</button>
+                        className={`rounded-lg border px-3 py-1 ${mej.plan === m.plan ? 'border-info-linea-fuerte bg-info-fondo' : 'border-linea'}`}>{m.nombre}</button>
                     ))}
                   </div>
                 )}
-                <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm">
+                <div className="rounded-lg border border-info-linea bg-info-fondo px-3 py-2 text-sm">
                   <p className="font-semibold">Pasar a {mej.nombre} desde hoy</p>
                   {ganaAlSubir(s.plan, mej.plan).length > 0 && <>
-                    <p className="mt-1 text-xs font-medium text-emerald-800">Ganas:</p>
-                    <Lista items={ganaAlSubir(s.plan, mej.plan)} cls="text-emerald-900" />
+                    <p className="mt-1 text-xs font-medium text-bien-texto-medio">Ganas:</p>
+                    <Lista items={ganaAlSubir(s.plan, mej.plan)} cls="text-bien-texto-fuerte" />
                   </>}
-                  <ul className="mt-1 space-y-0.5 text-xs text-neutral-700">
+                  <ul className="mt-1 space-y-0.5 text-xs text-texto-medio">
                     {mej.lineas.map((l, i) => (
                       <li key={i} className="flex justify-between gap-3"><span>{l.texto}</span><span className="num whitespace-nowrap">{l.usd < 0 ? '−' : ''}{fmtUsd(Math.abs(l.usd))}</span></li>
                     ))}
                   </ul>
-                  {mej.creditos > 0 && <p className="mt-1 text-xs text-emerald-900">Recibes <b className="num">{mil(mej.creditos)} créditos de IA</b> más, para usar hasta el {ddmm(s.vence)}.</p>}
-                  <p className="mt-1 text-xs text-neutral-600">Tu plan sigue venciendo el {ddmm(s.vence)}; ahí renuevas ya con {mej.nombre}. Para bajar de plan, elige el otro al renovar.</p>
+                  {mej.creditos > 0 && <p className="mt-1 text-xs text-bien-texto-fuerte">Recibes <b className="num">{mil(mej.creditos)} créditos de IA</b> más, para usar hasta el {ddmm(s.vence)}.</p>}
+                  <p className="mt-1 text-xs text-texto-suave">Tu plan sigue venciendo el {ddmm(s.vence)}; ahí renuevas ya con {mej.nombre}. Para bajar de plan, elige el otro al renovar.</p>
                 </div>
               </div>
             )}
             {tipo === 'plan' && <>
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-texto-suave">
               Con tus <b className="num">{s.ventasMes.toLocaleString('de-DE')}</b> ventas de {s.mes} en MercadoLibre (todas tus cuentas, del 1 al último día)
               te corresponde el escalón <b>{s.escalonNombre} ventas al mes</b>.
             </p>
             {!cambiarPlan ? (
-              <div className="flex items-start justify-between gap-3 rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white px-4 py-3">
+              <div className="flex items-start justify-between gap-3 rounded-xl border border-info-linea bg-gradient-to-br from-info-fondo to-tarjeta px-4 py-3">
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold text-neutral-900">{op.nombre}</p>
-                  <p className="mt-0.5 text-xs text-neutral-600">{op.resumen}</p>
-                  <p className="mt-0.5 text-xs font-medium text-neutral-700 num">{mil(op.creditosMes)} créditos de IA al mes incluidos</p>
-                  <button type="button" onClick={() => setCambiarPlan(true)} className="mt-1.5 text-xs font-medium text-sky-700 hover:underline">Cambiar plan</button>
+                  <p className="text-[15px] font-semibold text-texto-fuerte">{op.nombre}</p>
+                  <p className="mt-0.5 text-xs text-texto-suave">{op.resumen}</p>
+                  <p className="mt-0.5 text-xs font-medium text-texto-medio num">{mil(op.creditosMes)} créditos de IA al mes incluidos</p>
+                  <button type="button" onClick={() => setCambiarPlan(true)} className="mt-1.5 text-xs font-medium text-info-texto hover:underline">Cambiar plan</button>
                 </div>
                 <div className="shrink-0 text-right">
-                  {porMes(op) < listaMes && <s className="block text-xs text-neutral-400 num">{fmtUsd(listaMes)}</s>}
-                  <p className="num"><span className="text-xl font-bold text-neutral-900">{fmtUsd(porMes(op))}</span><span className="text-xs text-neutral-500">/mes</span></p>
-                  {esDescFundador && <span className="mt-0.5 inline-block rounded-full bg-lime-100 px-2 py-0.5 text-[10px] font-semibold text-lime-800">−{descCiclo}% Fundador</span>}
+                  {porMes(op) < listaMes && <s className="block text-xs text-texto-apagado num">{fmtUsd(listaMes)}</s>}
+                  <p className="num"><span className="text-xl font-bold text-texto-fuerte">{fmtUsd(porMes(op))}</span><span className="text-xs text-texto-tenue">/mes</span></p>
+                  {esDescFundador && <span className="mt-0.5 inline-block rounded-full bg-marca-fondo-fuerte px-2 py-0.5 text-[10px] font-semibold text-marca-texto-medio">−{descCiclo}% Fundador</span>}
                 </div>
               </div>
             ) : (
@@ -386,12 +386,12 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
                   const pronto = !s.disponibles.includes(o.id)   // 21-11: Completo se abre con la oferta de Inventario
                   return (
                   <button key={o.id} type="button" disabled={pronto} onClick={() => { setPlan(o.id) }} aria-disabled={pronto}
-                    className={`relative text-left rounded-xl border-2 px-3 py-2.5 transition ${pronto ? 'cursor-not-allowed border-neutral-200 bg-neutral-50 opacity-60' : plan === o.id ? 'border-sky-500 bg-sky-50 ring-2 ring-sky-100' : 'border-neutral-200 hover:border-neutral-300'}`}>
-                    {pronto && <span className="absolute -top-2.5 right-2 rounded-full bg-neutral-500 px-2 py-0.5 text-[10px] font-bold text-white">Próximamente</span>}
-                    <p className="text-sm font-semibold">{o.nombre}{s.plan === o.id ? <span className="ml-1 text-xs font-normal text-neutral-500">(tu plan)</span> : null}</p>
-                    <p className="num"><span className="text-base font-bold">{fmtUsd(porMes(o))}</span><span className="text-xs text-neutral-500">/mes</span></p>
-                    <p className="text-xs font-medium text-neutral-700 num">{mil(o.creditosMes)} créditos de IA al mes</p>
-                    <p className="text-xs text-neutral-500 mt-1">{o.resumen}</p>
+                    className={`relative text-left rounded-xl border-2 px-3 py-2.5 transition ${pronto ? 'cursor-not-allowed border-linea bg-suave opacity-60' : plan === o.id ? 'border-info-vivo bg-info-fondo ring-2 ring-info-linea-suave' : 'border-linea hover:border-linea-control'}`}>
+                    {pronto && <span className="absolute -top-2.5 right-2 rounded-full bg-punto-fuerte px-2 py-0.5 text-[10px] font-bold text-sobre-color">Próximamente</span>}
+                    <p className="text-sm font-semibold">{o.nombre}{s.plan === o.id ? <span className="ml-1 text-xs font-normal text-texto-tenue">(tu plan)</span> : null}</p>
+                    <p className="num"><span className="text-base font-bold">{fmtUsd(porMes(o))}</span><span className="text-xs text-texto-tenue">/mes</span></p>
+                    <p className="text-xs font-medium text-texto-medio num">{mil(o.creditosMes)} créditos de IA al mes</p>
+                    <p className="text-xs text-texto-tenue mt-1">{o.resumen}</p>
                   </button>
                   )
                 })}
@@ -400,16 +400,16 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
             {/* 15-11 (el dueño): al elegir un plan con menos herramientas que el que tiene (o que la prueba, que es
                 Automatizaciones), qué deja de tener. Solo informa: sin datos de uso ni casilla de confirmación. */}
             {pierde.length > 0 && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
+              <div className="rounded-xl border border-atencion-linea bg-atencion-fondo px-3 py-2.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-sm font-semibold text-amber-900">Con {op.nombre} dejas de tener:</p>
-                  {difMes < 0 && <span className="shrink-0 text-xs text-amber-800 num">Pagas {fmtUsd(-difMes)} menos al mes</span>}
+                  <p className="text-sm font-semibold text-atencion-texto-fuerte">Con {op.nombre} dejas de tener:</p>
+                  {difMes < 0 && <span className="shrink-0 text-xs text-atencion-texto-medio num">Pagas {fmtUsd(-difMes)} menos al mes</span>}
                 </div>
-                <Lista items={pierde} cls="text-amber-900" />
+                <Lista items={pierde} cls="text-atencion-texto-fuerte" />
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[11px] text-amber-800">Tus datos se conservan: si después pasas a un plan mayor, vuelve todo como estaba.</p>
+                  <p className="text-[11px] text-atencion-texto-medio">Tus datos se conservan: si después pasas a un plan mayor, vuelve todo como estaba.</p>
                   {opBase && (
-                    <button type="button" onClick={() => setPlan(base)} className="text-xs font-medium text-amber-900 underline underline-offset-2 hover:text-amber-950">
+                    <button type="button" onClick={() => setPlan(base)} className="text-xs font-medium text-atencion-texto-fuerte underline underline-offset-2 hover:text-atencion-texto-intenso">
                       Seguir con {opBase.nombre}
                     </button>
                   )}
@@ -417,44 +417,44 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
               </div>
             )}
             {gana.length > 0 && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5">
+              <div className="rounded-xl border border-bien-linea bg-bien-fondo px-3 py-2.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-sm font-semibold text-emerald-900">Con {op.nombre} {sinUsar && s.estado === 'prueba' && op.id === 'completo' ? 'sigues teniendo' : 'ganas'}:</p>
-                  {difMes > 0 && <span className="shrink-0 text-xs text-emerald-800 num">{fmtUsd(difMes)} más al mes</span>}
+                  <p className="text-sm font-semibold text-bien-texto-fuerte">Con {op.nombre} {sinUsar && s.estado === 'prueba' && op.id === 'completo' ? 'sigues teniendo' : 'ganas'}:</p>
+                  {difMes > 0 && <span className="shrink-0 text-xs text-bien-texto-medio num">{fmtUsd(difMes)} más al mes</span>}
                 </div>
-                <Lista items={gana} cls="text-emerald-900" />
+                <Lista items={gana} cls="text-bien-texto-fuerte" />
               </div>
             )}
             {/* 29-12 (el dueño): probó el Inventario Completo sin usarlo → se le propone Automatizaciones y aquí se aclara. */}
             {sinUsar && op.id !== 'completo' && opCompleto && s.disponibles.includes('completo') && (
-              <div className="rounded-xl border border-sky-200 bg-sky-50/60 px-3 py-2.5">
-                <p className="text-sm font-semibold text-neutral-800">En tu prueba también {s.estado === 'prueba' ? 'tienes' : 'tuviste'} el Inventario Completo</p>
-                <p className="mt-0.5 text-xs text-neutral-600">
+              <div className="rounded-xl border border-info-linea bg-info-fondo/60 px-3 py-2.5">
+                <p className="text-sm font-semibold text-texto">En tu prueba también {s.estado === 'prueba' ? 'tienes' : 'tuviste'} el Inventario Completo</p>
+                <p className="mt-0.5 text-xs text-texto-suave">
                   {op.id === 'automatizaciones' ? 'Este plan trae el Inventario Básico.' : 'Este plan no trae Inventario.'} Si quieres seguir con el Completo,
-                  son <b className="num text-neutral-800">{fmtUsd(r2(porMes(opCompleto) - porMes(op)))}</b> más al mes.
+                  son <b className="num text-texto">{fmtUsd(r2(porMes(opCompleto) - porMes(op)))}</b> más al mes.
                 </p>
                 <button type="button" data-uso="plan_elegir_completo" onClick={() => { setPlan('completo'); setCambiarPlan(true) }}
-                  className="mt-1 inline-flex min-h-9 items-center text-xs font-semibold text-sky-700 hover:underline">Elegir Completo</button>
+                  className="mt-1 inline-flex min-h-9 items-center text-xs font-semibold text-info-texto hover:underline">Elegir Completo</button>
               </div>
             )}
             {/* Sí lo usó → se le propone Completo, con la opción más barata a la vista. */}
             {s.inventarioPrueba === 'usado' && op.id === 'completo' && opAutom && (
-              <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">
-                <p className="text-sm font-semibold text-neutral-800">¿No necesitas el Inventario Completo?</p>
-                <p className="mt-0.5 text-xs text-neutral-600">Automatizaciones cuesta <b className="num text-neutral-800">{fmtUsd(r2(porMes(op) - porMes(opAutom)))}</b> menos al mes.</p>
+              <div className="rounded-xl border border-linea bg-tarjeta px-3 py-2.5">
+                <p className="text-sm font-semibold text-texto">¿No necesitas el Inventario Completo?</p>
+                <p className="mt-0.5 text-xs text-texto-suave">Automatizaciones cuesta <b className="num text-texto">{fmtUsd(r2(porMes(op) - porMes(opAutom)))}</b> menos al mes.</p>
                 <button type="button" data-uso="plan_ver_automatizaciones" onClick={() => { setPlan('automatizaciones'); setCambiarPlan(true) }}
-                  className="mt-1 inline-flex min-h-9 items-center text-xs font-semibold text-sky-700 hover:underline">Ver Automatizaciones</button>
+                  className="mt-1 inline-flex min-h-9 items-center text-xs font-semibold text-info-texto hover:underline">Ver Automatizaciones</button>
               </div>
             )}
             {opSig && (
-              <div className="rounded-xl border border-neutral-200 bg-white px-3 py-2.5">
+              <div className="rounded-xl border border-linea bg-tarjeta px-3 py-2.5">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-sm font-semibold text-neutral-800">¿Pasas a {opSig.nombre}?</p>
-                  {opBase && porMes(opSig) > porMes(opBase) && <span className="shrink-0 text-xs text-neutral-500 num">Por {fmtUsd(r2(porMes(opSig) - porMes(opBase)))} más al mes</span>}
+                  <p className="text-sm font-semibold text-texto">¿Pasas a {opSig.nombre}?</p>
+                  {opBase && porMes(opSig) > porMes(opBase) && <span className="shrink-0 text-xs text-texto-tenue num">Por {fmtUsd(r2(porMes(opSig) - porMes(opBase)))} más al mes</span>}
                 </div>
-                <Lista items={ganaAlSubir(base, opSig.id)} cls="text-neutral-600" />
+                <Lista items={ganaAlSubir(base, opSig.id)} cls="text-texto-suave" />
                 <button type="button" onClick={() => { setPlan(opSig.id); setCambiarPlan(true) }}
-                  className="mt-1.5 text-xs font-medium text-sky-700 hover:underline">Ver {opSig.nombre}</button>
+                  className="mt-1.5 text-xs font-medium text-info-texto hover:underline">Ver {opSig.nombre}</button>
               </div>
             )}
             {/* Mensual o trimestral (12-11): dos tarjetas con el precio por mes y lo que se ahorra. */}
@@ -464,102 +464,102 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
                 const pm = r2(c === 'trimestral' ? op.trimestral / 3 : op.mensual)
                 return (
                   <button key={c} type="button" role="radio" aria-checked={sel} onClick={() => setCiclo(c)}
-                    className={`relative rounded-xl border-2 px-3 py-2.5 text-left transition ${sel ? 'border-sky-500 bg-sky-50 ring-2 ring-sky-100' : 'border-neutral-200 bg-white hover:border-neutral-300'}`}>
+                    className={`relative rounded-xl border-2 px-3 py-2.5 text-left transition ${sel ? 'border-info-vivo bg-info-fondo ring-2 ring-info-linea-suave' : 'border-linea bg-tarjeta hover:border-linea-control'}`}>
                     {c === 'trimestral' && ahorro > 0 && (
-                      <span className="absolute -top-2.5 right-2 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">−{s.fundador ? op.desc.trimestral : pctAhorro}%</span>
+                      <span className="absolute -top-2.5 right-2 rounded-full bg-bien-solido px-2 py-0.5 text-[10px] font-bold text-sobre-color shadow-sm">−{s.fundador ? op.desc.trimestral : pctAhorro}%</span>
                     )}
-                    <p className={`text-xs font-semibold ${sel ? 'text-sky-800' : 'text-neutral-500'}`}>{c === 'mensual' ? 'Mensual' : 'Trimestral'}</p>
+                    <p className={`text-xs font-semibold ${sel ? 'text-info-texto-medio' : 'text-texto-tenue'}`}>{c === 'mensual' ? 'Mensual' : 'Trimestral'}</p>
                     <p className="num">
-                      {pm < listaMes && <s className="mr-1 text-xs text-neutral-400">{fmtUsd(listaMes)}</s>}
-                      <span className="text-lg font-bold text-neutral-900">{fmtUsd(pm)}</span><span className="text-xs text-neutral-500">/mes</span>
+                      {pm < listaMes && <s className="mr-1 text-xs text-texto-apagado">{fmtUsd(listaMes)}</s>}
+                      <span className="text-lg font-bold text-texto-fuerte">{fmtUsd(pm)}</span><span className="text-xs text-texto-tenue">/mes</span>
                     </p>
-                    <p className="text-[11px] leading-snug text-neutral-500">
+                    <p className="text-[11px] leading-snug text-texto-tenue">
                       {c === 'mensual'
-                        ? (s.fundador && op.desc.mensual > 0 ? <>Pagas mes a mes · <span className="font-semibold text-lime-700">−{op.desc.mensual}% Fundador</span></> : 'Pagas mes a mes')
+                        ? (s.fundador && op.desc.mensual > 0 ? <>Pagas mes a mes · <span className="font-semibold text-marca-texto">−{op.desc.mensual}% Fundador</span></> : 'Pagas mes a mes')
                         : <>{fmtUsd(op.trimestral)} cada 3 meses
-                          {s.fundador && op.desc.trimestral > 0 && <> · <span className="font-semibold text-lime-700">−{op.desc.trimestral}% Fundador</span></>}
-                          {ahorro > 0 && <> · <span className="font-semibold text-emerald-700">ahorras {fmtUsd(ahorro)}</span></>}</>}
+                          {s.fundador && op.desc.trimestral > 0 && <> · <span className="font-semibold text-marca-texto">−{op.desc.trimestral}% Fundador</span></>}
+                          {ahorro > 0 && <> · <span className="font-semibold text-bien-texto">ahorras {fmtUsd(ahorro)}</span></>}</>}
                     </p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-neutral-700"><b className="num">{mil(op.creditosMes * (c === 'trimestral' ? 3 : 1))}</b> créditos de IA{c === 'trimestral' ? ' de una vez' : ''}</p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-texto-medio"><b className="num">{mil(op.creditosMes * (c === 'trimestral' ? 3 : 1))}</b> créditos de IA{c === 'trimestral' ? ' de una vez' : ''}</p>
                   </button>
                 )
               })}
             </div>
             {/* 22-12 (mig. 234): los créditos de IA que trae este pago y hasta cuándo. */}
             {op.creditosMes > 0 && (
-              <p className="text-xs text-neutral-600">
-                Con este pago recibes <b className="num text-neutral-800">{mil(op.creditosMes * meses)} créditos de IA</b> para usar en {ciclo === 'trimestral' ? 'los 3 meses' : 'el mes'}. {NOTA_CREDITOS}
+              <p className="text-xs text-texto-suave">
+                Con este pago recibes <b className="num text-texto">{mil(op.creditosMes * meses)} créditos de IA</b> para usar en {ciclo === 'trimestral' ? 'los 3 meses' : 'el mes'}. {NOTA_CREDITOS}
               </p>
             )}
             {/* Regalo del primer plan: 1 mes de Radar PRO. */}
             {op.radar && s.radarPro.regalo && (
-              <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-lime-50 px-4 py-3">
-                <p className="text-xs font-semibold text-emerald-900">🎁 Tu primer plan incluye de regalo</p>
-                <ul className="mt-1.5 space-y-1 text-xs text-neutral-700">
+              <div className="rounded-xl border border-bien-linea bg-gradient-to-br from-bien-fondo to-marca-fondo px-4 py-3">
+                <p className="text-xs font-semibold text-bien-texto-fuerte">🎁 Tu primer plan incluye de regalo</p>
+                <ul className="mt-1.5 space-y-1 text-xs text-texto-medio">
                   {op.radar && s.radarPro.regalo && (
-                    <li className="flex gap-1.5"><span className="text-emerald-600">✓</span><span><b>1 mes de Radar PRO</b> todos los días · <QueEsRadar /></span></li>
+                    <li className="flex gap-1.5"><span className="text-bien-texto-suave">✓</span><span><b>1 mes de Radar PRO</b> todos los días · <QueEsRadar /></span></li>
                   )}
                 </ul>
                 {op.radar && s.radarPro.regalo && (
-                  <p className="mt-1.5 text-[11px] text-neutral-500">Después, Radar PRO cuesta {fmtUsd(s.radarPro.precio)} por mes{mesesPro > 0 ? ': puedes sumarlo abajo' : ''} o agregarlo cuando quieras en «Agregar Radar PRO».</p>
+                  <p className="mt-1.5 text-[11px] text-texto-tenue">Después, Radar PRO cuesta {fmtUsd(s.radarPro.precio)} por mes{mesesPro > 0 ? ': puedes sumarlo abajo' : ''} o agregarlo cuando quieras en «Agregar Radar PRO».</p>
                 )}
               </div>
             )}
             {mesesPro > 0 && (
-              <label className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 px-4 py-3 text-sm transition ${conPro ? 'border-lime-500 bg-lime-50' : 'border-neutral-200 hover:border-lime-300'}`}>
-                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-lime-600" checked={conPro} onChange={e => setConPro(e.target.checked)} />
-                <span className="flex-1 text-neutral-800">
+              <label className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 px-4 py-3 text-sm transition ${conPro ? 'border-marca-vivo bg-marca-fondo' : 'border-linea hover:border-marca-linea-media'}`}>
+                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-marca-solido" checked={conPro} onChange={e => setConPro(e.target.checked)} />
+                <span className="flex-1 text-texto">
                   <span className="flex flex-wrap items-baseline justify-between gap-x-2">
                     <span>Sumar <b>Radar PRO</b> {s.radarPro.regalo ? (mesesPro === 2 ? 'los meses 2 y 3' : '') : mesesPro === 1 ? 'este mes' : `los ${mesesPro} meses`}</span>
                     <b className="num">+{fmtUsd(s.radarPro.precio * mesesPro)}</b>
                   </span>
-                  <span className="block text-xs text-neutral-500">{s.radarPro.regalo ? 'El mes 1 es de regalo. ' : ''}{fmtUsd(s.radarPro.precio)} por mes, sin descuento: Radar PRO todos los días. <QueEsRadar /></span>
+                  <span className="block text-xs text-texto-tenue">{s.radarPro.regalo ? 'El mes 1 es de regalo. ' : ''}{fmtUsd(s.radarPro.precio)} por mes, sin descuento: Radar PRO todos los días. <QueEsRadar /></span>
                 </span>
               </label>
             )}
-            {s.cuentasExtra > 0 && <p className="text-xs text-neutral-500">Incluye {s.cuentasExtra} cuenta(s) de MercadoLibre extra (tienes {s.cuentas}; el plan trae 2).</p>}
+            {s.cuentasExtra > 0 && <p className="text-xs text-texto-tenue">Incluye {s.cuentasExtra} cuenta(s) de MercadoLibre extra (tienes {s.cuentas}; el plan trae 2).</p>}
             </>}
             {/* Resumen tipo factura (12-11): de dónde sale el total. */}
-            <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Resumen</p>
+            <div className="rounded-xl border border-linea bg-suave px-4 py-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-texto-tenue">Resumen</p>
               <ul className="mt-1.5 space-y-1 text-sm">
                 {lineas.map((l, i) => (
                   <li key={i} className="flex justify-between gap-3">
-                    <span className="text-neutral-600">{l.t}</span>
-                    <span className={`num whitespace-nowrap ${l.usd < 0 ? 'font-medium text-emerald-700' : 'text-neutral-800'}`}>{l.usd < 0 ? '−' : ''}{fmtUsd(Math.abs(l.usd))}</span>
+                    <span className="text-texto-suave">{l.t}</span>
+                    <span className={`num whitespace-nowrap ${l.usd < 0 ? 'font-medium text-bien-texto' : 'text-texto'}`}>{l.usd < 0 ? '−' : ''}{fmtUsd(Math.abs(l.usd))}</span>
                   </li>
                 ))}
               </ul>
-              <div className="mt-2 flex items-end justify-between gap-3 border-t border-neutral-200 pt-2">
-                <span className="text-sm font-semibold text-neutral-800">Total a pagar{tipo === 'plan' && ciclo === 'trimestral' ? ' (3 meses)' : ''}</span>
+              <div className="mt-2 flex items-end justify-between gap-3 border-t border-linea pt-2">
+                <span className="text-sm font-semibold text-texto">Total a pagar{tipo === 'plan' && ciclo === 'trimestral' ? ' (3 meses)' : ''}</span>
                 <span className="text-right">
-                  <span className="block text-2xl font-bold text-neutral-900 num">{fmtUsd(total)}</span>
-                  {bs && <span className="block text-xs text-neutral-500 num">≈ {fmtBs(bs)} a tasa BCV</span>}
+                  <span className="block text-2xl font-bold text-texto-fuerte num">{fmtUsd(total)}</span>
+                  {bs && <span className="block text-xs text-texto-tenue num">≈ {fmtBs(bs)} a tasa BCV</span>}
                 </span>
               </div>
             </div>
             {/* 12-11 (el dueño): el Fundador conserva su descuento mientras renueve a tiempo (lib/planesCuenta.ts lo quita al pausarse). */}
             {tipo === 'plan' && esDescFundador && (
-              <p className="text-[11px] leading-snug text-neutral-400">
-                <b className="font-semibold text-neutral-500">Importante:</b> Conservas tu descuento de Fundador (−{op.desc.mensual}% mensual, −{op.desc.trimestral}% trimestral) mientras renueves a tiempo. Si tu plan vence sin pago, dejas de ser Fundador y pierdes el beneficio.
+              <p className="text-[11px] leading-snug text-texto-apagado">
+                <b className="font-semibold text-texto-tenue">Importante:</b> Conservas tu descuento de Fundador (−{op.desc.mensual}% mensual, −{op.desc.trimestral}% trimestral) mientras renueves a tiempo. Si tu plan vence sin pago, dejas de ser Fundador y pierdes el beneficio.
               </p>
             )}
           </section>
 
           <div className="space-y-4">
           {/* 2 · Paga */}
-          <section className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+          <section className="rounded-2xl border border-linea bg-tarjeta p-4 sm:p-5 shadow-sm space-y-4">
             <Titulo n={2}>Paga</Titulo>
-            <p className="text-sm text-neutral-600">Por <b>Pago Móvil</b>, en bolívares a tasa BCV del día.</p>
+            <p className="text-sm text-texto-suave">Por <b>Pago Móvil</b>, en bolívares a tasa BCV del día.</p>
             {/* El monto exacto, grande y con copiar (12-11). */}
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-info-linea bg-info-fondo px-4 py-3">
               <div>
-                <p className="text-xs font-medium text-sky-800">Monto a pagar</p>
-                <p className="text-2xl font-bold text-sky-950 num">
+                <p className="text-xs font-medium text-info-texto-medio">Monto a pagar</p>
+                <p className="text-2xl font-bold text-info-texto-intenso num">
                   {bs ? fmtBs(bs) : 'Sin tasa BCV hoy'}
                 </p>
                 {bs && s.tasaBcv && (
-                  <p className="text-[11px] text-sky-800/70 num">{fmtUsd(total)} × tasa BCV {s.tasaBcv.toLocaleString('de-DE', { maximumFractionDigits: 2 })}</p>
+                  <p className="text-[11px] text-info-texto-medio/70 num">{fmtUsd(total)} × tasa BCV {s.tasaBcv.toLocaleString('de-DE', { maximumFractionDigits: 2 })}</p>
                 )}
               </div>
               {bs && <Copiar texto={fmtBs(bs).replace(/^Bs /, '')} />}
@@ -572,57 +572,57 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
           </section>
 
           {/* 3 · Ya pagué */}
-          <section className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+          <section className="rounded-2xl border border-linea bg-tarjeta p-4 sm:p-5 shadow-sm space-y-4">
             <Titulo n={3}>Ya pagué</Titulo>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm">
-                <span className="text-neutral-600">Referencia del pago</span>
+                <span className="text-texto-suave">Referencia del pago</span>
                 <input value={referencia} onChange={e => setReferencia(e.target.value)} maxLength={80}
-                  className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100" placeholder="Ej.: 001234" />
+                  className="mt-1 w-full rounded-lg border border-linea-control px-3 py-2 focus:border-info-vivo focus:outline-none focus:ring-2 focus:ring-info-linea-suave" placeholder="Ej.: 001234" />
               </label>
               <label className="text-sm">
-                <span className="text-neutral-600">Fecha del pago</span>
+                <span className="text-texto-suave">Fecha del pago</span>
                 <input type="date" value={fecha} max={hoyLocal()} onChange={e => setFecha(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-100" />
+                  className="mt-1 w-full rounded-lg border border-linea-control px-3 py-2 focus:border-info-vivo focus:outline-none focus:ring-2 focus:ring-info-linea-suave" />
               </label>
             </div>
             <div className="text-sm">
-              <span className="text-neutral-600">Captura del pago (imagen o PDF)</span>
+              <span className="text-texto-suave">Captura del pago (imagen o PDF)</span>
               {archivo ? (
                 // Vista previa antes de enviar: así no se manda la imagen equivocada.
-                <div className="mt-1 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3 py-2.5">
+                <div className="mt-1 flex items-center gap-3 rounded-xl border border-bien-linea bg-bien-fondo/60 px-3 py-2.5">
                   {vista
                     // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={vista} alt="Captura elegida" className="h-14 w-14 shrink-0 rounded-lg border border-neutral-200 bg-white object-cover" />
-                    : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-xl">📄</span>}
+                    ? <img src={vista} alt="Captura elegida" className="h-14 w-14 shrink-0 rounded-lg border border-linea bg-foto object-cover" />
+                    : <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-linea bg-tarjeta text-xl">📄</span>}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-neutral-900">{archivo.name}</span>
-                    <span className="text-xs text-emerald-700">✓ Lista para enviar</span>
+                    <span className="block truncate font-medium text-texto-fuerte">{archivo.name}</span>
+                    <span className="text-xs text-bien-texto">✓ Lista para enviar</span>
                   </span>
-                  <label className="cursor-pointer text-xs font-medium text-sky-700 hover:underline">
+                  <label className="cursor-pointer text-xs font-medium text-info-texto hover:underline">
                     Cambiar
                     <input type="file" accept={TIPOS_CAPTURA.join(',')} onChange={e => { tomarArchivo(e.target.files?.[0]); e.target.value = '' }} className="sr-only" />
                   </label>
-                  <button type="button" onClick={() => setArchivo(null)} className="text-xs text-neutral-500 hover:text-red-700" aria-label="Quitar captura">Quitar</button>
+                  <button type="button" onClick={() => setArchivo(null)} className="text-xs text-texto-tenue hover:text-problema-texto" aria-label="Quitar captura">Quitar</button>
                 </div>
               ) : (
                 <label
                   onDragOver={e => { e.preventDefault(); setArrastrando(true) }}
                   onDragLeave={() => setArrastrando(false)}
                   onDrop={e => { e.preventDefault(); setArrastrando(false); tomarArchivo(e.dataTransfer.files?.[0]) }}
-                  className={`mt-1 flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 border-dashed px-3 py-4 text-center transition ${arrastrando ? 'border-sky-500 bg-sky-50' : 'border-neutral-300 hover:border-sky-400 hover:bg-sky-50/50'}`}>
-                  <span className="rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white">📎 Adjuntar captura</span>
-                  <span className="text-xs text-neutral-500">o arrástrala aquí · también puedes pegarla con Ctrl+V</span>
+                  className={`mt-1 flex cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 border-dashed px-3 py-4 text-center transition ${arrastrando ? 'border-info-vivo bg-info-fondo' : 'border-linea-control hover:border-info-linea-fuerte hover:bg-info-fondo/50'}`}>
+                  <span className="rounded-lg bg-info-solido-fuerte px-3 py-1.5 text-xs font-semibold text-sobre-color">📎 Adjuntar captura</span>
+                  <span className="text-xs text-texto-tenue">o arrástrala aquí · también puedes pegarla con Ctrl+V</span>
                   <input type="file" accept={TIPOS_CAPTURA.join(',')} onChange={e => { tomarArchivo(e.target.files?.[0]); e.target.value = '' }} className="sr-only" />
                 </label>
               )}
             </div>
-            {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+            {error && <p className="rounded-lg bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
             <button type="button" onClick={enviar} disabled={enviando}
-              className="w-full rounded-xl bg-sky-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-800 disabled:opacity-50">
+              className="w-full rounded-xl bg-info-solido-fuerte px-4 py-3 text-sm font-semibold text-sobre-color shadow-sm transition hover:bg-info-solido-intenso disabled:opacity-50">
               {enviando ? 'Enviando…' : `Enviar pago de ${fmtUsd(total)}`}
             </button>
-            <p className="text-xs text-neutral-500">Lo confirmamos a mano y te avisamos. Si lo reportas antes de que venza, tu cuenta no se corta mientras lo revisamos.</p>
+            <p className="text-xs text-texto-tenue">Lo confirmamos a mano y te avisamos. Si lo reportas antes de que venza, tu cuenta no se corta mientras lo revisamos.</p>
           </section>
           </div>
         </div>
@@ -630,15 +630,15 @@ export default function MiPlan({ acceso, pedido }: { acceso?: string; pedido?: '
 
       {/* Anteriores. 22-12 (el dueño): sin monto; quien quiera verlo abre la captura. Tampoco viaja en la respuesta (lib/cobros.ts). */}
       {(s.anteriores.length > 0 || (s.ultimo && s.ultimo.estado !== 'revision')) && (
-        <details className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm">
-          <summary className="cursor-pointer text-neutral-600">Pagos anteriores</summary>
+        <details className="rounded-xl border border-linea bg-tarjeta px-4 py-3 text-sm">
+          <summary className="cursor-pointer text-texto-suave">Pagos anteriores</summary>
           <ul className="mt-2 space-y-1">
             {[...(s.ultimo ? [s.ultimo] : []), ...s.anteriores].map(k => (
-              <li key={k.id} className="flex flex-wrap justify-between gap-2 border-b border-neutral-100 py-1 last:border-0">
+              <li key={k.id} className="flex flex-wrap justify-between gap-2 border-b border-linea-suave py-1 last:border-0">
                 <span>{ddmm(k.fecha_pago)} · {titulo(k)} · {METODO[k.metodo]} ref. {k.referencia}</span>
-                <span className={k.estado === 'aprobado' ? 'text-lime-700' : k.estado === 'rechazado' ? 'text-red-700' : 'text-amber-700'}>
+                <span className={k.estado === 'aprobado' ? 'text-marca-texto' : k.estado === 'rechazado' ? 'text-problema-texto' : 'text-atencion-texto'}>
                   {k.estado === 'aprobado' ? 'Aprobado' : k.estado === 'rechazado' ? 'Rechazado' : 'En revisión'}
-                  {k.tiene_comprobante && <a href={comprobante(k)} target="_blank" rel="noopener noreferrer" className="ml-2 text-sky-700 hover:underline">captura</a>}
+                  {k.tiene_comprobante && <a href={comprobante(k)} target="_blank" rel="noopener noreferrer" className="ml-2 text-info-texto hover:underline">captura</a>}
                 </span>
               </li>
             ))}

@@ -53,20 +53,20 @@ export function UsoFicha({ empresaId }: { empresaId: number }) {
   const u = e ? usos({ ...CEROS, ...e } as Empresa) : []
   return (
     <div className="space-y-2">
-      <div className="inline-flex rounded-lg bg-neutral-100 p-0.5" aria-label="Período">
+      <div className="inline-flex rounded-lg bg-relleno p-0.5" aria-label="Período">
         {[7, 30].map(d => (
           <button key={d} onClick={() => setDias(d)}
-            className={`rounded-md px-2.5 py-0.5 text-xs tabular-nums transition-colors ${dias === d ? 'bg-white font-medium text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}>
+            className={`rounded-md px-2.5 py-0.5 text-xs tabular-nums transition-colors ${dias === d ? 'bg-tarjeta font-medium text-texto-fuerte shadow-sm' : 'text-texto-tenue hover:text-texto'}`}>
             {d} días
           </button>
         ))}
       </div>
-      {e === undefined ? <div className="h-6 w-48 animate-pulse rounded bg-neutral-100" />
-        : !u.length ? <p className="text-xs text-neutral-400">Sin uso en {dias} días.</p>
+      {e === undefined ? <div className="h-6 w-48 animate-pulse rounded bg-relleno" />
+        : !u.length ? <p className="text-xs text-texto-apagado">Sin uso en {dias} días.</p>
         : <div className="flex flex-wrap gap-1">{u.map(([t, n]) => (
-            <span key={t} className="whitespace-nowrap rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-700">{t} <b className="tabular-nums">{n}</b></span>
+            <span key={t} className="whitespace-nowrap rounded-full bg-relleno px-2 py-0.5 text-xs text-texto-medio">{t} <b className="tabular-nums">{n}</b></span>
           ))}</div>}
-      {e && <p className="text-xs text-neutral-500">{e.ventas} ventas en MercadoLibre en el período{e.ultimo_uso ? ` · usó el sistema ${hace(e.ultimo_uso)}` : ''}.</p>}
+      {e && <p className="text-xs text-texto-tenue">{e.ventas} ventas en MercadoLibre en el período{e.ultimo_uso ? ` · usó el sistema ${hace(e.ultimo_uso)}` : ''}.</p>}
     </div>
   )
 }
@@ -98,7 +98,7 @@ const SEGMENTOS: { k: FiltroUso; t: string }[] = [
 
 const ddmm = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}`
 const enDias = (d: number) => d < 0 ? 'venció' : d === 0 ? 'hoy' : d === 1 ? 'mañana' : `en ${d} días`
-const tonoDias = (d: number) => d <= 1 ? 'font-semibold text-red-700' : d <= 5 ? 'font-medium text-amber-700' : 'text-neutral-700'
+const tonoDias = (d: number) => d <= 1 ? 'font-semibold text-problema-texto' : d <= 5 ? 'font-medium text-atencion-texto' : 'text-texto-medio'
 
 // Columnas en escritorio (en móvil la fila es una tarjeta apilada). Literales: Tailwind las lee del código.
 const COLS = 'grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_8rem_7rem_minmax(0,1.6fr)_6.5rem]'
@@ -125,8 +125,8 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
     return () => { vivo = false }
   }, [dias])
 
-  if (error) return <p className="text-sm text-red-600">{error}</p>
-  if (!lista) return <div className="h-64 animate-pulse rounded-xl bg-neutral-100" />
+  if (error) return <p className="text-sm text-problema-texto-suave">{error}</p>
+  if (!lista) return <div className="h-64 animate-pulse rounded-xl bg-relleno" />
 
   const uso = new Map(lista.map(e => [e.id, e]))
   const filas = base.map(b => ({ b, e: { ...CEROS, ...uso.get(b.id), id: b.id, nombre: b.nombre } as Empresa }))
@@ -158,27 +158,27 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
-        <div role="tablist" className="inline-flex max-w-full shrink-0 overflow-x-auto rounded-lg bg-neutral-100 p-0.5 [scrollbar-width:none]">
+        <div role="tablist" className="inline-flex max-w-full shrink-0 overflow-x-auto rounded-lg bg-relleno p-0.5 [scrollbar-width:none]">
           {SEGMENTOS.map(f => (
             <button key={f.k} role="tab" aria-selected={filtro === f.k} onClick={() => onFiltro(f.k)}
-              className={`whitespace-nowrap rounded-md px-3 py-1 text-sm transition-colors ${filtro === f.k ? 'bg-white font-medium text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}>
-              {f.t} <span className="tabular-nums text-neutral-400">{clientes.filter(pasa[f.k]).length}</span>
+              className={`whitespace-nowrap rounded-md px-3 py-1 text-sm transition-colors ${filtro === f.k ? 'bg-tarjeta font-medium text-texto-fuerte shadow-sm' : 'text-texto-tenue hover:text-texto'}`}>
+              {f.t} <span className="tabular-nums text-texto-apagado">{clientes.filter(pasa[f.k]).length}</span>
             </button>
           ))}
         </div>
         <input type="search" value={buscar} onChange={ev => onBuscar(ev.target.value)} placeholder="Buscar empresa, usuario, nombre o correo…"
-          className="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm" />
+          className="min-w-0 flex-1 rounded-lg border border-linea-control bg-tarjeta px-3 py-1.5 text-sm" />
         <div className="flex items-center gap-2">
-          <div className="inline-flex shrink-0 rounded-lg bg-neutral-100 p-0.5" aria-label="Período del uso">
+          <div className="inline-flex shrink-0 rounded-lg bg-relleno p-0.5" aria-label="Período del uso">
             {[7, 14, 30].map(d => (
               <button key={d} onClick={() => setDias(d)}
-                className={`rounded-md px-2.5 py-1 text-sm tabular-nums transition-colors ${dias === d ? 'bg-white font-medium text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}>
+                className={`rounded-md px-2.5 py-1 text-sm tabular-nums transition-colors ${dias === d ? 'bg-tarjeta font-medium text-texto-fuerte shadow-sm' : 'text-texto-tenue hover:text-texto'}`}>
                 {d} d
               </button>
             ))}
           </div>
           <select value={orden} onChange={e => setOrden(e.target.value as Orden)} aria-label="Ordenar"
-            className="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm text-neutral-800 md:flex-none">
+            className="min-w-0 flex-1 rounded-lg border border-linea-control bg-tarjeta px-2 py-1.5 text-sm text-texto md:flex-none">
             <option value="vence">Vence primero</option>
             <option value="ultimo">Último uso</option>
             <option value="uso">Más uso</option>
@@ -187,27 +187,27 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
         </div>
       </div>
 
-      {vacio && <p className="rounded-xl border border-dashed border-neutral-200 py-10 text-center text-sm text-neutral-400">Ninguna empresa con ese filtro.</p>}
+      {vacio && <p className="rounded-xl border border-dashed border-linea py-10 text-center text-sm text-texto-apagado">Ninguna empresa con ese filtro.</p>}
 
       {grupos.filter(g => g.filas.length).map(g => (
         <section key={g.k} className="space-y-1.5">
           {g.k === 'tuyas' && (
             <h3 className="flex items-baseline gap-2 px-1 pt-2">
-              <span className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{g.t}</span>
-              <span className="text-xs font-semibold tabular-nums text-neutral-400">{g.filas.length}</span>
-              <span className="hidden text-xs text-neutral-400 sm:inline">· referencia: no pagan ni vencen</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-texto-tenue">{g.t}</span>
+              <span className="text-xs font-semibold tabular-nums text-texto-apagado">{g.filas.length}</span>
+              <span className="hidden text-xs text-texto-apagado sm:inline">· referencia: no pagan ni vencen</span>
             </h3>
           )}
-          <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-            <div className={`hidden ${COLS} gap-4 border-b border-neutral-100 bg-neutral-50 px-4 py-1.5 text-[11px] font-medium text-neutral-500 md:grid`}>
+          <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm">
+            <div className={`hidden ${COLS} gap-4 border-b border-linea-suave bg-suave px-4 py-1.5 text-[11px] font-medium text-texto-tenue md:grid`}>
               <span>Cliente</span><span>Cuenta</span><span>Vence</span><span>Último uso</span><span>Cómo lo usa ({dias} días)</span><span />
             </div>
-            <ul className="divide-y divide-neutral-100">
+            <ul className="divide-y divide-linea-suave">
               {g.filas.map(({ b, e }) => {
                 const u = usos(e)
                 const usado = e.en_linea
-                  ? <span className="font-medium text-emerald-700"><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-500" />usando ahora</span>
-                  : <span className="text-neutral-600">{e.ultimo_uso ? `usó ${hace(e.ultimo_uso)}` : e.abierta_at ? `entró ${hace(e.abierta_at)}` : 'nunca entró'}</span>
+                  ? <span className="font-medium text-bien-texto"><span className="mr-1 inline-block h-2 w-2 rounded-full bg-bien-vivo" />usando ahora</span>
+                  : <span className="text-texto-suave">{e.ultimo_uso ? `usó ${hace(e.ultimo_uso)}` : e.abierta_at ? `entró ${hace(e.abierta_at)}` : 'nunca entró'}</span>
                 const venceTxt = (b.vence != null || b.invQuedan != null) && (
                   <span className="flex flex-col leading-snug">
                     {b.vence != null && filtro !== 'inventario' && (
@@ -225,10 +225,10 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
                 return (
                   <li key={b.id} role="button" tabIndex={0} onClick={() => onAbrir(b.id)}
                     onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onAbrir(b.id) } }}
-                    className={`group grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 px-4 py-3 outline-none transition-colors hover:bg-neutral-50 focus-visible:bg-lime-50 md:items-center md:gap-4 ${COLS_MD} ${abierta === b.id ? 'bg-lime-50/70' : ''}`}>
+                    className={`group grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 px-4 py-3 outline-none transition-colors hover:bg-suave focus-visible:bg-marca-fondo md:items-center md:gap-4 ${COLS_MD} ${abierta === b.id ? 'bg-marca-fondo/70' : ''}`}>
                     <div className="flex min-w-0 items-center gap-3">
-                      <span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${esTuya({ b, e }) ? 'bg-neutral-900 text-white' : b.pagando ? 'bg-emerald-100 text-emerald-800' : e.cuentas ? 'bg-sky-100 text-sky-800' : 'bg-neutral-100 text-neutral-400'}`}>{b.nombre.trim().charAt(0).toUpperCase()}</span>
-                      <div className={`min-w-0 truncate font-medium ${esTuya({ b, e }) || b.pagando || e.cuentas ? 'text-neutral-900' : 'text-neutral-500'}`}>{b.nombre}{e.propia && <span className="ml-1.5 rounded bg-neutral-900 px-1.5 py-px align-middle text-[10px] font-semibold text-white">TÚ</span>}</div>
+                      <span aria-hidden className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${esTuya({ b, e }) ? 'bg-principal text-sobre-principal' : b.pagando ? 'bg-bien-fondo-fuerte text-bien-texto-medio' : e.cuentas ? 'bg-info-fondo-fuerte text-info-texto-medio' : 'bg-relleno text-texto-apagado'}`}>{b.nombre.trim().charAt(0).toUpperCase()}</span>
+                      <div className={`min-w-0 truncate font-medium ${esTuya({ b, e }) || b.pagando || e.cuentas ? 'text-texto-fuerte' : 'text-texto-tenue'}`}>{b.nombre}{e.propia && <span className="ml-1.5 rounded bg-principal px-1.5 py-px align-middle text-[10px] font-semibold text-sobre-principal">TÚ</span>}</div>
                     </div>
                     {/* Contacto directo (móvil: arriba a la derecha; escritorio: al final) */}
                     <div className="flex items-center justify-end gap-0.5 md:order-last">
@@ -236,21 +236,21 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
                         <button type="button" disabled={entrando !== null}
                           onClick={ev => { ev.stopPropagation(); setEntrando(b.id); onVerComo(b.id, b.verComo!).catch(() => setEntrando(null)) }}
                           title="Ver su cuenta tal como la ven (solo lectura, no se enteran)" aria-label={`Ver la cuenta de ${b.nombre}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50">
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-texto-tenue hover:bg-relleno hover:text-texto-fuerte disabled:opacity-50">
                           {entrando === b.id
-                            ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-700" aria-hidden />
+                            ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-linea-control border-t-principal-hover" aria-hidden />
                             : <Icono n="ojo" className="h-4 w-4" />}
                         </button>
                       )}
                       {b.whatsapp && <a href={waLink(b.whatsapp)} target="_blank" rel="noreferrer" onClick={ev => ev.stopPropagation()} title={`WhatsApp ${b.whatsapp}`} aria-label={`WhatsApp de ${b.nombre}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-emerald-600 hover:bg-emerald-50">
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-bien-texto-suave hover:bg-bien-fondo">
                         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.4.4 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z" /></svg>
                       </a>}
                       {b.telegram && <a href={`https://t.me/${b.telegram}`} target="_blank" rel="noreferrer" onClick={ev => ev.stopPropagation()} title={`Telegram @${b.telegram}`} aria-label={`Telegram de ${b.nombre}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-sky-600 hover:bg-sky-50">
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-info-texto-suave hover:bg-info-fondo">
                         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden><path d="M21.4 4.3 2.9 11.4c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.4ZM8.8 14l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.5L8.8 14Z" /></svg>
                       </a>}
-                      <span aria-hidden className="hidden w-4 text-center text-neutral-300 group-hover:text-neutral-500 md:inline">›</span>
+                      <span aria-hidden className="hidden w-4 text-center text-texto-minimo group-hover:text-texto-tenue md:inline">›</span>
                     </div>
                     {/* Cuenta (en celular, con el vencimiento y el último uso al lado) */}
                     <div className="col-span-2 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 pl-11 text-xs md:col-span-1 md:block md:pl-0">
@@ -258,16 +258,16 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
                       {venceTxt && <span className="md:hidden">{venceTxt}</span>}
                       <span className="md:hidden">{usado}</span>
                     </div>
-                    <div className="hidden text-xs md:block">{venceTxt || <span className="text-neutral-300">—</span>}</div>
+                    <div className="hidden text-xs md:block">{venceTxt || <span className="text-texto-minimo">—</span>}</div>
                     <div className="hidden text-xs md:block">{usado}</div>
                     {/* Cómo lo usa: lo que hizo en el sistema en el período, de más a menos, sin nota ni recomendación. */}
                     <div className="col-span-2 min-w-0 pl-11 text-xs md:col-span-1 md:pl-0"
                       title={u.length ? `${u.map(([t, n]) => `${t} ${n}`).join(' · ')} · ${e.ventas} ventas en ML` : undefined}>
                       {u.length
                         ? <span className="flex flex-wrap gap-1">{u.map(([t]) => (
-                            <span key={t} className="whitespace-nowrap rounded-full bg-neutral-100 px-2 py-0.5 text-neutral-700">{t}</span>
+                            <span key={t} className="whitespace-nowrap rounded-full bg-relleno px-2 py-0.5 text-texto-medio">{t}</span>
                           ))}</span>
-                        : <span className="text-neutral-400">sin uso en {dias} días</span>}
+                        : <span className="text-texto-apagado">sin uso en {dias} días</span>}
                     </div>
                   </li>
                 )
@@ -277,7 +277,7 @@ export default function AdopcionPanel({ base, onAbrir, abierta, filtro, onFiltro
         </section>
       ))}
 
-      <p className="text-xs text-neutral-400">
+      <p className="text-xs text-texto-apagado">
         Color: verde paga, azul en prueba con MercadoLibre conectado, gris en prueba sin conectar (menos relevante).
         Vence: lo que vence primero, el plan o la prueba (también la de Inventario). Cómo lo usa: lo que hizo en el sistema en el
         período, de más a menos; pasa el mouse para ver cuánto (y en su ficha, en Resumen).

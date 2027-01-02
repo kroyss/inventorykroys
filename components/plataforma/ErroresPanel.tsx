@@ -12,8 +12,8 @@ interface Datos { dias: number; grupos: Grupo[]; resumen: { nuevos: number; abie
 
 const ORIGEN: Record<string, string> = { servidor: 'Servidor', navegador: 'Navegador', ml: 'MercadoLibre', auto: 'Automatización', radar: 'Radar' }
 const ESTADO: Record<string, { t: string; c: string }> = {
-  nuevo: { t: 'Nuevo', c: 'bg-red-50 text-red-700' }, visto: { t: 'Visto', c: 'bg-amber-50 text-amber-800' },
-  resuelto: { t: 'Resuelto', c: 'bg-emerald-50 text-emerald-700' }, ignorado: { t: 'Ignorado', c: 'bg-neutral-100 text-neutral-600' },
+  nuevo: { t: 'Nuevo', c: 'bg-problema-fondo text-problema-texto' }, visto: { t: 'Visto', c: 'bg-atencion-fondo text-atencion-texto-medio' },
+  resuelto: { t: 'Resuelto', c: 'bg-bien-fondo text-bien-texto' }, ignorado: { t: 'Ignorado', c: 'bg-relleno text-texto-suave' },
 }
 const fecha = (iso: string) => new Date(iso).toLocaleString('es-VE', { timeZone: 'America/Caracas', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 const hace = (iso: string) => {
@@ -23,10 +23,10 @@ const hace = (iso: string) => {
 
 export function Seg<T extends string | number>({ valor, onCambio, opciones }: { valor: T; onCambio: (v: T) => void; opciones: [T, string][] }) {
   return (
-    <div className="inline-flex rounded-lg bg-neutral-100 p-0.5">
+    <div className="inline-flex rounded-lg bg-relleno p-0.5">
       {opciones.map(([k, t]) => (
         <button key={String(k)} type="button" onClick={() => onCambio(k)}
-          className={`rounded-md px-2.5 py-0.5 text-xs transition-colors ${valor === k ? 'bg-white font-medium text-neutral-900 shadow-sm' : 'text-neutral-500 hover:text-neutral-800'}`}>{t}</button>
+          className={`rounded-md px-2.5 py-0.5 text-xs transition-colors ${valor === k ? 'bg-tarjeta font-medium text-texto-fuerte shadow-sm' : 'text-texto-tenue hover:text-texto'}`}>{t}</button>
       ))}
     </div>
   )
@@ -70,9 +70,9 @@ export function ErroresPanel({ modulo = null, onQuitarModulo }: { modulo?: strin
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {([['Nuevos', r?.nuevos, (r?.nuevos ?? 0) > 0 ? 'text-red-700' : ''], ['Abiertos', r?.abiertos, ''], ['Reaparecieron', r?.reaparecidos, (r?.reaparecidos ?? 0) > 0 ? 'text-amber-700' : ''], ['Empresas afectadas', r?.empresas, '']] as const).map(([t, v, c]) => (
-          <div key={t} className="rounded-lg bg-neutral-50 px-3 py-2">
-            <div className="text-xs text-neutral-500">{t}</div>
+        {([['Nuevos', r?.nuevos, (r?.nuevos ?? 0) > 0 ? 'text-problema-texto' : ''], ['Abiertos', r?.abiertos, ''], ['Reaparecieron', r?.reaparecidos, (r?.reaparecidos ?? 0) > 0 ? 'text-atencion-texto' : ''], ['Empresas afectadas', r?.empresas, '']] as const).map(([t, v, c]) => (
+          <div key={t} className="rounded-lg bg-suave px-3 py-2">
+            <div className="text-xs text-texto-tenue">{t}</div>
             <div className={`text-xl font-semibold tabular-nums ${c}`}>{v ?? '–'}</div>
           </div>
         ))}
@@ -83,49 +83,49 @@ export function ErroresPanel({ modulo = null, onQuitarModulo }: { modulo?: strin
           const cuantos = k === 'todo' ? [...porProducto.values()].reduce((a, b) => a + b, 0) : porProducto.get(k) ?? 0
           return (
             <button key={k} type="button" onClick={() => setProducto(k)}
-              className={`rounded-lg border px-2.5 py-1 text-xs transition-colors ${producto === k ? 'border-lime-300 bg-lime-50 text-lime-900' : 'border-neutral-200 text-neutral-600 hover:bg-neutral-50'}`}>
-              {t}{cuantos > 0 && <span className="ml-1.5 rounded bg-neutral-200 px-1 tabular-nums text-neutral-700">{cuantos}</span>}
+              className={`rounded-lg border px-2.5 py-1 text-xs transition-colors ${producto === k ? 'border-marca-linea-media bg-marca-fondo text-marca-texto-fuerte' : 'border-linea text-texto-suave hover:bg-suave'}`}>
+              {t}{cuantos > 0 && <span className="ml-1.5 rounded bg-relleno-fuerte px-1 tabular-nums text-texto-medio">{cuantos}</span>}
             </button>
           )
         })}
       </div>
 
       {modulo && (
-        <p className="text-sm text-neutral-700">Mostrando solo <b className="font-semibold">{nombreModulo(modulo)}</b>{' '}
-          {onQuitarModulo && <button type="button" onClick={onQuitarModulo} className="text-xs text-neutral-500 underline hover:text-neutral-800">Ver todos los módulos</button>}</p>
+        <p className="text-sm text-texto-medio">Mostrando solo <b className="font-semibold">{nombreModulo(modulo)}</b>{' '}
+          {onQuitarModulo && <button type="button" onClick={onQuitarModulo} className="text-xs text-texto-tenue underline hover:text-texto">Ver todos los módulos</button>}</p>
       )}
-      {aviso && <p role="alert" className="text-sm text-red-700">{aviso}</p>}
-      {d === undefined ? <div className="h-24 animate-pulse rounded-lg bg-neutral-100" />
-        : d === null ? <p className="text-sm text-red-700">No se pudo cargar. Recarga la página.</p>
-        : !grupos.length ? <p className="rounded-lg border border-neutral-200 bg-white p-4 text-sm text-neutral-500">
+      {aviso && <p role="alert" className="text-sm text-problema-texto">{aviso}</p>}
+      {d === undefined ? <div className="h-24 animate-pulse rounded-lg bg-relleno" />
+        : d === null ? <p className="text-sm text-problema-texto">No se pudo cargar. Recarga la página.</p>
+        : !grupos.length ? <p className="rounded-lg border border-linea bg-tarjeta p-4 text-sm text-texto-tenue">
             {estado === 'abiertos' ? 'Sin errores abiertos en este período. Se registran desde el 21-12-2026.' : 'No hay errores con este filtro.'}</p>
         : (
-          <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+          <ul className="divide-y divide-linea-suave rounded-lg border border-linea bg-tarjeta">
             {grupos.map(g => {
               const abierta = abierto === g.huella
               return (
                 <li key={g.huella}>
                   <button type="button" onClick={() => setAbierto(abierta ? null : g.huella)} aria-expanded={abierta}
-                    className="flex w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-neutral-50">
+                    className="flex w-full items-start gap-3 px-3 py-2.5 text-left hover:bg-suave">
                     <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[11px] ${ESTADO[g.estado].c}`}>{ESTADO[g.estado].t}{g.reaparecio > 0 && g.estado === 'nuevo' ? ' · volvió' : ''}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm text-neutral-900">{g.mensaje}</span>
-                      <span className="block truncate text-xs text-neutral-500">{nombreModulo(g.modulo)} · {ORIGEN[g.origen] ?? g.origen}{g.ruta ? ` · ${g.ruta.replace(/^(auto|ml):/, '')}` : ''}</span>
+                      <span className="block truncate text-sm text-texto-fuerte">{g.mensaje}</span>
+                      <span className="block truncate text-xs text-texto-tenue">{nombreModulo(g.modulo)} · {ORIGEN[g.origen] ?? g.origen}{g.ruta ? ` · ${g.ruta.replace(/^(auto|ml):/, '')}` : ''}</span>
                     </span>
-                    <span className="shrink-0 text-right text-xs text-neutral-500">
-                      <span className="block tabular-nums text-neutral-800">{g.veces}×{g.empresas ? ` · ${g.empresas} ${g.empresas === 1 ? 'empresa' : 'empresas'}` : ''}</span>
+                    <span className="shrink-0 text-right text-xs text-texto-tenue">
+                      <span className="block tabular-nums text-texto">{g.veces}×{g.empresas ? ` · ${g.empresas} ${g.empresas === 1 ? 'empresa' : 'empresas'}` : ''}</span>
                       <span className="block whitespace-nowrap">{hace(g.ultima)}</span>
                     </span>
                   </button>
                   {abierta && (
-                    <div className="space-y-2 border-t border-neutral-100 bg-neutral-50 px-3 py-3 text-xs text-neutral-600">
+                    <div className="space-y-2 border-t border-linea-suave bg-suave px-3 py-3 text-xs text-texto-suave">
                       <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
-                        <div><dt className="inline text-neutral-400">Primera vez: </dt><dd className="inline">{fecha(g.primera)}</dd></div>
-                        <div><dt className="inline text-neutral-400">Última: </dt><dd className="inline">{fecha(g.ultima)}</dd></div>
-                        <div><dt className="inline text-neutral-400">Empresas: </dt><dd className="inline">{g.quienes ?? 'sin empresa (tarea del sistema)'}</dd></div>
-                        <div><dt className="inline text-neutral-400">Versión: </dt><dd className="inline">{g.version ?? '—'}</dd></div>
+                        <div><dt className="inline text-texto-apagado">Primera vez: </dt><dd className="inline">{fecha(g.primera)}</dd></div>
+                        <div><dt className="inline text-texto-apagado">Última: </dt><dd className="inline">{fecha(g.ultima)}</dd></div>
+                        <div><dt className="inline text-texto-apagado">Empresas: </dt><dd className="inline">{g.quienes ?? 'sin empresa (tarea del sistema)'}</dd></div>
+                        <div><dt className="inline text-texto-apagado">Versión: </dt><dd className="inline">{g.version ?? '—'}</dd></div>
                       </dl>
-                      {g.stack && <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded border border-neutral-200 bg-white p-2 font-mono text-[11px] text-neutral-700">{g.stack}</pre>}
+                      {g.stack && <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded border border-linea bg-tarjeta p-2 font-mono text-[11px] text-texto-medio">{g.stack}</pre>}
                       <div className="flex flex-wrap gap-2 pt-1">
                         {g.estado !== 'visto' && g.estado !== 'resuelto' && <button type="button" onClick={() => marcar(g, 'visto')} className="btn-secondary text-xs">Marcar visto</button>}
                         {g.estado !== 'resuelto' && <button type="button" onClick={() => marcar(g, 'resuelto')} className="btn-secondary text-xs">Resuelto</button>}
@@ -139,7 +139,7 @@ export function ErroresPanel({ modulo = null, onQuitarModulo }: { modulo?: strin
             })}
           </ul>
         )}
-      <p className="text-xs text-neutral-400">Se agrupan los errores iguales (sin contar números ni ids). Uno resuelto que vuelve a ocurrir reaparece como nuevo. Se guardan 90 días. {Object.keys(MODULOS_CAT).length} módulos en el catálogo.</p>
+      <p className="text-xs text-texto-apagado">Se agrupan los errores iguales (sin contar números ni ids). Uno resuelto que vuelve a ocurrir reaparece como nuevo. Se guardan 90 días. {Object.keys(MODULOS_CAT).length} módulos en el catálogo.</p>
     </div>
   )
 }

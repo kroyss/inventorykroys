@@ -36,17 +36,17 @@ export default function BienvenidaVideo() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label={video.titulo}>
-      <div className="w-full max-w-3xl bg-white rounded-2xl shadow-xl p-5 space-y-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-velo/60 p-4" role="dialog" aria-modal="true" aria-label={video.titulo}>
+      <div className="w-full max-w-3xl bg-tarjeta rounded-2xl shadow-xl p-5 space-y-3">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-lime-700">Empieza aquí</p>
-            <h2 className="text-lg font-semibold text-neutral-900">{video.titulo}</h2>
+            <p className="text-xs font-semibold uppercase tracking-wide text-marca-texto">Empieza aquí</p>
+            <h2 className="text-lg font-semibold text-texto-fuerte">{video.titulo}</h2>
           </div>
         </div>
         <Reproductor video={video} onAvance={(_id, _v, _d, completado) => { if (completado) setListo(true) }} />
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-texto-tenue">
             {listo ? '✓ Listo. Los siguientes videos están en Aprendizaje.' : 'Te volverá a aparecer al entrar hasta que lo veas completo.'}
           </p>
           {listo

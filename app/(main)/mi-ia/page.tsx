@@ -17,7 +17,7 @@ export default async function MiIAPage() {
   if (!tieneModulo(session.user, 'mi_ia') || !tieneModulo(session.user, 'preguntas') || !puede(session.user, 'automatizaciones_config')) redirect('/')
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-neutral-900">Mi IA</h1>
+      <h1 className="text-xl font-semibold text-texto-fuerte">Mi IA</h1>
       {/* 12-11 (rapidez): la primera carga viene en el HTML (mismo GET de la API). */}
       <MiIA {...await Promise.all([deApi(() => miIA(), '/api/mi-ia'), deApi(() => frenos(), '/api/ia-frenos')]).then(([inicial, frenosInicial]) => ({ inicial, frenosInicial }))} />
     </div>

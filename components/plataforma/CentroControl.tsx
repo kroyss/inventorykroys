@@ -15,10 +15,10 @@ import type { TarjetaSalud, EstadoSalud } from '@/app/api/plataforma/salud/route
 interface Datos { dias: number; tarjetas: TarjetaSalud[]; resumen: { empresas: number; erroresNuevos: number; autosSanas: number; autosTotal: number; sinUso: number; pantallasSinVisitas: number } }
 
 const SEMAFORO: Record<EstadoSalud, { punto: string; texto: string; nombre: string; orden: number }> = {
-  rojo: { punto: 'bg-red-500', texto: 'text-red-700', nombre: 'Requiere atención', orden: 0 },
-  ambar: { punto: 'bg-amber-500', texto: 'text-amber-700', nombre: 'Con avisos', orden: 1 },
-  verde: { punto: 'bg-emerald-500', texto: 'text-neutral-500', nombre: 'Sano', orden: 2 },
-  gris: { punto: 'bg-neutral-300', texto: 'text-neutral-400', nombre: 'Sin uso', orden: 3 },
+  rojo: { punto: 'bg-problema-vivo', texto: 'text-problema-texto', nombre: 'Requiere atención', orden: 0 },
+  ambar: { punto: 'bg-atencion-vivo', texto: 'text-atencion-texto', nombre: 'Con avisos', orden: 1 },
+  verde: { punto: 'bg-bien-vivo', texto: 'text-texto-tenue', nombre: 'Sano', orden: 2 },
+  gris: { punto: 'bg-relleno-intenso', texto: 'text-texto-apagado', nombre: 'Sin uso', orden: 3 },
 }
 const hace = (iso: string) => {
   const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000))
@@ -66,11 +66,11 @@ export default function CentroControl() {
       {sub === 'resumen' && (
         <>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {([['Empresas activas', r?.empresas, ''], ['Errores nuevos', r?.erroresNuevos, (r?.erroresNuevos ?? 0) > 0 ? 'text-red-700' : ''],
-               ['Automatizaciones sanas', r ? `${r.autosSanas} de ${r.autosTotal}` : undefined, r && r.autosSanas < r.autosTotal ? 'text-amber-700' : ''],
+            {([['Empresas activas', r?.empresas, ''], ['Errores nuevos', r?.erroresNuevos, (r?.erroresNuevos ?? 0) > 0 ? 'text-problema-texto' : ''],
+               ['Automatizaciones sanas', r ? `${r.autosSanas} de ${r.autosTotal}` : undefined, r && r.autosSanas < r.autosTotal ? 'text-atencion-texto' : ''],
                ['Módulos sin uso', r?.sinUso, '']] as const).map(([t, v, c]) => (
-              <div key={t} className="rounded-lg bg-neutral-50 px-3 py-2">
-                <div className="text-xs text-neutral-500">{t}</div>
+              <div key={t} className="rounded-lg bg-suave px-3 py-2">
+                <div className="text-xs text-texto-tenue">{t}</div>
                 <div className={`text-xl font-semibold tabular-nums ${c}`}>{v ?? '–'}</div>
               </div>
             ))}
@@ -81,24 +81,24 @@ export default function CentroControl() {
               const n = k === 'todo' ? [...atencion.values()].reduce((a, b) => a + b, 0) : atencion.get(k) ?? 0
               return (
                 <button key={k} type="button" onClick={() => setProducto(k)} aria-pressed={producto === k}
-                  className={`rounded-lg border px-2.5 py-1 text-xs transition-colors ${producto === k ? 'border-lime-300 bg-lime-50 text-lime-900' : 'border-neutral-200 text-neutral-600 hover:bg-neutral-50'}`}>
-                  {t}{n > 0 && <span className="ml-1.5 rounded bg-amber-100 px-1 tabular-nums text-amber-800" title="Módulos con avisos o errores">{n}</span>}
+                  className={`rounded-lg border px-2.5 py-1 text-xs transition-colors ${producto === k ? 'border-marca-linea-media bg-marca-fondo text-marca-texto-fuerte' : 'border-linea text-texto-suave hover:bg-suave'}`}>
+                  {t}{n > 0 && <span className="ml-1.5 rounded bg-atencion-fondo-fuerte px-1 tabular-nums text-atencion-texto-medio" title="Módulos con avisos o errores">{n}</span>}
                 </button>
               )
             })}
           </div>
 
           {d === undefined ? (
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-28 animate-pulse rounded-xl bg-neutral-100" />)}</div>
-          ) : d === null ? <p className="text-sm text-red-700">No se pudo cargar. Recarga la página.</p>
-          : !tarjetas.length ? <p className="rounded-lg border border-neutral-200 bg-white p-4 text-sm text-neutral-500">No hay módulos con este filtro.</p>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-28 animate-pulse rounded-xl bg-relleno" />)}</div>
+          ) : d === null ? <p className="text-sm text-problema-texto">No se pudo cargar. Recarga la página.</p>
+          : !tarjetas.length ? <p className="rounded-lg border border-linea bg-tarjeta p-4 text-sm text-texto-tenue">No hay módulos con este filtro.</p>
           : (
             <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {tarjetas.map(t => <Tarjeta key={t.id} t={t} onErrores={verErrores} />)}
             </ul>
           )}
 
-          <p className="text-xs text-neutral-400">
+          <p className="text-xs text-texto-apagado">
             Verde: sin errores ni fallos. Ámbar: errores abiertos o algún fallo de automatización. Rojo: errores nuevos graves (del servidor, de ML o de una automatización, repetidos 3 veces o más, o en 2 empresas o más) o la mitad de las pasadas fallando. Un error de navegador aislado queda en ámbar. Gris: sin uso en el período.
             El uso cuenta solo clientes (no tus empresas ni las internas); automatizaciones y errores cuentan todo. Registra desde el 21-12-2026
             {r && r.pantallasSinVisitas > 0 ? ` · ${r.pantallasSinVisitas} pantallas sin visitas (detalle en Quién usa qué → Nunca usado)` : ''}.
@@ -116,32 +116,32 @@ function Tarjeta({ t, onErrores }: { t: TarjetaSalud; onErrores: (id: string) =>
       <div className="flex items-start gap-2">
         <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${s.punto}`} aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-sm font-medium text-neutral-900">{t.nombre}</h3>
+          <h3 className="truncate text-sm font-medium text-texto-fuerte">{t.nombre}</h3>
           <p className={`text-xs ${s.texto}`}><span className="sr-only">{s.nombre}: </span>{t.motivo}</p>
         </div>
-        <span className="shrink-0 text-[11px] text-neutral-400">{PRODUCTOS[t.producto]}</span>
+        <span className="shrink-0 text-[11px] text-texto-apagado">{PRODUCTOS[t.producto]}</span>
       </div>
-      <div className="mt-2 space-y-0.5 text-xs text-neutral-500">
+      <div className="mt-2 space-y-0.5 text-xs text-texto-tenue">
         {t.visitas + t.clics > 0
-          ? <p><span className="tabular-nums text-neutral-700">{num(t.empresas)}</span> {t.empresas === 1 ? 'empresa' : 'empresas'} · <span className="tabular-nums text-neutral-700">{num(t.personas)}</span> {t.personas === 1 ? 'persona' : 'personas'} · {num(t.visitas)} visitas · {num(t.clics)} clics</p>
-          : t.autos.length === 0 && <p className="text-neutral-400">Nadie la abrió en el período</p>}
+          ? <p><span className="tabular-nums text-texto-medio">{num(t.empresas)}</span> {t.empresas === 1 ? 'empresa' : 'empresas'} · <span className="tabular-nums text-texto-medio">{num(t.personas)}</span> {t.personas === 1 ? 'persona' : 'personas'} · {num(t.visitas)} visitas · {num(t.clics)} clics</p>
+          : t.autos.length === 0 && <p className="text-texto-apagado">Nadie la abrió en el período</p>}
         {t.autos.map(a => (
           <p key={a.clave} className="truncate">
-            {AUTOMATICAS_USO[a.clave] ?? a.clave}: <span className="tabular-nums text-neutral-700">{num(a.pasadas)}</span> {a.pasadas === 1 ? 'pasada' : 'pasadas'}
-            {a.fallos > 0 && <span className="text-red-700"> · {a.fallos} {a.fallos === 1 ? 'fallo' : 'fallos'}</span>} · {hace(a.ultima)}
+            {AUTOMATICAS_USO[a.clave] ?? a.clave}: <span className="tabular-nums text-texto-medio">{num(a.pasadas)}</span> {a.pasadas === 1 ? 'pasada' : 'pasadas'}
+            {a.fallos > 0 && <span className="text-problema-texto"> · {a.fallos} {a.fallos === 1 ? 'fallo' : 'fallos'}</span>} · {hace(a.ultima)}
           </p>
         ))}
-        {t.errores.abiertos > 0 && <p className="text-neutral-600">Error: {num(t.errores.veces)} {t.errores.veces === 1 ? 'vez' : 'veces'} · último {t.errores.ultima ? hace(t.errores.ultima) : ''}</p>}
-        {t.sinVisitas.length > 0 && t.visitas + t.clics > 0 && <p className="truncate text-neutral-400" title={t.sinVisitas.join(', ')}>Sin visitas: {t.sinVisitas.join(', ')}</p>}
+        {t.errores.abiertos > 0 && <p className="text-texto-suave">Error: {num(t.errores.veces)} {t.errores.veces === 1 ? 'vez' : 'veces'} · último {t.errores.ultima ? hace(t.errores.ultima) : ''}</p>}
+        {t.sinVisitas.length > 0 && t.visitas + t.clics > 0 && <p className="truncate text-texto-apagado" title={t.sinVisitas.join(', ')}>Sin visitas: {t.sinVisitas.join(', ')}</p>}
       </div>
     </>
   )
-  const base = 'block w-full rounded-xl border bg-white p-3 text-left'
+  const base = 'block w-full rounded-xl border bg-tarjeta p-3 text-left'
   return (
     <li>
       {t.errores.abiertos > 0
-        ? <button type="button" onClick={() => onErrores(t.id)} aria-label={`${t.nombre}: ver sus errores`} className={`${base} border-neutral-200 transition-colors hover:border-neutral-400 hover:bg-neutral-50`}>{contenido}</button>
-        : <div className={`${base} border-neutral-200`}>{contenido}</div>}
+        ? <button type="button" onClick={() => onErrores(t.id)} aria-label={`${t.nombre}: ver sus errores`} className={`${base} border-linea transition-colors hover:border-linea-fuerte hover:bg-suave`}>{contenido}</button>
+        : <div className={`${base} border-linea`}>{contenido}</div>}
     </li>
   )
 }

@@ -41,15 +41,15 @@ export default function DespegueCard() {
   const g = d.grupo
   const enlace = typeof window !== 'undefined' ? `${window.location.origin}/despegue` : '/despegue'
   return (
-    <div className="rounded-xl border border-lime-300 bg-white px-4 py-3">
+    <div className="rounded-xl border border-marca-linea-media bg-tarjeta px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-neutral-800"><Icono n="cohete" className="mr-1 h-4 w-4 text-neutral-500" />Programa Despegue{g ? <span className="font-normal text-neutral-500"> · {g.nombre}</span> : null}</p>
-        <a href={enlace} target="_blank" rel="noreferrer" className="text-xs text-neutral-500 underline hover:text-neutral-800">Ver la página ↗</a>
+        <p className="text-sm font-semibold text-texto"><Icono n="cohete" className="mr-1 h-4 w-4 text-texto-tenue" />Programa Despegue{g ? <span className="font-normal text-texto-tenue"> · {g.nombre}</span> : null}</p>
+        <a href={enlace} target="_blank" rel="noreferrer" className="text-xs text-texto-tenue underline hover:text-texto">Ver la página ↗</a>
       </div>
       {g ? (
         <div className="mt-3 grid gap-4 sm:grid-cols-[1fr_1.2fr]">
           <div>
-            <p className="text-xs text-neutral-500">Cupos pagados (lo que dice la página: «Quedan {g.cupos - g.tomados} de {g.cupos}»)</p>
+            <p className="text-xs text-texto-tenue">Cupos pagados (lo que dice la página: «Quedan {g.cupos - g.tomados} de {g.cupos}»)</p>
             <div className="mt-2 flex items-center gap-3">
               <button type="button" onClick={() => cambiar({ tomados: g.tomados - 1 })} disabled={guardando || g.tomados <= 0}
                 className="btn-secondary !px-3 text-lg leading-none" aria-label="Uno menos">−</button>
@@ -59,38 +59,38 @@ export default function DespegueCard() {
             </div>
             <div className="mt-2 flex gap-1">
               {Array.from({ length: g.cupos }, (_, i) => (
-                <span key={i} className={`h-2 flex-1 rounded-full ${i < g.tomados ? 'bg-lime-500' : 'bg-neutral-200'}`} />
+                <span key={i} className={`h-2 flex-1 rounded-full ${i < g.tomados ? 'bg-marca-vivo' : 'bg-relleno-fuerte'}`} />
               ))}
             </div>
-            <p className="mt-2 text-xs text-neutral-500">Apartan hasta el {dd(g.aparta_hasta)} · inicio {dd(g.inicio)}. Toca + cuando alguien paga.</p>
-            {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+            <p className="mt-2 text-xs text-texto-tenue">Apartan hasta el {dd(g.aparta_hasta)} · inicio {dd(g.inicio)}. Toca + cuando alguien paga.</p>
+            {error && <p className="mt-1 text-xs text-problema-texto-suave">{error}</p>}
             {/* 16-11 (el dueño): el caso real terminó; la página muestra el resultado fijo (CASO_FINAL en lib/despegue.ts). */}
-            <div className="mt-4 border-t border-neutral-100 pt-3">
-              <p className="text-xs text-neutral-500">Mi cuenta (caso real) · <b className="text-neutral-700">completado</b></p>
-              <p className="mt-1 text-sm text-neutral-800">MercadoLíder en {CASO_FINAL.dias} días, más de {CASO_FINAL.ventas} ventas.</p>
-              <p className="mt-1 text-xs text-neutral-500">Ya no suma ventas: la página muestra este resultado final.</p>
+            <div className="mt-4 border-t border-linea-suave pt-3">
+              <p className="text-xs text-texto-tenue">Mi cuenta (caso real) · <b className="text-texto-medio">completado</b></p>
+              <p className="mt-1 text-sm text-texto">MercadoLíder en {CASO_FINAL.dias} días, más de {CASO_FINAL.ventas} ventas.</p>
+              <p className="mt-1 text-xs text-texto-tenue">Ya no suma ventas: la página muestra este resultado final.</p>
             </div>
           </div>
-          <div className="text-xs text-neutral-600">
-            <p className="font-medium text-neutral-800">La página</p>
+          <div className="text-xs text-texto-suave">
+            <p className="font-medium text-texto">La página</p>
             <div className="mt-1 grid grid-cols-3 gap-2 text-center">
               {([['Entraron', d.embudo.personas, d.embudo.personas_hoy], ['Vieron el video', d.embudo.video, null],
                  ['Tocaron Telegram', d.embudo.telegram, d.embudo.telegram_hoy]] as const).map(([t, n, h]) => (
-                <div key={t} className="rounded-lg bg-neutral-50 px-2 py-2">
-                  <p className="text-lg font-semibold tabular-nums text-neutral-900">{n}</p>
-                  <p className="leading-tight text-neutral-500">{t}</p>
-                  {h != null && <p className="text-[11px] text-lime-700">{h} hoy</p>}
+                <div key={t} className="rounded-lg bg-suave px-2 py-2">
+                  <p className="text-lg font-semibold tabular-nums text-texto-fuerte">{n}</p>
+                  <p className="leading-tight text-texto-tenue">{t}</p>
+                  {h != null && <p className="text-[11px] text-marca-texto">{h} hoy</p>}
                 </div>
               ))}
             </div>
             {d.origenes.length > 0 && (
-              <p className="mt-2 text-neutral-500">
+              <p className="mt-2 text-texto-tenue">
                 Llegaron por: {d.origenes.map(o => `${o.origen} ${o.personas}${o.telegram ? ` (${o.telegram} a Telegram)` : ''}`).join(' · ')}
               </p>
             )}
           </div>
         </div>
-      ) : <p className="mt-2 text-xs text-neutral-500">No hay grupo cargado (migración 112).</p>}
+      ) : <p className="mt-2 text-xs text-texto-tenue">No hay grupo cargado (migración 112).</p>}
     </div>
   )
 }

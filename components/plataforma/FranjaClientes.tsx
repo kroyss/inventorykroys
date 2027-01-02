@@ -36,7 +36,7 @@ export default function FranjaClientes({ pagos, casos, refrescar, onPagos, onSop
   const iaAlta = iaPct != null && iaPct > IA_TOPE_PCT
   const pendiente = (n: number, uno: string, varios: string, accion: string, onClick: () => void) => n > 0 && (
     <button onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-sm text-red-800 transition-colors hover:border-red-300">
+      className="inline-flex items-center gap-1.5 rounded-full border border-problema-linea bg-problema-fondo px-3 py-1 text-sm text-problema-texto-medio transition-colors hover:border-problema-linea-media">
       <b className="font-semibold tabular-nums">{n}</b> {n === 1 ? uno : varios}
       <span className="font-medium underline-offset-2 hover:underline">{accion}</span>
     </button>
@@ -48,18 +48,18 @@ export default function FranjaClientes({ pagos, casos, refrescar, onPagos, onSop
       {pendiente(casos, 'caso de soporte sin responder', 'casos de soporte sin responder', 'Responder', onSoporte)}
       {borradores > 0 && (
         <button onClick={onNovedades}
-          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-sm text-neutral-700 transition-colors hover:border-neutral-300">
+          className="inline-flex items-center gap-1.5 rounded-full border border-linea bg-tarjeta px-3 py-1 text-sm text-texto-medio transition-colors hover:border-linea-control">
           <b className="font-semibold tabular-nums">{borradores}</b> {borradores === 1 ? 'Novedad en borrador' : 'Novedades en borrador'}
           <span className="font-medium underline-offset-2 hover:underline">Ver</span>
         </button>
       )}
       {ia && (
         <button onClick={onGastoIA} title="Ver el gasto de IA en Negocio"
-          className={`inline-flex flex-wrap items-center gap-x-1.5 rounded-full border px-3 py-1 text-sm transition-colors md:ml-auto ${iaAlta ? 'border-red-200 bg-red-50 text-red-800 hover:border-red-300' : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300'}`}>
+          className={`inline-flex flex-wrap items-center gap-x-1.5 rounded-full border px-3 py-1 text-sm transition-colors md:ml-auto ${iaAlta ? 'border-problema-linea bg-problema-fondo text-problema-texto-medio hover:border-problema-linea-media' : 'border-linea bg-tarjeta text-texto-suave hover:border-linea-control'}`}>
           <Icono n="pieza" className="h-3.5 w-3.5" />
-          IA: <b className="font-semibold tabular-nums text-neutral-900">{usd2(ia.hoy)}</b> hoy ·
-          <b className="font-semibold tabular-nums text-neutral-900">{usd2(ia.mes)}</b> este mes
-          {iaPct != null && <span className={iaAlta ? 'font-semibold' : 'text-neutral-400'}>({iaPct} % de lo cobrado)</span>}
+          IA: <b className="font-semibold tabular-nums text-texto-fuerte">{usd2(ia.hoy)}</b> hoy ·
+          <b className="font-semibold tabular-nums text-texto-fuerte">{usd2(ia.mes)}</b> este mes
+          {iaPct != null && <span className={iaAlta ? 'font-semibold' : 'text-texto-apagado'}>({iaPct} % de lo cobrado)</span>}
         </button>
       )}
     </div>

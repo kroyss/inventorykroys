@@ -67,7 +67,7 @@ export default async function CatalogoPage() {
     <div>
       {fase1
         ? <div className="print:hidden"><PublicacionesMLTabs user={u} actual="catalogo" /></div>
-        : <Link href="/productos" className="text-xs text-neutral-500 hover:text-neutral-800 print:hidden">← Productos</Link>}
+        : <Link href="/productos" className="text-xs text-texto-tenue hover:text-texto print:hidden">← Productos</Link>}
       <div className="print:hidden"><PageHeader title="Catálogo PDF" subtitle={fase1 ? 'Elige tus publicaciones, pon tu logo y guárdalo como PDF para mandarlo por WhatsApp' : 'Elige los productos, pon tu logo y guárdalo como PDF para mandarlo por WhatsApp'} /></div>
       <CatalogoClient productos={productos} ajustes={ajustes} pais={u.country === 'CO' ? 'CO' : 'VE'} verBase={puede(u, 'costos')} />
     </div>

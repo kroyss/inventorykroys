@@ -14,7 +14,7 @@ export default async function FacturasPage() {
   const session = await getServerSession(authOptions)
   if (!tieneModulo(session?.user, 'facturas') || !puede(session?.user, 'ver_facturas')) redirect('/dashboard')
   if (session!.user.country !== 'VE') {
-    return <p className="text-sm text-neutral-500">Facturación solo está disponible en Venezuela.</p>
+    return <p className="text-sm text-texto-tenue">Facturación solo está disponible en Venezuela.</p>
   }
   // 12-11 (rapidez): la lista y los borradores vienen en el HTML (mismos GET de la API).
   const [f, b] = await Promise.all([deApi(facturas, '/api/invoices?'), deApi(borradores, '/api/invoices/drafts')])

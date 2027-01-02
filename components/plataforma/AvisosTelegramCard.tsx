@@ -41,15 +41,15 @@ export default function AvisosTelegramCard({ embebido = false, onResumen }: {
 
   if (!d) return null
   return (
-    <section className={`flex flex-wrap items-center gap-4 ${embebido ? '' : 'rounded-xl border border-neutral-200 bg-white p-4 shadow-sm'}`}>
+    <section className={`flex flex-wrap items-center gap-4 ${embebido ? '' : 'rounded-xl border border-linea bg-tarjeta p-4 shadow-sm'}`}>
       <div className="min-w-0 flex-1">
-        {!embebido && <h3 className="font-semibold text-neutral-900">Avisos por Telegram</h3>}
-        <p className="text-sm text-neutral-500">
+        {!embebido && <h3 className="font-semibold text-texto-fuerte">Avisos por Telegram</h3>}
+        <p className="text-sm text-texto-tenue">
           {!d.configurado ? 'El bot no está configurado en este servidor (falta TELEGRAM_BOT_TOKEN).'
             : d.abierto ? 'Abiertos a todas las empresas.' : 'Solo tu organización (en prueba). Los clientes todavía no los ven.'}
-          {d.configurado && <> · Conectados: <b className="text-neutral-800">{d.conectados.propios}</b> de tu equipo
-            {d.abierto && <>, <b className="text-neutral-800">{d.conectados.clientes}</b> de clientes</>}.</>}
-          {' '}<Link href="/mi-cuenta#mis-avisos" className="text-sky-700 hover:underline underline-offset-2">Mis avisos</Link>
+          {d.configurado && <> · Conectados: <b className="text-texto">{d.conectados.propios}</b> de tu equipo
+            {d.abierto && <>, <b className="text-texto">{d.conectados.clientes}</b> de clientes</>}.</>}
+          {' '}<Link href="/mi-cuenta#mis-avisos" className="text-info-texto hover:underline underline-offset-2">Mis avisos</Link>
         </p>
       </div>
       {d.configurado && (

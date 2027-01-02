@@ -55,11 +55,11 @@ const mismo = (a: Form, b: Form) => a.asunto === b.asunto && a.cuerpo === b.cuer
   && (!a.conBoton || (a.boton_texto === b.boton_texto && a.boton_url === b.boton_url))
 
 const fecha = (s: string | null) => s ? new Date(s).toLocaleString('es-VE', { timeZone: 'America/Caracas', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
-const campo = 'w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-lime-300'
+const campo = 'w-full rounded-lg border border-linea-control bg-tarjeta px-3 py-2 text-sm text-texto-fuerte placeholder:text-texto-apagado focus:border-principal focus:outline-none focus:ring-2 focus:ring-marca-linea-media'
 const ESTADO: Record<string, [string, string]> = {
-  enviado: ['Enviado', 'bg-emerald-50 text-emerald-700 ring-emerald-200'], pendiente: ['En cola', 'bg-amber-50 text-amber-800 ring-amber-200'],
-  enviando: ['Enviando', 'bg-sky-50 text-sky-700 ring-sky-200'], error: ['Falló', 'bg-red-50 text-red-700 ring-red-200'],
-  omitido: ['Omitido', 'bg-neutral-100 text-neutral-600 ring-neutral-200'], borrador: ['Borrador', 'bg-neutral-100 text-neutral-700 ring-neutral-200'],
+  enviado: ['Enviado', 'bg-bien-fondo text-bien-texto ring-bien-linea'], pendiente: ['En cola', 'bg-atencion-fondo text-atencion-texto-medio ring-atencion-linea'],
+  enviando: ['Enviando', 'bg-info-fondo text-info-texto ring-info-linea'], error: ['Falló', 'bg-problema-fondo text-problema-texto ring-problema-linea'],
+  omitido: ['Omitido', 'bg-relleno text-texto-suave ring-linea'], borrador: ['Borrador', 'bg-relleno text-texto-medio ring-linea'],
 }
 const Chip = ({ e }: { e: string }) => {
   const [t, c] = ESTADO[e] ?? [e, ESTADO.omitido[1]]
@@ -160,8 +160,8 @@ export default function CorreosPanel() {
     if (x) { setForm(null); setGuardado(null); setAviso(`Listo: ${x.encolados} correos en camino. Salen de a 20 por minuto; aquí ves el avance.`); await cargar() }
   })
 
-  if (error && !d) return <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
-  if (!d) return <div className="space-y-3"><div className="h-16 animate-pulse rounded-xl bg-neutral-100" /><div className="h-64 animate-pulse rounded-xl bg-neutral-100" /></div>
+  if (error && !d) return <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>
+  if (!d) return <div className="space-y-3"><div className="h-16 animate-pulse rounded-xl bg-relleno" /><div className="h-64 animate-pulse rounded-xl bg-relleno" /></div>
 
   const r = d.resumen
   const usoHoy = Math.min(100, Math.round(d.cupo.enviados / Math.max(1, d.cupo.tope) * 100))
@@ -171,25 +171,25 @@ export default function CorreosPanel() {
   return (
     <div className="space-y-4">
       {!d.configurado && (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">
           El correo no está configurado en este servidor (falta RESEND_API_KEY): nada sale y la cola marca todo como omitido.
         </p>
       )}
 
       {/* Estado en una franja */}
-      <div className="grid grid-cols-2 divide-neutral-200 overflow-hidden rounded-xl border border-neutral-200 bg-white sm:grid-cols-4 sm:divide-x">
+      <div className="grid grid-cols-2 divide-linea overflow-hidden rounded-xl border border-linea bg-tarjeta sm:grid-cols-4 sm:divide-x">
         <Dato titulo="Con correo" valor={r.con_correo} detalle={`${r.confirmados} confirmados`} />
         <div className="px-4 py-3">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">Hoy</p>
-          <p className="text-lg font-semibold tabular-nums text-neutral-900">{d.cupo.enviados}<span className="text-sm font-normal text-neutral-400"> / {d.cupo.tope}</span></p>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-neutral-100"><div className="h-full rounded-full bg-lime-400" style={{ width: `${usoHoy}%` }} /></div>
+          <p className="text-[11px] font-medium uppercase tracking-wide text-texto-tenue">Hoy</p>
+          <p className="text-lg font-semibold tabular-nums text-texto-fuerte">{d.cupo.enviados}<span className="text-sm font-normal text-texto-apagado"> / {d.cupo.tope}</span></p>
+          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-relleno"><div className="h-full rounded-full bg-marca-solido-apagado" style={{ width: `${usoHoy}%` }} /></div>
         </div>
         <Dato titulo="En cola" valor={r.en_cola} detalle={r.en_cola ? 'saliendo, 20 por minuto' : 'nada pendiente'} />
         <Dato titulo="Errores" valor={r.errores_7d} detalle="últimos 7 días" rojo={r.errores_7d > 0} />
       </div>
 
-      {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {aviso && <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{aviso}</p>}
+      {error && <p role="alert" className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
+      {aviso && <p role="status" className="rounded-lg border border-bien-linea bg-bien-fondo px-3 py-2 text-sm text-bien-texto-medio">{aviso}</p>}
 
       {form ? (
         <Editor form={form} setForm={setForm} d={d} sinGuardar={sinGuardar} busy={busy}
@@ -203,9 +203,9 @@ export default function CorreosPanel() {
 
         {vista === 'boletines' ? (
           d.boletines.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-neutral-300 bg-white px-6 py-10 text-center">
-              <p className="font-medium text-neutral-900">Todavía no hay boletines</p>
-              <p className="mx-auto mt-1 max-w-md text-sm text-neutral-500">Escribe uno, mira cómo queda al lado mientras escribes, mándate una prueba y después envíalo a tus clientes.</p>
+            <div className="rounded-xl border border-dashed border-linea-control bg-tarjeta px-6 py-10 text-center">
+              <p className="font-medium text-texto-fuerte">Todavía no hay boletines</p>
+              <p className="mx-auto mt-1 max-w-md text-sm text-texto-tenue">Escribe uno, mira cómo queda al lado mientras escribes, mándate una prueba y después envíalo a tus clientes.</p>
               <button onClick={() => abrir({ ...VACIO })} className="btn-primary mt-4 text-sm">+ Nuevo boletín</button>
             </div>
           ) : (
@@ -214,21 +214,21 @@ export default function CorreosPanel() {
                 const pct = b.total ? Math.round(b.enviados / b.total * 100) : 0
                 return (
                   <li key={b.id}>
-                    <div className="flex flex-col gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
+                    <div className="flex flex-col gap-2 rounded-xl border border-linea bg-tarjeta px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <Chip e={b.estado} />
-                          <p className="truncate font-medium text-neutral-900">{b.asunto}</p>
+                          <p className="truncate font-medium text-texto-fuerte">{b.asunto}</p>
                         </div>
-                        <p className="mt-0.5 text-xs text-neutral-500">
+                        <p className="mt-0.5 text-xs text-texto-tenue">
                           {NOMBRE_DESTINO[b.destino]} · {b.estado === 'borrador' ? `creado ${fecha(b.creado_at)}` : `enviado ${fecha(b.enviado_at)}`}
                         </p>
                         {b.estado !== 'borrador' && (
                           <div className="mt-2 flex items-center gap-2">
-                            <div className="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-neutral-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} /></div>
-                            <span className="whitespace-nowrap text-xs tabular-nums text-neutral-600">
+                            <div className="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-relleno"><div className="h-full rounded-full bg-bien-vivo" style={{ width: `${pct}%` }} /></div>
+                            <span className="whitespace-nowrap text-xs tabular-nums text-texto-suave">
                               {b.enviados} de {b.total ?? 0}{b.pendientes ? ` · ${b.pendientes} en cola` : ''}
-                              {b.fallidos ? <span className="text-red-700"> · {b.fallidos} sin salir</span> : null}
+                              {b.fallidos ? <span className="text-problema-texto"> · {b.fallidos} sin salir</span> : null}
                             </span>
                           </div>
                         )}
@@ -236,7 +236,7 @@ export default function CorreosPanel() {
                       <div className="flex shrink-0 items-center gap-3 text-sm">
                         {b.estado === 'borrador' ? <>
                           <button onClick={async () => { if (await confirmar({ title: 'Borrar borrador', message: `Se borra «${b.asunto}».`, confirmText: 'Borrar', danger: true }) && await llamar('DELETE', undefined, `?id=${b.id}`)) await cargar() }}
-                            className="text-neutral-400 hover:text-red-700">Borrar</button>
+                            className="text-texto-apagado hover:text-problema-texto">Borrar</button>
                           <button onClick={() => abrir(desdeBoletin(b))} className="btn-secondary text-sm">Abrir</button>
                         </> : <a href={`/api/plataforma/correos?vista=${b.id}`} target="_blank" rel="noreferrer" className="btn-secondary text-sm">Ver correo</a>}
                       </div>
@@ -252,19 +252,19 @@ export default function CorreosPanel() {
               {AUTOMATICOS.map(a => {
                 const n = d.sistema.filter(c => a.tipo.includes(c.tipo) && c.estado === 'enviado').length
                 return (
-                  <div key={a.t} className="rounded-xl border border-neutral-200 bg-white px-4 py-3">
-                    <p className="text-sm font-medium text-neutral-900">{a.t}</p>
-                    <p className="mt-0.5 text-xs text-neutral-500">{a.cuando}</p>
-                    <p className="mt-2 text-xs text-neutral-600"><span className="font-semibold tabular-nums text-neutral-900">{n}</span> enviados (últimos registros)</p>
+                  <div key={a.t} className="rounded-xl border border-linea bg-tarjeta px-4 py-3">
+                    <p className="text-sm font-medium text-texto-fuerte">{a.t}</p>
+                    <p className="mt-0.5 text-xs text-texto-tenue">{a.cuando}</p>
+                    <p className="mt-2 text-xs text-texto-suave"><span className="font-semibold tabular-nums text-texto-fuerte">{n}</span> enviados (últimos registros)</p>
                     {a.tipo[0] === 'resumen' && (
-                      <div className="mt-2 space-y-1.5 border-t border-neutral-100 pt-2">
+                      <div className="mt-2 space-y-1.5 border-t border-linea-suave pt-2">
                         <div className="flex flex-wrap gap-1.5">
                           <select value={rPeriodo} onChange={e => setRPeriodo(e.target.value as 'semana' | 'mes')} aria-label="Período"
-                            className="rounded-md border border-neutral-200 bg-white px-1.5 py-1 text-xs">
+                            className="rounded-md border border-linea bg-tarjeta px-1.5 py-1 text-xs">
                             <option value="semana">Semanal</option><option value="mes">Mensual</option>
                           </select>
                           <select value={rSug} onChange={e => setRSug(e.target.value)} aria-label="Sugerencia"
-                            className="min-w-0 flex-1 rounded-md border border-neutral-200 bg-white px-1.5 py-1 text-xs">
+                            className="min-w-0 flex-1 rounded-md border border-linea bg-tarjeta px-1.5 py-1 text-xs">
                             <option value="auto">💡 La que le toca</option><option value="ninguna">Sin sugerencia</option>
                             {Object.entries(SUGERENCIAS).map(([k, t]) => <option key={k} value={k}>💡 {t}</option>)}
                           </select>
@@ -273,14 +273,14 @@ export default function CorreosPanel() {
                           const x = await llamar('PUT', { accion: 'resumen_prueba', periodo: rPeriodo,
                             sugerencia: rSug === 'auto' ? undefined : rSug === 'ninguna' ? null : rSug })
                           if (x) setAviso(`Te mandamos el resumen ${rPeriodo === 'semana' ? 'de la semana pasada' : 'del mes pasado'} de esta empresa a ${x.para}.`)
-                        })} className="text-xs font-semibold text-sky-700 hover:underline disabled:opacity-50">
+                        })} className="text-xs font-semibold text-info-texto hover:underline disabled:opacity-50">
                           {busy === 'resumen' ? 'Enviando…' : 'Enviarme el de mi cuenta'}
                         </button>
                         {sugs && Object.keys(sugs).length > 0 && (
-                          <ul className="space-y-0.5 pt-1 text-[11px] text-neutral-600">
+                          <ul className="space-y-0.5 pt-1 text-[11px] text-texto-suave">
                             {Object.entries(sugs).map(([k, v]) => (
                               <li key={k}>💡 {SUGERENCIAS[k as keyof typeof SUGERENCIAS] ?? k}: {v.cuentas} cuenta{v.cuentas === 1 ? '' : 's'}
-                                {k !== 'rapidez' && <> · <span className="font-semibold text-emerald-700">{v.hechas} la hicieron</span></>}</li>
+                                {k !== 'rapidez' && <> · <span className="font-semibold text-bien-texto">{v.hechas} la hicieron</span></>}</li>
                             ))}
                           </ul>
                         )}
@@ -290,17 +290,17 @@ export default function CorreosPanel() {
                 )
               })}
             </div>
-            <p className="text-xs text-neutral-500">Salen solos, una sola vez cada uno. Los avisos de la cuenta llegan aunque la persona se haya dado de baja de los boletines; el resumen se elige aparte en Mi cuenta.</p>
-            <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white">
-              {d.sistema.length === 0 ? <p className="px-4 py-8 text-center text-sm text-neutral-500">Todavía no salió ninguno. El primero será la bienvenida del próximo registro.</p> : (
-                <ul className="divide-y divide-neutral-100">
+            <p className="text-xs text-texto-tenue">Salen solos, una sola vez cada uno. Los avisos de la cuenta llegan aunque la persona se haya dado de baja de los boletines; el resumen se elige aparte en Mi cuenta.</p>
+            <div className="overflow-hidden rounded-xl border border-linea bg-tarjeta">
+              {d.sistema.length === 0 ? <p className="px-4 py-8 text-center text-sm text-texto-tenue">Todavía no salió ninguno. El primero será la bienvenida del próximo registro.</p> : (
+                <ul className="divide-y divide-linea-suave">
                   {d.sistema.map(c => (
                     <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm" title={c.asunto}>
-                      <span className="w-28 shrink-0 text-xs tabular-nums text-neutral-500">{fecha(c.enviado_at ?? c.creado_at)}</span>
-                      <span className="w-36 shrink-0 font-medium text-neutral-800">{TIPOS[c.tipo] ?? c.tipo}</span>
-                      <span className="min-w-0 flex-1 truncate text-neutral-700">{c.persona ?? '—'} <span className="text-xs text-neutral-400">{c.para}</span></span>
+                      <span className="w-28 shrink-0 text-xs tabular-nums text-texto-tenue">{fecha(c.enviado_at ?? c.creado_at)}</span>
+                      <span className="w-36 shrink-0 font-medium text-texto">{TIPOS[c.tipo] ?? c.tipo}</span>
+                      <span className="min-w-0 flex-1 truncate text-texto-medio">{c.persona ?? '—'} <span className="text-xs text-texto-apagado">{c.para}</span></span>
                       <Chip e={c.estado} />
-                      {c.error && c.estado !== 'enviado' && <span className="w-full text-xs text-red-700 sm:w-auto">{c.error}</span>}
+                      {c.error && c.estado !== 'enviado' && <span className="w-full text-xs text-problema-texto sm:w-auto">{c.error}</span>}
                     </li>
                   ))}
                 </ul>
@@ -316,9 +316,9 @@ export default function CorreosPanel() {
 function Dato({ titulo, valor, detalle, rojo }: { titulo: string; valor: number; detalle: string; rojo?: boolean }) {
   return (
     <div className="px-4 py-3">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">{titulo}</p>
-      <p className={`text-lg font-semibold tabular-nums ${rojo ? 'text-red-700' : 'text-neutral-900'}`}>{valor}</p>
-      <p className="text-[11px] text-neutral-500">{detalle}</p>
+      <p className="text-[11px] font-medium uppercase tracking-wide text-texto-tenue">{titulo}</p>
+      <p className={`text-lg font-semibold tabular-nums ${rojo ? 'text-problema-texto' : 'text-texto-fuerte'}`}>{valor}</p>
+      <p className="text-[11px] text-texto-tenue">{detalle}</p>
     </div>
   )
 }
@@ -365,46 +365,46 @@ function Editor({ form, setForm, d, sinGuardar, busy, onCerrar, onGuardar, onPru
   }).html, [form.cuerpo, form.conBoton, form.boton_texto, form.boton_url])
 
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white">
-      <div className="flex items-center justify-between gap-2 rounded-t-xl border-b border-neutral-200 px-4 py-3">
-        <button onClick={onCerrar} className="text-sm text-neutral-500 hover:text-neutral-900">← Boletines</button>
-        <p className="text-sm font-medium text-neutral-900">{form.id ? 'Editar boletín' : 'Nuevo boletín'}</p>
-        <span className={`text-xs ${sinGuardar ? 'text-amber-700' : 'text-neutral-400'}`}>{sinGuardar ? '● Sin guardar' : 'Guardado'}</span>
+    <div className="rounded-xl border border-linea bg-tarjeta">
+      <div className="flex items-center justify-between gap-2 rounded-t-xl border-b border-linea px-4 py-3">
+        <button onClick={onCerrar} className="text-sm text-texto-tenue hover:text-texto-fuerte">← Boletines</button>
+        <p className="text-sm font-medium text-texto-fuerte">{form.id ? 'Editar boletín' : 'Nuevo boletín'}</p>
+        <span className={`text-xs ${sinGuardar ? 'text-atencion-texto' : 'text-texto-apagado'}`}>{sinGuardar ? '● Sin guardar' : 'Guardado'}</span>
       </div>
 
       <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         {/* Formulario */}
         <div className="space-y-5 p-4 sm:p-5">
           <label className="block">
-            <span className="flex items-baseline justify-between text-xs font-medium text-neutral-600">Asunto
-              <span className="font-normal tabular-nums text-neutral-400">{form.asunto.length}/120</span></span>
+            <span className="flex items-baseline justify-between text-xs font-medium text-texto-suave">Asunto
+              <span className="font-normal tabular-nums text-texto-apagado">{form.asunto.length}/120</span></span>
             <input value={form.asunto} maxLength={120} onChange={e => setForm({ ...form, asunto: e.target.value })}
               className={`mt-1 ${campo}`} placeholder="Lo que se lee en la bandeja de entrada" />
           </label>
 
           <div>
-            <span className="text-xs font-medium text-neutral-600">Texto</span>
-            <div className="mt-1 overflow-hidden rounded-lg border border-neutral-300 focus-within:border-neutral-900 focus-within:ring-2 focus-within:ring-lime-300">
-              <div className="flex items-center gap-1 border-b border-neutral-200 bg-neutral-50 px-2 py-1">
+            <span className="text-xs font-medium text-texto-suave">Texto</span>
+            <div className="mt-1 overflow-hidden rounded-lg border border-linea-control focus-within:border-principal focus-within:ring-2 focus-within:ring-marca-linea-media">
+              <div className="flex items-center gap-1 border-b border-linea bg-suave px-2 py-1">
                 <button type="button" onClick={() => envolver('negrita')} title="Negrita: selecciona y toca"
-                  className="rounded px-2 py-1 text-sm font-bold text-neutral-700 hover:bg-white hover:shadow-sm">N</button>
+                  className="rounded px-2 py-1 text-sm font-bold text-texto-medio hover:bg-tarjeta hover:shadow-sm">N</button>
                 <button type="button" onClick={() => envolver('enlace')} title="Enlace: pega https://… donde está el cursor"
-                  className="rounded px-2 py-1 text-sm text-neutral-700 hover:bg-white hover:shadow-sm">🔗 Enlace</button>
-                <span className="ml-auto pr-1 text-[11px] text-neutral-400">Línea en blanco = párrafo nuevo</span>
+                  className="rounded px-2 py-1 text-sm text-texto-medio hover:bg-tarjeta hover:shadow-sm">🔗 Enlace</button>
+                <span className="ml-auto pr-1 text-[11px] text-texto-apagado">Línea en blanco = párrafo nuevo</span>
               </div>
               <textarea ref={texto} value={form.cuerpo} maxLength={8000} rows={11} onChange={e => setForm({ ...form, cuerpo: e.target.value })}
-                className="block w-full resize-y border-0 px-3 py-2 text-sm leading-relaxed text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-0"
+                className="block w-full resize-y border-0 px-3 py-2 text-sm leading-relaxed text-texto-fuerte placeholder:text-texto-apagado focus:outline-none focus:ring-0"
                 placeholder={'Escribe sin saludo: «Hola María,» lo pone solo con el nombre de cada uno.\n\nDeja una línea en blanco entre párrafos.'} />
             </div>
           </div>
 
-          <div className="rounded-lg border border-neutral-200 p-3">
+          <div className="rounded-lg border border-linea p-3">
             <label className="flex cursor-pointer items-center justify-between gap-3">
-              <span><span className="text-sm font-medium text-neutral-800">Botón</span>
-                <span className="block text-xs text-neutral-500">Un botón lima para llevarlos a una página</span></span>
+              <span><span className="text-sm font-medium text-texto">Botón</span>
+                <span className="block text-xs text-texto-tenue">Un botón lima para llevarlos a una página</span></span>
               <button type="button" role="switch" aria-checked={form.conBoton} onClick={() => setForm({ ...form, conBoton: !form.conBoton })}
-                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${form.conBoton ? 'bg-neutral-900' : 'bg-neutral-300'}`}>
-                <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${form.conBoton ? 'left-[22px]' : 'left-0.5'}`} />
+                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${form.conBoton ? 'bg-principal' : 'bg-relleno-intenso'}`}>
+                <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-perilla shadow transition-all ${form.conBoton ? 'left-[22px]' : 'left-0.5'}`} />
               </button>
             </label>
             {form.conBoton && (
@@ -416,56 +416,56 @@ function Editor({ form, setForm, d, sinGuardar, busy, onCerrar, onGuardar, onPru
           </div>
 
           <div>
-            <span className="text-xs font-medium text-neutral-600">A quién</span>
+            <span className="text-xs font-medium text-texto-suave">A quién</span>
             <div role="radiogroup" className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {DESTINOS.map(x => {
                 const sel = form.destino === x.k
                 return (
                   <button key={x.k} type="button" role="radio" aria-checked={sel} onClick={() => setForm({ ...form, destino: x.k })}
-                    className={`rounded-lg border px-3 py-2 text-left transition ${sel ? 'border-neutral-900 bg-neutral-900 text-white' : 'border-neutral-200 bg-white hover:border-neutral-400'}`}>
+                    className={`rounded-lg border px-3 py-2 text-left transition ${sel ? 'border-principal bg-principal text-sobre-principal' : 'border-linea bg-tarjeta hover:border-linea-fuerte'}`}>
                     <span className="block text-lg font-semibold tabular-nums leading-tight">{d.conteo.porDestino[x.k]}</span>
-                    <span className={`block text-xs font-medium ${sel ? 'text-lime-300' : 'text-neutral-800'}`}>{x.t}</span>
-                    <span className={`block text-[11px] ${sel ? 'text-neutral-300' : 'text-neutral-500'}`}>{x.d}</span>
+                    <span className={`block text-xs font-medium ${sel ? 'text-sobre-principal-marca-suave' : 'text-texto'}`}>{x.t}</span>
+                    <span className={`block text-[11px] ${sel ? 'text-sobre-principal-suave' : 'text-texto-tenue'}`}>{x.d}</span>
                   </button>
                 )
               })}
             </div>
-            <p className="mt-1.5 text-[11px] text-neutral-500">Administradores de cada cuenta con correo.{d.conteo.deBaja ? ` ${d.conteo.deBaja} se dieron de baja y no lo reciben.` : ''}</p>
+            <p className="mt-1.5 text-[11px] text-texto-tenue">Administradores de cada cuenta con correo.{d.conteo.deBaja ? ` ${d.conteo.deBaja} se dieron de baja y no lo reciben.` : ''}</p>
           </div>
         </div>
 
         {/* El correo en vivo */}
-        <div className="border-t border-neutral-200 bg-neutral-50 p-4 sm:p-5 lg:border-l lg:border-t-0">
+        <div className="border-t border-linea bg-suave p-4 sm:p-5 lg:border-l lg:border-t-0">
           <div className="lg:sticky lg:top-4">
             <div className="mb-2 flex items-center justify-between">
-              <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">Así le llega</p>
-              <div className="inline-flex rounded-md bg-neutral-200/70 p-0.5 text-xs">
+              <p className="text-xs font-medium uppercase tracking-wide text-texto-tenue">Así le llega</p>
+              <div className="inline-flex rounded-md bg-relleno-fuerte/70 p-0.5 text-xs">
                 {(['compu', 'celular'] as const).map(p => (
                   <button key={p} type="button" onClick={() => setPantalla(p)}
-                    className={`rounded px-2 py-0.5 ${pantalla === p ? 'bg-white font-medium text-neutral-900 shadow-sm' : 'text-neutral-500'}`}>{p === 'compu' ? 'Computadora' : 'Celular'}</button>
+                    className={`rounded px-2 py-0.5 ${pantalla === p ? 'bg-tarjeta font-medium text-texto-fuerte shadow-sm' : 'text-texto-tenue'}`}>{p === 'compu' ? 'Computadora' : 'Celular'}</button>
                 ))}
               </div>
             </div>
-            <div className={`mx-auto overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm transition-all ${pantalla === 'celular' ? 'max-w-[380px]' : ''}`}>
-              <div className="border-b border-neutral-100 px-4 py-2.5 text-xs">
-                <p className="truncate font-semibold text-neutral-900">{form.asunto || 'Asunto del correo'}</p>
-                <p className="truncate text-neutral-500">El Comerciante Digital &lt;no-responder@elcomerciantedigital.com&gt;</p>
+            <div className={`mx-auto overflow-hidden rounded-xl border border-linea bg-tarjeta shadow-sm transition-all ${pantalla === 'celular' ? 'max-w-[380px]' : ''}`}>
+              <div className="border-b border-linea-suave px-4 py-2.5 text-xs">
+                <p className="truncate font-semibold text-texto-fuerte">{form.asunto || 'Asunto del correo'}</p>
+                <p className="truncate text-texto-tenue">El Comerciante Digital &lt;no-responder@elcomerciantedigital.com&gt;</p>
               </div>
               <Previa html={html} />
             </div>
-            <p className="mt-2 text-center text-[11px] text-neutral-400">«María» es de ejemplo: cada persona ve su nombre.</p>
+            <p className="mt-2 text-center text-[11px] text-texto-apagado">«María» es de ejemplo: cada persona ve su nombre.</p>
           </div>
         </div>
       </div>
 
       {/* Acciones */}
-      <div className="sticky bottom-16 md:bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-b-xl border-t border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur">
+      <div className="sticky bottom-16 md:bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-b-xl border-t border-linea bg-tarjeta/95 px-4 py-3 backdrop-blur">
         <button disabled={!!busy || !listo} onClick={onGuardar} className="btn-secondary text-sm">{busy === 'guardar' ? 'Guardando…' : 'Guardar borrador'}</button>
         <button disabled={!!busy || !listo} onClick={onPrueba} className="btn-secondary text-sm">{busy === 'prueba' ? 'Enviando…' : 'Enviarme una prueba'}</button>
         <span className="flex-1" />
-        {!listo && <span className="text-xs text-neutral-500">Falta {form.asunto.trim().length < 3 ? 'el asunto' : form.cuerpo.trim().length < 10 ? 'el texto' : 'el texto o el enlace del botón (https://…)'}</span>}
+        {!listo && <span className="text-xs text-texto-tenue">Falta {form.asunto.trim().length < 3 ? 'el asunto' : form.cuerpo.trim().length < 10 ? 'el texto' : 'el texto o el enlace del botón (https://…)'}</span>}
         <button disabled={!!busy || !listo || !n} onClick={onEnviar}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-lime-400 px-4 py-2 text-sm font-semibold text-neutral-950 shadow-sm transition-colors hover:bg-lime-300 disabled:cursor-not-allowed disabled:opacity-50">
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-marca-solido-apagado px-4 py-2 text-sm font-semibold text-sobre-marca shadow-sm transition-colors hover:bg-marca-solido-suave disabled:cursor-not-allowed disabled:opacity-50">
           {busy === 'enviar' ? 'Enviando…' : `Enviar a ${n} →`}
         </button>
       </div>

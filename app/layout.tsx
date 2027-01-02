@@ -11,7 +11,7 @@ const inter = Inter({ subsets: ['latin'] })
 
 // viewportFit 'cover': la página llega hasta el borde del iPhone y la barra inferior del celular
 // se corre sola por encima del gesto de inicio (env(safe-area-inset-bottom) en BottomNav).
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#ffffff' }
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#ffffff' } // colores: fijo (barra del navegador)
 
 // Metadatos según la marca de la instalación (lib/marca.ts). connection(): se resuelven
 // por request, no al compilar (la MARCA la fija cada contenedor en tiempo de ejecución).

@@ -12,7 +12,7 @@ const FILTROS = ['todos', 'oficina', 'transito', 'espera', 'entregado', 'devuelt
 export default async function DespachosRastreoPage({ searchParams }: { searchParams: Promise<{ filtro?: string }> }) {
   const session = await getServerSession(authOptions)
   if (session!.user.country !== 'VE') {
-    return <p className="text-sm text-neutral-500">Despachos solo está disponible en Venezuela.</p>
+    return <p className="text-sm text-texto-tenue">Despachos solo está disponible en Venezuela.</p>
   }
   const { filtro } = await searchParams
   const f = filtro && FILTROS.includes(filtro) ? filtro : 'todos'

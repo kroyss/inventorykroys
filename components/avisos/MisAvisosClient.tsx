@@ -125,8 +125,8 @@ export default function MisAvisosClient({ inicial = null, embebido = false, onEs
     }, 450)
   }
 
-  if (error && !e) return <><Cabecera /><p className="text-sm text-red-600">{error}</p></>
-  if (!e) return <><Cabecera /><div className="space-y-4 max-w-3xl">{[0, 1].map(i => <div key={i} className="h-40 rounded-2xl bg-neutral-100 animate-pulse" />)}</div></>
+  if (error && !e) return <><Cabecera /><p className="text-sm text-problema-texto-suave">{error}</p></>
+  if (!e) return <><Cabecera /><div className="space-y-4 max-w-3xl">{[0, 1].map(i => <div key={i} className="h-40 rounded-2xl bg-relleno animate-pulse" />)}</div></>
 
   const p = e.prefs, d = e.disponibles
   const ocultos = !d.pregunta || !d.mensaje || !d.negativa
@@ -136,31 +136,31 @@ export default function MisAvisosClient({ inicial = null, embebido = false, onEs
       <Cabecera />
       <div className="max-w-3xl space-y-4">
         {e.staging && (
-          <p className="text-xs rounded-lg bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200 px-3 py-2">
+          <p className="text-xs rounded-lg bg-atencion-fondo text-atencion-texto-medio ring-1 ring-inset ring-atencion-linea px-3 py-2">
             Copia de pruebas: los avisos de aquí salen con los datos de staging. Lo que conectes aquí no se conecta en el sistema real.
           </p>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-problema-texto-suave">{error}</p>}
 
         {/* ── Conexión ── */}
-        <section className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-5">
+        <section className="bg-tarjeta rounded-2xl border border-linea shadow-sm p-5">
           {e.conectado ? (
             <div className="flex flex-wrap items-center gap-4">
               <span className="relative shrink-0">
                 <LogoTelegram className="h-12 w-12" />
-                <span className="absolute -bottom-0.5 -right-0.5 h-5 w-5 rounded-full bg-emerald-500 ring-2 ring-white flex items-center justify-center">
-                  <svg viewBox="0 0 24 24" className="h-3 w-3 text-white" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <span className="absolute -bottom-0.5 -right-0.5 h-5 w-5 rounded-full bg-bien-vivo ring-2 ring-tarjeta flex items-center justify-center">
+                  <svg viewBox="0 0 24 24" className="h-3 w-3 text-sobre-color" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                 </span>
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-neutral-900">Telegram conectado</p>
-                <p className="text-sm text-neutral-500 truncate">
+                <p className="font-semibold text-texto-fuerte">Telegram conectado</p>
+                <p className="text-sm text-texto-tenue truncate">
                   {e.conectado.usuario ? `@${e.conectado.usuario}` : e.conectado.nombre ?? 'Tu cuenta'}
                   {e.conectado.usuario && e.conectado.nombre ? ` · ${e.conectado.nombre}` : ''}
                   {' · desde el '}{new Date(e.conectado.desde).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                 </p>
                 {prueba && prueba !== 'enviando' && (
-                  <p className={`text-xs mt-1 ${prueba === 'ok' ? 'text-emerald-700' : 'text-red-600'}`}>
+                  <p className={`text-xs mt-1 ${prueba === 'ok' ? 'text-bien-texto' : 'text-problema-texto-suave'}`}>
                     {prueba === 'ok' ? '✓ Enviado. Revisa tu Telegram.' : prueba}
                   </p>
                 )}
@@ -169,7 +169,7 @@ export default function MisAvisosClient({ inicial = null, embebido = false, onEs
                 <button onClick={() => mandarPrueba()} disabled={prueba === 'enviando'} className="btn-secondary text-sm flex-1 sm:flex-none">
                   {prueba === 'enviando' ? 'Enviando…' : 'Mandar aviso de prueba'}
                 </button>
-                <button onClick={desconectar} disabled={ocupado} className="btn-ghost text-sm text-neutral-500 hover:text-red-700 hover:bg-red-50">Desconectar</button>
+                <button onClick={desconectar} disabled={ocupado} className="btn-ghost text-sm !text-texto-tenue hover:!text-problema-texto hover:!bg-problema-fondo">Desconectar</button>
               </div>
             </div>
           ) : (
@@ -177,40 +177,40 @@ export default function MisAvisosClient({ inicial = null, embebido = false, onEs
               <LogoTelegram className="h-14 w-14 shrink-0" />
               <div className="min-w-0 flex-1 space-y-3">
                 <div>
-                  <p className="font-semibold text-neutral-900 text-lg">Conecta tu Telegram</p>
-                  <p className="text-sm text-neutral-500 mt-0.5">
+                  <p className="font-semibold text-texto-fuerte text-lg">Conecta tu Telegram</p>
+                  <p className="text-sm text-texto-tenue mt-0.5">
                     Te avisamos al instante de lo que MercadoLibre no te avisa. El bot solo te escribe a ti, y solo lo que elijas abajo.
                   </p>
                 </div>
-                {e.error && <p className="text-xs rounded-lg bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200 px-3 py-2">{e.error}</p>}
+                {e.error && <p className="text-xs rounded-lg bg-atencion-fondo text-atencion-texto-medio ring-1 ring-inset ring-atencion-linea px-3 py-2">{e.error}</p>}
                 {esperando ? (
-                  <div className="rounded-xl bg-sky-50 ring-1 ring-inset ring-sky-200 p-4 space-y-2">
-                    <p className="flex items-center gap-2 text-sm font-medium text-sky-900">
-                      <span className="h-4 w-4 rounded-full border-2 border-sky-300 border-t-sky-600 animate-spin" />
+                  <div className="rounded-xl bg-info-fondo ring-1 ring-inset ring-info-linea p-4 space-y-2">
+                    <p className="flex items-center gap-2 text-sm font-medium text-info-texto-fuerte">
+                      <span className="h-4 w-4 rounded-full border-2 border-info-linea-media border-t-info-solido animate-spin" />
                       Esperando que toques <b>Iniciar</b> en Telegram…
                     </p>
-                    <p className="text-xs text-sky-800">
+                    <p className="text-xs text-info-texto-medio">
                       ¿No se abrió Telegram? <a href={esperando} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-2">Ábrelo aquí</a>.
                       En el teléfono se abre la app; en la computadora, Telegram Desktop o la web.
                     </p>
-                    <button onClick={() => setEsperando(null)} className="text-xs text-sky-700 hover:underline">Cancelar</button>
+                    <button onClick={() => setEsperando(null)} className="text-xs text-info-texto hover:underline">Cancelar</button>
                   </div>
                 ) : (
                   <>
                     <ol className="grid gap-2 sm:grid-cols-3 text-sm">
                       {['Toca “Conectar Telegram”', 'En Telegram, toca “Iniciar”', 'Listo: vuelve aquí'].map((t, i) => (
-                        <li key={i} className="flex items-center gap-2 rounded-lg bg-neutral-50 px-3 py-2 text-neutral-700">
-                          <span className="h-5 w-5 shrink-0 rounded-full bg-neutral-900 text-white text-[11px] font-semibold flex items-center justify-center">{i + 1}</span>
+                        <li key={i} className="flex items-center gap-2 rounded-lg bg-suave px-3 py-2 text-texto-medio">
+                          <span className="h-5 w-5 shrink-0 rounded-full bg-principal text-sobre-principal text-[11px] font-semibold flex items-center justify-center">{i + 1}</span>
                           {t}
                         </li>
                       ))}
                     </ol>
                     <button onClick={conectar} disabled={ocupado || !e.bot}
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#229ED9] hover:bg-[#1b8cc2] shadow-sm transition-colors disabled:opacity-50 w-full sm:w-auto">
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-sobre-color bg-telegram hover:bg-telegram-hover shadow-sm transition-colors disabled:opacity-50 w-full sm:w-auto">
                       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M21.5 4.3 18.4 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.4-1 .4l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.6 12.9 2 11.5c-1-.3-1-1 .2-1.5L20.2 3c.8-.3 1.6.2 1.3 1.3Z" /></svg>
                       {ocupado ? 'Abriendo…' : 'Conectar Telegram'}
                     </button>
-                    {!e.bot && <p className="text-xs text-red-600">El bot no responde en este momento. Prueba en unos minutos.</p>}
+                    {!e.bot && <p className="text-xs text-problema-texto-suave">El bot no responde en este momento. Prueba en unos minutos.</p>}
                   </>
                 )}
               </div>
@@ -219,18 +219,18 @@ export default function MisAvisosClient({ inicial = null, embebido = false, onEs
         </section>
 
         {/* ── Qué avisar ── */}
-        <section className="bg-white rounded-2xl border border-neutral-200 shadow-sm">
-          <header className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-neutral-100">
+        <section className="bg-tarjeta rounded-2xl border border-linea shadow-sm">
+          <header className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-linea-suave">
             <div>
-              <h2 className="font-semibold text-neutral-900">Qué te avisamos</h2>
-              <p className="text-xs text-neutral-500">
-                {e.empresa ? <>En <b className="font-medium text-neutral-700">{e.empresa}</b>. </> : null}
+              <h2 className="font-semibold text-texto-fuerte">Qué te avisamos</h2>
+              <p className="text-xs text-texto-tenue">
+                {e.empresa ? <>En <b className="font-medium text-texto-medio">{e.empresa}</b>. </> : null}
                 {!e.conectado && 'Se aplican cuando conectes tu Telegram.'}
               </p>
             </div>
             <EstadoGuardado estado={guardado} />
           </header>
-          <ul className="divide-y divide-neutral-100">
+          <ul className="divide-y divide-linea-suave">
             {d.desconectada && (
               <Fila icono="⚠️" titulo="Cuenta de MercadoLibre desconectada" etiqueta="Recomendado" on={p.desconectada} onCambio={v => cambiar({ desconectada: v })}
                 ejemplo={'⚠️ PIKEKE se desconectó de MercadoLibre\n\nMientras no la reconectes no entran preguntas, mensajes ni ventas de esa cuenta.\n\n[ 🔌 Reconectar ahora ]'}>
@@ -255,8 +255,8 @@ export default function MisAvisosClient({ inicial = null, embebido = false, onEs
               <Fila icono="👎" titulo="Calificación negativa recibida" on={p.negativa} onCambio={v => cambiar({ negativa: v })}
                 ejemplo={'👎 Calificación NEGATIVA recibida · PIKEKE\n👤 Juan Pérez · venta 2000018974287326\n📦 Audífonos Bluetooth\n\n💬 “Llegó tarde”\n\n[ Ver en Reputación ]'}>
                 Apenas un comprador te califica negativo, con su comentario, para que puedas responderle a tiempo.
-                <label className="mt-2 flex items-center gap-2 text-neutral-600">
-                  <input type="checkbox" checked={p.neutral} onChange={ev => cambiar({ neutral: ev.target.checked })} className="h-4 w-4 accent-neutral-900" />
+                <label className="mt-2 flex items-center gap-2 text-texto-suave">
+                  <input type="checkbox" checked={p.neutral} onChange={ev => cambiar({ neutral: ev.target.checked })} className="h-4 w-4 accent-principal" />
                   Avisarme también las neutrales
                 </label>
               </Fila>
@@ -264,7 +264,7 @@ export default function MisAvisosClient({ inicial = null, embebido = false, onEs
             {d.negativa && (
               <Fila icono="🟣" titulo="Calificación contradictoria" on={p.contradictoria} onCambio={v => cambiar({ contradictoria: v })}
                 ejemplo={'🟣 Calificación contradictoria · PIKEKE\n👤 DOUGLAJSA · venta 2000018742658414\n📦 Termómetro Digital Lcd\n\nEl comprador dijo que la venta SÍ se concretó (te calificó positiva) y tú la marcaste como no concretada.\n\n[ Corregir en Reputación ]'}>
-                Cuando el comprador dice que la venta se concretó y tú la marcaste como no concretada. Se arregla con <b className="font-medium text-neutral-700">Corregir</b> en Reputación.
+                Cuando el comprador dice que la venta se concretó y tú la marcaste como no concretada. Se arregla con <b className="font-medium text-texto-medio">Corregir</b> en Reputación.
               </Fila>
             )}
             {d.negativa && (
@@ -276,10 +276,10 @@ export default function MisAvisosClient({ inicial = null, embebido = false, onEs
             {d.stock && (
               <Fila icono="📦" titulo="Publicación agotada" etiqueta="Recomendado" on={p.agotada} onCambio={v => cambiar({ agotada: v })}
                 ejemplo={'📦 Se agotó · PIKEKE\nHub Usb C + 3.0 A Usb Adaptador Convertidor 4 En 1\nVendiste 12 en los últimos 30 días · ML la pausó\n\n[ Reponer en Stock ]'}>
-                Cuando una publicación o variante <b className="font-medium text-neutral-700">que vende</b> se queda en 0 en MercadoLibre. El stock se revisa
+                Cuando una publicación o variante <b className="font-medium text-texto-medio">que vende</b> se queda en 0 en MercadoLibre. El stock se revisa
                 cada hora, así que puede llegar hasta 1 hora después. Las que marcaste “No hay, quitar” no avisan.
-                <label className="mt-2 flex items-center gap-2 text-neutral-600">
-                  <input type="checkbox" checked={p.bajo} onChange={ev => cambiar({ bajo: ev.target.checked })} className="h-4 w-4 accent-neutral-900" />
+                <label className="mt-2 flex items-center gap-2 text-texto-suave">
+                  <input type="checkbox" checked={p.bajo} onChange={ev => cambiar({ bajo: ev.target.checked })} className="h-4 w-4 accent-principal" />
                   Avisarme también cuando esté <b className="font-medium">por agotarse</b> (el límite que pusiste en Stock)
                 </label>
               </Fila>
@@ -287,31 +287,31 @@ export default function MisAvisosClient({ inicial = null, embebido = false, onEs
             {(d.vende || d.sinFisico) && (
               <Fila icono="🔴" titulo="Vende sin tener stock" etiqueta="Recomendado" on={p.vende_de_mas} onCambio={v => cambiar({ vende_de_mas: v })}
                 ejemplo={'🔴 Quedó en 0 y sigue a la venta en ML\nCOD-0207 Kit Destornilladores 544 · PIKEKE ofrece 1\nSi alguien compra no vas a poder cumplir: ponlo en 0 en Stock en ML.\n\n[ Arreglar en Stock en ML ]'}>
-                Cuando un producto se queda en <b className="font-medium text-neutral-700">0 en tu inventario</b> pero una publicación activa sigue
+                Cuando un producto se queda en <b className="font-medium text-texto-medio">0 en tu inventario</b> pero una publicación activa sigue
                 ofreciéndolo en MercadoLibre. Se revisa cada 10 minutos. Una vez cada vez que pasa.
-                {d.sinFisico && <> También cuando alguien de bodega marca <b className="font-medium text-neutral-700">Se acabó</b> en un producto (para que ajustes el inventario).</>}
+                {d.sinFisico && <> También cuando alguien de bodega marca <b className="font-medium text-texto-medio">Se acabó</b> en un producto (para que ajustes el inventario).</>}
               </Fila>
             )}
             {d.vende && (
               <Fila icono="🔵" titulo="Tienes y no vendes" on={p.tienes_no_vendes} onCambio={v => cambiar({ tienes_no_vendes: v })}
                 ejemplo={'🔵 Tienes y no vendes\nCOD-0175 Hub USB C + 3.0 · tienes 161\nNinguna publicación activa lo ofrece en ML (pausadas o en 0).\n\n[ Ver en Stock en ML ]'}>
-                Cuando un producto <b className="font-medium text-neutral-700">tiene unidades</b> y ninguna publicación activa lo ofrece en MercadoLibre
+                Cuando un producto <b className="font-medium text-texto-medio">tiene unidades</b> y ninguna publicación activa lo ofrece en MercadoLibre
                 (se pausó o quedó en 0, a propósito o sin querer). Una vez cada vez que pasa.
               </Fila>
             )}
             {d.vende && (
               <li className="px-5 py-4">
-                <p className="text-sm font-semibold text-neutral-900">Numerito de Publicaciones → Stock</p>
-                <p className="mt-0.5 text-sm text-neutral-500">Siempre cuenta lo que <b className="font-medium text-neutral-700">vende sin tener stock</b> (rojo). Sumar también:</p>
-                <label className="mt-2 flex items-center gap-2 text-sm text-neutral-600">
-                  <input type="checkbox" checked={p.numero_sinpub} onChange={ev => cambiar({ numero_sinpub: ev.target.checked })} className="h-4 w-4 accent-neutral-900" />
+                <p className="text-sm font-semibold text-texto-fuerte">Numerito de Publicaciones → Stock</p>
+                <p className="mt-0.5 text-sm text-texto-tenue">Siempre cuenta lo que <b className="font-medium text-texto-medio">vende sin tener stock</b> (rojo). Sumar también:</p>
+                <label className="mt-2 flex items-center gap-2 text-sm text-texto-suave">
+                  <input type="checkbox" checked={p.numero_sinpub} onChange={ev => cambiar({ numero_sinpub: ev.target.checked })} className="h-4 w-4 accent-principal" />
                   <span><b className="font-medium">Tienes y no vendes</b> (productos con unidades que ML no ofrece)</span>
                 </label>
-                <label className="mt-1.5 flex items-center gap-2 text-sm text-neutral-600">
-                  <input type="checkbox" checked={p.numero_ajustar} onChange={ev => cambiar({ numero_ajustar: ev.target.checked })} className="h-4 w-4 accent-neutral-900" />
+                <label className="mt-1.5 flex items-center gap-2 text-sm text-texto-suave">
+                  <input type="checkbox" checked={p.numero_ajustar} onChange={ev => cambiar({ numero_ajustar: ev.target.checked })} className="h-4 w-4 accent-principal" />
                   <span><b className="font-medium">Por ajustar</b> (cantidades distintas a lo sugerido)</span>
                 </label>
-                <p className="mt-1.5 text-xs text-neutral-400">Este numerito es solo tuyo y se ve aunque no tengas Telegram conectado.</p>
+                <p className="mt-1.5 text-xs text-texto-apagado">Este numerito es solo tuyo y se ve aunque no tengas Telegram conectado.</p>
               </li>
             )}
             {d.promos && (
@@ -327,7 +327,7 @@ export default function MisAvisosClient({ inicial = null, embebido = false, onEs
               cómo te fue ayer, lo que hizo el sistema solo y lo que queda pendiente.
               {e.conectado && (
                 <button type="button" onClick={() => mandarPrueba('resumen')} disabled={prueba === 'enviando'}
-                  className="block mt-1.5 text-xs text-sky-700 hover:underline underline-offset-2 disabled:opacity-50">
+                  className="block mt-1.5 text-xs text-info-texto hover:underline underline-offset-2 disabled:opacity-50">
                   Mandarme el resumen ahora
                 </button>
               )}
@@ -335,18 +335,18 @@ export default function MisAvisosClient({ inicial = null, embebido = false, onEs
             <Fila icono="🌙" titulo="Cierre del día" on={p.cierre} onCambio={v => cambiar({ cierre: v })}
               ejemplo={'🌙 Cierre del día, Marcos. Quedó pendiente:\n\n❓ 2 preguntas sin responder\n✉️ 1 conversación con mensajes sin leer\n⭐ 12 ventas por calificar\n📦 Agotadas (3):\n   • Bolsa Seguridad 20×30 · Gris oscuro · PIKEKE · 5 vendidas\n   • …\n\n[ Abrir el sistema ]'}>
               A las <Selector valor={p.cierre_hora} opciones={HORAS.filter(h => h >= 12 && h <= 22)} texto={horaTxt} onCambio={v => cambiar({ cierre_hora: v })} disabled={!p.cierre} />:
-              solo <b className="font-medium text-neutral-700">lo que quedó pendiente</b> del día, para no dejar nada abierto para mañana. Si no queda nada, no te llega.
+              solo <b className="font-medium text-texto-medio">lo que quedó pendiente</b> del día, para no dejar nada abierto para mañana. Si no queda nada, no te llega.
             </Fila>
           </ul>
           {ocultos && (
-            <p className="px-5 py-3 border-t border-neutral-100 text-xs text-neutral-400">
+            <p className="px-5 py-3 border-t border-linea-suave text-xs text-texto-apagado">
               Algunos avisos no aparecen porque tu usuario no tiene acceso a esa sección (Preguntas, Mensajes o Calificaciones).
             </p>
           )}
         </section>
 
         {/* ── Silencio ── */}
-        <section className="bg-white rounded-2xl border border-neutral-200 shadow-sm">
+        <section className="bg-tarjeta rounded-2xl border border-linea shadow-sm">
           <ul><Fila icono="🌙" titulo="Horario de silencio" on={p.silencio} onCambio={v => cambiar({ silencio: v })}>
             De <Selector valor={p.silencio_desde} opciones={HORAS} texto={horaTxt} onCambio={v => cambiar({ silencio_desde: v })} disabled={!p.silencio} /> a{' '}
             <Selector valor={p.silencio_hasta} opciones={HORAS} texto={horaTxt} onCambio={v => cambiar({ silencio_hasta: v })} disabled={!p.silencio} /> no te llega nada.
@@ -367,7 +367,7 @@ function CabeceraPagina() {
 function EstadoGuardado({ estado }: { estado: 'guardando' | 'listo' | null }) {
   if (!estado) return null
   return (
-    <span className={`text-xs ${estado === 'listo' ? 'text-emerald-700' : 'text-neutral-400'}`}>
+    <span className={`text-xs ${estado === 'listo' ? 'text-bien-texto' : 'text-texto-apagado'}`}>
       {estado === 'listo' ? '✓ Guardado' : 'Guardando…'}
     </span>
   )
@@ -382,13 +382,13 @@ function Fila({ icono, titulo, etiqueta, on, onCambio, ejemplo, children }: {
       <div className="flex items-start gap-3">
         <span className="text-xl leading-none mt-0.5 shrink-0" aria-hidden="true">{icono}</span>
         <div className={`min-w-0 flex-1 transition-opacity ${on ? '' : 'opacity-60'}`}>
-          <p className="text-sm font-semibold text-neutral-900 flex flex-wrap items-center gap-2">
+          <p className="text-sm font-semibold text-texto-fuerte flex flex-wrap items-center gap-2">
             {titulo}
-            {etiqueta && <span className="text-[10px] font-semibold uppercase tracking-wide text-emerald-700 bg-emerald-50 ring-1 ring-inset ring-emerald-200 rounded-full px-1.5 py-0.5">{etiqueta}</span>}
+            {etiqueta && <span className="text-[10px] font-semibold uppercase tracking-wide text-bien-texto bg-bien-fondo ring-1 ring-inset ring-bien-linea rounded-full px-1.5 py-0.5">{etiqueta}</span>}
           </p>
-          <div className="text-sm text-neutral-500 mt-0.5 leading-relaxed">{children}</div>
+          <div className="text-sm text-texto-tenue mt-0.5 leading-relaxed">{children}</div>
           {ejemplo && (
-            <button type="button" onClick={() => setVer(v => !v)} className="mt-1.5 text-xs text-sky-700 hover:underline underline-offset-2">
+            <button type="button" onClick={() => setVer(v => !v)} className="mt-1.5 text-xs text-info-texto hover:underline underline-offset-2">
               {ver ? 'Ocultar ejemplo' : 'Ver cómo llega'}
             </button>
           )}
@@ -405,7 +405,7 @@ function Burbuja({ texto }: { texto: string }) {
   const lineas = texto.split('\n')
   const botones = lineas.filter(l => /^\[ .* \]$/.test(l)).map(l => l.slice(2, -2))
   const cuerpo = lineas.filter(l => !/^\[ .* \]$/.test(l)).join('\n').trim()
-  return (
+  return ( // colores: papel — imita un mensaje de Telegram: colores fijos
     <div className="mt-2 rounded-xl bg-[#d9e7c8] p-3 max-w-md">
       <div className="rounded-lg rounded-tl-sm bg-white px-3 py-2 shadow-sm">
         <p className="text-[13px] text-neutral-800 whitespace-pre-line leading-snug">{cuerpo}</p>
@@ -415,13 +415,14 @@ function Burbuja({ texto }: { texto: string }) {
       ))}
     </div>
   )
+  // colores: fin
 }
 
 function Interruptor({ on, onCambio, etiqueta }: { on: boolean; onCambio: (v: boolean) => void; etiqueta: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={etiqueta} onClick={() => onCambio(!on)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-400 ${on ? 'bg-emerald-500' : 'bg-neutral-300'}`}>
-      <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-linea-fuerte ${on ? 'bg-bien-vivo' : 'bg-relleno-intenso'}`}>
+      <span className={`inline-block h-5 w-5 rounded-full bg-perilla shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
     </button>
   )
 }
@@ -431,7 +432,7 @@ function Selector({ valor, opciones, texto, onCambio, disabled }: {
 }) {
   return (
     <select value={valor} onChange={ev => onCambio(Number(ev.target.value))} disabled={disabled}
-      className="mx-0.5 inline-block rounded-md border border-neutral-300 bg-white px-1.5 py-0.5 text-sm font-medium text-neutral-800 disabled:opacity-60">
+      className="mx-0.5 inline-block rounded-md border border-linea-control bg-tarjeta px-1.5 py-0.5 text-sm font-medium text-texto disabled:opacity-60">
       {opciones.map(o => <option key={o} value={o}>{texto(o)}</option>)}
     </select>
   )
@@ -440,8 +441,8 @@ function Selector({ valor, opciones, texto, onCambio, disabled }: {
 function LogoTelegram({ className = '' }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <circle cx="24" cy="24" r="24" fill="#229ED9" />
-      <path fill="#fff" d="M35.6 14.3 31.9 33c-.3 1.3-1 1.6-2.1 1l-5.8-4.3-2.8 2.7c-.3.3-.6.6-1.2.6l.4-5.9 10.8-9.8c.5-.4-.1-.7-.7-.3l-13.4 8.4-5.7-1.8c-1.2-.4-1.3-1.2.3-1.8l22.4-8.6c1-.4 2 .2 1.5 1.9Z" />
+      <circle cx="24" cy="24" r="24" fill="var(--color-telegram)" />
+      <path fill="var(--color-sobre-color)" d="M35.6 14.3 31.9 33c-.3 1.3-1 1.6-2.1 1l-5.8-4.3-2.8 2.7c-.3.3-.6.6-1.2.6l.4-5.9 10.8-9.8c.5-.4-.1-.7-.7-.3l-13.4 8.4-5.7-1.8c-1.2-.4-1.3-1.2.3-1.8l22.4-8.6c1-.4 2 .2 1.5 1.9Z" />
     </svg>
   )
 }

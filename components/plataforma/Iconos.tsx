@@ -51,9 +51,9 @@ export function Icono({ n, className = 'h-3.5 w-3.5', titulo }: { n: NombreIcono
 
 /** Punto de estado (en lugar de los círculos de colores). */
 export function Punto({ tono, titulo }: { tono: 'rojo' | 'ambar' | 'verde' | 'gris'; titulo?: string }) {
-  const c = { rojo: 'bg-red-500', ambar: 'bg-amber-500', verde: 'bg-emerald-500', gris: 'bg-neutral-300' }[tono]
+  const c = { rojo: 'bg-problema-vivo', ambar: 'bg-atencion-vivo', verde: 'bg-bien-vivo', gris: 'bg-relleno-intenso' }[tono]
   return <span className={`inline-block h-2 w-2 shrink-0 rounded-full align-middle ${c}`} role={titulo ? 'img' : undefined} aria-label={titulo} aria-hidden={titulo ? undefined : true} />
 }
 
 /** Flecha de plegar/desplegar. */
-export const Pliegue = ({ abierto }: { abierto: boolean }) => <Icono n={abierto ? 'abajo' : 'derecha'} className="h-3.5 w-3.5 text-neutral-400" />
+export const Pliegue = ({ abierto }: { abierto: boolean }) => <Icono n={abierto ? 'abajo' : 'derecha'} className="h-3.5 w-3.5 text-texto-apagado" />

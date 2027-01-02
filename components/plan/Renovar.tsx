@@ -31,14 +31,14 @@ export default function Renovar({ usuario, radar = false }: { usuario?: string; 
 
   if (!listo) return null
   if (acceso) return <MiPlan acceso={acceso} />
-  const campo = 'w-full border border-neutral-300 rounded-lg px-3 py-2.5 text-sm bg-white'
+  const campo = 'w-full border border-linea-control rounded-lg px-3 py-2.5 text-sm bg-tarjeta'
   return (
     <form onSubmit={entrar} className="space-y-3 max-w-sm">
-      <p className="text-sm text-neutral-600">{radar ? 'Entra con el mismo usuario y contraseña del Radar para pagar tu mes.' : 'Entra con tu usuario y contraseña para ver tu plan y reportar tu pago.'}</p>
+      <p className="text-sm text-texto-suave">{radar ? 'Entra con el mismo usuario y contraseña del Radar para pagar tu mes.' : 'Entra con tu usuario y contraseña para ver tu plan y reportar tu pago.'}</p>
       <input name="usuario" autoComplete="username" placeholder="Usuario o correo" defaultValue={usuario} className={campo} required />
       <input name="clave" type="password" autoComplete="current-password" placeholder="Contraseña" className={campo} required />
-      {error && <p className="text-sm text-red-700">{error}</p>}
-      <button disabled={enviando} className="w-full rounded-lg bg-lime-400 px-4 py-2.5 text-sm font-semibold text-neutral-950 hover:bg-lime-300 disabled:opacity-50">
+      {error && <p className="text-sm text-problema-texto">{error}</p>}
+      <button disabled={enviando} className="w-full rounded-lg bg-marca-solido-apagado px-4 py-2.5 text-sm font-semibold text-sobre-marca hover:bg-marca-solido-suave disabled:opacity-50">
         {enviando ? 'Entrando…' : 'Entrar'}
       </button>
     </form>

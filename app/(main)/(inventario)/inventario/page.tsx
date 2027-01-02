@@ -90,7 +90,7 @@ export default async function InventarioPage() {
     <InventarioTabs user={session!.user} actual="stock" />
     {emp && (
       <div className="mb-4">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <div className="rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-2 text-sm text-atencion-texto-fuerte">
           Estuviste sin inventario del <b>{fecha(new Date(emp.inventario_hasta))}</b> al <b>{fecha(new Date(emp.inventario_desde))}</b>:
           lo que vendiste en esos días no se descontó del stock. Haz un conteo para ponerlo al día
           (<a href="/hoja-inventario" className="underline">hoja de conteo</a>) y carga las diferencias como ajuste.

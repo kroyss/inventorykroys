@@ -41,47 +41,47 @@ export default async function InventarioCompletoPage() {
     : [...GANAS]
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <PageHeader title={<span className="inline-flex items-center gap-2">Modo Completo<span className="text-blue-600" aria-hidden>✦</span></span>}
+      <PageHeader title={<span className="inline-flex items-center gap-2">Modo Completo<span className="text-enlace-texto-suave" aria-hidden>✦</span></span>}
         subtitle={contratar ? 'Pásate al Modo Completo' : 'Cámbiate al Modo Completo: pruébalo 15 días gratis'} />
 
-      <section className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-4 sm:px-5">
-        <p className="text-sm leading-relaxed text-sky-900">
-          El <b className="font-semibold">Inventario Básico</b> te muestra lo que reporta MercadoLibre. El <b className="font-semibold">Modo Completo <span className="text-blue-600">✦</span></b> lleva
+      <section className="rounded-2xl border border-info-linea bg-info-fondo px-4 py-4 sm:px-5">
+        <p className="text-sm leading-relaxed text-info-texto-fuerte">
+          El <b className="font-semibold">Inventario Básico</b> te muestra lo que reporta MercadoLibre. El <b className="font-semibold">Modo Completo <span className="text-enlace-texto-suave">✦</span></b> lleva
           todo tu negocio: también lo que vendes por fuera y lo que entra y sale de tu depósito cada día. Por eso sus números son los reales.
         </p>
       </section>
 
-      <section aria-labelledby="ic-ganas" className="rounded-2xl border border-neutral-200 bg-white shadow-sm">
-        <h2 id="ic-ganas" className="border-b border-neutral-100 px-4 py-3 font-semibold text-neutral-900 sm:px-5">Lo que ganas</h2>
-        <ul className="divide-y divide-neutral-100">
+      <section aria-labelledby="ic-ganas" className="rounded-2xl border border-linea bg-tarjeta shadow-sm">
+        <h2 id="ic-ganas" className="border-b border-linea-suave px-4 py-3 font-semibold text-texto-fuerte sm:px-5">Lo que ganas</h2>
+        <ul className="divide-y divide-linea-suave">
           {ganas.map(([t, d]) => (
             <li key={t} className="flex gap-3 px-4 py-2.5 sm:px-5">
-              <span className="mt-0.5 shrink-0 text-emerald-600" aria-hidden>✓</span>
-              <p className="min-w-0 text-sm text-neutral-700"><b className="font-medium text-neutral-900">{t}:</b> {d}</p>
+              <span className="mt-0.5 shrink-0 text-bien-texto-suave" aria-hidden>✓</span>
+              <p className="min-w-0 text-sm text-texto-medio"><b className="font-medium text-texto-fuerte">{t}:</b> {d}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="ic-hacer" className="rounded-2xl border border-neutral-200 bg-white shadow-sm">
-        <h2 id="ic-hacer" className="border-b border-neutral-100 px-4 py-3 font-semibold text-neutral-900 sm:px-5">Lo que necesitas hacer</h2>
-        <ul className="divide-y divide-neutral-100">
+      <section aria-labelledby="ic-hacer" className="rounded-2xl border border-linea bg-tarjeta shadow-sm">
+        <h2 id="ic-hacer" className="border-b border-linea-suave px-4 py-3 font-semibold text-texto-fuerte sm:px-5">Lo que necesitas hacer</h2>
+        <ul className="divide-y divide-linea-suave">
           {hacer.map(([t, d]) => (
             <li key={t} className="flex flex-col gap-0.5 px-4 py-2.5 sm:flex-row sm:gap-3 sm:px-5">
-              <span className="shrink-0 text-sm font-medium text-neutral-900 sm:w-44">{t}</span>
-              <p className="min-w-0 text-sm text-neutral-700">{d}</p>
+              <span className="shrink-0 text-sm font-medium text-texto-fuerte sm:w-44">{t}</span>
+              <p className="min-w-0 text-sm text-texto-medio">{d}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <p className="text-sm text-neutral-600">
+      <section className="flex flex-col gap-3 rounded-2xl border border-linea bg-tarjeta px-4 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <p className="text-sm text-texto-suave">
           Sirve si lo usas todos los días: mientras más movimientos cargas, más reales son tus números. Si no, el Inventario Básico ya trabaja solo.
         </p>
         {u.role === 'admin'
           ? <ActivarModoCompleto hasta={hasta} hacer={hacer} disponible={disponible} telegram={enlace} contratar={contratar} />
-          : <p className="shrink-0 text-sm font-medium text-neutral-700">Lo activa el administrador de la cuenta.</p>}
+          : <p className="shrink-0 text-sm font-medium text-texto-medio">Lo activa el administrador de la cuenta.</p>}
       </section>
     </div>
   )

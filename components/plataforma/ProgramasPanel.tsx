@@ -28,37 +28,37 @@ export default function ProgramasPanel({ hoy, visitas }: { hoy: string; visitas:
         { k: 'archivo', t: 'Archivo' }]} />
 
       {sub === 'precios' && <section className="space-y-3">
-        <p className="text-sm text-neutral-500">Lo que se ofrece hoy. Es lo mismo que muestra la página pública de precios.</p>
+        <p className="text-sm text-texto-tenue">Lo que se ofrece hoy. Es lo mismo que muestra la página pública de precios.</p>
 
-        <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-x-auto">
+        <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs text-neutral-500 border-b border-neutral-200">
+              <tr className="text-left text-xs text-texto-tenue border-b border-linea">
                 <th className="px-4 py-2.5 font-medium">Ventas al mes</th>
                 {PLANES.map(p => (
                   <th key={p.id} className="px-3 py-2.5 font-medium text-right whitespace-nowrap">
-                    {p.nombre}{PLANES_PROXIMAMENTE.includes(p.id) && <span className="ml-1 text-[10px] text-amber-700">próximamente</span>}
+                    {p.nombre}{PLANES_PROXIMAMENTE.includes(p.id) && <span className="ml-1 text-[10px] text-atencion-texto">próximamente</span>}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {ESCALONES.map((e, i) => (
-                <tr key={e.ventas} className="border-b border-neutral-100 last:border-0">
-                  <td className="px-4 py-2 text-neutral-800 whitespace-nowrap">{e.ventas}{e.nombre && <span className="ml-1 text-xs text-neutral-400">{e.nombre}</span>}</td>
-                  {PLANES.map(p => <td key={p.id} className="px-3 py-2 text-right num">{usd(e.precios[p.id])}<span className="block text-xs text-neutral-500">{CUOTAS_IA[p.id][i].toLocaleString('de-DE')} créd.</span></td>)}
+                <tr key={e.ventas} className="border-b border-linea-suave last:border-0">
+                  <td className="px-4 py-2 text-texto whitespace-nowrap">{e.ventas}{e.nombre && <span className="ml-1 text-xs text-texto-apagado">{e.nombre}</span>}</td>
+                  {PLANES.map(p => <td key={p.id} className="px-3 py-2 text-right num">{usd(e.precios[p.id])}<span className="block text-xs text-texto-tenue">{CUOTAS_IA[p.id][i].toLocaleString('de-DE')} créd.</span></td>)}
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="px-4 py-2 text-xs text-neutral-400 border-t border-neutral-100">
+          <p className="px-4 py-2 text-xs text-texto-apagado border-t border-linea-suave">
             {CUENTAS_INCLUIDAS} cuentas de ML incluidas, cada extra {usd(CUENTA_EXTRA)} · trimestral −{DESCUENTO_TRIMESTRAL}% · Fundadores −{DESCUENTO_FUNDADOR.mensual}% mensual y −{DESCUENTO_FUNDADOR.trimestral}% trimestral (no se suman) · créditos de IA por mes, vencen con el período pagado
           </p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
           <Tarjeta titulo="Radar mensual (solo Radar)"
-            valor={radar.promo ? <>{usd(radar.precio)} <s className="text-sm font-normal text-neutral-400">{usd(radar.lista)}</s></> : usd(radar.precio)}
+            valor={radar.promo ? <>{usd(radar.precio)} <s className="text-sm font-normal text-texto-apagado">{usd(radar.lista)}</s></> : usd(radar.precio)}
             detalle={radar.promo ? `Promo ${radar.promo.texto}, hasta el ${ddmm(radar.promo.hasta)} · PRO todos los días` : 'PRO todos los días del mes pagado'}
             resaltar={!!radar.promo} />
           <Tarjeta titulo="Radar PRO todos los días" valor={`+${usd(RADAR_PRO.precio)}/mes`} detalle="Con Automatizaciones o Completo (1er mes gratis)" />
@@ -69,10 +69,10 @@ export default function ProgramasPanel({ hoy, visitas }: { hoy: string; visitas:
       </section>}
 
       {sub === 'prueba' && <section className="space-y-3">
-        <div className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3">
+        <div className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-3">
           <div>
-            <h3 className="text-sm font-semibold text-neutral-900">Prueba gratis de 15 días (autoregistro)</h3>
-            <p className="text-sm text-neutral-500">
+            <h3 className="text-sm font-semibold text-texto-fuerte">Prueba gratis de 15 días (autoregistro)</h3>
+            <p className="text-sm text-texto-tenue">
               Desde /registro: Automatizaciones + Pagos ME, el Inventario Básico y {CREDITOS_PRUEBA} créditos de IA, más el Radar en vista de prueba (10 búsquedas en 7 días, desde el 18-11). Los 15 días corren desde el alta; una prueba por cuenta de ML.
             </p>
           </div>
@@ -86,7 +86,7 @@ export default function ProgramasPanel({ hoy, visitas }: { hoy: string; visitas:
 
       {sub === 'archivo' && <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="text-sm text-neutral-500">Programas que ya terminaron. Quedan para consultar.</p>
+          <p className="text-sm text-texto-tenue">Programas que ya terminaron. Quedan para consultar.</p>
           <Segmentos etiqueta="Programa" valor={archivo} onCambio={setArchivo} items={[
             { k: 'fundadores', t: 'Fundadores' }, { k: 'despegue', t: 'Despegue · Grupo 1' }]} />
         </div>
@@ -98,10 +98,10 @@ export default function ProgramasPanel({ hoy, visitas }: { hoy: string; visitas:
 
 function Tarjeta({ titulo, valor, detalle, resaltar = false }: { titulo: string; valor: React.ReactNode; detalle: string; resaltar?: boolean }) {
   return (
-    <div className={`rounded-xl border shadow-sm px-4 py-3 min-w-0 ${resaltar ? 'bg-lime-50 border-lime-200' : 'bg-white border-neutral-200'}`}>
-      <div className="text-xs text-neutral-500">{titulo}</div>
-      <div className="text-lg font-semibold text-neutral-900 num">{valor}</div>
-      <div className="text-xs text-neutral-500">{detalle}</div>
+    <div className={`rounded-xl border shadow-sm px-4 py-3 min-w-0 ${resaltar ? 'bg-marca-fondo border-marca-linea' : 'bg-tarjeta border-linea'}`}>
+      <div className="text-xs text-texto-tenue">{titulo}</div>
+      <div className="text-lg font-semibold text-texto-fuerte num">{valor}</div>
+      <div className="text-xs text-texto-tenue">{detalle}</div>
     </div>
   )
 }

@@ -41,17 +41,17 @@ function cargarApiYoutube() {
 function TarjetaManual({ href, titulo, texto, color, nuevo }: { href: string; titulo: string; texto: string; color: string; nuevo?: ClaveNuevo }) {
   return (
     <Link href={href}
-      className="group flex items-center gap-4 rounded-xl border border-neutral-200 bg-white px-4 py-3 shadow-sm transition hover:-translate-y-px hover:border-neutral-300 hover:shadow-md">
+      className="group flex items-center gap-4 rounded-xl border border-linea bg-tarjeta px-4 py-3 shadow-sm transition hover:-translate-y-px hover:border-linea-control hover:shadow-md">
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${color}`} aria-hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
           <path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5z" /><path d="M8 7h6M8 11h6" />
         </svg>
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-medium text-neutral-900">{titulo}{nuevo && <Nuevo clave={nuevo} />}</span>
-        <span className="block text-sm text-neutral-500">{texto}</span>
+        <span className="block font-medium text-texto-fuerte">{titulo}{nuevo && <Nuevo clave={nuevo} />}</span>
+        <span className="block text-sm text-texto-tenue">{texto}</span>
       </span>
-      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white shadow-sm transition group-hover:bg-neutral-700">
+      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-principal px-3 py-1.5 text-sm font-medium text-sobre-principal shadow-sm transition group-hover:bg-principal-hover">
         Abrir
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden>
           <path d="M4 10h12M11 5l5 5-5 5" />
@@ -67,16 +67,16 @@ function Manuales({ inventario, automatizaciones, basico = false, todos = false 
   if (!inventario && !automatizaciones) return null
   return (
     <section aria-label="Manuales" className="space-y-2">
-      <h2 className="text-sm font-semibold text-neutral-700">Manuales</h2>
+      <h2 className="text-sm font-semibold text-texto-medio">Manuales</h2>
       <div className={`grid gap-3 ${todos ? 'lg:grid-cols-3' : inventario && automatizaciones ? 'lg:grid-cols-2' : ''}`}>
-        {automatizaciones && <TarjetaManual href="/aprendizaje/manual/automatizaciones" titulo="Manual de Automatizaciones" color="bg-sky-100 text-sky-800" nuevo="manual_automatizaciones"
+        {automatizaciones && <TarjetaManual href="/aprendizaje/manual/automatizaciones" titulo="Manual de Automatizaciones" color="bg-info-fondo-fuerte text-info-texto-medio" nuevo="manual_automatizaciones"
           texto="Cuentas de MercadoLibre, Preguntas, Mensajes, Calificaciones, Stock, Pagos ME, Despachos y Reportador, con videos de apoyo y buscador" />}
         {todos ? <>
-          <TarjetaManual href="/aprendizaje/manual/inventario?modo=basico" titulo="Manual del Inventario Básico" color="bg-lime-100 text-lime-800"
+          <TarjetaManual href="/aprendizaje/manual/inventario?modo=basico" titulo="Manual del Inventario Básico" color="bg-marca-fondo-fuerte text-marca-texto-medio"
             texto="Inicio, Publicaciones y Reportes llenados solo desde MercadoLibre, y qué suma el Modo Completo ✦, con capturas y buscador" />
-          <TarjetaManual href="/aprendizaje/manual/inventario" titulo="Manual del Inventario Completo" color="bg-lime-100 text-lime-800"
+          <TarjetaManual href="/aprendizaje/manual/inventario" titulo="Manual del Inventario Completo" color="bg-marca-fondo-fuerte text-marca-texto-medio"
             texto="Primeros pasos, Inicio, Productos, Publicaciones, Ventas, Compras y Reportes, con capturas y buscador" />
-        </> : inventario && <TarjetaManual href="/aprendizaje/manual/inventario" titulo={basico ? 'Manual del Inventario Básico' : 'Manual de Inventario'} color="bg-lime-100 text-lime-800"
+        </> : inventario && <TarjetaManual href="/aprendizaje/manual/inventario" titulo={basico ? 'Manual del Inventario Básico' : 'Manual de Inventario'} color="bg-marca-fondo-fuerte text-marca-texto-medio"
           texto={basico ? 'Inicio, Publicaciones y Reportes llenados solo desde MercadoLibre, y qué suma el Modo Completo ✦, con capturas y buscador'
             : 'Primeros pasos, Inicio, Productos, Publicaciones, Ventas, Compras y Reportes, con capturas y buscador'} />}
       </div>
@@ -223,12 +223,12 @@ export function Reproductor({ video, onAvance }: {
 
   return (
     <div className="space-y-2">
-      <div ref={caja} className="aspect-video w-full overflow-hidden rounded-xl bg-neutral-900 [&>*]:w-full [&>*]:h-full" />
-      <div className="flex items-center gap-1.5 text-xs text-neutral-500">
+      <div ref={caja} className="aspect-video w-full overflow-hidden rounded-xl bg-oscuro [&>*]:w-full [&>*]:h-full" />
+      <div className="flex items-center gap-1.5 text-xs text-texto-tenue">
         Velocidad:
         {VELOCIDADES.map(v => (
           <button key={v} onClick={() => cambiarVelocidad(v)}
-            className={`px-2 py-0.5 rounded-full border ${velocidad === v ? 'bg-neutral-900 text-white border-neutral-900' : 'border-neutral-300 hover:border-neutral-500'}`}>
+            className={`px-2 py-0.5 rounded-full border ${velocidad === v ? 'bg-principal text-sobre-principal border-principal' : 'border-linea-control hover:border-linea-intensa'}`}>
             {v}x
           </button>
         ))}
@@ -253,16 +253,16 @@ function PrimerosPasos({ agendar, manual }: { agendar: string | null; manual: bo
       link: agendar ? { href: agendar, label: 'Agendar por Telegram →', externo: true } : undefined },
   ]
   return (
-    <ol className="bg-white rounded-xl border border-neutral-200 shadow-sm divide-y divide-neutral-100">
+    <ol className="bg-tarjeta rounded-xl border border-linea shadow-sm divide-y divide-linea-suave">
       {pasos.map((p, i) => (
         <li key={p.titulo} className="flex gap-4 px-5 py-4">
-          <span className="shrink-0 w-7 h-7 rounded-full bg-lime-100 text-lime-900 text-sm font-semibold flex items-center justify-center num">{i + 1}</span>
+          <span className="shrink-0 w-7 h-7 rounded-full bg-marca-fondo-fuerte text-marca-texto-fuerte text-sm font-semibold flex items-center justify-center num">{i + 1}</span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-neutral-900">{p.titulo}</p>
-            <p className="text-sm text-neutral-600">{p.texto}</p>
+            <p className="text-sm font-semibold text-texto-fuerte">{p.titulo}</p>
+            <p className="text-sm text-texto-suave">{p.texto}</p>
             {p.link && (p.link.externo
-              ? <a href={p.link.href} target="_blank" rel="noreferrer" className="inline-block mt-1 text-sm font-medium text-lime-800 hover:underline">{p.link.label}</a>
-              : <a href={p.link.href} className="inline-block mt-1 text-sm font-medium text-lime-800 hover:underline">{p.link.label}</a>)}
+              ? <a href={p.link.href} target="_blank" rel="noreferrer" className="inline-block mt-1 text-sm font-medium text-marca-texto-medio hover:underline">{p.link.label}</a>
+              : <a href={p.link.href} className="inline-block mt-1 text-sm font-medium text-marca-texto-medio hover:underline">{p.link.label}</a>)}
           </div>
         </li>
       ))}

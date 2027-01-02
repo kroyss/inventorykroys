@@ -55,46 +55,46 @@ export default function ContactoEmpresa({ empresaId, registro, origen, creada, o
 
   const fila = (etiqueta: string, valor: React.ReactNode) => (
     <div className="flex items-baseline gap-3 py-1.5">
-      <dt className="w-24 shrink-0 text-[11px] text-neutral-500">{etiqueta}</dt>
-      <dd className="min-w-0 flex-1 break-words text-sm text-neutral-800">{valor}</dd>
+      <dt className="w-24 shrink-0 text-[11px] text-texto-tenue">{etiqueta}</dt>
+      <dd className="min-w-0 flex-1 break-words text-sm text-texto">{valor}</dd>
     </div>
   )
-  const vacio = <span className="text-neutral-400">—</span>
-  const campo = 'mt-0.5 w-full rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm'
+  const vacio = <span className="text-texto-apagado">—</span>
+  const campo = 'mt-0.5 w-full rounded-lg border border-linea-control px-2.5 py-1.5 text-sm'
 
   return (
-    <div className="rounded-xl border border-neutral-200 p-3">
+    <div className="rounded-xl border border-linea p-3">
       {!editando ? (
         <>
-          <dl className="divide-y divide-neutral-100">
+          <dl className="divide-y divide-linea-suave">
             {fila('WhatsApp', r.whatsapp
-              ? <a href={waLink(r.whatsapp)} target="_blank" rel="noreferrer" className="font-medium text-emerald-700 hover:underline">{r.whatsapp}</a>
+              ? <a href={waLink(r.whatsapp)} target="_blank" rel="noreferrer" className="font-medium text-bien-texto hover:underline">{r.whatsapp}</a>
               : vacio)}
             {fila('Telegram', r.telegram
-              ? <a href={`https://t.me/${r.telegram}`} target="_blank" rel="noreferrer" className="font-medium text-sky-700 hover:underline">@{r.telegram}</a>
+              ? <a href={`https://t.me/${r.telegram}`} target="_blank" rel="noreferrer" className="font-medium text-info-texto hover:underline">@{r.telegram}</a>
               : vacio)}
             {r.correo && fila('Correo', <span title="El que escribió al registrarse. El de recuperar la clave está en Personas.">{r.correo}</span>)}
-            {fila('Llegó', <>{(origen && ORIGEN[origen]) ?? 'La creaste tú'}{creada && <span className="text-neutral-500"> · {fechaCorta(creada)}</span>}</>)}
+            {fila('Llegó', <>{(origen && ORIGEN[origen]) ?? 'La creaste tú'}{creada && <span className="text-texto-tenue"> · {fechaCorta(creada)}</span>}</>)}
             {r.promo && fila('Promo', <span className="font-mono text-xs">{r.promo}</span>)}
             {r.navegador && fila('Equipo', <span title={r.navegador}>{equipo(r.navegador)}</span>)}
           </dl>
           <button type="button" onClick={() => setEditando({ whatsapp: r.whatsapp ?? '', telegram: r.telegram ?? '' })}
-            className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-800 hover:bg-neutral-50">
+            className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-linea-control bg-tarjeta px-2.5 py-1 text-xs font-medium text-texto hover:bg-suave">
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
             Editar WhatsApp y Telegram
           </button>
         </>
       ) : (
         <form onSubmit={guardar} className="space-y-2">
-          <label className="block text-[11px] text-neutral-500">WhatsApp
+          <label className="block text-[11px] text-texto-tenue">WhatsApp
             <input autoFocus inputMode="tel" value={editando.whatsapp} onChange={e => setEditando({ ...editando, whatsapp: e.target.value })}
               placeholder="0412 1234567" className={campo} />
           </label>
-          <label className="block text-[11px] text-neutral-500">Telegram (usuario, sin @)
+          <label className="block text-[11px] text-texto-tenue">Telegram (usuario, sin @)
             <input value={editando.telegram} autoCapitalize="none" spellCheck={false}
               onChange={e => setEditando({ ...editando, telegram: e.target.value.replace(/^@/, '') })} placeholder="usuario" className={campo} />
           </label>
-          <p className="text-[11px] text-neutral-400">Vacío = sin ese dato.</p>
+          <p className="text-[11px] text-texto-apagado">Vacío = sin ese dato.</p>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setEditando(null)} className="btn-secondary text-xs">Cancelar</button>
             <button type="submit" disabled={guardando} className="btn-primary text-xs">{guardando ? 'Guardando…' : 'Guardar'}</button>

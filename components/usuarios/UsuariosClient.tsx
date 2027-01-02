@@ -132,74 +132,74 @@ export default function UsuariosClient({ onResumen }: {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-neutral-500">Toca una persona para cambiar sus datos, su rol, lo que ve o su contraseña.</p>
+        <p className="text-xs text-texto-tenue">Toca una persona para cambiar sus datos, su rol, lo que ve o su contraseña.</p>
         <button type="button" onClick={() => { setNuevo(n => !n); setAbierto(null); setPanel(null); setError(null) }}
           className="btn-primary text-sm w-full sm:w-auto">{nuevo ? 'Cerrar' : '+ Agregar persona'}</button>
       </div>
 
-      {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-sm text-problema-texto">{error}</p>}
       {aviso && (
-        <div role="status" className="flex items-start justify-between gap-3 rounded-lg border border-lime-200 bg-lime-50 px-3 py-2 text-sm text-lime-900">
+        <div role="status" className="flex items-start justify-between gap-3 rounded-lg border border-marca-linea bg-marca-fondo px-3 py-2 text-sm text-marca-texto-fuerte">
           <span className="min-w-0 [overflow-wrap:anywhere]">{aviso}</span>
-          <button type="button" onClick={() => setAviso(null)} aria-label="Cerrar aviso" className="shrink-0 text-lime-800/70 hover:text-lime-950">✕</button>
+          <button type="button" onClick={() => setAviso(null)} aria-label="Cerrar aviso" className="shrink-0 text-marca-texto-medio/70 hover:text-marca-texto-intenso">✕</button>
         </div>
       )}
 
       {nuevo && <NuevoUsuario onCancelar={() => setNuevo(false)} onCreado={(msg) => { setNuevo(false); setAviso(msg); cargar() }} />}
 
       {users === null ? (
-        <ul className="divide-y divide-neutral-100 overflow-hidden rounded-xl border border-neutral-200 bg-white" aria-busy="true">
+        <ul className="divide-y divide-linea-suave overflow-hidden rounded-xl border border-linea bg-tarjeta" aria-busy="true">
           {[0, 1, 2].map(i => (
             <li key={i} className="flex items-center gap-3 px-4 py-3">
-              <span className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-neutral-100" />
-              <span className="flex-1 space-y-1.5"><span className="block h-3 w-32 animate-pulse rounded bg-neutral-100" /><span className="block h-2.5 w-48 animate-pulse rounded bg-neutral-100" /></span>
+              <span className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-relleno" />
+              <span className="flex-1 space-y-1.5"><span className="block h-3 w-32 animate-pulse rounded bg-relleno" /><span className="block h-2.5 w-48 animate-pulse rounded bg-relleno" /></span>
             </li>
           ))}
         </ul>
       ) : (
-        <ul className="divide-y divide-neutral-100 overflow-hidden rounded-xl border border-neutral-200 bg-white">
+        <ul className="divide-y divide-linea-suave overflow-hidden rounded-xl border border-linea bg-tarjeta">
           {users.map(u => {
             const yo = u.id === me
             const open = abierto === u.id
             return (
               <li key={u.id} id={`persona-${u.id}`} className="scroll-mt-4">
                 <button type="button" onClick={() => alternar(u.id)} aria-expanded={open} aria-controls={`persona-panel-${u.id}`}
-                  className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lime-400 ${open ? 'bg-neutral-50' : 'hover:bg-neutral-50'}`}>
+                  className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-marca-linea-fuerte ${open ? 'bg-suave' : 'hover:bg-suave'}`}>
                   <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                    u.is_active ? (u.role === 'admin' ? 'bg-neutral-900 text-white' : 'bg-lime-100 text-lime-900') : 'bg-neutral-100 text-neutral-400'}`}>
+                    u.is_active ? (u.role === 'admin' ? 'bg-principal text-sobre-principal' : 'bg-marca-fondo-fuerte text-marca-texto-fuerte') : 'bg-relleno text-texto-apagado'}`}>
                     {nombreDe(u).charAt(0).toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className={`min-w-0 truncate text-sm font-medium ${u.is_active ? 'text-neutral-900' : 'text-neutral-500'}`}>{nombreDe(u)}</span>
-                      {yo && <span className="text-xs text-neutral-400">(tú)</span>}
-                      <span className={`rounded-full px-2 py-px text-[11px] font-medium ${u.role === 'admin' ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-600'}`}>
+                      <span className={`min-w-0 truncate text-sm font-medium ${u.is_active ? 'text-texto-fuerte' : 'text-texto-tenue'}`}>{nombreDe(u)}</span>
+                      {yo && <span className="text-xs text-texto-apagado">(tú)</span>}
+                      <span className={`rounded-full px-2 py-px text-[11px] font-medium ${u.role === 'admin' ? 'bg-principal text-sobre-principal' : 'bg-relleno text-texto-suave'}`}>
                         {u.role === 'admin' ? 'Admin' : 'Usuario'}
                       </span>
-                      {!u.is_active && <span className="rounded-full bg-neutral-200 px-2 py-px text-[11px] text-neutral-600">Inactivo</span>}
-                      {u.is_active && !u.email && <span className="text-[11px] font-medium text-amber-700">sin correo</span>}
+                      {!u.is_active && <span className="rounded-full bg-relleno-fuerte px-2 py-px text-[11px] text-texto-suave">Inactivo</span>}
+                      {u.is_active && !u.email && <span className="text-[11px] font-medium text-atencion-texto">sin correo</span>}
                     </span>
-                    <span className="mt-0.5 block truncate text-xs text-neutral-500"><span className="font-mono">{u.username}</span> · {ingreso(u.last_login)}</span>
+                    <span className="mt-0.5 block truncate text-xs text-texto-tenue"><span className="font-mono">{u.username}</span> · {ingreso(u.last_login)}</span>
                   </span>
                   <Chevron abierto={open} />
                 </button>
 
                 {open && (
-                  <div id={`persona-panel-${u.id}`} className="space-y-4 border-t border-neutral-100 bg-neutral-50 px-4 py-4 sm:pl-16">
+                  <div id={`persona-panel-${u.id}`} className="space-y-4 border-t border-linea-suave bg-suave px-4 py-4 sm:pl-16">
                     <DatosPersona key={`${u.id}-${u.full_name}-${u.email}`} u={u}
                       onGuardar={(c) => actualizar(u, c, `Datos de ${c.full_name ?? nombreDe(u)} guardados.`)} />
 
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <label className="block text-xs font-medium text-neutral-600">Rol
+                      <label className="block text-xs font-medium text-texto-suave">Rol
                         <select value={u.role} disabled={yo || !u.is_active} onChange={e => cambiarRol(u, e.target.value as Usuario['role'])}
-                          className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 disabled:bg-neutral-100 disabled:text-neutral-500"
+                          className="mt-1 w-full rounded-lg border border-linea-control bg-tarjeta px-3 py-2 text-sm text-texto-fuerte disabled:bg-relleno disabled:text-texto-tenue"
                           title={yo ? 'No puedes cambiar tu propio rol' : undefined}>
                           <option value="admin">{ROL_TXT.admin}</option>
                           <option value="user">{ROL_TXT.user}</option>
                         </select>
-                        {yo && <span className="mt-1 block text-[11px] font-normal text-neutral-400">No puedes cambiar tu propio rol.</span>}
+                        {yo && <span className="mt-1 block text-[11px] font-normal text-texto-apagado">No puedes cambiar tu propio rol.</span>}
                       </label>
-                      <div className="text-xs font-medium text-neutral-600">Lo que ve y puede hacer
+                      <div className="text-xs font-medium text-texto-suave">Lo que ve y puede hacer
                         <div className="mt-1 flex min-h-[38px] items-center">
                           <ResumenPermisos u={u} disponibles={disponibles} predeterminado={predeterminado}
                             onAbrir={() => setPanel(p => p === 'permisos' ? null : 'permisos')} />
@@ -222,7 +222,7 @@ export default function UsuariosClient({ onResumen }: {
                         }} />
                     )}
 
-                    <div className="flex flex-wrap items-center gap-2 border-t border-neutral-200 pt-3">
+                    <div className="flex flex-wrap items-center gap-2 border-t border-linea pt-3">
                       {u.role === 'user' && u.is_active && !yo && (
                         <button type="button" onClick={() => verComo(u)} disabled={entrandoComo !== null}
                           className="btn-secondary text-xs inline-flex items-center gap-1.5"
@@ -237,7 +237,7 @@ export default function UsuariosClient({ onResumen }: {
                       <button type="button" onClick={() => setPanel(p => p === 'clave' ? null : 'clave')} className="btn-secondary text-xs">Cambiar contraseña</button>
                       {!yo && (
                         <button type="button" onClick={() => toggleActivo(u)}
-                          className={`btn-ghost ml-auto text-xs ${u.is_active ? 'text-neutral-500 hover:bg-red-50 hover:text-red-700' : 'text-emerald-700 hover:bg-emerald-50'}`}>
+                          className={`btn-ghost ml-auto text-xs ${u.is_active ? '!text-texto-tenue hover:!bg-problema-fondo hover:!text-problema-texto' : '!text-bien-texto hover:!bg-bien-fondo'}`}>
                           {u.is_active ? 'Desactivar' : 'Activar'}
                         </button>
                       )}
@@ -249,10 +249,10 @@ export default function UsuariosClient({ onResumen }: {
           })}
         </ul>
       )}
-      <p className="text-[11px] leading-relaxed text-neutral-400">
-        <b className="font-medium text-neutral-500">Admin</b>: todo, incluidos tu equipo y Ajustes. <b className="font-medium text-neutral-500">Usuario</b>: lo que le marques; si no lo tocas,
+      <p className="text-[11px] leading-relaxed text-texto-apagado">
+        <b className="font-medium text-texto-tenue">Admin</b>: todo, incluidos tu equipo y Ajustes. <b className="font-medium text-texto-tenue">Usuario</b>: lo que le marques; si no lo tocas,
         lo predeterminado (ventas, inventario, recepciones y automatizaciones, sin costos ni configuración). Los cambios aplican al instante.
-        <b className="font-medium text-neutral-500"> Ver como</b> te muestra el sistema como lo ve esa persona, sin poder guardar nada.
+        <b className="font-medium text-texto-tenue"> Ver como</b> te muestra el sistema como lo ve esa persona, sin poder guardar nada.
       </p>
     </div>
   )
@@ -260,7 +260,7 @@ export default function UsuariosClient({ onResumen }: {
 
 function Chevron({ abierto }: { abierto: boolean }) {
   return (
-    <svg className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform ${abierto ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none"
+    <svg className={`h-4 w-4 shrink-0 text-texto-apagado transition-transform ${abierto ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none"
       stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
   )
 }
@@ -272,7 +272,7 @@ function DatosPersona({ u, onGuardar }: { u: Usuario; onGuardar: (c: { full_name
   const [ocupado, setOcupado] = useState(false)
   const cambioNombre = nombre.trim() !== (u.full_name ?? '') && nombre.trim().length >= 2
   const cambioCorreo = correo.trim().toLowerCase() !== (u.email ?? '')
-  const campo = 'mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-lime-400 focus:outline-none focus:ring-2 focus:ring-lime-400'
+  const campo = 'mt-1 w-full rounded-lg border border-linea-control bg-tarjeta px-3 py-2 text-sm text-texto-fuerte focus:border-marca-linea-fuerte focus:outline-none focus:ring-2 focus:ring-marca-linea-fuerte'
   const guardar = async (ev: FormEvent) => {
     ev.preventDefault()
     if (!cambioNombre && !cambioCorreo) return
@@ -282,10 +282,10 @@ function DatosPersona({ u, onGuardar }: { u: Usuario; onGuardar: (c: { full_name
   }
   return (
     <form onSubmit={guardar} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-      <label className="block text-xs font-medium text-neutral-600">Nombre
+      <label className="block text-xs font-medium text-texto-suave">Nombre
         <input value={nombre} onChange={e => setNombre(e.target.value)} maxLength={100} className={campo} />
       </label>
-      <label className="block text-xs font-medium text-neutral-600">Correo
+      <label className="block text-xs font-medium text-texto-suave">Correo
         <input type="email" value={correo} onChange={e => setCorreo(e.target.value)} placeholder="Con él recupera su clave sola" autoComplete="off" className={campo} />
       </label>
       <button type="submit" disabled={ocupado || (!cambioNombre && !cambioCorreo)} className="btn-primary text-sm disabled:opacity-50">
@@ -299,7 +299,7 @@ function CampoClave({ value, onChange }: { value: string; onChange: (v: string) 
   return (
     <div className="flex gap-2">
       <input value={value} onChange={e => onChange(e.target.value)} autoComplete="new-password"
-        className="border border-neutral-300 rounded px-2 py-1.5 text-sm font-mono flex-1" placeholder={`mínimo ${PASSWORD_MIN} caracteres`} />
+        className="border border-linea-control rounded px-2 py-1.5 text-sm font-mono flex-1" placeholder={`mínimo ${PASSWORD_MIN} caracteres`} />
       <button type="button" onClick={() => onChange(generarPassword())} className="btn-secondary text-xs">Generar</button>
     </div>
   )
@@ -309,7 +309,7 @@ function NuevoUsuario({ onCancelar, onCreado }: { onCancelar: () => void; onCrea
   const [f, setF] = useState({ username: '', full_name: '', email: '', role: 'user' as 'admin' | 'user', password: generarPassword() })
   const [error, setError] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
-  const input = 'border border-neutral-300 rounded px-2 py-1.5 text-sm w-full'
+  const input = 'border border-linea-control rounded px-2 py-1.5 text-sm w-full'
 
   const crear = async () => {
     setGuardando(true); setError(null)
@@ -323,28 +323,28 @@ function NuevoUsuario({ onCancelar, onCreado }: { onCancelar: () => void; onCrea
   }
 
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3">
-      <h2 className="text-sm font-semibold text-neutral-800">Nuevo usuario</h2>
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-3">
+      <h2 className="text-sm font-semibold text-texto">Nuevo usuario</h2>
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-3 py-2 rounded text-sm">{error}</div>}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className="text-xs text-neutral-600">Nombre completo
+        <label className="text-xs text-texto-suave">Nombre completo
           <input className={input} value={f.full_name} onChange={e => setF({ ...f, full_name: e.target.value })} />
         </label>
-        <label className="text-xs text-neutral-600">Usuario (para entrar)
+        <label className="text-xs text-texto-suave">Usuario (para entrar)
           <input className={`${input} font-mono`} value={f.username} autoComplete="off"
             onChange={e => setF({ ...f, username: e.target.value.toLowerCase().replace(/\s/g, '') })} placeholder="p.ej. maria" />
         </label>
-        <label className="text-xs text-neutral-600">Correo (opcional)
+        <label className="text-xs text-texto-suave">Correo (opcional)
           <input className={input} type="email" value={f.email} autoComplete="off" onChange={e => setF({ ...f, email: e.target.value })} />
-          <span className="mt-0.5 block text-[11px] text-neutral-400">Sin correo no podrá recuperar su clave solo.</span>
+          <span className="mt-0.5 block text-[11px] text-texto-apagado">Sin correo no podrá recuperar su clave solo.</span>
         </label>
-        <label className="text-xs text-neutral-600">Rol
+        <label className="text-xs text-texto-suave">Rol
           <select className={input} value={f.role} onChange={e => setF({ ...f, role: e.target.value as 'admin' | 'user' })}>
             <option value="user">{ROL_TXT.user}</option>
             <option value="admin">{ROL_TXT.admin}</option>
           </select>
         </label>
-        <label className="text-xs text-neutral-600">Contraseña inicial
+        <label className="text-xs text-texto-suave">Contraseña inicial
           <CampoClave value={f.password} onChange={v => setF({ ...f, password: v })} />
         </label>
       </div>
@@ -375,11 +375,11 @@ function CambiarClave({ u, esYo, onCancelar, onListo }: {
   }
 
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3">
-      <h2 className="text-sm font-semibold text-neutral-800">Nueva contraseña para {u.full_name ?? u.username}</h2>
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-3">
+      <h2 className="text-sm font-semibold text-texto">Nueva contraseña para {u.full_name ?? u.username}</h2>
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-3 py-2 rounded text-sm">{error}</div>}
       <CampoClave value={password} onChange={setPassword} />
-      {esYo && <p className="text-xs text-amber-700">Es tu propia contraseña: al guardarla se cierra tu sesión y entras de nuevo con la nueva.</p>}
+      {esYo && <p className="text-xs text-atencion-texto">Es tu propia contraseña: al guardarla se cierra tu sesión y entras de nuevo con la nueva.</p>}
       <div className="flex justify-end gap-2">
         <button onClick={onCancelar} className="btn-secondary text-sm">Cancelar</button>
         <button onClick={guardar} disabled={guardando} className="btn-primary text-sm">{guardando ? 'Guardando…' : 'Guardar'}</button>
@@ -394,17 +394,17 @@ function CambiarClave({ u, esYo, onCancelar, onListo }: {
 function ResumenPermisos({ u, disponibles, predeterminado, onAbrir }: {
   u: Usuario; disponibles: PermisoDisponible[]; predeterminado: string[]; onAbrir: () => void
 }) {
-  if (u.role === 'admin') return <span className="text-xs text-neutral-400">Todo</span>
+  if (u.role === 'admin') return <span className="text-xs text-texto-apagado">Todo</span>
   const tiene = new Set(u.permisos ?? predeterminado)
   const n = disponibles.filter(d => tiene.has(d.clave)).length
   return (
     <button type="button" onClick={onAbrir} disabled={!u.is_active}
-      className="group inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-xs text-neutral-700 transition-colors hover:border-neutral-400 disabled:cursor-default disabled:hover:border-neutral-200"
+      className="group inline-flex items-center gap-1.5 rounded-full border border-linea bg-tarjeta px-2.5 py-0.5 text-xs text-texto-medio transition-colors hover:border-linea-fuerte disabled:cursor-default disabled:hover:border-linea"
       title="Ver y cambiar lo que puede ver y hacer">
-      <span className={`h-1.5 w-1.5 rounded-full ${u.permisos ? 'bg-amber-500' : 'bg-neutral-300'}`} />
+      <span className={`h-1.5 w-1.5 rounded-full ${u.permisos ? 'bg-atencion-vivo' : 'bg-relleno-intenso'}`} />
       {u.permisos ? 'Personalizados' : 'Predeterminados'}
-      <span className="num text-neutral-400">{n}/{disponibles.length}</span>
-      <svg className="h-3 w-3 text-neutral-400 group-hover:text-neutral-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      <span className="num text-texto-apagado">{n}/{disponibles.length}</span>
+      <svg className="h-3 w-3 text-texto-apagado group-hover:text-texto-suave" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
     </button>
   )
@@ -413,9 +413,9 @@ function ResumenPermisos({ u, disponibles, predeterminado, onAbrir }: {
 function Llave({ on, onChange, etiqueta }: { on: boolean; onChange: (v: boolean) => void; etiqueta: string }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={etiqueta} onClick={() => onChange(!on)}
-      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 ${
-        on ? 'bg-emerald-500' : 'bg-neutral-300'}`}>
-      <span className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-bien-vivo focus-visible:ring-offset-1 ${
+        on ? 'bg-bien-vivo' : 'bg-relleno-intenso'}`}>
+      <span className={`inline-block h-4 w-4 rounded-full bg-perilla shadow transition-transform ${on ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
     </button>
   )
 }
@@ -426,11 +426,11 @@ function FilaPermiso({ d, on, cambiado, onChange }: {
   return (
     <li className="flex items-start justify-between gap-3 px-3 py-2.5">
       <div className="min-w-0">
-        <p className={`text-sm ${on ? 'text-neutral-900' : 'text-neutral-500'}`}>
+        <p className={`text-sm ${on ? 'text-texto-fuerte' : 'text-texto-tenue'}`}>
           {d.nombre}
-          {cambiado && <span className="ml-1.5 rounded bg-amber-50 px-1.5 py-px align-middle text-[10px] font-medium text-amber-700">cambiado</span>}
+          {cambiado && <span className="ml-1.5 rounded bg-atencion-fondo px-1.5 py-px align-middle text-[10px] font-medium text-atencion-texto">cambiado</span>}
         </p>
-        {d.detalle && <p className="mt-0.5 text-xs leading-snug text-neutral-400">{d.detalle}</p>}
+        {d.detalle && <p className="mt-0.5 text-xs leading-snug text-texto-apagado">{d.detalle}</p>}
       </div>
       <div className="pt-0.5"><Llave on={on} onChange={onChange} etiqueta={d.nombre} /></div>
     </li>
@@ -475,10 +475,10 @@ function PermisosUsuario({ u, disponibles, predeterminado, onCancelar, onGuardad
     return (
       <div className="min-w-0">
         <div className="mb-1.5 flex items-baseline justify-between gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-neutral-600">{titulo}</h3>
-          <span className="text-[11px] text-neutral-400">{nota}</span>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-texto-suave">{titulo}</h3>
+          <span className="text-[11px] text-texto-apagado">{nota}</span>
         </div>
-        <ul className="divide-y divide-neutral-100 rounded-lg border border-neutral-200">
+        <ul className="divide-y divide-linea-suave rounded-lg border border-linea">
           {lista.map(d => (
             <FilaPermiso key={d.clave} d={d} on={sel.has(d.clave)} cambiado={cambiado(d.clave)} onChange={v => poner(d.clave, v)} />
           ))}
@@ -488,26 +488,26 @@ function PermisosUsuario({ u, disponibles, predeterminado, onCancelar, onGuardad
   }
 
   return (
-    <section className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-4">
+    <section className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-neutral-800">Permisos de {nombre}</h2>
-          <p className="mt-0.5 text-xs text-neutral-500">Lo que ve y puede hacer en esta empresa. Usuarios y Ajustes son siempre solo de un admin.</p>
+          <h2 className="text-sm font-semibold text-texto">Permisos de {nombre}</h2>
+          <p className="mt-0.5 text-xs text-texto-tenue">Lo que ve y puede hacer en esta empresa. Usuarios y Ajustes son siempre solo de un admin.</p>
         </div>
         <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-          personalizado ? 'bg-amber-50 text-amber-800' : 'bg-neutral-100 text-neutral-600'}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${personalizado ? 'bg-amber-500' : 'bg-neutral-400'}`} />
+          personalizado ? 'bg-atencion-fondo text-atencion-texto-medio' : 'bg-relleno text-texto-suave'}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${personalizado ? 'bg-atencion-vivo' : 'bg-punto'}`} />
           {personalizado ? 'Personalizados' : 'Predeterminados del rol'}
         </span>
       </div>
-      {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
+      {error && <div className="bg-problema-fondo border border-problema-linea text-problema-texto px-3 py-2 rounded text-sm">{error}</div>}
       <div className="grid gap-4 md:grid-cols-2">
         {grupo('seccion', 'Secciones', 'Qué ve en el menú')}
         {grupo('accion', 'Acciones', 'Qué puede hacer dentro')}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-linea-suave pt-3">
         <button type="button" onClick={() => setSel(new Set(predeterminado))} disabled={!personalizado}
-          className="text-xs text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline disabled:text-neutral-300 disabled:no-underline">
+          className="text-xs text-texto-tenue underline-offset-2 hover:text-texto hover:underline disabled:text-texto-minimo disabled:no-underline">
           Volver a lo predeterminado
         </button>
         <div className="flex gap-2">

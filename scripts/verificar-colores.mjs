@@ -3,7 +3,7 @@
 //   npm run verificar:colores -- --detalle           → lista cada borde sin color y cada color que no pinta.
 //   npm run verificar:colores -- --comparar <commit> → además, que cada archivo ordenado tenga los MISMOS colores que en ese commit.
 // Revisa: (1) cada nombre vale exactamente lo mismo que el color de Tailwind que dice su comentario;
-//         (2) en lo ORDENADO no quedan colores sueltos (bg-white, text-red-700, #hex…);
+//         (2) en todo el sistema, menos la lista FIJO, no quedan colores sueltos (bg-white, text-red-700, #hex…);
 //             Excepciones a propósito: «// colores: papel» … «// colores: fin» (hojas que se imprimen) y «// colores: fijo» (una línea).
 //         (3) en TODO el sistema no hay un nombre inexistente (Tailwind no avisa: el color simplemente no sale).
 import { readFileSync } from 'node:fs'
@@ -15,17 +15,27 @@ const raiz = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '
 const leer = p => readFileSync(join(raiz, p), 'utf8')
 const git = (...a) => execFileSync('git', a, { cwd: raiz, encoding: 'utf8', maxBuffer: 64e6 })
 
-// Secciones ya ordenadas (agregar aquí cada fase).
-const ORDENADO = ['components/ui/', 'components/ventas/', 'app/(main)/(inventario)/ventas/', 'app/(main)/(inventario)/productos/presupuestos/']
-// Tonos que esperan decisión del dueño (verde junto a emerald, naranja junto a ámbar): se avisan, no fallan.
-const POR_DECIDIR = /^(green|orange)$/
+// TODO el sistema usa colores con nombre, también lo que se agregue mañana. Fuera queda solo esta lista, a propósito:
+const FIJO = [
+  // web pública (siempre clara, con su propia paleta)
+  'components/publico/', 'components/legal/', 'components/fundadores/', 'components/despegue/',
+  'components/tasa/', 'app/inicio/', 'app/como-funciona/', 'app/precios/', 'app/soluciones/', 'app/aprende/', 'app/guias/', 'app/videos/', 'app/comunidad/',
+  'app/despegue/', 'app/fundadores/', 'app/tasa/', 'app/extension/', 'app/privacidad/', 'app/terminos/',
+  // hojas que se imprimen
+  'components/inventario/HojaInventario.tsx', 'components/recepcion/ReceptionPrint.tsx', 'components/facturas/FacturaPrint', 'app/factura/prueba/',
+  // correos, guías y fotos de ejemplo (no tienen nuestras hojas de estilo)
+  'lib/correoPlantilla.ts', 'lib/resumenSemanal.ts', 'lib/demoPagosME.ts', 'app/api/preguntas/publicacion/',
+  // colores de los gráficos: viven ahí, en un solo lugar
+  'lib/coloresGrafico.ts',
+]
+const ordenado = f => !FIJO.some(x => f.startsWith(x))
 
-const problemas = [], porDecidir = [], sinColor = [], noPinta = [], nativos = []
+const problemas = [], sinColor = [], noPinta = [], nativos = []
 const css = leer('app/globals.css'), tema = leer('node_modules/tailwindcss/theme.css')
 const nombres = new Map()
-for (const m of css.matchAll(/--color-([a-z-]+):\s*([^;]+);\s*\/\* ([a-z]+(?:-\d+)?) \*\//g)) {
+for (const m of css.matchAll(/--color-([a-z-]+):\s*([^;]+);\s*\/\* ([a-z]+(?:-\d+)?|#[0-9a-fA-F]{6}) \*\//g)) {
   nombres.set(m[1], m[3])
-  const real = tema.match(new RegExp(`--color-${m[3]}:\\s*([^;]+);`))?.[1]
+  const real = m[3][0] === '#' ? m[3] : tema.match(new RegExp(`--color-${m[3]}:\\s*([^;]+);`))?.[1]
   if (real !== m[2]) problemas.push(`globals.css: «${m[1]}» vale ${m[2]} y ${m[3]} es ${real ?? 'un color que no existe'}`)
 }
 if (!nombres.size) problemas.push('globals.css: no encontré los colores con nombre')
@@ -37,14 +47,14 @@ const arbitrario = new RegExp(`(?<![\\w-])${USO}-\\[(?:#|rgb|hsl|oklch)[^\\]]*\\
 const conNombre = new RegExp(`(?<![\\w-])(${USO})-((?:${RAIZ})(?:-[a-z]+)*)(?![\\w-])`, 'g')
 
 // Lo que en Tailwind va tras bg-/text-/border-… y no es un color: en lo ordenado, cualquier otra palabra es un nombre mal escrito.
-const NO_COLOR = /^(?:transparent|current|inherit|none|clip-\w+|cover|contain|center|top|bottom|left|right|fixed|local|repeat\S*|no-repeat|gradient\S*|linear\S*|xs|sm|base|lg|xl|justify|start|end|ellipsis|wrap|nowrap|balance|pretty|inset|solid|dashed|dotted|double|hidden|collapse|separate|spacing\S*|auto|[trblxyse])$/
+const NO_COLOR = /^(?:transparent|current|inherit|none|clip-\w+|cover|contain|center|top|bottom|left|right|fixed|local|repeat\S*|no-repeat|gradient\S*|linear\S*|xs|sm|base|lg|xl|justify|start|end|ellipsis|wrap|nowrap|balance|pretty|inset|solid|dashed|dotted|double|hidden|collapse|separate|spacing\S*|auto|[trblxyse](?:-(?:transparent|current|inherit|none|solid|dashed|dotted|spacing\S*))?)$/
 const palabra = /(?<![\w-])(?:bg|text|border|ring|divide|accent)-([a-z]+(?:-[a-z]+)*)(?![\w-])/g
 
 const archivos = git('ls-files', '-co', '--exclude-standard', 'app', 'components', 'lib').split('\n').filter(f => /\.(tsx?|css)$/.test(f))
 let ordenados = 0
 for (const f of archivos) {
   let texto; try { texto = leer(f) } catch { continue } // borrado sin commitear
-  const esOrdenado = ORDENADO.some(o => f.startsWith(o))
+  const esOrdenado = ordenado(f)
   if (esOrdenado) ordenados++
   let papel = false
   texto.split(/\r?\n/).forEach((l, i) => {
@@ -55,11 +65,7 @@ for (const f of archivos) {
     if (!esOrdenado || papel || l.includes('colores: fijo')) return
     if (f.endsWith('.tsx')) for (const m of l.matchAll(palabra)) if (!nombres.has(m[1]) && !NO_COLOR.test(m[1]) && ![...l.matchAll(conNombre)].some(x => x[0] === m[0]))
       problemas.push(`${donde}: «${m[0]}» no es un color de globals.css (¿mal escrito?)`)
-    for (const m of l.matchAll(suelto)) {
-      if (POR_DECIDIR.test(m[2] ?? '')) porDecidir.push(`${donde}: ${m[0]}`)
-      else problemas.push(`${donde}: «${m[0]}» es un color suelto; usar uno con nombre de globals.css`)
-    }
-    for (const m of l.matchAll(arbitrario)) problemas.push(`${donde}: «${m[0]}» es un color suelto; usar uno con nombre de globals.css`)
+    for (const m of [...l.matchAll(suelto), ...l.matchAll(arbitrario)]) problemas.push(`${donde}: «${m[0]}» es un color suelto; usar uno con nombre de globals.css`)
   })
   if (papel) problemas.push(`${f}: «colores: papel» sin su «colores: fin»`)
 }
@@ -94,7 +100,7 @@ if (ref) {
   const original = t => t.replace(conNombre, (m, uso, n) => nombres.has(n) ? `${uso}-${nombres.get(n)}` : m)
   const limpio = t => t.replace(/\r/g, '').split('\n')
   let iguales = 0
-  for (const f of archivos.filter(x => ORDENADO.some(o => x.startsWith(o)))) {
+  for (const f of archivos.filter(ordenado)) {
     let antes; try { antes = limpio(original(git('show', `${ref}:./${f}`))) } catch { console.log(`  (nuevo) ${f}`); continue }
     const ahora = limpio(original(leer(f)))
     const quita = ahora.filter(l => !antes.includes(l)), falta = antes.filter(l => !ahora.includes(l))
@@ -106,11 +112,10 @@ if (ref) {
   console.log(`\n${iguales} archivos con exactamente los mismos colores que en ${ref}`)
 }
 
-const orden = l => l.filter(d => ORDENADO.some(o => d.startsWith(o)))
+const orden = l => l.filter(ordenado)
 for (const [t, l] of [['Bordes sin color', sinColor], ['Color sobre un btn-* que no pinta', noPinta], ['Aviso del navegador (usar useConfirm)', nativos]]) {
   for (const d of orden(l)) problemas.push(`${d}: ${t.toLowerCase()}`)
   if (l.length) console.log(`${t}: ${l.length} en todo el sistema, ${orden(l).length} en lo ordenado${process.argv.includes('--detalle') ? '\n  ' + l.join('\n  ') : ''}`)
 }
-if (porDecidir.length) console.log(`Por decidir (verde/naranja): ${porDecidir.length}\n  ${porDecidir.join('\n  ')}`)
 if (problemas.length) { console.error(`✗ ${problemas.length} problema(s) de color:\n  ${problemas.join('\n  ')}`); process.exit(1) }
 console.log(`✓ Colores: ${nombres.size} nombres, ${ordenados} archivos ordenados, todo en orden`)

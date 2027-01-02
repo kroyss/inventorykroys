@@ -22,7 +22,10 @@
 - **Tarjetas de salud (Plataforma → Centro de control → Resumen, `/api/plataforma/salud`):** una por módulo del catálogo, con semáforo (verde sano · ámbar errores abiertos o algún fallo · rojo errores nuevos graves (servidor/ML/automatización, ≥3 veces o ≥2 empresas) o la mitad de las pasadas fallando; un error de navegador aislado = ámbar · gris sin uso). Un módulo nuevo del catálogo aparece solo; para que su tarjeta diga algo útil, que sus pantallas estén en `rutas` y sus automatizaciones usen `anotarAuto`/`errorAuto`.
 
 **Colores con nombre (02-01-2027):** los colores se llaman por su función y viven en `app/globals.css` (`bg-tarjeta`, `border-linea`, `text-texto-tenue`, `bg-problema-fondo`…; `bg-foto` = siempre blanco, detrás de fotos y PDF). Control: `npm run verificar:colores`, antes de commitear igual que `tsc`.
-- Ya ordenado (fase 1): `components/ui` y Ventas; ahí no se escriben colores sueltos (`bg-white`, `text-red-700`, `#hex`). Las demás secciones pasan por fases (lista `ORDENADO` del script); mientras, siguen con los de Tailwind.
+- **Todo el sistema** está ordenado (fases 1 a 5): no se escriben colores sueltos (`bg-white`, `text-red-700`, `#hex`) en ninguna pantalla; el control falla si aparece uno, aunque sea en un archivo nuevo. Lo que se queda fijo a propósito (web pública, hojas impresas, correos) está en la lista `FIJO` del script.
+- Según dónde va: `bg-foto` detrás de fotos, `bg-perilla` bolita de interruptores, `sobre-principal` / `sobre-color` / `sobre-marca` letra encima de un botón, `oscuro` y `sobre-oscuro-*` zonas siempre oscuras (visor de fotos, barras negras, tu mensaje), `listo` (verde) y `alerta` (naranja) esperan decisión del dueño de unirlos a `bien` y `atencion`.
+- Gráficos y barras pintadas por código: solo `lib/coloresGrafico.ts`.
+- El control también falla con: borde sin color (sale casi negro), color sobre un `btn-*` sin `!` (no pinta) y `alert`/`confirm` del navegador (usar `useConfirm`).
 - Si falta un tono, agregarlo en `globals.css` con el color de origen en el comentario. No hay modo oscuro todavía: esto lo prepara.
 - Hojas que se imprimen: `// colores: papel` … `// colores: fin` (colores fijos); una línea suelta: `// colores: fijo`.
 - Al ordenar una sección: `npm run verificar:colores -- --comparar <commit anterior>` demuestra que nada cambió de color.

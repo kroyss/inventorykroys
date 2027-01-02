@@ -95,32 +95,32 @@ export default function PersonasEmpresa({ empresaId }: { empresaId: number }) {
     if (await guardar(p, cambios)) { setEditando(null); setAviso({ id: p.id, texto: 'Guardado.' }) }
   }
 
-  if (!personas) return <div className="h-16 animate-pulse rounded-lg bg-neutral-100" />
+  if (!personas) return <div className="h-16 animate-pulse rounded-lg bg-relleno" />
 
   return (
     <div className="space-y-2">
-      {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
-      {!personas.length && !error && <p className="text-xs text-neutral-400">Sin personas.</p>}
+      {error && <p className="rounded-lg border border-problema-linea bg-problema-fondo px-3 py-2 text-xs text-problema-texto">{error}</p>}
+      {!personas.length && !error && <p className="text-xs text-texto-apagado">Sin personas.</p>}
       {personas.map(p => {
         const rol = p.empresas.find(e => e.id === empresaId)?.role
         const otras = p.empresas.filter(e => e.id !== empresaId)
         const edita = editando?.id === p.id
         return (
-          <div key={p.id} className={`rounded-xl border bg-white p-3 ${p.is_active ? 'border-neutral-200' : 'border-dashed border-neutral-300 bg-neutral-50'} ${ocupado === p.id ? 'opacity-60' : ''}`}>
+          <div key={p.id} className={`rounded-xl border p-3 ${p.is_active ? 'border-linea bg-tarjeta' : 'border-dashed border-linea-control bg-suave'} ${ocupado === p.id ? 'opacity-60' : ''}`}>
             <div className="flex items-start gap-3">
-              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold uppercase ${p.is_active ? 'bg-lime-100 text-lime-800' : 'bg-neutral-200 text-neutral-500'}`} aria-hidden>
+              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold uppercase ${p.is_active ? 'bg-marca-fondo-fuerte text-marca-texto-medio' : 'bg-relleno-fuerte text-texto-tenue'}`} aria-hidden>
                 {(p.full_name ?? p.username).slice(0, 1)}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <span className="truncate font-medium text-neutral-900">{p.full_name ?? p.username}</span>
-                  {rol && <span className="rounded-full bg-neutral-100 px-2 py-px text-[10px] font-medium text-neutral-600">{ROL[rol] ?? rol}</span>}
-                  {!p.is_active && <span className="rounded-full bg-neutral-200 px-2 py-px text-[10px] font-medium text-neutral-600">Desactivada</span>}
+                  <span className="truncate font-medium text-texto-fuerte">{p.full_name ?? p.username}</span>
+                  {rol && <span className="rounded-full bg-relleno px-2 py-px text-[10px] font-medium text-texto-suave">{ROL[rol] ?? rol}</span>}
+                  {!p.is_active && <span className="rounded-full bg-relleno-fuerte px-2 py-px text-[10px] font-medium text-texto-suave">Desactivada</span>}
                 </div>
-                <p className="truncate font-mono text-xs text-neutral-500">{p.username}</p>
-                <p className="truncate text-xs text-neutral-500">{p.email ?? <span className="text-amber-700">sin correo (no puede recuperar la clave)</span>}</p>
-                {p.whatsapp && <a href={`https://wa.me/${p.whatsapp.replace(/\D/g, '').replace(/^0/, '58')}`} target="_blank" rel="noreferrer" className="block truncate text-xs font-medium text-emerald-700 hover:underline">WhatsApp {p.whatsapp}</a>}
-                <p className="text-[11px] text-neutral-400">
+                <p className="truncate font-mono text-xs text-texto-tenue">{p.username}</p>
+                <p className="truncate text-xs text-texto-tenue">{p.email ?? <span className="text-atencion-texto">sin correo (no puede recuperar la clave)</span>}</p>
+                {p.whatsapp && <a href={`https://wa.me/${p.whatsapp.replace(/\D/g, '').replace(/^0/, '58')}`} target="_blank" rel="noreferrer" className="block truncate text-xs font-medium text-bien-texto hover:underline">WhatsApp {p.whatsapp}</a>}
+                <p className="text-[11px] text-texto-apagado">
                   {p.entro ? `Entró ${hace(p.entro)}` : 'Nunca entró'}
                   {otras.length > 0 && ` · también en ${otras.map(e => e.nombre).join(', ')}`}
                 </p>
@@ -134,12 +134,12 @@ export default function PersonasEmpresa({ empresaId }: { empresaId: number }) {
             {!edita && (
               <div className="mt-2.5 flex flex-wrap gap-2 pl-12">
                 <button type="button" onClick={() => claveNueva(p)} disabled={ocupado === p.id}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50">
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-linea-control bg-tarjeta px-2.5 py-1 text-xs font-medium text-texto hover:bg-suave disabled:opacity-50">
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><circle cx="8" cy="15" r="4" /><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2" /></svg>
                   Restaurar clave
                 </button>
                 <button type="button" onClick={() => { setAviso(null); setEditando({ id: p.id, full_name: p.full_name ?? '', email: p.email ?? '' }) }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-800 hover:bg-neutral-50">
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-linea-control bg-tarjeta px-2.5 py-1 text-xs font-medium text-texto hover:bg-suave">
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
                   Editar nombre y correo
                 </button>
@@ -147,14 +147,14 @@ export default function PersonasEmpresa({ empresaId }: { empresaId: number }) {
             )}
 
             {edita && editando && (
-              <form onSubmit={e => { e.preventDefault(); guardarEdicion(p) }} className="mt-3 space-y-2 border-t border-neutral-100 pt-3">
-                <label className="block text-[11px] text-neutral-500">Nombre
+              <form onSubmit={e => { e.preventDefault(); guardarEdicion(p) }} className="mt-3 space-y-2 border-t border-linea-suave pt-3">
+                <label className="block text-[11px] text-texto-tenue">Nombre
                   <input autoFocus value={editando.full_name} onChange={e => setEditando({ ...editando, full_name: e.target.value })}
-                    className="mt-0.5 w-full rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm" />
+                    className="mt-0.5 w-full rounded-lg border border-linea-control px-2.5 py-1.5 text-sm" />
                 </label>
-                <label className="block text-[11px] text-neutral-500">Correo (para recuperar la clave)
+                <label className="block text-[11px] text-texto-tenue">Correo (para recuperar la clave)
                   <input type="email" value={editando.email} onChange={e => setEditando({ ...editando, email: e.target.value })} placeholder="vacío = sin correo"
-                    className="mt-0.5 w-full rounded-lg border border-neutral-300 px-2.5 py-1.5 text-sm" />
+                    className="mt-0.5 w-full rounded-lg border border-linea-control px-2.5 py-1.5 text-sm" />
                 </label>
                 <div className="flex justify-end gap-2">
                   <button type="button" onClick={() => setEditando(null)} className="btn-secondary text-xs">Cancelar</button>
@@ -164,19 +164,19 @@ export default function PersonasEmpresa({ empresaId }: { empresaId: number }) {
             )}
 
             {aviso?.id === p.id && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-lime-200 bg-lime-50 px-3 py-2 text-xs text-lime-900">
+              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-marca-linea bg-marca-fondo px-3 py-2 text-xs text-marca-texto-fuerte">
                 <span className="min-w-0 flex-1">{aviso.texto}</span>
                 {aviso.clave && <>
-                  <code className="rounded bg-white px-2 py-0.5 font-mono text-sm text-neutral-900 ring-1 ring-lime-200">{aviso.clave}</code>
+                  <code className="rounded bg-tarjeta px-2 py-0.5 font-mono text-sm text-texto-fuerte ring-1 ring-marca-linea">{aviso.clave}</code>
                   <button type="button" onClick={() => navigator.clipboard?.writeText(aviso.clave!).catch(() => {})} className="font-medium underline">Copiar</button>
                 </>}
-                <button type="button" onClick={() => setAviso(null)} className="text-lime-700 hover:text-lime-900" aria-label="Cerrar"><Icono n="x" /></button>
+                <button type="button" onClick={() => setAviso(null)} className="text-marca-texto hover:text-marca-texto-fuerte" aria-label="Cerrar"><Icono n="x" /></button>
               </div>
             )}
           </div>
         )
       })}
-      <p className="text-[11px] text-neutral-400">Agregar personas o cambiar su rol lo hace el administrador del cliente en su pantalla Usuarios.</p>
+      <p className="text-[11px] text-texto-apagado">Agregar personas o cambiar su rol lo hace el administrador del cliente en su pantalla Usuarios.</p>
     </div>
   )
 }

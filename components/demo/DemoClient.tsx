@@ -58,63 +58,63 @@ export default function DemoClient() {
       <PageHeader title="Demo" subtitle="Cuenta de demostración: datos ficticios que se ven reales. Nada sale a MercadoLibre."
         actions={datos?.esAdmin ? (
           <button onClick={() => restaurar(todas, 'todo')} disabled={!!trabajando}
-            className="px-4 py-2 rounded-lg bg-neutral-900 text-white text-sm font-semibold hover:bg-neutral-700 disabled:opacity-50">
+            className="px-4 py-2 rounded-lg bg-principal text-sobre-principal text-sm font-semibold hover:bg-principal-hover disabled:opacity-50">
             {trabajando === 'todo' ? 'Restaurando…' : listo === 'todo' ? '✓ Todo restaurado' : 'Restaurar todo'}
           </button>
         ) : undefined} />
 
-      {error && <p className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="mb-4 rounded-lg bg-problema-fondo border border-problema-linea px-4 py-3 text-sm text-problema-texto">{error}</p>}
       {!datos ? <Cargando /> : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {datos.secciones.map(s => (
-            <div key={s.id} className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 flex flex-col">
+            <div key={s.id} className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 flex flex-col">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="font-semibold text-neutral-900">{s.titulo}</h2>
-                <span className={`text-sm font-semibold num ${s.pendientes ? 'text-amber-700' : 'text-emerald-700'}`}>
+                <h2 className="font-semibold text-texto-fuerte">{s.titulo}</h2>
+                <span className={`text-sm font-semibold num ${s.pendientes ? 'text-atencion-texto' : 'text-bien-texto'}`}>
                   {s.pendientes ? `${s.pendientes} pendientes` : '✓ al día'}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-neutral-500 flex-1">{s.texto}</p>
+              <p className="mt-1 text-sm text-texto-tenue flex-1">{s.texto}</p>
               {datos.esAdmin && datos.max[s.id] && (
-                <label className="mt-3 flex items-center gap-2 text-sm text-neutral-600">
+                <label className="mt-3 flex items-center gap-2 text-sm text-texto-suave">
                   Al restaurar, dejar
                   <select value={cantidad[s.id] ?? datos.max[s.id]}
                     onChange={e => setCantidad(c => ({ ...c, [s.id]: Number(e.target.value) }))}
-                    className="border border-neutral-300 rounded-lg px-2 py-1 text-sm num">
+                    className="border border-linea-control rounded-lg px-2 py-1 text-sm num">
                     {Array.from({ length: datos.max[s.id] }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}</option>)}
                   </select>
                   {s.id === 'preguntas' ? 'preguntas' : 'conversaciones sin leer'}
                 </label>
               )}
               {datos.esAdmin && s.id === 'pagos' && (
-                <label className="mt-3 flex items-start gap-2 text-sm text-neutral-600">
-                  <input type="checkbox" checked={pagosVacio} onChange={e => setPagosVacio(e.target.checked)} className="mt-0.5 h-4 w-4 accent-neutral-900" />
+                <label className="mt-3 flex items-start gap-2 text-sm text-texto-suave">
+                  <input type="checkbox" checked={pagosVacio} onChange={e => setPagosVacio(e.target.checked)} className="mt-0.5 h-4 w-4 accent-principal" />
                   <span>Empezar vacío para grabar «Traer»: al tocar <b>Traer pagos y guías</b> llegan 20 ventas de hoy en unos 5 segundos.</span>
                 </label>
               )}
               {datos.esAdmin && s.id === 'reportador' && (
-                <label className="mt-3 flex items-start gap-2 text-sm text-neutral-600">
-                  <input type="checkbox" checked={reportadorVacio} onChange={e => setReportadorVacio(e.target.checked)} className="mt-0.5 h-4 w-4 accent-neutral-900" />
+                <label className="mt-3 flex items-start gap-2 text-sm text-texto-suave">
+                  <input type="checkbox" checked={reportadorVacio} onChange={e => setReportadorVacio(e.target.checked)} className="mt-0.5 h-4 w-4 accent-principal" />
                   <span>Empezar en 0 para grabar el ciclo: <b>Traer</b> en Pagos ME → despachar en Despachos → reportar aquí.</span>
                 </label>
               )}
               {s.id === 'pagos' && datos.pagosVacio && (
-                <p className="mt-2 text-xs font-medium text-lime-800">Lista para grabar: las ventas llegan al tocar «Traer pagos y guías».</p>
+                <p className="mt-2 text-xs font-medium text-marca-texto-medio">Lista para grabar: las ventas llegan al tocar «Traer pagos y guías».</p>
               )}
               <div className="mt-3 flex items-center gap-2">
                 {datos.esAdmin && (
                   <button onClick={() => restaurar([s.id], s.id)} disabled={!!trabajando}
-                    className="px-3 py-1.5 rounded-lg border border-neutral-300 text-sm font-medium hover:bg-neutral-50 disabled:opacity-50">
+                    className="px-3 py-1.5 rounded-lg border border-linea-control text-sm font-medium hover:bg-suave disabled:opacity-50">
                     {trabajando === s.id ? 'Restaurando…' : listo === s.id ? '✓ Restaurada' : 'Restaurar'}
                   </button>
                 )}
-                <Link href={RUTA[s.id]} className="px-3 py-1.5 rounded-lg text-sm font-medium text-lime-800 hover:bg-lime-50">Ir →</Link>
+                <Link href={RUTA[s.id]} className="px-3 py-1.5 rounded-lg text-sm font-medium text-marca-texto-medio hover:bg-marca-fondo">Ir →</Link>
               </div>
             </div>
           ))}
         </div>
       )}
-      <p className="mt-6 text-xs text-neutral-400">
+      <p className="mt-6 text-xs text-texto-apagado">
         Las etiquetas PDF de Despachos (50: ZOOM y TEALCA) están en la carpeta «Demo videos/Despachos». Restaurar borra lo que se hizo
         en vivo en esa sección y la deja como al principio; las demás no se tocan.
       </p>

@@ -26,7 +26,7 @@ interface Datos {
   correo_confirmado: boolean; correo_novedades: boolean; resumen_frecuencia: 'semanal' | 'mensual' | 'no'   // 10-12 (mig. 219-220)
 }
 
-const campo = 'mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-lime-400 focus:border-lime-400'
+const campo = 'mt-1 w-full rounded-lg border border-linea-control bg-tarjeta px-3 py-2 text-sm text-texto-fuerte focus:outline-none focus:ring-2 focus:ring-marca-linea-fuerte focus:border-marca-linea-fuerte'
 const hora = (h: number) => `${String(h).padStart(2, '0')}:00`
 
 async function guardar(cuerpo: object): Promise<string | null> {
@@ -36,7 +36,7 @@ async function guardar(cuerpo: object): Promise<string | null> {
 }
 
 function Mensaje({ ok, texto }: { ok: boolean; texto: string }) {
-  return <p role="status" className={`rounded-lg px-3 py-2 text-sm ${ok ? 'border border-lime-200 bg-lime-50 text-lime-900' : 'border border-red-200 bg-red-50 text-red-700'}`}>{texto}</p>
+  return <p role="status" className={`rounded-lg px-3 py-2 text-sm ${ok ? 'border border-marca-linea bg-marca-fondo text-marca-texto-fuerte' : 'border border-problema-linea bg-problema-fondo text-problema-texto'}`}>{texto}</p>
 }
 
 export default function MiCuentaClient({ admin, inicial }: { admin: boolean; country: Country; inicial: Pestana }) {
@@ -92,8 +92,8 @@ export default function MiCuentaClient({ admin, inicial }: { admin: boolean; cou
   if (errorCarga) return <div className="mx-auto max-w-3xl"><Mensaje ok={false} texto={errorCarga} /></div>
   if (!d) return (
     <div className="mx-auto max-w-3xl space-y-3" aria-busy="true">
-      <div className="h-12 w-56 animate-pulse rounded-lg bg-neutral-100" />
-      {[0, 1, 2, 3].map(i => <div key={i} className="h-[72px] animate-pulse rounded-xl bg-neutral-100" />)}
+      <div className="h-12 w-56 animate-pulse rounded-lg bg-relleno" />
+      {[0, 1, 2, 3].map(i => <div key={i} className="h-[72px] animate-pulse rounded-xl bg-relleno" />)}
     </div>
   )
 
@@ -135,7 +135,7 @@ export default function MiCuentaClient({ admin, inicial }: { admin: boolean; cou
         {d.avisos && (
           <Seccion id="avisos" ancla="mis-avisos" titulo="Avisos en Telegram" icono={<IconoTelegram />} resumen={resAvisos}
             alerta={tg === null ? 'Sin vincular' : null} abierta={abiertas.has('avisos')} onAlternar={() => alternar('avisos')}>
-            <p className="mb-3 text-xs text-neutral-500">Lo que MercadoLibre no te avisa, en tu Telegram. Cada persona del equipo elige los suyos.</p>
+            <p className="mb-3 text-xs text-texto-tenue">Lo que MercadoLibre no te avisa, en tu Telegram. Cada persona del equipo elige los suyos.</p>
             <MisAvisosClient embebido onEstado={onAvisos} />
           </Seccion>
         )}
@@ -164,14 +164,14 @@ function Cabecera({ d, admin, onNegocio }: { d: Datos; admin: boolean; onNegocio
   return (
     <div className="space-y-2">
       <div>
-        <h1 className="text-xl font-semibold text-neutral-900">Mi cuenta</h1>
-        {!(admin && d.negocio) && <p className="text-sm text-neutral-500">Entras como <b className="font-mono font-medium text-neutral-700">{d.username}</b>.</p>}
+        <h1 className="text-xl font-semibold text-texto-fuerte">Mi cuenta</h1>
+        {!(admin && d.negocio) && <p className="text-sm text-texto-tenue">Entras como <b className="font-mono font-medium text-texto-medio">{d.username}</b>.</p>}
       </div>
       {admin && d.negocio && (editando ? (
-        <form onSubmit={enviar} className="flex flex-col gap-2 rounded-xl border border-neutral-200 bg-white p-3 shadow-sm sm:flex-row sm:items-end">
-          <label className="block flex-1 text-xs font-medium text-neutral-600">Nombre del negocio
+        <form onSubmit={enviar} className="flex flex-col gap-2 rounded-xl border border-linea bg-tarjeta p-3 shadow-sm sm:flex-row sm:items-end">
+          <label className="block flex-1 text-xs font-medium text-texto-suave">Nombre del negocio
             <input value={nombre} onChange={e => setNombre(e.target.value)} maxLength={80} autoFocus className={campo} />
-            <span className="mt-1 block text-[11px] font-normal text-neutral-400">Se ve arriba en el menú. No cambia tus cuentas de MercadoLibre.</span>
+            <span className="mt-1 block text-[11px] font-normal text-texto-apagado">Se ve arriba en el menú. No cambia tus cuentas de MercadoLibre.</span>
           </label>
           <div className="flex gap-2 sm:pb-5">
             <button type="button" onClick={() => { setEditando(false); setNombre(d.negocio ?? ''); setMsg(null) }} className="btn-secondary flex-1 text-sm sm:flex-none">Cancelar</button>
@@ -181,12 +181,12 @@ function Cabecera({ d, admin, onNegocio }: { d: Datos; admin: boolean; onNegocio
           </div>
         </form>
       ) : (
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-neutral-500">
-          <span>Negocio: <b className="font-semibold text-neutral-900">{d.negocio}</b></span>
-          <span aria-hidden="true" className="text-neutral-300">·</span>
-          <span>entras como <b className="font-mono font-medium text-neutral-700">{d.username}</b></span>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-texto-tenue">
+          <span>Negocio: <b className="font-semibold text-texto-fuerte">{d.negocio}</b></span>
+          <span aria-hidden="true" className="text-texto-minimo">·</span>
+          <span>entras como <b className="font-mono font-medium text-texto-medio">{d.username}</b></span>
           <button type="button" onClick={() => { setEditando(true); setMsg(null) }}
-            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-sky-700 hover:bg-sky-50">
+            className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-info-texto hover:bg-info-fondo">
             <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
             Cambiar nombre
@@ -218,27 +218,27 @@ function MisDatos({ d, onGuardado, onAvisos }: { d: Datos; onGuardado: (x: Parti
 
   return (
     <form onSubmit={enviar} className="space-y-3">
-      <p className="text-xs text-neutral-500">Con ellos recuperas tu clave y soporte puede ayudarte por WhatsApp o Telegram. Tu usuario para entrar
-        es <b className="font-mono text-neutral-800">{d.username}</b> (no se cambia; también entras con tu correo).</p>
+      <p className="text-xs text-texto-tenue">Con ellos recuperas tu clave y soporte puede ayudarte por WhatsApp o Telegram. Tu usuario para entrar
+        es <b className="font-mono text-texto">{d.username}</b> (no se cambia; también entras con tu correo).</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-xs font-medium text-neutral-600">Nombre
+        <label className="block text-xs font-medium text-texto-suave">Nombre
           <input value={f.full_name} onChange={e => setF({ ...f, full_name: e.target.value })} autoComplete="name" className={campo} />
         </label>
-        <label className="block text-xs font-medium text-neutral-600">WhatsApp
+        <label className="block text-xs font-medium text-texto-suave">WhatsApp
           <input inputMode="tel" value={f.whatsapp} onChange={e => setF({ ...f, whatsapp: e.target.value })} autoComplete="tel" placeholder="0412 1234567" className={campo} />
         </label>
-        <label className="block text-xs font-medium text-neutral-600 sm:col-span-2">Correo
+        <label className="block text-xs font-medium text-texto-suave sm:col-span-2">Correo
           <input type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} autoComplete="email" placeholder="tucorreo@gmail.com" className={campo} />
-          <span className={`mt-1 block text-[11px] font-normal ${d.email || f.email ? 'text-neutral-400' : 'text-amber-700'}`}>
+          <span className={`mt-1 block text-[11px] font-normal ${d.email || f.email ? 'text-texto-apagado' : 'text-atencion-texto'}`}>
             {d.email || f.email ? 'Con él recuperas tu clave si la olvidas.' : 'Sin correo no puedes recuperar tu clave solo.'}
           </span>
         </label>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm">
-        <span className="text-neutral-600">Telegram: {d.telegram
-          ? <span className="text-neutral-800">vinculado{d.tg_usuario ? <> · <b>@{d.tg_usuario}</b></> : ''} <span className="text-emerald-600">✓</span></span>
-          : <span className="text-neutral-500">sin vincular</span>}</span>
-        {onAvisos && <button type="button" onClick={onAvisos} className="text-xs font-semibold text-sky-700 hover:underline">{d.telegram ? 'Ver mis avisos' : 'Vincular'}</button>}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-linea bg-suave px-3 py-2 text-sm">
+        <span className="text-texto-suave">Telegram: {d.telegram
+          ? <span className="text-texto">vinculado{d.tg_usuario ? <> · <b>@{d.tg_usuario}</b></> : ''} <span className="text-bien-texto-suave">✓</span></span>
+          : <span className="text-texto-tenue">sin vincular</span>}</span>
+        {onAvisos && <button type="button" onClick={onAvisos} className="text-xs font-semibold text-info-texto hover:underline">{d.telegram ? 'Ver mis avisos' : 'Vincular'}</button>}
       </div>
       {d.email && <MiCorreo d={d} onCambio={onGuardado} onMsg={setMsg} />}
       {msg && <Mensaje {...msg} />}
@@ -273,35 +273,35 @@ function MiCorreo({ d, onCambio, onMsg }: { d: Datos; onCambio: (x: Partial<Dato
     onCambio({ resumen_frecuencia: f })
   }
   return (
-    <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm">
+    <div className="space-y-2 rounded-lg border border-linea bg-suave px-3 py-2 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-neutral-600">Correo: {d.correo_confirmado
-          ? <span className="text-neutral-800">confirmado <span className="text-emerald-600">✓</span></span>
-          : <span className="text-amber-700">sin confirmar</span>}</span>
+        <span className="text-texto-suave">Correo: {d.correo_confirmado
+          ? <span className="text-texto">confirmado <span className="text-bien-texto-suave">✓</span></span>
+          : <span className="text-atencion-texto">sin confirmar</span>}</span>
         {!d.correo_confirmado && (
-          <button type="button" onClick={enlace} disabled={ocupado !== null} className="text-xs font-semibold text-sky-700 hover:underline disabled:opacity-50">
+          <button type="button" onClick={enlace} disabled={ocupado !== null} className="text-xs font-semibold text-info-texto hover:underline disabled:opacity-50">
             {ocupado === 'enlace' ? 'Enviando…' : 'Enviarme el enlace para confirmarlo'}
           </button>
         )}
       </div>
       {d.admin && (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-neutral-700">
-          <span>Resumen de tu negocio <span className="block text-[11px] text-neutral-400">Ventas, preguntas y calificaciones, los sábados en la mañana.</span></span>
-          <div role="radiogroup" aria-label="Resumen por correo" className="inline-flex rounded-lg border border-neutral-200 bg-white p-0.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-texto-medio">
+          <span>Resumen de tu negocio <span className="block text-[11px] text-texto-apagado">Ventas, preguntas y calificaciones, los sábados en la mañana.</span></span>
+          <div role="radiogroup" aria-label="Resumen por correo" className="inline-flex rounded-lg border border-linea bg-tarjeta p-0.5 text-xs">
             {([['semanal', 'Semanal'], ['mensual', 'Mensual'], ['no', 'No quiero']] as const).map(([v, t]) => (
               <button key={v} type="button" role="radio" aria-checked={d.resumen_frecuencia === v} disabled={ocupado !== null}
                 onClick={() => d.resumen_frecuencia !== v && frecuencia(v)}
-                className={`rounded-md px-2.5 py-1 font-medium disabled:opacity-60 ${d.resumen_frecuencia === v ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:bg-neutral-100'}`}>
+                className={`rounded-md px-2.5 py-1 font-medium disabled:opacity-60 ${d.resumen_frecuencia === v ? 'bg-principal text-sobre-principal' : 'text-texto-suave hover:bg-relleno'}`}>
                 {t}
               </button>
             ))}
           </div>
         </div>
       )}
-      <label className="flex cursor-pointer items-start gap-2 text-neutral-700">
+      <label className="flex cursor-pointer items-start gap-2 text-texto-medio">
         <input type="checkbox" checked={d.correo_novedades} disabled={ocupado !== null} onChange={e => novedades(e.target.checked)}
-          className="mt-0.5 h-4 w-4 accent-sky-600" />
-        <span>Recibir novedades por correo <span className="block text-[11px] text-neutral-400">Los avisos de tu cuenta (vencimiento y pagos) llegan siempre.</span></span>
+          className="mt-0.5 h-4 w-4 accent-info-solido" />
+        <span>Recibir novedades por correo <span className="block text-[11px] text-texto-apagado">Los avisos de tu cuenta (vencimiento y pagos) llegan siempre.</span></span>
       </label>
     </div>
   )
@@ -331,23 +331,23 @@ function MiClave() {
   return (
     <form onSubmit={enviar} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-3">
-        <label className="block text-xs font-medium text-neutral-600">Contraseña actual
+        <label className="block text-xs font-medium text-texto-suave">Contraseña actual
           <input type={tipo} value={f.actual} onChange={e => setF({ ...f, actual: e.target.value })} autoComplete="current-password" className={campo} />
         </label>
-        <label className="block text-xs font-medium text-neutral-600">Contraseña nueva
+        <label className="block text-xs font-medium text-texto-suave">Contraseña nueva
           <input type={tipo} value={f.nueva} onChange={e => setF({ ...f, nueva: e.target.value })} autoComplete="new-password" className={campo} />
-          <span className="mt-1 block text-[11px] font-normal text-neutral-400">Mínimo 8 caracteres.</span>
+          <span className="mt-1 block text-[11px] font-normal text-texto-apagado">Mínimo 8 caracteres.</span>
         </label>
-        <label className="block text-xs font-medium text-neutral-600">Repite la nueva
+        <label className="block text-xs font-medium text-texto-suave">Repite la nueva
           <input type={tipo} value={f.repetir} onChange={e => setF({ ...f, repetir: e.target.value })} autoComplete="new-password" className={campo} />
         </label>
       </div>
-      <label className="flex items-center gap-2 text-xs text-neutral-600">
+      <label className="flex items-center gap-2 text-xs text-texto-suave">
         <input type="checkbox" checked={ver} onChange={e => setVer(e.target.checked)} /> Ver las contraseñas
       </label>
       {error && <Mensaje ok={false} texto={error} />}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link href="/login/recuperar" className="text-xs text-neutral-500 hover:text-neutral-800 hover:underline">¿No recuerdas la actual?</Link>
+        <Link href="/login/recuperar" className="text-xs text-texto-tenue hover:text-texto hover:underline">¿No recuerdas la actual?</Link>
         <button type="submit" disabled={ocupado || !f.actual || !f.nueva || !f.repetir} className="btn-primary text-sm disabled:opacity-50">{ocupado ? 'Cambiando…' : 'Cambiar contraseña'}</button>
       </div>
     </form>
@@ -360,5 +360,5 @@ function IconoPersona() { return <svg {...trazo}><circle cx="12" cy="8" r="4" />
 function IconoCandado() { return <svg {...trazo}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg> }
 function IconoEquipo() { return <svg {...trazo}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7" /><path d="M18 14a6.5 6.5 0 0 1 3.5 6" /></svg> }
 function IconoTelegram() {
-  return <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] text-[#229ED9]" fill="currentColor"><path d="M21.5 4.3 18.4 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.4-1 .4l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.6 12.9 2 11.5c-1-.3-1-1 .2-1.5L20.2 3c.8-.3 1.6.2 1.3 1.3Z" /></svg>
+  return <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] text-telegram" fill="currentColor"><path d="M21.5 4.3 18.4 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.2.2-.5.4-1 .4l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.6 12.9 2 11.5c-1-.3-1-1 .2-1.5L20.2 3c.8-.3 1.6.2 1.3 1.3Z" /></svg>
 }

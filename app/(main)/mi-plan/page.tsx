@@ -17,7 +17,7 @@ export default async function MiPlanPage({ searchParams }: { searchParams: Promi
   if (session.user.role !== 'admin' || session.user.organizacionId === ORGANIZACION_PLATAFORMA) redirect('/')
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold text-neutral-900">Mi plan</h1>
+      <h1 className="text-xl font-semibold text-texto-fuerte">Mi plan</h1>
       <MiPlan pedido={pedidoDe((await searchParams).compra)} />
     </div>
   )

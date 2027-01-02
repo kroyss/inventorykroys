@@ -48,9 +48,9 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   return (
     <AvisosProvider>
     <AvisosCuentaProvider inicial={avisos}>
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen bg-suave">
       {ES_STAGING && (
-        <div className="bg-amber-400 text-amber-950 text-center text-xs font-semibold py-1">
+        <div className="bg-atencion-solido-apagado text-atencion-texto-intenso text-center text-xs font-semibold py-1">
           COPIA DE PRUEBAS (staging) · los cambios aquí no afectan el sistema real · Reportador desactivado
         </div>
       )}
@@ -67,7 +67,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
         <TarjetaAvisos />
         {children}
       </main>
-      <footer className="max-w-7xl mx-auto px-4 pt-2 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-6 text-center text-xs text-neutral-400">
+      <footer className="max-w-7xl mx-auto px-4 pt-2 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-6 text-center text-xs text-texto-apagado">
         © {new Date().getFullYear()} El Comerciante Digital · Todos los derechos reservados
       </footer>
       {/* El primer video de Aprendizaje se abre solo hasta completarlo (no a la organización de la plataforma: lo decide la API). */}

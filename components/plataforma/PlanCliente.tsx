@@ -62,14 +62,14 @@ export default function PlanCliente({ d, hoy, onCambio, onError }: { d: DatosPla
   return (
     <div className="space-y-2.5">
       {d.plan ? (
-        <div className="rounded-lg border border-neutral-200 px-3 py-2 text-xs space-y-0.5">
-          <div><b className="text-neutral-900">{nombrePlan(d.plan)}</b> · {ESCALONES[d.escalon ?? 0]?.ventas} ventas/mes · {d.ciclo}</div>
-          {d.plan_hasta && <div className={quedan !== null && quedan < 0 ? 'text-red-700' : quedan !== null && quedan <= 3 ? 'text-amber-700' : 'text-neutral-600'}>
+        <div className="rounded-lg border border-linea px-3 py-2 text-xs space-y-0.5">
+          <div><b className="text-texto-fuerte">{nombrePlan(d.plan)}</b> · {ESCALONES[d.escalon ?? 0]?.ventas} ventas/mes · {d.ciclo}</div>
+          {d.plan_hasta && <div className={quedan !== null && quedan < 0 ? 'text-problema-texto' : quedan !== null && quedan <= 3 ? 'text-atencion-texto' : 'text-texto-suave'}>
             Pagado hasta el <b>{ddmmaa(d.plan_hasta)}</b>{quedan !== null && (quedan < 0 ? ' · vencido' : quedan === 0 ? ' · vence hoy' : ` · quedan ${quedan} días`)}
           </div>}
-          <div className="text-neutral-600">{planConRadar(d.plan) ? <>Radar: Gratis{radarVigente ? <> · <b>PRO todos los días</b> hasta el {ddmmaa(d.radar_pro_hasta!)}</> : ''}</> : 'Sin Radar (Esencial)'}</div>
+          <div className="text-texto-suave">{planConRadar(d.plan) ? <>Radar: Gratis{radarVigente ? <> · <b>PRO todos los días</b> hasta el {ddmmaa(d.radar_pro_hasta!)}</> : ''}</> : 'Sin Radar (Esencial)'}</div>
         </div>
-      ) : <p className="text-xs text-neutral-500">Sin plan todavía. Al activarlo pasa a «Pagando», se prenden los módulos del plan y los créditos de IA del plan. Automatizaciones y Completo traen el Radar Gratis y 1 mes de Radar PRO (todos los días) de regalo; Esencial no trae Radar.</p>}
+      ) : <p className="text-xs text-texto-tenue">Sin plan todavía. Al activarlo pasa a «Pagando», se prenden los módulos del plan y los créditos de IA del plan. Automatizaciones y Completo traen el Radar Gratis y 1 mes de Radar PRO (todos los días) de regalo; Esencial no trae Radar.</p>}
 
       <div className="flex flex-wrap gap-1.5">
         {d.estado !== 'propietario' && <button onClick={() => setAbierto(abierto === 'plan' ? null : 'plan')} className="btn-primary text-xs">{d.plan ? 'Registrar pago / renovar' : 'Activar plan'}</button>}
@@ -77,32 +77,32 @@ export default function PlanCliente({ d, hoy, onCambio, onError }: { d: DatosPla
         {d.estado !== 'propietario' && planConRadar(d.plan) && <button onClick={() => setAbierto(abierto === 'radar' ? null : 'radar')} className="btn-secondary text-xs">Radar PRO</button>}
         {d.estado !== 'propietario' && !d.plan && <button onClick={() => setAbierto(abierto === 'radar_mes' ? null : 'radar_mes')} className="btn-secondary text-xs">Radar mensual</button>}
       </div>
-      {mesVigente && <p className="text-xs text-lime-800">Radar mensual (PRO todos los días) hasta el <b>{ddmmaa(d.radar_mes_hasta!)}</b>.</p>}
+      {mesVigente && <p className="text-xs text-marca-texto-medio">Radar mensual (PRO todos los días) hasta el <b>{ddmmaa(d.radar_mes_hasta!)}</b>.</p>}
 
       {abierto === 'radar_mes' && (
-        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs space-y-2">
-          <p className="text-neutral-600">Solo Radar, PRO todos los días. Normal {usd(precioRadarMes(hoy).lista)}/mes{precioRadarMes(hoy).promo ? `; hoy ${usd(precioRadarMes(hoy).precio)} (${precioRadarMes(hoy).promo!.texto})` : ''}. Lo normal es que lo pague en Mi plan y lo apruebes en Cobros.</p>
+        <div className="rounded-lg border border-linea bg-suave p-3 text-xs space-y-2">
+          <p className="text-texto-suave">Solo Radar, PRO todos los días. Normal {usd(precioRadarMes(hoy).lista)}/mes{precioRadarMes(hoy).promo ? `; hoy ${usd(precioRadarMes(hoy).precio)} (${precioRadarMes(hoy).promo!.texto})` : ''}. Lo normal es que lo pague en Mi plan y lo apruebes en Cobros.</p>
           <div className="flex flex-wrap gap-3">
             <label className="block">Hasta
-              <input type="date" min={hoy} value={hastaMes} onChange={e => setRadarMes({ ...radarMes, hasta: e.target.value })} className="mt-0.5 block border border-neutral-300 rounded px-2 py-1" />
+              <input type="date" min={hoy} value={hastaMes} onChange={e => setRadarMes({ ...radarMes, hasta: e.target.value })} className="mt-0.5 block border border-linea-control rounded px-2 py-1" />
             </label>
-            <label className="block">Cobrado ($)<input inputMode="decimal" value={radarMes.monto} onChange={e => setRadarMes({ ...radarMes, monto: e.target.value })} className="mt-0.5 block w-20 border border-neutral-300 rounded px-2 py-1" /></label>
+            <label className="block">Cobrado ($)<input inputMode="decimal" value={radarMes.monto} onChange={e => setRadarMes({ ...radarMes, monto: e.target.value })} className="mt-0.5 block w-20 border border-linea-control rounded px-2 py-1" /></label>
           </div>
-          <input value={radarMes.nota} onChange={e => setRadarMes({ ...radarMes, nota: e.target.value })} placeholder="Nota (opcional)" className="w-full border border-neutral-300 rounded px-2 py-1" />
+          <input value={radarMes.nota} onChange={e => setRadarMes({ ...radarMes, nota: e.target.value })} placeholder="Nota (opcional)" className="w-full border border-linea-control rounded px-2 py-1" />
           <button disabled={guardando} onClick={() => enviar({ tipo: 'radar_mes', hasta: hastaMes, monto: num(radarMes.monto) || 0, nota: radarMes.nota })}
             className="btn-primary text-xs">{guardando ? 'Guardando…' : 'Guardar Radar mensual'}</button>
         </div>
       )}
 
       {abierto === 'plan' && (
-        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs space-y-2">
+        <div className="rounded-lg border border-linea bg-suave p-3 text-xs space-y-2">
           <label className="block">Plan
-            <select value={f.plan} onChange={e => setF({ ...f, plan: e.target.value as Plan['id'] })} className="mt-0.5 w-full border border-neutral-300 rounded px-2 py-1 bg-white">
+            <select value={f.plan} onChange={e => setF({ ...f, plan: e.target.value as Plan['id'] })} className="mt-0.5 w-full border border-linea-control rounded px-2 py-1 bg-tarjeta">
               {PLANES.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
             </select>
           </label>
           <label className="block">Ventas al mes (escalón)
-            <select value={f.escalon} onChange={e => setF({ ...f, escalon: Number(e.target.value) })} className="mt-0.5 w-full border border-neutral-300 rounded px-2 py-1 bg-white">
+            <select value={f.escalon} onChange={e => setF({ ...f, escalon: Number(e.target.value) })} className="mt-0.5 w-full border border-linea-control rounded px-2 py-1 bg-tarjeta">
               {ESCALONES.map((e, i) => <option key={i} value={i}>{e.nombre ? `${e.nombre} · ` : ''}{e.ventas} · {usd(e.precios[f.plan])} · {creditosPago(f.plan, i, f.ciclo).toLocaleString('de-DE')} créditos IA</option>)}
             </select>
           </label>
@@ -111,61 +111,61 @@ export default function PlanCliente({ d, hoy, onCambio, onError }: { d: DatosPla
               <label key={c} className="flex items-center gap-1"><input type="radio" checked={f.ciclo === c} onChange={() => setF({ ...f, ciclo: c })} />{c === 'mensual' ? 'Mensual' : d.fundador ? 'Trimestral (−30%)' : 'Trimestral (−10%)'}</label>
             ))}
             <label className="flex items-center gap-1">Cuentas ML extra
-              <input type="number" min={0} value={f.extras} onChange={e => setF({ ...f, extras: Number(e.target.value) || 0 })} className="w-12 border border-neutral-300 rounded px-1 py-0.5" />
+              <input type="number" min={0} value={f.extras} onChange={e => setF({ ...f, extras: Number(e.target.value) || 0 })} className="w-12 border border-linea-control rounded px-1 py-0.5" />
             </label>
           </div>
-          <p className="text-neutral-600">
-            {usd(calc.base)}/mes × {calc.meses}{calc.descuento ? ` − ${calc.descuento}%${d.fundador ? ' Fundador' : ''}` : ''}{calc.extras ? ` + ${usd(calc.extras)}/mes cuentas extra` : ''} = <b className="text-neutral-900">{usd(calc.total)}</b>
+          <p className="text-texto-suave">
+            {usd(calc.base)}/mes × {calc.meses}{calc.descuento ? ` − ${calc.descuento}%${d.fundador ? ' Fundador' : ''}` : ''}{calc.extras ? ` + ${usd(calc.extras)}/mes cuentas extra` : ''} = <b className="text-texto-fuerte">{usd(calc.total)}</b>
           </p>
           <div className="flex flex-wrap gap-3">
             <label className="block">Pagado hasta
-              <input type="date" value={hasta ?? hastaPlan} min={hoy} onChange={e => setHasta(e.target.value)} className="mt-0.5 block border border-neutral-300 rounded px-2 py-1" />
+              <input type="date" value={hasta ?? hastaPlan} min={hoy} onChange={e => setHasta(e.target.value)} className="mt-0.5 block border border-linea-control rounded px-2 py-1" />
             </label>
             <label className="block">Cobrado ($)
-              <input inputMode="decimal" value={f.monto} placeholder={String(calc.total)} onChange={e => setF({ ...f, monto: e.target.value })} className="mt-0.5 block w-24 border border-neutral-300 rounded px-2 py-1" />
+              <input inputMode="decimal" value={f.monto} placeholder={String(calc.total)} onChange={e => setF({ ...f, monto: e.target.value })} className="mt-0.5 block w-24 border border-linea-control rounded px-2 py-1" />
             </label>
           </div>
-          <input value={f.nota} onChange={e => setF({ ...f, nota: e.target.value })} placeholder="Nota (opcional): forma de pago, referencia…" className="w-full border border-neutral-300 rounded px-2 py-1" />
-          <p className="text-neutral-600">Recibe <b>{creditosPago(f.plan, f.escalon, f.ciclo).toLocaleString('de-DE')} créditos de IA</b>, que vencen el {ddmmaa(hasta ?? hastaPlan)}.</p>
-          <p className="text-neutral-500">Al día siguiente del vencimiento la cuenta se pausa sola; 3 días antes le llega el aviso en el sistema y por Telegram.</p>
+          <input value={f.nota} onChange={e => setF({ ...f, nota: e.target.value })} placeholder="Nota (opcional): forma de pago, referencia…" className="w-full border border-linea-control rounded px-2 py-1" />
+          <p className="text-texto-suave">Recibe <b>{creditosPago(f.plan, f.escalon, f.ciclo).toLocaleString('de-DE')} créditos de IA</b>, que vencen el {ddmmaa(hasta ?? hastaPlan)}.</p>
+          <p className="text-texto-tenue">Al día siguiente del vencimiento la cuenta se pausa sola; 3 días antes le llega el aviso en el sistema y por Telegram.</p>
           <button disabled={guardando} onClick={() => enviar({ tipo: 'plan', plan: f.plan, escalon: f.escalon, ciclo: f.ciclo, hasta: hasta ?? hastaPlan, monto: f.monto ? num(f.monto) : calc.total, nota: f.nota })}
             className="btn-primary text-xs">{guardando ? 'Guardando…' : 'Guardar pago'}</button>
         </div>
       )}
 
       {abierto === 'recarga' && (
-        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs space-y-2">
+        <div className="rounded-lg border border-linea bg-suave p-3 text-xs space-y-2">
           {d.empresas.length > 1 && (
-            <select value={recarga.empresa} onChange={e => setRecarga({ ...recarga, empresa: Number(e.target.value) })} className="w-full border border-neutral-300 rounded px-2 py-1 bg-white">
+            <select value={recarga.empresa} onChange={e => setRecarga({ ...recarga, empresa: Number(e.target.value) })} className="w-full border border-linea-control rounded px-2 py-1 bg-tarjeta">
               {d.empresas.map(e => <option key={e.id} value={e.id}>{e.nombre}</option>)}
             </select>
           )}
           <div className="flex flex-wrap gap-1.5">
             {RECARGAS_IA.map(r => (
               <button key={r.creditos} type="button" onClick={() => setRecarga({ ...recarga, creditos: String(r.creditos), monto: String(r.precio) })}
-                className={`rounded border px-2 py-0.5 ${num(recarga.creditos) === r.creditos ? 'border-sky-400 bg-sky-50' : 'border-neutral-300 bg-white'}`}>
+                className={`rounded border px-2 py-0.5 ${num(recarga.creditos) === r.creditos ? 'border-info-linea-fuerte bg-info-fondo' : 'border-linea-control bg-tarjeta'}`}>
                 {r.creditos.toLocaleString('de-DE')} · {usd(r.precio)}</button>
             ))}
           </div>
           <div className="flex flex-wrap gap-3">
-            <label className="block">Créditos<input inputMode="numeric" value={recarga.creditos} onChange={e => setRecarga({ ...recarga, creditos: e.target.value })} className="mt-0.5 block w-20 border border-neutral-300 rounded px-2 py-1" /></label>
-            <label className="block">Cobrado ($)<input inputMode="decimal" value={recarga.monto} onChange={e => setRecarga({ ...recarga, monto: e.target.value })} className="mt-0.5 block w-20 border border-neutral-300 rounded px-2 py-1" /></label>
+            <label className="block">Créditos<input inputMode="numeric" value={recarga.creditos} onChange={e => setRecarga({ ...recarga, creditos: e.target.value })} className="mt-0.5 block w-20 border border-linea-control rounded px-2 py-1" /></label>
+            <label className="block">Cobrado ($)<input inputMode="decimal" value={recarga.monto} onChange={e => setRecarga({ ...recarga, monto: e.target.value })} className="mt-0.5 block w-20 border border-linea-control rounded px-2 py-1" /></label>
           </div>
-          <input value={recarga.nota} onChange={e => setRecarga({ ...recarga, nota: e.target.value })} placeholder="Nota (opcional)" className="w-full border border-neutral-300 rounded px-2 py-1" />
-          <p className="text-neutral-500">No vencen: se suman a su saldo de créditos. Cobrado $0 = regalo.</p>
+          <input value={recarga.nota} onChange={e => setRecarga({ ...recarga, nota: e.target.value })} placeholder="Nota (opcional)" className="w-full border border-linea-control rounded px-2 py-1" />
+          <p className="text-texto-tenue">No vencen: se suman a su saldo de créditos. Cobrado $0 = regalo.</p>
           <button disabled={guardando || !(num(recarga.creditos) > 0)} onClick={() => enviar({ tipo: 'recarga', empresa_id: recarga.empresa, creditos: Math.round(num(recarga.creditos)), monto: num(recarga.monto) || 0, nota: recarga.nota })}
             className="btn-primary text-xs">{guardando ? 'Guardando…' : 'Guardar recarga'}</button>
         </div>
       )}
 
       {abierto === 'radar' && (
-        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs space-y-2">
-          <p className="text-neutral-600">Radar PRO todos los días ({usd(RADAR_PRO.precio)}/mes) hasta la fecha que pongas; después vuelve a Radar Gratis.</p>
+        <div className="rounded-lg border border-linea bg-suave p-3 text-xs space-y-2">
+          <p className="text-texto-suave">Radar PRO todos los días ({usd(RADAR_PRO.precio)}/mes) hasta la fecha que pongas; después vuelve a Radar Gratis.</p>
           <div className="flex flex-wrap gap-3">
             <label className="block">Hasta
-              <input type="date" min={hoy} value={radar.hasta || sumarMeses(radarVigente ? d.radar_pro_hasta! : hoy, 1)} onChange={e => setRadar({ ...radar, hasta: e.target.value })} className="mt-0.5 block border border-neutral-300 rounded px-2 py-1" />
+              <input type="date" min={hoy} value={radar.hasta || sumarMeses(radarVigente ? d.radar_pro_hasta! : hoy, 1)} onChange={e => setRadar({ ...radar, hasta: e.target.value })} className="mt-0.5 block border border-linea-control rounded px-2 py-1" />
             </label>
-            <label className="block">Cobrado ($)<input inputMode="decimal" value={radar.monto} onChange={e => setRadar({ ...radar, monto: e.target.value })} className="mt-0.5 block w-20 border border-neutral-300 rounded px-2 py-1" /></label>
+            <label className="block">Cobrado ($)<input inputMode="decimal" value={radar.monto} onChange={e => setRadar({ ...radar, monto: e.target.value })} className="mt-0.5 block w-20 border border-linea-control rounded px-2 py-1" /></label>
           </div>
           <button disabled={guardando} onClick={() => enviar({ tipo: 'radar_pro', hasta: radar.hasta || sumarMeses(radarVigente ? d.radar_pro_hasta! : hoy, 1), monto: num(radar.monto) || 0, nota: radar.nota })}
             className="btn-primary text-xs">{guardando ? 'Guardando…' : 'Guardar Radar PRO'}</button>
@@ -174,16 +174,16 @@ export default function PlanCliente({ d, hoy, onCambio, onError }: { d: DatosPla
 
       {pagos && pagos.length > 0 && (
         <details className="text-xs">
-          <summary className="cursor-pointer select-none text-neutral-500">Historial de pagos ({pagos.length})</summary>
+          <summary className="cursor-pointer select-none text-texto-tenue">Historial de pagos ({pagos.length})</summary>
           <ul className="mt-1.5 space-y-1">
             {pagos.map(p => (
-              <li key={p.id} className="flex justify-between gap-2 border-b border-neutral-100 pb-1">
+              <li key={p.id} className="flex justify-between gap-2 border-b border-linea-suave pb-1">
                 <span>
-                  <span className="text-neutral-400">{new Date(p.fecha).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'America/Caracas' })}</span>{' '}
+                  <span className="text-texto-apagado">{new Date(p.fecha).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'America/Caracas' })}</span>{' '}
                   {p.tipo === 'plan' ? <>{nombrePlan(p.plan)} · {p.ciclo}{p.hasta ? ` · hasta ${ddmmaa(p.hasta)}` : ''}</>
                     : p.tipo === 'recarga' ? <>Recarga {p.creditos} créditos{p.empresa && d.empresas.length > 1 ? ` · ${p.empresa}` : ''}</>
                     : p.tipo === 'upgrade' ? <>Cambio a {nombrePlan(p.plan)}{p.hasta ? ` · hasta ${ddmmaa(p.hasta)}` : ''}</> : <>{p.tipo === 'radar_mes' ? 'Radar mensual' : 'Radar PRO'}{p.hasta ? ` hasta ${ddmmaa(p.hasta)}` : ''}</>}
-                  {p.nota && <span className="text-neutral-400"> · {p.nota}</span>}
+                  {p.nota && <span className="text-texto-apagado"> · {p.nota}</span>}
                 </span>
                 <span className="font-medium whitespace-nowrap">{p.monto != null ? usd(p.monto) : '—'}</span>
               </li>

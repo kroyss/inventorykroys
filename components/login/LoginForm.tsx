@@ -74,7 +74,7 @@ export default function LoginForm({ marca }: { marca: Marca }) {
   }
 
   const revisarMayus = (e: KeyboardEvent<HTMLInputElement>) => setMayus(e.getModifierState('CapsLock'))
-  const campo = 'w-full border border-neutral-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-lime-600 focus:ring-2 focus:ring-lime-400/50'
+  const campo = 'w-full border border-linea-control rounded-lg px-3 py-2.5 text-sm bg-tarjeta focus:outline-none focus:border-marca-solido focus:ring-2 focus:ring-marca-linea-fuerte/50'
   // Automatizaciones primero: es con lo que arranca todo cliente; Inventario es opcional (2026-10-03).
   // 22-10: Pagos MercadoEnvíos y Despachos con nombre propio (antes no se veían en la entrada).
   const productos = [
@@ -86,26 +86,26 @@ export default function LoginForm({ marca }: { marca: Marca }) {
   ]
 
   return (
-    <div className="min-h-screen grid grid-rows-[auto_1fr] lg:grid-rows-1 lg:grid-cols-[1.1fr_1fr] bg-white">
+    <div className="min-h-screen grid grid-rows-[auto_1fr] lg:grid-rows-1 lg:grid-cols-[1.1fr_1fr] bg-tarjeta">
 
       {/* Panel de marca (solo en pantallas grandes; sin logo: el dueño lo pidió, 2026-10-03) */}
-      <aside className="relative overflow-hidden bg-neutral-950 text-white px-14 py-12 hidden lg:flex flex-col">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 w-[34rem] h-[34rem] rounded-full border border-lime-400/15" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 w-[24rem] h-[24rem] rounded-full border border-lime-400/20" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 w-[14rem] h-[14rem] rounded-full bg-lime-400/10 blur-2xl" />
+      <aside className="relative overflow-hidden bg-oscuro-intenso text-sobre-oscuro px-14 py-12 hidden lg:flex flex-col">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 w-[34rem] h-[34rem] rounded-full border border-sobre-oscuro-marca/15" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 w-[24rem] h-[24rem] rounded-full border border-sobre-oscuro-marca/20" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 w-[14rem] h-[14rem] rounded-full bg-sobre-oscuro-marca/10 blur-2xl" />
 
         <div className="relative hidden lg:flex flex-col flex-1 justify-center max-w-md">
           <h1 className="text-4xl font-semibold leading-tight tracking-tight">
-            Tu negocio en MercadoLibre, <span className="text-lime-400">bajo control.</span>
+            Tu negocio en MercadoLibre, <span className="text-sobre-oscuro-marca">bajo control.</span>
           </h1>
-          <p className="text-neutral-400 mt-3 text-sm leading-relaxed">{marca.lema}</p>
+          <p className="text-sobre-oscuro-tenue mt-3 text-sm leading-relaxed">{marca.lema}</p>
           <ul className="mt-9 space-y-4">
             {productos.map(p => (
               <li key={p.t} className="flex gap-3">
-                <span className="mt-1.5 w-2 h-2 rounded-full bg-lime-400 shadow-[0_0_10px_2px_rgba(163,230,53,0.5)] shrink-0" />
+                <span className="mt-1.5 w-2 h-2 rounded-full bg-sobre-oscuro-marca shadow-[0_0_10px_2px_rgba(163,230,53,0.5)] shrink-0" />
                 <span>
                   <span className="block text-sm font-semibold">{p.t}</span>
-                  <span className="block text-sm text-neutral-400">{p.d}</span>
+                  <span className="block text-sm text-sobre-oscuro-tenue">{p.d}</span>
                 </span>
               </li>
             ))}
@@ -113,45 +113,45 @@ export default function LoginForm({ marca }: { marca: Marca }) {
           {marca.id === 'ecd' && <SelloMeta oscuro className="mt-9" />}
         </div>
 
-        <p className="relative hidden lg:block text-xs text-neutral-500">
+        <p className="relative hidden lg:block text-xs text-sobre-oscuro-apagado">
           © {new Date().getFullYear()} El Comerciante Digital · Todos los derechos reservados
         </p>
       </aside>
 
       {/* Celular (22-10): el panel de marca no entra; queda una franja negra con el nombre y el lema,
           para que no sea un formulario suelto sin decir de quién es. */}
-      <header className="lg:hidden relative overflow-hidden bg-neutral-950 text-white px-6 py-6">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 w-48 h-48 rounded-full border border-lime-400/20" />
-        <p className="relative text-[11px] uppercase tracking-[0.18em] text-neutral-500">{marca.nombre}</p>
+      <header className="lg:hidden relative overflow-hidden bg-oscuro-intenso text-sobre-oscuro px-6 py-6">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 w-48 h-48 rounded-full border border-sobre-oscuro-marca/20" />
+        <p className="relative text-[11px] uppercase tracking-[0.18em] text-sobre-oscuro-apagado">{marca.nombre}</p>
         <p className="relative mt-1 text-xl font-semibold leading-snug tracking-tight">
-          Tu negocio en MercadoLibre, <span className="text-lime-400">bajo control.</span>
+          Tu negocio en MercadoLibre, <span className="text-sobre-oscuro-marca">bajo control.</span>
         </p>
         {marca.id === 'ecd' && <SelloMeta oscuro className="relative mt-2" />}
       </header>
 
       {/* Formulario */}
-      <main className="flex flex-col items-center justify-center px-6 py-10 bg-neutral-50 lg:bg-white">
+      <main className="flex flex-col items-center justify-center px-6 py-10 bg-suave lg:bg-tarjeta">
         <div className="w-full max-w-sm">
-          <h2 className="text-2xl font-semibold text-neutral-900 tracking-tight">Entrar</h2>
-          <p className="text-sm text-neutral-500 mt-1 mb-7">Una sola cuenta para Inventario, Automatiza y Radar.</p>
+          <h2 className="text-2xl font-semibold text-texto-fuerte tracking-tight">Entrar</h2>
+          <p className="text-sm text-texto-tenue mt-1 mb-7">Una sola cuenta para Inventario, Automatiza y Radar.</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="username" className="block text-sm font-medium text-neutral-700 mb-1">Usuario o correo</label>
+              <label htmlFor="username" className="block text-sm font-medium text-texto-medio mb-1">Usuario o correo</label>
               <input id="username" name="username" type="text" required autoFocus
                 autoComplete="username" autoCapitalize="none" spellCheck={false}
                 className={campo} />
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-neutral-700 mb-1">Contraseña</label>
+              <label htmlFor="password" className="block text-sm font-medium text-texto-medio mb-1">Contraseña</label>
               <div className="relative">
                 <input id="password" name="password" type={verClave ? 'text' : 'password'} required
                   autoComplete="current-password" onKeyUp={revisarMayus} onKeyDown={revisarMayus}
                   className={`${campo} pr-11`} />
                 <button type="button" onClick={() => setVerClave(v => !v)}
                   aria-label={verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'} title={verClave ? 'Ocultar' : 'Mostrar'}
-                  className="absolute inset-y-0 right-0 px-3 flex items-center text-neutral-400 hover:text-neutral-700">
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-texto-apagado hover:text-texto-medio">
                   <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8}
                     strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
@@ -159,27 +159,27 @@ export default function LoginForm({ marca }: { marca: Marca }) {
                   </svg>
                 </button>
               </div>
-              {mayus && <p className="text-xs text-amber-700 mt-1">Tienes activadas las mayúsculas</p>}
+              {mayus && <p className="text-xs text-atencion-texto mt-1">Tienes activadas las mayúsculas</p>}
             </div>
 
             {error && (
-              <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              <p role="alert" className="text-sm text-problema-texto-suave bg-problema-fondo border border-problema-linea rounded-lg px-3 py-2">
                 {error}
               </p>
             )}
 
             {pausada && (
-              <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 space-y-3">
-                <p className="text-sm text-amber-950">{pausada}</p>
-                <p className="text-xs text-amber-800">Tus datos siguen guardados.</p>
+              <div role="alert" className="rounded-xl border border-atencion-linea bg-atencion-fondo px-4 py-3 space-y-3">
+                <p className="text-sm text-atencion-texto-intenso">{pausada}</p>
+                <p className="text-xs text-atencion-texto-medio">Tus datos siguen guardados.</p>
                 {renovar && (
                   <button type="button" disabled={abriendo} onClick={abrirRenovar}
-                    className="w-full rounded-lg bg-lime-400 px-4 py-2.5 text-sm font-semibold text-neutral-950 hover:bg-lime-300 disabled:opacity-50">
+                    className="w-full rounded-lg bg-marca-solido-apagado px-4 py-2.5 text-sm font-semibold text-sobre-marca hover:bg-marca-solido-suave disabled:opacity-50">
                     {abriendo ? 'Abriendo…' : 'Pagar mi plan'}
                   </button>
                 )}
                 <a href={TELEGRAM_SOPORTE} target="_blank" rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-lg bg-[#229ED9] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1c8bc0]">
+                  className="flex items-center justify-center gap-2 rounded-lg bg-telegram px-4 py-2.5 text-sm font-semibold text-sobre-color hover:bg-telegram-hover">
                   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                     <path d="M21.9 4.6 18.7 19.7c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.3l-4.8-1.5c-1-.3-1.1-1 .2-1.5l18.8-7.2c.9-.3 1.7.2 1.5 1.5z" />
                   </svg>
@@ -191,21 +191,21 @@ export default function LoginForm({ marca }: { marca: Marca }) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-lime-400 text-neutral-950 py-2.5 rounded-lg text-sm font-semibold
-                         hover:bg-lime-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-marca-solido-apagado text-sobre-marca py-2.5 rounded-lg text-sm font-semibold
+                         hover:bg-marca-solido-suave transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Entrando…' : 'Entrar'}
             </button>
           </form>
 
-          <p className="text-xs text-neutral-500 mt-6">
-            <a href="/login/recuperar" className="font-medium text-neutral-700 underline-offset-2 hover:underline">¿Olvidaste tu contraseña?</a>
+          <p className="text-xs text-texto-tenue mt-6">
+            <a href="/login/recuperar" className="font-medium text-texto-medio underline-offset-2 hover:underline">¿Olvidaste tu contraseña?</a>
           </p>
-          <a href="/registro" className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-lime-300 bg-lime-50 px-4 py-3 text-sm transition hover:border-lime-400">
-            <span><span className="block font-semibold text-neutral-900">¿No tienes cuenta?</span><span className="block text-xs text-neutral-600">Prueba 15 días gratis con tus propias ventas</span></span>
-            <span aria-hidden="true" className="text-lime-700">→</span>
+          <a href="/registro" className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-marca-linea-media bg-marca-fondo px-4 py-3 text-sm transition hover:border-marca-linea-fuerte">
+            <span><span className="block font-semibold text-texto-fuerte">¿No tienes cuenta?</span><span className="block text-xs text-texto-suave">Prueba 15 días gratis con tus propias ventas</span></span>
+            <span aria-hidden="true" className="text-marca-texto">→</span>
           </a>
-          <p className="lg:hidden text-xs text-neutral-400 mt-10 text-center">
+          <p className="lg:hidden text-xs text-texto-apagado mt-10 text-center">
             © {new Date().getFullYear()} El Comerciante Digital · Todos los derechos reservados
           </p>
         </div>
