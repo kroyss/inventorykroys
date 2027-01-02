@@ -9,9 +9,9 @@ const dm = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}`
 
 const TONO: Record<BancoPago['nivel'], string> = {
   seguro:     'bg-green-50 text-green-800 ring-green-200',
-  probable:   'bg-lime-50 text-lime-800 ring-lime-200',
-  revisar:    'bg-amber-50 text-amber-900 ring-amber-200',
-  no_aparece: 'bg-red-50 text-red-800 ring-red-200',
+  probable:   'bg-marca-fondo text-marca-texto-medio ring-marca-linea',
+  revisar:    'bg-atencion-fondo text-atencion-texto-fuerte ring-atencion-linea',
+  no_aparece: 'bg-problema-fondo text-problema-texto-medio ring-problema-linea',
 }
 const TITULO: Record<BancoPago['nivel'], string> = {
   seguro: '🏦 En el banco', probable: '🏦 Probable en el banco', revisar: '🏦 Revisar', no_aparece: '🏦 No aparece en el banco',

@@ -55,7 +55,7 @@ export function useCadena(datos: { filas: Fila[] } | null) {
 export function BarraCadena({ hechas, quedan, onSeguir, onCerrar }: { hechas: Hecha[]; quedan: number; onSeguir: () => void; onCerrar: () => void }) {
   const n = hechas.length, borradores = hechas.filter(h => !h.procesada).length
   return (
-    <div role="status" className={`mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-4 py-2.5 text-sm ${quedan ? 'border-sky-200 bg-sky-50 text-sky-900' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}>
+    <div role="status" className={`mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-4 py-2.5 text-sm ${quedan ? 'border-info-linea bg-info-fondo text-info-texto-fuerte' : 'border-bien-linea bg-bien-fondo text-bien-texto-fuerte'}`}>
       <span className="min-w-0 flex-1">
         <b>{quedan ? '' : '✓ Listo: '}{n === 1 ? 'registraste 1 venta' : `registraste ${n} ventas`}</b>
         {borradores > 0 && ` (${borradores} sin procesar todavía)`}

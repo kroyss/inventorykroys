@@ -475,11 +475,11 @@ Revísala en el detalle que se abre ahora.`)
     <div className="fixed inset-0 z-50">
       {/* overlay */}
       <div
-        className={`absolute inset-0 bg-black/30 transition-opacity duration-200 ${mounted ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 bg-velo/30 transition-opacity duration-200 ${mounted ? 'opacity-100' : 'opacity-0'}`}
         onClick={close}
       />
       {/* slide-over panel */}
-      <div className={`absolute right-0 top-0 h-full w-full max-w-xl bg-white shadow-2xl flex flex-col transition-transform duration-200 ${mounted ? 'translate-x-0' : 'translate-x-full'}`}>
+      <div className={`absolute right-0 top-0 h-full w-full max-w-xl bg-tarjeta shadow-2xl flex flex-col transition-transform duration-200 ${mounted ? 'translate-x-0' : 'translate-x-full'}`}>
         {/* header */}
         <div className="px-5 py-4 border-b flex items-center justify-between shrink-0">
           {cadena ? (
@@ -487,49 +487,49 @@ Revísala en el detalle que se abre ahora.`)
               <h2 className="font-semibold text-lg">Registrar venta</h2>
               {cadena.total > 1 && <>
                 <button type="button" onClick={cadena.onAnterior ?? undefined} disabled={busy || !cadena.onAnterior} aria-label="Venta anterior" title="Anterior" className="btn-ghost !px-2 !py-1 disabled:opacity-30">←</button>
-                <span className="num whitespace-nowrap text-sm text-neutral-500">{cadena.pos} de {cadena.total}</span>
+                <span className="num whitespace-nowrap text-sm text-texto-tenue">{cadena.pos} de {cadena.total}</span>
                 <button type="button" data-uso="ventas_cadena_saltar" onClick={cadena.onSaltar} disabled={busy || !cadena.siguiente} aria-label="Saltar a la siguiente" title="Saltar: queda en la lista para después" className="btn-ghost !px-2 !py-1 disabled:opacity-30">→</button>
                 <Nuevo clave="ventas_cadena" />
               </>}
             </div>
           ) : <h2 className="font-semibold text-lg">{editing ? 'Editar venta' : 'Nueva venta'}</h2>}
-          <button onClick={close} className="text-neutral-400 hover:text-neutral-700 text-xl leading-none">✕</button>
+          <button onClick={close} className="text-texto-apagado hover:text-texto-medio text-xl leading-none">✕</button>
         </div>
 
         {/* scrollable body */}
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
           {cadena?.ultima && (
-            <p role="status" className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs ${cadena.ultima.procesada ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+            <p role="status" className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs ${cadena.ultima.procesada ? 'border-bien-linea bg-bien-fondo text-bien-texto-medio' : 'border-atencion-linea bg-atencion-fondo text-atencion-texto-fuerte'}`}>
               <span className="min-w-0 flex-1 truncate">{cadena.ultima.procesada ? '✓ Registrada' : 'Guardada en borrador'} la venta <span className="num">…{cadena.ultima.numero.slice(-6)}</span></span>
               {cadena.onVer && <button type="button" onClick={() => cadena.onVer!(cadena.ultima!.id)} disabled={busy} className="shrink-0 font-medium underline underline-offset-2">Ver</button>}
             </p>
           )}
           {fijate.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-xs text-amber-900">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-atencion-texto-fuerte">
               <b className="font-medium">Fíjate:</b>
-              {fijate.map(t => <span key={t} className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 font-medium">{t}</span>)}
+              {fijate.map(t => <span key={t} className="rounded-full border border-atencion-linea-media bg-atencion-fondo px-2 py-0.5 font-medium">{t}</span>)}
             </div>
           )}
-          {error && <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">{error}</div>}
+          {error && <div role="alert" className="bg-problema-fondo border border-problema-linea text-problema-texto px-3 py-2 rounded text-sm">{error}</div>}
 
           {(cadena ? country === 'CO' : !editing || (country === 'CO' && !isLocal)) && (
             <div className="flex gap-2">
               {!editing && !cadena && (
                 <label className={`flex-1 flex items-center gap-2 text-sm rounded-lg border px-3 py-2 cursor-pointer transition-colors font-medium ${
                   isLocal
-                    ? 'bg-amber-500 border-amber-500 text-white'
-                    : 'bg-amber-50 border-amber-300 text-amber-700 hover:bg-amber-100'
+                    ? 'bg-atencion-vivo border-atencion-vivo text-sobre-color'
+                    : 'bg-atencion-fondo border-atencion-linea-media text-atencion-texto hover:bg-atencion-fondo-fuerte'
                 }`}>
                   <input type="checkbox" checked={isLocal}
                     onChange={e => { setIsLocal(e.target.checked); if (e.target.checked) setIsFlex(false) }}
-                    className="accent-amber-600 w-4 h-4" />
+                    className="accent-atencion-solido w-4 h-4" />
                   Venta LOCAL
                 </label>
               )}
               {country === 'CO' && !isLocal && (
                 <label className={`flex items-center gap-2 text-sm rounded-lg border px-3 py-2 cursor-pointer transition-colors font-medium whitespace-nowrap ${
                   isFlex
-                    ? 'bg-green-500 border-green-500 text-white'
+                    ? 'bg-green-500 border-green-500 text-sobre-color'
                     : 'bg-green-50 border-green-300 text-green-700 hover:bg-green-100'
                 }`}>
                   <input type="checkbox" checked={isFlex} onChange={e => setIsFlex(e.target.checked)} className="accent-green-600 w-4 h-4" />
@@ -539,29 +539,29 @@ Revísala en el detalle que se abre ahora.`)
             </div>
           )}
           {country === 'CO' && !isLocal && ml?.venta?.envio && (
-            <p className="-mt-1 text-xs text-neutral-500">
+            <p className="-mt-1 text-xs text-texto-tenue">
               Detectado en MercadoLibre: <b>{ENVIO_ML[ml.venta.envio] ?? ml.venta.envio}</b>
-              {(ml.venta.envio === 'self_service') !== isFlex && <span className="text-amber-700"> · lo cambiaste a mano</span>}
+              {(ml.venta.envio === 'self_service') !== isFlex && <span className="text-atencion-texto"> · lo cambiaste a mano</span>}
             </p>
           )}
 
           {puedeApartar && (
-            <div className={`rounded-lg border px-3 py-2 text-sm transition-colors ${apartar ? 'border-amber-400 bg-amber-50' : 'border-neutral-200 bg-white'}`}>
+            <div className={`rounded-lg border px-3 py-2 text-sm transition-colors ${apartar ? 'border-atencion-linea-fuerte bg-atencion-fondo' : 'border-linea bg-tarjeta'}`}>
               <label className="flex cursor-pointer items-start gap-2">
-                <input type="checkbox" checked={apartar} onChange={e => setApartar(e.target.checked)} className="mt-0.5 h-4 w-4 accent-amber-600" />
+                <input type="checkbox" checked={apartar} onChange={e => setApartar(e.target.checked)} className="mt-0.5 h-4 w-4 accent-atencion-solido" />
                 <span>
-                  <b className="font-medium text-neutral-900">Pasa a buscarlo después: apartar</b>
-                  <span className="block text-xs text-neutral-600">Queda en borrador con la mercancía apartada (no se vende por ML) y su etiqueta sale en Despachos → Retiros. Cuando venga: «Entregado» (cobra y descuenta del inventario).</span>
+                  <b className="font-medium text-texto-fuerte">Pasa a buscarlo después: apartar</b>
+                  <span className="block text-xs text-texto-suave">Queda en borrador con la mercancía apartada (no se vende por ML) y su etiqueta sale en Despachos → Retiros. Cuando venga: «Entregado» (cobra y descuenta del inventario).</span>
                 </span>
               </label>
               {apartar && (
-                <label className="mt-2 flex flex-wrap items-center gap-2 pl-6 text-xs text-neutral-700">
+                <label className="mt-2 flex flex-wrap items-center gap-2 pl-6 text-xs text-texto-medio">
                   Guardar hasta
                   <select value={diasApartado} onChange={e => setDiasApartado(Number(e.target.value))}
-                    className="rounded-md border border-neutral-300 bg-white px-2 py-1 text-sm">
+                    className="rounded-md border border-linea-control bg-tarjeta px-2 py-1 text-sm">
                     {[1, 2, 3, 5, 7, 15].map(d => <option key={d} value={d}>{d === 1 ? 'mañana' : `${d} días`}</option>)}
                   </select>
-                  <span className="text-neutral-500">Vencido no se libera solo: queda en rojo para que decidas.</span>
+                  <span className="text-texto-tenue">Vencido no se libera solo: queda en rojo para que decidas.</span>
                 </label>
               )}
             </div>
@@ -569,29 +569,29 @@ Revísala en el detalle que se abre ahora.`)
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-neutral-500">Número de orden ML</label>
+              <label className="text-xs text-texto-tenue">Número de orden ML</label>
               <input value={orderNumber} onChange={e => setOrderNumber(digitsOnly(e.target.value))}
                 disabled={isLocal || !!cadena} inputMode="numeric"
-                className={`mt-1 w-full border rounded px-3 py-2 text-sm ${(orderDup || orderNumErr) ? 'border-red-400 focus:ring-red-400' : ''}`}
+                className={`mt-1 w-full border rounded px-3 py-2 text-sm ${(orderDup || orderNumErr) ? 'border-problema-linea-fuerte focus:ring-problema-linea-fuerte' : ''}`}
                 placeholder={orderLenText} />
               {!isLocal && !orderNumErr && orderNumber.trim() === '' && (
-                <p className="text-[11px] text-neutral-400 mt-1">Debe tener {orderLenText}.</p>
+                <p className="text-[11px] text-texto-apagado mt-1">Debe tener {orderLenText}.</p>
               )}
               {orderNumErr && (
-                <p className="text-[11px] text-red-600 mt-1">⚠️ {orderNumErr}</p>
+                <p className="text-[11px] text-problema-texto-suave mt-1">⚠️ {orderNumErr}</p>
               )}
               {checkingOrder && (
-                <p className="text-[11px] text-neutral-400 mt-1">Verificando…</p>
+                <p className="text-[11px] text-texto-apagado mt-1">Verificando…</p>
               )}
               {!checkingOrder && orderDup && (
-                <p className="text-[11px] text-red-600 mt-1">
+                <p className="text-[11px] text-problema-texto-suave mt-1">
                   ⚠️ Ya existe una venta con este número (#{orderDup.id} · {orderDup.status}
                   {orderDup.customer_name ? ` · ${orderDup.customer_name}` : ''})
                 </p>
               )}
             </div>
             <div>
-              <label className="text-xs text-neutral-500">Cliente <span className="text-red-500">*</span></label>
+              <label className="text-xs text-texto-tenue">Cliente <span className="text-problema-texto-claro">*</span></label>
               <div className="mt-1">
                 <Combobox
                   value={customer}
@@ -600,21 +600,21 @@ Revísala en el detalle que se abre ahora.`)
                   onChange={name => setCustomer(name)}
                 />
               </div>
-              {buscandoMl && <p className="text-[11px] text-neutral-400 mt-1">Buscando en MercadoLibre…</p>}
+              {buscandoMl && <p className="text-[11px] text-texto-apagado mt-1">Buscando en MercadoLibre…</p>}
               {!buscandoMl && mlVenta && (
-                <p className="text-[11px] text-neutral-500 mt-1">
-                  En MercadoLibre ({mlVenta.cuenta}): <b className="text-neutral-700">{mlVenta.comprador.nombre ?? '—'}</b>
-                  {mlVenta.comprador.nick && <span className="text-neutral-400"> · @{mlVenta.comprador.nick}</span>}
+                <p className="text-[11px] text-texto-tenue mt-1">
+                  En MercadoLibre ({mlVenta.cuenta}): <b className="text-texto-medio">{mlVenta.comprador.nombre ?? '—'}</b>
+                  {mlVenta.comprador.nick && <span className="text-texto-apagado"> · @{mlVenta.comprador.nick}</span>}
                   {(() => {
                     const n = mlVenta.comprador.nombre ?? mlVenta.comprador.nick
                     return n && n !== customer.trim()
-                      ? <button type="button" onClick={() => setCustomer(n)} className="ml-1.5 underline underline-offset-2 text-sky-700">usar</button>
+                      ? <button type="button" onClick={() => setCustomer(n)} className="ml-1.5 underline underline-offset-2 text-info-texto">usar</button>
                       : null
                   })()}
                 </p>
               )}
               {noCustomer && !mlVenta && (
-                <p className="text-[11px] text-neutral-400 mt-1">Obligatorio: sin cliente la venta no puede avanzar.</p>
+                <p className="text-[11px] text-texto-apagado mt-1">Obligatorio: sin cliente la venta no puede avanzar.</p>
               )}
             </div>
           </div>
@@ -629,11 +629,11 @@ Revísala en el detalle que se abre ahora.`)
             const faltaKit = (i: MlVenta['items'][number]) => !!i.kit?.some(c => !items.some(x => x.product_id === c.id))
             const faltan = mlVenta.items.filter(i => (i.producto && !items.some(x => x.product_id === i.producto!.id)) || faltaKit(i))
             return (
-              <div className="rounded-lg border border-sky-200 bg-sky-50/60 px-3 py-2 text-xs space-y-1">
+              <div className="rounded-lg border border-info-linea bg-info-fondo/60 px-3 py-2 text-xs space-y-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-sky-900">Compró en MercadoLibre</span>
+                  <span className="font-medium text-info-texto-fuerte">Compró en MercadoLibre</span>
                   {faltan.length > 1 && (
-                    <button type="button" onClick={() => agregarDeMl(faltan)} className="underline underline-offset-2 text-sky-700">Agregar todos</button>
+                    <button type="button" onClick={() => agregarDeMl(faltan)} className="underline underline-offset-2 text-info-texto">Agregar todos</button>
                   )}
                 </div>
                 {mlVenta.items.map((i, k) => {
@@ -645,61 +645,61 @@ Revísala en el detalle que se abre ahora.`)
                       <div className="flex items-center justify-between gap-2">
                         {/* Foto de lo que compró (su variante): toca para ver la publicación completa. */}
                         {i.imagen && (
-                          <AbrirFicha item={i.itemId} title="Ver la publicación" className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-sky-200 bg-white hover:border-sky-400">
+                          <AbrirFicha item={i.itemId} title="Ver la publicación" className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-info-linea bg-foto hover:border-info-linea-fuerte">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={i.imagen} alt="" className="h-full w-full object-contain" />
                           </AbrirFicha>
                         )}
-                        <span className="text-neutral-700 min-w-0 flex-1 truncate" title={i.variante ? `${i.titulo} · ${i.variante}` : i.titulo}>
+                        <span className="text-texto-medio min-w-0 flex-1 truncate" title={i.variante ? `${i.titulo} · ${i.variante}` : i.titulo}>
                           {i.cantidad} ×{' '}
-                          {i.variante && <span className="mr-1 inline-block rounded-full bg-sky-50 px-1.5 py-px text-[11px] font-medium text-sky-800 ring-1 ring-inset ring-sky-200 align-middle">{i.variante}</span>}
+                          {i.variante && <span className="mr-1 inline-block rounded-full bg-info-fondo px-1.5 py-px text-[11px] font-medium text-info-texto-medio ring-1 ring-inset ring-info-linea align-middle">{i.variante}</span>}
                           {i.titulo}
                         </span>
                         {(i.unidades ?? 1) > 1 && (
-                          <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-900"
+                          <span className="shrink-0 rounded-full bg-atencion-fondo-fuerte px-2 py-0.5 text-[11px] font-medium text-atencion-texto-fuerte"
                             title="Pack o combo: lo marcó una persona en Stock en ML. La cantidad del producto ya viene multiplicada; cámbiala si no corresponde">
                             📦 trae {i.unidades} u. → {i.cantidad * i.unidades!} del producto
                           </span>
                         )}
                         {i.kit?.length ? (faltaKit(i)
-                          ? <button type="button" onClick={() => agregarDeMl([i])} className="shrink-0 underline underline-offset-2 text-sky-700"
+                          ? <button type="button" onClick={() => agregarDeMl([i])} className="shrink-0 underline underline-offset-2 text-info-texto"
                               title={i.kit.map(c => `${c.code} ×${i.cantidad * c.unidades}`).join(' + ')}>+ Kit ({i.kit.length} productos)</button>
-                          : <span className="shrink-0 text-emerald-700">✓ Kit</span>)
+                          : <span className="shrink-0 text-bien-texto">✓ Kit</span>)
                         : i.producto ? (ya
-                          ? <span className="shrink-0 text-emerald-700">✓ {i.producto.code}</span>
-                          : <button type="button" onClick={() => agregarDeMl([i])} className="shrink-0 underline underline-offset-2 text-sky-700">+ {i.producto.code}</button>)
+                          ? <span className="shrink-0 text-bien-texto">✓ {i.producto.code}</span>
+                          : <button type="button" onClick={() => agregarDeMl([i])} className="shrink-0 underline underline-offset-2 text-info-texto">+ {i.producto.code}</button>)
                           : varios ? (elegido
-                            ? <span className="shrink-0 text-emerald-700">✓ {elegido.code}</span>
-                            : <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">Elige el producto</span>)
+                            ? <span className="shrink-0 text-bien-texto">✓ {elegido.code}</span>
+                            : <span className="shrink-0 rounded-full bg-atencion-fondo-fuerte px-2 py-0.5 text-[11px] font-medium text-atencion-texto-medio">Elige el producto</span>)
                           : <button type="button" onClick={() => setBuscaVinc(b => b?.itemId === i.itemId ? null : { itemId: i.itemId, texto: '' })}
-                              className="shrink-0 rounded-md border border-sky-300 bg-white px-2 py-0.5 font-medium text-sky-800 hover:bg-sky-100"
+                              className="shrink-0 rounded-md border border-info-linea-media bg-tarjeta px-2 py-0.5 font-medium text-info-texto-medio hover:bg-info-fondo-fuerte"
                               title="Elige el producto de tu inventario: se agrega a esta venta y la publicación queda vinculada para las próximas">
                               {buscaVinc?.itemId === i.itemId ? 'Cerrar' : 'Vincular →'}</button>}
                       </div>
                       {i.kit?.length ? (
-                        <p className="pl-3 text-[11px] text-violet-800">📦 Kit: trae {i.kit.map(c => `${c.code}${c.unidades > 1 ? ` ×${c.unidades}` : ''}`).join(' + ')} · se descuenta cada uno</p>
+                        <p className="pl-3 text-[11px] text-especial-texto-medio">📦 Kit: trae {i.kit.map(c => `${c.code}${c.unidades > 1 ? ` ×${c.unidades}` : ''}`).join(' + ')} · se descuenta cada uno</p>
                       ) : null}
                       {buscaVinc?.itemId === i.itemId && !i.producto && !varios && !i.kit?.length && (() => {
                         const lista = candidatosVinc(i.titulo, buscaVinc.texto)
                         return (
-                          <div className="ml-3 rounded-md border border-sky-200 bg-white p-2">
+                          <div className="ml-3 rounded-md border border-info-linea bg-tarjeta p-2">
                             <input autoFocus value={buscaVinc.texto} onChange={e => setBuscaVinc({ itemId: i.itemId, texto: e.target.value })}
                               placeholder="¿Qué producto de tu inventario es? Busca por código o nombre…"
-                              className="w-full rounded border border-neutral-300 px-2 py-1.5 text-xs" />
-                            {!buscaVinc.texto.trim() && lista.length > 0 && <p className="mt-1.5 text-[11px] text-neutral-500">Parecidos al título:</p>}
+                              className="w-full rounded border border-linea-control px-2 py-1.5 text-xs" />
+                            {!buscaVinc.texto.trim() && lista.length > 0 && <p className="mt-1.5 text-[11px] text-texto-tenue">Parecidos al título:</p>}
                             <div className="mt-1 max-h-48 overflow-y-auto">
                               {lista.map(p => (
                                 <button key={p.product_id} type="button" disabled={vinculando === i.itemId} onClick={() => vincularYAgregar(i, p)}
-                                  className="flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-sky-50 disabled:opacity-50">
+                                  className="flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs hover:bg-info-fondo disabled:opacity-50">
                                   <span className="flex min-w-0 items-center gap-2"><FotoProducto id={p.product_id} nombre={p.name} tam="xs" />
-                                    <span className="truncate"><span className="mr-1.5 font-mono text-neutral-400">{p.code}</span>{p.name}</span></span>
-                                  <span className="shrink-0 text-neutral-500">stock {p.quantity}</span>
+                                    <span className="truncate"><span className="mr-1.5 font-mono text-texto-apagado">{p.code}</span>{p.name}</span></span>
+                                  <span className="shrink-0 text-texto-tenue">stock {p.quantity}</span>
                                 </button>
                               ))}
-                              {lista.length === 0 && <p className="px-2 py-2 text-[11px] text-neutral-500">
+                              {lista.length === 0 && <p className="px-2 py-2 text-[11px] text-texto-tenue">
                                 {buscaVinc.texto.trim() ? 'Ningún producto coincide.' : 'Escribe para buscar el producto.'}</p>}
                             </div>
-                            <p className="mt-1 text-[11px] text-neutral-400">Se agrega a esta venta y la publicación queda vinculada para las próximas.</p>
+                            <p className="mt-1 text-[11px] text-texto-apagado">Se agrega a esta venta y la publicación queda vinculada para las próximas.</p>
                           </div>
                         )
                       })()}
@@ -709,27 +709,27 @@ Revísala en el detalle que se abre ahora.`)
                         const libres = items.filter(it => !usados.has(it.product_id))
                         if (!libres.length) return null
                         return (
-                          <div className="flex flex-wrap items-center gap-1 pl-3 text-[11px] text-neutral-500">
+                          <div className="flex flex-wrap items-center gap-1 pl-3 text-[11px] text-texto-tenue">
                             <span>¿Esta publicación siempre es</span>
                             {libres.map(it => (
                               <button key={it.product_id} type="button" disabled={vinculando === i.itemId}
                                 onClick={() => vincularMl(i.itemId, it)} title={`Vincular ${i.itemId} a ${it.product_name}`}
-                                className="rounded-md border border-sky-300 bg-white px-1.5 py-0.5 text-sky-800 hover:bg-sky-100 disabled:opacity-50">
+                                className="rounded-md border border-info-linea-media bg-tarjeta px-1.5 py-0.5 text-info-texto-medio hover:bg-info-fondo-fuerte disabled:opacity-50">
                                 <span className="font-mono">{it.product_code}</span>?
                               </button>
                             ))}
-                            <span className="text-neutral-400">· queda vinculada para las próximas</span>
+                            <span className="text-texto-apagado">· queda vinculada para las próximas</span>
                           </div>
                         )
                       })()}
                       {varios && !elegido && (
-                        <div className="rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5">
-                          <p className="text-[11px] text-amber-800">Esta publicación está en {varios.length} productos. ¿Cuál vendiste?</p>
+                        <div className="rounded-md border border-atencion-linea bg-atencion-fondo px-2 py-1.5">
+                          <p className="text-[11px] text-atencion-texto-medio">Esta publicación está en {varios.length} productos. ¿Cuál vendiste?</p>
                           <div className="mt-1 flex flex-wrap gap-1">
                             {varios.map(o => (
                               <button key={o.id} type="button" onClick={() => agregarDeMl([i], o.id)} title={o.name}
-                                className="max-w-full truncate rounded-md border border-amber-300 bg-white px-2 py-0.5 text-[11px] text-neutral-700 hover:border-amber-500 hover:bg-amber-100">
-                                <span className="font-mono text-neutral-500">{o.code}</span> {o.name}
+                                className="max-w-full truncate rounded-md border border-atencion-linea-media bg-tarjeta px-2 py-0.5 text-[11px] text-texto-medio hover:border-atencion-vivo hover:bg-atencion-fondo-fuerte">
+                                <span className="font-mono text-texto-tenue">{o.code}</span> {o.name}
                               </button>
                             ))}
                           </div>
@@ -744,19 +744,19 @@ Revísala en el detalle que se abre ahora.`)
 
           {/* Items */}
           <div>
-            <label className="text-xs text-neutral-500">Productos</label>
+            <label className="text-xs text-texto-tenue">Productos</label>
             <input value={search} onChange={e => setSearch(e.target.value)}
               className="mt-1 w-full border rounded px-3 py-2 text-sm" placeholder="Buscar por código o nombre…" />
             {search && (
-              <div className="border rounded mt-1 max-h-48 overflow-y-auto bg-white shadow-sm">
+              <div className="border rounded mt-1 max-h-48 overflow-y-auto bg-tarjeta shadow-sm">
                 {filtered.map(p => (
                   <div key={p.product_id} onClick={() => addItem(p)}
-                    className="px-3 py-2 hover:bg-sky-50 cursor-pointer text-sm flex justify-between border-b last:border-0">
+                    className="px-3 py-2 hover:bg-info-fondo cursor-pointer text-sm flex justify-between border-b last:border-0">
                     <div className="flex min-w-0 items-center gap-2"><FotoProducto id={p.product_id} nombre={p.name} tam="xs" /><span>
-                      <span className="font-mono text-xs text-neutral-400 mr-2">{p.code}</span>
+                      <span className="font-mono text-xs text-texto-apagado mr-2">{p.code}</span>
                       {p.name}
                     </span></div>
-                    <div className="text-neutral-500 text-xs">
+                    <div className="text-texto-tenue text-xs">
                       stock {p.quantity} · ${money(p.sale_price || p.final_price_usd)}
                     </div>
                   </div>
@@ -768,7 +768,7 @@ Revísala en el detalle que se abre ahora.`)
           {items.length > 0 && (
             <div className="border rounded overflow-x-auto">
               <table className="w-full text-sm min-w-[26rem]">
-                <thead className="bg-neutral-50 text-xs text-neutral-500">
+                <thead className="bg-suave text-xs text-texto-tenue">
                   <tr>
                     <th className="px-3 py-2 text-left">Producto</th>
                     <th className="px-3 py-2 w-20">Cant.</th>
@@ -785,16 +785,16 @@ Revísala en el detalle que se abre ahora.`)
                     <tr key={idx} className="border-t">
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-2"><FotoProducto id={it.product_id} nombre={it.product_name} tam="xs" /><div className="min-w-0">
-                        <div className="text-xs text-neutral-400 font-mono">{it.product_code}</div>
+                        <div className="text-xs text-texto-apagado font-mono">{it.product_code}</div>
                         <div>{it.product_name}</div>
                         </div></div>
                       </td>
                       <td className="px-2 py-1 align-top">
                         <NumberInput int min={1} value={it.quantity}
                           onValueChange={n => updateItem(idx, { quantity: n })}
-                          className={`w-full border rounded px-2 py-1 text-sm ${short ? 'border-red-400 focus:ring-1 focus:ring-red-400' : ''}`} />
+                          className={`w-full border rounded px-2 py-1 text-sm ${short ? 'border-problema-linea-fuerte focus:ring-1 focus:ring-problema-linea-fuerte' : ''}`} />
                         {short && (
-                          <p className="text-[10px] text-red-600 mt-0.5 leading-tight whitespace-nowrap">
+                          <p className="text-[10px] text-problema-texto-suave mt-0.5 leading-tight whitespace-nowrap">
                             ⚠️ Sin stock. Disp: {stock}
                           </p>
                         )}
@@ -804,14 +804,14 @@ Revísala en el detalle que se abre ahora.`)
                           onValueChange={n => updateItem(idx, { unit_price: n })}
                           className="w-full border rounded px-2 py-1 text-sm" />
                         {precioBajo(it) && (
-                          <p className="text-[10px] text-amber-700 mt-0.5 leading-tight" title="La venta lleva lo que realmente se cobró (bono y ganancia). Para la factura, cambia el precio en la factura.">
+                          <p className="text-[10px] text-atencion-texto mt-0.5 leading-tight" title="La venta lleva lo que realmente se cobró (bono y ganancia). Para la factura, cambia el precio en la factura.">
                             ⚠️ {precioBajo(it)!.pct}% bajo inventario (${money(precioBajo(it)!.ref)})
                           </p>
                         )}
                       </td>
                       <td className="px-3 py-2 text-right">${money(it.quantity * it.unit_price)}</td>
                       <td className="px-2 py-1 align-top">
-                        <button onClick={() => removeItem(idx)} className="text-red-500 hover:text-red-700">✕</button>
+                        <button onClick={() => removeItem(idx)} className="text-problema-texto-claro hover:text-problema-texto">✕</button>
                       </td>
                     </tr>
                     )
@@ -822,7 +822,7 @@ Revísala en el detalle que se abre ahora.`)
           )}
 
           {country === 'VE' && veRate && items.length > 0 && (
-            <p className="text-[11px] text-neutral-400 -mt-1">
+            <p className="text-[11px] text-texto-apagado -mt-1">
               El precio es <b>lo que recibes al paralelo</b> (real, ya descontado el cambiario), congelado a la tasa de hoy. Editable por línea.
             </p>
           )}
@@ -831,27 +831,27 @@ Revísala en el detalle que se abre ahora.`)
           {/* Venta de ML: sus notas de MercadoLibre (las mismas de Mensajes, se guardan al instante y se
               imprimen en Despachos). LOCAL u otra: el campo de texto de siempre. */}
           {mlVenta && (
-            <div className="border-t border-neutral-100 pt-3">
+            <div className="border-t border-linea-suave pt-3">
               <NotasVenta key={`notas-${numeroActual}`} pack={numeroActual} onCambio={() => {}} onNotas={t => setNotes(t)} />
             </div>
           )}
-          <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 ${mlVenta ? '' : 'border-t border-neutral-100 pt-3'}`}>
+          <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 ${mlVenta ? '' : 'border-t border-linea-suave pt-3'}`}>
             {!mlVenta && (
               <input value={notes} onChange={e => setNotes(e.target.value)} placeholder="Notas (opcional)" aria-label="Notas"
                 className="flex-1 min-w-[12rem] border rounded px-3 py-1.5 text-sm" />
             )}
-            <label className="flex items-center gap-1.5 text-xs text-neutral-500">
+            <label className="flex items-center gap-1.5 text-xs text-texto-tenue">
               Desc.
               <NumberInput min={0} max={100} step="0.01" value={discount}
                 onValueChange={setDiscount}
                 className="w-14 border rounded px-1.5 py-1.5 text-sm text-center" />
               %
             </label>
-            <span className="text-xs text-neutral-500">Cant. <b className="text-sm text-neutral-900 num">{totalQty}</b></span>
+            <span className="text-xs text-texto-tenue">Cant. <b className="text-sm text-texto-fuerte num">{totalQty}</b></span>
             <span className="ml-auto text-right leading-tight">
-              <span className="text-xs text-neutral-500 mr-1.5">Total</span>
+              <span className="text-xs text-texto-tenue mr-1.5">Total</span>
               <span className="text-xl font-bold num">${money(total)}</span>
-              {discount > 0 && <span className="block text-[11px] text-neutral-400">Subtotal: ${money(subtotal)}</span>}
+              {discount > 0 && <span className="block text-[11px] text-texto-apagado">Subtotal: ${money(subtotal)}</span>}
             </span>
           </div>
 
@@ -861,8 +861,8 @@ Revísala en el detalle que se abre ahora.`)
         </div>
 
         {/* sticky footer */}
-        <div className="px-5 py-4 border-t flex flex-wrap justify-end gap-2 bg-neutral-50 shrink-0">
-          {faltaPago && <span className="mr-auto self-center text-xs text-amber-800">Revisa el pago y marca «✓ Pago correcto»</span>}
+        <div className="px-5 py-4 border-t flex flex-wrap justify-end gap-2 bg-suave shrink-0">
+          {faltaPago && <span className="mr-auto self-center text-xs text-atencion-texto-medio">Revisa el pago y marca «✓ Pago correcto»</span>}
           <button onClick={close} className="btn-secondary text-sm">{cadena ? 'Salir' : 'Cancelar'}</button>
           {editing ? (
             <button onClick={() => save('close')} disabled={busy || noCustomer || !!orderDup || !!orderNumErr || hasInsufficientStock || hasInvalidQty} className="btn-primary text-sm">

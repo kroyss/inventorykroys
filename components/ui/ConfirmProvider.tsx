@@ -38,19 +38,19 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       {children}
       {opts && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/40" onClick={() => close(false)} />
-          <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden">
+          <div className="absolute inset-0 bg-velo/40" onClick={() => close(false)} />
+          <div className="relative bg-tarjeta rounded-xl shadow-2xl w-full max-w-sm overflow-hidden">
             <div className="px-5 pt-5 pb-4">
-              <h3 className="font-semibold text-neutral-900 text-base">
+              <h3 className="font-semibold text-texto-fuerte text-base">
                 {opts.title ?? 'Confirmar'}
               </h3>
-              <p className="text-sm text-neutral-600 mt-2 leading-relaxed whitespace-pre-line">{opts.message}</p>
+              <p className="text-sm text-texto-suave mt-2 leading-relaxed whitespace-pre-line">{opts.message}</p>
             </div>
-            <div className="px-5 py-3 bg-neutral-50 border-t border-neutral-100 flex justify-end gap-2">
+            <div className="px-5 py-3 bg-suave border-t border-linea-suave flex justify-end gap-2">
               {opts.cancelText !== '' && (
                 <button
                   onClick={() => close(false)}
-                  className="px-4 py-2 text-sm rounded-lg border border-neutral-300 text-neutral-700 hover:bg-neutral-100"
+                  className="px-4 py-2 text-sm rounded-lg border border-linea-control text-texto-medio hover:bg-relleno"
                 >
                   {opts.cancelText ?? 'Cancelar'}
                 </button>
@@ -58,10 +58,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               <button
                 autoFocus
                 onClick={() => close(true)}
-                className={`px-4 py-2 text-sm rounded-lg font-medium text-white ${
+                className={`px-4 py-2 text-sm rounded-lg font-medium ${
                   opts.danger
-                    ? 'bg-red-600 hover:bg-red-700'
-                    : 'bg-neutral-900 hover:bg-neutral-700'
+                    ? 'bg-problema-solido text-sobre-color hover:bg-problema-solido-fuerte'
+                    : 'bg-principal text-sobre-principal hover:bg-principal-hover'
                 }`}
               >
                 {opts.confirmText ?? 'Confirmar'}

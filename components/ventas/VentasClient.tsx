@@ -178,7 +178,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
     ? <span className="ml-1 text-[9px]">{sortDir === 'asc' ? '▲' : '▼'}</span> : null
   const th = (key: SortKey, label: string, align: 'left' | 'right' | 'center' = 'left', title?: string) => (
     <th onClick={() => toggleSort(key)} title={title}
-      className={`px-3 py-2 cursor-pointer select-none hover:text-neutral-800 ${
+      className={`px-3 py-2 cursor-pointer select-none hover:text-texto ${
         align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'
       }`}>
       {label}{sortArrow(key)}
@@ -429,7 +429,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
   return (
     <div>
       {/* 18-11 (el dueño): ⓘ en cada sección. */}
-      <EncabezadoInfo info={<><li><b className="font-medium text-neutral-800">Por confirmar</b>: las ventas de MercadoLibre que faltan registrar. Verifica el pago y toca «Registrar venta»: se descuenta del inventario.</li><li><b className="font-medium text-neutral-800">Traer pagos y ventas</b>: trae al instante las ventas nuevas de MercadoLibre (y, con Pagos ME, los pagos y guías de MercadoEnvíos en 1 a 3 min). También llegan solas cada hora.</li><li><b className="font-medium text-neutral-800">Comprobar con el banco</b> (con Pagos ME): subes el estado de cuenta y dice qué pagos llegaron de verdad. <b className="font-medium text-neutral-800">Ir a Despachos</b> salta a imprimir las guías.</li><li>Estados: <b className="font-medium text-neutral-800">Borrador</b> (falta registrar) · <b className="font-medium text-neutral-800">Por despachar</b> (registrada, falta la guía) · <b className="font-medium text-neutral-800">Despachada</b> · <b className="font-medium text-neutral-800">Local</b> (venta en tienda entregada).</li><li><b className="font-medium text-neutral-800">Nueva venta</b>: para una venta local (LOCAL-…) o una de MercadoLibre que no llegó sola.</li></>} title="Ventas" subtitle="Órdenes de MercadoLibre y ventas locales" actions={
+      <EncabezadoInfo info={<><li><b className="font-medium text-texto">Por confirmar</b>: las ventas de MercadoLibre que faltan registrar. Verifica el pago y toca «Registrar venta»: se descuenta del inventario.</li><li><b className="font-medium text-texto">Traer pagos y ventas</b>: trae al instante las ventas nuevas de MercadoLibre (y, con Pagos ME, los pagos y guías de MercadoEnvíos en 1 a 3 min). También llegan solas cada hora.</li><li><b className="font-medium text-texto">Comprobar con el banco</b> (con Pagos ME): subes el estado de cuenta y dice qué pagos llegaron de verdad. <b className="font-medium text-texto">Ir a Despachos</b> salta a imprimir las guías.</li><li>Estados: <b className="font-medium text-texto">Borrador</b> (falta registrar) · <b className="font-medium text-texto">Por despachar</b> (registrada, falta la guía) · <b className="font-medium text-texto">Despachada</b> · <b className="font-medium text-texto">Local</b> (venta en tienda entregada).</li><li><b className="font-medium text-texto">Nueva venta</b>: para una venta local (LOCAL-…) o una de MercadoLibre que no llegó sola.</li></>} title="Ventas" subtitle="Órdenes de MercadoLibre y ventas locales" actions={
         <>
           {/* Con ML conectado lo normal es confirmar las ventas que ya llegaron; "Nueva venta" queda para lo suelto (LOCAL…). */}
           {porConfirmar && (
@@ -445,7 +445,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
         </>
       } />
       {error && (
-        <div className="mb-3 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded">{error}</div>
+        <div className="mb-3 bg-problema-fondo border border-problema-linea text-problema-texto px-4 py-2 rounded">{error}</div>
       )}
 
       {/* Toolbar */}
@@ -455,11 +455,11 @@ export default function VentasClient({ products: initialProducts, userRole, coun
           {porConfirmar && (
             <button onClick={() => setVistaPC(true)} title="Ventas de MercadoLibre que todavía no están registradas"
               className={vistaPC || !pendientesPC ? chipCls(vistaPC)
-                : 'px-3 py-1 text-xs font-medium rounded-full border transition-colors whitespace-nowrap bg-amber-50 text-amber-900 border-amber-300 hover:border-amber-500'}>
-              Por confirmar <span className={vistaPC ? 'text-white/60' : pendientesPC ? 'text-amber-600' : 'text-neutral-400'}>{pc.datos ? pendientesPC : '·'}</span>
+                : 'px-3 py-1 text-xs font-medium rounded-full border transition-colors whitespace-nowrap bg-atencion-fondo text-atencion-texto-fuerte border-atencion-linea-media hover:border-atencion-vivo'}>
+              Por confirmar <span className={vistaPC ? 'text-sobre-principal/60' : pendientesPC ? 'text-atencion-texto-suave' : 'text-texto-apagado'}>{pc.datos ? pendientesPC : '·'}</span>
             </button>
           )}
-          {porConfirmar && <span className="mx-0.5 w-px self-stretch bg-neutral-200" aria-hidden="true" />}
+          {porConfirmar && <span className="mx-0.5 w-px self-stretch bg-relleno-fuerte" aria-hidden="true" />}
           {(['all','BORRADOR','PAGO_VERIFICADO','PROCESADA','DESCARGADA','DESCARGADA_LOCAL'] as Filter[])
             // 17-11 (el dueño): «Verificado» casi siempre está en 0 (Registrar venta verifica y procesa de una): sale solo
             // si hay alguna ahí (camino manual «Verificar pago» → «Procesar») o si es el filtro elegido.
@@ -470,7 +470,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
             return (
               <button key={f} onClick={() => { setVistaPC(false); setFilter(f) }}
                 className={chipCls(active)}>
-                {CHIP_LABELS[f]} <span className={active ? 'text-white/60' : 'text-neutral-400'}>{count}</span>
+                {CHIP_LABELS[f]} <span className={active ? 'text-sobre-principal/60' : 'text-texto-apagado'}>{count}</span>
               </button>
             )
           })}
@@ -485,26 +485,26 @@ export default function VentasClient({ products: initialProducts, userRole, coun
               value={searchInput}
               onChange={e => setSearchInput(e.target.value)}
               placeholder="Buscar…"
-              className="border border-neutral-300 rounded-lg px-3 py-2 text-sm flex-1 min-w-0 sm:flex-none sm:w-44 focus:outline-none focus:ring-2 focus:ring-neutral-800"
+              className="border border-linea-control rounded-lg px-3 py-2 text-sm flex-1 min-w-0 sm:flex-none sm:w-44 focus:outline-none focus:ring-2 focus:ring-foco"
             />
             <div className="flex items-center gap-1">
               <DateField value={dateFrom}
                 max={dateTo || undefined}
                 onChange={(v: string) => setDateFrom(v)}
                 title="Desde"
-                className="border border-neutral-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                className="border border-linea-control rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco"
               />
-              <span className="text-neutral-400 text-xs">–</span>
+              <span className="text-texto-apagado text-xs">–</span>
               <DateField value={dateTo}
                 min={dateFrom || undefined}
                 onChange={(v: string) => setDateTo(v)}
                 title="Hasta"
-                className="border border-neutral-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800"
+                className="border border-linea-control rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco"
               />
               {(dateFrom || dateTo) && (
                 <button onClick={() => { setDateFrom(''); setDateTo('') }}
                   title="Limpiar fechas"
-                  className="px-2 py-2 text-neutral-400 hover:text-neutral-700 text-sm">
+                  className="px-2 py-2 text-texto-apagado hover:text-texto-medio text-sm">
                   ✕
                 </button>
               )}
@@ -512,7 +512,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
             {/* Presupuestos (09-11): se usa poco → ícono de hoja junto a las fechas, no un botón grande arriba. */}
             {presupuestos && (
               <a href="/ventas/presupuestos" title="Presupuestos: cotizaciones para clientes, imprimibles con tu logo" aria-label="Presupuestos"
-                className="relative grid place-items-center h-[38px] w-[38px] rounded-lg border border-neutral-300 bg-white text-neutral-500 hover:text-neutral-900 hover:border-neutral-500 transition-colors">
+                className="relative grid place-items-center h-[38px] w-[38px] rounded-lg border border-linea-control bg-tarjeta text-texto-tenue hover:text-texto-fuerte hover:border-linea-intensa transition-colors">
                 <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" />
                 </svg>
@@ -526,8 +526,8 @@ export default function VentasClient({ products: initialProducts, userRole, coun
               title="Emergencia: habilita seleccionar ventas ya descargadas para volver a bajar su Excel"
               className={`px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap border transition-colors ${
                 redownloadMode
-                  ? 'bg-amber-500 border-amber-500 text-white'
-                  : 'bg-white border-neutral-300 text-neutral-600 hover:border-neutral-400'
+                  ? 'bg-atencion-vivo border-atencion-vivo text-sobre-color'
+                  : 'bg-tarjeta border-linea-control text-texto-suave hover:border-linea-fuerte'
               }`}>
               ↺ RE
             </button>}
@@ -537,7 +537,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
             {borradorCount > 0 && filter !== 'BORRADOR' && (
               <button onClick={() => setFilter('BORRADOR')}
                 title="Hay ventas en borrador pendientes"
-                className="px-3 py-2 bg-amber-500 text-white rounded-lg text-sm font-medium hover:bg-amber-600 whitespace-nowrap">
+                className="px-3 py-2 bg-atencion-vivo text-sobre-color rounded-lg text-sm font-medium hover:bg-atencion-solido whitespace-nowrap">
                 ⚠ Borradores ({borradorCount})
               </button>
             )}
@@ -548,7 +548,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
             ) : canRedownloadRange ? (
               <button onClick={redownloadRange}
                 title="Bajar el Excel de todas las ventas DESCARGADA del rango de fechas"
-                className="px-3 py-2 bg-amber-500 text-white rounded-lg text-sm font-medium hover:bg-amber-600 whitespace-nowrap">
+                className="px-3 py-2 bg-atencion-vivo text-sobre-color rounded-lg text-sm font-medium hover:bg-atencion-solido whitespace-nowrap">
                 ↺ Re-descargar fechas ({counts.DESCARGADA})
               </button>
             ) : !redownloadMode && processableTotal > 0 && (
@@ -578,11 +578,11 @@ export default function VentasClient({ products: initialProducts, userRole, coun
       )}
 
       {/* Tabla (desktop) / tarjetas (mobile) */}
-      {!vistaPC && <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
+      {!vistaPC && <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-neutral-50 text-xs text-neutral-500">
-              <tr className="border-b border-neutral-100">
+            <thead className="bg-suave text-xs text-texto-tenue">
+              <tr className="border-b border-linea-suave">
                 <th className="w-8 px-3 py-2" />
                 {th('order_number', 'Orden')}
                 {th('customer', 'Cliente')}
@@ -595,40 +595,40 @@ export default function VentasClient({ products: initialProducts, userRole, coun
             </thead>
             <tbody>
               {loading && (
-                <tr><td colSpan={8} className="px-3 py-8 text-center text-neutral-400">Cargando…</td></tr>
+                <tr><td colSpan={8} className="px-3 py-8 text-center text-texto-apagado">Cargando…</td></tr>
               )}
               {!loading && sales.length === 0 && (
-                <tr><td colSpan={8} className="px-3 py-8 text-center text-neutral-400">Sin ventas</td></tr>
+                <tr><td colSpan={8} className="px-3 py-8 text-center text-texto-apagado">Sin ventas</td></tr>
               )}
               {!loading && sales.map((s, idx) => {
                 const date = s.created_at ? new Date(s.created_at).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : ''
                 return (
                   <tr key={s.id} onClick={() => setSelected(s)}
-                    className={`border-b border-neutral-50 hover:bg-neutral-50 cursor-pointer ${idx % 2 ? 'bg-neutral-50/40' : ''} ${selected?.id === s.id ? 'bg-lime-50/70' : ''}`}>
+                    className={`border-b border-linea-tenue hover:bg-suave cursor-pointer ${idx % 2 ? 'bg-suave/40' : ''} ${selected?.id === s.id ? 'bg-marca-fondo/70' : ''}`}>
                     <td className="px-3 py-2 text-center" onClick={e => e.stopPropagation()}>
                       {excelVisible && (s.status === 'PROCESADA' || (redownloadMode && s.status === 'DESCARGADA')) && (
                         <input type="checkbox" checked={selection.has(s.id)} onChange={() => toggleSelection(s.id)} />
                       )}
                     </td>
-                    <td className="px-3 py-2 font-mono text-xs font-bold text-neutral-900 whitespace-nowrap">{s.ml_order_number}</td>
-                    <td className="px-3 py-2 text-neutral-700 max-w-[12rem] truncate">{s.customer_name || '—'}</td>
-                    <td className="px-3 py-1.5 text-xs text-neutral-500 max-w-[18rem] truncate cursor-help"
+                    <td className="px-3 py-2 font-mono text-xs font-bold text-texto-fuerte whitespace-nowrap">{s.ml_order_number}</td>
+                    <td className="px-3 py-2 text-texto-medio max-w-[12rem] truncate">{s.customer_name || '—'}</td>
+                    <td className="px-3 py-1.5 text-xs text-texto-tenue max-w-[18rem] truncate cursor-help"
                       title={itemsTooltip(s.items, s.notes)}>
                       {s.items[0] && <FotoProducto id={s.items[0].product_id} nombre={s.items[0].product_name} tam="xs" className="mr-1.5 inline-block align-middle" />}
                       {s.items.map((i, k) => (
                         <span key={i.id}>
-                          {k > 0 && <span className="text-neutral-300"> · </span>}
-                          {i.product_name} <span className="text-neutral-400">x{i.quantity}</span>
+                          {k > 0 && <span className="text-texto-minimo"> · </span>}
+                          {i.product_name} <span className="text-texto-apagado">x{i.quantity}</span>
                         </span>
                       ))}
-                      {s.notes && <span className="text-neutral-500 italic"> · {s.notes}</span>}
+                      {s.notes && <span className="text-texto-tenue italic"> · {s.notes}</span>}
                     </td>
-                    <td className="px-3 py-2 text-right text-neutral-600 whitespace-nowrap">
+                    <td className="px-3 py-2 text-right text-texto-suave whitespace-nowrap">
                       {s.items.reduce((a, i) => a + i.quantity, 0)}
-                      <span className="text-neutral-300 text-xs"> / {s.items.length}</span>
+                      <span className="text-texto-minimo text-xs"> / {s.items.length}</span>
                     </td>
-                    <td className="px-3 py-2 text-right font-bold text-neutral-900 whitespace-nowrap">${money(s.total_amount)}</td>
-                    <td className="px-3 py-2 text-right text-neutral-400 text-xs whitespace-nowrap">{date}</td>
+                    <td className="px-3 py-2 text-right font-bold text-texto-fuerte whitespace-nowrap">${money(s.total_amount)}</td>
+                    <td className="px-3 py-2 text-right text-texto-apagado text-xs whitespace-nowrap">{date}</td>
                     <td className="px-3 py-2 text-center">
                       <StatusBadge status={s.status} label={STATUS_LABELS[s.status]} />
                     </td>
@@ -640,12 +640,12 @@ export default function VentasClient({ products: initialProducts, userRole, coun
         </div>
 
         {/* Tarjetas (mobile) — misma data que la tabla, en formato apto para teléfono */}
-        <div className="md:hidden divide-y divide-neutral-100">
+        <div className="md:hidden divide-y divide-linea-suave">
           {loading && (
-            <div className="px-4 py-8 text-center text-neutral-400 text-sm">Cargando…</div>
+            <div className="px-4 py-8 text-center text-texto-apagado text-sm">Cargando…</div>
           )}
           {!loading && sales.length === 0 && (
-            <div className="px-4 py-8 text-center text-neutral-400 text-sm">Sin ventas</div>
+            <div className="px-4 py-8 text-center text-texto-apagado text-sm">Sin ventas</div>
           )}
           {!loading && sales.map(s => {
             const date = s.created_at ? new Date(s.created_at).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: '2-digit' }) : ''
@@ -654,7 +654,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
             const selectable = excelVisible && (s.status === 'PROCESADA' || (redownloadMode && s.status === 'DESCARGADA'))
             return (
               <div key={s.id} onClick={() => setSelected(s)}
-                className={`px-4 py-3 active:bg-neutral-50 cursor-pointer ${selected?.id === s.id ? 'bg-lime-50/70' : ''}`}>
+                className={`px-4 py-3 active:bg-suave cursor-pointer ${selected?.id === s.id ? 'bg-marca-fondo/70' : ''}`}>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     {selectable && (
@@ -662,15 +662,15 @@ export default function VentasClient({ products: initialProducts, userRole, coun
                         onClick={e => e.stopPropagation()} onChange={() => toggleSelection(s.id)}
                         className="shrink-0" />
                     )}
-                    <span className="font-mono text-xs font-bold text-neutral-900 truncate">{s.ml_order_number}</span>
+                    <span className="font-mono text-xs font-bold text-texto-fuerte truncate">{s.ml_order_number}</span>
                   </div>
                   <span className="shrink-0"><StatusBadge status={s.status} label={STATUS_LABELS[s.status]} /></span>
                 </div>
-                <div className="mt-1 text-sm text-neutral-700 truncate">{s.customer_name || '—'}</div>
-                {prods && <div className="mt-0.5 text-xs text-neutral-500 truncate">{prods}</div>}
+                <div className="mt-1 text-sm text-texto-medio truncate">{s.customer_name || '—'}</div>
+                {prods && <div className="mt-0.5 text-xs text-texto-tenue truncate">{prods}</div>}
                 <div className="mt-1.5 flex items-center justify-between text-xs">
-                  <span className="font-bold text-neutral-900">${money(s.total_amount)}</span>
-                  <span className="text-neutral-400">{units} u · {date}</span>
+                  <span className="font-bold text-texto-fuerte">${money(s.total_amount)}</span>
+                  <span className="text-texto-apagado">{units} u · {date}</span>
                 </div>
               </div>
             )
@@ -683,15 +683,15 @@ export default function VentasClient({ products: initialProducts, userRole, coun
       {/* Slide-over detalle */}
       {selected && !soloCorregir && (
         <div className="fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/30" onClick={() => setSelected(null)} />
-          <div className="absolute right-0 top-0 h-full w-full max-w-lg bg-white shadow-2xl flex flex-col">
+          <div className="absolute inset-0 bg-velo/30" onClick={() => setSelected(null)} />
+          <div className="absolute right-0 top-0 h-full w-full max-w-lg bg-tarjeta shadow-2xl flex flex-col">
             <div className="p-4 border-b shrink-0">
               <div className="flex items-start justify-between">
                 <div>
-                  <div className="font-mono text-sm text-neutral-500">{selected.ml_order_number}</div>
+                  <div className="font-mono text-sm text-texto-tenue">{selected.ml_order_number}</div>
                   <div className="font-semibold mt-1">{selected.customer_name || 'Sin nombre'}</div>
                   {selected.apartado_hasta && (
-                    <a href="/despachos" className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
+                    <a href="/despachos" className="mt-1 inline-block rounded-full bg-atencion-fondo px-2 py-0.5 text-[11px] font-medium text-atencion-texto-medio ring-1 ring-atencion-linea hover:bg-atencion-fondo-fuerte"
                       title="Pasa a buscarlo: la mercancía está apartada. Se cierra en Despachos → Retiros (Entregado / No retiró)">
                       Apartada hasta el {selected.apartado_hasta} · Despachos → Retiros
                     </a>
@@ -699,57 +699,57 @@ export default function VentasClient({ products: initialProducts, userRole, coun
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={selected.status} label={STATUS_LABELS[selected.status]} />
-                  <button onClick={() => setSelected(null)} className="text-neutral-400 hover:text-neutral-700 text-xl leading-none">×</button>
+                  <button onClick={() => setSelected(null)} className="text-texto-apagado hover:text-texto-medio text-xl leading-none">×</button>
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <div className="text-neutral-500">Total</div>
+                  <div className="text-texto-tenue">Total</div>
                   <div className="font-semibold">${money(selected.total_amount)}</div>
                 </div>
                 {selected.discount_percent > 0 && (
                   <div>
-                    <div className="text-neutral-500">Descuento</div>
+                    <div className="text-texto-tenue">Descuento</div>
                     <div className="font-semibold">{selected.discount_percent}%</div>
                   </div>
                 )}
                 <div>
-                  <div className="text-neutral-500">Creada por</div>
+                  <div className="text-texto-tenue">Creada por</div>
                   <div className="font-medium">{selected.created_by ?? '—'}</div>
                 </div>
                 {selected.verified_by && (
                   <div>
-                    <div className="text-neutral-500">Verificada por</div>
+                    <div className="text-texto-tenue">Verificada por</div>
                     <div className="font-medium">{selected.verified_by}</div>
                   </div>
                 )}
               </div>
               {selected.notes && (
                 <div className="mt-3 text-xs">
-                  <div className="text-neutral-500">Notas</div>
-                  <div className="text-neutral-500 italic whitespace-pre-line">{selected.notes}</div>
+                  <div className="text-texto-tenue">Notas</div>
+                  <div className="text-texto-tenue italic whitespace-pre-line">{selected.notes}</div>
                 </div>
               )}
             </div>
 
             <div className="px-4 py-3 flex-1 overflow-y-auto">
               {facturas && (
-                <div className="mb-4 rounded-lg border border-neutral-200 px-3 py-2 text-sm">
+                <div className="mb-4 rounded-lg border border-linea px-3 py-2 text-sm">
                   {activeInvoice ? (
                     <>
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="font-semibold">🧾 Factura #{activeInvoice.invoice_number}</div>
-                          <div className="text-xs text-neutral-500 truncate">
+                          <div className="text-xs text-texto-tenue truncate">
                             {activeInvoice.customer_name} · Bs {bs(activeInvoice.total_bs)}
-                            {activeInvoice.retention_status === 'PENDIENTE' && <span className="text-amber-700"> · retención pendiente</span>}
+                            {activeInvoice.retention_status === 'PENDIENTE' && <span className="text-atencion-texto"> · retención pendiente</span>}
                           </div>
                           {/* Factura de varias ventas (mig 114): con cuáles va junta esta. */}
                           {(() => {
                             const juntas = [activeInvoice.sale_order_number, ...(activeInvoice.otras_ventas ?? []).map(v => v.ml_order_number)]
                               .filter((n): n is string => !!n && n !== selected.ml_order_number)
                             return juntas.length > 0 && (
-                              <div className="text-[11px] text-neutral-500">Junto con {juntas.length === 1 ? 'la venta' : `${juntas.length} ventas`}: <span className="font-mono">{juntas.join(', ')}</span></div>
+                              <div className="text-[11px] text-texto-tenue">Junto con {juntas.length === 1 ? 'la venta' : `${juntas.length} ventas`}: <span className="font-mono">{juntas.join(', ')}</span></div>
                             )
                           })()}
                         </div>
@@ -758,19 +758,19 @@ export default function VentasClient({ products: initialProducts, userRole, coun
                           <a href={`/facturas?id=${activeInvoice.id}`} className="btn-secondary text-xs">Ver</a>
                         </div>
                       </div>
-                      <div className="mt-2 pt-2 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[11px] text-neutral-500">¿Un dato mal, no salió o se dañó la hoja? No hagas otra venta:</span>
+                      <div className="mt-2 pt-2 border-t border-linea-suave flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] text-texto-tenue">¿Un dato mal, no salió o se dañó la hoja? No hagas otra venta:</span>
                         <button onClick={() => setSalioMal(activeInvoice)} className="btn-warning text-xs">¿Salió mal?</button>
                       </div>
                     </>
                   ) : (
                     <div className="flex items-center justify-between gap-2">
                       {invoiceDraftAt ? (
-                        <span className="text-xs text-amber-700">
+                        <span className="text-xs text-atencion-texto">
                           Factura a medio llenar · {new Date(invoiceDraftAt).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                         </span>
                       ) : (
-                        <span className="text-xs text-neutral-500">Sin factura</span>
+                        <span className="text-xs text-texto-tenue">Sin factura</span>
                       )}
                       <button onClick={() => setInvoicing(true)} className="btn-secondary text-xs">
                         {invoiceDraftAt ? 'Continuar factura' : 'Facturar'}
@@ -778,7 +778,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
                     </div>
                   )}
                   {saleInvoices.some(i => i.status === 'ANULADA') && (
-                    <div className="mt-1 text-[11px] text-neutral-400">
+                    <div className="mt-1 text-[11px] text-texto-apagado">
                       Anuladas: {saleInvoices.filter(i => i.status === 'ANULADA').map(i => `#${i.invoice_number}`).join(', ')}
                     </div>
                   )}
@@ -790,12 +790,12 @@ export default function VentasClient({ products: initialProducts, userRole, coun
               )}
               <NotaAjustes saleId={selected.id} version={ajustesVer} />
               {avisoAjuste && <div className="mb-3 rounded border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-800">{avisoAjuste}</div>}
-              <div className="text-xs text-neutral-500 mb-2">Productos ({selected.items.length})</div>
+              <div className="text-xs text-texto-tenue mb-2">Productos ({selected.items.length})</div>
               <div className="space-y-1">
                 {selected.items.map((i: SaleItem) => (
                   <div key={i.id} className="flex justify-between gap-2 text-sm">
                     <div className="flex min-w-0 items-center gap-2"><FotoProducto id={i.product_id} nombre={i.product_name} /><span className="min-w-0">
-                      <span className="text-neutral-400 mr-2">{i.product_code}</span>
+                      <span className="text-texto-apagado mr-2">{i.product_code}</span>
                       {i.product_name}
                     </span></div>
                     <div className="shrink-0 whitespace-nowrap">{i.quantity} × ${money(i.unit_price)}</div>
@@ -804,9 +804,9 @@ export default function VentasClient({ products: initialProducts, userRole, coun
               </div>
             </div>
 
-            <div className="p-4 border-t flex flex-wrap gap-2 shrink-0 bg-neutral-50">
+            <div className="p-4 border-t flex flex-wrap gap-2 shrink-0 bg-suave">
               {!canAdvance && ['BORRADOR','REABIERTA','PAGO_VERIFICADO'].includes(selected.status) && (
-                <div className="w-full text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1.5">
+                <div className="w-full text-[11px] text-atencion-texto bg-atencion-fondo border border-atencion-linea rounded px-2 py-1.5">
                   ⚠️ Falta {missingToAdvance.join(', ')}. Editá la venta para poder avanzarla.
                 </div>
               )}
@@ -839,7 +839,7 @@ export default function VentasClient({ products: initialProducts, userRole, coun
               {!['BORRADOR','REABIERTA'].includes(selected.status) && (
                 // Gris claro (22-10): es una vuelta atrás poco frecuente, no la acción principal; antes de reabrir, el aviso.
                 <button data-uso="ventas_reabrir" onClick={() => setAvisoReabrir(true)} disabled={busy}
-                  className="rounded-lg border border-neutral-200 bg-neutral-100 px-3 py-1.5 text-sm font-medium text-neutral-600 hover:border-neutral-300 hover:bg-neutral-200 disabled:opacity-50">Reabrir</button>
+                  className="rounded-lg border border-linea bg-relleno px-3 py-1.5 text-sm font-medium text-texto-suave hover:border-linea-control hover:bg-relleno-fuerte disabled:opacity-50">Reabrir</button>
               )}
               {selected.status === 'PAGO_VERIFICADO' && (
                 <button data-uso="ventas_procesar" onClick={() => doAction('PROCESADA')} disabled={busy || !canAdvance} className="btn-primary text-sm">Procesar</button>
@@ -916,10 +916,10 @@ export default function VentasClient({ products: initialProducts, userRole, coun
         }} />
       )}
       {movida && (
-        <div className="fixed bottom-4 left-1/2 z-[80] w-[min(92vw,32rem)] -translate-x-1/2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 shadow-lg">
+        <div className="fixed bottom-4 left-1/2 z-[80] w-[min(92vw,32rem)] -translate-x-1/2 rounded-xl border border-bien-linea bg-bien-fondo px-4 py-3 text-sm text-bien-texto-fuerte shadow-lg">
           <div className="flex items-start gap-3">
             <span className="flex-1">{movida}</span>
-            <button onClick={() => setMovida(null)} className="text-emerald-700 hover:text-emerald-900">×</button>
+            <button onClick={() => setMovida(null)} className="text-bien-texto hover:text-bien-texto-fuerte">×</button>
           </div>
         </div>
       )}

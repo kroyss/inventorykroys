@@ -34,7 +34,7 @@ const TONO_ESTADO: Record<string, Tono> = {
   INCONSISTENTE: 'problema', SIN_STOCK: 'problema',
 }
 const PUNTO: Record<Tono, string> = {
-  gris: 'bg-neutral-400', curso: 'bg-sky-500', atencion: 'bg-amber-500', ok: 'bg-emerald-500', problema: 'bg-red-500',
+  gris: 'bg-punto', curso: 'bg-info-vivo', atencion: 'bg-atencion-vivo', ok: 'bg-bien-vivo', problema: 'bg-problema-vivo',
 }
 // Nombre en español por defecto (cada pantalla puede pasar el suyo en `label`).
 export const STATUS_LABELS: Record<string, string> = {
@@ -51,12 +51,12 @@ export const STATUS_LABELS: Record<string, string> = {
 export const ESTADOS_VENTA_VE: Record<string, string> = { PROCESADA: 'Por despachar', DESCARGADA: 'Despachada' }
 /** @deprecated usar StatusBadge; se deja por compatibilidad. */
 export const STATUS_STYLES: Record<string, string> = Object.fromEntries(
-  Object.keys(TONO_ESTADO).map(k => [k, 'bg-white text-neutral-700 ring-1 ring-inset ring-neutral-200']))
+  Object.keys(TONO_ESTADO).map(k => [k, 'bg-tarjeta text-texto-medio ring-1 ring-inset ring-linea']))
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
   const tono = TONO_ESTADO[status] ?? 'gris'
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap bg-white text-neutral-700 ring-1 ring-inset ring-neutral-200">
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap bg-tarjeta text-texto-medio ring-1 ring-inset ring-linea">
       <span className={`w-1.5 h-1.5 rounded-full ${PUNTO[tono]}`} aria-hidden="true" />
       {label ?? STATUS_LABELS[status] ?? status}
     </span>
@@ -68,8 +68,8 @@ export function StatusBadge({ status, label }: { status: string; label?: string 
 // problema (rojo), atencion (ámbar), bueno (verde), apagado (gris).
 export type KpiTone = 'neutro' | 'problema' | 'atencion' | 'bueno' | 'apagado'
 const TONO_KPI: Record<KpiTone, string> = {
-  neutro: 'text-neutral-900', problema: 'text-red-600', atencion: 'text-amber-600',
-  bueno: 'text-emerald-600', apagado: 'text-neutral-400',
+  neutro: 'text-texto-fuerte', problema: 'text-problema-texto-suave', atencion: 'text-atencion-texto-suave',
+  bueno: 'text-bien-texto-suave', apagado: 'text-texto-apagado',
 }
 export function KPICard({ label, value, sub, accent, tone, href, compact, active, onClick }: {
   label: string; value: string | number; sub?: ReactNode
@@ -79,20 +79,20 @@ export function KPICard({ label, value, sub, accent, tone, href, compact, active
 }) {
   const padding = compact ? 'px-3 py-2.5' : 'px-4 py-3.5'
   const valueSize = compact ? 'text-xl' : 'text-2xl'
-  const color = tone ? TONO_KPI[tone] : (accent ?? 'text-neutral-900')
+  const color = tone ? TONO_KPI[tone] : (accent ?? 'text-texto-fuerte')
   const inner = (
     <>
-      <div className="text-xs font-medium text-neutral-500 mb-1 flex items-center justify-between gap-2">
+      <div className="text-xs font-medium text-texto-tenue mb-1 flex items-center justify-between gap-2">
         {label}
-        {(href || onClick) && <span className="text-neutral-300 group-hover:text-neutral-500 transition-colors">→</span>}
+        {(href || onClick) && <span className="text-texto-minimo group-hover:text-texto-tenue transition-colors">→</span>}
       </div>
       <div className={`${valueSize} font-semibold tracking-tight num ${color}`}>{value}</div>
-      {sub && <div className="text-xs text-neutral-500 mt-1">{sub}</div>}
+      {sub && <div className="text-xs text-texto-tenue mt-1">{sub}</div>}
     </>
   )
-  const base = `group bg-white rounded-xl border ${padding} shadow-sm text-left ${
-    active ? 'border-neutral-900 ring-1 ring-neutral-900' : 'border-neutral-200'}`
-  const hover = 'hover:border-neutral-400 hover:shadow transition-all'
+  const base = `group bg-tarjeta rounded-xl border ${padding} shadow-sm text-left ${
+    active ? 'border-principal ring-1 ring-principal' : 'border-linea'}`
+  const hover = 'hover:border-linea-fuerte hover:shadow transition-all'
   if (href) return <Link href={href} className={`${base} ${hover} block`}>{inner}</Link>
   if (onClick) return <button type="button" onClick={onClick} className={`${base} ${hover} block w-full`}>{inner}</button>
   return <div className={base}>{inner}</div>
@@ -107,8 +107,8 @@ export function PageHeader({ title, subtitle, actions }: {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">{title}</h1>
-        {subtitle && <p className="text-sm text-neutral-500 mt-0.5">{subtitle}</p>}
+        <h1 className="text-2xl font-semibold tracking-tight text-texto-fuerte">{title}</h1>
+        {subtitle && <p className="text-sm text-texto-tenue mt-0.5">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -123,19 +123,19 @@ export function Tabs<T extends string>({ items, value, onChange, className = '' 
   items: TabItem<T>[]; value: T; onChange: (v: T) => void; className?: string
 }) {
   return (
-    <div className={`flex items-end sm:gap-1 border-b border-neutral-200 overflow-x-auto overflow-y-hidden [scrollbar-width:none] ${className}`} role="tablist">
+    <div className={`flex items-end sm:gap-1 border-b border-linea overflow-x-auto overflow-y-hidden [scrollbar-width:none] ${className}`} role="tablist">
       {items.map((t, i) => {
         const on = t.value === value
         const sep = i > 0 && t.group && t.group !== items[i - 1].group
         return (
           <div key={t.value} className="flex items-end">
-            {sep && <span className="self-center h-5 w-px bg-neutral-200 mx-2" aria-hidden="true" />}
+            {sep && <span className="self-center h-5 w-px bg-relleno-fuerte mx-2" aria-hidden="true" />}
             <button type="button" role="tab" aria-selected={on} onClick={() => onChange(t.value)}
               className={`relative px-2 sm:px-3 pb-2.5 pt-1.5 text-sm whitespace-nowrap transition-colors ${
-                on ? 'font-semibold text-neutral-900' : 'font-medium text-neutral-500 hover:text-neutral-800'}`}>
+                on ? 'font-semibold text-texto-fuerte' : 'font-medium text-texto-tenue hover:text-texto'}`}>
               {t.label}
               {t.count !== undefined && (
-                <span className={`ml-1 sm:ml-1.5 text-xs px-1.5 py-0.5 rounded-full num ${on ? 'bg-neutral-900 text-white' : 'bg-neutral-100 text-neutral-500'}`}>
+                <span className={`ml-1 sm:ml-1.5 text-xs px-1.5 py-0.5 rounded-full num ${on ? 'bg-principal text-sobre-principal' : 'bg-relleno text-texto-tenue'}`}>
                   {t.count}
                 </span>
               )}
@@ -158,7 +158,7 @@ export function RowMenu({ items }: {
   return (
     <div className="relative inline-block" onClick={e => e.stopPropagation()}>
       <button type="button" onClick={() => setOpen(o => !o)} aria-label="Acciones" aria-haspopup="menu"
-        className="w-8 h-8 inline-flex items-center justify-center rounded-md text-neutral-400 hover:text-neutral-800 hover:bg-neutral-100">
+        className="w-8 h-8 inline-flex items-center justify-center rounded-md text-texto-apagado hover:text-texto hover:bg-relleno">
         <svg viewBox="0 0 24 24" className="w-4 h-4" fill="currentColor" aria-hidden="true">
           <circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" />
         </svg>
@@ -166,12 +166,12 @@ export function RowMenu({ items }: {
       {open && (
         <>
           <div className="fixed inset-0 z-20" onClick={() => setOpen(false)} />
-          <div role="menu" className="absolute right-0 top-full mt-1 z-30 min-w-[10rem] bg-white border border-neutral-200 rounded-lg shadow-lg p-1">
+          <div role="menu" className="absolute right-0 top-full mt-1 z-30 min-w-[10rem] bg-tarjeta border border-linea rounded-lg shadow-lg p-1">
             {visibles.map(i => (
               <button key={i.label} type="button" role="menuitem"
                 onClick={() => { setOpen(false); i.onClick() }}
                 className={`block w-full text-left px-3 py-1.5 text-sm rounded-md ${
-                  i.danger ? 'text-red-600 hover:bg-red-50' : 'text-neutral-700 hover:bg-neutral-100'}`}>
+                  i.danger ? 'text-problema-texto-suave hover:bg-problema-fondo' : 'text-texto-medio hover:bg-relleno'}`}>
                 {i.label}
               </button>
             ))}
@@ -186,7 +186,7 @@ export function RowMenu({ items }: {
 export function EmptyState({ message, cta }: { message: string; cta?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center py-12 text-center">
-      <div className="text-neutral-400 text-sm">{message}</div>
+      <div className="text-texto-apagado text-sm">{message}</div>
       {cta && <div className="mt-3">{cta}</div>}
     </div>
   )
@@ -195,9 +195,9 @@ export function EmptyState({ message, cta }: { message: string; cta?: ReactNode 
 // ── Carga (en vez de "Cargando…" suelto) ────────────────────────────────────
 export function Cargando({ filas = 6 }: { filas?: number }) {
   return (
-    <div className="bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-3 animate-pulse" aria-label="Cargando">
-      <div className="h-4 w-40 bg-neutral-200 rounded" />
-      {Array.from({ length: filas }, (_, i) => <div key={i} className="h-3 bg-neutral-100 rounded" />)}
+    <div className="bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-3 animate-pulse" aria-label="Cargando">
+      <div className="h-4 w-40 bg-relleno-fuerte rounded" />
+      {Array.from({ length: filas }, (_, i) => <div key={i} className="h-3 bg-relleno rounded" />)}
     </div>
   )
 }
@@ -205,7 +205,7 @@ export function Cargando({ filas = 6 }: { filas?: number }) {
 // ── Filtros (chips) ─────────────────────────────────────────────────────────
 export const chipCls = (on: boolean) =>
   `px-3 py-1 text-xs font-medium rounded-full border transition-colors whitespace-nowrap ${
-    on ? 'bg-neutral-900 text-white border-neutral-900' : 'bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400'}`
+    on ? 'bg-principal text-sobre-principal border-principal' : 'bg-tarjeta text-texto-suave border-linea hover:border-linea-fuerte'}`
 
 export function FilterPills<T extends string>({ options, value, onChange }: {
   options: { value: T; label: string; count?: number }[]
@@ -217,7 +217,7 @@ export function FilterPills<T extends string>({ options, value, onChange }: {
       {options.map(o => (
         <button key={o.value} onClick={() => onChange(o.value)} className={chipCls(value === o.value)}>
           {o.label}
-          {o.count !== undefined && <span className={`ml-1 num ${value === o.value ? 'text-white/60' : 'text-neutral-400'}`}>{o.count}</span>}
+          {o.count !== undefined && <span className={`ml-1 num ${value === o.value ? 'text-sobre-principal/60' : 'text-texto-apagado'}`}>{o.count}</span>}
         </button>
       ))}
     </div>
@@ -242,18 +242,18 @@ export function Stepper({ steps, current, terminal }: {
           <div key={s.key} className="flex items-center shrink-0">
             <div className="flex flex-col items-center">
               <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                done ? 'bg-emerald-500 text-white'
-                  : active ? 'bg-neutral-900 text-white ring-2 ring-lime-300'
-                  : 'bg-neutral-200 text-neutral-400'
+                done ? 'bg-bien-vivo text-sobre-color'
+                  : active ? 'bg-principal text-sobre-principal ring-2 ring-marca-linea-media'
+                  : 'bg-relleno-fuerte text-texto-apagado'
               }`}>
                 {done ? '✓' : i + 1}
               </div>
-              <span className={`text-[10px] mt-1 whitespace-nowrap ${active ? 'font-semibold text-neutral-900' : 'text-neutral-400'}`}>
+              <span className={`text-[10px] mt-1 whitespace-nowrap ${active ? 'font-semibold text-texto-fuerte' : 'text-texto-apagado'}`}>
                 {s.label}
               </span>
             </div>
             {i < steps.length - 1 && (
-              <div className={`h-0.5 w-6 mx-0.5 mb-4 ${done ? 'bg-emerald-500' : 'bg-neutral-200'}`} />
+              <div className={`h-0.5 w-6 mx-0.5 mb-4 ${done ? 'bg-bien-vivo' : 'bg-relleno-fuerte'}`} />
             )}
           </div>
         )
@@ -303,7 +303,7 @@ export function DateRangeBar({ preset, from, to, onPreset, onFrom, onTo, onApply
     { value: 'custom', label: 'Personalizado' },
   ]
   return (
-    <div className="bg-white rounded-xl border border-neutral-200 shadow-sm p-3 flex flex-wrap gap-3 items-end">
+    <div className="bg-tarjeta rounded-xl border border-linea shadow-sm p-3 flex flex-wrap gap-3 items-end">
       <div className="flex gap-1 flex-wrap">
         {presets.map(p => (
           <button key={p.value} onClick={() => onPreset(p.value)}
@@ -315,12 +315,12 @@ export function DateRangeBar({ preset, from, to, onPreset, onFrom, onTo, onApply
       {preset === 'custom' && (
         <>
           <div>
-            <label className="text-xs text-neutral-500 block">Desde</label>
+            <label className="text-xs text-texto-tenue block">Desde</label>
             <DateField value={from} onChange={(v: string) => onFrom(v)}
               className="mt-1 border rounded px-2 py-1 text-sm" />
           </div>
           <div>
-            <label className="text-xs text-neutral-500 block">Hasta</label>
+            <label className="text-xs text-texto-tenue block">Hasta</label>
             <DateField value={to} onChange={(v: string) => onTo(v)}
               className="mt-1 border rounded px-2 py-1 text-sm" />
           </div>
@@ -342,16 +342,16 @@ export function Pagination({ total, page, pageSize, onChange }: {
   const to    = Math.min(page * pageSize, total)
   if (total === 0) return null
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-t border-neutral-100 text-xs bg-neutral-50">
-      <span className="text-neutral-500">{from}–{to} de {total}</span>
+    <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-t border-linea-suave text-xs bg-suave">
+      <span className="text-texto-tenue">{from}–{to} de {total}</span>
       <div className="flex items-center gap-1">
         <button disabled={page <= 1} onClick={() => onChange(page - 1)}
-          className="px-3 py-1 rounded border border-neutral-200 bg-white text-neutral-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-100">
+          className="px-3 py-1 rounded border border-linea bg-tarjeta text-texto-medio disabled:opacity-40 disabled:cursor-not-allowed hover:bg-relleno">
           ← Anterior
         </button>
-        <span className="px-2 text-neutral-500">Página {page} de {pages}</span>
+        <span className="px-2 text-texto-tenue">Página {page} de {pages}</span>
         <button disabled={page >= pages} onClick={() => onChange(page + 1)}
-          className="px-3 py-1 rounded border border-neutral-200 bg-white text-neutral-700 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-neutral-100">
+          className="px-3 py-1 rounded border border-linea bg-tarjeta text-texto-medio disabled:opacity-40 disabled:cursor-not-allowed hover:bg-relleno">
           Siguiente →
         </button>
       </div>
@@ -417,26 +417,26 @@ export function DataTable<T extends Record<string, unknown>>({
   }
 
   return (
-    <div className="bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden">
+    <div className="bg-tarjeta rounded-xl border border-linea shadow-sm overflow-hidden">
       {exportName && (
-        <div className="flex justify-between items-center px-3 py-2 border-b border-neutral-100">
-          <span className="text-xs text-neutral-400">
+        <div className="flex justify-between items-center px-3 py-2 border-b border-linea-suave">
+          <span className="text-xs text-texto-apagado">
             Mostrando {shown.length} de {sorted.length}
           </span>
           <button onClick={doExport} disabled={sorted.length === 0}
-            className="text-xs px-3 py-1 border border-neutral-200 rounded-lg text-neutral-600 hover:bg-neutral-50 disabled:opacity-40">
+            className="text-xs px-3 py-1 border border-linea rounded-lg text-texto-suave hover:bg-suave disabled:opacity-40">
             ↓ Exportar Excel
           </button>
         </div>
       )}
       <div className="overflow-auto max-h-[70vh]">
         <table className="w-full text-sm">
-          <thead className="bg-neutral-50 text-xs font-medium text-neutral-500 sticky top-0 z-10 shadow-[0_1px_0_rgba(0,0,0,0.06)]">
+          <thead className="bg-suave text-xs font-medium text-texto-tenue sticky top-0 z-10 shadow-[0_1px_0_rgba(0,0,0,0.06)]">
             <tr>
               {columns.map(c => (
                 <th key={c.key}
                   onClick={() => toggleSort(c.key)}
-                  className={`px-3 py-2 whitespace-nowrap ${c.align === 'right' ? 'text-right' : c.align === 'center' ? 'text-center' : 'text-left'} ${c.sortValue ? 'cursor-pointer select-none hover:text-neutral-800' : ''}`}>
+                  className={`px-3 py-2 whitespace-nowrap ${c.align === 'right' ? 'text-right' : c.align === 'center' ? 'text-center' : 'text-left'} ${c.sortValue ? 'cursor-pointer select-none hover:text-texto' : ''}`}>
                   {c.label}
                   {sortKey === c.key && <span className="ml-1">{sortDir === 'asc' ? '▲' : '▼'}</span>}
                 </th>
@@ -445,10 +445,10 @@ export function DataTable<T extends Record<string, unknown>>({
           </thead>
           <tbody>
             {shown.length === 0 && (
-              <tr><td colSpan={columns.length} className="px-3 py-8 text-center text-neutral-400">{emptyText}</td></tr>
+              <tr><td colSpan={columns.length} className="px-3 py-8 text-center text-texto-apagado">{emptyText}</td></tr>
             )}
             {shown.map((row, i) => (
-              <tr key={i} className={`border-t border-neutral-50 hover:bg-neutral-50 ${i % 2 ? 'bg-neutral-50/40' : ''}`}>
+              <tr key={i} className={`border-t border-linea-tenue hover:bg-suave ${i % 2 ? 'bg-suave/40' : ''}`}>
                 {columns.map(c => (
                   <td key={c.key} className={`px-3 py-2 ${c.align === 'right' ? 'text-right whitespace-nowrap' : c.align === 'center' ? 'text-center whitespace-nowrap' : 'text-left'}`}>
                     {c.render ? c.render(row) : String(row[c.key] ?? '')}
@@ -459,7 +459,7 @@ export function DataTable<T extends Record<string, unknown>>({
           </tbody>
           {hasTotals && shown.length > 0 && (
             <tfoot>
-              <tr className="border-t-2 border-neutral-200 bg-neutral-50 font-semibold">
+              <tr className="border-t-2 border-linea bg-suave font-semibold">
                 {columns.map(c => (
                   <td key={c.key} className={`px-3 py-2 ${c.align === 'right' ? 'text-right' : c.align === 'center' ? 'text-center' : 'text-left'}`}>
                     {c.total ? c.total(sorted) : c.key === columns[0].key ? 'Total' : ''}
@@ -471,7 +471,7 @@ export function DataTable<T extends Record<string, unknown>>({
         </table>
       </div>
       {hasMore && (
-        <div className="px-3 py-2 border-t border-neutral-100 text-center">
+        <div className="px-3 py-2 border-t border-linea-suave text-center">
           <button onClick={() => setVisible(v => v + pageSize)}
             className="btn-secondary text-xs px-3 py-1">
             Cargar {pageSize} más ({sorted.length - visible} restantes)

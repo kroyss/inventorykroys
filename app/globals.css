@@ -12,6 +12,108 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* ── Colores con nombre (02-01-2027) ───────────────────────────────────────
+   Cada color se llama por su FUNCIÓN, no por su tono: bg-tarjeta, border-linea, text-texto-tenue, bg-problema-fondo…
+   El comentario de cada línea es el color de Tailwind del que salió (mismo valor exacto).
+   Ventas y components/ui ya los usan; el resto pasa por fases. Control: npm run verificar:colores. */
+@theme {
+  /* Superficies (tarjeta = blanco que se oscurecerá; foto = siempre blanco, detrás de fotos y PDF) */
+  --color-tarjeta: #fff; /* white */
+  --color-foto: #fff; /* white */
+  --color-suave: oklch(98.5% 0 0); /* neutral-50 */
+  --color-relleno: oklch(97% 0 0); /* neutral-100 */
+  --color-relleno-fuerte: oklch(92.2% 0 0); /* neutral-200 */
+  --color-punto: oklch(70.8% 0 0); /* neutral-400 */
+  --color-velo: #000; /* black */
+  /* Bordes y separadores, de más tenue a más marcado (linea-control = cuadros y botones) */
+  --color-linea-tenue: oklch(98.5% 0 0); /* neutral-50 */
+  --color-linea-suave: oklch(97% 0 0); /* neutral-100 */
+  --color-linea: oklch(92.2% 0 0); /* neutral-200 */
+  --color-linea-control: oklch(87% 0 0); /* neutral-300 */
+  --color-linea-fuerte: oklch(70.8% 0 0); /* neutral-400 */
+  --color-linea-intensa: oklch(55.6% 0 0); /* neutral-500 */
+  --color-foco: oklch(26.9% 0 0); /* neutral-800 */
+  /* Texto, de más fuerte a más claro */
+  --color-texto-fuerte: oklch(20.5% 0 0); /* neutral-900 */
+  --color-texto: oklch(26.9% 0 0); /* neutral-800 */
+  --color-texto-medio: oklch(37.1% 0 0); /* neutral-700 */
+  --color-texto-suave: oklch(43.9% 0 0); /* neutral-600 */
+  --color-texto-tenue: oklch(55.6% 0 0); /* neutral-500 */
+  --color-texto-apagado: oklch(70.8% 0 0); /* neutral-400 */
+  --color-texto-minimo: oklch(87% 0 0); /* neutral-300 */
+  /* Botón principal y lo elegido (pestañas, filtros), con su texto encima; sobre-color = texto sobre un botón de color */
+  --color-principal: oklch(20.5% 0 0); /* neutral-900 */
+  --color-principal-hover: oklch(37.1% 0 0); /* neutral-700 */
+  --color-sobre-principal: #fff; /* white */
+  --color-sobre-color: #fff; /* white */
+  /* Problema: errores, borrar, inválido */
+  --color-problema-fondo: oklch(97.1% 0.013 17.38); /* red-50 */
+  --color-problema-fondo-fuerte: oklch(93.6% 0.032 17.717); /* red-100 */
+  --color-problema-linea: oklch(88.5% 0.062 18.334); /* red-200 */
+  --color-problema-linea-fuerte: oklch(70.4% 0.191 22.216); /* red-400 */
+  --color-problema-vivo: oklch(63.7% 0.237 25.331); /* red-500 */
+  --color-problema-solido: oklch(57.7% 0.245 27.325); /* red-600 */
+  --color-problema-solido-fuerte: oklch(50.5% 0.213 27.518); /* red-700 */
+  --color-problema-texto-claro: oklch(63.7% 0.237 25.331); /* red-500 */
+  --color-problema-texto-suave: oklch(57.7% 0.245 27.325); /* red-600 */
+  --color-problema-texto: oklch(50.5% 0.213 27.518); /* red-700 */
+  --color-problema-texto-medio: oklch(44.4% 0.177 26.899); /* red-800 */
+  --color-problema-texto-fuerte: oklch(39.6% 0.141 25.723); /* red-900 */
+  /* Atención: avisos, pendientes */
+  --color-atencion-fondo: oklch(98.7% 0.022 95.277); /* amber-50 */
+  --color-atencion-fondo-fuerte: oklch(96.2% 0.059 95.617); /* amber-100 */
+  --color-atencion-linea-suave: oklch(96.2% 0.059 95.617); /* amber-100 */
+  --color-atencion-linea: oklch(92.4% 0.12 95.746); /* amber-200 */
+  --color-atencion-linea-media: oklch(87.9% 0.169 91.605); /* amber-300 */
+  --color-atencion-linea-fuerte: oklch(82.8% 0.189 84.429); /* amber-400 */
+  --color-atencion-vivo: oklch(76.9% 0.188 70.08); /* amber-500 */
+  --color-atencion-solido: oklch(66.6% 0.179 58.318); /* amber-600 */
+  --color-atencion-texto-suave: oklch(66.6% 0.179 58.318); /* amber-600 */
+  --color-atencion-texto: oklch(55.5% 0.163 48.998); /* amber-700 */
+  --color-atencion-texto-medio: oklch(47.3% 0.137 46.201); /* amber-800 */
+  --color-atencion-texto-fuerte: oklch(41.4% 0.112 45.904); /* amber-900 */
+  /* Bien: dinero, verificado, listo */
+  --color-bien-fondo: oklch(97.9% 0.021 166.113); /* emerald-50 */
+  --color-bien-fondo-fuerte: oklch(95% 0.052 163.051); /* emerald-100 */
+  --color-bien-linea: oklch(90.5% 0.093 164.15); /* emerald-200 */
+  --color-bien-linea-media: oklch(84.5% 0.143 164.978); /* emerald-300 */
+  --color-bien-linea-fuerte: oklch(76.5% 0.177 163.223); /* emerald-400 */
+  --color-bien-vivo: oklch(69.6% 0.17 162.48); /* emerald-500 */
+  --color-bien-solido: oklch(59.6% 0.145 163.225); /* emerald-600 */
+  --color-bien-texto-suave: oklch(59.6% 0.145 163.225); /* emerald-600 */
+  --color-bien-texto: oklch(50.8% 0.118 165.612); /* emerald-700 */
+  --color-bien-texto-medio: oklch(43.2% 0.095 166.913); /* emerald-800 */
+  --color-bien-texto-fuerte: oklch(37.8% 0.077 168.94); /* emerald-900 */
+  /* Información y enlaces */
+  --color-info-fondo: oklch(97.7% 0.013 236.62); /* sky-50 */
+  --color-info-fondo-fuerte: oklch(95.1% 0.026 236.824); /* sky-100 */
+  --color-info-linea: oklch(90.1% 0.058 230.902); /* sky-200 */
+  --color-info-linea-media: oklch(82.8% 0.111 230.318); /* sky-300 */
+  --color-info-linea-fuerte: oklch(74.6% 0.16 232.661); /* sky-400 */
+  --color-info-vivo: oklch(68.5% 0.169 237.323); /* sky-500 */
+  --color-info-solido-apagado: oklch(74.6% 0.16 232.661); /* sky-400 */
+  --color-info-solido: oklch(58.8% 0.158 241.966); /* sky-600 */
+  --color-info-solido-fuerte: oklch(50% 0.134 242.749); /* sky-700 */
+  --color-info-solido-intenso: oklch(44.3% 0.11 240.79); /* sky-800 */
+  --color-info-texto: oklch(50% 0.134 242.749); /* sky-700 */
+  --color-info-texto-medio: oklch(44.3% 0.11 240.79); /* sky-800 */
+  --color-info-texto-fuerte: oklch(39.1% 0.09 240.876); /* sky-900 */
+  --color-info-texto-intenso: oklch(29.3% 0.066 243.157); /* sky-950 */
+  /* MercadoEnvíos y kits */
+  --color-especial-fondo: oklch(96.9% 0.016 293.756); /* violet-50 */
+  --color-especial-linea: oklch(89.4% 0.057 293.283); /* violet-200 */
+  --color-especial-texto: oklch(49.1% 0.27 292.581); /* violet-700 */
+  --color-especial-texto-medio: oklch(43.2% 0.232 292.759); /* violet-800 */
+  --color-especial-texto-fuerte: oklch(38% 0.189 293.745); /* violet-900 */
+  /* Marca: «Nuevo», paso activo, fila elegida */
+  --color-marca-fondo: oklch(98.6% 0.031 120.757); /* lime-50 */
+  --color-marca-fondo-fuerte: oklch(96.7% 0.067 122.328); /* lime-100 */
+  --color-marca-linea: oklch(93.8% 0.127 124.321); /* lime-200 */
+  --color-marca-linea-media: oklch(89.7% 0.196 126.665); /* lime-300 */
+  --color-marca-linea-fuerte: oklch(84.1% 0.238 128.85); /* lime-400 */
+  --color-marca-texto-medio: oklch(45.3% 0.124 130.933); /* lime-800 */
+}
+
 /* Sin modo oscuro: las pantallas están pensadas en claro (antes el sistema oscuro dejaba
    el texto claro sobre tarjetas blancas). */
 
@@ -41,23 +143,23 @@ select:focus-visible, textarea:focus-visible {
 .num { font-variant-numeric: tabular-nums; }
 
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-neutral-900 text-white text-sm font-medium rounded-lg shadow-sm hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-principal text-sobre-principal text-sm font-medium rounded-lg shadow-sm hover:bg-principal-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
 }
 
 .btn-secondary {
-  @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white text-neutral-700 text-sm font-medium rounded-lg border border-neutral-300 shadow-sm hover:bg-neutral-50 hover:border-neutral-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  @apply inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-tarjeta text-texto-medio text-sm font-medium rounded-lg border border-linea-control shadow-sm hover:bg-suave hover:border-linea-fuerte disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
 }
 
 .btn-ghost {
-  @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-neutral-600 text-sm font-medium rounded-lg hover:bg-neutral-100 hover:text-neutral-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-texto-suave text-sm font-medium rounded-lg hover:bg-relleno hover:text-texto-fuerte disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
 }
 
 .btn-danger {
-  @apply px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  @apply px-4 py-2 bg-problema-solido text-sobre-color text-sm font-medium rounded-lg hover:bg-problema-solido-fuerte disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
 }
 
 .btn-warning {
-  @apply px-4 py-2 bg-orange-500 text-white text-sm font-medium rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  @apply px-4 py-2 bg-orange-500 text-sobre-color text-sm font-medium rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
 }
 
 /* Board público de tasas (/tasa): el dígito "flipea" cuando cambia el valor,

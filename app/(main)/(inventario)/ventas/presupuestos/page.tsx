@@ -33,7 +33,7 @@ export default async function PresupuestosPage() {
   return (
     <div>
       <VistoNuevo clave="presupuestos" />
-      <Link href="/ventas" className="text-xs text-neutral-500 hover:text-neutral-800 print:hidden">← Ventas</Link>
+      <Link href="/ventas" className="text-xs text-texto-tenue hover:text-texto print:hidden">← Ventas</Link>
       <div className="print:hidden"><PageHeader title="Presupuestos" subtitle="Cotizaciones para tus clientes, con tu logo, para mandar en PDF por WhatsApp" /></div>
       <PresupuestosClient productos={rows as ProductoPres[]} ajustes={ajustes} monedaBase={co ? 'COP' : 'USD'} />
     </div>

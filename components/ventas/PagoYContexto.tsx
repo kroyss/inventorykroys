@@ -34,20 +34,20 @@ function Ventana({ titulo, subtitulo, onCerrar, pie, ancho = 'max-w-4xl', childr
     return () => document.removeEventListener('keydown', h, true)
   }, [])
   return createPortal(
-    <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-3 sm:p-6"
+    <div className="fixed inset-0 z-[100] bg-velo/60 flex items-center justify-center p-3 sm:p-6"
       onMouseDown={e => { if (e.target === e.currentTarget) onCerrar() }} role="dialog" aria-modal="true">
-      <div className={`bg-white rounded-2xl shadow-2xl w-full ${ancho} max-h-[92vh] flex flex-col overflow-hidden`}>
-        <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-neutral-100">
+      <div className={`bg-tarjeta rounded-2xl shadow-2xl w-full ${ancho} max-h-[92vh] flex flex-col overflow-hidden`}>
+        <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-linea-suave">
           <div className="min-w-0">
-            <h3 className="font-semibold text-neutral-900">{titulo}</h3>
-            {subtitulo && <p className="text-xs text-neutral-500 truncate">{subtitulo}</p>}
+            <h3 className="font-semibold text-texto-fuerte">{titulo}</h3>
+            {subtitulo && <p className="text-xs text-texto-tenue truncate">{subtitulo}</p>}
           </div>
           <button type="button" onClick={onCerrar} autoFocus aria-label="Cerrar (Esc)" title="Cerrar (Esc)"
-            className="shrink-0 rounded-full w-9 h-9 flex items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 text-lg">✕</button>
+            className="shrink-0 rounded-full w-9 h-9 flex items-center justify-center text-texto-tenue hover:bg-relleno hover:text-texto text-lg">✕</button>
         </div>
         <div className="flex-1 overflow-y-auto">{children}</div>
-        <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-neutral-100 bg-neutral-50">
-          <span className="text-[11px] text-neutral-400">Esc para cerrar</span>
+        <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-linea-suave bg-suave">
+          <span className="text-[11px] text-texto-apagado">Esc para cerrar</span>
           <div className="flex gap-2">
             <button type="button" onClick={onCerrar} className="btn-secondary text-sm">Cerrar</button>
             {pie}
@@ -82,8 +82,8 @@ function BotonBuscar({ trayendo, onClick, principal, texto = 'Buscar pago' }: {
     <button type="button" onClick={onClick} disabled={trayendo}
       className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition disabled:cursor-wait ${
         principal
-          ? 'bg-sky-600 text-white shadow-sm hover:bg-sky-700 disabled:bg-sky-400'
-          : 'border border-neutral-300 bg-white text-neutral-700 hover:border-neutral-400 hover:bg-neutral-50 disabled:text-neutral-400'}`}>
+          ? 'bg-info-solido text-sobre-color shadow-sm hover:bg-info-solido-fuerte disabled:bg-info-solido-apagado'
+          : 'border border-linea-control bg-tarjeta text-texto-medio hover:border-linea-fuerte hover:bg-suave disabled:text-texto-apagado'}`}>
       <IconoBuscar girando={trayendo} />
       {trayendo ? 'Buscando…' : texto}
     </button>
@@ -105,11 +105,11 @@ function SinPago({ trayendo, traida, compraAt, onBuscar }: {
     : compraAt ? 'esperando'
     : 'no_esta'
   const estilo = {
-    buscando: 'border-sky-200 bg-sky-50 text-sky-900',
-    fallo: 'border-red-200 bg-red-50 text-red-900',
-    sin_buscar: 'border-sky-200 bg-sky-50 text-sky-900',
-    esperando: 'border-amber-200 bg-amber-50 text-amber-900',
-    no_esta: 'border-amber-200 bg-amber-50 text-amber-900',
+    buscando: 'border-info-linea bg-info-fondo text-info-texto-fuerte',
+    fallo: 'border-problema-linea bg-problema-fondo text-problema-texto-fuerte',
+    sin_buscar: 'border-info-linea bg-info-fondo text-info-texto-fuerte',
+    esperando: 'border-atencion-linea bg-atencion-fondo text-atencion-texto-fuerte',
+    no_esta: 'border-atencion-linea bg-atencion-fondo text-atencion-texto-fuerte',
   }[caso]
   const titulo = {
     buscando: 'Buscando el pago en MercadoEnvíos…',
@@ -135,7 +135,7 @@ function SinPago({ trayendo, traida, compraAt, onBuscar }: {
           <BotonBuscar trayendo={false} onClick={onBuscar} principal={caso === 'sin_buscar' || caso === 'fallo'}
             texto={caso === 'esperando' ? 'Buscar de nuevo' : 'Buscar pago'} />
         )}
-        {caso === 'buscando' && <span className="text-sky-700"><IconoBuscar girando /></span>}
+        {caso === 'buscando' && <span className="text-info-texto"><IconoBuscar girando /></span>}
       </div>
       <p className="mt-1 text-xs opacity-80 leading-relaxed">{detalle}</p>
     </div>
@@ -190,7 +190,7 @@ export function PagoDeVenta({ numero, compraAt, pagoOk, onPagoOk, onPago, puedeV
   }
 
   if (datos === null) return null
-  if (datos === undefined) return <p className="text-[11px] text-neutral-400">Buscando el pago en Pagos ME…</p>
+  if (datos === undefined) return <p className="text-[11px] text-texto-apagado">Buscando el pago en Pagos ME…</p>
 
   const { pago, traida } = datos
   const trayendo = pidiendo != null || !!traida?.trabajando
@@ -201,17 +201,17 @@ export function PagoDeVenta({ numero, compraAt, pagoOk, onPagoOk, onPago, puedeV
   const invalido = pago.verificacion === 'invalido'
   const retiro = esRetiroEnTienda(pago)
   return (
-    <div className={`rounded-xl border text-sm transition-colors ${pagoOk ? 'border-emerald-300 bg-emerald-50/60' : invalido ? 'border-red-200 bg-red-50/50' : 'border-violet-200 bg-violet-50/40'}`}>
+    <div className={`rounded-xl border text-sm transition-colors ${pagoOk ? 'border-bien-linea-media bg-bien-fondo/60' : invalido ? 'border-problema-linea bg-problema-fondo/50' : 'border-especial-linea bg-especial-fondo/40'}`}>
       {/* De dónde viene y su estado */}
       <div className="flex items-center justify-between gap-2 px-3 pt-2.5">
-        <span className="text-xs font-medium text-violet-900">
-          Pago en MercadoEnvíos{pago.cuenta ? <span className="font-normal text-violet-700/80"> · {pago.cuenta}</span> : null}
+        <span className="text-xs font-medium text-especial-texto-fuerte">
+          Pago en MercadoEnvíos{pago.cuenta ? <span className="font-normal text-especial-texto/80"> · {pago.cuenta}</span> : null}
         </span>
         <span className={`text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap ${v.c}`}>{v.t}{pago.verificado_por ? ` · ${pago.verificado_por}` : ''}</span>
       </div>
 
       {retiro && (
-        <div className="mx-3 mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
+        <div className="mx-3 mt-2 rounded-lg border border-atencion-linea bg-atencion-fondo px-3 py-1.5 text-xs text-atencion-texto-fuerte">
           <b>🏪 Retiro en tienda</b> — el comprador pasa a buscarlo. No lleva guía: no pasa por Despachos.
         </div>
       )}
@@ -220,42 +220,42 @@ export function PagoDeVenta({ numero, compraAt, pagoOk, onPagoOk, onPago, puedeV
       <div className="flex items-center gap-3 px-3 py-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="text-lg font-semibold text-neutral-900 tabular-nums">{bs(pago.monto_pagado)}</span>
+            <span className="text-lg font-semibold text-texto-fuerte tabular-nums">{bs(pago.monto_pagado)}</span>
             <Monto p={pago} />
           </div>
-          <div className="text-xs text-neutral-600 mt-0.5">
+          <div className="text-xs text-texto-suave mt-0.5">
             {metodoPago(pago.metodo_pago)}
             {(pago.banco_emisor || pago.banco_receptor) && <> · {pago.banco_emisor ?? '?'} → {pago.banco_receptor ?? '?'}</>}
-            {pago.referencia && <> · Ref <span className="font-mono font-medium text-neutral-800">{pago.referencia}</span></>}
+            {pago.referencia && <> · Ref <span className="font-mono font-medium text-texto">{pago.referencia}</span></>}
           </div>
         </div>
         <button type="button" onClick={() => setDetalle(true)}
-          className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-white px-2.5 py-1.5 text-xs font-medium text-violet-800 hover:bg-violet-50">
+          className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-especial-linea bg-tarjeta px-2.5 py-1.5 text-xs font-medium text-especial-texto-medio hover:bg-especial-fondo">
           <span aria-hidden>🧾</span>{pago.tiene_comprobante ? 'Ver comprobante' : 'Ver detalle'}
         </button>
       </div>
 
       {/* Verificación */}
       {invalido ? (
-        <p className="px-3 pb-2.5 text-xs text-red-700">Este pago se marcó INVÁLIDO en Pagos ME: revísalo antes de seguir.</p>
+        <p className="px-3 pb-2.5 text-xs text-problema-texto">Este pago se marcó INVÁLIDO en Pagos ME: revísalo antes de seguir.</p>
       ) : puedeVerificar && pago.verificacion === 'valido' ? (
         // 20-10: ya verificado (a mano o con "Comprobar con el banco"): no hay nada que marcar, sin casilla.
-        <div className="mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm">
-          <span className="font-medium text-emerald-800">✓ Pago verificado{pago.verificado_por ? <span className="font-normal text-neutral-500"> · por {pago.verificado_por}</span> : null}</span>
-          <button type="button" onClick={() => onPagoOk(!pagoOk)} className="ml-auto text-[11px] text-neutral-500 underline hover:text-neutral-800">
+        <div className="mx-3 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-bien-linea-media bg-tarjeta px-3 py-2 text-sm">
+          <span className="font-medium text-bien-texto-medio">✓ Pago verificado{pago.verificado_por ? <span className="font-normal text-texto-tenue"> · por {pago.verificado_por}</span> : null}</span>
+          <button type="button" onClick={() => onPagoOk(!pagoOk)} className="ml-auto text-[11px] text-texto-tenue underline hover:text-texto">
             {pagoOk ? 'No procesar todavía' : 'Procesar al guardar'}
           </button>
         </div>
       ) : puedeVerificar ? (
         <label className={`mx-3 mb-2 flex items-center gap-2.5 rounded-lg border px-3 py-2 cursor-pointer select-none transition-colors ${
-          pagoOk ? 'border-emerald-400 bg-white' : 'border-neutral-200 bg-white hover:border-emerald-300'}`}>
-          <input type="checkbox" checked={pagoOk} onChange={e => onPagoOk(e.target.checked)} className="w-4 h-4 accent-emerald-600 shrink-0" />
-          <span className={`text-sm ${pagoOk ? 'text-emerald-800 font-medium' : 'text-neutral-800'}`}>
-            Pago correcto <span className="font-normal text-neutral-500">— lo verifiqué contra el banco</span>
+          pagoOk ? 'border-bien-linea-fuerte bg-tarjeta' : 'border-linea bg-tarjeta hover:border-bien-linea-media'}`}>
+          <input type="checkbox" checked={pagoOk} onChange={e => onPagoOk(e.target.checked)} className="w-4 h-4 accent-bien-solido shrink-0" />
+          <span className={`text-sm ${pagoOk ? 'text-bien-texto-medio font-medium' : 'text-texto'}`}>
+            Pago correcto <span className="font-normal text-texto-tenue">— lo verifiqué contra el banco</span>
           </span>
         </label>
       ) : null}
-      <p className="px-3 pb-2.5 text-[11px] text-neutral-500">
+      <p className="px-3 pb-2.5 text-[11px] text-texto-tenue">
         {retiro
           ? (pagoOk || pago.verificacion === 'valido'
             ? 'Al guardar: el pago queda verificado y la venta queda CERRADA (se descuenta el stock). Solo falta que la retire.'
@@ -299,7 +299,7 @@ export function DetallePago({ p, onCerrar, puedeMarcar, onMarcar, conGuia = fals
     ['Bancos', `${p.banco_emisor ?? '?'} → ${p.banco_receptor ?? '?'}`],
     ['Referencia', <>
       <span className="font-mono font-medium">{p.referencia ?? '—'}</span>
-      {p.referencia && <button type="button" onClick={copiar} className="ml-2 text-xs text-violet-700 hover:underline">{copiado ? 'copiada ✓' : 'copiar'}</button>}
+      {p.referencia && <button type="button" onClick={copiar} className="ml-2 text-xs text-especial-texto hover:underline">{copiado ? 'copiada ✓' : 'copiar'}</button>}
     </>],
     ['Fecha del pago', p.fecha_pago ?? '—'],
     ['Fecha de la orden', hora(p.fecha_orden)],
@@ -313,40 +313,40 @@ export function DetallePago({ p, onCerrar, puedeMarcar, onMarcar, conGuia = fals
         : conGuia && enME ? <a href={enME} target="_blank" rel="noreferrer" className="btn-secondary text-sm">Abrir en MercadoEnvíos <span aria-hidden="true">↗</span></a>
         : null}>
       <div className="grid md:grid-cols-[1fr_20rem] min-h-full">
-        <div className="bg-neutral-50 p-4 flex flex-col items-center gap-3 min-h-[16rem]">
+        <div className="bg-suave p-4 flex flex-col items-center gap-3 min-h-[16rem]">
           {conGuia && p.tiene_guia && (
-            <div role="tablist" className="inline-flex rounded-lg border border-neutral-200 bg-white p-0.5 text-xs font-medium">
+            <div role="tablist" className="inline-flex rounded-lg border border-linea bg-tarjeta p-0.5 text-xs font-medium">
               {([[false, 'Comprobante'], [true, 'Guía']] as const).map(([g, t]) => (
                 <button key={t} type="button" role="tab" aria-selected={verGuia === g} onClick={() => setVerGuia(g)}
-                  className={`rounded-md px-3 py-1 ${verGuia === g ? 'bg-neutral-900 text-white' : 'text-neutral-600 hover:text-neutral-900'}`}>{t}</button>
+                  className={`rounded-md px-3 py-1 ${verGuia === g ? 'bg-principal text-sobre-principal' : 'text-texto-suave hover:text-texto-fuerte'}`}>{t}</button>
               ))}
             </div>
           )}
           {verGuia ? (
-            <iframe src={urlGuia} title="Guía de MercadoEnvíos" className="w-full h-[68vh] rounded-lg border bg-white" />
+            <iframe src={urlGuia} title="Guía de MercadoEnvíos" className="w-full h-[68vh] rounded-lg border bg-foto" />
           ) : p.tiene_comprobante ? (esPdf
-            ? <iframe src={url} title="Comprobante" className="w-full h-[68vh] rounded-lg border bg-white" />
+            ? <iframe src={url} title="Comprobante" className="w-full h-[68vh] rounded-lg border bg-foto" />
             : <a href={url} target="_blank" rel="noreferrer" title="Abrir en otra pestaña">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt="Comprobante de pago" onError={() => setEsPdf(true)}
-                  className="max-h-[68vh] w-auto max-w-full rounded-lg border bg-white shadow-sm" />
+                  className="max-h-[68vh] w-auto max-w-full rounded-lg border bg-foto shadow-sm" />
               </a>)
-            : <p className="text-sm text-neutral-400 self-center">MercadoEnvíos no trajo imagen del comprobante.</p>}
+            : <p className="text-sm text-texto-apagado self-center">MercadoEnvíos no trajo imagen del comprobante.</p>}
         </div>
         <div className="p-5 space-y-4">
           <div>
-            <div className="text-xs text-neutral-500">Pagado</div>
+            <div className="text-xs text-texto-tenue">Pagado</div>
             <div className="flex flex-wrap items-baseline gap-2">
               <span className="text-2xl font-semibold tabular-nums">{bs(p.monto_pagado)}</span>
               <Monto p={p} />
             </div>
-            <div className="text-xs text-neutral-500">Total de la orden: {bs(p.total_orden)}</div>
+            <div className="text-xs text-texto-tenue">Total de la orden: {bs(p.total_orden)}</div>
           </div>
           <dl>
             {filas.map(([k, v]) => (
-              <div key={k} className="flex items-baseline justify-between gap-3 py-1.5 border-b border-neutral-100 last:border-0">
-                <dt className="text-xs text-neutral-500 shrink-0">{k}</dt>
-                <dd className="text-sm text-neutral-900 text-right min-w-0 break-words">{v}</dd>
+              <div key={k} className="flex items-baseline justify-between gap-3 py-1.5 border-b border-linea-suave last:border-0">
+                <dt className="text-xs text-texto-tenue shrink-0">{k}</dt>
+                <dd className="text-sm text-texto-fuerte text-right min-w-0 break-words">{v}</dd>
               </div>
             ))}
           </dl>
@@ -391,17 +391,17 @@ export function LoQueSeHablo({ numero, compacto, chip, className = '', etiqueta,
         </button>
       ) : (
         <button type="button" onClick={abrir}
-          className="w-full flex items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-left hover:border-sky-300 hover:bg-sky-50/40 transition-colors">
-          <span className="text-sm font-medium text-neutral-800">💬 Lo que se habló en MercadoLibre</span>
-          <span className="text-xs text-sky-700">Mensajes, notas, variante y preguntas →</span>
+          className="w-full flex items-center justify-between gap-2 rounded-xl border border-linea bg-tarjeta px-3 py-2.5 text-left hover:border-info-linea-media hover:bg-info-fondo/40 transition-colors">
+          <span className="text-sm font-medium text-texto">💬 Lo que se habló en MercadoLibre</span>
+          <span className="text-xs text-info-texto">Mensajes, notas, variante y preguntas →</span>
         </button>
       )}
       {abierto && (
         <Ventana titulo="Lo que se habló en MercadoLibre" ancho="max-w-3xl" onCerrar={() => setAbierto(false)}
           subtitulo={<>Venta <span className="font-mono">{numero}</span></>}>
           <div className="p-3">
-            {conv === undefined ? <p className="p-4 text-sm text-neutral-400">Abriendo la conversación…</p>
-              : typeof conv === 'string' ? <p className="p-4 text-sm text-neutral-500">{conv}</p>
+            {conv === undefined ? <p className="p-4 text-sm text-texto-apagado">Abriendo la conversación…</p>
+              : typeof conv === 'string' ? <p className="p-4 text-sm text-texto-tenue">{conv}</p>
               : <Hilo c={conv.conversacion} rapidas={conv.rapidas} onCambio={() => {}} soloLectura={!conv.puedeEscribir} sinNotas />}
           </div>
         </Ventana>

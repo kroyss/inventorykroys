@@ -53,15 +53,15 @@ export function Combobox({
         autoFocus={autoFocus}
         placeholder={placeholder}
         autoComplete="off"
-        className={className ?? 'w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-800'}
+        className={className ?? 'w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-foco'}
       />
       {open && sinResultados && matches.length === 0 && !showCreate && (q.length > 0 || options.length === 0) && (
-        <div className="absolute z-20 w-full mt-1 rounded-lg border bg-white px-3 py-2 text-xs text-neutral-500 shadow-lg">{sinResultados}</div>
+        <div className="absolute z-20 w-full mt-1 rounded-lg border bg-tarjeta px-3 py-2 text-xs text-texto-tenue shadow-lg">{sinResultados}</div>
       )}
       {open && (matches.length > 0 || showCreate) && (
-        <div className="absolute z-20 w-full mt-1 bg-white border rounded-lg shadow-lg max-h-52 overflow-y-auto">
+        <div className="absolute z-20 w-full mt-1 bg-tarjeta border rounded-lg shadow-lg max-h-52 overflow-y-auto">
           {matches.slice(0, 30).map(o => (
-            <div key={o.id} className="flex items-center hover:bg-neutral-50 group">
+            <div key={o.id} className="flex items-center hover:bg-suave group">
               <button type="button"
                 onMouseDown={e => e.preventDefault()}
                 onClick={() => { onChange(o.name, o.id); setOpen(false) }}
@@ -72,7 +72,7 @@ export function Combobox({
                 <button type="button" title="Eliminar"
                   onMouseDown={e => e.preventDefault()}
                   onClick={e => { e.stopPropagation(); onDelete(o) }}
-                  className="px-2 py-2 text-neutral-300 hover:text-red-600 text-sm">
+                  className="px-2 py-2 text-texto-minimo hover:text-problema-texto-suave text-sm">
                   ✕
                 </button>
               )}
@@ -82,7 +82,7 @@ export function Combobox({
             <button type="button"
               onMouseDown={e => e.preventDefault()}
               onClick={() => { onCreate?.(value.trim()); setOpen(false) }}
-              className="w-full text-left px-3 py-2 text-sm text-green-700 hover:bg-green-50 border-t border-neutral-100">
+              className="w-full text-left px-3 py-2 text-sm text-green-700 hover:bg-green-50 border-t border-linea-suave">
               + {createLabel} «{value.trim()}»
             </button>
           )}

@@ -47,30 +47,30 @@ export default function AvisoReabrir({ orden, guiaImpresa, factura, puedeCorregi
   ]
 
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="dialog" aria-modal="true"
+    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-velo/50 sm:items-center sm:p-4" role="dialog" aria-modal="true"
       aria-labelledby="aviso-reabrir-titulo" onMouseDown={e => { if (e.target === e.currentTarget) onCancelar() }}>
-      <div className="w-full max-w-md overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+      <div className="w-full max-w-md overflow-hidden rounded-t-2xl bg-tarjeta shadow-2xl sm:rounded-2xl">
         <div className="flex items-start gap-3 px-5 pb-3 pt-5">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-neutral-100 text-neutral-700">{icono(I.atras, 'h-5 w-5')}</span>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-relleno text-texto-medio">{icono(I.atras, 'h-5 w-5')}</span>
           <div className="min-w-0">
-            <h3 id="aviso-reabrir-titulo" className="font-semibold text-neutral-900">¿Reabrir la venta?</h3>
-            <p className="font-mono text-xs text-neutral-500">{orden}</p>
+            <h3 id="aviso-reabrir-titulo" className="font-semibold text-texto-fuerte">¿Reabrir la venta?</h3>
+            <p className="font-mono text-xs text-texto-tenue">{orden}</p>
           </div>
         </div>
 
         <div className="space-y-3 px-5 pb-4">
           <ul className="space-y-2">
             {consecuencias.map(c => (
-              <li key={c.t} className="flex gap-2.5 text-sm text-neutral-700">
-                <span className="mt-0.5 text-neutral-400">{icono(c.i)}</span>
-                <span><b className="font-medium text-neutral-900">{c.t}</b> {c.d}</span>
+              <li key={c.t} className="flex gap-2.5 text-sm text-texto-medio">
+                <span className="mt-0.5 text-texto-apagado">{icono(c.i)}</span>
+                <span><b className="font-medium text-texto-fuerte">{c.t}</b> {c.d}</span>
               </li>
             ))}
           </ul>
 
           {(guiaImpresa || factura) && (
-            <div className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
-              <span className="mt-0.5 shrink-0 text-amber-600">{icono(I.alerta)}</span>
+            <div className="flex gap-2.5 rounded-xl border border-atencion-linea bg-atencion-fondo px-3 py-2.5 text-sm text-atencion-texto-fuerte">
+              <span className="mt-0.5 shrink-0 text-atencion-texto-suave">{icono(I.alerta)}</span>
               <span>
                 {guiaImpresa && <><b>Su guía ya se imprimió</b>: el paquete ya salió. </>}
                 {factura && <>Tiene la <b>factura #{factura}</b>. </>}
@@ -80,26 +80,26 @@ export default function AvisoReabrir({ orden, guiaImpresa, factura, puedeCorregi
           )}
 
           {puedeCorregir && (
-            <div className="rounded-xl border border-sky-200 bg-sky-50 p-3">
-              <p className="text-sm text-sky-950"><b>¿Solo quieres cambiar un producto, una cantidad o la nota?</b></p>
-              <p className="mt-0.5 text-xs text-sky-800">Corrige la venta sin reabrirla: sigue procesada y el stock se ajusta solo por la diferencia.</p>
+            <div className="rounded-xl border border-info-linea bg-info-fondo p-3">
+              <p className="text-sm text-info-texto-intenso"><b>¿Solo quieres cambiar un producto, una cantidad o la nota?</b></p>
+              <p className="mt-0.5 text-xs text-info-texto-medio">Corrige la venta sin reabrirla: sigue procesada y el stock se ajusta solo por la diferencia.</p>
               <button type="button" onClick={onCorregir} disabled={busy}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-sky-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-800 disabled:opacity-50">
+                className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-info-solido-fuerte px-3 py-1.5 text-sm font-medium text-sobre-color hover:bg-info-solido-intenso disabled:opacity-50">
                 {icono(I.lapiz)} Corregir pedido
               </button>
             </div>
           )}
 
-          <p className="flex items-center gap-2 text-xs text-neutral-500">
-            <span className="text-neutral-400">{icono(I.factura)}</span>
-            Para <b className="font-medium text-neutral-700">facturar</b> no hace falta reabrir: usa «Facturar» en la venta.
+          <p className="flex items-center gap-2 text-xs text-texto-tenue">
+            <span className="text-texto-apagado">{icono(I.factura)}</span>
+            Para <b className="font-medium text-texto-medio">facturar</b> no hace falta reabrir: usa «Facturar» en la venta.
           </p>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-neutral-100 bg-neutral-50 px-5 py-3">
+        <div className="flex justify-end gap-2 border-t border-linea-suave bg-suave px-5 py-3">
           <button type="button" onClick={onCancelar} className="btn-secondary text-sm">Cancelar</button>
           <button type="button" onClick={onReabrir} disabled={busy}
-            className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 hover:border-neutral-400 hover:bg-neutral-100 disabled:opacity-50">
+            className="rounded-lg border border-linea-control bg-tarjeta px-3 py-1.5 text-sm font-medium text-texto-medio hover:border-linea-fuerte hover:bg-relleno disabled:opacity-50">
             {busy ? 'Reabriendo…' : 'Reabrir igual'}
           </button>
         </div>

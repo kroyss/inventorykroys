@@ -53,10 +53,10 @@ export function FotoProducto({ id, nombre, tam = 'sm', className = '' }: {
   const url = useFotoProducto(id)
   const [fallo, setFallo] = useState(false)
   const [abierta, setAbierta] = useState(false)
-  const caja = `${TAM[tam]} shrink-0 rounded-md border border-neutral-200 bg-white ${className}`
-  if (url === undefined) return <span className={`${caja} block bg-neutral-100`} aria-hidden />
+  const caja = `${TAM[tam]} shrink-0 rounded-md border border-linea bg-foto ${className}`
+  if (url === undefined) return <span className={`${caja} block`} aria-hidden />
   if (!url || fallo) return (
-    <span className={`${caja} flex items-center justify-center !bg-neutral-100 text-neutral-300`} title="Sin foto" role="img" aria-label="Sin foto">
+    <span className={`${caja} flex items-center justify-center !bg-relleno text-texto-minimo`} title="Sin foto" role="img" aria-label="Sin foto">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-1/2 w-1/2" aria-hidden>
         <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-8 8" /><path d="M3 3l18 18" />
       </svg>
@@ -84,7 +84,7 @@ export async function achicarFoto(archivo: File, lado = 600): Promise<string> {
   const c = document.createElement('canvas')
   c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
   const ctx = c.getContext('2d')!
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height)
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height) // colores: fijo (fondo blanco de la foto guardada)
   ctx.drawImage(img, 0, 0, c.width, c.height)
   return c.toDataURL('image/jpeg', 0.85)
 }
@@ -124,13 +124,13 @@ export function FotoEditable({ id, nombre, puedeCambiar, compacto, children }: {
         {children}
         {puedeCambiar && (
           <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[11px]">
-            <label className={`cursor-pointer text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline ${ocupado ? 'pointer-events-none opacity-50' : ''}`}>
+            <label className={`cursor-pointer text-texto-tenue underline-offset-2 hover:text-texto hover:underline ${ocupado ? 'pointer-events-none opacity-50' : ''}`}>
               {ocupado ? 'Guardando…' : url ? 'Cambiar foto' : 'Subir foto'}
               <input type="file" accept="image/*" className="hidden" disabled={ocupado} onChange={e => { subir(e.target.files?.[0]); e.target.value = '' }} />
             </label>
-            {propia && <button type="button" onClick={usarML} disabled={ocupado} className="text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline">Usar la de MercadoLibre</button>}
-            {!propia && url && <span className="text-neutral-400">Foto de MercadoLibre</span>}
-            {error && <span className="text-red-700">{error}</span>}
+            {propia && <button type="button" onClick={usarML} disabled={ocupado} className="text-texto-tenue underline-offset-2 hover:text-texto hover:underline">Usar la de MercadoLibre</button>}
+            {!propia && url && <span className="text-texto-apagado">Foto de MercadoLibre</span>}
+            {error && <span className="text-problema-texto">{error}</span>}
           </div>
         )}
       </div>
@@ -145,9 +145,9 @@ export function FotoEditable({ id, nombre, puedeCambiar, compacto, children }: {
             {ocupado ? 'Guardando…' : url ? 'Cambiar foto' : 'Subir foto'}
             <input type="file" accept="image/*" className="hidden" disabled={ocupado} onChange={e => { subir(e.target.files?.[0]); e.target.value = '' }} />
           </label>
-          {propia && <button type="button" onClick={usarML} disabled={ocupado} className="block text-neutral-500 underline hover:text-neutral-800">Usar la de MercadoLibre</button>}
-          {!propia && url && <p className="text-neutral-400">Foto de MercadoLibre</p>}
-          {error && <p className="text-red-700">{error}</p>}
+          {propia && <button type="button" onClick={usarML} disabled={ocupado} className="block text-texto-tenue underline hover:text-texto">Usar la de MercadoLibre</button>}
+          {!propia && url && <p className="text-texto-apagado">Foto de MercadoLibre</p>}
+          {error && <p className="text-problema-texto">{error}</p>}
         </div>
       )}
     </div>

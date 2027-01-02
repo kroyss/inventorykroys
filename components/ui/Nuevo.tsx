@@ -87,7 +87,7 @@ export function useVistoNuevo(c: ClaveNuevo) {
 export function Nuevo({ clave, className = '' }: { clave: ClaveNuevo; className?: string }) {
   const ver = useNuevo(clave)
   if (!ver) return null
-  return <span className={`ml-1.5 inline-block rounded-full bg-lime-100 px-1.5 py-px align-middle text-[10px] font-semibold uppercase leading-4 text-lime-800 ${className}`}>Nuevo</span>
+  return <span className={`ml-1.5 inline-block rounded-full bg-marca-fondo-fuerte px-1.5 py-px align-middle text-[10px] font-semibold uppercase leading-4 text-marca-texto-medio ${className}`}>Nuevo</span>
 }
 
 /** Para usar desde un componente del servidor: quita la marca al abrir la pantalla (no dibuja nada). */

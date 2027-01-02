@@ -13,8 +13,8 @@ interface Pres {
 }
 
 const ESTADO: Record<string, [string, string]> = {
-  borrador: ['Borrador', 'bg-neutral-100 text-neutral-600'], enviado: ['Enviado', 'bg-sky-100 text-sky-700'],
-  aceptado: ['Aceptado', 'bg-emerald-100 text-emerald-700'], rechazado: ['Rechazado', 'bg-red-100 text-red-700'],
+  borrador: ['Borrador', 'bg-relleno text-texto-suave'], enviado: ['Enviado', 'bg-info-fondo-fuerte text-info-texto'],
+  aceptado: ['Aceptado', 'bg-bien-fondo-fuerte text-bien-texto'], rechazado: ['Rechazado', 'bg-problema-fondo-fuerte text-problema-texto'],
 }
 const num = (s: string) => leerNumero(s)   // 10-11: «36.45» y «36,45» (lib/numeroTexto.ts)
 const fmt = (n: number, m: string) => (m === 'COP' ? '$ ' : m === 'VES' ? 'Bs ' : 'US$ ')
@@ -104,7 +104,7 @@ export default function PresupuestosClient({ productos, ajustes: aj0, monedaBase
         #presupuesto-hoja, #presupuesto-hoja * { visibility: visible !important }
         #presupuesto-hoja { position: absolute; left: 0; top: 0; width: 100%; border: 0 !important; box-shadow: none !important; padding: 0 !important }
       }`}</style>
-      {msg && <div className={`print:hidden text-sm rounded-lg px-3 py-2 border ${msg.ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'}`}>{msg.t}</div>}
+      {msg && <div className={`print:hidden text-sm rounded-lg px-3 py-2 border ${msg.ok ? 'bg-bien-fondo border-bien-linea text-bien-texto-medio' : 'bg-problema-fondo border-problema-linea text-problema-texto'}`}>{msg.t}</div>}
 
       {!p && !ver && (
         <div className="print:hidden space-y-3">
@@ -112,20 +112,20 @@ export default function PresupuestosClient({ productos, ajustes: aj0, monedaBase
             <button type="button" onClick={() => setVerAjustes(true)} className="btn-secondary text-sm">Datos del negocio</button>
             <button type="button" onClick={nuevo} className="btn-primary text-sm">+ Nuevo presupuesto</button>
           </div>
-          {!lista ? <div className="h-32 rounded-xl border border-neutral-200 bg-neutral-50 animate-pulse" /> : !lista.length ? (
-            <p className="text-sm text-neutral-500 bg-white rounded-xl border border-neutral-200 px-4 py-8 text-center">Todavía no hay presupuestos. Toca «+ Nuevo presupuesto».</p>
+          {!lista ? <div className="h-32 rounded-xl border border-linea bg-suave animate-pulse" /> : !lista.length ? (
+            <p className="text-sm text-texto-tenue bg-tarjeta rounded-xl border border-linea px-4 py-8 text-center">Todavía no hay presupuestos. Toca «+ Nuevo presupuesto».</p>
           ) : (
-            <ul className="bg-white rounded-xl border border-neutral-200 shadow-sm divide-y divide-neutral-100">
+            <ul className="bg-tarjeta rounded-xl border border-linea shadow-sm divide-y divide-linea-suave">
               {lista.map(f => {
                 const [t, cls] = ESTADO[f.estado] ?? [f.estado, '']
                 const vencido = f.estado !== 'aceptado' && vence(f.creado_at, f.validez_dias) < new Date()
                 return (
                   <li key={f.id}>
-                    <button type="button" onClick={() => abrir(f.id, 'ver')} className="w-full text-left flex flex-wrap items-center gap-3 px-4 py-2.5 hover:bg-neutral-50">
+                    <button type="button" onClick={() => abrir(f.id, 'ver')} className="w-full text-left flex flex-wrap items-center gap-3 px-4 py-2.5 hover:bg-suave">
                       <span className="text-sm font-medium w-14 num">N° {f.numero}</span>
                       <span className="min-w-0 flex-1"><span className="block text-sm truncate">{f.cliente}</span>
-                        <span className="block text-xs text-neutral-500">{new Date(f.creado_at).toLocaleDateString('es-VE')} · {f.n_items} producto{f.n_items === 1 ? '' : 's'}{f.usuario ? ` · ${f.usuario}` : ''}{f.venta ? ` · venta ${f.venta}` : ''}</span></span>
-                      {vencido && <span className="text-[11px] text-amber-700">vencido</span>}
+                        <span className="block text-xs text-texto-tenue">{new Date(f.creado_at).toLocaleDateString('es-VE')} · {f.n_items} producto{f.n_items === 1 ? '' : 's'}{f.usuario ? ` · ${f.usuario}` : ''}{f.venta ? ` · venta ${f.venta}` : ''}</span></span>
+                      {vencido && <span className="text-[11px] text-atencion-texto">vencido</span>}
                       <span className={`text-[11px] rounded-full px-2 py-0.5 ${cls}`}>{t}</span>
                       <span className="text-sm font-medium num w-28 text-right">{fmt(f.total, f.moneda)}</span>
                     </button>
@@ -142,7 +142,7 @@ export default function PresupuestosClient({ productos, ajustes: aj0, monedaBase
       {ver && (
         <div className="space-y-3">
           <div className="print:hidden flex flex-wrap items-center justify-between gap-2">
-            <button type="button" onClick={() => setVer(null)} className="text-sm text-neutral-600 hover:text-neutral-900">← Todos los presupuestos</button>
+            <button type="button" onClick={() => setVer(null)} className="text-sm text-texto-suave hover:text-texto-fuerte">← Todos los presupuestos</button>
             <div className="flex flex-wrap gap-2">
               {!ver.venta && <button type="button" onClick={() => { setP(ver); setVer(null) }} className="btn-secondary text-sm">Editar</button>}
               {!ver.venta && ver.estado !== 'enviado' && <button type="button" onClick={() => estado(ver.id!, 'enviado')} className="btn-secondary text-sm">Marcar enviado</button>}
@@ -150,11 +150,11 @@ export default function PresupuestosClient({ productos, ajustes: aj0, monedaBase
               {!ver.venta && (deML
                 ? ver.estado !== 'aceptado' && <button type="button" onClick={() => estado(ver.id!, 'aceptado')} className="btn-secondary text-sm">Aceptado</button>
                 : <button type="button" onClick={() => aVenta(ver.id!)} className="btn-secondary text-sm">Aceptado → pasar a venta</button>)}
-              {!ver.venta && <button type="button" onClick={() => borrar(ver.id!)} className="text-sm text-red-600 px-2">Borrar</button>}
+              {!ver.venta && <button type="button" onClick={() => borrar(ver.id!)} className="text-sm text-problema-texto-suave px-2">Borrar</button>}
               <button type="button" onClick={() => window.print()} className="btn-primary text-sm">Guardar PDF</button>
             </div>
           </div>
-          <p className="print:hidden text-[11px] text-neutral-500">«Guardar PDF» abre la impresión: elige <b>Guardar como PDF</b> y mándalo por WhatsApp.</p>
+          <p className="print:hidden text-[11px] text-texto-tenue">«Guardar PDF» abre la impresión: elige <b>Guardar como PDF</b> y mándalo por WhatsApp.</p>
           <Hoja p={ver} aj={aj} />
         </div>
       )}
@@ -177,18 +177,18 @@ function Editor({ p, setP, productos, deML, guardando, onGuardar, onCancelar }: 
   const item = (i: number, x: Partial<Item>) => set({ items: p.items.map((y, j) => j === i ? { ...y, ...x } : y) })
   const bruto = p.items.reduce((a, i) => a + (num(i.cantidad) || 0) * (num(i.precio) || 0), 0)
   const total = bruto * (1 - (num(p.descuento) || 0) / 100)
-  const input = 'w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm'
+  const input = 'w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm'
   // Foto de referencia de cada renglón (no se guarda: sale del producto o de la publicación con ese título).
   const fotoDe = (i: Item) => (i.product_id != null ? productos.find(x => x.id === i.product_id) : productos.find(x => x.name === i.descripcion))?.foto ?? null
   return (
-    <section className="print:hidden bg-white rounded-xl border border-neutral-200 shadow-sm p-4 space-y-4">
-      <h2 className="font-semibold text-neutral-900">{p.numero ? `Presupuesto N° ${p.numero}` : 'Nuevo presupuesto'}</h2>
+    <section className="print:hidden bg-tarjeta rounded-xl border border-linea shadow-sm p-4 space-y-4">
+      <h2 className="font-semibold text-texto-fuerte">{p.numero ? `Presupuesto N° ${p.numero}` : 'Nuevo presupuesto'}</h2>
       <div className="grid gap-3 sm:grid-cols-3">
-        <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Cliente *</span>
+        <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Cliente *</span>
           <input value={p.cliente} maxLength={120} onChange={e => set({ cliente: e.target.value })} className={`mt-1 ${input}`} /></label>
-        <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Cédula / RIF (opcional)</span>
+        <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Cédula / RIF (opcional)</span>
           <input value={p.cliente_doc} maxLength={40} onChange={e => set({ cliente_doc: e.target.value })} className={`mt-1 ${input}`} /></label>
-        <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Teléfono o correo (opcional)</span>
+        <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Teléfono o correo (opcional)</span>
           <input value={p.cliente_contacto} maxLength={120} onChange={e => set({ cliente_contacto: e.target.value })} className={`mt-1 ${input}`} /></label>
       </div>
 
@@ -196,28 +196,28 @@ function Editor({ p, setP, productos, deML, guardando, onGuardar, onCancelar }: 
         <div className="relative">
           <input value={q} onChange={e => setQ(e.target.value)} placeholder={deML ? 'Agregar una publicación: busca por título' : 'Agregar producto: busca por nombre o código'} className={input} />
           {sugerencias.length > 0 && (
-            <ul className="absolute z-10 mt-1 w-full bg-white border border-neutral-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
+            <ul className="absolute z-10 mt-1 w-full bg-tarjeta border border-linea rounded-lg shadow-lg max-h-64 overflow-y-auto">
               {sugerencias.map(x => (
                 <li key={x.id}><button type="button" onClick={() => { set({ items: [...p.items, { product_id: deML ? null : x.id, descripcion: x.name, cantidad: '1', precio: String(x.precio).replace('.', ',') }] }); setQ('') }}
-                  className="w-full text-left px-3 py-1.5 text-sm hover:bg-neutral-50 flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-2"><Mini src={x.foto} /><span className="truncate">{x.name}</span></span><span className="text-xs text-neutral-500 num">{x.stock} u. · {x.precio.toLocaleString('de-DE')}</span></button></li>
+                  className="w-full text-left px-3 py-1.5 text-sm hover:bg-suave flex items-center justify-between gap-2"><span className="flex min-w-0 items-center gap-2"><Mini src={x.foto} /><span className="truncate">{x.name}</span></span><span className="text-xs text-texto-tenue num">{x.stock} u. · {x.precio.toLocaleString('de-DE')}</span></button></li>
               ))}
             </ul>
           )}
         </div>
-        <button type="button" onClick={() => set({ items: [...p.items, { product_id: null, descripcion: '', cantidad: '1', precio: '' }] })} className="text-xs text-sky-700 hover:underline">+ Agregar un ítem libre (servicio, envío, algo que no está {deML ? 'en tus publicaciones' : 'en el inventario'})</button>
+        <button type="button" onClick={() => set({ items: [...p.items, { product_id: null, descripcion: '', cantidad: '1', precio: '' }] })} className="text-xs text-info-texto hover:underline">+ Agregar un ítem libre (servicio, envío, algo que no está {deML ? 'en tus publicaciones' : 'en el inventario'})</button>
         {p.items.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-xs text-neutral-500"><tr><th className="text-left py-1">Producto</th><th className="w-20 text-right">Cant.</th><th className="w-28 text-right">Precio</th><th className="w-28 text-right">Total</th><th className="w-8" /></tr></thead>
-              <tbody className="divide-y divide-neutral-100">
+              <thead className="text-xs text-texto-tenue"><tr><th className="text-left py-1">Producto</th><th className="w-20 text-right">Cant.</th><th className="w-28 text-right">Precio</th><th className="w-28 text-right">Total</th><th className="w-8" /></tr></thead>
+              <tbody className="divide-y divide-linea-suave">
                 {p.items.map((i, k) => (
                   <tr key={k}>
-                    <td className="py-1 pr-2"><div className="flex items-center gap-2">{(i.product_id != null || deML) && <Mini src={fotoDe(i)} />}<input value={i.descripcion} maxLength={200} onChange={e => item(k, { descripcion: e.target.value })} className="w-full min-w-0 rounded border border-neutral-200 px-2 py-1 text-sm" /></div>
-                      {!i.product_id && !deML && <span className="text-[10px] text-neutral-400">ítem libre</span>}</td>
-                    <td className="pl-1"><input inputMode="decimal" value={i.cantidad} onChange={e => item(k, { cantidad: e.target.value })} className="w-full rounded border border-neutral-200 px-2 py-1 text-sm text-right num" /></td>
-                    <td className="pl-1"><input inputMode="decimal" value={i.precio} onChange={e => item(k, { precio: e.target.value })} className="w-full rounded border border-neutral-200 px-2 py-1 text-sm text-right num" /></td>
+                    <td className="py-1 pr-2"><div className="flex items-center gap-2">{(i.product_id != null || deML) && <Mini src={fotoDe(i)} />}<input value={i.descripcion} maxLength={200} onChange={e => item(k, { descripcion: e.target.value })} className="w-full min-w-0 rounded border border-linea px-2 py-1 text-sm" /></div>
+                      {!i.product_id && !deML && <span className="text-[10px] text-texto-apagado">ítem libre</span>}</td>
+                    <td className="pl-1"><input inputMode="decimal" value={i.cantidad} onChange={e => item(k, { cantidad: e.target.value })} className="w-full rounded border border-linea px-2 py-1 text-sm text-right num" /></td>
+                    <td className="pl-1"><input inputMode="decimal" value={i.precio} onChange={e => item(k, { precio: e.target.value })} className="w-full rounded border border-linea px-2 py-1 text-sm text-right num" /></td>
                     <td className="text-right num">{fmt((num(i.cantidad) || 0) * (num(i.precio) || 0), p.moneda)}</td>
-                    <td className="text-right"><button type="button" onClick={() => set({ items: p.items.filter((_, j) => j !== k) })} className="text-red-600 px-1" aria-label="Quitar">✕</button></td>
+                    <td className="text-right"><button type="button" onClick={() => set({ items: p.items.filter((_, j) => j !== k) })} className="text-problema-texto-suave px-1" aria-label="Quitar">✕</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -227,18 +227,18 @@ function Editor({ p, setP, productos, deML, guardando, onGuardar, onCancelar }: 
       </div>
 
       <div className="grid gap-3 sm:grid-cols-4">
-        <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Moneda</span>
-          <select value={p.moneda} onChange={e => set({ moneda: e.target.value as Pres['moneda'] })} className={`mt-1 ${input} bg-white`}>
+        <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Moneda</span>
+          <select value={p.moneda} onChange={e => set({ moneda: e.target.value as Pres['moneda'] })} className={`mt-1 ${input} bg-tarjeta`}>
             <option value="USD">Dólares (US$)</option><option value="VES">Bolívares (Bs)</option><option value="COP">Pesos ($)</option>
           </select></label>
-        <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Descuento %</span>
+        <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Descuento %</span>
           <input inputMode="decimal" value={p.descuento} onChange={e => set({ descuento: e.target.value })} className={`mt-1 ${input} num`} /></label>
-        <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Válido por (días)</span>
+        <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Válido por (días)</span>
           <input inputMode="numeric" value={p.validez_dias} onChange={e => set({ validez_dias: e.target.value.replace(/\D/g, '') })} className={`mt-1 ${input} num`} /></label>
-        <div className="text-right self-end"><span className="block text-xs text-neutral-500">Total</span><span className="text-lg font-semibold num">{fmt(total, p.moneda)}</span></div>
+        <div className="text-right self-end"><span className="block text-xs text-texto-tenue">Total</span><span className="text-lg font-semibold num">{fmt(total, p.moneda)}</span></div>
       </div>
-      <p className="text-[11px] text-neutral-500">Los precios se cargan {deML ? `de la publicación${p.moneda === 'USD' ? ' (lo publicado en bolívares se pasa a dólares con el BCV)' : ''}` : `del producto (${p.moneda === 'COP' ? 'precio de venta' : 'precio final en dólares'})`}; si cambias la moneda, ajusta los precios.</p>
-      <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Nota para el cliente (opcional)</span>
+      <p className="text-[11px] text-texto-tenue">Los precios se cargan {deML ? `de la publicación${p.moneda === 'USD' ? ' (lo publicado en bolívares se pasa a dólares con el BCV)' : ''}` : `del producto (${p.moneda === 'COP' ? 'precio de venta' : 'precio final en dólares'})`}; si cambias la moneda, ajusta los precios.</p>
+      <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Nota para el cliente (opcional)</span>
         <textarea rows={2} maxLength={1000} value={p.notas} onChange={e => set({ notas: e.target.value })} className={`mt-1 ${input}`} /></label>
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onCancelar} disabled={guardando} className="btn-secondary text-sm">Cancelar</button>
@@ -248,6 +248,7 @@ function Editor({ p, setP, productos, deML, guardando, onGuardar, onCancelar }: 
   )
 }
 
+// colores: papel — es la hoja que se imprime o se manda en PDF: siempre blanca, con colores fijos.
 function Hoja({ p, aj }: { p: Pres; aj: AjustesPresupuesto }) {
   const bruto = p.items.reduce((a, i) => a + (num(i.cantidad) || 0) * (num(i.precio) || 0), 0)
   const desc = num(p.descuento) || 0
@@ -288,6 +289,7 @@ function Hoja({ p, aj }: { p: Pres; aj: AjustesPresupuesto }) {
   )
 }
 
+// colores: fin
 function AjustesModal({ aj, onCerrar, onGuardado }: { aj: AjustesPresupuesto; onCerrar: () => void; onGuardado: (a: AjustesPresupuesto) => void }) {
   const [a, setA] = useState(aj)
   const [err, setErr] = useState<string | null>(null)
@@ -296,24 +298,24 @@ function AjustesModal({ aj, onCerrar, onGuardado }: { aj: AjustesPresupuesto; on
     const r = await fetch('/api/presupuestos/ajustes', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(a) })
     if (r.ok) onGuardado(a); else setErr((await r.json().catch(() => ({}))).error ?? 'No se pudo guardar')
   }
-  const input = 'mt-1 w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-sm'
+  const input = 'mt-1 w-full rounded-lg border border-linea-control px-3 py-1.5 text-sm'
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4 print:hidden" onClick={onCerrar}>
-      <div className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[88vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <h3 className="font-semibold text-neutral-900">Datos del negocio (salen en cada presupuesto)</h3>
+    <div className="fixed inset-0 z-50 bg-velo/40 flex items-end sm:items-center justify-center p-0 sm:p-4 print:hidden" onClick={onCerrar}>
+      <div className="bg-tarjeta w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl p-5 space-y-3 max-h-[88vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <h3 className="font-semibold text-texto-fuerte">Datos del negocio (salen en cada presupuesto)</h3>
         <div className="flex items-center gap-3">
-          <div className="w-16 h-16 rounded-lg border border-neutral-200 bg-neutral-50 grid place-items-center overflow-hidden">{a.logo ? <img src={a.logo} alt="" className="max-w-full max-h-full object-contain" /> : <span className="text-[10px] text-neutral-400">Logo</span>}</div>
-          <button type="button" onClick={() => logo.current?.click()} className="text-xs px-2 py-1 rounded border border-neutral-300">{a.logo ? 'Cambiar logo' : 'Subir logo'}</button>
-          {a.logo && <button type="button" onClick={() => setA({ ...a, logo: null })} className="text-xs text-red-600">Quitar</button>}
+          <div className="w-16 h-16 rounded-lg border border-linea bg-suave grid place-items-center overflow-hidden">{a.logo ? <img src={a.logo} alt="" className="max-w-full max-h-full object-contain" /> : <span className="text-[10px] text-texto-apagado">Logo</span>}</div>
+          <button type="button" onClick={() => logo.current?.click()} className="text-xs px-2 py-1 rounded border border-linea-control">{a.logo ? 'Cambiar logo' : 'Subir logo'}</button>
+          {a.logo && <button type="button" onClick={() => setA({ ...a, logo: null })} className="text-xs text-problema-texto-suave">Quitar</button>}
           <input ref={logo} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={async e => { const f = e.target.files?.[0]; if (f) { try { setA({ ...a, logo: await achicar(f) }) } catch { setErr('No se pudo leer el logo') } } }} />
         </div>
-        <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Nombre del negocio</span>
+        <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Nombre del negocio</span>
           <input value={a.nombre} maxLength={80} onChange={e => setA({ ...a, nombre: e.target.value })} className={input} /></label>
-        <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">RIF, dirección, teléfono</span>
+        <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">RIF, dirección, teléfono</span>
           <textarea rows={3} value={a.datos} maxLength={400} onChange={e => setA({ ...a, datos: e.target.value })} className={input} /></label>
-        <label className="block text-sm"><span className="text-xs font-medium text-neutral-600">Condiciones (formas de pago, envíos, garantía)</span>
+        <label className="block text-sm"><span className="text-xs font-medium text-texto-suave">Condiciones (formas de pago, envíos, garantía)</span>
           <textarea rows={4} value={a.condiciones} maxLength={1000} onChange={e => setA({ ...a, condiciones: e.target.value })} className={input} /></label>
-        {err && <p className="text-xs text-red-700">{err}</p>}
+        {err && <p className="text-xs text-problema-texto">{err}</p>}
         <div className="flex justify-end gap-2"><button type="button" onClick={onCerrar} className="btn-secondary text-sm">Cancelar</button><button type="button" onClick={guardar} className="btn-primary text-sm">Guardar</button></div>
       </div>
     </div>
@@ -323,6 +325,6 @@ function AjustesModal({ aj, onCerrar, onGuardado }: { aj: AjustesPresupuesto; on
 /** Miniatura del producto (referencia en pantalla; no sale en la hoja del cliente). */
 function Mini({ src }: { src: string | null }) {
   return src
-    ? <img src={src} alt="" loading="lazy" className="h-8 w-8 shrink-0 rounded border border-neutral-200 bg-white object-contain" />
-    : <span className="h-8 w-8 shrink-0 rounded border border-neutral-200 bg-neutral-100" aria-hidden />
+    ? <img src={src} alt="" loading="lazy" className="h-8 w-8 shrink-0 rounded border border-linea bg-foto object-contain" />
+    : <span className="h-8 w-8 shrink-0 rounded border border-linea bg-relleno" aria-hidden />
 }

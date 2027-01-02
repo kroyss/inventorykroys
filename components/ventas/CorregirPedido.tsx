@@ -68,19 +68,19 @@ export default function CorregirPedido({ saleId, orden, items, notaVenta = null,
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/40 sm:items-center sm:p-4" role="dialog" aria-modal="true"
+    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-velo/40 sm:items-center sm:p-4" role="dialog" aria-modal="true"
       onMouseDown={e => { if (e.target === e.currentTarget) onCerrar() }}>
-      <div className="flex max-h-[95vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
+      <div className="flex max-h-[95vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-tarjeta shadow-2xl sm:rounded-2xl">
         <div className="flex items-start justify-between gap-3 border-b px-5 py-3">
           <div>
             <h3 className="font-semibold">Corregir pedido</h3>
-            <p className="text-xs text-neutral-500">Venta <span className="font-mono">{orden}</span> · se corrige esta misma venta y el inventario se ajusta por la diferencia.</p>
+            <p className="text-xs text-texto-tenue">Venta <span className="font-mono">{orden}</span> · se corrige esta misma venta y el inventario se ajusta por la diferencia.</p>
           </div>
           <button onClick={onCerrar} className="btn-ghost !px-2 !py-1" aria-label="Cerrar">✕</button>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 text-sm">
           {facturaEmitida && (
-            <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            <p className="rounded-lg bg-atencion-fondo px-3 py-2 text-xs text-atencion-texto-fuerte">
               ⚠️ Esta venta tiene la <b>factura #{facturaEmitida}</b>. Después de corregir, corrígela en Facturas (“Salió mal”).
             </p>
           )}
@@ -88,7 +88,7 @@ export default function CorregirPedido({ saleId, orden, items, notaVenta = null,
             {products.filter(p => p.is_active).map(p => <option key={p.product_id} value={`${p.code} · ${p.name}`}>{`stock ${p.quantity}`}</option>)}
           </datalist>
           <table className="w-full text-sm">
-            <thead className="text-xs text-neutral-500">
+            <thead className="text-xs text-texto-tenue">
               <tr><th className="pb-1 text-left font-normal">Producto</th><th className="w-20 pb-1 text-left font-normal">Cant.</th><th className="w-28 pb-1 text-left font-normal">Precio</th><th className="w-6" /></tr>
             </thead>
             <tbody>
@@ -97,55 +97,55 @@ export default function CorregirPedido({ saleId, orden, items, notaVenta = null,
                   <td className="py-1 pr-2">
                     <input list="cp-productos" defaultValue={l.product_id != null ? `${porId.get(l.product_id)?.code ?? ''} · ${nombre(l.product_id)}` : ''}
                       onChange={ev => elegir(l, ev.target.value)} placeholder="Buscar producto…"
-                      className="w-full rounded border border-neutral-300 px-2 py-1 text-sm" />
-                    {l.product_id != null && porId.get(l.product_id) && <div className="text-[11px] text-neutral-400">stock {porId.get(l.product_id)!.quantity}</div>}
+                      className="w-full rounded border border-linea-control px-2 py-1 text-sm" />
+                    {l.product_id != null && porId.get(l.product_id) && <div className="text-[11px] text-texto-apagado">stock {porId.get(l.product_id)!.quantity}</div>}
                     <input value={l.notes} onChange={ev => cambiar(l.key, { notes: ev.target.value })} maxLength={500} placeholder="Nota de este producto (opcional)"
-                      className="mt-1 w-full rounded border border-neutral-200 px-2 py-1 text-xs text-neutral-700" />
+                      className="mt-1 w-full rounded border border-linea px-2 py-1 text-xs text-texto-medio" />
                   </td>
                   <td className="py-1 pr-2">
                     <input type="number" min={1} value={l.quantity} onChange={ev => cambiar(l.key, { quantity: Math.max(1, parseInt(ev.target.value) || 1) })}
-                      className="w-full rounded border border-neutral-300 px-2 py-1 text-sm" />
+                      className="w-full rounded border border-linea-control px-2 py-1 text-sm" />
                   </td>
                   <td className="py-1 pr-2">
                     <input type="number" min={0} step="0.01" value={l.unit_price} onChange={ev => cambiar(l.key, { unit_price: Math.max(0, parseFloat(ev.target.value) || 0) })}
-                      className="w-full rounded border border-neutral-300 px-2 py-1 text-sm" />
+                      className="w-full rounded border border-linea-control px-2 py-1 text-sm" />
                   </td>
                   <td className="py-1">
                     <button onClick={() => setLineas(ls => ls.filter(x => x.key !== l.key))} disabled={lineas.length === 1}
-                      title="Quitar" className="px-1 text-neutral-400 hover:text-red-600 disabled:opacity-30">✕</button>
+                      title="Quitar" className="px-1 text-texto-apagado hover:text-problema-texto-suave disabled:opacity-30">✕</button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
           <button onClick={() => setLineas(ls => [...ls, { key: Date.now(), product_id: null, quantity: 1, unit_price: 0, notes: '' }])}
-            className="text-xs font-medium text-sky-700 hover:underline">+ Agregar producto</button>
+            className="text-xs font-medium text-info-texto hover:underline">+ Agregar producto</button>
 
           {cambios.length > 0 && (
-            <div className="rounded-lg bg-neutral-50 px-3 py-2 text-xs text-neutral-700">
+            <div className="rounded-lg bg-suave px-3 py-2 text-xs text-texto-medio">
               <div className="mb-1 font-medium">Inventario:</div>
               {cambios.map(c => (
                 <div key={c.pid}>{c.d > 0 ? `sale ${c.d}` : `vuelve ${-c.d}`} × {nombre(c.pid)}</div>
               ))}
               {Math.abs(totalDespues - totalAntes) > 0.004 && (
-                <div className="mt-1 text-neutral-500">Total (antes del descuento): {money(totalAntes)} → <b>{money(totalDespues)}</b></div>
+                <div className="mt-1 text-texto-tenue">Total (antes del descuento): {money(totalAntes)} → <b>{money(totalDespues)}</b></div>
               )}
             </div>
           )}
 
-          <label className="block text-xs text-neutral-500">Nota de la venta <span className="text-neutral-400">(es la que sale en la etiqueta de Despachos)</span>
+          <label className="block text-xs text-texto-tenue">Nota de la venta <span className="text-texto-apagado">(es la que sale en la etiqueta de Despachos)</span>
             <textarea value={nota} onChange={ev => setNota(ev.target.value)} maxLength={2000} rows={2}
-              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900" />
+              className="mt-1 w-full rounded-lg border border-linea-control px-3 py-2 text-sm text-texto-fuerte" />
           </label>
 
-          <label className="block text-xs text-neutral-500">¿Qué pasó? (queda en la nota de la venta)
+          <label className="block text-xs text-texto-tenue">¿Qué pasó? (queda en la nota de la venta)
             <input value={motivo} onChange={ev => setMotivo(ev.target.value)} maxLength={300}
               placeholder="Ej.: el cliente pidió una en azul por el chat"
-              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-900" />
+              className="mt-1 w-full rounded-lg border border-linea-control px-3 py-2 text-sm text-texto-fuerte" />
           </label>
-          {error && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-red-700">{error}</div>}
+          {error && <div className="rounded border border-problema-linea bg-problema-fondo px-3 py-2 text-problema-texto">{error}</div>}
         </div>
-        <div className="flex justify-end gap-2 border-t bg-neutral-50 px-5 py-3">
+        <div className="flex justify-end gap-2 border-t bg-suave px-5 py-3">
           <button onClick={onCerrar} className="btn-secondary text-sm">Cancelar</button>
           <button onClick={guardar} disabled={guardando || faltaProducto || motivo.trim().length < 3 || cambios.length === 0 && Math.abs(totalDespues - totalAntes) < 0.005 && !notasCambian}
             className="btn-primary text-sm disabled:opacity-50">{guardando ? 'Guardando…' : 'Guardar corrección'}</button>
@@ -170,15 +170,15 @@ export function NotaAjustes({ saleId, version }: { saleId: number; version: numb
   const txt = (xs: Item[]) => xs.map(x => `${x.cantidad} × ${x.nombre}${x.nota ? ` («${x.nota}»)` : ''}`).join(' + ')
   const fecha = (f: string) => new Date(f).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
   return (
-    <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50/60 p-3">
-      <div className="mb-1 text-xs font-semibold text-amber-900">⚠ Pedido corregido {ajustes.length > 1 ? `${ajustes.length} veces` : ''}</div>
+    <div className="mb-4 rounded-lg border border-atencion-linea bg-atencion-fondo/60 p-3">
+      <div className="mb-1 text-xs font-semibold text-atencion-texto-fuerte">⚠ Pedido corregido {ajustes.length > 1 ? `${ajustes.length} veces` : ''}</div>
       <ul className="space-y-2">
         {ajustes.map(a => (
-          <li key={a.id} className="text-xs text-neutral-700">
-            <div><span className="text-neutral-500">Antes:</span> {txt(a.antes)}</div>
-            <div><span className="text-neutral-500">Ahora:</span> <b>{txt(a.despues)}</b></div>
-            <div className="text-neutral-500">{a.por ?? '—'} · {fecha(a.fecha)}{a.despues_de_enviado ? ' · después de enviado' : ' · antes de salir'} · “{a.motivo}”</div>
-            {a.factura && <div className="text-amber-800">La factura #{a.factura} tenía los productos de antes.</div>}
+          <li key={a.id} className="text-xs text-texto-medio">
+            <div><span className="text-texto-tenue">Antes:</span> {txt(a.antes)}</div>
+            <div><span className="text-texto-tenue">Ahora:</span> <b>{txt(a.despues)}</b></div>
+            <div className="text-texto-tenue">{a.por ?? '—'} · {fecha(a.fecha)}{a.despues_de_enviado ? ' · después de enviado' : ' · antes de salir'} · “{a.motivo}”</div>
+            {a.factura && <div className="text-atencion-texto-medio">La factura #{a.factura} tenía los productos de antes.</div>}
           </li>
         ))}
       </ul>
